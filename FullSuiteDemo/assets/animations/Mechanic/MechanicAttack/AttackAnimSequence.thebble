@@ -1,0 +1,32 @@
+Thebble: 1
+Type: AnimSequence
+Id: ac7d6ec7-0713-4475-a091-02993b55abb2
+CodeName: MechanicAttackAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 6e5d4941-610c-4a60-ac88-e85090bd6833
+      FlipX: true
+    - Angle: 45
+      Flipbook: 0a89c64e-c05e-4116-bf61-67a41463c5de
+      FlipX: true
+    - Angle: 90
+      Flipbook: e5c3b2b1-6135-4332-9f5a-9e0ad2691a2c
+    - Angle: 135
+      Flipbook: 0a89c64e-c05e-4116-bf61-67a41463c5de
+    - Angle: 180
+      Flipbook: 6e5d4941-610c-4a60-ac88-e85090bd6833
+    - Angle: 225
+      Flipbook: 7084a318-9fbc-4ccd-9196-1116b421c2e7
+    - Angle: 270
+      Flipbook: dbca93bd-ffe9-4f4f-8c41-fbab7ad696f8
+    - Angle: 315
+      Flipbook: 7084a318-9fbc-4ccd-9196-1116b421c2e7
+      FlipX: true
+  FramesPerSecond: 16
+  Loop: false
+  Notifies:
+    - Frame: 4
+      Name: Hit

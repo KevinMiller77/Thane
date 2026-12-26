@@ -92,7 +92,7 @@ namespace Demo {
     void Director::WriteOddThings() {
         Do({ Titles::Odd, "Three coins are made while playing. All three are called Coin.", "scene.CreateEntity( \"Coin\" );" }, ReadSeconds, [] {
             for (float x : { 5.0f, 7.0f, 9.0f })
-                AddKept(Str::Coin, SpriteNames::RedPotion, { x, 4.0f });
+                AddKept(Str::Coin, Str::RedPotion, { x, 4.0f });
         });
         SaveAndLoad(Titles::Odd, "three with one name");
 
@@ -104,7 +104,7 @@ namespace Demo {
         });
         SaveAndLoad(Titles::Odd, "the middle one is gone");
 
-        Do({ Titles::Odd, "A new Coin is made.", "scene.CreateEntity( \"Coin\" );" }, ReadSeconds, [] { AddKept(Str::Coin, SpriteNames::BluePotion, { 11.0f, 4.0f }); });
+        Do({ Titles::Odd, "A new Coin is made.", "scene.CreateEntity( \"Coin\" );" }, ReadSeconds, [] { AddKept(Str::Coin, Str::BluePotion, { 11.0f, 4.0f }); });
         SaveAndLoad(Titles::Odd, "a new one with that name");
 
         Do({ Titles::Odd, "The cave's key is destroyed, and the game makes a new one that is also called Key.", "scene.CreateEntity( \"Key\" );" }, ReadSeconds, [this] {
@@ -123,7 +123,7 @@ namespace Demo {
         Do({ Titles::Box, "A box is made. The key goes into it, and a jewel that nobody asked to keep.", "key.SetParent( box );" }, ReadSeconds, [] {
             Entity box = AddKept(Str::Box, SpriteNames::OpenChest, { 12.0f, 7.0f });
             PutInto(FindByName(Str::Key), box, InChestPlace);
-            PutInto(AddThing(*Scenes::GetCurrent(), Str::Jewel, SpriteNames::BluePotion, {}), box, { 0.4f, 0.3f });
+            PutInto(AddThing(*Scenes::GetCurrent(), Str::Jewel, Str::BluePotion, {}), box, { 0.4f, 0.3f });
         });
         SaveAndLoad(Titles::Box, "a key in a box");
 
@@ -160,7 +160,7 @@ namespace Demo {
 
         Do({ Titles::Changes, "The picture is back. The barrel is turned, and twice as big.", "transform.Rotation.Z = 0.7f;" }, ReadSeconds, [] {
             FindPersistent(Str::Gate).AddComponent<SpriteRendererComponent>();
-            ShowSprite(FindPersistent(Str::Gate), Str::Gate);
+            ShowSprite(FindPersistent(Str::Gate), SpriteNames::ClosedGate);
 
             auto& transform = FindPersistent(Str::Barrel).GetComponent<TransformComponent>();
             transform.Rotation.Z = 0.7f;
@@ -175,7 +175,7 @@ namespace Demo {
         });
         SaveAndLoad(Titles::Changes, "inside something turned");
 
-        Do({ Titles::Changes, "The gate is called Old Gate now.", "gate.SetName( \"Old Gate\" );" }, ReadSeconds, [] { FindPersistent(Str::Gate).SetName("Old Gate"); });
+        Do({ Titles::Changes, "The gate is called OldGate now.", "gate.SetName( \"OldGate\" );" }, ReadSeconds, [] { FindPersistent(Str::Gate).SetName("OldGate"); });
         SaveAndLoad(Titles::Changes, "a new name");
 
         Do({ Titles::Changes, "Many odd values: quotes, new lines, umlauts, the text \"true\", the biggest number...", "values.Set( \"Quotes\", ... );" }, ReadSeconds, [] {

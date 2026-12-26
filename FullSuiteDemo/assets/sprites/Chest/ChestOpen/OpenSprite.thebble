@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 09f4ab27-7c86-44b7-ad20-39c601bf2b29
+CodeName: ChestOpenSprite
+TypeVersion: 1
+Data:
+  Texture: 9adefb11-88dc-4b33-bc83-4a155e36a5cd
+  Region: [0, 0, 48, 48]
+  Pivot: [24, 8]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[5, 8], [43, 8], [43, 22], [5, 22]]

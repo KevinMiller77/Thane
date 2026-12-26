@@ -225,12 +225,12 @@ namespace Demo {
 
     void Director::AddPanel(Scene& scene) {
         m_Panel = AddOverlay(scene, "Panel");
-        m_Title = AddOverlayText(scene, "Panel Title", 26.0f, Yellow);
-        m_Text = AddOverlayText(scene, "Panel Text", 22.0f, White);
-        m_Code = AddOverlayText(scene, "Panel Code", 20.0f, Green);
-        m_Help = AddOverlayText(scene, "Panel Help", 15.0f, Gray);
+        m_Title = AddOverlayText(scene, "PanelTitle", 26.0f, Yellow);
+        m_Text = AddOverlayText(scene, "PanelText", 22.0f, White);
+        m_Code = AddOverlayText(scene, "PanelCode", 20.0f, Green);
+        m_Help = AddOverlayText(scene, "PanelHelp", 15.0f, Gray);
 
-        m_ProofsBack = AddOverlay(scene, "Proofs Back");
+        m_ProofsBack = AddOverlay(scene, "ProofsBack");
         m_ProofsText = AddOverlayText(scene, "Proofs", 18.0f, White);
         m_ProofsText.GetComponent<TextComponent>().RichText = true;
 
@@ -327,7 +327,7 @@ namespace Demo {
         for (Entity thing : things) {
             Label& label = m_Labels[thing];
             if (!label.Text) {
-                label.Back = scene.CreateEntity("Label Back");
+                label.Back = scene.CreateEntity("LabelBack");
                 label.Back.AddComponent<SpriteRendererComponent>(Dark).SortLayer = LabelLayer;
 
                 label.Text = scene.CreateEntity("Label");
@@ -363,7 +363,7 @@ namespace Demo {
 
     ProjectSettings GetProject() {
         ProjectSettings project = ProjectSettings::LoadOrExit(THN_PROJECT_FILE);
-        project.Scenes = { { Str::Workshop, BuildWorkshop }, { Str::Cave, BuildCave }, { BoilerRoom, BuildBoilerRoom } };
+        project.Scenes = { { Str::Workshop, BuildWorkshop }, { Str::Cave, BuildCave }, { Str::BoilerRoom, BuildBoilerRoom } };
         project.StartScene = Scenes::GetID(Str::Workshop);
         project.StartSave = GetProgress().Step > 0 ? Str::Demo : "";
 

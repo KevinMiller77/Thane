@@ -5,8 +5,9 @@
 #include <Thane.h>
 
 namespace Demo {
-    Str( Workshop );
-    Str( Cave     );
+    Str( Workshop   );
+    Str( Cave       );
+    Str( BoilerRoom );
 
     Str( Hero   );
     Str( Friend );
@@ -15,16 +16,17 @@ namespace Demo {
     Str( Barrel );
     Str( Gate   );
 
+    Str( RedPotion  );
+    Str( BluePotion );
+
     Str( West );
     Str( East );
 
-    constexpr char BoilerRoom[] = "Boiler Room";
-
     namespace SpriteNames {
-        constexpr char OpenChest[]  = "Open Chest";
-        constexpr char RedPotion[]  = "Red Potion";
-        constexpr char BluePotion[] = "Blue Potion";
-        constexpr char OpenGate[]   = "Open Gate";
+        constexpr char OpenChest[]   = "ChestOpen";
+        constexpr char ClosedChest[] = "ChestClosed";
+        constexpr char OpenGate[]    = "GateOpen";
+        constexpr char ClosedGate[]  = "GateClosed";
     }
 
     inline const Thane::Vec2f CarriedPlace = { 0.0f, 1.9f };

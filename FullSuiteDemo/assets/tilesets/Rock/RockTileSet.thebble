@@ -1,0 +1,2047 @@
+Thebble: 1
+Type: TileSet
+Id: a6b4dce6-db47-44f9-889c-d46253082ddc
+CodeName: RockTileSet
+TypeVersion: 1
+Data:
+  Texture: f32a02ff-0187-44a8-b635-a19c52941b4d
+  TileSize: [32, 32]
+  Margin: 0
+  Spacing: 0
+  Tiles:
+    - Tile: 0
+      Tags: [Floor]
+    - Tile: 1
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 18], [23, 18], [15, 11], [14, 9]]
+    - Tile: 2
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 3
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 23], [21, 16], [32, 16], [32, 32], [14, 32]]
+    - Tile: 4
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 9], [11, 17], [9, 18], [0, 18]]
+    - Tile: 5
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [0, 18]]
+    - Tile: 6
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 7
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [27, 0], [27, 16], [0, 16]]
+    - Tile: 8
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 9
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 10
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 11
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 16], [32, 32], [0, 32]]
+    - Tile: 12
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [11, 16], [18, 23], [18, 32], [0, 32]]
+    - Tile: 13
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[5, 0], [32, 0], [32, 16], [5, 16]]
+    - Tile: 14
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 15
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+    - Tile: 16
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 18], [22, 20], [16, 13]]
+    - Tile: 17
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[12, 19], [14, 0], [32, 0], [32, 32], [13, 32]]
+    - Tile: 18
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[13, 23], [16, 20], [22, 17], [32, 15], [32, 32], [13, 32]]
+    - Tile: 19
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [19, 0], [20, 10], [16, 14], [11, 16], [0, 17]]
+    - Tile: 20
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [24, 20], [18, 20], [0, 17]]
+    - Tile: 21
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [13, 32], [0, 17]]
+    - Tile: 22
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 23
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [19, 0], [20, 11], [18, 32], [0, 32]]
+    - Tile: 24
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 25
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [19, 0], [32, 15], [32, 32], [0, 32]]
+    - Tile: 26
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [10, 14], [13, 17], [17, 24], [18, 32], [0, 32]]
+    - Tile: 27
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 28
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 29
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [11, 14], [32, 15], [32, 32], [0, 32]]
+    - Tile: 30
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[13, 0], [32, 0], [32, 18], [24, 19], [13, 10]]
+    - Tile: 31
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[13, 0], [32, 0], [32, 32], [13, 32]]
+    - Tile: 32
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[13, 32], [14, 24], [18, 16], [32, 15], [32, 32]]
+    - Tile: 33
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [19, 0], [19, 6], [15, 13], [8, 19], [0, 18]]
+    - Tile: 34
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [26, 19], [5, 19], [0, 18]]
+    - Tile: 35
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [13, 32], [0, 18]]
+    - Tile: 36
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 37
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [19, 0], [19, 28], [18, 32], [0, 32]]
+    - Tile: 38
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 39
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [19, 0], [32, 15], [32, 32], [0, 32]]
+    - Tile: 40
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 15], [5, 15], [16, 19], [19, 26], [18, 32], [0, 32]]
+    - Tile: 41
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 42
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 15], [13, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 43
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 15], [24, 14], [32, 15], [32, 32], [0, 32]]
+    - Tile: 44
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 18], [23, 20], [15, 12]]
+    - Tile: 45
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[12, 17], [14, 0], [32, 0], [32, 32], [13, 32]]
+    - Tile: 46
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[12, 23], [18, 17], [32, 15], [32, 32], [13, 32]]
+    - Tile: 47
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [19, 0], [20, 8], [17, 15], [8, 17], [0, 17]]
+    - Tile: 48
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [26, 20], [17, 21], [0, 17]]
+    - Tile: 49
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [13, 32], [0, 17]]
+    - Tile: 50
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 51
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [19, 0], [20, 3], [20, 14], [18, 29], [17, 32], [0, 32]]
+    - Tile: 52
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [17, 32], [0, 32]]
+    - Tile: 53
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [19, 0], [32, 15], [32, 32], [0, 32]]
+    - Tile: 54
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [11, 14], [15, 19], [18, 26], [17, 32], [0, 32]]
+    - Tile: 55
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 56
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 57
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 14], [32, 15], [32, 32], [0, 32]]
+    - Tile: 58
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 13], [21, 6], [32, 6], [32, 32], [14, 32]]
+    - Tile: 59
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 60
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 61
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 62
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 6], [32, 32], [0, 32]]
+    - Tile: 63
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 6], [11, 6], [18, 13], [18, 32], [0, 32]]
+    - Tile: 64
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 65
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 6], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 66
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 6], [32, 6], [32, 32], [0, 32]]
+    - Tile: 67
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 18], [22, 19], [16, 14], [14, 10]]
+    - Tile: 68
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 14], [22, 7], [32, 5], [32, 32], [14, 32]]
+    - Tile: 69
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 10], [13, 15], [0, 17]]
+    - Tile: 70
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 71
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 72
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 73
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 5], [32, 32], [0, 32]]
+    - Tile: 74
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 4], [10, 4], [15, 8], [18, 14], [18, 32], [0, 32]]
+    - Tile: 75
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 76
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 77
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 4], [11, 4], [32, 5], [32, 32], [0, 32]]
+    - Tile: 78
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 18], [23, 20], [17, 16], [14, 12]]
+    - Tile: 79
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 16], [19, 8], [32, 5], [32, 32], [14, 32]]
+    - Tile: 80
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 11], [8, 17], [0, 17]]
+    - Tile: 81
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 82
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 83
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 84
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 5], [32, 32], [0, 32]]
+    - Tile: 85
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 4], [12, 5], [15, 7], [18, 14], [18, 32], [0, 32]]
+    - Tile: 86
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 87
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 88
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 4], [14, 4], [32, 5], [32, 32], [0, 32]]
+    - Tile: 89
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 5], [16, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 90
+      Tags: [Rock]
+    - Tile: 91
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[19, 16], [32, 16], [32, 32], [19, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [16, 0], [16, 11], [14, 11]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 92
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 93
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [11, 16], [11, 18], [0, 18]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [18, 0], [18, 11], [16, 11]]
+    - Tile: 94
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 18], [0, 18]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 95
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 96
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 16], [0, 16]]
+    - Tile: 97
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 98
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [18, 5], [18, 32], [0, 32]]
+    - Tile: 99
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 100
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 101
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 102
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 3], [18, 3], [18, 16], [16, 16]]
+    - Tile: 103
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 104
+      Tags: [Rock]
+    - Tile: 105
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[21, 16], [32, 16], [32, 18], [21, 18]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [16, 0], [16, 11], [14, 11]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 106
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 16], [14, 16]]
+    - Tile: 107
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 3], [16, 3], [16, 16], [14, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 108
+      Tags: [Rock]
+    - Tile: 109
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [16, 0], [16, 11], [14, 11]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 110
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [13, 16], [13, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [18, 0], [18, 11], [16, 11]]
+    - Tile: 111
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 18], [16, 18]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 112
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 113
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 114
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [18, 0], [18, 11], [16, 11]]
+    - Tile: 115
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 116
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 6], [18, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 117
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[22, 32], [29, 29], [32, 29], [32, 32]]
+    - Tile: 118
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[19, 16], [32, 16], [32, 32], [19, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [16, 0], [16, 12], [14, 12]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 119
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 17]]
+    - Tile: 120
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 17]]
+    - Tile: 121
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[22, 29], [32, 29], [32, 32], [22, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [18, 0], [18, 11], [16, 11]]
+    - Tile: 122
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 123
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 124
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 125
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 16], [0, 16]]
+    - Tile: 126
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 127
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [18, 6], [18, 32], [0, 32]]
+    - Tile: 128
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 129
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 130
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 131
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 4], [18, 4], [18, 16], [16, 16]]
+    - Tile: 132
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 133
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 28], [10, 28], [14, 32], [0, 32]]
+    - Tile: 134
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 28], [14, 28], [14, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[19, 16], [32, 16], [32, 19], [19, 19]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [16, 0], [16, 12], [14, 12]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 135
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 16], [14, 16]]
+    - Tile: 136
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 5], [16, 5], [16, 16], [14, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 137
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 28], [32, 28], [32, 32], [0, 32]]
+    - Tile: 138
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 28], [16, 28], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [16, 0], [16, 12], [14, 12]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 139
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [14, 16], [14, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [18, 0], [18, 11], [16, 11]]
+    - Tile: 140
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 20], [16, 20]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 141
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 142
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 143
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 29], [32, 29], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [18, 0], [18, 11], [16, 11]]
+    - Tile: 144
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 145
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 8], [18, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 146
+      Tags: [Rock]
+    - Tile: 147
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[21, 16], [32, 16], [32, 32], [21, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 16], [14, 16]]
+    - Tile: 148
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 17]]
+    - Tile: 149
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 17]]
+    - Tile: 150
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[24, 29], [32, 29], [32, 32], [24, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [18, 0], [18, 12], [16, 12]]
+    - Tile: 151
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 152
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 153
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 154
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 16], [0, 16]]
+    - Tile: 155
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 156
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [18, 6], [18, 32], [0, 32]]
+    - Tile: 157
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 158
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 159
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 160
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 3], [18, 3], [18, 16], [16, 16]]
+    - Tile: 161
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 162
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 28], [12, 29], [15, 32], [0, 32]]
+    - Tile: 163
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 28], [15, 28], [15, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[21, 16], [32, 16], [32, 20], [21, 20]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 16], [14, 16]]
+    - Tile: 164
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 16], [14, 16]]
+    - Tile: 165
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 6], [16, 6], [16, 16], [14, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 166
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 28], [32, 28], [32, 32], [0, 32]]
+    - Tile: 167
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 28], [16, 28], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 16], [14, 16]]
+    - Tile: 168
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [15, 16], [15, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [18, 0], [18, 12], [16, 12]]
+    - Tile: 169
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 21], [16, 21]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 170
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 171
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 172
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 29], [32, 29], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [18, 0], [18, 12], [16, 12]]
+    - Tile: 173
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 174
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 175
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 21], [21, 14], [32, 14], [32, 32], [14, 32]]
+    - Tile: 176
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 177
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 178
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 179
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 180
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 181
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 14], [32, 32], [0, 32]]
+    - Tile: 182
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 183
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 184
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 185
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 186
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 187
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 14], [32, 32], [0, 32]]
+    - Tile: 188
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 189
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [11, 14], [18, 21], [18, 32], [0, 32]]
+    - Tile: 190
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 191
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 192
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 193
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [32, 14], [32, 32], [0, 32]]
+    - Tile: 194
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 195
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 196
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 197
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 198
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 199
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 200
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 201
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 202
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 22], [22, 15], [32, 13], [32, 32], [14, 32]]
+    - Tile: 203
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 204
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 17]]
+    - Tile: 205
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 206
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 207
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 208
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 13], [32, 32], [0, 32]]
+    - Tile: 209
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 210
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 211
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 212
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 213
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 214
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 13], [32, 32], [0, 32]]
+    - Tile: 215
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 216
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [10, 12], [15, 16], [18, 22], [18, 32], [0, 32]]
+    - Tile: 217
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 218
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 219
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 220
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [11, 12], [32, 13], [32, 32], [0, 32]]
+    - Tile: 221
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 222
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 223
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 224
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 225
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 226
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 227
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 228
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 229
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 24], [19, 16], [32, 13], [32, 32], [14, 32]]
+    - Tile: 230
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 231
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 17]]
+    - Tile: 232
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 233
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 234
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 235
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 13], [32, 32], [0, 32]]
+    - Tile: 236
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 237
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 238
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 239
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 240
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 241
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 13], [32, 32], [0, 32]]
+    - Tile: 242
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 243
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [12, 13], [15, 15], [18, 22], [18, 32], [0, 32]]
+    - Tile: 244
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 245
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 246
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 247
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [14, 12], [32, 13], [32, 32], [0, 32]]
+    - Tile: 248
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 249
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 250
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 251
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 252
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 253
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 254
+      Tags: [Rock]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]

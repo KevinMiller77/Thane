@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: d9be1274-4076-4ae2-a0a0-150b7d97048c
+CodeName: GateOpenSprite
+TypeVersion: 1
+Data:
+  Texture: b8a2916e-dfe2-4002-8770-4ce8283742ef
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 5]
+  PixelsPerUnit: 32

@@ -9,25 +9,25 @@
   "rooms": [
     "Workshop",
     "Cave",
-    "Boiler Room"
+    "BoilerRoom"
   ],
   "things": {
-    "Chest": {
+    "ChestClosed": {
       "deep": 14
     },
-    "Open Chest": {
+    "ChestOpen": {
       "deep": 14
     },
     "Barrel": {
       "deep": 12
     },
-    "Gate": {
+    "GateClosed": {
       "deep": 10
     },
-    "Open Gate": {},
+    "GateOpen": {},
     "Key": {},
-    "Red Potion": {},
-    "Blue Potion": {}
+    "RedPotion": {},
+    "BluePotion": {}
   },
   "people": {
     "Mechanic": {

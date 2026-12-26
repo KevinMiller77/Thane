@@ -64,9 +64,9 @@ namespace Demo {
 
         SaveAndLoad(Titles::Chest, "a key in the chest");
         Walk({ Titles::Potions, "The red potion has a PersistentComponent. The blue one has none." }, { 3.9f, 4.2f }, 5.0f);
-        Do({ Titles::Potions, "The hero drinks the red one...", "scene.RemoveEntity( redPotion );" }, 2.5f, [] { RemoveFromScene(FindByName(SpriteNames::RedPotion)); });
+        Do({ Titles::Potions, "The hero drinks the red one...", "scene.RemoveEntity( redPotion );" }, 2.5f, [] { RemoveFromScene(FindByName(Str::RedPotion)); });
         Walk({ Titles::Potions, "...and the blue one." }, { 5.1f, 4.2f });
-        Do({ Titles::Potions, "...and the blue one. Both are gone now.", "scene.RemoveEntity( bluePotion );" }, 3.0f, [] { RemoveFromScene(FindByName(SpriteNames::BluePotion)); });
+        Do({ Titles::Potions, "...and the blue one. Both are gone now.", "scene.RemoveEntity( bluePotion );" }, 3.0f, [] { RemoveFromScene(FindByName(Str::BluePotion)); });
         SaveAndLoad(Titles::Potions, "a potion that is drunk");
     }
 
@@ -85,7 +85,7 @@ namespace Demo {
             return key && key.GetParent() && key.GetParent() == FindPersistent(Str::Chest);
         });
         Prove({ Titles::Potions, "The red potion stays gone. The blue one is back, because nobody asked to keep it." }, "Red stays gone, blue is back", [] {
-            return !FindByName(SpriteNames::RedPotion) && FindByName(SpriteNames::BluePotion);
+            return !FindByName(Str::RedPotion) && FindByName(Str::BluePotion);
         });
     }
 
@@ -95,7 +95,7 @@ namespace Demo {
             Entity key = FindPersistent(Str::Key);
             m_CarriedKeyID = GetIDText(key);
             PutInto(key, FindPersistent(Str::Hero), CarriedPlace);
-            ShowSprite(FindPersistent(Str::Chest), Str::Chest);
+            ShowSprite(FindPersistent(Str::Chest), SpriteNames::ClosedChest);
         });
         Travel({ Titles::Carry, "To the cave with it." }, Str::Cave);
         SaveAndLoad(Titles::Carry, "a key from another room");

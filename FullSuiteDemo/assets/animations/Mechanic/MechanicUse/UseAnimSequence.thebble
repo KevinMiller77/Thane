@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: b5326d12-6759-4f9c-8577-1915c5dee80e
+CodeName: MechanicUseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 4bbc04cb-5f5a-49a0-a633-ac62298373d5
+      FlipX: true
+    - Angle: 45
+      Flipbook: c1fad158-e855-4108-8372-52e097a1ab70
+      FlipX: true
+    - Angle: 90
+      Flipbook: c0c623d7-03c5-40be-94e9-fc933a23bebb
+    - Angle: 135
+      Flipbook: c1fad158-e855-4108-8372-52e097a1ab70
+    - Angle: 180
+      Flipbook: 4bbc04cb-5f5a-49a0-a633-ac62298373d5
+    - Angle: 225
+      Flipbook: 133f4380-45e7-46b8-be67-ba6057682fc8
+    - Angle: 270
+      Flipbook: 45649d7f-eaa3-481a-8bcb-a3eadc62c351
+    - Angle: 315
+      Flipbook: 133f4380-45e7-46b8-be67-ba6057682fc8
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: false

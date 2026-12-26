@@ -1,0 +1,111 @@
+Thebble: 1
+Type: TileSet
+Id: 6823aa00-6644-4718-9d4e-879e8e4dbd8c
+CodeName: PlanksTileSet
+TypeVersion: 1
+Data:
+  Texture: fd394519-c087-44df-aa72-d777a2d94602
+  TileSize: [32, 32]
+  Margin: 0
+  Spacing: 0
+  Tiles:
+    - Tile: 0
+      Tags: [Floor]
+    - Tile: 1
+      Tags: [Planks]
+    - Tile: 2
+      Tags: [Planks]
+    - Tile: 3
+      Tags: [Planks]
+    - Tile: 4
+      Tags: [Planks]
+    - Tile: 5
+      Tags: [Planks]
+    - Tile: 6
+      Tags: [Planks]
+    - Tile: 7
+      Tags: [Planks]
+    - Tile: 8
+      Tags: [Planks]
+    - Tile: 9
+      Tags: [Planks]
+    - Tile: 10
+      Tags: [Planks]
+    - Tile: 11
+      Tags: [Planks]
+    - Tile: 12
+      Tags: [Planks]
+    - Tile: 13
+      Tags: [Planks]
+    - Tile: 14
+      Tags: [Planks]
+    - Tile: 15
+      Tags: [Planks]
+    - Tile: 16
+      Tags: [Planks]
+    - Tile: 17
+      Tags: [Planks]
+    - Tile: 18
+      Tags: [Planks]
+    - Tile: 19
+      Tags: [Planks]
+    - Tile: 20
+      Tags: [Planks]
+    - Tile: 21
+      Tags: [Planks]
+    - Tile: 22
+      Tags: [Planks]
+    - Tile: 23
+      Tags: [Planks]
+    - Tile: 24
+      Tags: [Planks]
+    - Tile: 25
+      Tags: [Planks]
+    - Tile: 26
+      Tags: [Planks]
+    - Tile: 27
+      Tags: [Planks]
+    - Tile: 28
+      Tags: [Planks]
+    - Tile: 29
+      Tags: [Planks]
+    - Tile: 30
+      Tags: [Planks]
+    - Tile: 31
+      Tags: [Planks]
+    - Tile: 32
+      Tags: [Planks]
+    - Tile: 33
+      Tags: [Planks]
+    - Tile: 34
+      Tags: [Planks]
+    - Tile: 35
+      Tags: [Planks]
+    - Tile: 36
+      Tags: [Planks]
+    - Tile: 37
+      Tags: [Planks]
+    - Tile: 38
+      Tags: [Planks]
+    - Tile: 39
+      Tags: [Planks]
+    - Tile: 40
+      Tags: [Planks]
+    - Tile: 41
+      Tags: [Planks]
+    - Tile: 42
+      Tags: [Planks]
+    - Tile: 43
+      Tags: [Planks]
+    - Tile: 44
+      Tags: [Planks]
+    - Tile: 45
+      Tags: [Planks]
+    - Tile: 46
+      Tags: [Planks]
+    - Tile: 47
+      Tags: [Planks]
+    - Tile: 48
+      Tags: [Planks]
+    - Tile: 49
+      Tags: [Planks]

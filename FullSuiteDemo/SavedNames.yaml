@@ -1,10 +1,13 @@
 # The names in saves and scene files. Thane adds new ones in Debug runs. Keep this file in git.
 # Delete a name when no save needs it any more.
-Demo.Hits:
-  - Left
 Demo.ExitTarget:
   - Scene
   - EntryPoint
+Demo.Hits:
+  - Left
+Demo.Openable:
+  - Kind
+  - IsOpen
 Thane.EntryPointComponent:
   - IsDefault
 Thane.MeshComponent:

@@ -5,8 +5,8 @@
 using namespace Thane;
 
 namespace Demo {
-    Str( Mechanic );
-    Str( Camera   );
+    Str( MechanicStateMachine );
+    Str( Camera               );
 
     Str( Planks );
     Str( Oil    );
@@ -81,7 +81,7 @@ namespace Demo {
     }
 
     void ShowSprite(Entity entity, const std::string& sprite) {
-        entity.GetComponent<SpriteRendererComponent>().Sprite = AssetManager::Load<Sprite>(sprite);
+        entity.GetComponent<SpriteRendererComponent>().Sprite = AssetManager::Load<Sprite>(sprite + "Sprite");
     }
 
     Entity AddThing(Scene& scene, const std::string& name, const std::string& sprite, const Vec2f& place) {
@@ -97,7 +97,7 @@ namespace Demo {
     static Entity AddPerson(Scene& scene, const std::string& name, const Vec2f& place, const Vec4f& color) {
         Entity person = scene.CreateEntity(name);
         person.AddComponent<SpriteRendererComponent>(color);
-        person.AddComponent<SpriteAnimatorComponent>(AssetManager::Load<AnimStateMachine>(Str::Mechanic));
+        person.AddComponent<SpriteAnimatorComponent>(AssetManager::Load<AnimStateMachine>(Str::MechanicStateMachine));
         Place(person, place);
 
         return person;
@@ -110,7 +110,7 @@ namespace Demo {
         entryPoint.AddComponent<EntryPointComponent>(isStart);
         Place(entryPoint, isWest ? WestDoor : EastDoor);
 
-        Entity exit = scene.CreateEntity("Exit " + side);
+        Entity exit = scene.CreateEntity("Exit" + side);
         exit.AddComponent<ExitTarget>(to, isWest ? Str::East : Str::West);
         exit.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Box({ 0.0f, 0.0f }, { ExitDepth, ExitHeight }), CollisionTags::Trigger });
         exit.AddComponent<NativeScriptComponent>().Bind<LeaveThroughExit>();
@@ -120,8 +120,8 @@ namespace Demo {
     // Each tileset has a map of its own, and all maps of a room lie on top of each other
     static void AddPlace(Scene& scene, const std::string& room, const std::vector<std::string>& sets) {
         for (const std::string& set : sets) {
-            Entity map = scene.CreateEntity(room + " " + set);
-            map.AddComponent<TileMapComponent>(AssetManager::Load<TileMap>(room + " " + set));
+            Entity map = scene.CreateEntity(room + set);
+            map.AddComponent<TileMapComponent>(AssetManager::Load<TileMap>(room + set + "TileMap"));
             map.AddComponent<TileMapColliderComponent>();
             Place(map, { 0.0f, MapHeight });
         }
@@ -135,17 +135,17 @@ namespace Demo {
 
     void BuildWorkshop(Scene& scene) {
         AddPlace(scene, Str::Workshop, { Str::Planks, Str::Oil, Str::Ledge, Str::Walls });
-        AddDoor(scene, Str::West, false, BoilerRoom);
+        AddDoor(scene, Str::West, false, Str::BoilerRoom);
         AddDoor(scene, Str::East, true, Str::Cave);
 
         AddPerson(scene, Str::Hero, { 9.0f, 6.0f }, HeroColor).AddComponent<PersistentComponent>(Str::Hero, Reach::EveryScene);
         AddPerson(scene, Str::Friend, { 14.0f, 8.0f }, FriendColor);
 
-        AddThing(scene, Str::Chest, Str::Chest, { 3.0f, 8.0f }).AddComponent<PersistentComponent>();
+        AddThing(scene, Str::Chest, SpriteNames::ClosedChest, { 3.0f, 8.0f }).AddComponent<PersistentComponent>();
         AddThing(scene, Str::Key, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
 
-        AddThing(scene, SpriteNames::RedPotion, SpriteNames::RedPotion, { 3.0f, 4.2f }).AddComponent<PersistentComponent>();
-        AddThing(scene, SpriteNames::BluePotion, SpriteNames::BluePotion, { 6.0f, 4.2f });
+        AddThing(scene, Str::RedPotion, Str::RedPotion, { 3.0f, 4.2f }).AddComponent<PersistentComponent>();
+        AddThing(scene, Str::BluePotion, Str::BluePotion, { 6.0f, 4.2f });
 
         Entity barrel = AddThing(scene, Str::Barrel, Str::Barrel, { 11.5f, 4.2f });
         barrel.AddComponent<Hits>();
@@ -155,14 +155,14 @@ namespace Demo {
     void BuildCave(Scene& scene) {
         AddPlace(scene, Str::Cave, { Str::Planks, Str::Oil, Str::Rock });
         AddDoor(scene, Str::West, true, Str::Workshop);
-        AddDoor(scene, Str::East, false, BoilerRoom);
+        AddDoor(scene, Str::East, false, Str::BoilerRoom);
 
         AddThing(scene, Str::Key, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
-        AddThing(scene, Str::Gate, Str::Gate, { 10.0f, 8.0f }).AddComponent<PersistentComponent>();
+        AddThing(scene, Str::Gate, SpriteNames::ClosedGate, { 10.0f, 8.0f }).AddComponent<PersistentComponent>();
     }
 
     void BuildBoilerRoom(Scene& scene) {
-        AddPlace(scene, BoilerRoom, { Str::Planks, Str::Oil, Str::Ledge, Str::Rock, Str::Walls });
+        AddPlace(scene, Str::BoilerRoom, { Str::Planks, Str::Oil, Str::Ledge, Str::Rock, Str::Walls });
         AddDoor(scene, Str::West, true, Str::Cave);
         AddDoor(scene, Str::East, false, Str::Workshop);
     }

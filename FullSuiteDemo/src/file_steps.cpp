@@ -151,7 +151,7 @@ namespace Demo {
         Do({ Titles::Many, "1000 potions, all called Pile. Some are turned, some are in others.", "scene.CreateEntity( \"Pile\" );   // 1000 times" }, ReadSeconds, [] {
             Entity last;
             for (int i = 0; i < PileSize; i++) {
-                Entity potion = AddKept(Str::Pile, i % 2 == 0 ? SpriteNames::RedPotion : SpriteNames::BluePotion, { 1.0f + 0.36f * (i % 50), 2.4f + 0.36f * (i / 50) });
+                Entity potion = AddKept(Str::Pile, i % 2 == 0 ? Str::RedPotion : Str::BluePotion, { 1.0f + 0.36f * (i % 50), 2.4f + 0.36f * (i / 50) });
                 potion.GetComponent<TransformComponent>().Rotation.Z = i % 3 == 0 ? 0.5f : 0.0f;
                 if (i % 10 == 9) {
                     potion.SetParent(last);
