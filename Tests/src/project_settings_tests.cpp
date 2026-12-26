@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <Thane.h>
+#include <Core/PackagedFiles.h>
 #include <Utils/FileIO.h>
 
 #include "error_log.h"
@@ -79,6 +80,18 @@ TEST_SUITE("ProjectSettings") {
         CHECK_FALSE(Loads(folder, "Project: 1\nName: [unfinished\n"));
         CHECK_FALSE(Loads(folder, "Project: 99\nName: Camp\nAssetFolder: assets\nRawFolder: raw\n"));
         CHECK_FALSE(Loads(folder, "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\nIcon: tree\n"));
+    }
+
+    TEST_CASE("A game uses the project beside it, wherever it was built") {
+        const std::string name = Thane::GUID::Generate().ToString() + ProjectSettings::Extension;
+        const std::filesystem::path beside = PackagedFiles::GetProgramFolder() / name;
+        REQUIRE(SaveFile(beside, std::string("Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\n")));
+
+        ProjectSettings loaded = ProjectSettings::LoadOrExit("/not/on/this/computer/" + name);
+        std::filesystem::remove(beside);
+
+        CHECK(loaded.Name == Str::Camp);
+        CHECK(loaded.Folder == PackagedFiles::GetProgramFolder());
     }
 
     TEST_CASE("Why a project can't be read is said in words") {

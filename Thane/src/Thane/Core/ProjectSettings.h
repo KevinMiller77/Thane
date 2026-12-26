@@ -38,6 +38,6 @@ namespace Thane {
 
         bool Save(const std::filesystem::path& file) const;
         static std::optional<ProjectSettings> Load(const std::filesystem::path& file, std::string* problem = nullptr);
-        static ProjectSettings LoadOrExit(const std::filesystem::path& file);
+        static ProjectSettings LoadOrExit(const std::string& builtInProjectPath);
     };
 }

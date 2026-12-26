@@ -62,6 +62,7 @@ namespace Thane{
 
     public:
         Application(WindowInfo winf, ApplicationSpecification spec = {});
+        Application(const std::string& builtInProjectPath, ApplicationSpecification spec = {});
         Application(const ProjectSettings& project, ApplicationSpecification spec = {});
         virtual ~Application();
 

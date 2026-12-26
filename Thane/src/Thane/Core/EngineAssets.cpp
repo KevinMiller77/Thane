@@ -2,62 +2,21 @@
 
 #include <filesystem>
 
-#include <Core/PlatformInfo.h>
+#include <Core/PackagedFiles.h>
 #include <Graphics/Shader.h>
 #include <Utils/Logging.h>
 
-#if defined(THN_PLATFORM_MACOS)
-#include <mach-o/dyld.h>
-#endif
-
 namespace Thane {
-    namespace Folders {
-        constexpr char Assets[]          = "ThaneAssets";
-        constexpr char BundleResources[] = "Resources";
-    }
-
-    static std::filesystem::path ExecutableDir() {
-#if defined(THN_PLATFORM_MACOS)
-        char buffer[4096];
-        uint32_t size = sizeof(buffer);
-        if (_NSGetExecutablePath(buffer, &size) != 0)
-            return {};
-
-        return std::filesystem::weakly_canonical(buffer).parent_path();
-#elif defined(THN_PLATFORM_WINDOWS)
-        char buffer[MAX_PATH];
-        DWORD length = GetModuleFileNameA(nullptr, buffer, MAX_PATH);
-        if (length == 0)
-            return {};
-
-        return std::filesystem::path(std::string(buffer, length)).parent_path();
-#elif defined(THN_PLATFORM_LINUX)
-        std::error_code error;
-        std::filesystem::path exe = std::filesystem::read_symlink("/proc/self/exe", error);
-        return error ? std::filesystem::path() : exe.parent_path();
-#else
-        return {};
-#endif
-    }
+    static constexpr char s_AssetFolder[] = "ThaneAssets";
 
     static std::string FindRoot() {
-        std::filesystem::path exeDir = ExecutableDir();
+        std::filesystem::path root = PackagedFiles::Find(s_AssetFolder, std::filesystem::u8path(THN_ENGINE_ASSET_DIR));
 
-        // Shipped builds carry the assets next to the executable, or in the .app's Resources
-        std::filesystem::path candidates[] = {
-            exeDir / Folders::Assets,
-            exeDir / ".." / Folders::BundleResources / Folders::Assets,
-            THN_ENGINE_ASSET_DIR,
-        };
+        std::error_code error;
+        if (!std::filesystem::is_directory(root, error))
+            LOG_ERR("[EngineAssets] Could not find the engine assets. Looked next to the executable and in %s\n", THN_ENGINE_ASSET_DIR);
 
-        for (const std::filesystem::path& candidate : candidates) {
-            std::error_code error;
-            if (!candidate.empty() && std::filesystem::is_directory(candidate, error))
-                return std::filesystem::weakly_canonical(candidate).string();
-        }
-
-        LOG_ERR("[EngineAssets] Could not find the engine assets. Looked next to the executable and in %s\n", THN_ENGINE_ASSET_DIR);
-        return THN_ENGINE_ASSET_DIR;
+        return root.lexically_normal().string();
     }
 
     const std::string& EngineAssets::Root() {

@@ -323,7 +323,7 @@ namespace Demo {
     }
 
     ProjectSettings GetProject() {
-        ProjectSettings project = ProjectSettings::LoadOrExit(FourWilds::ProjectFile);
+        ProjectSettings project = ProjectSettings::LoadOrExit(THN_PROJECT_FILE);
         project.Scenes = { { Str::Field, BuildField }, { Str::Cave, BuildCave } };
         project.StartScene = Scenes::GetID(Str::Field);
         project.PlayerFolder = PlayerFolder;

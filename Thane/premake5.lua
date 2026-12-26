@@ -1,4 +1,4 @@
--- Engine module: include this from a workspace, then call ThaneApp() inside each app project.
+-- Engine module: include this from a workspace, then call ThaneApp("MyGame.thane") inside each game's project, or ThaneApp() for a program without one.
 
 ThaneDir = path.getabsolute(".")
 ThaneRoot = path.getabsolute("..")
@@ -173,12 +173,16 @@ project "ThaneEngine"
     filter {}
 
 -- Call inside an app project: adds the engine's include dirs, links and build settings.
-function ThaneApp()
+function ThaneApp(projectFile)
     language "C++"
     cppdialect "C++20"
     staticruntime "on"
 
     defines { "YAML_CPP_STATIC_DEFINE" }
+    if projectFile then
+        defines { 'THN_PROJECT_FILE="' .. path.getabsolute(projectFile) .. '"' }
+    end
+
     externalincludedirs (ThaneIncludeDirs)
     links { "ThaneEngine" }
     links (ThaneDependencies)

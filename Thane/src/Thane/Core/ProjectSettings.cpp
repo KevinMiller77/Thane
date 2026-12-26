@@ -9,6 +9,7 @@
 #include <yaml-cpp/yaml.h>
 
 #include <Core/ErrorBox.h>
+#include <Core/PackagedFiles.h>
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
 #include <Utils/FileIO.h>
@@ -80,6 +81,7 @@ namespace Thane {
     LogStr( TooNew,        "this was saved by a newer version of Thane" );
     LogStr( CantOpen,      "this file can't be opened" );
     LogStr( OnLine,        " (line " );
+    LogStr( BelongsBeside, ". It belongs beside the game, in " );
     LogStr( CantStart,     " can't start" );
 
     static void LogError(const std::filesystem::path& file, const std::string& problem) {
@@ -408,10 +410,17 @@ namespace Thane {
         }
     }
 
-    ProjectSettings ProjectSettings::LoadOrExit(const std::filesystem::path& file) {
+    ProjectSettings ProjectSettings::LoadOrExit(const std::string& builtInProjectPath) {
+        const std::filesystem::path builtIn = std::filesystem::u8path(builtInProjectPath);
+        const std::filesystem::path file = PackagedFiles::Find(builtIn.filename().u8string(), builtIn);
+
         std::string problem;
         if (std::optional<ProjectSettings> project = Load(file, &problem))
             return *project;
+
+        std::error_code error;
+        if (!std::filesystem::exists(file, error))
+            problem += LogStr::BelongsBeside + PackagedFiles::GetProgramFolder().u8string();
 
         ErrorBox::Show(file.stem().u8string() + LogStr::CantStart, file.u8string() + "\n\n" + problem);
         std::exit(EXIT_FAILURE);

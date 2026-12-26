@@ -117,6 +117,9 @@ namespace Thane {
         return {};
     }
 
+    Application::Application(const std::string& builtInProjectPath, ApplicationSpecification spec)
+        : Application(ProjectSettings::LoadOrExit(builtInProjectPath), spec) {}
+
     Application::Application(const ProjectSettings& project, ApplicationSpecification spec)
         : Application(WindowInfo(project.Name.c_str(), project.WindowSize.X, project.WindowSize.Y), spec)
     {

@@ -20,15 +20,13 @@ include "Thane"
 
 project "FourWilds"
     kind "ConsoleApp"
-    ThaneApp()
+    ThaneApp("FourWilds/FourWilds.thane")
 
     targetdir ("bin/" .. outputdir .. "/%{prj.name}")
     objdir ("bin-int/" .. outputdir .. "/%{prj.name}")
     location ("build")
 
     debugdir("./FourWilds")
-
-    defines { 'FOURWILDS_PROJECT="' .. path.getabsolute("FourWilds/FourWilds.thane") .. '"' }
 
     files
     {

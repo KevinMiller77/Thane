@@ -15,12 +15,10 @@ include "Thane/Thane"
 
 project "@Target@"
     kind "ConsoleApp"
-    ThaneApp()
+    ThaneApp("@Target@.thane")
 
     targetdir ("bin/" .. outputdir .. "/%{prj.name}")
     objdir ("bin-int/" .. outputdir .. "/%{prj.name}")
     location ("build")
-
-    defines { 'PROJECT_FILE="' .. path.getabsolute("@Target@.thane") .. '"' }
 
     files { "src/**.h", "src/**.cpp" }
