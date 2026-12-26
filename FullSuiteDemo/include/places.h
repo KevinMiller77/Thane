@@ -19,6 +19,8 @@ namespace Demo {
     Str( RedPotion  );
     Str( BluePotion );
 
+    Str( Oil );
+
     Str( West );
     Str( East );
 

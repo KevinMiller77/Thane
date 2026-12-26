@@ -1,4 +1,5 @@
 #include <director.h>
+#include <carrying.h>
 #include <opening.h>
 #include <walking.h>
 
@@ -15,8 +16,12 @@ namespace Demo {
     Str( fast  );
     Str( walk  );
 
+    Str( ShowActionSet );
+
     static constexpr char ModeSetBy[] = "FULL_SUITE_DEMO";
-    static constexpr char WalkingHelp[] = "{Move} walk     {Attack} attack     {Use} open or close     F1 collision shapes     The doors lead to three rooms";
+    static constexpr char ShowHelp[] = "{PauseShow} pause     {SkipStep} skip     {StartWalking} walk";
+    static constexpr char PausedHelp[] = "PAUSED     {PauseShow} go on";
+    static constexpr char WalkingHelp[] = "{Move} walk     {Attack} attack     {Use} open or close     {PickUp} pick up or put down     {ShowShapes} collision shapes     {HideLabels} labels";
 
     static constexpr float FriendDistance = 1.5f;
     static constexpr float FadeSeconds = 0.5f;
@@ -41,6 +46,7 @@ namespace Demo {
 
     void Director::OnAttach() {
         RegisterType<Hits>(Str::Hits);
+        RegisterCarrying();
         RegisterOpening();
         RegisterWalking();
 
@@ -49,12 +55,20 @@ namespace Demo {
         const char* mode = std::getenv(ModeSetBy);
         m_IsFast = mode && mode == std::string(Str::fast);
         m_IsWalking = mode && mode == std::string(Str::walk);
+        m_ShowActions = AssetManager::Load<ActionSet>(Str::ShowActionSet);
+        if (!m_IsWalking)
+            Actions::Push(m_ShowActions);
+
         m_Earlier = GetProgress();
         if (m_Earlier.Step == 0)
             RemoveOldSaves();
 
         WriteSteps();
         m_Current = m_Earlier.Step;
+    }
+
+    void Director::OnDetach() {
+        Actions::Pop(m_ShowActions);
     }
 
     void Director::UseFade() {
@@ -158,23 +172,24 @@ namespace Demo {
         return false;
     }
 
-    void Director::OnPlatformEvent(Event& event) {
-        EventDispatcher(event).Dispatch<KeyPressedEvent>([this](KeyPressedEvent& key) {
-            if (key.GetRepeatCount() > 0)
-                return false;
+    void Director::OnEvent(const Triggered<Str::StartWalking>& action) {
+        m_WantsToWalk = true;
+    }
 
-            if (key.GetKeyCode() == (int)KeyCode::Tab)
-                m_WantsToWalk = !m_IsWalking;
-            if (key.GetKeyCode() == (int)KeyCode::F1)
-                ShapeOutlines::SetEnabled(!ShapeOutlines::IsEnabled());
+    void Director::OnEvent(const Triggered<Str::PauseShow>& action) {
+        m_IsPaused = !m_IsPaused;
+    }
 
-            if (key.GetKeyCode() == (int)KeyCode::Space)
-                m_IsPaused = !m_IsPaused && !m_IsWalking;
-            if (key.GetKeyCode() == (int)KeyCode::Enter)
-                m_IsSkipping = true;
+    void Director::OnEvent(const Triggered<Str::SkipStep>& action) {
+        m_IsSkipping = true;
+    }
 
-            return false;
-        });
+    void Director::OnEvent(const Triggered<Str::ShowShapes>& action) {
+        ShapeOutlines::SetEnabled(!ShapeOutlines::IsEnabled());
+    }
+
+    void Director::OnEvent(const Triggered<Str::HideLabels>& action) {
+        m_AreLabelsHidden = !m_AreLabelsHidden;
     }
 
     // The show may have left the hero inside a wall or with a full hand, so walking starts with a new game
@@ -183,6 +198,7 @@ namespace Demo {
         if (!Scenes::StartOver())
             return;
 
+        Actions::Pop(m_ShowActions);
         m_WantsToWalk = false;
         m_IsWalking = true;
         m_PointsAt.clear();
@@ -232,6 +248,8 @@ namespace Demo {
         m_Code = AddOverlayText(scene, "PanelCode", 20.0f, Green);
         m_Help = AddOverlayText(scene, "PanelHelp", 15.0f, Gray);
 
+        m_Help.GetComponent<TextComponent>().RichText = true;
+
         m_ProofsBack = AddOverlay(scene, "ProofsBack");
         m_ProofsText = AddOverlayText(scene, "Proofs", 18.0f, White);
         m_ProofsText.GetComponent<TextComponent>().RichText = true;
@@ -271,7 +289,7 @@ namespace Demo {
         m_Text.GetComponent<TextComponent>().Text = words.Text;
         m_Text.GetComponent<TextComponent>().MaxWidth = size.X - 48.0f;
         m_Code.GetComponent<TextComponent>().Text = words.Code;
-        m_Help.GetComponent<TextComponent>().Text = m_IsPaused ? "PAUSED.  Space: go on" : "Space: pause   Enter: skip   Tab: walk";
+        m_Help.GetComponent<TextComponent>().Text = m_IsPaused ? PausedHelp : ShowHelp;
 
         ShowProofs(size);
     }
@@ -309,14 +327,15 @@ namespace Demo {
         std::vector<Entity> things;
         for (entt::entity handle : scene.GetView<SpriteRendererComponent>()) {
             Entity entity(handle, &scene);
-            if (entity.GetComponent<SpriteRendererComponent>().Sprite.Get())
+            const auto& shown = entity.GetComponent<SpriteRendererComponent>();
+            if (shown.Sprite.Get() && !shown.Hidden)
                 things.push_back(entity);
         }
-        if (things.size() > MostLabels)
+        if (m_AreLabelsHidden || things.size() > MostLabels)
             things.clear();
 
         for (auto label = m_Labels.begin(); label != m_Labels.end();) {
-            if (Entity(label->first, &scene).IsValid()) {
+            if (std::ranges::find(things, label->first, &Entity::operator entt::entity) != things.end()) {
                 ++label;
                 continue;
             }

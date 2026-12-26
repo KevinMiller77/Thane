@@ -1,0 +1,20 @@
+Thebble: 1
+Type: ActionSet
+Id: dd4a889b-01e6-486d-8cc1-128d85e93567
+CodeName: ShowActionSet
+TypeVersion: 1
+Data:
+  Blocks: SameInputs
+  Actions:
+    - Name: StartWalking
+      Inputs:
+        - Key.Tab
+        - Pad.Start
+    - Name: PauseShow
+      Inputs:
+        - Key.Space
+        - Pad.West
+    - Name: SkipStep
+      Inputs:
+        - Key.Enter
+        - Pad.South

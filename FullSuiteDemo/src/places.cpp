@@ -1,5 +1,6 @@
 #include <places.h>
 
+#include <carrying.h>
 #include <opening.h>
 #include <walking.h>
 
@@ -10,7 +11,6 @@ namespace Demo {
     Str( Camera               );
 
     Str( Planks );
-    Str( Oil    );
     Str( Ledge  );
     Str( Rock   );
     Str( Walls  );
@@ -95,6 +95,13 @@ namespace Demo {
         return thing;
     }
 
+    static Entity AddLiftable(Scene& scene, const std::string& name, const Vec2f& place) {
+        Entity thing = AddThing(scene, name, name, place);
+        thing.AddComponent<Liftable>();
+
+        return thing;
+    }
+
     static Entity AddPerson(Scene& scene, const std::string& name, const Vec2f& place, const Vec4f& color) {
         Entity person = scene.CreateEntity(name);
         person.AddComponent<SpriteRendererComponent>(color);
@@ -112,10 +119,10 @@ namespace Demo {
         Place(entryPoint, isWest ? WestDoor : EastDoor);
 
         Entity exit = scene.CreateEntity("Exit" + side);
-        exit.AddComponent<ExitTarget>(to, isWest ? Str::East : Str::West);
-        exit.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Box({ 0.0f, 0.0f }, { ExitDepth, ExitHeight }), CollisionTags::Trigger });
+        exit.AddComponent<ExitTarget>(to, isWest ? Str::East : Str::West, isWest ? Vec2f(-1.0f, 0.0f) : Vec2f(1.0f, 0.0f));
+        exit.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Box({ isWest ? -ExitDepth : 0.0f, 0.0f }, { ExitDepth, ExitHeight }), CollisionTags::Trigger });
         exit.AddComponent<NativeScriptComponent>().Bind<LeaveThroughExit>();
-        Place(exit, { isWest ? 0.0f : MapWidth - ExitDepth, WestDoor.Y - ExitHeight * 0.5f });
+        Place(exit, { isWest ? ExitDepth : MapWidth - ExitDepth, WestDoor.Y - ExitHeight * 0.5f });
     }
 
     // Each tileset has a map of its own, and all maps of a room lie on top of each other
@@ -143,12 +150,13 @@ namespace Demo {
         AddPerson(scene, Str::Friend, { 14.0f, 8.0f }, FriendColor);
 
         AddOpenable(scene, Str::Chest, Str::Chest, { 3.0f, 8.0f }).AddComponent<PersistentComponent>();
-        AddThing(scene, Str::Key, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
+        AddLiftable(scene, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
 
-        AddThing(scene, Str::RedPotion, Str::RedPotion, { 3.0f, 4.2f }).AddComponent<PersistentComponent>();
-        AddThing(scene, Str::BluePotion, Str::BluePotion, { 6.0f, 4.2f });
+        AddLiftable(scene, Str::RedPotion, { 3.0f, 4.2f }).AddComponent<PersistentComponent>();
+        AddLiftable(scene, Str::BluePotion, { 6.0f, 4.2f });
 
-        Entity barrel = AddThing(scene, Str::Barrel, Str::Barrel, { 11.5f, 4.2f });
+        Entity barrel = AddLiftable(scene, Str::Barrel, { 11.5f, 4.2f });
+        barrel.GetComponent<Liftable>().FitsInChest = false;
         barrel.AddComponent<Hits>();
         barrel.AddComponent<PersistentComponent>();
     }
@@ -158,7 +166,7 @@ namespace Demo {
         AddDoor(scene, Str::West, true, Str::Workshop);
         AddDoor(scene, Str::East, false, Str::BoilerRoom);
 
-        AddThing(scene, Str::Key, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
+        AddLiftable(scene, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
         AddOpenable(scene, Str::Gate, Str::Gate, { 10.0f, 8.0f }).AddComponent<PersistentComponent>();
     }
 

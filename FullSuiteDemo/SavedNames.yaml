@@ -3,8 +3,11 @@
 Demo.ExitTarget:
   - Scene
   - EntryPoint
+  - Outward
 Demo.Hits:
   - Left
+Demo.Liftable:
+  - FitsInChest
 Demo.Openable:
   - Kind
   - IsOpen

@@ -10,6 +10,12 @@
 #include <save_files.h>
 
 namespace Demo {
+    Str( StartWalking );
+    Str( PauseShow    );
+    Str( SkipStep     );
+    Str( ShowShapes   );
+    Str( HideLabels   );
+
     struct Words {
         std::string Title;
         std::string Text;
@@ -29,15 +35,27 @@ namespace Demo {
         bool IsTrue = false;
     };
 
-    class Director : public Thane::Layer, public Thane::EventListener<Thane::SceneEntered, Thane::SaveFinished> {
+    class Director : public Thane::Layer,
+                     public Thane::EventListener<Thane::SceneEntered, Thane::SaveFinished>,
+                     public Thane::TriggeredListener<Str::StartWalking>,
+                     public Thane::TriggeredListener<Str::PauseShow>,
+                     public Thane::TriggeredListener<Str::SkipStep>,
+                     public Thane::TriggeredListener<Str::ShowShapes>,
+                     public Thane::TriggeredListener<Str::HideLabels> {
     public:
         Director() : Layer("Demo") {}
 
         void OnAttach() override;
         void OnUpdate(float ts) override;
-        void OnPlatformEvent(Thane::Event& event) override;
+        void OnDetach() override;
         void OnEvent(const Thane::SceneEntered& entered) override;
         void OnEvent(const Thane::SaveFinished& finished) override;
+
+        void OnEvent(const Thane::Triggered<Str::StartWalking>& action) override;
+        void OnEvent(const Thane::Triggered<Str::PauseShow>& action) override;
+        void OnEvent(const Thane::Triggered<Str::SkipStep>& action) override;
+        void OnEvent(const Thane::Triggered<Str::ShowShapes>& action) override;
+        void OnEvent(const Thane::Triggered<Str::HideLabels>& action) override;
 
     private:
         struct Label {
@@ -90,6 +108,8 @@ namespace Demo {
         void ShowLabels(Thane::Scene& scene);
         void ShowArrow(Thane::Scene& scene);
 
+        Ref<Thane::ActionSet> m_ShowActions;
+
         std::vector<Step> m_Steps;
         size_t m_Current = 0;
         float m_StepTime = 0.0f;
@@ -118,6 +138,7 @@ namespace Demo {
         bool m_IsFriendStill = false;
 
         std::map<entt::entity, Label> m_Labels;
+        bool m_AreLabelsHidden = false;
         Thane::Entity m_Arrow;
 
         Thane::Entity m_Panel;

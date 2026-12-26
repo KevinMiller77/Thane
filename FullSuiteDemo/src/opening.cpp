@@ -17,7 +17,16 @@ namespace Demo {
     }
 
     void OpenAndClose::OnUpdate(float ts) {
-        GetComponent<SpriteAnimatorComponent>().Animator->SetBool(Str::Open, GetComponent<Openable>().IsOpen);
+        AnimInstance& animator = *GetComponent<SpriteAnimatorComponent>().Animator;
+        animator.SetBool(Str::Open, GetComponent<Openable>().IsOpen);
+
+        if (!GetEntity().HasComponent<ChildrenComponent>())
+            return;
+
+        for (Entity inside : GetComponent<ChildrenComponent>().Children) {
+            if (inside.HasComponent<SpriteRendererComponent>())
+                inside.GetComponent<SpriteRendererComponent>().Hidden = animator.GetStateName() == Str::Closed;
+        }
     }
 
     void OpenAndClose::Toggle() {

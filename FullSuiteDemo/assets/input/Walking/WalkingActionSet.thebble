@@ -12,6 +12,7 @@ Data:
         - {Up: Key.W, Down: Key.S, Left: Key.A, Right: Key.D}
         - {Up: Key.Up, Down: Key.Down, Left: Key.Left, Right: Key.Right}
         - Pad.LeftStick
+        - Pad.DPad
     - Name: Attack
       Inputs:
         - Key.Space
@@ -21,3 +22,15 @@ Data:
       Inputs:
         - Key.E
         - Pad.South
+    - Name: PickUp
+      Inputs:
+        - Key.F
+        - Pad.East
+    - Name: ShowShapes
+      Inputs:
+        - Key.F1
+        - Pad.Select
+    - Name: HideLabels
+      Inputs:
+        - Key.F2
+        - Pad.North

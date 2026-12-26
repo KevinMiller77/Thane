@@ -1,5 +1,6 @@
 #include <walking.h>
 
+#include <carrying.h>
 #include <opening.h>
 #include <places.h>
 
@@ -10,6 +11,7 @@ namespace Demo {
     Str( Feet  );
 
     static constexpr float ReachRadius = 1.2f;
+    static constexpr float MostlyOutward = 0.5f;
 
     static AnimInstance& GetAnimator(Entity person) {
         return *person.GetComponent<SpriteAnimatorComponent>().Animator;
@@ -25,12 +27,24 @@ namespace Demo {
             GetAnimator(person).SetTrigger(action);
     }
 
-    void LeaveThroughExit::OnOverlapBegin(const Contact2D& contact) {
-        if (contact.AlreadyInside || !contact.Other.HasComponent<MoverComponent2D>() || Scenes::IsSwitching())
+    // Only once they stand in the exit and still walk on outward, not when they brush past it
+    void LeaveThroughExit::OnUpdate(float ts) {
+        if (Scenes::IsSwitching())
             return;
 
         const ExitTarget& target = GetComponent<ExitTarget>();
-        Scenes::Switch(target.Scene, { .EntryPoint = target.EntryPoint });
+        for (const Contact2D& contact : GetScene()->GetPhysics().GetTouching(GetEntity())) {
+            if (!contact.Other.HasComponent<MoverComponent2D>())
+                continue;
+
+            Vec2f velocity = contact.Other.GetComponent<MoverComponent2D>().Velocity;
+            const float depth = Vec2f::Dot(GetPlace(contact.Other) - GetPlace(GetEntity()), target.Outward);
+            const float outward = Vec2f::Dot(velocity, target.Outward);
+            if (depth > 0.0f && outward > velocity.Magnitude() * MostlyOutward) {
+                Scenes::Switch(target.Scene, { .EntryPoint = target.EntryPoint });
+                return;
+            }
+        }
     }
 
     void PlayerControl::OnUpdate(float ts) {
@@ -52,6 +66,11 @@ namespace Demo {
         Entity found = GetScene()->GetPhysics().FindNearest<OpenAndClose>(CollisionShape2D::Circle({ 0.0f, 0.0f }, ReachRadius), GetPlace(GetEntity()), { CollisionTags::Solid });
         if (found)
             found.GetScript<OpenAndClose>()->Toggle();
+    }
+
+    void PlayerControl::OnEvent(const Triggered<Str::PickUp>& action) {
+        if (!IsActing(GetEntity()))
+            PickUpOrPutDown(GetEntity());
     }
 
     void RegisterWalking() {
