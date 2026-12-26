@@ -1,0 +1,27 @@
+var searchData=
+[
+  ['game_0',['game',['../how_do_i.html#autotoc_md257',1,'...pause the game?'],['../how_do_i.html#autotoc_md260',1,'...save the game?'],['../save_files.html#autotoc_md226',1,'A new version of your game'],['../install.html#autotoc_md3',1,'Make your game']]],
+  ['game_20is_20running_1',['...spawn an entity while the game is running?',['../how_do_i.html#autotoc_md248',1,'']]],
+  ['game_20runs_2',['Add scripts while the game runs',['../scripts.html#autotoc_md88',1,'']]],
+  ['game_20that_20something_20happened_3',['...tell the rest of the game that something happened?',['../how_do_i.html#autotoc_md246',1,'']]],
+  ['game_20to_20a_20friend_4',['...give my game to a friend?',['../how_do_i.html#autotoc_md262',1,'']]],
+  ['gamepad_5',['gamepad',['../how_do_i.html#autotoc_md242',1,'...support a gamepad?'],['../actions.html#autotoc_md147',1,'A lost gamepad']]],
+  ['gamepads_6',['Gamepads',['../actions.html#autotoc_md138',1,'']]],
+  ['gamepads_7',['Actions and gamepads',['../actions.html',1,'guides']]],
+  ['games_8',['Side-view games',['../roadmap.html#autotoc_md268',1,'']]],
+  ['gets_20an_20event_9',['Who gets an event',['../input.html#autotoc_md135',1,'']]],
+  ['getting_20started_10',['Getting Started',['../getting_started.html',1,'']]],
+  ['give_20a_20sound_20a_20place_11',['Give a sound a place',['../audio.html#autotoc_md162',1,'']]],
+  ['give_20it_20to_20the_20player_12',['7. Give it to the player',['../animation.html#autotoc_md36',1,'']]],
+  ['give_20my_20game_20to_20a_20friend_13',['...give my game to a friend?',['../how_do_i.html#autotoc_md262',1,'']]],
+  ['give_20the_20player_20feet_14',['3. Give the player feet',['../walls.html#autotoc_md52',1,'']]],
+  ['glsl_15',['raw/shaders/Flash.glsl',['../custom_shader.html#autotoc_md202',1,'']]],
+  ['go_20back_16',['Go back',['../keeping_things.html#autotoc_md219',1,'']]],
+  ['go_20on_20where_20you_20left_20off_17',['Go on where you left off',['../save_files.html#autotoc_md223',1,'']]],
+  ['go_20through_20every_20entity_20with_20a_20component_18',['Go through every entity with a component',['../entities.html#autotoc_md82',1,'']]],
+  ['go_20to_20another_20scene_19',['Go to another scene',['../switching_scenes.html#autotoc_md180',1,'']]],
+  ['go_20to_20another_20scene_20',['...go to another scene?',['../how_do_i.html#autotoc_md256',1,'']]],
+  ['ground_21',['ground',['../tile_map.html#autotoc_md43',1,'3. Cover the ground'],['../tile_map.html#autotoc_md45',1,'5. Put things on the ground']]],
+  ['group_20the_20directions_22',['4. Group the directions',['../animation.html#autotoc_md33',1,'']]],
+  ['guides_23',['Guides',['../guides.html',1,'']]]
+];

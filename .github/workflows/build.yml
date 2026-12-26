@@ -2,7 +2,9 @@ name: Build
 
 on:
   push:
+    paths-ignore: [Wiki/**]
   pull_request:
+    paths-ignore: [Wiki/**]
 
 jobs:
   macos:

@@ -1,0 +1,26 @@
+var class_thane_1_1_scene_camera =
+[
+    [ "ProjectionType", "class_thane_1_1_scene_camera.html#ad4ebe5cf578bff74ffce87940abb8f0f", null ],
+    [ "SceneCamera", "class_thane_1_1_scene_camera.html#a7f48f2eaf29a4e7808cd7a4a218c33cc", null ],
+    [ "SetOrthographic", "class_thane_1_1_scene_camera.html#ae97fe411bfd3695b3706bcfcd6fb892b", null ],
+    [ "SetPerspective", "class_thane_1_1_scene_camera.html#aca584c8dfd02ab5fd31c12ed677b7ab1", null ],
+    [ "SetViewportSize", "class_thane_1_1_scene_camera.html#a07355731bd6227b054a061e47aaf2d70", null ],
+    [ "GetViewSize", "class_thane_1_1_scene_camera.html#a45321e784f2ad7ccab46a63a6e4ce8f9", null ],
+    [ "RoundToPixels", "class_thane_1_1_scene_camera.html#a30a8c2c75d14fdbb000b25651cb7ee3f", null ],
+    [ "GetPerspectiveVerticalFOV", "class_thane_1_1_scene_camera.html#a1431d3ff41d9fefc0290a60ec676776c", null ],
+    [ "SetPerspectiveVerticalFOV", "class_thane_1_1_scene_camera.html#a8c984cee25c61d5a8fb2bfb68143e095", null ],
+    [ "GetPerspectiveNearClip", "class_thane_1_1_scene_camera.html#a1a5998b980cbfe8ecb59b0e747debaab", null ],
+    [ "SetPerspectiveNearClip", "class_thane_1_1_scene_camera.html#a815c3224549031a26d8a38e74b1db310", null ],
+    [ "GetPerspectiveFarClip", "class_thane_1_1_scene_camera.html#a75d4813b071d5348290f075ee69daf88", null ],
+    [ "SetPerspectiveFarClip", "class_thane_1_1_scene_camera.html#ac52d4546b3f0808b44a615db5c14db3b", null ],
+    [ "GetOrthographicSize", "class_thane_1_1_scene_camera.html#ac3aa033416fae852129f215f6d061ffd", null ],
+    [ "SetOrthographicSize", "class_thane_1_1_scene_camera.html#a297772ce9278d9a4d4603b392cf72d64", null ],
+    [ "GetOrthographicNearClip", "class_thane_1_1_scene_camera.html#a9819030e3f2d62522128d01e7eb45b5a", null ],
+    [ "SetOrthographicNearClip", "class_thane_1_1_scene_camera.html#a764ab01d135ab8ad74a0d1dd09dc5ff1", null ],
+    [ "GetOrthographicFarClip", "class_thane_1_1_scene_camera.html#a85afab32b5221b9da7df40a76c187c63", null ],
+    [ "SetOrthographicFarClip", "class_thane_1_1_scene_camera.html#a8a67f4bc3e8374dbf7646e72738ff17f", null ],
+    [ "SetFixedAspectRatio", "class_thane_1_1_scene_camera.html#a90a607dfc49fbe185f70a41e9bcc31e7", null ],
+    [ "GetFixedAspectRatio", "class_thane_1_1_scene_camera.html#a81da292939c7b5702af40f1d7070b10c", null ],
+    [ "GetProjectionType", "class_thane_1_1_scene_camera.html#a1ed5d528c52c572768198631e144bd7a", null ],
+    [ "SetProjectionType", "class_thane_1_1_scene_camera.html#a00b73eeef8fba38310658e00a7fbcc6c", null ]
+];
