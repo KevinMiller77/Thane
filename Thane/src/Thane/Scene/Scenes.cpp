@@ -172,6 +172,7 @@ namespace Thane {
             Storage::Restore(*snapshot);
 
         s_Scenes.Current = source.File ? source.File->CreateScene() : CreateRef<Scene>(RenderPassSpecification());
+        s_Scenes.Current->SetName(source.Name);
         s_Scenes.CurrentName = source.Name;
         s_Scenes.Entry = entry;
         s_Scenes.EntryPointWarnings.clear();

@@ -30,6 +30,8 @@ namespace Thane{
     class Scene
     {
     public:
+        static constexpr char DefaultName[] = "Scene";
+
         Scene(RenderPassSpecification sceneRenderSpec);
         ~Scene();
 
@@ -43,6 +45,9 @@ namespace Thane{
         void RemoveEntity(const Entity entity);
         Entity FindEntity(const GUID& id);
         Entity FindPersistent(const std::string& name);
+
+        const std::string& GetName() const { return m_Name; }
+        void SetName(const std::string& name) { m_Name = name; }
 
         Entity GetMainCamera();
         void SetMainCamera(Entity entity);
@@ -124,6 +129,7 @@ namespace Thane{
         void FitToViewport(CameraComponent& camera);
         void UpdateCameras(float ts);
         void PlaceMainCamera();
+        void WarnWithoutCamera();
         void OnCameraAdded(entt::registry& registry, entt::entity entity);
         void OnCameraRemoved(entt::registry& registry, entt::entity entity);
 
@@ -161,12 +167,15 @@ namespace Thane{
         // Kept until no script is running, because one may have removed itself
         std::vector<Scope<NativeScript>> m_DestroyedScripts;
 
+        std::string m_Name = DefaultName;
+
         uint32_t m_ViewportWidth = 0;
         uint32_t m_ViewportHeight = 0;
 
         std::vector<entt::entity> m_CamerasByAge;
         entt::entity m_MainCamera = entt::null;
         Mat4f m_MainCameraTransform = Mat4f(1.0f);
+        bool m_HasWarnedAboutCamera = false;
 
         Ref<RenderPass> m_RenderPass = nullptr;
 

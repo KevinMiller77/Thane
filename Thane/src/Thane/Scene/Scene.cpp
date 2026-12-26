@@ -397,7 +397,7 @@ namespace Thane {
 
 			if (!camToUse.IsValid())
 			{
-                LOG_ERR("[Scene] There is no main camera\n");
+				BeginScene(target, Mat4f(1.0f));
 				return;
 			}
 
@@ -743,7 +743,10 @@ namespace Thane {
     {
 		THN_PROFILE_FUNCTION();
 		if (m_IsPaused)
+		{
+			WarnWithoutCamera();
 			return;
+		}
 
 		MatchWindowSize();
 
@@ -775,6 +778,7 @@ namespace Thane {
 		}
 
 		PlaceMainCamera();
+		WarnWithoutCamera();
 	}
 
 	// The window and cameras can change while no update runs, such as in a pause
@@ -786,14 +790,14 @@ namespace Thane {
 		m_Registry.view<CameraComponent>().each([this](auto entity, auto& camera) { FitToViewport(camera); });
 		PlaceMainCamera();
 
-		if (m_MainCamera == entt::null)
-			return;
-
 		PreparePostPasses();
 		bool drawsPostEffects = !m_PostEffects.empty() && m_PostPasses[0];
+		const Ref<RenderPass>& target = drawsPostEffects ? m_PostPasses[0] : m_RenderPass;
 
-		BeginScene(drawsPostEffects ? m_PostPasses[0] : m_RenderPass);
-		Render();
+		BeginScene(target);
+		if (m_MainCamera != entt::null)
+			Render();
+
 		if (!drawsPostEffects)
 			RenderScreenOverlay();
 		EndScene();
@@ -841,6 +845,35 @@ namespace Thane {
 		}
 
 		m_MainCameraTransform = drawn.GetTransformation();
+	}
+
+	template <typename T>
+	static bool IsAnyInWorld(Scene& scene)
+	{
+		auto view = scene.GetView<T>();
+		return std::any_of(view.begin(), view.end(), [&scene](entt::entity handle)
+		{
+			Entity root(handle, &scene);
+			while (Entity parent = root.GetParent())
+				root = parent;
+
+			return !root.HasComponent<ScreenOverlayComponent>();
+		});
+	}
+
+	// A menu can do without one. Anything in the world would be missing without a word
+	void Scene::WarnWithoutCamera()
+	{
+		if (m_MainCamera != entt::null || m_HasWarnedAboutCamera)
+			return;
+
+		bool isWorldEmpty = !IsAnyInWorld<SpriteRendererComponent>(*this) && !IsAnyInWorld<TileMapComponent>(*this)
+			&& !IsAnyInWorld<TextComponent>(*this) && !IsAnyInWorld<MeshComponent>(*this);
+		if (isWorldEmpty)
+			return;
+
+		m_HasWarnedAboutCamera = true;
+		LOG_WRN("[Scene] %s has no camera, so only its screen overlay is drawn. Add one with CreateEntity(\"Camera\").AddComponent<CameraComponent>()\n", m_Name.c_str());
 	}
 
 	// A framebuffer keeps the color it was made with, so the post passes are made again

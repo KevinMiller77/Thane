@@ -3,6 +3,7 @@
 #include <Thane.h>
 
 #include "error_log.h"
+#include "warning_log.h"
 
 using namespace Thane;
 
@@ -105,6 +106,52 @@ TEST_SUITE("Main camera") {
         Entity next = scene.CreateEntity(Str::Cutscene);
         next.AddComponent<CameraComponent>();
         CHECK(scene.GetMainCamera() == next);
+    }
+
+    TEST_CASE("A scene that needs a camera and has none says so once") {
+        WarningLog log;
+        Scene scene { RenderPassSpecification() };
+        Entity parent = scene.CreateEntity("Parent");
+        Entity shown = scene.CreateEntity("Shown");
+        shown.SetParent(parent);
+
+        SUBCASE("A sprite") { shown.AddComponent<SpriteRendererComponent>(); }
+        SUBCASE("A map")    { shown.AddComponent<TileMapComponent>(CreateRef<TileMap>()); }
+        SUBCASE("A text")   { shown.AddComponent<TextComponent>("Hello"); }
+        SUBCASE("A mesh")   { shown.AddComponent<MeshComponent>(); }
+
+        SUBCASE("A scene that begins paused") {
+            shown.AddComponent<SpriteRendererComponent>();
+            scene.SetPaused(true);
+        }
+
+        scene.SetName("Meadow");
+        scene.OnUpdateRuntime(0.1f);
+        scene.OnUpdateRuntime(0.1f);
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings.front().find("Meadow has no camera") != std::string::npos);
+    }
+
+    TEST_CASE("A scene that needs no camera says nothing") {
+        WarningLog log;
+        Scene scene { RenderPassSpecification() };
+        scene.CreateEntity("Logic");
+
+        SUBCASE("A menu on the screen overlay") {
+            Entity menu = scene.CreateEntity("Menu");
+            menu.AddComponent<ScreenOverlayComponent>();
+            Entity title = scene.CreateEntity("Title");
+            title.AddComponent<TextComponent>("Hello");
+            title.SetParent(menu);
+        }
+
+        SUBCASE("With a camera") {
+            scene.CreateEntity("Tree").AddComponent<SpriteRendererComponent>();
+            scene.CreateEntity(Str::Hero).AddComponent<CameraComponent>();
+        }
+
+        scene.OnUpdateRuntime(0.1f);
+        CHECK(log.Warnings.empty());
     }
 
     TEST_CASE("What can't be the main camera is refused") {

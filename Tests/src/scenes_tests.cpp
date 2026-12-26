@@ -97,6 +97,7 @@ TEST_SUITE("Scenes") {
         Game game;
         Scenes::Start();
         CHECK(Scenes::GetCurrentName() == Str::Town);
+        CHECK(Scenes::GetCurrent()->GetName() == Str::Town);
         CHECK(s_Heard == "Build OnCreate ");
 
         Scenes::Shutdown();
