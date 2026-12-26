@@ -13,8 +13,8 @@ Str( Player );
 Str( Camera );
 Str( Edge   );
 
-Str( Sway   );
-Str( Time   );
+Str( SwayMaterial );
+Str( Time         );
 
 static AABB2D GetMapBounds(Scene& scene) {
     Entity map(*scene.GetView<TileMapComponent>().begin(), &scene);
@@ -53,7 +53,7 @@ public:
     GameLayer() : Layer("GameLayer") {}
 
     void OnAttach() override {
-        m_Sway = AssetManager::Load<Material>(Str::Sway);
+        m_Sway = AssetManager::Load<Material>(Str::SwayMaterial);
     }
 
     void OnDetach() override {

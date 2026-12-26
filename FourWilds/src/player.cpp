@@ -4,10 +4,10 @@
 
 using namespace Thane;
 
-Str( Player );
-Str( Feet   );
-Str( Speed  );
-Str( Step   );
+Str( PlayerStateMachine );
+Str( Feet               );
+Str( Speed              );
+Str( Step               );
 
 namespace Player {
     void Movement::OnUpdate(float ts) {
@@ -43,7 +43,7 @@ namespace Player {
 
     EPlayer::EPlayer(Thane::Entity entity) : Entity(entity) {
         AddComponent<SpriteRendererComponent>();
-        AddComponent<SpriteAnimatorComponent>(AssetManager::Load<AnimStateMachine>(Str::Player));
+        AddComponent<SpriteAnimatorComponent>(AssetManager::Load<AnimStateMachine>(Str::PlayerStateMachine));
         AddComponent<MovementInfo>();
 
         AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Capsule({ -0.095f, 0.1f }, { 0.095f, 0.1f }, 0.125f), CollisionTags::Body, Str::Feet });

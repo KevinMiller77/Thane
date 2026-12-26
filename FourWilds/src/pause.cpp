@@ -2,16 +2,17 @@
 
 using namespace Thane;
 
-Str( Title  );
-Str( Paused );
+Str( TitleFont      );
+Str( PauseActionSet );
+Str( Paused         );
 
 namespace Pause {
     static const Vec4f s_Shade = { 0.0f, 0.0f, 0.0f, 0.5f };
 
     Paused::Paused() {
         PausesBelow = true;
-        ActionSets = { AssetManager::Load<ActionSet>(Str::Pause) };
-        m_Font = AssetManager::Load<FontAsset>(Str::Title);
+        ActionSets = { AssetManager::Load<ActionSet>(Str::PauseActionSet) };
+        m_Font = AssetManager::Load<FontAsset>(Str::TitleFont);
     }
 
     void Paused::OnDraw(const Vec2f& screenSize) {
