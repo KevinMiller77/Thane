@@ -8,5 +8,7 @@ PlayerFolder: Full Suite Demo
 Collision:
   Tags:
     - Water
+    - Oil
   Block:
     - [Water, Body]
+    - [Oil, Body]

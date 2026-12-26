@@ -1,0 +1,41 @@
+{
+  "kinds": {
+    "W": {
+      "set": "Walls",
+      "height": 32,
+      "shape": "square",
+      "under": "ol"
+    },
+    "P": {
+      "set": "Planks",
+      "shape": "square",
+      "under": "W"
+    },
+    "O": {
+      "set": "Oil",
+      "shape": "waves",
+      "under": "o"
+    },
+    "L": {
+      "set": "Ledge",
+      "height": 16,
+      "shape": "square",
+      "under": "l"
+    }
+  },
+  "corners": [
+    "WWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWlllWWWWooWWW",
+    "WW.......LLL....OO.WW",
+    "WW.......LLL....OO.WW",
+    "WW.................WW",
+    "PPPPPPPPPPPPPPPPPPPPP",
+    "PPPPPPPPPPPPPPPPPPPPP",
+    "PPPPPPPPPPPPPPPPPPPPP",
+    "WW.................WW",
+    "WW.................WW",
+    "WW.................WW",
+    "WWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWW"
+  ]
+}

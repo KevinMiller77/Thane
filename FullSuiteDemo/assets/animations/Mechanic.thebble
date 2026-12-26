@@ -1,0 +1,54 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: a379f786-34f8-42c0-a351-4c6bb41e5d52
+CodeName: Mechanic
+TypeVersion: 1
+Data:
+  AnimSet: c6ebb3f5-5933-4e6b-9b35-2c20d516f508
+  EntryState: Idle
+  States:
+    - Name: Idle
+      Sequence: Idle
+      PlayRate: 1
+    - Name: Walk
+      Sequence: Walk
+      PlayRate: 1
+    - Name: Use
+      Sequence: Use
+      PlayRate: 1
+    - Name: Attack
+      Sequence: Attack
+      PlayRate: 1
+  Transitions:
+    - From: Idle
+      To: Attack
+      Conditions:
+        - {Type: Trigger, Param: Attack}
+    - From: Idle
+      To: Use
+      Conditions:
+        - {Type: Trigger, Param: Use}
+    - From: Walk
+      To: Attack
+      Conditions:
+        - {Type: Trigger, Param: Attack}
+    - From: Walk
+      To: Use
+      Conditions:
+        - {Type: Trigger, Param: Use}
+    - From: Idle
+      To: Walk
+      Conditions:
+        - {Type: Float, Param: Speed, Compare: ">", Value: 0.1}
+    - From: Walk
+      To: Idle
+      Conditions:
+        - {Type: Float, Param: Speed, Compare: <=, Value: 0.1}
+    - From: Attack
+      To: Idle
+      Conditions:
+        - {Type: SequenceEnded}
+    - From: Use
+      To: Idle
+      Conditions:
+        - {Type: SequenceEnded}

@@ -1,0 +1,64 @@
+{
+  "tilesets": {
+    "Planks": "Solid",
+    "Oil": "Oil",
+    "Ledge": "Solid",
+    "Rock": "Solid",
+    "Walls": "Solid"
+  },
+  "rooms": [
+    "Workshop",
+    "Cave",
+    "Boiler Room"
+  ],
+  "things": {
+    "Chest": {
+      "deep": 14
+    },
+    "Open Chest": {
+      "deep": 14
+    },
+    "Barrel": {
+      "deep": 12
+    },
+    "Gate": {
+      "deep": 10
+    },
+    "Open Gate": {},
+    "Key": {},
+    "Red Potion": {},
+    "Blue Potion": {}
+  },
+  "people": {
+    "Mechanic": {
+      "pivot": [
+        42,
+        12
+      ],
+      "animations": {
+        "Idle": {
+          "speed": 6,
+          "loop": true
+        },
+        "Walk": {
+          "speed": 12,
+          "loop": true
+        },
+        "Use": {
+          "speed": 12,
+          "loop": false
+        },
+        "Attack": {
+          "speed": 16,
+          "loop": false,
+          "notifies": [
+            {
+              "frame": 4,
+              "name": "Hit"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

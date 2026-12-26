@@ -1,0 +1,51 @@
+{
+  "kinds": {
+    "W": {
+      "set": "Walls",
+      "height": 32,
+      "shape": "cut",
+      "under": "ol"
+    },
+    "P": {
+      "set": "Planks",
+      "shape": "diagonal"
+    },
+    "O": {
+      "set": "Oil",
+      "shape": "round",
+      "under": "o"
+    },
+    "L": {
+      "set": "Ledge",
+      "height": 16,
+      "shape": "diagonal",
+      "under": "l"
+    },
+    "M": {
+      "set": "Ledge",
+      "height": 8,
+      "shape": "round",
+      "name": "Low ledge"
+    },
+    "S": {
+      "set": "Rock",
+      "height": 32,
+      "shape": "waves"
+    }
+  },
+  "corners": [
+    "WWWWWWWWWWWWWWWWWWWWW",
+    "WWWWllllWWWWWWooooWWW",
+    "WW..LLLL......OOOO.WW",
+    "WW..LLLL......OOOO.WW",
+    "WW.................WW",
+    "PPPPPPP..WWW..PPPPPPP",
+    "PPPPPPP..WWW..PPPPPPP",
+    "PPPPPPP.......PPPPPPP",
+    "WW.................WW",
+    "WW..SSS.......MMM..WW",
+    "WW.................WW",
+    "WWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWW"
+  ]
+}

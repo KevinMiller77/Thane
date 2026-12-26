@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: c6ebb3f5-5933-4e6b-9b35-2c20d516f508
+CodeName: Mechanic Set
+TypeVersion: 1
+Data:
+  Sequences:
+    Idle: bfdc9e5e-57e0-4a47-9568-e5c1096759de
+    Walk: f75a73b2-26f0-4ab9-98ad-09a445c4c6de
+    Use: b5326d12-6759-4f9c-8577-1915c5dee80e
+    Attack: ac7d6ec7-0713-4475-a091-02993b55abb2

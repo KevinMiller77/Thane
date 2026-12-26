@@ -158,8 +158,8 @@ and [doctest].
 Thane is under the [Apache License 2.0](LICENSE). You can use it in commercial and
 closed-source games.
 
-The game's art in `FourWilds/raw/textures` is not included:
-[all rights reserved](FourWilds/raw/textures/LICENSE). Third-party libraries and
+The art in `FourWilds/raw/textures` and `FullSuiteDemo/raw/textures` is not included:
+[all](FourWilds/raw/textures/LICENSE) [rights reserved](FullSuiteDemo/raw/textures/LICENSE). Third-party libraries and
 the built-in font keep their own licenses.
 
 The pictures of keys and buttons are from [Input Prompts] by Kenney, who gives them away

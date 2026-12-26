@@ -1,0 +1,57 @@
+{
+  "project": "f17455c3-236c-4733-b7b8-e6d7edcf6ab8",
+  "tile_size": 32,
+  "view": "low top-down",
+  "floor": "dark teal iron floor of small square plates, an even grid of two plates across and two plates down in every tile, thin dark seams, tiny rivets",
+  "sets": [
+    {
+      "name": "Planks",
+      "kind": "built",
+      "ground": "dark brown wooden floor planks",
+      "border": "a thin copper border strip",
+      "walkable": true,
+      "seed": 5,
+      "id": "310d46fa-bdae-4708-8b94-59fd1b435348"
+    },
+    {
+      "name": "Oil",
+      "kind": "natural",
+      "pool": true,
+      "ground": "thick black oil, glossy, with short amber and teal highlights on its surface",
+      "border": "a thin brass rim",
+      "walkable": false,
+      "seed": 5,
+      "id": "223e18c4-6a87-403a-afe3-076303a3df4c"
+    },
+    {
+      "name": "Walls",
+      "kind": "built",
+      "wall": 32,
+      "ground": "plain almost black stone, the top of a thick wall",
+      "border": "dark teal brick wall, one straight copper pipe running along the middle",
+      "walkable": false,
+      "seed": 5,
+      "id": "d45dc65f-5064-471a-87c4-ffc6cd5dbe39"
+    },
+    {
+      "name": "Ledge",
+      "kind": "built",
+      "wall": 16,
+      "ground": "light teal steel plate, smooth, the bright flat top of a low platform",
+      "border": "dark teal brick face, one row of bricks, a thin copper edge along the top",
+      "walkable": false,
+      "seed": 5,
+      "id": "91d5c177-3dbe-444b-8c6d-35bed89aec45"
+    },
+    {
+      "name": "Rock",
+      "kind": "natural",
+      "wall": 32,
+      "ground": "plain almost black rock, the flat top of a cliff",
+      "border": "rough natural rock cliff face, dark teal grey stone with cracks",
+      "walkable": false,
+      "seed": 5,
+      "id": "08399a80-587e-403a-bdef-86114a5f0a64"
+    }
+  ]
+}
