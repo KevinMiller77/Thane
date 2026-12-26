@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 406b8a99-2ebf-44bf-a645-5e89d7936ad6
+CodeName: GateOpenAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 1f799b4b-35b0-473c-a39a-d7bcdb14fa22
+  FramesPerSecond: 1
+  Loop: false

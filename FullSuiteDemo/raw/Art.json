@@ -12,19 +12,39 @@
     "BoilerRoom"
   ],
   "things": {
-    "ChestClosed": {
-      "deep": 14
-    },
-    "ChestOpen": {
-      "deep": 14
+    "Chest": {
+      "deep": 14,
+      "states": [
+        "Closed",
+        "Open"
+      ],
+      "animations": {
+        "Opening": {
+          "from": "Closed",
+          "to": "Open",
+          "back": "Closing",
+          "speed": 14
+        }
+      }
     },
     "Barrel": {
       "deep": 12
     },
-    "GateClosed": {
-      "deep": 10
+    "Gate": {
+      "deep": 10,
+      "states": [
+        "Closed",
+        "Open"
+      ],
+      "animations": {
+        "Opening": {
+          "from": "Closed",
+          "to": "Open",
+          "back": "Closing",
+          "speed": 14
+        }
+      }
     },
-    "GateOpen": {},
     "Key": {},
     "RedPotion": {},
     "BluePotion": {}

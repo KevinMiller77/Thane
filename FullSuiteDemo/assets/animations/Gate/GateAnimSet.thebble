@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: b88ab767-03bc-4a09-a164-246a75b592f5
+CodeName: GateAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Closed: 30662cc6-abb3-4d7d-a8bf-e31fb555557c
+    Open: 406b8a99-2ebf-44bf-a645-5e89d7936ad6
+    Opening: 6b3f0dd4-a63b-49bf-bb20-b1707cb8be2c
+    Closing: 57708a62-98d1-46a1-a7f4-b8408fca05c9

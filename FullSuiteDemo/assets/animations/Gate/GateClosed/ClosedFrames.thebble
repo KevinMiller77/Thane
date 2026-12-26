@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: cba57ebe-8a16-456a-acfc-7b71b38313ab
+CodeName: GateClosedFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 01180189-bb43-42ad-ab27-bf68dbf1f090

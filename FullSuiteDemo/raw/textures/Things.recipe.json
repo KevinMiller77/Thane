@@ -1,0 +1,133 @@
+{
+  "project": "f17455c3-236c-4733-b7b8-e6d7edcf6ab8",
+  "view": "low top-down",
+  "look": "pixel art, clean dark outline, limited palette of brass, copper, dark teal and warm amber",
+  "things": {
+    "Chest": {
+      "size": 48,
+      "states": {
+        "Closed": {
+          "words": "A closed steampunk treasure chest facing the viewer straight on, symmetrical, only the front face and the top of the lid visible, no side visible, dark wood, brass bands, round gear lock in the middle",
+          "id": "4c8a5cf5-d178-4263-af3d-a8d1d802d8b3"
+        },
+        "Open": {
+          "words": "Open the lid of this chest. Only the lid changes: it is hinged at the back, swung all the way up, and stands upright above and behind the box, using the empty space above. Its inner side is dark and plain, its rim is a plain brass edge, and the lid has no lock and no ring: the one round gear lock stays on the front of the box. The dark empty inside of the box shows between the box and the lid. Everything below the lid is exactly the same as before, pixel for pixel: the front of the box keeps its full height and width, the brass and red band along its top edge stays at the same height, and the round gear lock, the two side brackets, the four corner pieces, the rivets and the bottom band all stay in the same place and at the same size. The box does not get shorter, lower or smaller.",
+          "stays": [
+            [
+              0,
+              28,
+              64,
+              64
+            ]
+          ],
+          "id": "f92cd906-fb34-42ef-84a7-6e35d0f0cfcf"
+        }
+      },
+      "animations": {
+        "Opening": {
+          "from": "Closed",
+          "to": "Open",
+          "words": "Only the lid moves. It is already moving in the first frame and swings up and back on the hinge at its rear edge at a steady speed, a little further in every frame, until it stands upright behind the box. The box below the lid does not move or change at all: its front keeps the same height, the brass and red band on its top edge stays where it is, and so do the round lock, the side brackets, the rivets and the feet",
+          "id": "86867881-4358-4270-bd33-76dc54986c03"
+        }
+      },
+      "canvas": 64
+    },
+    "Gate": {
+      "size": 64,
+      "states": {
+        "Closed": {
+          "words": "A closed heavy iron gate with brass gears and copper pipes, seen from the front",
+          "id": "20633c9b-2e0a-4016-85c7-460286d97eab"
+        },
+        "Open": {
+          "words": "Open both doors of this gate completely. Each door has turned a full 90 degrees on its hinge, away from the viewer, so it is seen exactly from its edge: only a thin upright strip, about 4 pixels wide, dark teal with a brass edge, directly against the inner side of its pillar. No door surface, no slanted top and no handle is visible. The whole wide space between the two pillars is empty and see-through, from top to bottom. The two round brass pillars with their ball tops and their bases are exactly the same as before, pixel for pixel: same place, same height, same width.",
+          "stays": [
+            [
+              0,
+              0,
+              14,
+              64
+            ],
+            [
+              50,
+              0,
+              64,
+              64
+            ]
+          ],
+          "id": "58ac3404-c606-4307-a4d7-99c22f35ccc0"
+        }
+      },
+      "animations": {
+        "Opening": {
+          "from": "Closed",
+          "to": "Open",
+          "words": "Only the two doors move. They are already moving in the first frame and swing away from the viewer on the hinges at their pillars at a steady speed, each door getting narrower in every frame, until only its thin edge is left beside its pillar and the way is completely free. The two brass pillars do not move or change at all",
+          "id": "4864bce3-1870-43d3-895e-4c906b8ccdf8"
+        }
+      }
+    },
+    "Barrel": {
+      "size": 48,
+      "states": {
+        "Base": {
+          "words": "A riveted copper barrel standing upright, brass bands, a small round pressure gauge on its front",
+          "id": "8908e8ba-739c-47a2-a9b0-985e92b7e354"
+        }
+      }
+    },
+    "Key": {
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "A large brass key with a gear-shaped handle",
+          "id": "9879bee3-a2ff-4c7b-8889-b558fb4b6db9"
+        }
+      }
+    },
+    "RedPotion": {
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "A small glass flask of glowing red liquid with a brass cap",
+          "id": "de607d84-40b8-4c50-b3ba-ce45c3b189be"
+        }
+      }
+    },
+    "BluePotion": {
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "A small glass flask of glowing blue liquid with a brass cap",
+          "id": "0220a434-7ceb-4244-9c05-e522ce5ef265"
+        }
+      }
+    }
+  },
+  "people": {
+    "Mechanic": {
+      "size": 64,
+      "id": "bd1a4339-db2e-43c9-8042-51f6babf59be",
+      "words": "A young steampunk mechanic, full body, short and sturdy. Round brass goggles pushed up on messy copper-red hair, soot on the cheeks. Dark teal work coat with brass buttons, brown leather apron, thick gloves, heavy boots. A small brass steam tank on the back with one glowing amber gauge",
+      "animations": {
+        "Idle": {
+          "words": "idle breathing",
+          "id": "b10d3de4-83f6-45d0-bce8-38a4baa4216d"
+        },
+        "Walk": {
+          "words": "walking",
+          "id": "33c8a801-bb9c-40c4-a4fe-cd55af3711cb"
+        },
+        "Use": {
+          "words": "reaching forward and pulling a heavy lever down",
+          "id": "91d76983-eeb5-41bd-ba60-d1dbe4e87045"
+        },
+        "Attack": {
+          "words": "heavy melee attack with a big brass wrench held in both hands, planted wide stance, no stepping: lifts it overhead, slams it down hard in front, short recovery back to a ready stance",
+          "id": "ab89d978-fae2-4f26-a9c0-47271b68f8b9"
+        }
+      }
+    }
+  }
+}

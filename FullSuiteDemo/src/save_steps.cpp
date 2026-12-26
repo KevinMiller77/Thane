@@ -1,4 +1,5 @@
 #include <director.h>
+#include <opening.h>
 
 #include <algorithm>
 
@@ -121,7 +122,9 @@ namespace Demo {
 
     void Director::WriteBoxInBox() {
         Do({ Titles::Box, "A box is made. The key goes into it, and a jewel that nobody asked to keep.", "key.SetParent( box );" }, ReadSeconds, [] {
-            Entity box = AddKept(Str::Box, SpriteNames::OpenChest, { 12.0f, 7.0f });
+            Entity box = AddOpenable(*Scenes::GetCurrent(), Str::Box, Str::Chest, { 12.0f, 7.0f });
+            box.AddComponent<PersistentComponent>();
+            SetOpen(box, true);
             PutInto(FindByName(Str::Key), box, InChestPlace);
             PutInto(AddThing(*Scenes::GetCurrent(), Str::Jewel, Str::BluePotion, {}), box, { 0.4f, 0.3f });
         });
@@ -160,7 +163,6 @@ namespace Demo {
 
         Do({ Titles::Changes, "The picture is back. The barrel is turned, and twice as big.", "transform.Rotation.Z = 0.7f;" }, ReadSeconds, [] {
             FindPersistent(Str::Gate).AddComponent<SpriteRendererComponent>();
-            ShowSprite(FindPersistent(Str::Gate), SpriteNames::ClosedGate);
 
             auto& transform = FindPersistent(Str::Barrel).GetComponent<TransformComponent>();
             transform.Rotation.Z = 0.7f;

@@ -4,12 +4,12 @@ Id: 09f4ab27-7c86-44b7-ad20-39c601bf2b29
 CodeName: ChestOpenSprite
 TypeVersion: 1
 Data:
-  Texture: 9adefb11-88dc-4b33-bc83-4a155e36a5cd
-  Region: [0, 0, 48, 48]
-  Pivot: [24, 8]
+  Texture: 8560235d-d971-4433-b072-2053126f01ad
+  Region: [64, 0, 64, 64]
+  Pivot: [32, 15]
   PixelsPerUnit: 32
   Colliders:
     - Name: Box
       Tag: Solid
       Type: Polygon
-      Points: [[5, 8], [43, 8], [43, 22], [5, 22]]
+      Points: [[12, 15], [52, 15], [52, 29], [12, 29]]

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 1293f630-c998-439e-8618-dc06973bc332
+CodeName: ChestClosedFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 24dc4ff0-56fb-451b-a06c-946b562eeeda

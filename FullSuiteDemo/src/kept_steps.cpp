@@ -1,4 +1,5 @@
 #include <director.h>
+#include <opening.h>
 #include <walking.h>
 
 #include <algorithm>
@@ -59,7 +60,7 @@ namespace Demo {
         Walk({ Titles::Chest, "...and puts it into the chest." }, { 4.2f, 7.8f });
         Do({ Titles::Chest, "...and puts it into the chest. Is it still in there when we come back?", "key.SetParent( chest );" }, 5.0f, [] {
             PutInto(FindPersistent(Str::Key), FindPersistent(Str::Chest), InChestPlace);
-            ShowSprite(FindPersistent(Str::Chest), SpriteNames::OpenChest);
+            SetOpen(FindPersistent(Str::Chest), true);
         });
 
         SaveAndLoad(Titles::Chest, "a key in the chest");
@@ -95,7 +96,7 @@ namespace Demo {
             Entity key = FindPersistent(Str::Key);
             m_CarriedKeyID = GetIDText(key);
             PutInto(key, FindPersistent(Str::Hero), CarriedPlace);
-            ShowSprite(FindPersistent(Str::Chest), SpriteNames::ClosedChest);
+            SetOpen(FindPersistent(Str::Chest), false);
         });
         Travel({ Titles::Carry, "To the cave with it." }, Str::Cave);
         SaveAndLoad(Titles::Carry, "a key from another room");
@@ -109,7 +110,7 @@ namespace Demo {
         Do({ Titles::Keys, "The carried key is used up.", "scene.RemoveEntity( carriedKey );" }, 4.0f, [] {
             Act(FindPersistent(Str::Hero), Str::Use);
             RemoveFromScene(FindCarried(Str::Key));
-            ShowSprite(FindPersistent(Str::Gate), SpriteNames::OpenGate);
+            SetOpen(FindPersistent(Str::Gate), true);
         });
 
         SaveAndLoad(Titles::Keys, "a key that is used up");

@@ -13,6 +13,7 @@
 
 #include <Utils/FileIO.h>
 #include <director.h>
+#include <opening.h>
 #include <places.h>
 
 using namespace Thane;
@@ -120,9 +121,11 @@ namespace Demo {
 
         if (entity.HasComponent<Hits>())
             text << " hits " << entity.GetComponent<Hits>().Left;
+        if (entity.HasComponent<Openable>())
+            text << (entity.GetComponent<Openable>().IsOpen ? " open" : " closed");
         if (entity.HasComponent<SpriteRendererComponent>()) {
             const Ref<Sprite> sprite = entity.GetComponent<SpriteRendererComponent>().Sprite.Get();
-            text << " looks like " << (sprite && !entity.HasComponent<SpriteAnimatorComponent>() ? sprite->GetCodeName() : "a person");
+            text << " looks like " << (sprite && !entity.HasComponent<SpriteAnimatorComponent>() ? sprite->GetCodeName() : "its animation");
         }
 
         return text.str();

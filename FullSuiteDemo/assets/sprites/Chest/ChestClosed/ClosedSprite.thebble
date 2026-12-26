@@ -5,11 +5,11 @@ CodeName: ChestClosedSprite
 TypeVersion: 1
 Data:
   Texture: 8560235d-d971-4433-b072-2053126f01ad
-  Region: [0, 0, 48, 48]
-  Pivot: [24, 7]
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 15]
   PixelsPerUnit: 32
   Colliders:
     - Name: Box
       Tag: Solid
       Type: Polygon
-      Points: [[4, 7], [44, 7], [44, 21], [4, 21]]
+      Points: [[12, 15], [52, 15], [52, 29], [12, 29]]

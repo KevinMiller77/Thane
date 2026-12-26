@@ -1,10 +1,15 @@
 #include <walking.h>
 
+#include <opening.h>
+#include <places.h>
+
 using namespace Thane;
 
 namespace Demo {
     Str( Speed );
     Str( Feet  );
+
+    static constexpr float ReachRadius = 1.2f;
 
     static AnimInstance& GetAnimator(Entity person) {
         return *person.GetComponent<SpriteAnimatorComponent>().Animator;
@@ -43,6 +48,10 @@ namespace Demo {
 
     void PlayerControl::OnEvent(const Triggered<Str::Use>& action) {
         Act(GetEntity(), Str::Use);
+
+        Entity found = GetScene()->GetPhysics().FindNearest<OpenAndClose>(CollisionShape2D::Circle({ 0.0f, 0.0f }, ReachRadius), GetPlace(GetEntity()), { CollisionTags::Solid });
+        if (found)
+            found.GetScript<OpenAndClose>()->Toggle();
     }
 
     void RegisterWalking() {

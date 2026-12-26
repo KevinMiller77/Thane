@@ -1,4 +1,5 @@
 #include <director.h>
+#include <opening.h>
 #include <walking.h>
 
 #include <algorithm>
@@ -15,7 +16,7 @@ namespace Demo {
     Str( walk  );
 
     static constexpr char ModeSetBy[] = "FULL_SUITE_DEMO";
-    static constexpr char WalkingHelp[] = "{Move} walk     {Attack} attack     {Use} use     F1 collision shapes     The doors lead to three rooms";
+    static constexpr char WalkingHelp[] = "{Move} walk     {Attack} attack     {Use} open or close     F1 collision shapes     The doors lead to three rooms";
 
     static constexpr float FriendDistance = 1.5f;
     static constexpr float FadeSeconds = 0.5f;
@@ -40,6 +41,7 @@ namespace Demo {
 
     void Director::OnAttach() {
         RegisterType<Hits>(Str::Hits);
+        RegisterOpening();
         RegisterWalking();
 
         UseFade();

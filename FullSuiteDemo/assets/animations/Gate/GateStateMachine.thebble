@@ -1,0 +1,38 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 7b72c55e-b4f7-4637-b65b-da1e3bfecd86
+CodeName: GateStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: b88ab767-03bc-4a09-a164-246a75b592f5
+  EntryState: Closed
+  States:
+    - Name: Closed
+      Sequence: Closed
+      PlayRate: 1
+    - Name: Open
+      Sequence: Open
+      PlayRate: 1
+    - Name: Opening
+      Sequence: Opening
+      PlayRate: 1
+    - Name: Closing
+      Sequence: Closing
+      PlayRate: 1
+  Transitions:
+    - From: Closed
+      To: Opening
+      Conditions:
+        - {Type: Bool, Param: Open, Value: true}
+    - From: Opening
+      To: Open
+      Conditions:
+        - {Type: SequenceEnded}
+    - From: Open
+      To: Closing
+      Conditions:
+        - {Type: Bool, Param: Open, Value: false}
+    - From: Closing
+      To: Closed
+      Conditions:
+        - {Type: SequenceEnded}

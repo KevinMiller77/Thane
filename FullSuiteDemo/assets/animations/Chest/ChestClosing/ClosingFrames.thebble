@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: f0fbcda0-304e-4ab5-b5eb-e2cf40dd7856
+CodeName: ChestClosingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 62f2519a-b88c-4ab0-81f4-55b98a089e6d
+    - Sprite: 4e48aee3-38ea-4d20-810e-b7a9bebfc8a4
+    - Sprite: 5451b1e7-d097-4717-8b06-0454fa704268
+    - Sprite: bef9f2f8-7f8b-4d36-8f36-3afb88ffff05
+    - Sprite: ce9c2014-b04c-4492-9e3e-3f2ae554f928
+    - Sprite: a1fad78a-ca67-4908-8010-731fa04d3d7a
+    - Sprite: b1ff9b73-6cf4-4078-b7a3-61306023452f

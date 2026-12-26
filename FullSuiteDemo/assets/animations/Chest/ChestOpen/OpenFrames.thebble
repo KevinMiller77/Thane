@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: bcb3830c-e405-450f-a9b7-ebbb70ffa8d8
+CodeName: ChestOpenFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 09f4ab27-7c86-44b7-ad20-39c601bf2b29

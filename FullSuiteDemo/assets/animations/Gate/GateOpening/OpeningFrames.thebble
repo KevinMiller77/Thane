@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: 9c959044-094c-4a29-bcfb-62baca659b00
+CodeName: GateOpeningFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 0da6ca38-25ad-4e97-aacb-ba430a6c0e10
+    - Sprite: 86e5ef58-a795-4a8a-8371-ae85aac4a86f
+    - Sprite: a43c1cb5-4146-44d5-924a-0085fad97ae2
+    - Sprite: 6f817f96-305b-4505-9d0a-2e65ca7f8c63
+    - Sprite: 37fadd1c-6724-40a5-89b0-f028f17a5e67
+    - Sprite: 28138bce-17c4-4b86-9b1f-53bdeb8911e5
+    - Sprite: 5da4d45c-64d1-4cc6-a441-cefe7e0a327f

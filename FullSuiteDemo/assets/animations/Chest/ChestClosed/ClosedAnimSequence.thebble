@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: e9ba6e16-ea93-4dd7-b52c-b8399cdb85c4
+CodeName: ChestClosedAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 1293f630-c998-439e-8618-dc06973bc332
+  FramesPerSecond: 1
+  Loop: false

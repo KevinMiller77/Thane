@@ -22,15 +22,8 @@ namespace Demo {
     Str( West );
     Str( East );
 
-    namespace SpriteNames {
-        constexpr char OpenChest[]   = "ChestOpen";
-        constexpr char ClosedChest[] = "ChestClosed";
-        constexpr char OpenGate[]    = "GateOpen";
-        constexpr char ClosedGate[]  = "GateClosed";
-    }
-
     inline const Thane::Vec2f CarriedPlace = { 0.0f, 1.9f };
-    inline const Thane::Vec2f InChestPlace = { 0.0f, 0.45f };
+    inline const Thane::Vec2f InChestPlace = { 0.0f, 0.7f };
     inline const Thane::Vec2f WestDoor = { 1.7f, 6.0f };
     inline const Thane::Vec2f EastDoor = { 18.3f, 6.0f };
 

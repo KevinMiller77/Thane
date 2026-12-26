@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 86e5ef58-a795-4a8a-8371-ae85aac4a86f
+CodeName: GateOpeningSprite2
+TypeVersion: 1
+Data:
+  Texture: 2d389845-0441-49d7-b1b6-1efe399db145
+  Region: [192, 0, 64, 64]
+  Pivot: [32, 5]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[3, 5], [61, 5], [61, 15], [3, 15]]

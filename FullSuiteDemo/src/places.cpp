@@ -1,5 +1,6 @@
 #include <places.h>
 
+#include <opening.h>
 #include <walking.h>
 
 using namespace Thane;
@@ -141,7 +142,7 @@ namespace Demo {
         AddPerson(scene, Str::Hero, { 9.0f, 6.0f }, HeroColor).AddComponent<PersistentComponent>(Str::Hero, Reach::EveryScene);
         AddPerson(scene, Str::Friend, { 14.0f, 8.0f }, FriendColor);
 
-        AddThing(scene, Str::Chest, SpriteNames::ClosedChest, { 3.0f, 8.0f }).AddComponent<PersistentComponent>();
+        AddOpenable(scene, Str::Chest, Str::Chest, { 3.0f, 8.0f }).AddComponent<PersistentComponent>();
         AddThing(scene, Str::Key, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
 
         AddThing(scene, Str::RedPotion, Str::RedPotion, { 3.0f, 4.2f }).AddComponent<PersistentComponent>();
@@ -158,7 +159,7 @@ namespace Demo {
         AddDoor(scene, Str::East, false, Str::BoilerRoom);
 
         AddThing(scene, Str::Key, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
-        AddThing(scene, Str::Gate, SpriteNames::ClosedGate, { 10.0f, 8.0f }).AddComponent<PersistentComponent>();
+        AddOpenable(scene, Str::Gate, Str::Gate, { 10.0f, 8.0f }).AddComponent<PersistentComponent>();
     }
 
     void BuildBoilerRoom(Scene& scene) {
