@@ -207,8 +207,8 @@ namespace Demo {
         Check({ Titles::Restarts, "It goes on from the last save.", "" }, ReadSeconds, "After a crash: the last save", [] { return GetValues().Get(Str::Points, 0) == 10 && IsSameSave(Str::Demo, Str::Again); });
 
         Restart({ Titles::Restarts, "Last one: the save is broken, and the game starts with it.", "\"broken at the start\"  ->  Demo.save" }, [] { OverwriteSave(Str::Demo, "broken at the start"); });
-        Check({ Titles::Restarts, "A new game began in the field, because the save can't be read.", "" }, ReadSeconds, "Broken start save: a new game", [] {
-            return Scenes::GetCurrentName() == Str::Field && Scenes::GetEntry().Reason == EntryReason::Start && FindPersistent(Str::Chest) && FindPersistent(Str::Key);
+        Check({ Titles::Restarts, "A new game began in the workshop, because the save can't be read.", "" }, ReadSeconds, "Broken start save: a new game", [] {
+            return Scenes::GetCurrentName() == Str::Workshop && Scenes::GetEntry().Reason == EntryReason::Start && FindPersistent(Str::Chest) && FindPersistent(Str::Key);
         });
         Save({ Titles::Restarts, "The new game saves in the same place.", "Saves::Write( \"Demo\" );" }, Str::Demo);
         Check({ Titles::Restarts, "The broken file is kept beside it.", "Demo.save.old" }, ReadSeconds, "Its broken file is kept as .old", [] { return ReadKeptSave(Str::Demo) == "broken at the start" && ReadSave(Str::Demo).starts_with("Save: 1"); });

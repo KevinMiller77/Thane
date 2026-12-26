@@ -82,6 +82,8 @@ namespace Demo {
         void MoveOn(float ts);
         bool MoveTowards(Thane::Entity walker, const Thane::Vec2f& target, float distance, float ts);
 
+        void StopShow();
+
         void AddPanel(Thane::Scene& scene);
         void ShowPanel();
         void ShowProofs(const Thane::Vec2f& windowSize);
@@ -96,6 +98,8 @@ namespace Demo {
         bool m_IsPaused = false;
         bool m_IsSkipping = false;
         bool m_IsFast = false;
+        bool m_IsWalking = false;
+        bool m_WantsToWalk = false;
 
         Thane::Vec2f m_WalkTarget;
         std::string m_PointsAt;

@@ -5,8 +5,8 @@
 #include <Thane.h>
 
 namespace Demo {
-    Str( Field  );
-    Str( Cave   );
+    Str( Workshop );
+    Str( Cave     );
 
     Str( Hero   );
     Str( Friend );
@@ -15,6 +15,11 @@ namespace Demo {
     Str( Barrel );
     Str( Gate   );
 
+    Str( West );
+    Str( East );
+
+    constexpr char BoilerRoom[] = "Boiler Room";
+
     namespace SpriteNames {
         constexpr char OpenChest[]  = "Open Chest";
         constexpr char RedPotion[]  = "Red Potion";
@@ -22,10 +27,10 @@ namespace Demo {
         constexpr char OpenGate[]   = "Open Gate";
     }
 
-    inline const Thane::Vec2f CarriedPlace = { 0.0f, 1.45f };
+    inline const Thane::Vec2f CarriedPlace = { 0.0f, 1.9f };
     inline const Thane::Vec2f InChestPlace = { 0.0f, 0.45f };
-    inline const Thane::Vec2f FieldDoor = { 18.3f, 6.0f };
-    inline const Thane::Vec2f CaveDoor = { 1.7f, 6.0f };
+    inline const Thane::Vec2f WestDoor = { 1.7f, 6.0f };
+    inline const Thane::Vec2f EastDoor = { 18.3f, 6.0f };
 
     struct Hits {
         int Left = 3;
@@ -47,6 +52,7 @@ namespace Demo {
 
     Thane::Entity AddThing(Thane::Scene& scene, const std::string& name, const std::string& sprite, const Thane::Vec2f& place);
 
-    void BuildField(Thane::Scene& scene);
+    void BuildWorkshop(Thane::Scene& scene);
     void BuildCave(Thane::Scene& scene);
+    void BuildBoilerRoom(Thane::Scene& scene);
 }

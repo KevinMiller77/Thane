@@ -65,7 +65,7 @@ tools, so it takes longer.
 
 Four Wilds is the game in the screenshot. Walk with WASD or the arrow keys. F1 shows the collision shapes.
 
-`FullSuiteDemo` plays by itself. It shows what scenes keep and what saves hold, and checks each result. More of the engine will follow. Space pauses, Enter skips a step.
+`FullSuiteDemo` plays by itself. It shows what scenes keep and what saves hold, and checks each result. More of the engine will follow. Space pauses, Enter skips a step. Tab ends the show and lets you walk through its three rooms yourself. `FULL_SUITE_DEMO=walk` starts that way.
 
 ## The `thane` command
 

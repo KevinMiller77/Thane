@@ -130,14 +130,14 @@ namespace Demo {
         Do({ Titles::Box, "The hero picks up the box, with all that is in it.", "box.SetParent( hero );" }, ReadSeconds, [] { PutInto(FindPersistent(Str::Box), FindPersistent(Str::Hero), CarriedPlace); });
         SaveAndLoad(Titles::Box, "a key in a box in a hand");
 
-        Travel({ Titles::Box, "All of it goes to the field." }, Str::Field);
+        Travel({ Titles::Box, "All of it goes to the workshop." }, Str::Workshop);
         SaveAndLoad(Titles::Box, "the box in another scene");
         Check({ Titles::Box, "The key is still in the box, and the box is still in the hand.", "" }, ReadSeconds, "Key in box in hand, once", [] {
             Entity key = FindByName(Str::Key), box = FindCarried(Str::Box);
             return key && box && key.GetParent() == box && CountCalled(Str::Key) == 1 && CountCalled(Str::Box) == 1 && CountCalled(Str::Jewel) == 1;
         });
 
-        Do({ Titles::Box, "The box is put down in the field.", "box.ClearParent();" }, ReadSeconds, [] {
+        Do({ Titles::Box, "The box is put down in the workshop.", "box.ClearParent();" }, ReadSeconds, [] {
             Entity box = FindPersistent(Str::Box);
             box.ClearParent();
             Place(box, { 14.0f, 3.5f });
@@ -191,20 +191,20 @@ namespace Demo {
         Do({ Titles::Changes, "The friend stays in the cave from now on.", "friend.Reach = Reach::ThisScene;" }, ReadSeconds, [] { FindPersistent(Str::Friend).GetComponent<PersistentComponent>().Reach = Reach::ThisScene; });
         SaveAndLoad(Titles::Changes, "a friend who stays here");
 
-        Travel({ Titles::Changes, "Is the friend in the field? They should not be." }, Str::Field);
-        SaveAndLoad(Titles::Changes, "the field without the friend");
-        Check({ Titles::Changes, "Nobody here. The friend stayed in the cave.", "" }, ReadSeconds, "Friend isn't in the field", [] { return CountCalled(Str::Friend) == 0; });
+        Travel({ Titles::Changes, "Is the friend in the workshop? They should not be." }, Str::Workshop);
+        SaveAndLoad(Titles::Changes, "the workshop without the friend");
+        Check({ Titles::Changes, "Nobody here. The friend stayed in the cave.", "" }, ReadSeconds, "Friend isn't in the workshop", [] { return CountCalled(Str::Friend) == 0; });
 
         Travel({ Titles::Changes, "Back to the cave." }, Str::Cave);
         Check({ Titles::Changes, "There they are, once.", "" }, ReadSeconds, "Friend is in the cave, once", [] { return CountCalled(Str::Friend) == 1; });
     }
 
     void Director::WriteBadMoments() {
-        m_Steps.push_back({ { Titles::Moments, "Save and leave in the same moment. The save must hold the room that is left.", "Saves::Write( \"Demo\" );  Scenes::Switch( \"Field\" );" }, [this] {
+        m_Steps.push_back({ { Titles::Moments, "Save and leave in the same moment. The save must hold the room that is left.", "Saves::Write( \"Demo\" );  Scenes::Switch( \"Workshop\" );" }, [this] {
             AskToSave(Str::Demo);
-            Scenes::Switch(Str::Field);
-        }, [](float ts) { return Scenes::GetCurrentName() == Str::Field && !Scenes::IsSwitching(); }, ReadSeconds });
-        Check({ Titles::Moments, "The save says Cave, although we are in the field now.", "" }, ReadSeconds, "Save and leave: room that is left", [] { return ReadSave(Str::Demo).find("Scene: Cave") != std::string::npos; });
+            Scenes::Switch(Str::Workshop);
+        }, [](float ts) { return Scenes::GetCurrentName() == Str::Workshop && !Scenes::IsSwitching(); }, ReadSeconds });
+        Check({ Titles::Moments, "The save says Cave, although we are in the workshop now.", "" }, ReadSeconds, "Save and leave: room that is left", [] { return ReadSave(Str::Demo).find("Scene: Cave") != std::string::npos; });
 
         WaitForFade(EndOfFade);
         m_Steps.push_back({ { Titles::Moments, "Save in the middle of a fade. It must wait for the new room.", "Scenes::Switch( \"Cave\" );  ...  Saves::Write( \"Demo\" );" }, [this] {
@@ -217,7 +217,7 @@ namespace Demo {
         }, ReadSeconds });
         Check({ Titles::Moments, "The fade is over, and the save holds the new room.", "" }, ReadSeconds, "Save in a fade: the new room", [] {
             const std::string saved = ReadSave(Str::Demo);
-            return saved.find("Scene: Cave") != std::string::npos && saved.find("From: Field") != std::string::npos;
+            return saved.find("Scene: Cave") != std::string::npos && saved.find("From: Workshop") != std::string::npos;
         });
 
         Do({ Titles::Moments, "The barrel moves. A save here is called Old...", "Saves::Write( \"Old\" );" }, ReadSeconds, [this] {
@@ -230,7 +230,7 @@ namespace Demo {
             GetValues().Set(Str::Points, 2);
             AskToSave(Str::Demo);
         });
-        Travel({ Titles::Moments, "Off to the field, so that both saves are of another room." }, Str::Field);
+        Travel({ Titles::Moments, "Off to the workshop, so that both saves are of another room." }, Str::Workshop);
 
         Load({ Titles::Moments, "Load Old, from another room.", "Saves::Load( \"Old\" );" }, Str::Old);
         Check({ Titles::Moments, "The barrel is where it was first.", "" }, ReadSeconds, "Older save, from another room", [] { return IsAt(FindPersistent(Str::Barrel), FirstPlace) && GetValues().Get(Str::Points, 0) == 1; });

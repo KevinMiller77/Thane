@@ -1,0 +1,23 @@
+Thebble: 1
+Type: ActionSet
+Id: ee4612d5-b8b9-477e-8983-02a60ba65255
+CodeName: Walking
+TypeVersion: 1
+Data:
+  Blocks: SameInputs
+  Actions:
+    - Name: Move
+      Kind: Axis2D
+      Inputs:
+        - {Up: Key.W, Down: Key.S, Left: Key.A, Right: Key.D}
+        - {Up: Key.Up, Down: Key.Down, Left: Key.Left, Right: Key.Right}
+        - Pad.LeftStick
+    - Name: Attack
+      Inputs:
+        - Key.Space
+        - Mouse.Left
+        - Pad.West
+    - Name: Use
+      Inputs:
+        - Key.E
+        - Pad.South

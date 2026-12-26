@@ -1,4 +1,5 @@
 #include <director.h>
+#include <walking.h>
 
 #include <algorithm>
 
@@ -43,7 +44,7 @@ namespace Demo {
                 m_FirstIDs[name] = GetIDText(FindByName(name));
         });
 
-        SaveAndLoad(Titles::IDs, "a fresh field");
+        SaveAndLoad(Titles::IDs, "a fresh workshop");
         Do({ Titles::Find, "The game asks for \"Key\". The arrow shows what it gets. The key's component has no name, so the name of the entity counts.", "scene.FindPersistent( \"Key\" );" }, 2.0f, [this] { m_PointsAt = Str::Key; });
         Prove({ Titles::Find, "The game asks for \"Key\". The arrow shows what it gets. The key's component has no name, so the name of the entity counts.", "scene.FindPersistent( \"Key\" );" }, "Key is found by its name", [] {
             return FindPersistent(Str::Key) && FindPersistent(Str::Key) == FindByName(Str::Key);
@@ -70,12 +71,12 @@ namespace Demo {
     }
 
     void Director::WriteReturn() {
-        Travel({ Titles::Trip, "The hero leaves. The whole field is deleted now." }, Str::Cave);
-        Say({ Titles::Trip, "This is the cave. It has a key of its own. Now back to the field, which is built again from nothing." }, 5.0f);
+        Travel({ Titles::Trip, "The hero leaves. The whole workshop is deleted now." }, Str::Cave);
+        Say({ Titles::Trip, "This is the cave. It has a key of its own. Now back to the workshop, which is built again from nothing." }, 5.0f);
         SaveAndLoad(Titles::Trip, "a room seen for the first time");
-        Travel({ Titles::Trip, "Back to the field." }, Str::Field);
+        Travel({ Titles::Trip, "Back to the workshop." }, Str::Workshop);
 
-        SaveAndLoad(Titles::Trip, "back in the field");
+        SaveAndLoad(Titles::Trip, "back in the workshop");
         Prove({ Titles::IDs, "The same IDs as before. That is how the engine knows the things again." }, "Same IDs after a trip", [this] {
             return std::all_of(m_FirstIDs.begin(), m_FirstIDs.end(), [](const auto& first) { return GetIDText(FindByName(first.first)) == first.second; });
         });
@@ -106,25 +107,29 @@ namespace Demo {
         });
         Walk({ Titles::Keys, "The hero opens the gate with the carried key." }, { 10.0f, 7.0f });
         Do({ Titles::Keys, "The carried key is used up.", "scene.RemoveEntity( carriedKey );" }, 4.0f, [] {
+            Act(FindPersistent(Str::Hero), Str::Use);
             RemoveFromScene(FindCarried(Str::Key));
             ShowSprite(FindPersistent(Str::Gate), SpriteNames::OpenGate);
         });
 
         SaveAndLoad(Titles::Keys, "a key that is used up");
-        Travel({ Titles::Keys, "Back to the field, where the used key came from." }, Str::Field);
-        SaveAndLoad(Titles::Keys, "the field without its key");
-        Prove({ Titles::Keys, "The field doesn't make its key again, although it was used up in the cave." }, "Used key isn't made again", [] { return CountCalled(Str::Key) == 0; });
+        Travel({ Titles::Keys, "Back to the workshop, where the used key came from." }, Str::Workshop);
+        SaveAndLoad(Titles::Keys, "the workshop without its key");
+        Prove({ Titles::Keys, "The workshop doesn't make its key again, although it was used up in the cave." }, "Used key isn't made again", [] { return CountCalled(Str::Key) == 0; });
     }
 
     void Director::WriteFriendAndBarrel() {
-        Walk({ Titles::Joins, "The friend is a plain part of the field, built at each visit." }, { 12.8f, 7.8f }, 5.0f);
+        Walk({ Titles::Joins, "The friend is a plain part of the workshop, built at each visit." }, { 12.8f, 7.8f }, 5.0f);
         Do({ Titles::Joins, "Now the friend joins the hero, in the middle of the game.", "friend.AddComponent<PersistentComponent>( \"Friend\", Reach::EveryScene );" }, 5.0f, [] {
             FindByName(Str::Friend).AddComponent<PersistentComponent>(Str::Friend, Reach::EveryScene);
         });
 
         SaveAndLoad(Titles::Joins, "a friend who joined");
         Walk({ Titles::Barrel, "The hero also wants the barrel." }, { 11.5f, 3.6f });
-        Do({ Titles::Barrel, "Two hits. The barrel has 1 of 3 left.", "barrel.GetComponent<Hits>().Left = 1;" }, 4.0f, [] { FindPersistent(Str::Barrel).GetComponent<Hits>().Left = 1; });
+        Do({ Titles::Barrel, "Two hits. The barrel has 1 of 3 left.", "barrel.GetComponent<Hits>().Left = 1;" }, 4.0f, [] {
+            Act(FindPersistent(Str::Hero), Str::Attack);
+            FindPersistent(Str::Barrel).GetComponent<Hits>().Left = 1;
+        });
         Do({ Titles::Barrel, "The hero picks it up.", "barrel.SetParent( hero );" }, 2.5f, [] { PutInto(FindPersistent(Str::Barrel), FindPersistent(Str::Hero), CarriedPlace); });
         SaveAndLoad(Titles::Barrel, "a hit barrel in the hand");
         Travel({ Titles::Barrel, "To the cave, with the friend and the barrel." }, Str::Cave);
@@ -139,10 +144,10 @@ namespace Demo {
         });
 
         SaveAndLoad(Titles::Barrel, "a barrel that moved here");
-        Travel({ Titles::Joins, "Home again. Before this change, the friend was there twice now." }, Str::Field);
+        Travel({ Titles::Joins, "Home again. Before this change, the friend was there twice now." }, Str::Workshop);
         SaveAndLoad(Titles::Joins, "home with a friend");
         Prove({ Titles::Joins, "One friend, not two." }, "One friend at home, not two", [] { return CountCalled(Str::Friend) == 1; });
-        Prove({ Titles::Barrel, "And no barrel here. The field knows that it moved out." }, "Field makes no second barrel", [] { return CountCalled(Str::Barrel) == 0; });
+        Prove({ Titles::Barrel, "And no barrel here. The workshop knows that it moved out." }, "Workshop makes no second barrel", [] { return CountCalled(Str::Barrel) == 0; });
 
         Travel({ Titles::Barrel, "One last look into the cave." }, Str::Cave);
         Prove({ Titles::Barrel, "The barrel stands where the hero left it. It still has 1 of 3 left, and its old ID." }, "Barrel stands there, still hit", [this] {

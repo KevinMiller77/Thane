@@ -1,4 +1,5 @@
 #include <director.h>
+#include <walking.h>
 
 #include <algorithm>
 #include <cmath>
@@ -11,16 +12,18 @@ namespace Demo {
     Str( Speed );
     Str( Hits  );
     Str( fast  );
+    Str( walk  );
 
-    static constexpr char SpeedSetBy[] = "FULL_SUITE_DEMO";
+    static constexpr char ModeSetBy[] = "FULL_SUITE_DEMO";
+    static constexpr char WalkingHelp[] = "{Move} walk     {Attack} attack     {Use} use     F1 collision shapes     The doors lead to three rooms";
 
-    static constexpr float WalkSpeed = 4.5f;
     static constexpr float FriendDistance = 1.5f;
     static constexpr float FadeSeconds = 0.5f;
     static constexpr float TravelSeconds = 2.0f;
     static constexpr float ProofSeconds = 7.0f;
 
     static constexpr float PanelHeight = 170.0f;
+    static constexpr float WalkingPanelHeight = 44.0f;
     static constexpr float ProofsWidth = 360.0f;
     static constexpr float ProofHeight = 23.0f;
     static constexpr size_t ShownProofs = 8;
@@ -37,11 +40,13 @@ namespace Demo {
 
     void Director::OnAttach() {
         RegisterType<Hits>(Str::Hits);
+        RegisterWalking();
 
         UseFade();
 
-        const char* speed = std::getenv(SpeedSetBy);
-        m_IsFast = speed && speed == std::string(Str::fast);
+        const char* mode = std::getenv(ModeSetBy);
+        m_IsFast = mode && mode == std::string(Str::fast);
+        m_IsWalking = mode && mode == std::string(Str::walk);
         m_Earlier = GetProgress();
         if (m_Earlier.Step == 0)
             RemoveOldSaves();
@@ -73,7 +78,7 @@ namespace Demo {
     }
 
     void Director::Travel(const Words& words, const std::string& scene) {
-        Walk(words, scene == Str::Cave ? FieldDoor : CaveDoor);
+        Walk(words, scene == Str::Cave ? EastDoor : WestDoor);
 
         Words withCode = words;
         withCode.Code = "Scenes::Switch( \"" + scene + "\" );";
@@ -97,7 +102,9 @@ namespace Demo {
         if (!scene)
             return;
 
-        if (!m_IsPaused)
+        if (m_WantsToWalk)
+            StopShow();
+        else if (!m_IsPaused && !m_IsWalking)
             MoveOn(ts);
 
         ShowPanel();
@@ -154,13 +161,29 @@ namespace Demo {
             if (key.GetRepeatCount() > 0)
                 return false;
 
+            if (key.GetKeyCode() == (int)KeyCode::Tab)
+                m_WantsToWalk = !m_IsWalking;
+            if (key.GetKeyCode() == (int)KeyCode::F1)
+                ShapeOutlines::SetEnabled(!ShapeOutlines::IsEnabled());
+
             if (key.GetKeyCode() == (int)KeyCode::Space)
-                m_IsPaused = !m_IsPaused;
+                m_IsPaused = !m_IsPaused && !m_IsWalking;
             if (key.GetKeyCode() == (int)KeyCode::Enter)
                 m_IsSkipping = true;
 
             return false;
         });
+    }
+
+    // The show may have left the hero inside a wall or with a full hand, so walking starts with a new game
+    void Director::StopShow() {
+        UseFade();
+        if (!Scenes::StartOver())
+            return;
+
+        m_WantsToWalk = false;
+        m_IsWalking = true;
+        m_PointsAt.clear();
     }
 
     void Director::OnEvent(const SceneEntered& entered) {
@@ -171,8 +194,10 @@ namespace Demo {
             m_Loads = std::max(m_Loads - 1, 0);
 
         Entity hero = entered.Scene.FindPersistent(Str::Hero), companion = entered.Scene.FindPersistent(Str::Friend);
+        if (hero && m_IsWalking)
+            StartWalking(hero);
         if (hero && companion && entered.Entry.Reason != EntryReason::Load)
-            Place(companion, GetPlace(hero) + Vec2f(Scenes::GetCurrentName() == Str::Cave ? FriendDistance : -FriendDistance, 0.0f));
+            Place(companion, GetPlace(hero) + Vec2f(GetPlace(hero).X < WestDoor.X + 1.0f ? FriendDistance : -FriendDistance, 0.0f));
     }
 
     void Director::OnEvent(const SaveFinished& finished) {
@@ -221,19 +246,30 @@ namespace Demo {
     void Director::ShowPanel() {
         const Ref<Window> window = Application::Get()->GetWindow();
         const Vec2f size = { (float)window->GetWidth(), (float)window->GetHeight() };
-        const Words& words = m_Steps[m_Current].Shown;
+        if (m_IsWalking) {
+            Stretch(m_Panel, { 0.0f, 0.0f }, { size.X, WalkingPanelHeight });
+            Place(m_Text, { 24.0f, 15.0f });
+            for (Entity unused : { m_Title, m_Code, m_Help, m_ProofsText })
+                unused.GetComponent<TextComponent>().Text.clear();
+            m_Text.GetComponent<TextComponent>().Text = WalkingHelp;
+            m_Text.GetComponent<TextComponent>().MaxWidth = 0.0f;
+            m_Text.GetComponent<TextComponent>().RichText = true;
+            Stretch(m_ProofsBack, { 0.0f, 0.0f }, { 0.0f, 0.0f });
+            return;
+        }
 
+        const Words& words = m_Steps[m_Current].Shown;
         Stretch(m_Panel, { 0.0f, 0.0f }, { size.X, PanelHeight });
         Place(m_Title, { 24.0f, PanelHeight - 36.0f });
         Place(m_Text, { 24.0f, PanelHeight - 70.0f });
         Place(m_Code, { 24.0f, 20.0f });
-        Place(m_Help, { size.X - 250.0f, PanelHeight - 28.0f });
+        Place(m_Help, { size.X - 330.0f, PanelHeight - 28.0f });
 
         m_Title.GetComponent<TextComponent>().Text = words.Title;
         m_Text.GetComponent<TextComponent>().Text = words.Text;
         m_Text.GetComponent<TextComponent>().MaxWidth = size.X - 48.0f;
         m_Code.GetComponent<TextComponent>().Text = words.Code;
-        m_Help.GetComponent<TextComponent>().Text = m_IsPaused ? "PAUSED.  Space: go on" : "Space: pause   Enter: skip";
+        m_Help.GetComponent<TextComponent>().Text = m_IsPaused ? "PAUSED.  Space: go on" : "Space: pause   Enter: skip   Tab: walk";
 
         ShowProofs(size);
     }
@@ -327,8 +363,8 @@ namespace Demo {
 
     ProjectSettings GetProject() {
         ProjectSettings project = ProjectSettings::LoadOrExit(THN_PROJECT_FILE);
-        project.Scenes = { { Str::Field, BuildField }, { Str::Cave, BuildCave } };
-        project.StartScene = Scenes::GetID(Str::Field);
+        project.Scenes = { { Str::Workshop, BuildWorkshop }, { Str::Cave, BuildCave }, { BoilerRoom, BuildBoilerRoom } };
+        project.StartScene = Scenes::GetID(Str::Workshop);
         project.StartSave = GetProgress().Step > 0 ? Str::Demo : "";
 
         return project;
