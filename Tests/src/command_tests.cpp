@@ -113,7 +113,7 @@ TEST_SUITE("Commands") {
         TempFolder folder;
         REQUIRE(NewGame::WriteFiles(folder.Path(), "Lost Lake"));
 
-        ProjectSettings project = ProjectSettings::Load(folder / "LostLake.thane");
+        ProjectSettings project = ProjectSettings::Load(folder / "LostLake.thane").value();
         CHECK(project.Name == "Lost Lake");
         CHECK(project.PlayerFolder == "LostLake");
 

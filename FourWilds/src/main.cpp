@@ -112,7 +112,7 @@ static ApplicationSpecification GameSpec() {
 
 class FourWildsApp : public Application {
 public:
-    FourWildsApp() : Application(ProjectSettings::Load(FourWilds::ProjectFile), GameSpec()) {
+    FourWildsApp() : Application(ProjectSettings::LoadOrExit(FourWilds::ProjectFile), GameSpec()) {
         RegisterTypes<Title::Fade>();
         RegisterTypes<Chest::Lid, Exit::Goal, Exit::Leave>();
         RegisterTypes<Player::EPlayer, Player::MovementInfo, Player::Movement, Player::Animation, Player::Footsteps, Player::Attack, Player::Hands>();

@@ -22,7 +22,7 @@ static void BuildFirst(Scene& scene) {
 }
 
 static ProjectSettings GameProject() {
-    ProjectSettings project = ProjectSettings::Load(PROJECT_FILE);
+    ProjectSettings project = ProjectSettings::LoadOrExit(PROJECT_FILE);
     project.Scenes = { { Str::First, BuildFirst } };
     project.StartScene = Scenes::GetID(Str::First);
 

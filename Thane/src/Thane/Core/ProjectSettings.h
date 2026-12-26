@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -36,6 +37,7 @@ namespace Thane {
         InputSettings Input;
 
         bool Save(const std::filesystem::path& file) const;
-        static ProjectSettings Load(const std::filesystem::path& file);
+        static std::optional<ProjectSettings> Load(const std::filesystem::path& file, std::string* problem = nullptr);
+        static ProjectSettings LoadOrExit(const std::filesystem::path& file);
     };
 }

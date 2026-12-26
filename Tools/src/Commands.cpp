@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <map>
+#include <optional>
 #include <vector>
 
 #include <Animation/Flipbook.h>
@@ -71,19 +72,14 @@ namespace Thane {
         return {};
     }
 
-    static bool LoadProject(const std::filesystem::path& start, ProjectSettings& project) {
+    static std::optional<ProjectSettings> LoadProject(const std::filesystem::path& start) {
         std::filesystem::path file = FindProjectFile(start);
-        if (file.empty())
-            return false;
-
-        project = ProjectSettings::Load(file);
-
-        return !project.Folder.empty();
+        return file.empty() ? std::nullopt : ProjectSettings::Load(file);
     }
 
     static bool OpenProject() {
-        ProjectSettings project;
-        return LoadProject({}, project) && AssetManager::Open(project.Folder, project.RawFolder, project.AssetFolder);
+        std::optional<ProjectSettings> project = LoadProject({});
+        return project && AssetManager::Open(project->Folder, project->RawFolder, project->AssetFolder);
     }
 
     static std::string PathInAssets(const std::filesystem::path& typed) {
@@ -236,12 +232,12 @@ namespace Thane {
     }
 
     bool Commands::Check(const std::filesystem::path& place) {
-        ProjectSettings project;
-        if (!LoadProject(place, project))
+        std::optional<ProjectSettings> project = LoadProject(place);
+        if (!project)
             return false;
 
-        size_t problems = CountProblems(project);
-        printf("%s has %zu problem%s\n", project.Name.c_str(), problems, problems == 1 ? "" : "s");
+        size_t problems = CountProblems(*project);
+        printf("%s has %zu problem%s\n", project->Name.c_str(), problems, problems == 1 ? "" : "s");
 
         return problems == 0;
     }

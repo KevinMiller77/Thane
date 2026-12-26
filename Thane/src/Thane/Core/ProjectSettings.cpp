@@ -2,11 +2,13 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <map>
 #include <set>
 
 #include <yaml-cpp/yaml.h>
 
+#include <Core/ErrorBox.h>
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
 #include <Utils/FileIO.h>
@@ -67,15 +69,28 @@ namespace Thane {
         { Str::Ignore,  CollisionAnswer::Ignore }
     };
 
-    LogStr( BrokenID,     "this isn't an ID" );
-    LogStr( BrokenName,   "this must be one name" );
-    LogStr( BrokenTag,    "this collision tag can't be used" );
-    LogStr( BrokenAnswer, "this pair of collision tags already has another answer" );
-    LogStr( UnknownWord,  " isn't known here. Did you mean " );
-    LogStr( NotTrueFalse, " must be true or false" );
+    LogStr( BrokenID,      "this isn't an ID" );
+    LogStr( BrokenName,    "this must be one name" );
+    LogStr( BrokenTag,     "this collision tag can't be used" );
+    LogStr( BrokenAnswer,  "this pair of collision tags already has another answer" );
+    LogStr( UnknownWord,   " isn't known here. Did you mean " );
+    LogStr( NotTrueFalse,  " must be true or false" );
+    LogStr( Missing,       " is missing" );
+    LogStr( NotAProject,   "this isn't a project file" );
+    LogStr( TooNew,        "this was saved by a newer version of Thane" );
+    LogStr( CantOpen,      "this file can't be opened" );
+    LogStr( OnLine,        " (line " );
+    LogStr( CantStart,     " can't start" );
 
     static void LogError(const std::filesystem::path& file, const std::string& problem) {
         LOG_ERR("[Project] %s: %s\n", file.u8string().c_str(), problem.c_str());
+    }
+
+    static std::string Describe(const YAML::Exception& error) {
+        if (error.mark.is_null())
+            return error.msg;
+
+        return error.msg + LogStr::OnLine + std::to_string(error.mark.line + 1) + ")";
     }
 
     static GUID ReadID(const YAML::Node& node) {
@@ -94,6 +109,13 @@ namespace Thane {
             throw YAML::RepresentationException(node.Mark(), LogStr::BrokenName);
 
         return ReadText(node);
+    }
+
+    static std::string ReadRequired(const YAML::Node& root, const std::string& key) {
+        if (!root[key])
+            throw YAML::RepresentationException(YAML::Mark::null_mark(), key + LogStr::Missing);
+
+        return ReadTextOrThrow(root[key]);
     }
 
     static YAML::Node SaveCollision(const CollisionTags& tags) {
@@ -334,30 +356,29 @@ namespace Thane {
         return SaveFile(file, std::string(out.c_str()) + '\n');
     }
 
-    ProjectSettings ProjectSettings::Load(const std::filesystem::path& file) {
+    std::optional<ProjectSettings> ProjectSettings::Load(const std::filesystem::path& file, std::string* problem) {
         std::string text;
-        if (!LoadFile(file, text))
-            return {};
+        if (!LoadFile(file, text)) {
+            if (problem)
+                *problem = LogStr::CantOpen;
+            return std::nullopt;
+        }
 
         try {
             const YAML::Node root = YAML::Load(text);
-            if (!root.IsMap() || !root[Str::Project]) {
-                LogError(file, "isn't a project file");
-                return {};
-            }
+            if (!root.IsMap() || !root[Str::Project])
+                throw YAML::RepresentationException(YAML::Mark::null_mark(), LogStr::NotAProject);
 
-            if (root[Str::Project].as<uint32_t>() > FormatVersion) {
-                LogError(file, "was saved by a newer version of Thane");
-                return {};
-            }
+            if (root[Str::Project].as<uint32_t>() > FormatVersion)
+                throw YAML::RepresentationException(YAML::Mark::null_mark(), LogStr::TooNew);
 
             WarnAboutUnknownKeys(file, root);
 
             ProjectSettings project;
-            project.Name = root[Str::Name].as<std::string>();
+            project.Name = ReadRequired(root, Str::Name);
 
-            project.AssetFolder = std::filesystem::u8path(root[Str::AssetFolder].as<std::string>());
-            project.RawFolder = std::filesystem::u8path(root[Str::RawFolder].as<std::string>());
+            project.AssetFolder = std::filesystem::u8path(ReadRequired(root, Str::AssetFolder));
+            project.RawFolder = std::filesystem::u8path(ReadRequired(root, Str::RawFolder));
 
             project.WindowSize = root[Str::WindowSize].as<Vec2i>(project.WindowSize);
             project.Icon = ReadID(root[Str::Icon]);
@@ -380,8 +401,19 @@ namespace Thane {
 
             return project;
         } catch (const YAML::Exception& error) {
-            LogError(file, error.what());
-            return {};
+            LogError(file, Describe(error));
+            if (problem)
+                *problem = Describe(error);
+            return std::nullopt;
         }
+    }
+
+    ProjectSettings ProjectSettings::LoadOrExit(const std::filesystem::path& file) {
+        std::string problem;
+        if (std::optional<ProjectSettings> project = Load(file, &problem))
+            return *project;
+
+        ErrorBox::Show(file.stem().u8string() + LogStr::CantStart, file.u8string() + "\n\n" + problem);
+        std::exit(EXIT_FAILURE);
     }
 }

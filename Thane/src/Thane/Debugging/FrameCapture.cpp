@@ -158,8 +158,7 @@ namespace Thane {
     }
 
     void FrameCapture::Init() {
-        const char* enabled = std::getenv(DebugVariables::CaptureEnabled);
-        if (!enabled || std::string(enabled) != "1")
+        if (!DebugVariables::IsSwitchedOn(DebugVariables::CaptureEnabled))
             return;
 
         double fps = 10.0;

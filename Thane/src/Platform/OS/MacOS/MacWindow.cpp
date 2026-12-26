@@ -23,8 +23,6 @@
 #include <Debugging/Instrumentor.h>
 #include <Debugging/FrameCapture.h>
 
-#include <cstdlib>
-#include <cstring>
 #include <utility>
 
 namespace Thane {
@@ -68,11 +66,6 @@ namespace Thane {
 
     static NS::UInteger s_HeldModifiers = 0;
     static int s_KeyRepeats = 0;
-
-    static bool OpensInBackground() {
-        const char* value = std::getenv(DebugVariables::Background);
-        return value && std::strcmp(value, "1") == 0;
-    }
 
     Vec2f s_CurrentMouseLocation = Vec2(0.0f, 0.0f);
 
@@ -372,7 +365,7 @@ namespace Thane {
         m_Window->setTitle( NS::String::string( m_Data.title.c_str(), NS::StringEncoding::UTF8StringEncoding ) );
 
         // Even at the back, it would cover another app's fullscreen space
-        if (OpensInBackground())
+        if (DebugVariables::OpensInBackground())
             return;
 
         // Show the window as the applications main screen
@@ -401,7 +394,7 @@ namespace Thane {
         m_Observer = this->m_pNotificationCenter->addObserver(this, nullptr, nullptr);
 
         // Setup some application parameters
-        if (OpensInBackground()) {
+        if (DebugVariables::OpensInBackground()) {
             m_Application->setActivationPolicy(NS::ActivationPolicyAccessory);
         }
         else {
@@ -706,7 +699,7 @@ namespace Thane {
     }
 
     void MacWindow::ToggleFullscreen() {
-        if (OpensInBackground()) {
+        if (DebugVariables::OpensInBackground()) {
             LOG_WRN("[MacOS] Fullscreen would show the window, ignored in the background\n");
             return;
         }
