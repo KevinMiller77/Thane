@@ -38,7 +38,7 @@ namespace {
 
         void UseIcon(const std::string& icon) {
             fs::create_directories(Folder / "raw/art");
-            fs::copy_file(EngineAssets::Path(icon), Folder / "raw/art/Tree.png", fs::copy_options::overwrite_existing);
+            fs::copy_file(fs::u8path(EngineAssets::Path(icon)), Folder / "raw/art/Tree.png", fs::copy_options::overwrite_existing);
         }
 
         size_t FileSize(const std::string& codeName) const { return AssetManager::Load<TextureAsset>(codeName)->GetFile().size(); }

@@ -86,7 +86,7 @@ namespace Thane {
 
         auto known = s_Sets.find(name);
         if (known == s_Sets.end())
-            known = s_Sets.insert({ name, AssetFile::Load<PromptSet>(EngineAssets::Path(s_SetFolder + name + AssetExtensions::Thebble)) }).first;
+            known = s_Sets.insert({ name, AssetFile::Load<PromptSet>(std::filesystem::u8path(EngineAssets::Path(s_SetFolder + name + AssetExtensions::Thebble))) }).first;
 
         return known->second;
     }

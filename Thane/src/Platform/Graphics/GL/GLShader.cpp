@@ -1,6 +1,7 @@
 #include "GLShader.h"
 
 #include <assert.h>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <glad/glad.h>
@@ -8,6 +9,7 @@
 #include <Core/ThaneCommon.h>
 #include <Graphics/Renderer.h>
 #include <Graphics/ShaderNames.h>
+#include <Utils/FileIO.h>
 
 namespace Thane{
 	static constexpr char s_EntryPoint[] = "main";
@@ -60,17 +62,45 @@ namespace Thane{
         glDeleteProgram(m_RendererID);
 	}
 
-	static bool IsCacheUpToDate(const std::filesystem::path& source)
+	static std::filesystem::path GetCachedFile(const std::string& source, const char* ending)
 	{
-		std::filesystem::path lastFileCached = source.parent_path() / ShaderCache::Folder / (source.filename().string() + ShaderCache::OpenGLFragment);
+		std::filesystem::path file = std::filesystem::u8path(source);
+		return file.parent_path() / ShaderCache::Folder / std::filesystem::u8path(file.filename().u8string() + ending);
+	}
 
+	static bool ReadCached(const std::filesystem::path& file, std::vector<uint32_t>& binary)
+	{
 		std::error_code error;
-		auto cached = std::filesystem::last_write_time(lastFileCached, error);
+		std::vector<uint8_t> bytes;
+		if (!std::filesystem::exists(file, error) || !LoadFile(file, bytes))
+			return false;
+
+		binary.resize(bytes.size() / sizeof(uint32_t));
+		memcpy(binary.data(), bytes.data(), binary.size() * sizeof(uint32_t));
+
+		return !binary.empty();
+	}
+
+	static void WriteCached(const std::filesystem::path& file, const std::vector<uint32_t>& binary)
+	{
+		SaveFile(file, std::string((const char*)binary.data(), binary.size() * sizeof(uint32_t)));
+	}
+
+	static bool IsCacheUpToDate(const std::string& source)
+	{
+		std::error_code error;
+		const auto edited = std::filesystem::last_write_time(std::filesystem::u8path(source), error);
 		if (error)
 			return false;
 
-		auto edited = std::filesystem::last_write_time(source, error);
-		return !error && cached >= edited;
+		for (const char* ending : { ShaderCache::VulkanVertex, ShaderCache::VulkanFragment, ShaderCache::OpenGLVertex, ShaderCache::OpenGLFragment })
+		{
+			const auto cached = std::filesystem::last_write_time(GetCachedFile(source, ending), error);
+			if (error || cached < edited)
+				return false;
+		}
+
+		return true;
 	}
 
     void GLShader::Reload(bool forceRecompile)
@@ -254,42 +284,13 @@ namespace Thane{
 
 	void GLShader::CompileOrGetVulkanBinary(std::array<std::vector<uint32_t>, 2>& outputBinary, bool forceCompile)
 	{
-		// Vertex Shader
+		const std::filesystem::path cachedVertex = GetCachedFile(m_AssetPath, ShaderCache::VulkanVertex);
+		const std::filesystem::path cachedFragment = GetCachedFile(m_AssetPath, ShaderCache::VulkanFragment);
+
 		if (!forceCompile)
 		{
-			std::filesystem::path p = m_AssetPath;
-			auto path = p.parent_path() / ShaderCache::Folder / (p.filename().string() + ShaderCache::VulkanVertex);
-			std::string cachedFilePath = path.string();
-
-			FILE* f = fopen(cachedFilePath.c_str(), "rb");
-			if (f)
-			{
-				fseek(f, 0, SEEK_END);
-				uint64_t size = ftell(f);
-				fseek(f, 0, SEEK_SET);
-				outputBinary[0] = std::vector<uint32_t>(size / sizeof(uint32_t));
-				fread(outputBinary[0].data(), sizeof(uint32_t), outputBinary[0].size(), f);
-				std::fclose(f);
-			}
-		}
-
-		// Fragment Shader
-		if (!forceCompile)
-		{
-			std::filesystem::path p = m_AssetPath;
-			auto path = p.parent_path() / ShaderCache::Folder / (p.filename().string() + ShaderCache::VulkanFragment);
-			std::string cachedFilePath = path.string();
-
-			FILE* f = fopen(cachedFilePath.c_str(), "rb");
-			if (f)
-			{
-				fseek(f, 0, SEEK_END);
-				uint64_t size = ftell(f);
-				fseek(f, 0, SEEK_SET);
-				outputBinary[1] = std::vector<uint32_t>(size / sizeof(uint32_t));
-				fread(outputBinary[1].data(), sizeof(uint32_t), outputBinary[1].size(), f);
-				std::fclose(f);
-			}
+			ReadCached(cachedVertex, outputBinary[0]);
+			ReadCached(cachedFragment, outputBinary[1]);
 		}
 
 		if (outputBinary[0].size() == 0)
@@ -321,24 +322,7 @@ namespace Thane{
 				outputBinary[0] = std::vector<uint32_t>(module.cbegin(), module.cend());
 			}
 
-			{
-				std::filesystem::path p = m_AssetPath;
-
-				auto dir = p.parent_path() / ShaderCache::Folder;
-				if (!std::filesystem::exists(dir)) {
-					std::filesystem::create_directory(dir);
-				}
-
-				auto path = dir / (p.filename().string() + ShaderCache::VulkanVertex);
-				std::string cachedFilePath = path.string();
-				if (std::filesystem::exists(cachedFilePath)) {
-					std::filesystem::remove(cachedFilePath);
-				}
-
-				FILE* f = fopen(cachedFilePath.c_str(), "wb");
-				fwrite(outputBinary[0].data(), sizeof(uint32_t), outputBinary[0].size(), f);
-				fclose(f);
-			}
+			WriteCached(cachedVertex, outputBinary[0]);
 		}
 
 		if (outputBinary[1].size() == 0)
@@ -375,25 +359,7 @@ namespace Thane{
 				outputBinary[1] = std::vector<uint32_t>(module.cbegin(), module.cend());
 			}
 
-			{
-				std::filesystem::path p = m_AssetPath;
-
-				auto dir = p.parent_path() / ShaderCache::Folder;
-				if (!std::filesystem::exists(dir)) {
-					std::filesystem::create_directory(dir);
-				}
-
-				auto path = p.parent_path() / ShaderCache::Folder / (p.filename().string() + ShaderCache::VulkanFragment);
-				std::string cachedFilePath = path.string();
-				
-				if (std::filesystem::exists(cachedFilePath)) {
-					std::filesystem::remove(cachedFilePath);
-				}
-
-				FILE* f = fopen(cachedFilePath.c_str(), "wb");
-				fwrite(outputBinary[1].data(), sizeof(uint32_t), outputBinary[1].size(), f);
-				fclose(f);
-			}
+			WriteCached(cachedFragment, outputBinary[1]);
 		}
 	}
 
@@ -420,27 +386,8 @@ namespace Thane{
 			spirv_cross::CompilerGLSL glsl(vertexBinary);
 			ParseConstantBuffers(glsl);
 
-			std::filesystem::path p = m_AssetPath;
-			auto path = p.parent_path() / ShaderCache::Folder / (p.filename().string() + ShaderCache::OpenGLVertex);
-			std::string cachedFilePath = path.string();
-
-			if (forceCompile) {
-				if (std::filesystem::exists(cachedFilePath)) {
-					std::filesystem::remove(cachedFilePath);
-				}
-			}
-
-			FILE* f = fopen(cachedFilePath.c_str(), "rb");
-			if (f)
-			{
-				fseek(f, 0, SEEK_END);
-				uint64_t size = ftell(f);
-				fseek(f, 0, SEEK_SET);
-				shaderData[0] = std::vector<uint32_t>(size / sizeof(uint32_t));
-				fread(shaderData[0].data(), sizeof(uint32_t), shaderData[0].size(), f);
-				fclose(f);
-			}
-			else
+			const std::filesystem::path cached = GetCachedFile(m_AssetPath, ShaderCache::OpenGLVertex);
+			if (forceCompile || !ReadCached(cached, shaderData[0]))
 			{
 				std::string source = glsl.compile();
 #if 0
@@ -458,14 +405,7 @@ namespace Thane{
 
 				shaderData[0] = std::vector<uint32_t>(module.cbegin(), module.cend());
 
-				{
-					std::filesystem::path p = m_AssetPath;
-					auto path = p.parent_path() / ShaderCache::Folder / (p.filename().string() + ShaderCache::OpenGLVertex);
-					std::string cachedFilePath = path.string();
-					FILE* f = fopen(cachedFilePath.c_str(), "wb");
-					fwrite(shaderData[0].data(), sizeof(uint32_t), shaderData[0].size(), f);
-					fclose(f);
-				}
+				WriteCached(cached, shaderData[0]);
 			}
 
 			GLuint shaderID = glCreateShader(GL_VERTEX_SHADER);
@@ -480,27 +420,8 @@ namespace Thane{
 			spirv_cross::CompilerGLSL glsl(fragmentBinary);
 			ParseConstantBuffers(glsl);
 
-			std::filesystem::path p = m_AssetPath;
-			auto path = p.parent_path() / ShaderCache::Folder / (p.filename().string() + ShaderCache::OpenGLFragment);
-			std::string cachedFilePath = path.string();
-
-			if (forceCompile) {
-				if (std::filesystem::exists(cachedFilePath)) {
-					std::filesystem::remove(cachedFilePath);
-				}
-			}
-
-			FILE* f = fopen(cachedFilePath.c_str(), "rb");
-			if (f)
-			{
-				fseek(f, 0, SEEK_END);
-				uint64_t size = ftell(f);
-				fseek(f, 0, SEEK_SET);
-				shaderData[1] = std::vector<uint32_t>(size / sizeof(uint32_t));
-				fread(shaderData[1].data(), sizeof(uint32_t), shaderData[1].size(), f);
-				fclose(f);
-			}
-			else
+			const std::filesystem::path cached = GetCachedFile(m_AssetPath, ShaderCache::OpenGLFragment);
+			if (forceCompile || !ReadCached(cached, shaderData[1]))
 			{
 				std::string source = glsl.compile();
 #if PRINT_SHADERS
@@ -517,15 +438,7 @@ namespace Thane{
 
 				shaderData[1] = std::vector<uint32_t>(module.cbegin(), module.cend());
 
-				{
-					std::filesystem::path p = m_AssetPath;
-					auto path = p.parent_path() / ShaderCache::Folder / (p.filename().string() + ShaderCache::OpenGLFragment);
-					std::string cachedFilePath = path.string();
-
-					FILE* f = fopen(cachedFilePath.c_str(), "wb");
-					fwrite(shaderData[1].data(), sizeof(uint32_t), shaderData[1].size(), f);
-					fclose(f);
-				}
+				WriteCached(cached, shaderData[1]);
 			}
 
 			GLuint shaderID = glCreateShader(GL_FRAGMENT_SHADER);
@@ -588,7 +501,7 @@ namespace Thane{
     std::string GLShader::ReadShaderFromFile(const std::string& filepath) const
 	{
 		std::string result;
-		std::ifstream in(filepath, std::ios::in | std::ios::binary);
+		std::ifstream in(std::filesystem::u8path(filepath), std::ios::in | std::ios::binary);
 		if (in)
 		{
 			in.seekg(0, std::ios::end);

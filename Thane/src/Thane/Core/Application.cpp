@@ -67,7 +67,7 @@ namespace Thane {
         window->DisableConsole();
 
         std::vector<uint8_t> icon;
-        if (LoadFile(EngineAssets::Path(s_DefaultIconPath), icon))
+        if (LoadFile(std::filesystem::u8path(EngineAssets::Path(s_DefaultIconPath)), icon))
             window->SetIcon(icon);
 
         VFS::Init();

@@ -94,7 +94,7 @@ TEST_SUITE("ShaderAsset") {
     TEST_CASE("The engine's own shaders are found on every computer") {
         SavedShader saved;
         Ref<ShaderAsset> shader = saved.Load("  EngineSource: shaders/post/Fade\n");
-        CHECK(shader->GetPathWithoutExtension() == fs::path(EngineAssets::Path("shaders/post/Fade")));
+        CHECK(shader->GetPathWithoutExtension() == fs::u8path(EngineAssets::Path("shaders/post/Fade")));
 
         REQUIRE(AssetFile::Save(*shader, saved.File()));
         std::string text;

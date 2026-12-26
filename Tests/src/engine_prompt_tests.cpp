@@ -18,7 +18,7 @@ namespace {
     Ref<PromptSet> LoadEngineSet(const std::string& name) {
         AssetTypes::RegisterEngineTypes();
 
-        Ref<PromptSet> set = AssetFile::Load<PromptSet>(EngineAssets::Path("prompts/" + name + ".thebble"));
+        Ref<PromptSet> set = AssetFile::Load<PromptSet>(std::filesystem::u8path(EngineAssets::Path("prompts/" + name + ".thebble")));
         REQUIRE(set);
         return set;
     }

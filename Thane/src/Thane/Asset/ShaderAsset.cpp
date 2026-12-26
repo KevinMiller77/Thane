@@ -150,7 +150,7 @@ namespace Thane {
 
     bool ShaderAsset::Deserialize(const YAML::Node& data, uint32_t version) {
         if (data[Str::EngineSource])
-            m_PathWithoutExtension = EngineAssets::Path(data[Str::EngineSource].as<std::string>());
+            m_PathWithoutExtension = std::filesystem::u8path(EngineAssets::Path(data[Str::EngineSource].as<std::string>()));
         else
             m_PathWithoutExtension = AssetManager::GetRawFolder() / std::filesystem::u8path(data[Str::Source].as<std::string>());
         m_PathWithoutExtension = m_PathWithoutExtension.lexically_normal();

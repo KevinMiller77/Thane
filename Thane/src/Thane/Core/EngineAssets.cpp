@@ -16,7 +16,7 @@ namespace Thane {
         if (!std::filesystem::is_directory(root, error))
             LOG_ERR("[EngineAssets] Could not find the engine assets. Looked next to the executable and in %s\n", THN_ENGINE_ASSET_DIR);
 
-        return root.lexically_normal().string();
+        return root.lexically_normal().u8string();
     }
 
     const std::string& EngineAssets::Root() {
@@ -25,7 +25,7 @@ namespace Thane {
     }
 
     std::string EngineAssets::Path(const std::string& relative) {
-        return (std::filesystem::path(Root()) / relative).string();
+        return (std::filesystem::u8path(Root()) / std::filesystem::u8path(relative)).u8string();
     }
 
     std::string EngineAssets::ShaderFilePath(const std::string& name) {

@@ -13,7 +13,7 @@ using namespace Thane;
 namespace {
     std::vector<uint8_t> Roboto() {
         std::vector<uint8_t> file;
-        REQUIRE(LoadFile(EngineAssets::Path("fonts/Roboto-Medium.ttf"), file));
+        REQUIRE(LoadFile(std::filesystem::u8path(EngineAssets::Path("fonts/Roboto-Medium.ttf")), file));
         return file;
     }
 
@@ -37,7 +37,7 @@ TEST_SUITE("FontAsset") {
     TEST_CASE("An imported font no longer needs its source") {
         TempFolder folder;
         AssetTypes::Register<FontAsset>();
-        std::filesystem::copy(EngineAssets::Path("fonts/Roboto-Medium.ttf"), folder / "body.ttf");
+        std::filesystem::copy(std::filesystem::u8path(EngineAssets::Path("fonts/Roboto-Medium.ttf")), folder / "body.ttf");
 
         FontAsset font;
         REQUIRE(font.Import(folder / "body.ttf"));
@@ -55,7 +55,7 @@ TEST_SUITE("FontAsset") {
         REQUIRE(SaveFile(folder / "notes.txt", "These are notes, not a font"));
 
         FontAsset font;
-        REQUIRE(font.Import(EngineAssets::Path("fonts/Roboto-Medium.ttf")));
+        REQUIRE(font.Import(std::filesystem::u8path(EngineAssets::Path("fonts/Roboto-Medium.ttf"))));
         GUID id = font.GetID();
 
         CHECK_FALSE(font.Import(folder / "notes.txt"));
