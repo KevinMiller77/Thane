@@ -41,7 +41,7 @@ A task is done when it works on both macOS and Windows.
 | E9 | Shipping a game | Planned |
 | E10 | The Thane app on Thane's own UI | Planned |
 
-The demo, Four Wilds, grows with each epic and uses every system at least once.
+Four Wilds is a small game that grows with each epic. The Full Suite Demo plays by itself, and will show every system at least once.
 
 ## The Thane app
 
@@ -324,13 +324,13 @@ Quests, inventories and combat are game code. The engine supplies what they are 
 | 200 | Scene tool | Planned |
 | 300 | Save and load | Planned |
 
-**E7.M4 Playable demo**
+**E7.M4 Playable Four Wilds**
 
 | Task | Work | Status |
 |---|---|---|
 | 100 | `thane package` | Planned |
 | 200 | Data and dialogue tools | Planned |
-| 300 | Finish the demo from start to end | Planned |
+| 300 | Finish Four Wilds from start to end | Planned |
 
 ## E8: Look and sound
 

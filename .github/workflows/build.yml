@@ -29,6 +29,9 @@ jobs:
       - name: Check Four Wilds
         run: bin/Debug/macosxARM64/Thane/Thane check FourWilds
 
+      - name: Check Full Suite Demo
+        run: bin/Debug/macosxARM64/Thane/Thane check FullSuiteDemo
+
   windows:
     runs-on: windows-2025-vs2026
     steps:
@@ -55,3 +58,6 @@ jobs:
 
       - name: Check Four Wilds
         run: bin/Debug/windowsx86_64/Thane/Thane.exe check FourWilds
+
+      - name: Check Full Suite Demo
+        run: bin/Debug/windowsx86_64/Thane/Thane.exe check FullSuiteDemo

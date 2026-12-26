@@ -5,14 +5,11 @@
 #include <string>
 #include <vector>
 
-#include <demo_saves.h>
-#include <demo_world.h>
-#include <fourwilds_common.h>
+#include <Thane.h>
+#include <places.h>
+#include <save_files.h>
 
 namespace Demo {
-    constexpr char SwitchedOnBy[] = "FOURWILDS_DEMO";
-    constexpr char PlayerFolder[] = "Four Wilds Demo";
-
     struct Words {
         std::string Title;
         std::string Text;

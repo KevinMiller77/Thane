@@ -63,7 +63,9 @@ scripts\premake.ps1 vs2026
 Then open `Thane.slnx` and run `FourWilds`. The first build also compiles the shader
 tools, so it takes longer.
 
-Four Wilds is the demo in the screenshot. Walk with WASD or the arrow keys. F1 shows the collision shapes.
+Four Wilds is the game in the screenshot. Walk with WASD or the arrow keys. F1 shows the collision shapes.
+
+`FullSuiteDemo` plays by itself. It shows what scenes keep and what saves hold, and checks each result. More of the engine will follow. Space pauses, Enter skips a step.
 
 ## The `thane` command
 
@@ -140,7 +142,8 @@ Run premake again and build. The engine provides `main()` and calls your
 | `Thane/src/Platform` | The Metal and OpenGL backends, and window code for each OS |
 | `Thane/assets` | Built-in shaders, font, icons, and pictures of keys and buttons |
 | `Thane/ext` | Third-party libraries, as submodules |
-| `FourWilds` | The demo |
+| `FourWilds` | A small game |
+| `FullSuiteDemo` | Plays by itself and shows what the engine does |
 | `Tools` | The `thane` command |
 | `Tests` | Engine tests. Run `bin/Debug/macosxARM64/Tests/Tests` after a build |
 
@@ -155,7 +158,7 @@ and [doctest].
 Thane is under the [Apache License 2.0](LICENSE). You can use it in commercial and
 closed-source games.
 
-The demo's art in `FourWilds/raw/textures` is not included:
+The game's art in `FourWilds/raw/textures` is not included:
 [all rights reserved](FourWilds/raw/textures/LICENSE). Third-party libraries and
 the built-in font keep their own licenses.
 

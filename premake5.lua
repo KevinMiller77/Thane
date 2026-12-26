@@ -40,6 +40,24 @@ project "FourWilds"
         "FourWilds/src"
     }
 
+project "FullSuiteDemo"
+    kind "ConsoleApp"
+    ThaneApp("FullSuiteDemo/FullSuiteDemo.thane")
+
+    targetdir ("bin/" .. outputdir .. "/%{prj.name}")
+    objdir ("bin-int/" .. outputdir .. "/%{prj.name}")
+    location ("build")
+
+    debugdir("./FullSuiteDemo")
+
+    files
+    {
+        "FullSuiteDemo/include/**.h",
+        "FullSuiteDemo/src/**.cpp"
+    }
+
+    externalincludedirs { "FullSuiteDemo/include" }
+
 local TemplateDir = 'THANE_TEMPLATE_DIR="' .. path.getabsolute("Tools/templates/game") .. '"'
 
 project "Thane"

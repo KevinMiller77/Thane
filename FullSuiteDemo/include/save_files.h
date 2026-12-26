@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-#include <fourwilds_common.h>
+#include <Thane.h>
 
 namespace Demo {
     Str( Demo  );

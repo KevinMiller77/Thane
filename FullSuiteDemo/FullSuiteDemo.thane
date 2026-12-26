@@ -1,0 +1,12 @@
+Project: 1
+Name: Full Suite Demo
+AssetFolder: assets
+RawFolder: raw
+WindowSize: [1280, 720]
+Icon: 513c9295-1fd4-435c-8e29-5c0a29d3e829
+PlayerFolder: Full Suite Demo
+Collision:
+  Tags:
+    - Water
+  Block:
+    - [Water, Body]

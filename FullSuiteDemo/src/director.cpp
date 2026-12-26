@@ -1,4 +1,4 @@
-#include <demo.h>
+#include <director.h>
 
 #include <algorithm>
 #include <cmath>
@@ -11,6 +11,8 @@ namespace Demo {
     Str( Speed );
     Str( Hits  );
     Str( fast  );
+
+    static constexpr char SpeedSetBy[] = "FULL_SUITE_DEMO";
 
     static constexpr float WalkSpeed = 4.5f;
     static constexpr float FriendDistance = 1.5f;
@@ -38,7 +40,8 @@ namespace Demo {
 
         UseFade();
 
-        m_IsFast = std::getenv(SwitchedOnBy) == std::string(Str::fast);
+        const char* speed = std::getenv(SpeedSetBy);
+        m_IsFast = speed && speed == std::string(Str::fast);
         m_Earlier = GetProgress();
         if (m_Earlier.Step == 0)
             RemoveOldSaves();
@@ -326,7 +329,6 @@ namespace Demo {
         ProjectSettings project = ProjectSettings::LoadOrExit(THN_PROJECT_FILE);
         project.Scenes = { { Str::Field, BuildField }, { Str::Cave, BuildCave } };
         project.StartScene = Scenes::GetID(Str::Field);
-        project.PlayerFolder = PlayerFolder;
         project.StartSave = GetProgress().Step > 0 ? Str::Demo : "";
 
         return project;

@@ -1,8 +1,5 @@
-#include <cstdlib>
-
 #include <art.h>
 #include <chest.h>
-#include <demo.h>
 #include <exit.h>
 #include <fourwilds_common.h>
 #include <follow_camera.h>
@@ -123,16 +120,6 @@ public:
     }
 };
 
-class DemoApp : public Application {
-public:
-    DemoApp() : Application(Demo::GetProject(), GameSpec()) {
-        PushLayer(CreateRef<Demo::Director>());
-    }
-};
-
 Thane::Application* CreateApplication() {
-    if (std::getenv(Demo::SwitchedOnBy))
-        return new DemoApp();
-
     return new FourWildsApp();
 }

@@ -1,4 +1,4 @@
-#include <demo_saves.h>
+#include <save_files.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -12,14 +12,14 @@
 #endif
 
 #include <Utils/FileIO.h>
-#include <demo.h>
-#include <demo_world.h>
+#include <director.h>
+#include <places.h>
 
 using namespace Thane;
 
 namespace Demo {
     static constexpr char DebugSaves[]    = "THANE_DEBUG_SAVES";
-    static constexpr char GoesOnFrom[]    = "FOURWILDS_DEMO_FROM";
+    static constexpr char GoesOnFrom[]    = "FULL_SUITE_DEMO_FROM";
     static constexpr char KeptExtension[] = ".old";
 
     Str( Junk );
@@ -28,10 +28,13 @@ namespace Demo {
         if (const char* folder = std::getenv(DebugSaves))
             return std::filesystem::u8path(folder);
 
+        const ProjectSettings& project = Application::Get()->GetProject();
+        const std::filesystem::path player = std::filesystem::u8path(project.PlayerFolder.empty() ? project.Name : project.PlayerFolder);
+
 #if defined(_WIN32)
-        return std::filesystem::path(_wgetenv(L"APPDATA")) / PlayerFolder / "Saves";
+        return std::filesystem::path(_wgetenv(L"APPDATA")) / player / "Saves";
 #else
-        return std::filesystem::path(std::getenv("HOME")) / "Library/Application Support" / PlayerFolder / "Saves";
+        return std::filesystem::path(std::getenv("HOME")) / "Library/Application Support" / player / "Saves";
 #endif
     }
 

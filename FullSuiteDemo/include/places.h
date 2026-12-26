@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include <fourwilds_common.h>
+#include <Thane.h>
 
 namespace Demo {
     Str( Field  );
