@@ -1,8 +1,30 @@
 #include <doctest/doctest.h>
 
-#include <Scene/SceneCamera.h>
+#include <Thane.h>
+
+#include "error_log.h"
 
 using namespace Thane;
+
+Str( Hero     );
+Str( Cutscene );
+Str( Minimap  );
+
+namespace {
+    struct ThreeCameras {
+        Thane::Scene Scene { RenderPassSpecification() };
+        Entity Hero = AddCamera(Str::Hero);
+        Entity Cutscene = AddCamera(Str::Cutscene);
+        Entity Minimap = AddCamera(Str::Minimap);
+
+        Entity AddCamera(const std::string& name) {
+            Entity entity = Scene.CreateEntity(name);
+            entity.AddComponent<CameraComponent>();
+
+            return entity;
+        }
+    };
+}
 
 TEST_SUITE("Scene camera") {
     TEST_CASE("Its corner is rounded to a whole pixel") {
@@ -28,5 +50,87 @@ TEST_SUITE("Scene camera") {
         camera.SetViewportSize(200, 100);
         camera.SetPerspective(60.0f, 0.1f, 100.0f);
         CHECK(camera.RoundToPixels({ 1.04f, 2.06f }) == Vec2f(1.04f, 2.06f));
+    }
+}
+
+TEST_SUITE("Main camera") {
+    TEST_CASE("The first camera is the main one, and later ones don't take its place") {
+        ThreeCameras game;
+        CHECK(game.Scene.GetMainCamera() == game.Hero);
+
+        game.Scene.OnPlay();
+        game.AddCamera("Late");
+        game.Scene.OnUpdateRuntime(0.1f);
+        CHECK(game.Scene.GetMainCamera() == game.Hero);
+    }
+
+    TEST_CASE("The chosen camera stays the main one") {
+        ThreeCameras game;
+        game.Scene.SetMainCamera(game.Cutscene);
+        game.Scene.OnPlay();
+        game.Scene.OnUpdateRuntime(0.1f);
+        CHECK(game.Scene.GetMainCamera() == game.Cutscene);
+    }
+
+    TEST_CASE("When the main camera is gone, the oldest one left takes over") {
+        ThreeCameras game;
+        game.Scene.SetMainCamera(game.Minimap);
+
+        SUBCASE("The entity is removed") { game.Scene.RemoveEntity(game.Minimap); }
+        SUBCASE("The component is removed") { game.Minimap.RemoveComponent<CameraComponent>(); }
+
+        CHECK(game.Scene.GetMainCamera() == game.Hero);
+
+        game.AddCamera("Late");
+        game.Scene.RemoveEntity(game.Hero);
+        CHECK(game.Scene.GetMainCamera() == game.Cutscene);
+    }
+
+    TEST_CASE("Removing another camera changes nothing") {
+        ThreeCameras game;
+        game.Scene.SetMainCamera(game.Minimap);
+        game.Scene.RemoveEntity(game.Hero);
+        CHECK(game.Scene.GetMainCamera() == game.Minimap);
+    }
+
+    TEST_CASE("Without a camera there is no main one, until the next is added") {
+        Scene scene { RenderPassSpecification() };
+        CHECK_FALSE(scene.GetMainCamera());
+
+        Entity camera = scene.CreateEntity(Str::Hero);
+        camera.AddComponent<CameraComponent>();
+        scene.RemoveEntity(camera);
+        CHECK_FALSE(scene.GetMainCamera());
+
+        Entity next = scene.CreateEntity(Str::Cutscene);
+        next.AddComponent<CameraComponent>();
+        CHECK(scene.GetMainCamera() == next);
+    }
+
+    TEST_CASE("What can't be the main camera is refused") {
+        ThreeCameras game;
+        ThreeCameras other;
+        ErrorLog log;
+
+        std::string problem;
+
+        SUBCASE("Without a camera") {
+            game.Scene.SetMainCamera(game.Scene.CreateEntity("Tree"));
+            problem = "Tree can't be the main camera, because it has no CameraComponent";
+        }
+
+        SUBCASE("No entity") {
+            game.Scene.SetMainCamera({});
+            problem = "empty or was removed";
+        }
+
+        SUBCASE("From another scene") {
+            game.Scene.SetMainCamera(other.Cutscene);
+            problem = "Cutscene can't be the main camera, because it is in another scene";
+        }
+
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors.front().find(problem) != std::string::npos);
+        CHECK(game.Scene.GetMainCamera() == game.Hero);
     }
 }

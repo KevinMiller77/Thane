@@ -11,18 +11,20 @@
 using namespace Thane;
 
 namespace {
-    Str( ClearColor     );
-    Str( Entities       );
-    Str( Id             );
+    Str( ClearColor       );
+    Str( Entities         );
+    Str( Id               );
 
-    Str( Components     );
-    Str( SpriteRenderer );
-    Str( Color          );
-    Str( Scripts        );
+    Str( Components       );
+    Str( SpriteRenderer   );
+    Str( Color            );
+    Str( Camera           );
+    Str( OrthographicSize );
+    Str( Scripts          );
 
-    Str( Target         );
-    Str( Loot           );
-    Str( Gold           );
+    Str( Target           );
+    Str( Loot             );
+    Str( Gold             );
 
     Ref<Scene> NewScene() {
         ComponentTypes::RegisterEngineTypes();
@@ -215,21 +217,34 @@ TEST_SUITE("SceneSerializer") {
 
     TEST_CASE("The main camera stays the main one") {
         Ref<Scene> scene = NewScene();
-        Entity wide = scene->CreateEntity("Wide");
         Entity close = scene->CreateEntity("Close");
+        Entity wide = scene->CreateEntity("Wide");
+        close.AddComponent<CameraComponent>();
         wide.AddComponent<CameraComponent>().Camera.SetPerspective(60.0f, 0.5f, 50.0f);
-        close.AddComponent<CameraComponent>().Camera.WantsMainCamera(false);
-        wide.GetComponent<CameraComponent>().Camera.WantsMainCamera(false);
         wide.GetComponent<CameraComponent>().RoundsToPixels = false;
-        scene->SetPrimaryCamera(wide);
+        scene->SetMainCamera(wide);
 
         Ref<Scene> loaded = SaveAndLoad(scene);
         SceneCamera& camera = Same(loaded, wide).GetComponent<CameraComponent>().Camera;
-        CHECK(camera.WantsMainCamera());
+        CHECK(loaded->GetMainCamera() == Same(loaded, wide));
         CHECK(camera.GetProjectionType() == SceneCamera::ProjectionType::Perspective);
         CHECK(camera.GetPerspectiveVerticalFOV() == 60.0f);
         CHECK_FALSE(Same(loaded, wide).GetComponent<CameraComponent>().RoundsToPixels);
-        CHECK_FALSE(Same(loaded, close).GetComponent<CameraComponent>().Camera.WantsMainCamera());
+    }
+
+    TEST_CASE("A main camera that can't be read doesn't take the screen") {
+        Ref<Scene> scene = NewScene();
+        Entity close = scene->CreateEntity("Close");
+        close.AddComponent<CameraComponent>();
+        Entity wide = scene->CreateEntity("Wide");
+        wide.AddComponent<CameraComponent>();
+        scene->SetMainCamera(wide);
+
+        YAML::Node data = Saved(scene);
+        data[Str::Entities][1][Str::Components][Str::Camera][Str::OrthographicSize] = "big";
+
+        Ref<Scene> loaded = SceneSerializer::Deserialize(data);
+        CHECK(loaded->GetMainCamera() == Same(loaded, close));
     }
 
     TEST_CASE("A camera keeps what it follows, and how") {

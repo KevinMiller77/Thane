@@ -177,7 +177,7 @@ namespace Thane {
         auto& component = entity.GetComponent<CameraComponent>();
         SceneCamera& camera = component.Camera;
 
-        data[Str::Main] = camera.WantsMainCamera() || entity.GetScene()->IsPrimaryCamera(entity);
+        data[Str::Main] = entity.GetScene()->GetMainCamera() == entity;
         data[Str::Projection] = s_ProjectionNames.at(camera.GetProjectionType());
         data[Str::FixedAspectRatio] = component.FixedAspectRatio;
         data[Str::RoundsToPixels] = component.RoundsToPixels;
@@ -194,10 +194,6 @@ namespace Thane {
     static void LoadCamera(Entity entity, const YAML::Node& data) {
         auto& component = entity.GetComponent<CameraComponent>();
         SceneCamera& camera = component.Camera;
-
-        bool main = camera.WantsMainCamera();
-        Read(data, Str::Main, main);
-        camera.WantsMainCamera(main);
 
         Read(data, Str::FixedAspectRatio, component.FixedAspectRatio);
         camera.SetFixedAspectRatio(component.FixedAspectRatio);
@@ -218,6 +214,11 @@ namespace Thane {
         SceneCamera::ProjectionType projection = SceneCamera::ProjectionType::Orthographic;
         ReadName(data, Str::Projection, s_ProjectionNames, projection);
         camera.SetProjectionType(projection);
+
+        bool isMain = false;
+        Read(data, Str::Main, isMain);
+        if (isMain)
+            entity.GetScene()->SetMainCamera(entity);
     }
 
     static void SaveCameraFollow(Entity entity, YAML::Node& data) {

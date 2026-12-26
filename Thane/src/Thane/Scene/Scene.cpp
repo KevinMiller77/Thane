@@ -36,6 +36,8 @@ namespace Thane {
 		m_RenderPass = RenderPass::Create(spec);
 		m_Registry.on_construct<NativeScriptComponent>().connect<&Scene::OnScriptsAdded>(*this);
 		m_Registry.on_destroy<NativeScriptComponent>().connect<&Scene::OnScriptsRemoved>(*this);
+		m_Registry.on_construct<CameraComponent>().connect<&Scene::OnCameraAdded>(*this);
+		m_Registry.on_destroy<CameraComponent>().connect<&Scene::OnCameraRemoved>(*this);
     }
 
     Scene::~Scene()
@@ -90,18 +92,46 @@ namespace Thane {
 		return sameEntityName;
 	}
 
-	Entity Scene::GetPrimaryCamera() 
-	{ 
-		return { m_MainCamera, this }; 
+	Entity Scene::GetMainCamera()
+	{
+		return { m_MainCamera, this };
 	}
 
-	void Scene::SetPrimaryCamera(Entity entity) 
-	{ 	
-		m_MainCamera = entity; 
-		if (entity.GetID() != entt::null)
+	void Scene::SetMainCamera(Entity entity)
+	{
+		if (!entity.IsValid())
 		{
-			m_Registry.get<CameraComponent>(entity).Camera.RecalculateProjection();
+			LOG_ERR("[Scene] The main camera stays as it is, because the new one is empty or was removed\n");
+			return;
 		}
+
+		if (entity.GetScene() != this)
+		{
+			LOG_ERR("[Scene] %s can't be the main camera, because it is in another scene\n", entity.GetName().c_str());
+			return;
+		}
+
+		if (!entity.HasComponent<CameraComponent>())
+		{
+			LOG_ERR("[Scene] %s can't be the main camera, because it has no CameraComponent\n", entity.GetName().c_str());
+			return;
+		}
+
+		m_MainCamera = entity;
+	}
+
+	void Scene::OnCameraAdded(entt::registry& registry, entt::entity entity)
+	{
+		m_CamerasByAge.push_back(entity);
+		if (m_MainCamera == entt::null)
+			m_MainCamera = entity;
+	}
+
+	void Scene::OnCameraRemoved(entt::registry& registry, entt::entity entity)
+	{
+		m_CamerasByAge.erase(std::find(m_CamerasByAge.begin(), m_CamerasByAge.end(), entity));
+		if (m_MainCamera == entity)
+			m_MainCamera = m_CamerasByAge.empty() ? entt::entity(entt::null) : m_CamerasByAge.front();
 	}
 
 	void Scene::OnPlay()
@@ -744,7 +774,7 @@ namespace Thane {
 				sounds.get<SoundPlayerComponent>(entity).Player->SetPosition(Entity{ entity, this }.GetWorldTransform().Translation);
 		}
 
-		UpdateMainCamera();
+		PlaceMainCamera();
 	}
 
 	// The window and cameras can change while no update runs, such as in a pause
@@ -754,9 +784,9 @@ namespace Thane {
 
 		MatchWindowSize();
 		m_Registry.view<CameraComponent>().each([this](auto entity, auto& camera) { FitToViewport(camera); });
-		UpdateMainCamera();
+		PlaceMainCamera();
 
-		if (!m_Registry.valid(m_MainCamera) || !m_Registry.has<CameraComponent>(m_MainCamera))
+		if (m_MainCamera == entt::null)
 			return;
 
 		PreparePostPasses();
@@ -793,20 +823,9 @@ namespace Thane {
 		}
 	}
 
-	void Scene::UpdateMainCamera()
+	void Scene::PlaceMainCamera()
 	{
-		auto cameras = m_Registry.view<CameraComponent>();
-		for (auto entity : cameras)
-		{
-			SceneCamera& camera = cameras.get<CameraComponent>(entity).Camera;
-			if (m_MainCamera != entt::null && !camera.WantsMainCamera())
-				continue;
-
-			camera.WantsMainCamera(false);
-			m_MainCamera = entity;
-		}
-
-		if (!m_Registry.valid(m_MainCamera) || !m_Registry.has<CameraComponent>(m_MainCamera))
+		if (m_MainCamera == entt::null)
 			return;
 
 		const CameraComponent& camera = m_Registry.get<CameraComponent>(m_MainCamera);
@@ -946,10 +965,5 @@ namespace Thane {
 		for (auto entity : view)
 			FitToViewport(view.get<CameraComponent>(entity));
     }
-
-	bool Scene::IsPrimaryCamera(Entity cameraEntity)
-	{
-		return cameraEntity.HasComponent<CameraComponent>() && m_MainCamera == cameraEntity;
-	}
 
 }

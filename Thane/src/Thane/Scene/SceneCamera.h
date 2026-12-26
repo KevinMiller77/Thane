@@ -46,10 +46,6 @@ namespace Thane {
 
 		ProjectionType GetProjectionType() const { return CamProjectionType; }
 		void SetProjectionType(ProjectionType type) { CamProjectionType = type; RecalculateProjection(); }
-		
-
-		bool WantsMainCamera() { return mainCamera; }
-		void WantsMainCamera(bool mainCam) { mainCamera = mainCam; }
 
 	private:
 		void RecalculateProjection();
@@ -70,8 +66,6 @@ namespace Thane {
 
 		bool HasFixedAspectRatio = false;
 		float FixedAspectRatio = 16.0f / 9.0f;
-
-		bool mainCamera = true;
 
 		friend class Scene;
 	};

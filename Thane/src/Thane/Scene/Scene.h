@@ -44,9 +44,8 @@ namespace Thane{
         Entity FindEntity(const GUID& id);
         Entity FindPersistent(const std::string& name);
 
-        bool IsPrimaryCamera(Entity cameraEntity);
-        Entity GetPrimaryCamera();
-        void SetPrimaryCamera(Entity entity);
+        Entity GetMainCamera();
+        void SetMainCamera(Entity entity);
 
         // Scripts and sounds added while playing start on the next update
         void OnPlay();
@@ -124,7 +123,9 @@ namespace Thane{
         void MatchWindowSize();
         void FitToViewport(CameraComponent& camera);
         void UpdateCameras(float ts);
-        void UpdateMainCamera();
+        void PlaceMainCamera();
+        void OnCameraAdded(entt::registry& registry, entt::entity entity);
+        void OnCameraRemoved(entt::registry& registry, entt::entity entity);
 
         float SpriteSortY(Entity entity, const Mat4f& modelMat);
         void FlushDrawQueue();
@@ -163,6 +164,7 @@ namespace Thane{
         uint32_t m_ViewportWidth = 0;
         uint32_t m_ViewportHeight = 0;
 
+        std::vector<entt::entity> m_CamerasByAge;
         entt::entity m_MainCamera = entt::null;
         Mat4f m_MainCameraTransform = Mat4f(1.0f);
 
