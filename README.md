@@ -10,6 +10,13 @@
   <a href="https://github.com/KevinMiller77/Thane/actions/workflows/build.yml"><img src="https://github.com/KevinMiller77/Thane/actions/workflows/build.yml/badge.svg?branch=master" alt="Build status"></a>
 </p>
 
+<p align="center">
+  <a href="https://kevinmiller77.github.io/Thane/getting_started.html"><b>Getting Started</b></a> ·
+  <a href="https://kevinmiller77.github.io/Thane/guides.html"><b>Guides</b></a> ·
+  <a href="https://kevinmiller77.github.io/Thane/api_index.html"><b>API Reference</b></a> ·
+  <a href="ROADMAP.md"><b>Roadmap</b></a>
+</p>
+
 ![A cloaked character on a stone path in a tiled meadow](screenshots/demo.png)
 
 Games are written in C++ against a static library. Thane is in development, and its API
@@ -133,6 +140,9 @@ project "MyGame"
 
 Run premake again and build. The engine provides `main()` and calls your
 `CreateApplication()`.
+
+The [wiki](https://kevinmiller77.github.io/Thane/) goes on from here, from a first sprite to
+saving the game, with a reference for every class.
 
 ## In the repo
 

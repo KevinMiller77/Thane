@@ -1,0 +1,75 @@
+/* The Previous and Next arrows at the end of each page */
+.turns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 48px 0 24px;
+}
+
+.turn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: fit-content;
+    min-height: 72px;
+    box-sizing: border-box;
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.35;
+    transition: transform 0.15s ease-out, filter 0.15s ease-out;
+}
+
+.next {
+    margin-left: auto;
+    padding: 0 64px 0 28px;
+    background: linear-gradient(90deg, #12507f, #1668a8);
+    clip-path: polygon(0 14%, calc(100% - 44px) 14%, calc(100% - 44px) 0, 100% 50%, calc(100% - 44px) 100%, calc(100% - 44px) 86%, 0 86%);
+}
+
+.prev {
+    padding: 0 28px 0 64px;
+    background: #4a5563;
+    clip-path: polygon(100% 14%, 44px 14%, 44px 0, 0 50%, 44px 100%, 44px 86%, 100% 86%);
+}
+
+.contents .turn a.el:any-link {
+    color: #ffffff !important;
+    font-size: 18px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Makes the whole arrow clickable */
+.turn a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.turn:hover,
+.turn:focus-within {
+    transform: translateX(8px);
+    filter: brightness(1.2);
+}
+
+.prev:hover,
+.prev:focus-within {
+    transform: translateX(-8px);
+}
+
+.contents .turn a.el:focus-visible {
+    outline: none;
+    text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .turn { transition: none; }
+    .turn:hover, .turn:focus-within { transform: none; }
+}
+
+/* "inline", "static" and so on say nothing a caller needs */
+.mlabels-right, span.mlabels {
+    display: none;
+}

@@ -1,0 +1,23 @@
+var searchData=
+[
+  ['save_0',['Save',['../struct_thane_1_1_component_type.html#afdddcc0e75625008e592d3282a2c2dd2',1,'Thane::ComponentType']]],
+  ['scale_1',['Scale',['../struct_thane_1_1_transform_component.html#a22c73177de1e1085f79be8dd166c1649',1,'Thane::TransformComponent']]],
+  ['scene_2',['Scene',['../struct_thane_1_1_scene_leaving.html#ae0c7f7e40ac737e3edb18278760886a7',1,'Thane::SceneLeaving::Scene'],['../struct_thane_1_1_scene_entered.html#a4370b58518150bfa54fa5bd668ad3e4e',1,'Thane::SceneEntered::Scene']]],
+  ['scenes_3',['Scenes',['../struct_thane_1_1_project_settings.html#a990cdcd7b46c7f5c7bcda5c3a9ec91e4',1,'Thane::ProjectSettings']]],
+  ['seconds_4',['Seconds',['../struct_thane_1_1_action_when.html#a7e7c0a878966d872f56ff53a64f43c5e',1,'Thane::ActionWhen']]],
+  ['sequence_5',['Sequence',['../struct_thane_1_1_anim_state.html#ac49461b915d2cd470ea78a780d7d663c',1,'Thane::AnimState']]],
+  ['sequencename_6',['SequenceName',['../struct_thane_1_1_anim_state.html#a4a3feb917806a44adfcf96906737cc5e',1,'Thane::AnimState']]],
+  ['shake_7',['Shake',['../struct_thane_1_1_camera_component.html#ab4c0f02c7847610c50eeb98ada74663a',1,'Thane::CameraComponent']]],
+  ['shape_8',['Shape',['../struct_thane_1_1_collider2_d.html#a534e59dad412ffe67c4c5b9b4654f93c',1,'Thane::Collider2D']]],
+  ['showontaskbar_9',['ShowOnTaskbar',['../struct_thane_1_1_window_info.html#a836fedb330bf12953e0a3ce78f47842c',1,'Thane::WindowInfo']]],
+  ['size_10',['Size',['../struct_thane_1_1_glyph.html#af4a5f1f203bc6396b097a21e8a75109e',1,'Thane::Glyph::Size'],['../struct_thane_1_1_text_params.html#ab03b6b1a1a6e02733f88c461039813c9',1,'Thane::TextParams::Size'],['../struct_thane_1_1_text_component.html#a68d4403b0d15862000ce318a8708741e',1,'Thane::TextComponent::Size']]],
+  ['slot_11',['Slot',['../struct_thane_1_1_save_finished.html#af2051e25a3c2047c66f54ceff690d095',1,'Thane::SaveFinished']]],
+  ['smoothing_12',['Smoothing',['../class_thane_1_1_camera_follow_component2_d.html#aabe5ef5f60c0426c7ca1c91fef5f685a',1,'Thane::CameraFollowComponent2D']]],
+  ['solid_13',['Solid',['../class_thane_1_1_collision_tags.html#a09ea135339af7ab3a98d72c08c206f52',1,'Thane::CollisionTags']]],
+  ['sortlayer_14',['SortLayer',['../struct_thane_1_1_tile_map_layer.html#aea90426c34b793253792dfafd21ba592',1,'Thane::TileMapLayer::SortLayer'],['../struct_thane_1_1_sprite_renderer_component.html#a502f073c9b3548bf784e413bedcd3407',1,'Thane::SpriteRendererComponent::SortLayer'],['../struct_thane_1_1_text_component.html#a27818065247eb3a6f1a0bfd3fb37608b',1,'Thane::TextComponent::SortLayer']]],
+  ['sortoffset_15',['SortOffset',['../struct_thane_1_1_sprite_renderer_component.html#aa3217b2c35064498409bb3b4f357e41a',1,'Thane::SpriteRendererComponent']]],
+  ['speed_16',['Speed',['../struct_thane_1_1_contact2_d.html#adc706c00d4c83b23fc7ba73783347870',1,'Thane::Contact2D']]],
+  ['sprite_17',['Sprite',['../struct_thane_1_1_flipbook_frame.html#a1d0392612e3f9ebd7d3cf3d64a97a926',1,'Thane::FlipbookFrame::Sprite'],['../struct_thane_1_1_sprite_renderer_component.html#aa2e1206af1e1ca7dd0fc5568be2fe1b7',1,'Thane::SpriteRendererComponent::Sprite']]],
+  ['startsave_18',['StartSave',['../struct_thane_1_1_project_settings.html#ab8860e45fed52014b6b592bf9ff7c285',1,'Thane::ProjectSettings']]],
+  ['startscene_19',['StartScene',['../struct_thane_1_1_project_settings.html#a08566e101afbe13d4725b1df8ee06303',1,'Thane::ProjectSettings']]]
+];
