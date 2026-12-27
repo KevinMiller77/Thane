@@ -172,6 +172,49 @@ TEST_SUITE("AnimateValue of a widget") {
         CHECK(added.Tint.Get() == Vec4f(0.5f));
     }
 
+    TEST_CASE("The function in a Live is asked once for each start, also if it may give nothing") {
+        Game game;
+        Meter& added = game.Shown.Add<Meter>();
+        int asked = 0;
+        added.Tint = [&] { asked++; return std::optional(Vec4f(1.0f)); };
+        SUBCASE("By the scene") { game.World.AnimateValue(added, &Meter::Tint, Vec4f(0.0f), { .Seconds = 1.0f }); }
+        SUBCASE("In a sequence") { game.World.StartSequence().AnimateValue(added, &Meter::Tint, Vec4f(0.0f), { .Seconds = 1.0f }); }
+
+        Game::RunFrame(0.0f);
+        CHECK(asked == 1);
+        CHECK(added.Tint.Get() == Vec4f(1.0f));
+    }
+
+    TEST_CASE("A function that animates its own field while it is asked doesn't ask itself again") {
+        Game game;
+        int asked = 0;
+        game.Coins.Amount = [&] {
+            if (++asked < 100)
+                game.World.AnimateValue(game.Coins, &Meter::Amount, 8.0f, { .Seconds = 1.0f });
+            return 4.0f;
+        };
+        SUBCASE("In its frame") {}
+        SUBCASE("At a start") { game.World.AnimateValue(game.Coins, &Meter::Amount, 8.0f, { .Seconds = 1.0f }); }
+
+        Game::RunFrame(0.0f);
+        CHECK(asked == 1);
+        Game::RunFrame(1.0f);
+        Game::RunFrame(1.0f);
+        CHECK(game.Coins.Amount.Get() == 8.0f);
+    }
+
+    TEST_CASE("A function that closes the screen while it is asked starts nothing") {
+        Game game;
+        const ErrorLog log;
+        game.Coins.Tint = [&]() -> std::optional<Vec4f> {
+            game.Shown.Close();
+            return std::nullopt;
+        };
+        CHECK_FALSE(game.World.AnimateValue(game.Coins, &Meter::Tint, Vec4f(0.0f), { .Seconds = 1.0f }).IsRunning());
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("isn't on a screen") != std::string::npos);
+    }
+
     TEST_CASE("A field without a value needs one to begin with") {
         Game game;
         ErrorLog log;
@@ -260,6 +303,26 @@ TEST_SUITE("AnimateValue of a widget") {
         Game::RunFrame();
         CHECK_FALSE(other.IsRunning());
         CHECK(ends == 1);
+    }
+
+    TEST_CASE("Finish goes to the last value and tells it, also while it waits, and with the widget gone it does nothing") {
+        Game game;
+        int ends = 0;
+        float delay = 0.0f;
+        bool isGone = false;
+        SUBCASE("On its way") {}
+        SUBCASE("It waits") { delay = 1.0f; }
+        SUBCASE("The widget is gone") { isGone = true; }
+
+        TimeHandle moving = game.World.AnimateValue(game.Coins, &Widget::MinWidth, 100.0f, { .Seconds = 1.0f, .Delay = delay, .OnDone = [&] { ends++; } });
+        Game::RunFrame();
+        if (isGone)
+            game.Coins.Remove();
+        moving.Finish();
+        CHECK_FALSE(moving.IsRunning());
+        CHECK(ends == (isGone ? 0 : 1));
+        if (!isGone)
+            CHECK(game.Coins.MinWidth == 100.0f);
     }
 
     TEST_CASE("In a pause it stands still, unless it or its screen has the time of the app") {
@@ -377,6 +440,22 @@ TEST_SUITE("AnimateValue of a widget") {
         CHECK(meter.Opacity == 1.0f);
     }
 
+    TEST_CASE("1000 at once all come to their end") {
+        Game game;
+        int ends = 0;
+        std::vector<Meter*> meters;
+        for (int i = 0; i < 1000; i++) {
+            meters.push_back(&game.Shown.Add<Meter>());
+            game.World.AnimateValue(*meters.back(), &Widget::Opacity, 0.0f, { .Seconds = 0.5f, .OnDone = [&] { ends++; } });
+        }
+
+        Game::RunFrame();
+        CHECK(meters[999]->Opacity == 0.5f);
+        Game::RunFrame();
+        CHECK(meters[999]->Opacity == 0.0f);
+        CHECK(ends == 1000);
+    }
+
     TEST_CASE("One of a state goes on while the scene is paused") {
         Game game;
         const Ref<Page> page = CreateRef<Page>();
@@ -421,6 +500,31 @@ TEST_SUITE("AnimateValue of a widget") {
         }
 
         CHECK(ends == 1);
+    }
+
+    TEST_CASE("In a Together two fields go at the same time, and of two steps for one field the second wins") {
+        Game game;
+        game.World.StartSequence().Together([&](Sequence& steps) {
+            steps.AnimateValue(game.Coins, &Widget::Opacity, 0.0f, { .Seconds = 1.0f });
+            steps.AnimateValue(game.Coins, &Widget::MinWidth, 50.0f, { .Seconds = 1.0f });
+            steps.AnimateValue(game.Coins, &Widget::MinWidth, 100.0f, { .Seconds = 1.0f });
+        });
+        Game::RunFrame(0.5f);
+        CHECK(game.Coins.Opacity == 0.5f);
+        CHECK(game.Coins.MinWidth == 50.0f);
+        Game::RunFrame(0.5f);
+        CHECK(game.Coins.MinWidth == 100.0f);
+    }
+
+    TEST_CASE("With Repeat a sequence goes through its steps again") {
+        Game game;
+        const Sequence blinking = game.World.StartSequence().AnimateValue(game.Coins, &Widget::Opacity, 0.0f, { .Seconds = 1.0f, .From = 1.0f }).Repeat(2);
+        Game::RunFrame(1.5f);
+        CHECK(game.Coins.Opacity == 0.5f);
+        CHECK(blinking.IsRunning());
+        Game::RunFrame(0.5f);
+        CHECK(game.Coins.Opacity == 0.0f);
+        CHECK_FALSE(blinking.IsRunning());
     }
 
     TEST_CASE("A time that can't be is said, and nothing is started") {
