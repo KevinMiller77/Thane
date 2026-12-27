@@ -2,11 +2,15 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
+#include <string>
 #include <utility>
 
 #include "Screen.h"
 
 namespace Thane {
+    static constexpr float s_AcrossCounts = 2.0f;
+
     static float GetGap(float firstMin, float firstMax, float secondMin, float secondMax) {
         return std::max({ secondMin - firstMax, firstMin - secondMax, 0.0f });
     }
@@ -18,6 +22,43 @@ namespace Thane {
         const Vec2f middles = (second.Min + second.Max - first.Min - first.Max) * 0.5f;
 
         return { std::hypot(gapX, gapY), std::hypot(middles.X, middles.Y) };
+    }
+
+    struct SideSpan {
+        float Start;
+        float End;
+    };
+
+    static bool IsSideways(Side side) { return side == Side::Left || side == Side::Right; }
+
+    // Turned so that it always goes up in that direction
+    static SideSpan GetSpan(const AABB2D& box, Side side) {
+        const int axis = IsSideways(side) ? 0 : 1;
+        const bool isBackwards = side == Side::Left || side == Side::Bottom;
+        return isBackwards ? SideSpan { -box.Max[axis], -box.Min[axis] } : SideSpan { box.Min[axis], box.Max[axis] };
+    }
+
+    // Beside the straight way counts more, or the end of a row would lead to another row. Nothing if it isn't in that direction
+    static std::optional<std::pair<float, float>> GetDistanceThatWay(const AABB2D& from, const AABB2D& to, Side side) {
+        const SideSpan here = GetSpan(from, side), there = GetSpan(to, side);
+        const Side across = IsSideways(side) ? Side::Top : Side::Right;
+        const SideSpan hereAcross = GetSpan(from, across), thereAcross = GetSpan(to, across);
+        const float gapAcross = GetGap(hereAcross.Start, hereAcross.End, thereAcross.Start, thereAcross.End);
+
+        const bool isAhead = there.Start > (here.Start + here.End) * 0.5f;
+        const bool isOnlyBeside = there.Start < here.End && gapAcross > 0.0f;
+        if (!isAhead || isOnlyBeside)
+            return std::nullopt;
+
+        const float betweenMiddles = std::abs(thereAcross.Start + thereAcross.End - hereAcross.Start - hereAcross.End) * 0.5f;
+
+        return std::pair { std::max(there.Start - here.End, 0.0f) + gapAcross * s_AcrossCounts, betweenMiddles };
+    }
+
+    static AABB2D MoveBefore(const AABB2D& box, const AABB2D& all, Side side) {
+        const float distance = GetSpan(all, side).Start - GetSpan(box, side).End;
+        const float moved = side == Side::Left || side == Side::Bottom ? -distance : distance;
+        return box.GetMoved(IsSideways(side) ? Vec2f(moved, 0.0f) : Vec2f(0.0f, moved));
     }
 
     bool ScreenFocus::CanHave(const Widget& widget) {
@@ -73,6 +114,75 @@ namespace Thane {
         return *std::min_element(all.begin(), all.end(), [&](const Widget* first, const Widget* second) {
             return GetDistance(m_LastBox, first->m_Box) < GetDistance(m_LastBox, second->m_Box);
         });
+    }
+
+    // The one from SetNext, if it can have the focus right now
+    Widget* ScreenFocus::FindNamed(Side side, const std::vector<Widget*>& all) const {
+        const auto wanted = m_Focused->m_Next.find(side);
+        if (wanted == m_Focused->m_Next.end())
+            return nullptr;
+
+        Widget* named = Screen::FindWidget(m_Screen, wanted->second);
+        if (!named)
+            m_Screen.ReportNoNext(*m_Focused, wanted->second);
+
+        return std::find(all.begin(), all.end(), named) != all.end() ? named : nullptr;
+    }
+
+    Widget* ScreenFocus::FindNearestThatWay(const AABB2D& from, Side side, const std::vector<Widget*>& all) {
+        Widget* nearest = nullptr;
+        std::optional<std::pair<float, float>> shortest;
+        for (Widget* widget : all) {
+            const std::optional<std::pair<float, float>> distance = GetDistanceThatWay(from, widget->m_Box, side);
+            if (!distance || (shortest && *shortest <= *distance))
+                continue;
+
+            nearest = widget;
+            shortest = distance;
+        }
+
+        return nearest;
+    }
+
+    bool ScreenFocus::IsInside(const Widget& widget, const Widget& parent) {
+        const Widget* around = widget.m_Parent;
+        while (around && around != &parent)
+            around = around->m_Parent;
+
+        return around != nullptr;
+    }
+
+    // From the other end, as if the focus stood before all that is in the parent. If that leads back to where it is, a parent further out may have more
+    Widget* ScreenFocus::FindAtOtherEnd(Side side, const std::vector<Widget*>& all) const {
+        for (const Widget* parent = m_Focused->m_Parent; parent; parent = parent->m_Parent) {
+            if (!parent->GoesAround)
+                continue;
+
+            std::vector<Widget*> inside;
+            AABB2D box = m_Focused->m_Box;
+            for (Widget* widget : all) {
+                if (!IsInside(*widget, *parent))
+                    continue;
+
+                inside.push_back(widget);
+                box = box.GetUnion(widget->m_Box);
+            }
+
+            Widget* found = FindNearestThatWay(MoveBefore(m_Focused->m_Box, box, side), side, inside);
+            if (found && found != m_Focused)
+                return found;
+        }
+
+        return nullptr;
+    }
+
+    Widget* ScreenFocus::FindNext(Side side) const {
+        const std::vector<Widget*> all = ListAll();
+        if (Widget* named = FindNamed(side, all))
+            return named;
+
+        Widget* nearest = FindNearestThatWay(m_Focused->m_Box, side, all);
+        return nearest ? nearest : FindAtOtherEnd(side, all);
     }
 
     // After each layout and before each key, because the one that had the focus can be gone, hidden or off by then
@@ -150,6 +260,18 @@ namespace Thane {
 
         m_Focused->PlayLookSound(&Look::Focused);
         return false;
+    }
+
+    void ScreenFocus::Move(Side side) {
+        if (!ShowsAlready())
+            return;
+
+        Widget* next = FindNext(side);
+        if (!next || next == m_Focused)
+            return;
+
+        Remember(*next);
+        next->PlayLookSound(&Look::Focused);
     }
 
     // At once and not when it is let go, as with keys everywhere

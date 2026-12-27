@@ -4,6 +4,8 @@
 
 #include <Math/AABB2D.h>
 
+#include "Side.h"
+
 namespace Thane {
     class Screen;
     class Widget;
@@ -27,6 +29,7 @@ namespace Thane {
         bool IsHighlighted(const Widget& widget) const;
         bool IsPressed(const Widget& widget) const { return m_Pressed == &widget; }
 
+        void Move(Side side);
         void Press();
         void Release() { m_Pressed = nullptr; }
 
@@ -35,10 +38,16 @@ namespace Thane {
     private:
         static void ListIn(Widget& widget, bool isOn, std::vector<Widget*>& found);
         static bool IsListed(const Widget& widget);
+        static bool IsInside(const Widget& widget, const Widget& parent);
 
         std::vector<Widget*> ListAll() const;
         Widget* FindFirst(const std::vector<Widget*>& all) const;
         Widget* FindNearest(const std::vector<Widget*>& all) const;
+
+        static Widget* FindNearestThatWay(const AABB2D& from, Side side, const std::vector<Widget*>& all);
+        Widget* FindNamed(Side side, const std::vector<Widget*>& all) const;
+        Widget* FindAtOtherEnd(Side side, const std::vector<Widget*>& all) const;
+        Widget* FindNext(Side side) const;
 
         const Widget* FindHighlighted() const;
         bool IsUnseen() const;

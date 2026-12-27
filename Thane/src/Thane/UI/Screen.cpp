@@ -128,6 +128,17 @@ namespace Thane {
         }
     }
 
+    // Once for each widget and name, because it is looked for at every key
+    void Screen::ReportNoNext(const Widget& from, const std::string& name) {
+        if (!m_ReportedNames.insert({ name, from.m_Name }).second)
+            return;
+
+        std::vector<std::string> names;
+        ListNames(*this, names);
+        LOG_ERR("[UI] From %s on %s the next one should be %s, which isn't there, so the nearest that way is taken. Did you mean %s?\n",
+                from.m_Name.c_str(), m_Name.c_str(), name.c_str(), FindClosest(name, names).c_str());
+    }
+
     // Once for each name and type, because a game may ask in every frame
     void Screen::ReportNotFound(const std::string& name, const Widget* found, std::string_view wantedType) {
         const std::string wanted(wantedType);

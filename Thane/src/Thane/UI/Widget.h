@@ -4,6 +4,7 @@
 #include <concepts>
 #include <cstdint>
 #include <limits>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -21,6 +22,7 @@
 #include "Live.h"
 #include "LivePaint.h"
 #include "Place.h"
+#include "Side.h"
 #include "Size.h"
 #include "UIStyle.h"
 
@@ -50,6 +52,7 @@ namespace Thane {
 
         bool StartsFocused = false;
         bool CanFocusWhenOff = false;
+        bool GoesAround = false;
 
         OwnedFunction<void(bool)> OnHover;
         OwnedFunction<void(MouseCode)> OnOtherClick;
@@ -74,6 +77,8 @@ namespace Thane {
 
         const std::string& SetName(const std::string& name);
         const std::string& GetName() const { return m_Name; }
+
+        void SetNext(Side side, const std::string& name) { m_Next[side] = name; }
 
         const AABB2D& GetBox() const { return m_Box; }
 
@@ -219,6 +224,8 @@ namespace Thane {
         Screen* m_Screen = nullptr;
         std::vector<Scope<Widget>> m_Children;
         bool m_IsRemoved = false;
+
+        std::map<Side, std::string> m_Next;
 
         bool m_IsNew = true;
         bool m_HasValues = false;
