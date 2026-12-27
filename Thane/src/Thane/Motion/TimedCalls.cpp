@@ -1,0 +1,100 @@
+#include "TimedCalls.h"
+
+#include <algorithm>
+#include <cmath>
+#include <queue>
+#include <tuple>
+#include <utility>
+
+#include <Core/ThaneCommon.h>
+#include <Utils/Logging.h>
+
+namespace Thane {
+    Str( After );
+
+    namespace {
+        struct DueCall {
+            double PartOfFrame;
+            size_t Order;
+
+            Ref<TimedCall> Call;
+
+            bool operator>(const DueCall& other) const { return std::tie(PartOfFrame, Order) > std::tie(other.PartOfFrame, other.Order); }
+        };
+    }
+
+    TimedCall::TimedCall(float seconds, const OwnedFunction<void()>& function, const Ref<ScriptOwner>& owner)
+        : TimedTask(owner), m_Seconds(seconds), m_SecondsLeft(seconds), m_Function(function) {}
+
+    float TimedCall::GetProgress() const {
+        return m_Seconds > 0.0f ? 1.0f - GetSecondsLeft() / m_Seconds : 1.0f;
+    }
+
+    float TimedCall::GetSecondsLeft() const {
+        return std::max((float)m_SecondsLeft, 0.0f);
+    }
+
+    // When in this frame it is due, from 0 to 1
+    double TimedCall::GetPartOfFrame(float frameSeconds) const {
+        return frameSeconds > 0.0f ? 1.0 + m_SecondsLeft / frameSeconds : 0.0;
+    }
+
+    void TimedCall::RunToEnd() {
+        m_SecondsLeft = 0.0;
+        m_Function();
+    }
+
+    static bool CanCall(const OwnedFunction<void()>& function, const char* name) {
+        if (function)
+            return true;
+
+        LOG_ERR("[Motion] The function of %s can't be called, so nothing is started. Either there is none, or the script that gave it is gone\n", name);
+        return false;
+    }
+
+    TimeHandle TimedCalls::After(float seconds, const OwnedFunction<void()>& function, const Ref<ScriptOwner>& owner) {
+        if (!CanCall(function, Str::After))
+            return {};
+
+        if (!std::isfinite(seconds)) {
+            LOG_ERR("[Motion] After is given %.2f seconds, so it is never called\n", seconds);
+            return {};
+        }
+
+        if (seconds < 0.0f)
+            LOG_ERR("[Motion] After is given %.2f seconds. A time can't be negative, so it is taken as 0\n", seconds);
+
+        m_Calls.push_back(CreateRef<TimedCall>(std::max(seconds, 0.0f), function, owner));
+        return TimeHandle(m_Calls.back());
+    }
+
+    void TimedCalls::StopAll() {
+        for (const Ref<TimedCall>& call : std::exchange(m_Calls, {}))
+            call->Stop();
+    }
+
+    void TimedCalls::RemoveEnded() {
+        std::erase_if(m_Calls, [](const Ref<TimedCall>& call) { return !call->IsRunning(); });
+    }
+
+    // What the functions start isn't looked at before the next frame
+    void TimedCalls::Update(float seconds) {
+        RemoveEnded();
+
+        std::priority_queue<DueCall, std::vector<DueCall>, std::greater<>> due;
+        for (size_t i = 0; i < m_Calls.size(); i++) {
+            const Ref<TimedCall>& call = m_Calls[i];
+            call->AddTime(seconds);
+            if (call->IsDue())
+                due.push({ call->GetPartOfFrame(seconds), i, call });
+        }
+
+        while (!due.empty()) {
+            const Ref<TimedCall> call = due.top().Call;
+            due.pop();
+            call->Finish();
+        }
+
+        RemoveEnded();
+    }
+}
