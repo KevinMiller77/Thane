@@ -49,13 +49,16 @@ namespace Thane {
             Entity Owner;
             Entity Part;
             Vec2f OwnerPosition;
-            bool HasTeleported = false;
+            Vec2f SteppedPosition;
             uint32_t TeleportsInARow = 0;
 
             ShapeSource Source;
             TransformComponent World;
 
             std::vector<uint32_t> Shapes;
+            std::vector<PlacedShape2D> GoneSinceStep;
+
+            bool HasTeleported() const { return OwnerPosition != SteppedPosition; }
         };
 
         template<typename T>

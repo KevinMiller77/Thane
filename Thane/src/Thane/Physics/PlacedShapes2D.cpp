@@ -17,6 +17,10 @@ namespace Thane {
         return first.Translation == second.Translation && first.Rotation == second.Rotation && first.Scale == second.Scale;
     }
 
+    static bool HasID(const std::vector<PlacedShape2D>& shapes, uint32_t id) {
+        return std::any_of(shapes.begin(), shapes.end(), [&](const PlacedShape2D& shape) { return shape.ID == id; });
+    }
+
     struct ShownSprite {
         Ref<Sprite> Picture;
         bool FlipX = false;
@@ -83,9 +87,12 @@ namespace Thane {
     }
 
     void PlacedShapes2D::FinishStep() {
+        std::erase_if(m_Colliders, [&](const auto& collider) { return !HasCollider({ collider.first, &m_Scene }); });
+
         for (auto& [entity, collider] : m_Colliders) {
-            collider.TeleportsInARow = collider.HasTeleported && !IsMoving(collider.Owner) ? collider.TeleportsInARow + 1 : 0;
-            collider.HasTeleported = false;
+            collider.TeleportsInARow = collider.HasTeleported() && !IsMoving(collider.Owner) ? collider.TeleportsInARow + 1 : 0;
+            collider.SteppedPosition = collider.OwnerPosition;
+            collider.GoneSinceStep.clear();
 
             if (collider.TeleportsInARow == s_SuspiciousTeleports)
                 LOG_WRN("[Physics] %s is moved by a script every step. Give it a mover, or it only teleports and stops for nothing\n", collider.Owner.GetName().c_str());
@@ -125,7 +132,7 @@ namespace Thane {
         std::vector<uint32_t> arrived;
         for (const auto& [entity, collider] : m_Colliders) {
             for (uint32_t id : collider.Shapes) {
-                if (collider.HasTeleported || id > m_LastSteppedID)
+                if (collider.HasTeleported() || id > m_LastSteppedID)
                     arrived.push_back(id);
             }
         }
@@ -133,16 +140,19 @@ namespace Thane {
         return arrived;
     }
 
+    // An entity that only lost its component stays until the next step, because the component can be back by then
     void PlacedShapes2D::RemoveGoneColliders() {
         for (auto collider = m_Colliders.begin(); collider != m_Colliders.end();) {
             Entity entity(collider->first, &m_Scene);
-            if (HasCollider(entity)) {
-                ++collider;
+            if (!entity.IsValid()) {
+                RemoveShapes(collider->second);
+                collider = m_Colliders.erase(collider);
                 continue;
             }
 
-            RemoveShapes(collider->second);
-            collider = m_Colliders.erase(collider);
+            if (!HasCollider(entity))
+                RefreshCollider(entity);
+            ++collider;
         }
     }
 
@@ -153,12 +163,13 @@ namespace Thane {
         Entity owner = FindOwner(entity);
         if (collider.Owner != owner) {
             RemoveShapes(collider);
-            collider = { owner, entity };
+            collider.Owner = owner;
+            collider.Part = entity;
+            collider.Source = {};
             ReportMissingPicture(entity);
         }
 
         Vec3f position = owner == entity ? world.Translation : owner.GetComponent<TransformComponent>().Translation;
-        collider.HasTeleported = collider.HasTeleported || collider.OwnerPosition != Vec2f(position.X, position.Y);
         collider.OwnerPosition = { position.X, position.Y };
 
         ShapeSource source = GetSource(entity);
@@ -230,6 +241,8 @@ namespace Thane {
             AddMapEdge(collider, shapes);
 
         RemoveShapes(collider);
+        std::erase_if(collider.GoneSinceStep, [&](const PlacedShape2D& gone) { return HasID(shapes, gone.ID); });
+
         for (const PlacedShape2D& shape : shapes) {
             Add(shape);
             collider.Shapes.push_back(shape.ID);
@@ -295,17 +308,26 @@ namespace Thane {
         shapes.push_back(*shape);
     }
 
+    // One that a query between two steps found gone is still the same shape if it is back in the step
     std::optional<PlacedShape2D> PlacedShapes2D::FindOrCreate(const PlacedCollider& collider, const std::string& name, const std::string& tag, const std::vector<PlacedShape2D>& taken) {
         std::optional<uint32_t> index = CollisionTags::GetCurrent().FindOrReport(tag, collider.Part.GetName());
         if (!index)
             return std::nullopt;
 
-        for (uint32_t id : collider.Shapes) {
-            const PlacedShape2D& existing = m_Shapes.at(id);
-            bool isTaken = std::any_of(taken.begin(), taken.end(), [&](const PlacedShape2D& shape) { return shape.ID == id; });
-            if (existing.Name == name && existing.Tag == *index && !isTaken)
-                return existing;
-        }
+        const PlacedShape2D* oldest = nullptr;
+        auto keepOldest = [&](const PlacedShape2D& existing) {
+            bool isSame = existing.Owner == collider.Owner && existing.Name == name && existing.Tag == *index;
+            if (isSame && !HasID(taken, existing.ID) && (!oldest || existing.ID < oldest->ID))
+                oldest = &existing;
+        };
+
+        for (uint32_t id : collider.Shapes)
+            keepOldest(m_Shapes.at(id));
+        for (const PlacedShape2D& gone : collider.GoneSinceStep)
+            keepOldest(gone);
+
+        if (oldest)
+            return *oldest;
 
         PlacedShape2D shape;
         shape.ID = ++m_LastID;
@@ -318,8 +340,12 @@ namespace Thane {
     }
 
     void PlacedShapes2D::RemoveShapes(PlacedCollider& collider) {
-        for (uint32_t id : collider.Shapes)
+        for (uint32_t id : collider.Shapes) {
+            if (id <= m_LastSteppedID)
+                collider.GoneSinceStep.push_back(m_Shapes.at(id));
+
             Remove(id);
+        }
 
         collider.Shapes.clear();
     }

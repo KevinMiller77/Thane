@@ -98,6 +98,8 @@ namespace {
             return StepAndHear();
         }
 
+        size_t CountBlades() { return Area->GetPhysics().Overlap(CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.1f), { 1.0f, 0.0f }, { CollisionTags::Trigger }).size(); }
+
         float GetMonsterX() { return Monster.GetComponent<TransformComponent>().Translation.X; }
     };
 }
@@ -172,5 +174,100 @@ TEST_SUITE("Shapes on frames") {
         CHECK(arena.GetMonsterX() == doctest::Approx(1.0f));
         arena.ShowNextFrame();
         CHECK(arena.GetMonsterX() == doctest::Approx(1.175f).epsilon(0.02));
+    }
+
+    TEST_CASE("A question between two steps doesn't end a touch that goes on") {
+        Arena arena;
+        arena.Add(Sequence(BookWithBlade(5, { 1, 3 })));
+        CHECK(arena.ShowNextFrame() == Heard { "appeared Blade" });
+
+        arena.UpdateAnimatorsWithoutTextures(FrameTime);
+        CHECK(arena.CountBlades() == 0);
+        CHECK(arena.ShowNextFrame() == Heard());
+        CHECK(arena.ShowNextFrame() == Heard { "end Blade" });
+    }
+}
+
+TEST_SUITE("Collision events") {
+    TEST_CASE("A question between two steps finds what is there, and nothing that is undone is heard") {
+        Arena arena;
+        Entity hero = arena.Area->CreateEntity("Hero");
+        hero.AddComponent<MoverComponent2D>();
+        Entity sword = arena.Area->CreateEntity("Sword");
+        sword.SetParent(hero);
+        sword.GetComponent<TransformComponent>().Translation = { 1.0f, 0.0f, 0.0f };
+
+        const Collider2D blade = { CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.2f), CollisionTags::Trigger, Str::Blade };
+        sword.AddComponent<ColliderComponent2D>().Add(blade);
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+
+        SUBCASE("Switched off and on") {
+            sword.GetComponent<ColliderComponent2D>().SetEnabled(Str::Blade, false);
+            CHECK(arena.CountBlades() == 0);
+            sword.GetComponent<ColliderComponent2D>().SetEnabled(Str::Blade, true);
+        }
+        SUBCASE("The component removed and added again") {
+            sword.RemoveComponent<ColliderComponent2D>();
+            CHECK(arena.CountBlades() == 0);
+            sword.AddComponent<ColliderComponent2D>().Add(blade);
+        }
+        SUBCASE("Taken off its holder and given back") {
+            sword.ClearParent();
+            CHECK(arena.CountBlades() == 1);
+            sword.SetParent(hero);
+        }
+
+        CHECK(arena.CountBlades() == 1);
+        CHECK(arena.StepAndHear() == Heard());
+
+        sword.RemoveComponent<ColliderComponent2D>();
+        CHECK(arena.StepAndHear() == Heard { "end Blade" });
+        sword.AddComponent<ColliderComponent2D>().Add(blade);
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+    }
+
+    TEST_CASE("Moved away and back between two steps isn't a teleport") {
+        Arena arena;
+        Entity trap = arena.Area->CreateEntity("Trap");
+        trap.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Circle({ 1.0f, 0.5f }, 0.25f), CollisionTags::Trigger, Str::Blade });
+        CHECK(arena.StepAndHear() == Heard());
+
+        trap.GetComponent<TransformComponent>().Translation.X = 9.0f;
+        CHECK(arena.CountBlades() == 0);
+        trap.GetComponent<TransformComponent>().Translation.X = 0.0f;
+        trap.GetComponent<ColliderComponent2D>().SetShape(Str::Blade, CollisionShape2D::Circle({ 1.0f, 0.5f }, 0.4f));
+        CHECK(arena.StepAndHear() == Heard { "begin Blade" });
+    }
+
+    TEST_CASE("A sword taken off its holder is a new one, also after a question") {
+        Arena arena;
+        Entity hero = arena.Area->CreateEntity("Hero");
+        hero.AddComponent<MoverComponent2D>();
+        Entity sword = arena.Area->CreateEntity("Sword");
+        sword.SetParent(hero);
+        sword.GetComponent<TransformComponent>().Translation = { 1.0f, 0.0f, 0.0f };
+        sword.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.2f), CollisionTags::Trigger, Str::Blade });
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+
+        sword.ClearParent();
+        CHECK(arena.CountBlades() == 1);
+        CHECK(arena.StepAndHear() == Heard { "end Blade", "appeared Blade" });
+    }
+
+    TEST_CASE("Two shapes with one name are still the same two when both are back") {
+        Arena arena;
+        Entity trap = arena.Add(Sequence(BookWithBlade(1, { 0 })), { 0.0f, 3.0f });
+        trap.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Circle({ 1.0f, -3.0f }, 0.2f), CollisionTags::Trigger, Str::Blade });
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+
+        trap.GetComponent<ColliderComponent2D>().SetEnabled(Str::Blade, false);
+        CHECK(arena.CountBlades() == 0);
+        trap.GetComponent<SpriteColliderComponent>().Enabled = false;
+        CHECK(arena.CountBlades() == 0);
+
+        trap.GetComponent<ColliderComponent2D>().SetEnabled(Str::Blade, true);
+        trap.GetComponent<SpriteColliderComponent>().Enabled = true;
+        CHECK(arena.CountBlades() == 1);
+        CHECK(arena.StepAndHear() == Heard());
     }
 }
