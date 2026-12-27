@@ -32,9 +32,8 @@ namespace Thane {
         std::vector<std::function<void()>> SetChanges;
         std::vector<std::function<void()>> InputChanges;
 
-        std::set<std::pair<std::string, ActionMoment>> FrameMoments;
-        std::set<std::pair<std::string, ActionMoment>> StepMoments;
-        bool IsInStep = false;
+        HeardMoments FrameMoments;
+        std::vector<const HeardMoments*> RunningSteps;
 
         std::map<std::string, Action> KnownActions;
         std::set<std::string> UncheckedNames;
@@ -191,7 +190,7 @@ namespace Thane {
     static bool HadMoment(const std::string& name, ActionMoment moment) {
         CheckAtEndOfFrame(name);
 
-        const auto& moments = s_State.IsInStep ? s_State.StepMoments : s_State.FrameMoments;
+        const HeardMoments& moments = s_State.RunningSteps.empty() ? s_State.FrameMoments : *s_State.RunningSteps.back();
         return moments.count({ name, moment }) > 0;
     }
 
@@ -282,10 +281,8 @@ namespace Thane {
 
     static void SendMoments() {
         for (const ActionEvent& moment : s_State.Stack.TakeMoments()) {
-            if (moment.Moment != ActionMoment::Ongoing) {
+            if (moment.Moment != ActionMoment::Ongoing)
                 s_State.FrameMoments.insert({ moment.Name, moment.Moment });
-                s_State.StepMoments.insert({ moment.Name, moment.Moment });
-            }
 
             Events::Send(moment);
         }
@@ -605,13 +602,17 @@ namespace Thane {
             CheckNames();
     }
 
-    void Actions::BeginStep() {
-        s_State.IsInStep = true;
+    const HeardMoments& Actions::GetFrameMoments() {
+        return s_State.FrameMoments;
+    }
+
+    // Until its end, asking looks in these. A step of the scene runs inside one of the app
+    void Actions::BeginStep(const HeardMoments& heard) {
+        s_State.RunningSteps.push_back(&heard);
     }
 
     void Actions::EndStep() {
-        s_State.IsInStep = false;
-        s_State.StepMoments.clear();
+        s_State.RunningSteps.pop_back();
     }
 
     void Actions::Reset() {

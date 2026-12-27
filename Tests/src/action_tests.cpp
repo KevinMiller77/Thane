@@ -3,6 +3,7 @@
 #include <Actions/Actions.h>
 #include <Asset/AssetManager.h>
 #include <Asset/AssetTypes.h>
+#include <Core/FixedSteps.h>
 #include <Events/WindowEvent.h>
 #include <Events/Events.h>
 #include <Events/GamepadEvent.h>
@@ -321,13 +322,11 @@ TEST_SUITE("Actions") {
 
     TEST_CASE("A tap is seen by exactly one frame and one step, however they fall") {
         Player player;
-        auto countInSteps = [](int steps) {
+        FixedSteps steps;
+        auto countInSteps = [&](int count) {
             int seen = 0;
-            for (int i = 0; i < steps; i++) {
-                Actions::BeginStep();
-                seen += Actions::WasTriggered("Attack");
-                Actions::EndStep();
-            }
+            steps.AddFrame(s_Frame * count, s_Frame, count + 1);
+            while (steps.RunNext([&](float) { seen += Actions::WasTriggered("Attack"); })) {}
             return seen;
         };
 
@@ -335,6 +334,7 @@ TEST_SUITE("Actions") {
         player.Release(KeyCode::Space);
         player.Update();
         CHECK(Actions::WasTriggered("Attack"));
+        CHECK(countInSteps(0) == 0);
 
         player.Update();
         CHECK_FALSE(Actions::WasTriggered("Attack"));

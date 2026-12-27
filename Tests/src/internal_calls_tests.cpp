@@ -4,7 +4,7 @@
 using namespace Thane;
 
 namespace {
-    template<typename T> concept OpensActions      = requires { T::BeginStep(); };
+    template<typename T> concept OpensActions      = requires { T::EndStep(); };
     template<typename T> concept OpensAppStates    = requires { T::ApplyChanges(); };
     template<typename T> concept OpensScenes       = requires { T::ApplySwitch(); };
     template<typename T> concept OpensSaves        = requires { T::ApplyRequests(); };

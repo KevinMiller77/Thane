@@ -59,7 +59,8 @@ namespace Thane {
 
         static void OnEvent(Event& event);
         static void Update(float ts);
-        static void BeginStep();
+        static const HeardMoments& GetFrameMoments();
+        static void BeginStep(const HeardMoments& heard);
         static void EndStep();
 
         static void Reset();

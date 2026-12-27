@@ -14,7 +14,9 @@
 #include <Graphics/RenderPass.h>
 
 #include <Asset/AssetRef.h>
+#include <Core/FixedSteps.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Utils/UsedNames.h>
 
 
@@ -91,6 +93,9 @@ namespace Thane{
         void AddPostEffect(const AssetRef<Material>& effect);
         void RemovePostEffect(const Ref<Material>& effect);
 
+    THANE_INTERNAL:
+        float GetFixedAlpha() const;
+
     private:
         using ScriptsByStart = std::map<uint64_t, NativeScript*>;
 
@@ -106,6 +111,9 @@ namespace Thane{
             QueuedKind Kind;
             int TileLayer;
         };
+
+        void AddFrame(float ts, float step, uint32 maxSteps);
+        bool RunNextStep();
 
         std::vector<Entity> RememberEntities(const std::string& name);
         void StoreEntities();
@@ -159,6 +167,7 @@ namespace Thane{
         bool m_Playing = false;
         bool m_IsPaused = false;
         double m_SecondsPlayed = 0.0;
+        FixedSteps m_Steps;
         bool m_HasNewScripts = false;
         uint64_t m_LastStartOrder = 0;
         ScriptsByStart m_ScriptsWithUpdate;

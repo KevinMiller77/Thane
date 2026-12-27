@@ -49,7 +49,8 @@ namespace Thane {
 
     THANE_INTERNAL:
         static void Start();
-        static void OnFixedUpdate(float dt);
+        static void AddFrame(float ts, float step, uint32 maxSteps);
+        static bool RunNextStep();
         static void OnUpdate(float ts);
 
         static void Draw();

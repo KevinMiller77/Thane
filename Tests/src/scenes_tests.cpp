@@ -83,7 +83,8 @@ namespace {
         }
 
         static void RunFrame() {
-            Scenes::OnFixedUpdate(0.1f);
+            Scenes::AddFrame(0.1f, 0.1f, 1);
+            Scenes::RunNextStep();
             Scenes::OnUpdate(0.1f);
             Scenes::ApplySwitch();
         }

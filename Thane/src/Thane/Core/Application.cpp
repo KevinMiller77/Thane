@@ -11,6 +11,7 @@
 #include <Asset/TextureAsset.h>
 #include <Audio/AudioCore.h>
 #include <Core/AppStates.h>
+#include <Core/AppSteps.h>
 #include <Core/EngineAssets.h>
 #include <Core/Input.h>
 #include <Core/VFS.h>
@@ -151,6 +152,7 @@ namespace Thane {
 		THN_PROFILE_FUNCTION();
         CloseGame();
         imGuiLayer = nullptr;
+        AppSteps::Reset();
         Actions::Reset();
         Font::UseFallbacks({});
 
@@ -185,24 +187,20 @@ namespace Thane {
     {
         THN_PROFILE_FUNCTION();
 
-        m_FixedAccumulator = std::min(m_FixedAccumulator + ts, m_Spec.FixedStep * m_Spec.MaxFixedSteps);
-
-        while (m_FixedAccumulator >= m_Spec.FixedStep)
+        AppSteps::Run(ts, m_Spec.FixedStep, m_Spec.MaxFixedSteps, [this](float dt)
         {
-            Actions::BeginStep();
-
             for (Ref<Layer> layer : EngLayerStack)
             {
-                layer->OnFixedUpdate(m_Spec.FixedStep);
+                layer->OnFixedUpdate(dt);
             }
 
-            OnAppFixedUpdate(m_Spec.FixedStep);
-            Scenes::OnFixedUpdate(m_Spec.FixedStep);
-            AppStates::OnFixedUpdate(m_Spec.FixedStep);
+            OnAppFixedUpdate(dt);
+        });
+    }
 
-            Actions::EndStep();
-            m_FixedAccumulator -= m_Spec.FixedStep;
-        }
+    float Application::GetFixedAlpha() const
+    {
+        return AppSteps::GetAlpha();
     }
 
     void Application::OnUpdate(float ts)
@@ -346,25 +344,13 @@ namespace Thane {
         Scenes::DrawTransition();
     }
 
-    // After a pause the scene goes on at the same time between two physics steps, or everything would jump
-    void Application::ChangeStates()
-    {
-        bool wasPaused = Scenes::IsPaused();
-        AppStates::ApplyChanges();
-
-        if (Scenes::IsPaused() && !wasPaused)
-            m_PausedAccumulator = m_FixedAccumulator;
-        else if (!Scenes::IsPaused() && wasPaused)
-            m_FixedAccumulator = m_PausedAccumulator;
-    }
-
     // Loading and saving take time that scripts and physics shouldn't see, or everything jumps in the new scene
     void Application::ApplyRequests()
     {
         Timer spent;
         Saves::ApplyRequests();
         Scenes::ApplySwitch();
-        ChangeStates();
+        AppStates::ApplyChanges();
         m_RequestSeconds = (float)spent.GetTimePassed();
     }
 
@@ -392,7 +378,7 @@ namespace Thane {
         THN_PROFILE_FUNCTION();
         Saves::Start(m_Project.StartSave);
         Scenes::Start();
-        ChangeStates();
+        AppStates::ApplyChanges();
 
         while (running)
         {

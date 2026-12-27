@@ -75,7 +75,8 @@ namespace {
         static void RunFrame() {
             s_Updates = s_Steps = 0;
             Actions::Update(s_Frame);
-            Scenes::OnFixedUpdate(s_Frame);
+            Scenes::AddFrame(s_Frame, s_Frame, 1);
+            Scenes::RunNextStep();
             Scenes::OnUpdate(s_Frame);
             Scenes::ApplySwitch();
         }

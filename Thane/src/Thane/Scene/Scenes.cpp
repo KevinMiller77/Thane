@@ -393,9 +393,13 @@ namespace Thane {
         Actions::Unblock(&s_Scenes);
     }
 
-    void Scenes::OnFixedUpdate(float dt) {
+    void Scenes::AddFrame(float ts, float step, uint32 maxSteps) {
         if (s_Scenes.Current)
-            s_Scenes.Current->OnFixedUpdateRuntime(dt);
+            s_Scenes.Current->AddFrame(ts, step, maxSteps);
+    }
+
+    bool Scenes::RunNextStep() {
+        return s_Scenes.Current && s_Scenes.Current->RunNextStep();
     }
 
     void Scenes::OnUpdate(float ts) {

@@ -41,8 +41,6 @@ namespace Thane{
         ApplicationSpecification m_Spec;
         ProjectSettings m_Project;
 
-        float m_FixedAccumulator = 0.0f;
-        float m_PausedAccumulator = 0.0f;
         float m_RequestSeconds = 0.0f;
         FramePacer m_Pacer;
 
@@ -89,7 +87,7 @@ namespace Thane{
         float GetFPS() { return fpsNumber; }
 
         float GetFixedStep() const { return m_Spec.FixedStep; }
-        float GetFixedAlpha() const { return m_FixedAccumulator / m_Spec.FixedStep; }
+        float GetFixedAlpha() const;
         
 
         void SetFPSAvg(float fps) { fpsNumber = fps; }
@@ -113,7 +111,6 @@ namespace Thane{
         void ReleaseInput();
 
         void DrawAll();
-        void ChangeStates();
         void ApplyRequests();
         void UpdateSavedNames();
         void CloseGame();

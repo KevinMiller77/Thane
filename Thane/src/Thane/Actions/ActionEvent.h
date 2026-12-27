@@ -1,6 +1,8 @@
 #pragma once
 
+#include <set>
 #include <string>
+#include <utility>
 
 #include <Math/Math.h>
 
@@ -19,4 +21,6 @@ namespace Thane {
 
         bool Is(const std::string& name) const { return Name == name; }
     };
+
+    using HeardMoments = std::set<std::pair<std::string, ActionMoment>>;
 }

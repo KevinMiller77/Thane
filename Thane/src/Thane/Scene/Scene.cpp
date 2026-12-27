@@ -8,6 +8,7 @@
 #include <vector>
 
 #include <Core/Application.h>
+#include <Core/AppSteps.h>
 #include <Debugging/Instrumentor.h>
 #include <Debugging/ShapeOutlines.h>
 #include <Events/EventListener.h>
@@ -737,6 +738,26 @@ namespace Thane {
 		}
 	}
 
+	// In a pause its steps wait, so it goes on at the same time between two of them, or everything would jump
+	void Scene::AddFrame(float ts, float step, uint32 maxSteps)
+	{
+		if (m_IsPaused)
+			m_Steps.AddPausedFrame();
+		else
+			m_Steps.AddFrame(ts, step, maxSteps);
+	}
+
+	// A scene that a layer runs itself gets its steps together with the layer
+	float Scene::GetFixedAlpha() const
+	{
+		return m_Steps.IsCounting() ? m_Steps.GetAlpha() : AppSteps::GetAlpha();
+	}
+
+	bool Scene::RunNextStep()
+	{
+		return !m_IsPaused && m_Steps.RunNext([this](float dt) { OnFixedUpdateRuntime(dt); });
+	}
+
 	void Scene::OnFixedUpdateRuntime(float dt)
 	{
 		THN_PROFILE_FUNCTION();
@@ -786,8 +807,7 @@ namespace Thane {
 		m_SecondsPlayed += ts;
 		MatchWindowSize();
 
-		const Application* app = Application::Get();
-		m_Physics->BeginFrame(ts, app ? app->GetFixedAlpha() : 1.0f);
+		m_Physics->BeginFrame(ts, GetFixedAlpha());
 
 		UpdateScriptsAndAnimators(ts);
 
