@@ -158,6 +158,20 @@ namespace Thane {
         return *this;
     }
 
+    Sequence& Sequence::Repeat(int times) {
+        if (!CanAdd(RepeatStep::Name))
+            return *this;
+
+        if (m_Group)
+            LOG_ERR("[Motion] Repeat is given to the steps of a Together, so it is left out. It goes back to the first step of the whole sequence\n");
+        else if (times < 1)
+            LOG_ERR("[Motion] Repeat is given %d times, so it is left out. It has to be 1 or more\n", times);
+        else
+            AddStep(CreateRef<RepeatStep>(times));
+
+        return *this;
+    }
+
     Sequence& Sequence::ChangeSpeed(float speed, const SpeedOptions& options) {
         if (!CanAdd(ChangeSpeedStep::Name))
             return *this;

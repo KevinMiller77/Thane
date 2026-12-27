@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <string>
+#include <utility>
 
 #include <Thane.h>
 #include <Core/AppSteps.h>
@@ -175,6 +176,25 @@ TEST_SUITE("Sequence of each owner") {
         CHECK_FALSE(guide.IsValid());
         CHECK(Game::RunFrame(1.0f) == "a");
         CHECK(warnings.Warnings.empty());
+    }
+
+    TEST_CASE("In a second round, one in a Together whose script is gone ends the sequence too") {
+        Game game;
+        Entity guide = Game::Add<Guide>("Guide");
+        Sequence rounds = Scenes::GetCurrent()->StartSequence().Wait(1.0f);
+        bool hasAdded = false;
+        guide.GetScript<Guide>()->OnEachUpdate = [&] {
+            if (!std::exchange(hasAdded, true))
+                rounds.Together([](Sequence& all) { all.Do(Note('a')); }).Repeat(Forever);
+        };
+        Game::RunFrame(0.0f);
+        CHECK(Game::RunFrame(1.5f) == "a");
+
+        Scenes::GetCurrent()->RemoveEntity(guide);
+        WarningLog warnings;
+        CHECK(Game::RunFrame(1.0f).empty());
+        CHECK_FALSE(rounds.IsRunning());
+        CHECK(warnings.Warnings.size() == 1);
     }
 
     TEST_CASE("In a constructor, in OnDestroy and before the state is on it is one error, however many steps it has") {

@@ -25,7 +25,6 @@ namespace Thane {
 
     // Only from here on, so an event that came earlier doesn't count
     void UntilEventStep::Begin(bool isFrameOver) {
-        m_WasHeard = false;
         m_Listener = m_Listen([this] { m_WasHeard = true; });
     }
 
@@ -49,11 +48,13 @@ namespace Thane {
         return IsDone() || m_Running->IsGone() ? 0.0 : m_Running->GetSecondsUntilDue();
     }
 
-    // A copy each time, because with Repeat its turn comes again
-    void ChangeStep::Begin(bool isFrameOver) {
+    void ChangeStep::Reset() {
         LetGo();
         m_Running = nullptr;
+    }
 
+    // A copy each time, because with Repeat its turn comes again
+    void ChangeStep::Begin(bool isFrameOver) {
         if (WarnsThatItIsGone(*m_Pattern) || !m_Pattern->CanStart())
             return;
 
@@ -122,11 +123,16 @@ namespace Thane {
         m_IsRunningMembers = wasRunning;
     }
 
+    void TogetherStep::Reset() {
+        m_HasBegun = false;
+        for (Member& member : m_Members) {
+            member.HasBegun = false;
+            member.Step->Reset();
+        }
+    }
+
     void TogetherStep::Begin(bool isFrameOver) {
         m_HasBegun = true;
-        for (Member& member : m_Members)
-            member.HasBegun = false;
-
         RunMembers([&](size_t i) {
             const Ref<SequenceStep> step = m_Members[i].Step;
             if (!std::exchange(m_Members[i].HasBegun, true))
@@ -147,9 +153,6 @@ namespace Thane {
 
     void TogetherStep::FinishNow(bool hasBegun) {
         m_HasBegun = true;
-        for (Member& member : m_Members)
-            member.HasBegun = member.HasBegun && hasBegun;
-
         RunMembers([&](size_t i) {
             const Ref<SequenceStep> step = m_Members[i].Step;
             const bool isDone = m_Members[i].IsDone();
@@ -189,5 +192,13 @@ namespace Thane {
                 next = std::min(next, member.HasBegun ? member.Step->GetSecondsUntilDue() : 0.0);
 
         return next;
+    }
+
+    // After the last round it starts to count anew, because an earlier Repeat can come again with a later one
+    void RepeatStep::Begin(bool isFrameOver) {
+        if (m_Times == Forever)
+            m_Round = 1;
+        else
+            m_Round = m_Round + 1 < m_Times ? m_Round + 1 : 0;
     }
 }

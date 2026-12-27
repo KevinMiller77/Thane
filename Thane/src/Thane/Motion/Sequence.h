@@ -43,6 +43,7 @@ namespace Thane {
         Sequence& ChangeSpeed(float speed, const SpeedOptions& options = {});
 
         Sequence& Together(const std::function<void(Sequence&)>& addSteps);
+        Sequence& Repeat(int times);
 
         int GetStep() const;
 

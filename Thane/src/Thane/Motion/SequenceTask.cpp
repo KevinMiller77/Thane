@@ -72,10 +72,15 @@ namespace Thane {
         if (!IsRunning())
             return;
 
-        if (step->IsDone())
-            GoToNext();
-        else
+        if (!step->IsDone()) {
             m_HasRunThisFrame = m_SecondsLeftOfFrame <= 0.0 && step->GetSecondsUntilDue() > 0.0;
+        }
+        else if (step->GoesToFirst()) {
+            GoToFirst();
+        }
+        else {
+            GoToNext();
+        }
     }
 
     bool SequenceTask::CanRun(const SequenceStep& step) {
@@ -99,6 +104,7 @@ namespace Thane {
 
         const double seconds = std::min(step.GetSecondsUntilDue(), m_SecondsLeftOfFrame);
         m_SecondsLeftOfFrame -= seconds;
+        m_SecondsOfRound += seconds;
         step.Advance(seconds, m_SecondsLeftOfFrame <= 0.0);
     }
 
@@ -112,6 +118,16 @@ namespace Thane {
             LOG_WRN("[Motion] The last step of a sequence is %s without Seconds, which does nothing, because it lasts as long as the sequence\n", m_Steps.back()->GetName());
 
         Finish();
+    }
+
+    // A round that takes almost no time would never let the frame end, so the next one waits for the next frame
+    void SequenceTask::GoToFirst() {
+        for (size_t i = 0; i <= m_Current; i++)
+            m_Steps[i]->Reset();
+
+        m_HasBegunStep = false;
+        m_Current = 0;
+        m_HasRunThisFrame = std::exchange(m_SecondsOfRound, 0.0) < ShortestSeconds;
     }
 
     void SequenceTask::RunToEnd() {

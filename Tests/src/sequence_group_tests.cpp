@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <cmath>
 #include <functional>
 #include <string>
 #include <vector>
@@ -12,6 +13,8 @@
 using namespace Thane;
 
 namespace {
+    struct LapDone {};
+
     struct Race {
         std::function<void()> Note(char letter) {
             return [this, letter] { Heard += letter; };
@@ -212,5 +215,100 @@ TEST_SUITE("Together and Repeat") {
         CHECK(track->GetSpeed() == 0.5f);
         start.Stop();
         CHECK(track->GetSpeed() == 1.0f);
+    }
+
+    TEST_CASE("Repeat plays all from the first step so many times, and then goes on") {
+        Race race;
+        const Sequence blink = race.Calls.StartSequence().Do(race.Note('a')).Animate(race.Follow(0), { .Seconds = 1.0f }).Repeat(3).Do(race.Note('b'));
+        CHECK(race.RunFrame(0.5f) == "a");
+        CHECK(race.RunFrame(1.0f) == "a");
+        CHECK(race.Cars[0] == 0.5f);
+        CHECK(race.RunFrame(1.5f) == "ab");
+        CHECK_FALSE(blink.IsRunning());
+    }
+
+    TEST_CASE("Forever it goes on, and finished it ends after the round it is in") {
+        Race race;
+        Sequence patrol = race.Calls.StartSequence().Wait(1.0f).Do(race.Note('a')).Wait(1.0f).Do(race.Note('b')).Repeat(Forever);
+        CHECK(race.RunFrame(4.5f) == "abab");
+        CHECK(race.RunFrame(1.0f) == "a");
+        race.Heard.clear();
+        patrol.Finish();
+        CHECK(race.Heard == "b");
+        CHECK_FALSE(patrol.IsRunning());
+    }
+
+    TEST_CASE("In a second round, what is together begins anew, and finished it is all done again") {
+        Race race;
+        Sequence laps = race.Calls.StartSequence()
+            .Wait(1.0f)
+            .Together([&](Sequence& all) { all.Do(race.Note('a')).Animate(race.Follow(0), { .Seconds = 1.0f, .OnDone = race.Note('b') }); })
+            .Repeat(2);
+        CHECK(race.RunFrame(2.5f) == "ab");
+        race.Heard.clear();
+        laps.Finish();
+        CHECK(race.Heard == "ab");
+    }
+
+    TEST_CASE("A round that takes no time, or almost none, comes once a frame, so the game doesn't hang") {
+        Race race;
+
+        SUBCASE("None") { race.Calls.StartSequence().Do(race.Note('a')).Until([] { return true; }).Repeat(Forever); }
+        SUBCASE("Almost none") { race.Calls.StartSequence().Do(race.Note('a')).Wait(1e-20f).Repeat(Forever); }
+
+        for (int i = 0; i < 4; i++)
+            CHECK(race.RunFrame(1.0f) == "a");
+
+        CHECK(race.RunFrame(0.0f) == "a");
+    }
+
+    TEST_CASE("Repeat of 0 times or in a Together, and a Together without a function, are errors and left out") {
+        Race race;
+        ErrorLog errors;
+        SUBCASE("0 times") { race.Calls.StartSequence().Do(race.Note('a')).Repeat(0); }
+        SUBCASE("In a Together") { race.Calls.StartSequence().Together([&](Sequence& all) { all.Do(race.Note('a')).Repeat(2); }); }
+        SUBCASE("No function") { race.Calls.StartSequence().Together(nullptr).Do(race.Note('a')); }
+
+        CHECK(errors.Errors.size() == 1);
+        CHECK(race.RunFrame(1.0f) == "a");
+        CHECK(race.RunFrame(1.0f).empty());
+    }
+
+    TEST_CASE("Two Repeat in one, and the first counts anew in each round of the second") {
+        Race race;
+        race.Calls.StartSequence().Wait(0.25f).Do(race.Note('a')).Repeat(2).Do(race.Note('b')).Repeat(2).Do(race.Note('c'));
+        CHECK(race.RunFrame(1.0f) == "aabaabc");
+    }
+
+    TEST_CASE("In its last round, the time that is left counts the steps that still come") {
+        Race race;
+        const Sequence laps = race.Calls.StartSequence()
+            .Wait(1.0f)
+            .Animate(race.Follow(0), { .Seconds = 1.0f })
+            .Together([&](Sequence& all) { all.Animate(race.Follow(1), { .Seconds = 2.0f }); })
+            .Repeat(2);
+        CHECK(std::isinf(laps.GetSecondsLeft()));
+        race.RunFrame(4.5f);
+        CHECK(laps.GetSecondsLeft() == 3.5f);
+    }
+
+    TEST_CASE("UntilEvent waits for a new event in each round") {
+        Race race;
+        race.Calls.StartSequence().UntilEvent<LapDone>().Do(race.Note('a')).Repeat(3);
+        race.RunFrame(0.25f);
+        for (int i = 0; i < 2; i++) {
+            Events::Send(LapDone());
+            CHECK(race.RunFrame(0.25f) == "a");
+            CHECK(race.RunFrame(0.25f).empty());
+        }
+    }
+
+    TEST_CASE("A speed in it doesn't add up from round to round") {
+        Ref<Scene> track = CreateRef<Scene>(RenderPassSpecification());
+        Sequence start = track->StartSequence().ChangeSpeed(0.5f).Wait(0.25f).Repeat(Forever);
+        for (int i = 0; i < 8; i++) {
+            track->OnUpdateRuntime(0.25f);
+            CHECK(track->GetSpeed() == 0.5f);
+        }
     }
 }

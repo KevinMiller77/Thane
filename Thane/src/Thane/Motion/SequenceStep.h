@@ -21,6 +21,7 @@ namespace Thane {
         virtual const char* GetName() const = 0;
         virtual bool HasLostFunction() const { return false; }
 
+        virtual void Reset() {}
         virtual void Begin(bool isFrameOver) {}
         virtual void Advance(double seconds, bool isFrameOver) {}
         virtual void FinishNow(bool hasBegun) {}
@@ -29,6 +30,8 @@ namespace Thane {
 
         virtual bool IsDone() const = 0;
         virtual bool EndsWithSequence() const { return false; }
+        virtual bool GoesToFirst() const { return false; }
+
         virtual double GetSecondsLeft() const = 0;
         virtual double GetSecondsUntilDue() const { return GetSecondsLeft(); }
     };
@@ -42,6 +45,7 @@ namespace Thane {
         const char* GetName() const override { return Name; }
         bool HasLostFunction() const override { return !m_Function; }
 
+        void Reset() override { m_IsDone = false; }
         void Begin(bool isFrameOver) override;
         void FinishNow(bool hasBegun) override { Begin(true); }
 
@@ -61,7 +65,7 @@ namespace Thane {
 
         const char* GetName() const override { return Name; }
 
-        void Begin(bool isFrameOver) override { m_SecondsLeft = m_Seconds; }
+        void Reset() override { m_SecondsLeft = m_Seconds; }
         void Advance(double seconds, bool isFrameOver) override { m_SecondsLeft -= seconds; }
 
         bool IsDone() const override { return m_SecondsLeft <= 0.0; }
@@ -81,6 +85,7 @@ namespace Thane {
         const char* GetName() const override { return Name; }
         bool HasLostFunction() const override { return !m_IsTrue; }
 
+        void Reset() override { m_IsDone = false; }
         void Begin(bool isFrameOver) override;
         void Advance(double seconds, bool isFrameOver) override;
 
@@ -103,6 +108,7 @@ namespace Thane {
 
         const char* GetName() const override { return Name; }
 
+        void Reset() override { m_WasHeard = false; }
         void Begin(bool isFrameOver) override;
         void LetGo() override { m_Listener.Stop(); }
 
@@ -122,6 +128,7 @@ namespace Thane {
         const char* GetName() const override { return m_Name; }
         bool HasLostFunction() const override { return m_Pattern->HasLostFunction(); }
 
+        void Reset() override;
         void Begin(bool isFrameOver) override;
         void Advance(double seconds, bool isFrameOver) override;
         void FinishNow(bool hasBegun) override;
@@ -179,6 +186,7 @@ namespace Thane {
         const char* GetName() const override { return Name; }
         bool HasLostFunction() const override;
 
+        void Reset() override;
         void Begin(bool isFrameOver) override;
         void Advance(double seconds, bool isFrameOver) override;
         void FinishNow(bool hasBegun) override;
@@ -204,5 +212,23 @@ namespace Thane {
 
         bool m_HasBegun = false;
         bool m_IsRunningMembers = false;
+    };
+
+    class RepeatStep : public SequenceStep {
+    public:
+        static constexpr char Name[] = "Repeat";
+
+        explicit RepeatStep(int times) : m_Times(times) {}
+
+        const char* GetName() const override { return Name; }
+        void Begin(bool isFrameOver) override;
+
+        bool IsDone() const override { return true; }
+        bool GoesToFirst() const override { return m_Round > 0; }
+        double GetSecondsLeft() const override { return m_Times - m_Round > 1 ? Unknown : 0.0; }
+
+    private:
+        int m_Times;
+        int m_Round = 0;
     };
 }

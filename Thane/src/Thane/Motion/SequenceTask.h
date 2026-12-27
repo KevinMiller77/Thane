@@ -48,6 +48,7 @@ namespace Thane {
         bool CanRun(const SequenceStep& step);
         void RunStep(SequenceStep& step);
         void GoToNext();
+        void GoToFirst();
 
         SequenceOwner m_SequenceOwner;
         std::vector<Ref<SequenceStep>> m_Steps;
@@ -56,6 +57,7 @@ namespace Thane {
 
         size_t m_Current = 0;
         bool m_HasBegunStep = false;
+        double m_SecondsOfRound = 0.0;
 
         double m_SecondsLeftOfFrame = 0.0;
         bool m_HasRunThisFrame = false;

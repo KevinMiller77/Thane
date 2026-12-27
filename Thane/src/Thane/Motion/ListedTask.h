@@ -12,6 +12,8 @@ namespace Thane {
 
     class ListedTask : public TimedTask {
     public:
+        static constexpr float ShortestSeconds = 0.0001f;
+
         ListedTask(bool usesAppTime, const Ref<ScriptOwner>& owner);
 
         virtual bool IsTimer() const { return false; }

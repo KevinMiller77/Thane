@@ -18,8 +18,6 @@ namespace Thane {
     Str( Animate );
 
     namespace {
-        constexpr float s_ShortestSeconds = 0.0001f;
-
         struct DueTask {
             double PartOfFrame;
             size_t Order;
@@ -121,8 +119,8 @@ namespace Thane {
         if (!CanCall(function, Str::Every))
             return {};
 
-        if (!std::isfinite(seconds) || seconds < s_ShortestSeconds) {
-            LOG_ERR("[Motion] Every is given %g seconds, so it never calls. It needs at least %g. For each frame there is OnUpdate\n", seconds, s_ShortestSeconds);
+        if (!std::isfinite(seconds) || seconds < ListedTask::ShortestSeconds) {
+            LOG_ERR("[Motion] Every is given %g seconds, so it never calls. It needs at least %g. For each frame there is OnUpdate\n", seconds, ListedTask::ShortestSeconds);
             return {};
         }
 
