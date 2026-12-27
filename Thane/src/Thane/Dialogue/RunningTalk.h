@@ -34,10 +34,14 @@ namespace Thane {
     };
 
     struct TalkFrame {
+        static const std::vector<DialogueStep> NoSteps;
+
+        static TalkFrame MakeForPart(const TalkDialogue& from, const Dialogue::Part& part);
+
         TalkFrameKind Kind = TalkFrameKind::Part;
         int Number = 0;
 
-        const std::vector<DialogueStep>* Steps = nullptr;
+        const std::vector<DialogueStep>* Steps = &NoSteps;
         size_t Next = 0;
 
         const StepOrAnswer* Effects = nullptr;
@@ -46,6 +50,8 @@ namespace Thane {
         const TalkDialogue* From = nullptr;
         const Dialogue::Part* Part = nullptr;
     };
+
+    EffectsLeft FindLeft(const StepOrAnswer& effects, EffectsLeft most = EffectsLeft::All);
 
     enum class TalkStage { New, Running, Stopping, Over };
 
