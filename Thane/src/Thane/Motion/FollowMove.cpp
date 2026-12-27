@@ -31,7 +31,7 @@ namespace Thane {
         if (!m_Target.IsValid() || m_Target.IsPartOf(GetEntity()))
             return std::nullopt;
 
-        const Vec3f target = m_Target.GetWorldTransform().Translation + GetWayInPhysics(m_Target, dt);
+        const Vec3f target = m_Target.GetWorldTransform().Translation + GetWayInPhysics(m_Target);
         const Vec3f goal = GetStop(place, target, m_StopsAt), way = goal - place;
         const float left = Vec3f::Magnitude(way), step = m_Speed * dt;
         if (left <= s_SamePlace)

@@ -59,6 +59,8 @@ namespace Thane {
 
     THANE_INTERNAL:
         void NoteMove(Entity entity, const Vec3f& from);
+        void Carry(Entity mover, const Vec2f& way);
+        Vec2f GetWay(Entity mover, float dt) const;
 
     private:
         struct Touch {
@@ -122,6 +124,7 @@ namespace Thane {
 
         std::unordered_map<entt::entity, Move> m_LastMoves;
         std::unordered_map<entt::entity, Move> m_MovedBeforeStep;
+        std::unordered_map<entt::entity, Vec2f> m_Carried;
         float m_StepLength = 0.0f;
         float m_TimeSinceStep = 0.0f;
         bool m_HasStepped = false;

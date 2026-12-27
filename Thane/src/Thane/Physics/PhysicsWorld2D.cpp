@@ -217,6 +217,7 @@ namespace Thane {
         m_Touches.clear();
         m_LastMoves.clear();
         m_MovedBeforeStep.clear();
+        m_Carried.clear();
         m_ReportedMovers.clear();
     }
 
@@ -245,6 +246,19 @@ namespace Thane {
         m_MovedBeforeStep[entity] = { from, entity.GetComponent<TransformComponent>().Translation };
     }
 
+    // For the next step, on top of its own velocity
+    void PhysicsWorld2D::Carry(Entity mover, const Vec2f& way) {
+        m_Carried[mover] = way;
+    }
+
+    // How far it wants to go in a step. A wall can still stop it
+    Vec2f PhysicsWorld2D::GetWay(Entity mover, float dt) const {
+        const Vec2f own = GetVelocity(mover) * (dt * m_Scene.GetEntitySpeeds().GetInStep(mover));
+        const auto carried = m_Carried.find(mover);
+
+        return carried != m_Carried.end() ? own + carried->second : own;
+    }
+
     void PhysicsWorld2D::MoveMovers(float dt) {
         m_LastMoves = std::exchange(m_MovedBeforeStep, {});
 
@@ -265,8 +279,10 @@ namespace Thane {
             if (shapes[mover].empty() && m_ReportedMovers.insert(mover).second)
                 LOG_WRN("[Physics] %s has a mover but no shape, so nothing stops it\n", mover.GetName().c_str());
 
-            MoveMover(mover, shapes[mover], GetVelocity(mover) * (dt * m_Scene.GetEntitySpeeds().GetInStep(mover)));
+            MoveMover(mover, shapes[mover], GetWay(mover, dt));
         }
+
+        m_Carried.clear();
     }
 
     void PhysicsWorld2D::MoveMover(Entity mover, const std::vector<uint32_t>& shapes, const Vec2f& move) {

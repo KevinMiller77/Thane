@@ -60,25 +60,25 @@ namespace Thane {
         if (!root || !root.HasComponent<MoverComponent2D>())
             return {};
 
-        const Vec2f way = root.GetComponent<MoverComponent2D>().Velocity * dt;
+        const Vec2f way = root.GetScene()->GetPhysics().GetWay(root, dt);
         return { way.X, way.Y, 0.0f };
     }
 
-    // Another one that has a mover only gets there in the physics, right after this. So does what this one is a child of,
-    // and takes it along. Seen from there, the other one goes that much less, and what stands still in the world goes back
-    Vec3f EntityMove::GetWayInPhysics(const Entity& other, float dt) const {
+    // Another one that has a mover only gets there in the physics, right after this, in its own time. So does what this one is
+    // a child of, and takes it along. Seen from there, the other one goes that much less, and what stands still in the world goes back
+    Vec3f EntityMove::GetWayInPhysics(const Entity& other) const {
         const Entity root = other ? other.GetRoot() : Entity();
         if (root == m_Entity.GetRoot())
             return {};
 
-        return GetWayOfMover(root, dt) - m_Ride;
+        return GetWayOfMover(root, m_StepSeconds) - m_Ride;
     }
 
     // What it is a child of takes it along in the physics
-    void EntityMove::NoteRide(float dt) {
+    void EntityMove::NoteRide() {
         const Entity root = m_Entity.GetRoot();
         m_RidesOn = root != m_Entity && root.HasComponent<MoverComponent2D>() ? root : Entity();
-        m_Ride = GetWayOfMover(m_RidesOn, dt);
+        m_Ride = GetWayOfMover(m_RidesOn, m_StepSeconds);
         m_RideFrom = m_RidesOn ? m_RidesOn.GetComponent<TransformComponent>().Translation : Vec3f();
     }
 
@@ -111,10 +111,17 @@ namespace Thane {
         onBlocked();
     }
 
+    float EntityMove::GetOwnSeconds(float dt) const {
+        return dt * m_Entity.GetScene()->GetEntitySpeeds().GetInStep(m_Entity);
+    }
+
+    // What stands still is moved too, because the ship that carries it goes on
     void EntityMove::BeginStep(float dt) {
-        NoteRide(dt);
+        const float seconds = GetOwnSeconds(dt);
+        m_StepSeconds = dt;
+        NoteRide();
         m_From = GetPlace();
-        const std::optional<Vec3f> next = FindNextPlace(m_From, dt);
+        const std::optional<Vec3f> next = FindNextPlace(m_From, seconds);
         if (!next) {
             EndWithoutWay();
             return;
@@ -122,8 +129,8 @@ namespace Thane {
 
         m_To = m_From + GetWay(m_From, *next);
 
-        GoTo(m_To, dt);
-        if (m_TurnsAlong)
+        GoTo(m_To, seconds);
+        if (m_TurnsAlong && seconds > 0.0f)
             TurnAlong();
     }
 
@@ -138,11 +145,16 @@ namespace Thane {
         return Vec3f::Magnitude(GetWay(place, goal)) <= CloseGap;
     }
 
-    // With a mover the physics takes it there, and may stop it on the way
-    void EntityMove::GoTo(const Vec3f& place, float dt) {
+    // With a mover the physics takes it there, and may stop it on the way. The way of a ship isn't slower for who is,
+    // so in their little time it would be a huge velocity. It is given to the physics as a way instead
+    void EntityMove::GoTo(const Vec3f& place, float seconds) {
         if (m_Entity.HasComponent<MoverComponent2D>()) {
-            const Vec3f velocity = (place - m_From) * Vec3f(1.0f / dt);
-            GiveVelocity({ velocity.X, velocity.Y });
+            const bool isSlowed = seconds < m_StepSeconds;
+            if (isSlowed)
+                m_Entity.GetScene()->GetPhysics().Carry(m_Entity, { m_Carried.X, m_Carried.Y });
+
+            const Vec3f way = place - m_From - (isSlowed ? m_Carried : Vec3f());
+            GiveVelocity(seconds > 0.0f ? Vec2f(way.X, way.Y) * (1.0f / seconds) : Vec2f());
             return;
         }
 
@@ -188,11 +200,16 @@ namespace Thane {
             m_OnBlocked();
     }
 
-    // Where it was taken in the physics isn't its own way. What wasn't taken as far as it should is put there at the end
+    // What stands still neither arrives nor is blocked. Where it was taken in the physics isn't its own way.
+    // What wasn't taken as far as it should is put there at the end
     void EntityMove::EndStep(float dt) {
+        const float seconds = GetOwnSeconds(dt);
+        if (seconds <= 0.0f)
+            return;
+
         const Vec3f place = GetPlace();
         const bool isThere = IsThere(place), isTakenThere = IsClose(GetMissedRide(), {});
-        ReportWhenBlocked(place - GetWayRidden(), dt);
+        ReportWhenBlocked(place - GetWayRidden(), seconds);
         if (IsRunning() && m_Entity.IsValid())
             NoteStep(place);
 

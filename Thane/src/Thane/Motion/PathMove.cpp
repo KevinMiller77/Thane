@@ -245,16 +245,23 @@ namespace Thane {
     }
 
     // It is carried along with the path. Then first back to where it should be, so what is blocked or pushed comes later and never hurries.
-    // While what it walks on has no size, it waits
+    // While it stands still itself, or what it walks on has no size, it is only carried. On a path in the world only its parent carries it
     std::optional<Vec3f> PathMove::FindNextPlace(const Vec3f& place, float dt) {
-        const bool isFirstStep = !std::exchange(m_HasSetOut, true);
+        const bool isFirstStep = dt > 0.0f && !std::exchange(m_HasSetOut, true);
         if (isFirstStep && m_Goal)
             BeginWayToGoal(place);
         if (!UpdatePath())
             return std::nullopt;
 
         ForgetLastOfOtherParent();
-        const Vec3f ahead = GetWayInPhysics(m_PathEntity, dt), current = (m_FlatPlace ? *m_FlatPlace : GetPlaceAt(GetDistance())) + ahead;
+        if (dt <= 0.0f && !m_PathEntity) {
+            m_LastOnPath.reset();
+            m_IsOnPath = false;
+            SetCarried({});
+            return place;
+        }
+
+        const Vec3f ahead = GetWayInPhysics(m_PathEntity), current = (m_FlatPlace ? *m_FlatPlace : GetPlaceAt(GetDistance())) + ahead;
         const bool jumpsThere = isFirstStep && m_Options.Seconds;
         if (jumpsThere) {
             JumpTo(current - ahead);
@@ -265,13 +272,17 @@ namespace Thane {
         SetCarried(way);
         SetLastOnPath(current);
 
-        const Vec3f gap = jumpsThere || m_FlatPlace ? Vec3f() : GetWay(carried, current);
+        m_IsOnPath = false;
+        if (m_FlatPlace || dt <= 0.0f)
+            return carried;
+
+        const Vec3f gap = jumpsThere ? Vec3f() : GetWay(carried, current);
         const float speed = GetSpeed();
         const float seconds = speed > 0.0f ? Vec3f::Magnitude(gap) / speed : 0.0f;
 
-        m_IsOnPath = !m_FlatPlace && seconds <= dt;
+        m_IsOnPath = seconds <= dt;
         if (!m_IsOnPath)
-            return m_FlatPlace ? carried : carried + gap * Vec3f(dt / seconds);
+            return carried + gap * Vec3f(dt / seconds);
 
         Advance(dt - seconds);
         const Vec3f next = GetPlaceAt(GetDistance()) + ahead;
