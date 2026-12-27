@@ -1,6 +1,7 @@
 #include "Font.h"
 
 #include <Core/EngineAssets.h>
+#include <Graphics/DistanceField.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 
@@ -9,9 +10,7 @@
 #define STB_TRUETYPE_IMPLEMENTATION
 #include <stb_truetype.h>
 
-#include <algorithm>
-#include <cfloat>
-#include <cmath>
+#include <utility>
 #include <vector>
 
 namespace Thane {
@@ -19,7 +18,6 @@ namespace Thane {
 
     static constexpr float BakeHeight = 64.0f;
     static constexpr int Padding = 8;
-    static constexpr float OnEdge = 128.0f;
 
     static constexpr uint32_t AtlasSize = 1024;
 
@@ -28,7 +26,7 @@ namespace Thane {
         return (uint16_t)(((uint8_t)left << 8) | (uint8_t)right);
     }
 
-    struct Line { Vec2f Start; Vec2f End; };
+    using DistanceField::Line;
 
     struct GlyphBitmap
     {
@@ -84,28 +82,6 @@ namespace Thane {
         return lines;
     }
 
-    static float DistanceInside(const std::vector<Line>& outline, const Vec2f& point)
-    {
-        float nearest = FLT_MAX;
-        int winding = 0;
-
-        for (const Line& line : outline) {
-            float dx = line.End.X - line.Start.X, dy = line.End.Y - line.Start.Y;
-            float px = point.X - line.Start.X, py = point.Y - line.Start.Y;
-
-            float length = dx * dx + dy * dy;
-            float t = length > 0.0f ? std::clamp((px * dx + py * dy) / length, 0.0f, 1.0f) : 0.0f;
-            float x = px - dx * t, y = py - dy * t;
-            nearest = std::min(nearest, x * x + y * y);
-
-            bool crosses = (line.Start.Y <= point.Y) != (line.End.Y <= point.Y);
-            if (crosses && py / dy * dx < px)
-                winding += dy > 0.0f ? 1 : -1;
-        }
-
-        return winding != 0 ? std::sqrt(nearest) : -std::sqrt(nearest);
-    }
-
     // stb_truetype has this too, but it leaves out the curves of otf fonts
     static GlyphBitmap DrawDistanceField(const stbtt_fontinfo& info, char c, float scale)
     {
@@ -121,14 +97,12 @@ namespace Thane {
         bitmap.Y = top - Padding;
         bitmap.Width = right - left + Padding * 2;
         bitmap.Height = bottom - top + Padding * 2;
-        bitmap.Pixels.reserve(bitmap.Width * bitmap.Height);
 
-        for (int y = 0; y < bitmap.Height; y++) {
-            for (int x = 0; x < bitmap.Width; x++) {
-                float distance = DistanceInside(outline, { bitmap.X + x + 0.5f, bitmap.Y + y + 0.5f });
-                bitmap.Pixels.push_back((uint8_t)std::clamp(OnEdge + distance * OnEdge / Padding, 0.0f, 255.0f));
-            }
-        }
+        const Vec2f corner((float)bitmap.X, (float)bitmap.Y);
+        for (Line& line : outline)
+            line = { line.Start - corner, line.End - corner };
+
+        bitmap.Pixels = DistanceField::Draw(outline, bitmap.Width, bitmap.Height, Padding);
 
         return bitmap;
     }
