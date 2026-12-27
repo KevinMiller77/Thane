@@ -28,7 +28,7 @@ namespace Thane {
 
     private:
         void RemoveEnded();
-        void RunAfterCarriers(const Ref<EntityMove>& move, float dt);
+        void RunInOrder(const Ref<EntityMove>& move, float dt);
         Ref<EntityMove> Find(const Entity& entity) const;
 
         std::vector<Ref<EntityMove>> m_Moves;

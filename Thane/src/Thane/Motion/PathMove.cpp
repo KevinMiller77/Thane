@@ -126,16 +126,6 @@ namespace Thane {
         m_PassedPoints.clear();
     }
 
-    // A mover only gets there in the physics, right after this. Its children go with it anyway
-    Vec3f PathMove::GetWayOfCarrier(float dt) const {
-        const Entity root = m_PathEntity ? m_PathEntity.GetRoot() : Entity();
-        if (!root || !root.HasComponent<MoverComponent2D>() || GetEntity().IsPartOf(root))
-            return {};
-
-        const Vec2f way = root.GetComponent<MoverComponent2D>().Velocity * dt;
-        return { way.X, way.Y, 0.0f };
-    }
-
     // Seen from its parent, who takes it along already, so nobody is carried twice
     void PathMove::SetLastOnPath(const Vec3f& place) {
         m_LastOnPath = GetEntity().GetPlaceSeenFromParent(place);
@@ -178,7 +168,7 @@ namespace Thane {
     }
 
     void PathMove::BeginWayToGoal(const Vec3f& place) {
-        m_Path = Path({ place, GetStop(place) });
+        m_Path = Path({ place, GetStop(place, *m_Goal, m_StopsAt) });
         SetLastOnPath(place);
     }
 
@@ -187,13 +177,6 @@ namespace Thane {
         const float length = m_Path.GetLength(), start = m_Options.StartsAt;
         const bool isRound = m_Path.IsClosed() && length > 0.0f;
         m_Options.StartsAt = isRound ? start - std::floor(start / length) * length : std::clamp(start, 0.0f, length);
-    }
-
-    Vec3f PathMove::GetStop(const Vec3f& place) const {
-        const Vec3f way = GetWay(place, *m_Goal);
-        const float distance = Vec3f::Magnitude(way);
-
-        return distance > m_StopsAt ? place + way * Vec3f((distance - m_StopsAt) / distance) : place;
     }
 
     // At the end of the path as it is now. Without one it stays where it is
@@ -267,7 +250,7 @@ namespace Thane {
             return std::nullopt;
 
         ForgetLastOfOtherParent();
-        const Vec3f ahead = GetWayOfCarrier(dt), current = (m_FlatPlace ? *m_FlatPlace : GetPlaceAt(GetDistance())) + ahead;
+        const Vec3f ahead = GetWayInPhysics(m_PathEntity, dt), current = (m_FlatPlace ? *m_FlatPlace : GetPlaceAt(GetDistance())) + ahead;
         const bool jumpsThere = isFirstStep && m_Options.Seconds;
         if (jumpsThere) {
             JumpTo(current - ahead);
@@ -385,7 +368,7 @@ namespace Thane {
         if (m_Options.Times == Forever)
             return place;
         if (m_Goal && !m_HasSetOut)
-            return GetStop(place);
+            return GetStop(place, *m_Goal, m_StopsAt);
         if (m_FlatPlace)
             return *m_FlatPlace;
         if (m_Path.IsClosed())

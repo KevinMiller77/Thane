@@ -53,6 +53,24 @@ namespace Thane {
         return IsIn2D() ? Vec3f(way.X, way.Y, 0.0f) : way;
     }
 
+    // Another one that has a mover only gets there in the physics, right after this. Its children go with it anyway
+    Vec3f EntityMove::GetWayInPhysics(const Entity& other, float dt) const {
+        const Entity root = other ? other.GetRoot() : Entity();
+        if (!root || !root.HasComponent<MoverComponent2D>() || m_Entity.IsPartOf(root))
+            return {};
+
+        const Vec2f way = root.GetComponent<MoverComponent2D>().Velocity * dt;
+        return { way.X, way.Y, 0.0f };
+    }
+
+    // On the straight way, as far before the goal as is close enough. Where it is, if that is close enough already
+    Vec3f EntityMove::GetStop(const Vec3f& from, const Vec3f& goal, float stopsAt) const {
+        const Vec3f way = GetWay(from, goal);
+        const float distance = Vec3f::Magnitude(way);
+
+        return distance > stopsAt ? from + way * Vec3f((distance - stopsAt) / distance) : from;
+    }
+
     // False if it had one in this step already
     bool EntityMove::TakeTurn(uint32_t step) {
         return std::exchange(m_LastStep, step) != step;

@@ -16,6 +16,7 @@
 #include <Graphics/Renderer.h>
 #include <Graphics/Renderer2D.h>
 #include <Motion/EntityMoves.h>
+#include <Motion/FollowMove.h>
 #include <Motion/PathComponent.h>
 #include <Motion/PathMove.h>
 #include <Motion/SequenceTask.h>
@@ -841,6 +842,11 @@ namespace Thane {
 	TimeHandle Scene::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options)
 	{
 		return m_IsLeft ? TimeHandle() : m_TimedCalls.Move(StraightMove::Create(entity, place, options));
+	}
+
+	TimeHandle Scene::Follow(const Entity& entity, const Entity& target, const FollowOptions& options)
+	{
+		return m_IsLeft ? TimeHandle() : m_TimedCalls.Move(FollowMove::Create(entity, target, options));
 	}
 
 	Sequence Scene::StartSequence(const SequenceOptions& options)

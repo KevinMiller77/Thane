@@ -34,4 +34,5 @@ namespace Thane {
 
     bool CheckMoveTime(const char* name, const std::optional<float>& speed, const std::optional<float>& seconds, const Ease& ease, int times);
     bool CheckFunctions(const char* name, const MoveBasics& basics);
+    bool CheckStopsAt(const char* name, float stopsAt);
 }

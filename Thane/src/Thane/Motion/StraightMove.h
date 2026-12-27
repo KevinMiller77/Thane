@@ -20,7 +20,7 @@ namespace Thane {
 
         std::optional<Vec3f> FindNextPlace(const Vec3f& place, float dt) override;
         bool IsThere(const Vec3f& place) const override;
-        Vec3f GetGoal(const Vec3f& place) const override;
+        Vec3f GetGoal(const Vec3f& place) const override { return GetStop(place, m_Goal, m_StopsAt); }
 
     private:
         float GetDistanceLeft(const Vec3f& place) const;

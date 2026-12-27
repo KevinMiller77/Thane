@@ -21,15 +21,6 @@ namespace Thane {
         return PlacedShapes2D::IsMoving(owner) ? owner.GetComponent<MoverComponent2D>().Velocity : Vec2f();
     }
 
-    static bool IsPartOf(Entity part, Entity whole) {
-        for (Entity entity = part; entity; entity = entity.GetParent()) {
-            if (entity == whole)
-                return true;
-        }
-
-        return false;
-    }
-
     static Entity FindInParents(Entity part, bool (*isWanted)(Entity)) {
         for (Entity entity = part; entity; entity = entity.GetParent()) {
             if (isWanted(entity))
@@ -571,7 +562,7 @@ namespace Thane {
         std::vector<const PlacedShape2D*> matching;
         for (const PlacedShape2D* shape : GetShapesNear(area)) {
             bool hasTag = filter.Tags.empty() || wanted.count(shape->Tag) > 0;
-            if (hasTag && !(filter.Ignored && IsPartOf(shape->Part, filter.Ignored)))
+            if (hasTag && !(filter.Ignored && shape->Part.IsPartOf(filter.Ignored)))
                 matching.push_back(shape);
         }
 

@@ -12,9 +12,7 @@ namespace Thane {
     Ref<EntityMove> StraightMove::Create(const Entity& entity, const Vec3f& goal, const MoveToOptions& options, const Ref<ScriptOwner>& owner) {
         if (!std::isfinite(goal.X) || !std::isfinite(goal.Y) || !std::isfinite(goal.Z))
             LOG_ERR("[Motion] %s is given a place that isn't a number, so nothing moves\n", MotionCalls::MoveTo);
-        else if (!std::isfinite(options.StopsAt) || options.StopsAt < 0.0f)
-            LOG_ERR("[Motion] StopsAt of %s is %.2f, so nothing moves. It is a distance, 0 or more\n", MotionCalls::MoveTo, options.StopsAt);
-        else if (CheckMoveTime(MotionCalls::MoveTo, options.Speed, options.Seconds, options.Ease, 1) && CheckFunctions(MotionCalls::MoveTo, MoveBasics::From(options)))
+        else if (CheckStopsAt(MotionCalls::MoveTo, options.StopsAt) && CheckMoveTime(MotionCalls::MoveTo, options.Speed, options.Seconds, options.Ease, 1) && CheckFunctions(MotionCalls::MoveTo, MoveBasics::From(options)))
             return options.Seconds ? Ref<EntityMove>(CreateRef<PathMove>(entity, goal, options, owner)) : CreateRef<StraightMove>(entity, goal, options, owner);
 
         return nullptr;
@@ -61,12 +59,5 @@ namespace Thane {
 
     bool StraightMove::IsThere(const Vec3f& place) const {
         return m_IsLastStep && IsClose(place, GetGoal(place));
-    }
-
-    Vec3f StraightMove::GetGoal(const Vec3f& place) const {
-        const Vec3f way = GetWay(place, m_Goal);
-        const float distance = Vec3f::Magnitude(way);
-
-        return distance > m_StopsAt ? place + way * Vec3f((distance - m_StopsAt) / distance) : place;
     }
 }

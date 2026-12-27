@@ -42,14 +42,12 @@ namespace Thane {
         void BeginWayToGoal(const Vec3f& place);
         void FindStart();
         void PlaceStart();
-        Vec3f GetStop(const Vec3f& place) const;
 
         static bool IsFlat(const PathComponent& component);
         void TakePathOf(const Entity& pathEntity);
         bool UpdatePath();
         void KeepDistance(float fromStart);
 
-        Vec3f GetWayOfCarrier(float dt) const;
         void SetLastOnPath(const Vec3f& place);
         void ForgetLastOfOtherParent();
         Vec3f GetLastOnPath() const;

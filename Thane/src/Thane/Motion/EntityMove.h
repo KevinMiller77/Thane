@@ -20,6 +20,7 @@ namespace Thane {
         bool CanStart() const;
 
         virtual Entity GetCarrier() const { return {}; }
+        virtual Entity GetWhoMovesFirst() const { return GetCarrier(); }
         bool TakeTurn(uint32_t step);
         bool HasHadTurn(uint32_t step) const { return m_LastStep == step; }
 
@@ -51,6 +52,8 @@ namespace Thane {
         bool IsIn2D() const;
         Vec3f GetWay(const Vec3f& from, const Vec3f& to) const;
         Vec3f GetPlace() const;
+        Vec3f GetWayInPhysics(const Entity& other, float dt) const;
+        Vec3f GetStop(const Vec3f& from, const Vec3f& goal, float stopsAt) const;
         bool IsClose(const Vec3f& place, const Vec3f& goal) const;
         void JumpTo(const Vec3f& place);
         void SetCarried(const Vec3f& way) { m_Carried = GetWay({}, way); }

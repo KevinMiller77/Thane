@@ -48,18 +48,18 @@ namespace Thane {
         RemoveEnded();
         m_Step++;
         for (const Ref<EntityMove>& move : std::vector<Ref<EntityMove>>(m_Moves))
-            RunAfterCarriers(move, dt);
+            RunInOrder(move, dt);
     }
 
-    // What carries it moves first: a ship before those that walk along a path on it, and a parent before its child
-    void EntityMoves::RunAfterCarriers(const Ref<EntityMove>& move, float dt) {
+    // A ship moves before those that walk along a path on it, a parent before its child, and who is followed before the one behind
+    void EntityMoves::RunInOrder(const Ref<EntityMove>& move, float dt) {
         if (!move->IsRunning() || !move->GetEntity().IsValid() || !move->TakeTurn(m_Step))
             return;
 
-        for (const Entity& first : { move->GetCarrier(), move->GetEntity().GetParent() }) {
-            for (Entity carrier = first; carrier.IsValid(); carrier = carrier.GetParent()) {
-                if (const Ref<EntityMove> ofCarrier = Find(carrier))
-                    RunAfterCarriers(ofCarrier, dt);
+        for (const Entity& first : { move->GetWhoMovesFirst(), move->GetEntity().GetParent() }) {
+            for (Entity ahead = first; ahead.IsValid(); ahead = ahead.GetParent()) {
+                if (const Ref<EntityMove> ofAhead = Find(ahead))
+                    RunInOrder(ofAhead, dt);
             }
         }
 

@@ -36,4 +36,12 @@ namespace Thane {
     bool CheckFunctions(const char* name, const MoveBasics& basics) {
         return CheckFunction(name, Str::OnDone, basics.OnDone) && CheckFunction(name, Str::OnBlocked, basics.OnBlocked);
     }
+
+    bool CheckStopsAt(const char* name, float stopsAt) {
+        const bool isDistance = std::isfinite(stopsAt) && stopsAt >= 0.0f;
+        if (!isDistance)
+            LOG_ERR("[Motion] StopsAt of %s is %.2f, so nothing moves. It is a distance, 0 or more\n", name, stopsAt);
+
+        return isDistance;
+    }
 }
