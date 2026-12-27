@@ -89,6 +89,7 @@ namespace Thane {
 
         std::optional<Variables::Value> FindValue(const std::string& name);
         bool IsTrue(const Conditions& conditions);
+        Entity FindSpeaker(const std::string& name) const;
         TextValue ShowValue(const std::string& name, const Variables::Value& value) const;
         Text FillIn(const Text& words);
 

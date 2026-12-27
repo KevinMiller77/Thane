@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+#include <Text/Text.h>
+
 namespace Thane {
     enum class TalkFrameKind { Part, Then, Else, List, Answer, Effects };
 
@@ -23,8 +25,18 @@ namespace Thane {
         EffectsLeft Left = EffectsLeft::None;
     };
 
+    struct KeptLine {
+        Text Words;
+        std::string Speaker;
+
+        std::map<std::string, std::string> Notes;
+        bool WasSeen = false;
+    };
+
     struct TalkPlaceFields {
         std::string Dialogue;
+        KeptLine Line;
+
         std::vector<TalkPlaceLevel> Levels;
         std::map<std::string, std::vector<std::string>> UsedUp;
     };

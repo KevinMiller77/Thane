@@ -9,12 +9,13 @@
 
 namespace Thane {
     // Where it began, until its first step. Waiting at a line, that line comes again, and a message that still waits is sent again. Otherwise it goes on after what has just happened.
-    // From the innermost level out, because all around it are known by it
+    // From the innermost level out, because all around it are known by it.
+    // The line comes along if it isn't said again, because answers are shown with the one before them
     TalkPlace RunningTalk::GetPlace() const {
         if (!m_BeganAt.IsEmpty())
             return m_BeganAt;
 
-        TalkPlaceFields place { m_Name, {}, m_UsedUp };
+        TalkPlaceFields place { .Dialogue = m_Name, .UsedUp = m_UsedUp };
         const std::vector<TalkFrame>& frames = m_FramesAtLine.empty() ? m_Frames : m_FramesAtLine;
         std::string inside;
         for (auto it = frames.rbegin(); it != frames.rend(); ++it) {
@@ -48,6 +49,10 @@ namespace Thane {
             place.Levels.back().IsAgain = true;
         else if (m_Wait == TalkWait::Message)
             place.Levels.back().Left = EffectsLeft::Send;
+
+        const bool comesAgain = !m_FramesAtLine.empty() && (*m_FramesAtLine.back().Steps)[m_FramesAtLine.back().Next - 1].Say;
+        if (!comesAgain)
+            place.Line = { m_Line.Words, m_Line.Speaker, m_Line.Notes, m_Line.WasSeen };
 
         return TalkPlace(place);
     }
@@ -156,6 +161,8 @@ namespace Thane {
             m_RepeatedStep = level.IsAgain ? level.Step : "";
         }
 
+        const KeptLine& line = fields.Line;
+        m_Line = { line.Words, line.Speaker, FindSpeaker(line.Speaker), line.Notes, line.WasSeen };
         m_BeganAt = place;
     }
 

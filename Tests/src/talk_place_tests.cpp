@@ -113,9 +113,23 @@ TEST_SUITE("Talk place") {
         CHECK(game.KeepAndRunOn({ { "Start", "- Say: A\n" } }, 1) == "start A end ");
     }
 
-    TEST_CASE("Answers that came alone come alone again") {
+    TEST_CASE("Answers that came alone come again with the line before them") {
         Game game;
-        CHECK(game.KeepAndRunOn({ { "Start", "- { Say: A, Send: Bell }\n- { Answers: [{ Say: In }], JumpTo: Shop }\n" }, { "Shop", "- Say: S\n" } }, 2) == "start  ?In S end ");
+        CHECK(game.KeepAndRunOn({ { "Start", "- { Say: A, Send: Bell }\n- { Answers: [{ Say: In }], JumpTo: Shop }\n" }, { "Shop", "- Say: S\n" } }, 2) == "start A ?In S end ");
+
+        const Parts parts = { { "Start", "- { By: Smith, Say: { Text: \"{Gold} coins?\", Values: { Gold: 20 } }, Notes: { Mood: Angry }, Send: Bell }\n- Answers: [{ Say: In }]\n" } };
+        const Talk talk = Game::Start(parts);
+        game.RunFrame();
+        const TalkPlace atLine = talk.GetPlace();
+        CHECK(Save(atLine).find("Angry") == std::string::npos);
+        CHECK(talk.NextLine());
+        game.RunFrame();
+        const TalkPlace place = SaveAndLoad(talk.GetPlace());
+        talk.Stop();
+
+        const Talk again = Game::Start(parts, place);
+        CHECK(game.RunFrame() == "start Smith:20 coins? ?In ");
+        CHECK(again.GetLine().Notes.at("Mood") == "Angry");
     }
 
     TEST_CASE("A line is said again although it is used up or its If is false by now, but only that one") {
@@ -144,7 +158,7 @@ TEST_SUITE("Talk place") {
             { "Tea", "- Say: T\n" }
         };
         const std::string all = "A B bell C D E F bell F ?In bell G H S T bell I end ";
-        const std::string lines[] = { "A ", "B ", "C ", "D ", "E ", "F bell F", " ?In ", "G ", "H ", "S ", "T ", "I " };
+        const std::string lines[] = { "A ", "B ", "C ", "D ", "E ", "F bell F", "F ?In ", "G ", "H ", "S ", "T ", "I " };
         for (int i = 0; i < (int)std::size(lines); i++) {
             CAPTURE(lines[i]);
             CHECK(game.KeepAndRunOn(parts, i + 1) == "start " + all.substr(all.find(lines[i])));

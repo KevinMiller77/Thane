@@ -412,11 +412,13 @@ namespace Thane {
         m_Frames.push_back(TalkFrame::MakeForPart(dialogue, *part));
     }
 
-    bool RunningTalk::Say(const DialogueStep& step) {
-        const auto speaker = m_Speakers.find(step.By);
-        const bool hasEntity = speaker != m_Speakers.end() && speaker->second.IsValid();
+    Entity RunningTalk::FindSpeaker(const std::string& name) const {
+        const auto speaker = m_Speakers.find(name);
+        return speaker != m_Speakers.end() && speaker->second.IsValid() ? speaker->second : Entity();
+    }
 
-        m_Line = { FillIn(*step.Say), step.By, hasEntity ? speaker->second : Entity(), step.Notes };
+    bool RunningTalk::Say(const DialogueStep& step) {
+        m_Line = { FillIn(*step.Say), step.By, FindSpeaker(step.By), step.Notes };
         if (!IsRunning())
             return false;
 
