@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <functional>
 #include <string>
 
@@ -7,6 +8,7 @@
 #include <Core/AppSteps.h>
 
 #include "app_frame.h"
+#include "warning_log.h"
 
 using namespace Thane;
 
@@ -148,6 +150,26 @@ TEST_SUITE("Scene speed") {
         CHECK(s_Seen.Seconds == s_Step * 8.0f);
     }
 
+    TEST_CASE("Too fast for the physics all the time is one warning with the number to raise, and long frames are none") {
+        Game game;
+        WarningLog warnings;
+        TimeHandle fast = Game::GetScene().ChangeSpeed(4.0f);
+        for (int i = 0; i < 20; i++) {
+            Game::RunFrame(s_Step * 2.0f);
+            Game::RunFrame(s_Step);
+        }
+        for (int i = 0; i < 20; i++)
+            Game::RunFrame(s_Step * 100.0f);
+        CHECK(warnings.Warnings.empty());
+
+        fast.Stop();
+        Game::GetScene().ChangeSpeed(5.25f);
+        for (int i = 0; i < 40; i++)
+            Game::RunFrame(s_Step);
+        REQUIRE(warnings.Warnings.size() == 1);
+        CHECK(warnings.Warnings[0].find("MaxFixedSteps") != std::string::npos);
+    }
+
     TEST_CASE("A speed that needs a part of a step more than fits now and then loses nothing") {
         Game game;
         Game::GetScene().ChangeSpeed(4.75f);
@@ -171,14 +193,23 @@ TEST_SUITE("Scene speed") {
         CHECK(s_Seen.Seconds == s_Step * 2.0f);
     }
 
-    TEST_CASE("In a scene that a layer runs itself, scripts get less time too") {
+    TEST_CASE("In a scene that a layer runs itself, scripts get less time too, and one warning says that physics doesn't") {
         Game game;
+        WarningLog warnings;
         Scene map { RenderPassSpecification() };
         BuildScene(map);
         map.OnPlay();
+        map.OnFixedUpdateRuntime(s_Step);
+        CHECK(warnings.Warnings.empty());
+
         map.ChangeSpeed(0.5f);
-        map.OnUpdateRuntime(s_Step);
-        CHECK(s_Seen.Seconds == s_Step * 0.5f);
+        for (int i = 0; i < 2; i++) {
+            map.OnFixedUpdateRuntime(s_Step);
+            map.OnUpdateRuntime(s_Step);
+        }
+
+        CHECK(s_Seen.Seconds == s_Step);
+        CHECK(std::count_if(warnings.Warnings.begin(), warnings.Warnings.end(), [](const std::string& text) { return text.find("OnFixedUpdateRuntime") != std::string::npos; }) == 1);
         map.OnStop();
     }
 

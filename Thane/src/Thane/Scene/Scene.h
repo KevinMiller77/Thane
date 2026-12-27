@@ -118,6 +118,8 @@ namespace Thane{
 
         void AddFrame(float ts, float step, uint32 maxSteps);
         bool RunNextStep();
+        void WarnTooFastForPhysics(bool isTooFast, uint32 maxSteps);
+        void WarnThatStepsIgnoreSpeed();
 
         std::vector<Entity> RememberEntities(const std::string& name);
         void StoreEntities();
@@ -175,6 +177,10 @@ namespace Thane{
 
         SpeedChanges m_Speeds;
         float m_FrameSpeed = 1.0f;
+
+        uint32 m_FramesTooFast = 0;
+        bool m_HasWarnedAboutSpeed = false;
+        bool m_HasWarnedAboutLayerSteps = false;
 
         bool m_HasNewScripts = false;
         uint64_t m_LastStartOrder = 0;

@@ -757,6 +757,29 @@ namespace Thane {
 		}
 
 		m_Steps.AddFrame(ts * m_FrameSpeed, step, maxSteps);
+
+		const float mostTime = step * maxSteps;
+		WarnTooFastForPhysics(ts <= mostTime && ts * m_FrameSpeed > mostTime, maxSteps);
+	}
+
+	// Only when it goes on. A single frame that took long is no reason to raise a number
+	void Scene::WarnTooFastForPhysics(bool isTooFast, uint32 maxSteps)
+	{
+		constexpr uint32 framesUntilWarning = 10;
+		m_FramesTooFast = isTooFast ? m_FramesTooFast + 1 : 0;
+		if (m_FramesTooFast < framesUntilWarning || std::exchange(m_HasWarnedAboutSpeed, true))
+			return;
+
+		LOG_WRN("[Scene] At speed %.2f, %s needs more than %u steps in a frame, so its physics falls behind its scripts. Raise MaxFixedSteps in the ApplicationSpecification\n", m_FrameSpeed, m_Name.c_str(), maxSteps);
+	}
+
+	// Only a scene that counts its own steps can take fewer of them. One that a layer runs itself can't
+	void Scene::WarnThatStepsIgnoreSpeed()
+	{
+		if (m_Steps.IsCounting() || GetSpeed() == 1.0f || std::exchange(m_HasWarnedAboutLayerSteps, true))
+			return;
+
+		LOG_WRN("[Scene] %s has the speed %.2f, but a layer calls its OnFixedUpdateRuntime, so its physics doesn't follow. A scene that Scenes runs does\n", m_Name.c_str(), GetSpeed());
 	}
 
 	// A scene that a layer runs itself gets its steps together with the layer
@@ -775,6 +798,8 @@ namespace Thane {
 		THN_PROFILE_FUNCTION();
 		if (m_IsPaused)
 			return;
+
+		WarnThatStepsIgnoreSpeed();
 
 		StartNewScripts();
 		UpdateScripts(m_ScriptsWithFixedUpdate, [dt](NativeScript& script) { script.OnFixedUpdate(dt); });
