@@ -1,0 +1,18 @@
+#pragma once
+
+#include <string>
+
+#include <Thane.h>
+
+namespace Demo {
+    inline const Thane::Vec4f RoomColor = { 0.05f, 0.07f, 0.11f, 1.0f };
+    inline const Thane::Vec4f RedColor = { 0.9f, 0.3f, 0.25f, 1.0f };
+    inline const Thane::Vec4f GreenColor = { 0.35f, 0.8f, 0.4f, 1.0f };
+    inline const Thane::Vec4f BlueColor = { 0.35f, 0.55f, 0.95f, 1.0f };
+
+    void AddCamera(Thane::Scene& scene, const Thane::Vec4f& background);
+    Thane::Entity AddBox(Thane::Scene& scene, const std::string& name, const Thane::Vec3f& place, const Thane::Vec4f& color, const Thane::Vec3f& size = { 0.8f, 0.8f, 1.0f });
+    bool IsIn(const std::string& scene);
+
+    Thane::Column& AddLowColumn(Thane::Panel& area);
+}

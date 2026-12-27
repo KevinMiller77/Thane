@@ -1,0 +1,16 @@
+Thebble: 1
+Type: Dialogue
+Id: 416f5c7b-0a39-4297-bb0d-bf2ce32412f7
+CodeName: TryGreeting
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - Add: { TryVisits: 1 }
+      - If: { TryVisits: 1 }
+        Then: [{ By: Keeper, Say: "I have never seen you before." }]
+        Else: [{ By: Keeper, Say: "You again! That is visit number {TryVisits}." }]
+      - If: { TryRains: true }
+        Then: [{ By: Keeper, Say: "Come in, you are all wet." }]
+        Else: [{ By: Keeper, Say: "What a fine dry day." }]
+      - { By: Keeper, Say: "You come here very often.", If: { TryVisits: ">= 4" } }

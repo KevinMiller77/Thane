@@ -132,7 +132,7 @@ namespace Demo {
     StationPart MakePlayStations() {
         const std::vector<TryDevice> all = { TryDevice::Keys, TryDevice::DPad, TryDevice::Stick, TryDevice::Mouse };
 
-        return { "8. Play around", {
+        return { "9. Play around", {
             { "RealMenu", "A real menu", "Use it like the menu of any game.", "Nothing surprises you.", all, BuildRealMenu },
             { "ShakeIt", "Shake it",
               "Start it, and use everything that is there while it changes. The same number makes the same changes again.",

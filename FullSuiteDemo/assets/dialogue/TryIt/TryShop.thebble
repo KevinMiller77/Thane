@@ -1,0 +1,19 @@
+Thebble: 1
+Type: Dialogue
+Id: fe4d04d6-95ea-4248-a667-90a70c433ca8
+CodeName: TryShop
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Smith, Say: "You have {TryCoins} coins. What will it be?" }
+      - JumpTo: Start
+        Answers:
+          - Say: A lamp, for 20 coins.
+            If: { TryCoins: ">= 20" }
+            Reason: "You need 20 coins, and you have {TryCoins}."
+            Add: { TryCoins: -20 }
+          - Say: I find 10 coins on the floor.
+            Add: { TryCoins: 10 }
+          - Say: Nothing, thank you.
+            End: true

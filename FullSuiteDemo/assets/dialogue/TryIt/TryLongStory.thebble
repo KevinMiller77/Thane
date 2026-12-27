@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Dialogue
+Id: fd114381-80cb-487e-bc6a-b2c3146976d3
+CodeName: TryLongStory
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Keeper, Say: "Let me tell you the whole story. Here is a coin, so that you stay.", Add: { TryCoins: 1 } }
+      - { By: Keeper, Say: "It was a dark night, forty years ago. Have another coin.", Add: { TryCoins: 1 } }
+      - { By: Keeper, Say: "The sea was high, and the lamp went out. And a third coin.", Add: { TryCoins: 1 } }
+      - { By: Keeper, Say: "What would you have done?" }
+      - Answers:
+          - { Say: Lit it again. }
+          - { Say: Run away. }
+      - { By: Keeper, Say: "So did I. Take this coin too.", Add: { TryCoins: 1 } }
+      - { By: Keeper, Say: "And that was the whole story." }

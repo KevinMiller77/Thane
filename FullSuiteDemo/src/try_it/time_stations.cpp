@@ -4,6 +4,7 @@
 
 #include <try_it/controls.h>
 #include <try_it/opened_menu.h>
+#include <try_it/scene_parts.h>
 #include <try_it/station_page.h>
 #include <try_it/try_it.h>
 #include <try_it/try_scenes.h>
@@ -11,7 +12,6 @@
 using namespace Thane;
 
 namespace Demo {
-    Str( Camera       );
     Str( Collider     );
 
     Str( SpeedsRoom   );
@@ -19,6 +19,7 @@ namespace Demo {
     Str( MovingRoom   );
     Str( FirstRoom    );
     Str( SecondRoom   );
+    Str( TalkRoom     );
 
     Str( Red          );
     Str( Green        );
@@ -31,46 +32,12 @@ namespace Demo {
 
     static const std::vector<TryDevice> KeysAndMouse = { TryDevice::Keys, TryDevice::Mouse };
 
-    static constexpr float ViewHeight = 11.25f;
-
-    static const Vec4f RoomColor = { 0.05f, 0.07f, 0.11f, 1.0f };
     static const Vec4f OtherRoomColor = { 0.12f, 0.06f, 0.1f, 1.0f };
-    static const Vec4f RedColor = { 0.9f, 0.3f, 0.25f, 1.0f };
-    static const Vec4f GreenColor = { 0.35f, 0.8f, 0.4f, 1.0f };
-    static const Vec4f BlueColor = { 0.35f, 0.55f, 0.95f, 1.0f };
     static const Vec4f GrayColor = { 0.5f, 0.5f, 0.55f, 1.0f };
 
     static const Path& GetRound() {
         static const Path s_Round({ { -6.0f, 0.0f, 0.0f }, { 0.0f, 2.5f, 0.0f }, { 6.0f, 0.0f, 0.0f }, { 0.0f, -2.0f, 0.0f } }, { .IsCurved = true, .IsClosed = true });
         return s_Round;
-    }
-
-    static void AddCamera(Scene& scene, const Vec4f& background) {
-        SceneCamera& view = scene.CreateEntity(Str::Camera).AddComponent<CameraComponent>().Camera;
-        view.SetProjectionType(SceneCamera::ProjectionType::Orthographic);
-        view.SetOrthographic(ViewHeight, -1.0f, 1.0f);
-        scene.SetClearColor(background);
-    }
-
-    static Entity AddBox(Scene& scene, const std::string& name, const Vec3f& place, const Vec4f& color, const Vec3f& size = { 0.8f, 0.8f, 1.0f }) {
-        Entity box = scene.CreateEntity(name);
-        box.AddComponent<SpriteRendererComponent>(color);
-        box.GetComponent<TransformComponent>().Translation = place;
-        box.GetComponent<TransformComponent>().Scale = size;
-
-        return box;
-    }
-
-    static bool IsIn(const std::string& scene) {
-        return Scenes::GetCurrent() && Scenes::GetCurrentName() == scene;
-    }
-
-    static Column& AddLowColumn(Panel& area) {
-        Column& column = area.Add<Column>();
-        column.Place = Place::Bottom;
-        column.Gap = UsualGap;
-
-        return column;
     }
 
     static void BuildSpeedsRoom(Scene& scene) {
@@ -206,7 +173,7 @@ namespace Demo {
         Scene& scene = *Scenes::GetCurrent();
         moves->Ride.Stop();
         moves->Follow.Stop();
-        moves->Ride = scene.MoveAlong(scene.FindEntity(Str::Rider), GetRound(), { .Speed = moves->Speed, .Times = Forever, .TurnsAlong = true, .StartsAt = Path::Nearest });
+        moves->Ride = scene.MoveAlong(scene.FindEntity(Str::Rider), GetRound(), { .Speed = moves->Speed, .Times = Forever, .StartsAt = Path::Nearest, .TurnsAlong = true });
         moves->Follow = scene.Follow(scene.FindEntity(Str::Follower), scene.FindEntity(Str::Walker), { .Speed = moves->Speed * 0.7f, .StopsAt = 1.2f, .OnBlocked = [] { TryIt::Saw("The follower is blocked"); } });
     }
 
@@ -288,7 +255,8 @@ namespace Demo {
             { Str::SequenceRoom, BuildSequenceRoom },
             { Str::MovingRoom, BuildMovingRoom },
             { Str::FirstRoom, [](Scene& scene) { BuildBusyRoom(scene, RoomColor, GreenColor); } },
-            { Str::SecondRoom, [](Scene& scene) { BuildBusyRoom(scene, OtherRoomColor, BlueColor); } }
+            { Str::SecondRoom, [](Scene& scene) { BuildBusyRoom(scene, OtherRoomColor, BlueColor); } },
+            { Str::TalkRoom, BuildTalkRoom }
         };
     }
 

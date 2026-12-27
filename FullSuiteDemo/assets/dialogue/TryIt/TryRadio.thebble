@@ -1,0 +1,20 @@
+Thebble: 1
+Type: Dialogue
+Id: 004a9fd7-29f4-4e4e-afea-7cc0c61915f5
+CodeName: TryRadio
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Radio, Say: "This goes on by itself after 4 seconds.", Seconds: 4 }
+      - { By: Radio, Say: "And this after 3.", Seconds: 3 }
+      - { By: Radio, Say: "Will you come in? You have 6 seconds." }
+      - Seconds: 6
+        Answers:
+          - Say: I come in.
+            Then: [{ By: Radio, Say: "You said that you come in.", Seconds: 3 }]
+            End: true
+          - Say: I stay out.
+            Then: [{ By: Radio, Say: "You said that you stay out.", Seconds: 3 }]
+            End: true
+      - { By: Radio, Say: "You said nothing.", Seconds: 3 }

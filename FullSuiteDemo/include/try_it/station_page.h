@@ -24,6 +24,7 @@ namespace Demo {
         using Layer::After;
         using Layer::AnimateValue;
         using Layer::Every;
+        using Layer::StartDialogue;
 
         Thane::Screen& GetScreen() { return *m_Screen; }
 

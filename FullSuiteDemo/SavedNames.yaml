@@ -30,6 +30,11 @@ Demo.OddValues:
 Demo.Openable:
   - Kind
   - IsOpen
+Thane.DialogueMemory:
+  - UsedUp
+  - SaidLines
+  - PickedAnswers
+  - PlayedLists
 Thane.EntryPointComponent:
   - IsDefault
 Thane.MeshComponent:

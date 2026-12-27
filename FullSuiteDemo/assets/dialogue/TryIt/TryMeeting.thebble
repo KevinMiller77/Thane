@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Dialogue
+Id: a41c99df-d680-466c-a3e7-05293f87b0cc
+CodeName: TryMeeting
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Red, Say: "This is a talk in the middle of a sequence." }
+      - { By: Blue, Say: "The sequence waits until we are done." }
+      - { By: Red, Say: "Shall I go back, or up?" }
+      - Answers:
+          - { Say: Go back. }
+          - { Say: "Go up, please." }
+      - { By: Blue, Say: "You will go back anyway." }

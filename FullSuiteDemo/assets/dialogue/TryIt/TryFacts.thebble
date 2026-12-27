@@ -1,0 +1,11 @@
+Thebble: 1
+Type: DataTable
+Id: 1acd257d-cb7d-49c3-a5a8-84a6437d44ac
+CodeName: TryFacts
+TypeVersion: 1
+Data:
+  Row: KnownVariable
+  Rows:
+    TryCoins: { Default: 10, Home: { Lifetime: Run } }
+    TryVisits: { Default: 0, Home: { Lifetime: Run } }
+    TryRains: { Default: false, Home: { Lifetime: Run } }

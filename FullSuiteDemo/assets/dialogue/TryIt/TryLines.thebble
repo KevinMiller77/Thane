@@ -1,0 +1,14 @@
+Thebble: 1
+Type: Dialogue
+Id: 40e46d70-5678-4abc-ae84-7102c06ab07c
+CodeName: TryLines
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Keeper, Say: "Good evening. The lamp is lit, the logbook is written, and nobody has come by since the storm." }
+      - { By: Visitor, Say: "Wait.[wait=0.8] Did you hear that?" }
+      - { By: Keeper, Say: "Hello?" }
+      - { By: Keeper, Say: "Hello?" }
+      - { Say: "Nobody says this line. It has no name above it." }
+      - { By: Visitor, Say: "It was only the wind. Good night!" }

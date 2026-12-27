@@ -1,0 +1,23 @@
+Thebble: 1
+Type: Dialogue
+Id: c83926e1-3030-4c1c-a2c0-4f6b7b9695a4
+CodeName: TryQuestions
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Keeper, Say: "Ask me whatever you like." }
+      - JumpTo: Questions
+    Questions:
+      - JumpTo: Questions
+        Answers:
+          - Say: Who are you?
+            Once: ThisTalk
+            Then: [{ By: Keeper, Say: "I keep the lighthouse." }]
+          - Say: What is that noise?
+            Once: ThisTalk
+            Then: [{ By: Keeper, Say: "The old boiler. It does that when it is cold." }]
+          - Say: How old is this place?
+            Once: ThisTalk
+            Then: [{ By: Keeper, Say: "Older than the harbour, and older than me." }]
+      - { By: Keeper, Say: "Now you know all that I know." }

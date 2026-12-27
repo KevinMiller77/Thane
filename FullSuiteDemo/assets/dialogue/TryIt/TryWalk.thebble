@@ -1,0 +1,14 @@
+Thebble: 1
+Type: Dialogue
+Id: c9ea58a1-fdce-4838-b21e-0a76fd58c600
+CodeName: TryWalk
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Red, Say: "There you are! Stay, I come over to you." }
+      - { Send: TryWalkOver, Waits: true }
+      - { By: Red, Say: "Now I stand beside you, and we can talk." }
+      - { By: Red, Say: "I have to go back now." }
+      - { Send: TryWalkBack, Waits: true }
+      - { By: Red, Say: "Good bye, from over here." }

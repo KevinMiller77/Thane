@@ -10,5 +10,6 @@ namespace Demo {
     StationPart MakeMotionStations();
     StationPart MakeTimeStations();
     StationPart MakeWindowStations();
+    StationPart MakeTalkStations();
     StationPart MakePlayStations();
 }
