@@ -22,6 +22,7 @@ namespace Thane {
         static void ForgetQuestionsOf(const void* layer);
 
         static bool IsQuestion(const std::string& name);
+        static std::optional<Variables::Value> FindAnswer(const std::string& name, const Talk& talk);
         static std::optional<std::map<std::string, std::optional<Variables::Value>>> GetKnownNames();
 
         static Talk Start(const std::string& name, const TalkOwner& owner, const TalkOptions& options);

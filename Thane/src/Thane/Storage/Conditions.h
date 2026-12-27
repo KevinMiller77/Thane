@@ -30,6 +30,7 @@ namespace Thane {
         using KnownNames = std::map<std::string, std::optional<Variables::Value>>;
         std::vector<FileMistake> FindMistakes(const KnownNames& valuesByKnownName) const;
         static std::string DescribeUnknown(const std::string& name, const KnownNames& valuesByKnownName);
+        std::string DescribeWrongKind(const std::string& name, const Variables::Value& value) const;
 
         void Add(const std::string& name, Compare op, const Variables::Value& value);
         std::string FindSaveProblem() const;

@@ -55,6 +55,15 @@ namespace Thane {
         return found != s_Questions.end() && found->second.Ask && !KnownVariables::IsListed(name);
     }
 
+    // Nothing if there is no such question. Kept while it runs, because it can take the questions away
+    std::optional<Variables::Value> Dialogues::FindAnswer(const std::string& name, const Talk& talk) {
+        if (!IsQuestion(name))
+            return std::nullopt;
+
+        const OwnedFunction<Variables::Value(const Talk& talk)> question = s_Questions.at(name).Ask;
+        return question(talk);
+    }
+
     // The variables have their defaults. What a question answers can't be told before it is asked.
     // Nothing if a table has mistakes, because each name that is missing in it would be a false error
     std::optional<std::map<std::string, std::optional<Variables::Value>>> Dialogues::GetKnownNames() {

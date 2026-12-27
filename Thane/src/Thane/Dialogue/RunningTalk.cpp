@@ -1,10 +1,14 @@
 #include "RunningTalk.h"
 
 #include <algorithm>
+#include <set>
 #include <utility>
 
+#include <Dialogue/Dialogues.h>
 #include <Dialogue/DialogueStep.h>
 #include <Events/Events.h>
+#include <Storage/KnownVariables.h>
+#include <Utils/Logging.h>
 
 #include "DialogueWords.h"
 
@@ -58,14 +62,43 @@ namespace Thane {
             End(true);
     }
 
-    // Null at the end of the talk
-    const DialogueStep* RunningTalk::FindNextStep() {
-        while (!m_Frames.empty()) {
-            TalkFrame& frame = m_Frames.back();
-            if (frame.Next < frame.Steps->size())
-                return &(*frame.Steps)[frame.Next++];
+    std::optional<Variables::Value> RunningTalk::FindValue(const std::string& name) {
+        const std::optional<Variables::Value> value = KnownVariables::GetValue(name, m_Owner.SceneName);
+        return value ? value : Dialogues::FindAnswer(name, Talk(shared_from_this()));
+    }
 
-            m_Frames.pop_back();
+    // The game's own code answers, and it can stop the talk. What kind it gives can't be checked before
+    bool RunningTalk::IsTrue(const Conditions& conditions) {
+        const auto findValue = [&](const std::string& name) {
+            const std::optional<Variables::Value> value = FindValue(name);
+            const std::string problem = value && Dialogues::IsQuestion(name) ? conditions.DescribeWrongKind(name, *value) : "";
+
+            static std::set<std::string> s_Reported;
+            if (!problem.empty() && s_Reported.insert(problem).second)
+                LOG_ERR("[Dialogue] %s asks the game, and the answer doesn't fit: %s\n", m_Name.c_str(), problem.c_str());
+
+            return value;
+        };
+
+        return conditions.AreTrue(findValue) && IsRunning();
+    }
+
+    // Goes into Then or Else on its way. Null at the end of the talk
+    const DialogueStep* RunningTalk::FindNextStep() {
+        while (IsRunning() && !m_Frames.empty()) {
+            TalkFrame& frame = m_Frames.back();
+            if (frame.Next == frame.Steps->size()) {
+                m_Frames.pop_back();
+                continue;
+            }
+
+            const DialogueStep& step = (*frame.Steps)[frame.Next++];
+            const bool isTrue = IsTrue(step.If);
+            const std::vector<DialogueStep>& inside = isTrue ? step.Then : step.Else;
+            if (!inside.empty())
+                m_Frames.push_back({ &inside });
+            else if (isTrue)
+                return &step;
         }
 
         return nullptr;
@@ -73,6 +106,9 @@ namespace Thane {
 
     void RunningTalk::RunNext() {
         const DialogueStep* step = FindNextStep();
+        if (!IsRunning())
+            return;
+
         if (!step || step->Ends)
             End(false);
         else if (step->Say)

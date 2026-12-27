@@ -3,6 +3,7 @@
 #include <deque>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -10,6 +11,7 @@
 #include <Dialogue/Dialogue.h>
 #include <Dialogue/Talk.h>
 #include <Scene/OwnedFunction.h>
+#include <Storage/Conditions.h>
 
 namespace Thane {
     struct TalkOwner {
@@ -43,6 +45,9 @@ namespace Thane {
 
     private:
         bool IsOwnerThere() const;
+
+        std::optional<Variables::Value> FindValue(const std::string& name);
+        bool IsTrue(const Conditions& conditions);
 
         const DialogueStep* FindNextStep();
         void RunNext();

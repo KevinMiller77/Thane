@@ -106,6 +106,24 @@ namespace Thane {
         return name + LogStr::Unknown + (names.empty() ? LogStr::NoList : SuggestClosest(name, names));
     }
 
+    // Empty if they can be compared
+    static std::string DescribeOtherKind(const Condition& condition, const Variables::Value& value) {
+        return IsSameKind(value, condition.Value) ? "" : condition.Name + LogStr::Is + Variables::DescribeKind(value) + LogStr::ComparedTo + Variables::DescribeKind(condition.Value);
+    }
+
+    // For a value that is only there while the game runs. Empty if there is nothing wrong
+    std::string Conditions::DescribeWrongKind(const std::string& name, const Variables::Value& value) const {
+        for (const AllOf& all : m_OneOf) {
+            for (const Condition& condition : all) {
+                const std::string problem = condition.Name == name ? DescribeOtherKind(condition, value) : "";
+                if (!problem.empty())
+                    return problem;
+            }
+        }
+
+        return "";
+    }
+
     // A known name without a value is one whose kind can't be told, so only its name is checked
     std::vector<FileMistake> Conditions::FindMistakes(const KnownNames& valuesByKnownName) const {
         std::vector<FileMistake> mistakes;
@@ -115,7 +133,7 @@ namespace Thane {
                 if (known == valuesByKnownName.end())
                     mistakes.push_back({ condition.Line, DescribeUnknown(condition.Name, valuesByKnownName) });
                 else if (known->second && !IsSameKind(*known->second, condition.Value))
-                    mistakes.push_back({ condition.Line, condition.Name + LogStr::Is + Variables::DescribeKind(*known->second) + LogStr::ComparedTo + Variables::DescribeKind(condition.Value) });
+                    mistakes.push_back({ condition.Line, DescribeOtherKind(condition, *known->second) });
                 else if (AsksForOrder(condition.Op) && !IsNumber(condition.Value))
                     mistakes.push_back({ condition.Line, condition.Name + LogStr::OnlyNumbers });
             }
