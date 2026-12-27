@@ -83,6 +83,21 @@ namespace Thane {
             all.push_back({ name, op, value });
     }
 
+    // Empty if a file can keep all of them. Add takes what Load refuses
+    std::string Conditions::FindSaveProblem() const {
+        for (const AllOf& all : m_OneOf) {
+            std::set<std::string> names;
+            for (const Condition& condition : all) {
+                if (condition.Name.empty())
+                    return LogStr::NoName;
+                if (!names.insert(condition.Name).second)
+                    return condition.Name + LogStr::Twice;
+            }
+        }
+
+        return "";
+    }
+
     std::string Conditions::DescribeUnknown(const std::string& name, const KnownNames& valuesByKnownName) {
         std::vector<std::string> names;
         for (const auto& [known, value] : valuesByKnownName)

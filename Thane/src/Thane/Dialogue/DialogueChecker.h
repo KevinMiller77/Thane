@@ -13,11 +13,12 @@
 namespace Thane {
     class DialogueChecker {
     public:
+        DialogueChecker() = default;
         explicit DialogueChecker(const std::vector<std::string>& partNames) : m_PartNames(partNames) {}
 
         void AllowOnlySpeakers(const std::vector<std::string>& names) { m_Speakers = names; }
 
-        void LeaveOutMistakes(std::vector<DialogueStep>& steps);
+        void LeaveOutMistakes(const std::string& part, std::vector<DialogueStep>& steps);
 
         const std::vector<FileMistake>& GetMistakes() const { return m_Mistakes; }
         const std::vector<FileMistake>& GetWrongNames() const { return m_WrongNames; }
@@ -28,8 +29,11 @@ namespace Thane {
             std::vector<std::string> PartNames;
         };
 
+        void Report(std::vector<FileMistake>& mistakes, const FileMistake& mistake) const;
+
         template<typename T>
-        void KeepRightOnes(std::vector<T>& list, const char* leftOut);
+        void KeepRightOnes(std::vector<T>& list, const char* name, const char* leftOut);
+        void LeaveOutInside(const std::string& place, std::vector<DialogueStep>& steps);
         void CheckInside(DialogueStep& step);
         void CheckInside(DialogueAnswer& answer);
 
@@ -40,7 +44,9 @@ namespace Thane {
         void CheckTarget(const DialogueTarget& target, int line);
         const OtherDialogue* FindOther(const GUID& id);
 
-        std::vector<std::string> m_PartNames;
+        std::vector<std::string> m_Place;
+
+        std::optional<std::vector<std::string>> m_PartNames;
         std::optional<std::vector<std::string>> m_Speakers;
         std::map<GUID, OtherDialogue> m_OthersByID;
         std::set<std::string> m_NamesThatRemember;

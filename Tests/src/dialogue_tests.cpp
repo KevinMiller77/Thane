@@ -416,6 +416,49 @@ TEST_SUITE("Dialogue") {
         CHECK(log.Errors.empty());
     }
 
+    TEST_CASE("What code has put together wrong can't be saved, and the error says where and what") {
+        const Text hi = "Hi";
+        const DialogueSteps inside = DialogueSteps().Say("Hi");
+        const std::pair<DialogueSteps, std::string> wrong[] = {
+            { DialogueSteps().Say(hi).If("Gold", 20).Then(inside), "the part Start, step 2 (Then): a step is left out, because Then needs If" },
+            { DialogueSteps().Once(Once::Run).Say(hi), "the part Start, step 1 (Once): a step is left out, because it does nothing. Words such as If and Once come after the step they belong to" },
+            { DialogueSteps().Say(hi).Else(inside), "step 1 (Say, Else): a step is left out, because Else needs If" },
+            { DialogueSteps().Say(hi).If("Gold", 3).Else(inside), "step 1 (Say, If, Else): a step is left out, because Say can't stand in one step with Else" },
+            { DialogueSteps().Then(inside).Else(inside), "Else needs If" },
+            { DialogueSteps().Set("Gold", 1).Seconds(5.0f), "Seconds needs Say or Answers" },
+            { DialogueSteps().Say(hi).Seconds(0.0f), "Seconds needs a number above 0" },
+            { DialogueSteps().OneOf({ inside, inside }, PickOrder::Next), "OneOf needs a Name beside it" },
+            { DialogueSteps().OneOf({}), "OneOf needs a list" },
+            { DialogueSteps().Set("Gold", 1).Once(Once::Run), "Once needs a Name beside it" },
+            { DialogueSteps().Say("").Once(Once::Run), "Once needs a Name beside it" },
+            { DialogueSteps().Answers({}), "Answers needs a list" },
+            { DialogueSteps().Answers({ Answer("A"), Answer("B").Reason("No") }), "the part Start, step 1 (Answers), answer 2 (Say, Reason): an answer is left out, because Reason needs If" },
+            { DialogueSteps().Answers({ Answer("A").JumpTo("Start").Visit("Start") }), "nothing comes back from JumpTo" },
+            { DialogueSteps().Answers({ Answer("A").Send("One").Send("Two") }), "Send is in it twice" },
+            { DialogueSteps().Answers({ Answer("A").Set("Gold", 1).Set("Gold", 2) }), "Gold is in it twice" },
+            { DialogueSteps().Answers({ Answer("A").Add("Gold", 1).Add("Gold", "two") }), "Gold can only be added to with a number" },
+            { DialogueSteps().Say(hi).Once(Once::Run).Once(Once::Profile), "Once is in it twice" },
+            { DialogueSteps().Say(hi).If("Gold", Compare::Greater, 10).If("Gold", Compare::Less, 50), "Gold is there twice. In one map each name counts once" },
+            { DialogueSteps().Say(hi).If("", 3), "the name of a variable is a word" },
+            { DialogueSteps().Say(hi).Name(""), "Name needs a word" },
+            { DialogueSteps().Send(""), "Send needs a word" },
+            { DialogueSteps().JumpTo(""), "JumpTo needs a word" },
+            { DialogueSteps().Then(DialogueSteps().Say(hi).Seconds(-1.0f)).If("Gold", 3), "the part Start, step 1 (Then, If), Then, step 1 (Say, Seconds): a step is left out" },
+            { DialogueSteps().OneOf({ inside, DialogueSteps().Else(inside) }), "step 1 (OneOf), list 2, step 1 (Else): a step is left out" }
+        };
+
+        for (const auto& [steps, problem] : wrong) {
+            CAPTURE(problem);
+            TempFolder folder;
+            const Ref<Dialogue> made = CreateRef<Dialogue>();
+            made->AddPart("Start") = steps;
+
+            const ErrorLog log;
+            CHECK_FALSE(AssetFile::Save(*made, folder / "Made.thebble"));
+            CheckOnly(log, problem);
+        }
+    }
+
     TEST_CASE("Steps can be put into themselves, because each call takes a copy") {
         DialogueSteps steps;
         steps.Say("Hi").Then(steps).If("Gold", 3).Else(steps);

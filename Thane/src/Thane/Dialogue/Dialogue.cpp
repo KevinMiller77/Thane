@@ -17,6 +17,7 @@ namespace Thane {
     LogStr( NoData,         "the Data of a dialogue must be a map with Parts in it" );
     LogStr( NoParts,        "Parts must be a map from names to their steps" );
     LogStr( NoStart,        "there is no part Start, and a dialogue begins with it" );
+    LogStr( NoPartName,     "a part needs a name" );
     LogStr( WrongSpeakers,  "Speakers needs the ID of a data table" );
     LogStr( WrongRemembers, "RemembersLines is true or false" );
 
@@ -38,8 +39,22 @@ namespace Thane {
         MarkDirty();
     }
 
+    // What is made in code can have mistakes too, and the next load would leave those steps out
     std::string Dialogue::FindSaveProblem() const {
-        return m_Mistakes.DescribeSaveProblem();
+        const std::string problem = m_Mistakes.DescribeSaveProblem();
+        if (!problem.empty())
+            return problem;
+
+        DialogueChecker checker;
+        for (const Part& part : m_Parts) {
+            if (part.Name.empty())
+                return LogStr::NoPartName;
+
+            std::vector<DialogueStep> steps = part.Steps.GetAll();
+            checker.LeaveOutMistakes(part.Name, steps);
+        }
+
+        return checker.GetMistakes().empty() ? "" : checker.GetMistakes()[0].Problem;
     }
 
     // Each variable is heard at once, so the order of Set and Add counts, and of the parts as a person reads them.
@@ -140,7 +155,7 @@ namespace Thane {
                 linesByName[name] = GetLineInFile(entry.first);
 
                 std::vector<DialogueStep> steps = ReadSteps(entry.second);
-                checker.LeaveOutMistakes(steps);
+                checker.LeaveOutMistakes(name, steps);
                 m_Parts.push_back({ name, DialogueSteps(steps) });
             }
         }

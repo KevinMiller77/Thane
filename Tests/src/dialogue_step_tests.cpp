@@ -23,7 +23,7 @@ namespace {
         explicit ReadList(const std::string& text) {
             DialogueChecker checker({ "Start", "Shop" });
             Steps = ReadSteps(YAML::Load(text));
-            checker.LeaveOutMistakes(Steps);
+            checker.LeaveOutMistakes("Start", Steps);
             Mistakes = checker.GetMistakes();
             WrongNames = checker.GetWrongNames();
         }
