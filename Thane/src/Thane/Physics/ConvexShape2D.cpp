@@ -63,10 +63,12 @@ namespace Thane {
         return GetCounterclockwiseHull(std::move(offsets));
     }
 
-    struct Side {
-        float Height;
-        float Left, Right;
-    };
+    namespace {
+        struct Side {
+            float Height;
+            float Left, Right;
+        };
+    }
 
     static Side FindSide(const ConvexShape2D& shape, const Vec2f& outward) {
         Vec2f along(-outward.Y, outward.X);
