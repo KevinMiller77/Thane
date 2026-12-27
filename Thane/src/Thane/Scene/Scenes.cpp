@@ -298,6 +298,11 @@ namespace Thane {
         return s_Scenes.IsSwitching || s_Scenes.Wanted || s_Scenes.Running.Step == TransitionStep::Covering;
     }
 
+    // Only the swap itself. A switch that is asked for, or that covers the old scene, isn't one yet
+    bool Scenes::IsEnteringScene() {
+        return s_Scenes.IsSwitching;
+    }
+
     Scene* Scenes::GetCurrent() {
         return s_Scenes.Current.get();
     }

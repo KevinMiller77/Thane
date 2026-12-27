@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <initializer_list>
 #include <map>
 #include <string>
@@ -54,13 +55,25 @@ namespace Thane {
         static Variables Load(const YAML::Node& saved);
 
     THANE_INTERNAL:
+        using OnChange = std::function<void(const std::string& name, const Value* before, const Value* now)>;
+        void SetOnChange(const OnChange& onChange) { m_Watcher.Call = onChange; }
+
         static const char* DescribeKind(const Value& value);
         const Value* FindValue(const std::string& name) const;
 
     private:
+        struct Watcher {
+            Watcher() = default;
+            Watcher(const Watcher& other) {}
+            Watcher& operator=(const Watcher& other) { return *this; }
+
+            OnChange Call;
+        };
+
         const Value* Find(const std::string& name) const;
         static void ReportWrongKind(const std::string& name, const Value& value, const Value& wanted);
 
         std::map<std::string, Value> m_Values;
+        Watcher m_Watcher;
     };
 }

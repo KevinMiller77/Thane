@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 
@@ -9,11 +11,19 @@ namespace Thane {
     class KnownVariables {
     public:
         static std::optional<Variables::Value> GetValue(const std::string& name, const std::string& scene);
+        static void OnChange(const StorageHome& home, const std::string& name, const Variables::Value* before, const Variables::Value* now);
+
+        static void SendChangesAfter(const std::function<void()>& replace);
+        static void WarnAboutLoaded(const StorageHome& home, const Variables& values);
 
         static void Forget();
 
     private:
+        using ChangedValues = std::map<std::string, std::map<std::string, Variables::Value>>;
+
+        static bool HasList();
         static const KnownVariable* Find(const std::string& name);
+        static ChangedValues GetChangedValues();
         static Variables::Value GetUsableValue(const std::string& name, const Variables::Value& usual, const Variables::Value* value);
     };
 }

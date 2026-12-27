@@ -3,6 +3,7 @@
 #include <Asset/UnsavedLinks.h>
 #include <Core/ThaneCommon.h>
 #include <Scene/Scenes.h>
+#include <Storage/KnownVariables.h>
 #include <Storage/StorageSnapshot.h>
 #include <Storage/StoredEntities.h>
 #include <Storage/StoredScene.h>
@@ -16,37 +17,50 @@ namespace Thane {
     Str( Entry  );
 
     struct LifetimeStorages {
+        explicit LifetimeStorages(Thane::Lifetime lifetime) : Lifetime(lifetime), EveryScene({ Reach::EveryScene, lifetime }) {}
+
         Storage& GetScene(const std::string& name) {
             Scope<Storage>& scene = Scenes[name];
             if (!scene)
-                scene = Scope<Storage>(new Storage());
+                scene = Scope<Storage>(new Storage({ Reach::ThisScene, Lifetime }));
 
             return *scene;
         }
 
+        Thane::Lifetime Lifetime;
         Storage EveryScene;
         std::map<std::string, Scope<Storage>> Scenes;
     };
 
     static std::map<Lifetime, LifetimeStorages> s_Storages;
 
-    Storage::Storage() : m_Entities(CreateScope<StoredEntities>()) {}
+    static LifetimeStorages& GetStorages(Lifetime lifetime) {
+        return s_Storages.try_emplace(lifetime, lifetime).first->second;
+    }
+
+    Storage::Storage(const StorageHome& home) : m_Home(home), m_Entities(CreateScope<StoredEntities>()) {
+        m_Values.SetOnChange([home](const std::string& name, const Variables::Value* before, const Variables::Value* now) {
+            KnownVariables::OnChange(home, name, before, now);
+        });
+    }
 
     Storage::~Storage() = default;
 
     Storage& Storage::Get(Lifetime lifetime) {
-        return s_Storages[lifetime].EveryScene;
+        return GetStorages(lifetime).EveryScene;
     }
 
     Storage& Storage::GetForScene(const std::string& scene, Lifetime lifetime) {
-        return s_Storages[lifetime].GetScene(scene);
+        return GetStorages(lifetime).GetScene(scene);
     }
 
     void Storage::Reset(Lifetime lifetime) {
-        LifetimeStorages& storages = s_Storages[lifetime];
-        storages.EveryScene.Reset();
-        for (auto& [name, scene] : storages.Scenes)
-            scene->Reset();
+        KnownVariables::SendChangesAfter([&] {
+            LifetimeStorages& storages = GetStorages(lifetime);
+            storages.EveryScene.Reset();
+            for (auto& [name, scene] : storages.Scenes)
+                scene->Reset();
+        });
     }
 
     bool Storage::IsWaitingInAScene(const std::string& id) {
@@ -64,7 +78,7 @@ namespace Thane {
     StorageSnapshot Storage::TakeSnapshot(Lifetime lifetime) {
         Scenes::StoreCurrent();
 
-        const LifetimeStorages& storages = s_Storages[lifetime];
+        const LifetimeStorages& storages = GetStorages(lifetime);
         YAML::Node data = storages.EveryScene.Save();
         for (const auto& [name, scene] : storages.Scenes) {
             YAML::Node saved = scene->Save();
@@ -79,13 +93,23 @@ namespace Thane {
     }
 
     void Storage::Restore(const StorageSnapshot& snapshot) {
-        LifetimeStorages& storages = s_Storages[snapshot.GetLifetime()];
+        LifetimeStorages& storages = GetStorages(snapshot.GetLifetime());
         const YAML::Node& data = *snapshot.m_Data;
 
-        Reset(snapshot.GetLifetime());
-        storages.EveryScene.Load(data);
-        for (const auto& scene : data[Str::Scenes])
-            storages.GetScene(scene.first.Scalar()).Load(scene.second);
+        KnownVariables::SendChangesAfter([&] {
+            Reset(snapshot.GetLifetime());
+            storages.EveryScene.Load(data);
+            for (const auto& scene : data[Str::Scenes])
+                storages.GetScene(scene.first.Scalar()).Load(scene.second);
+        });
+    }
+
+    std::vector<std::string> Storage::GetSceneNames(Lifetime lifetime) {
+        std::vector<std::string> names;
+        for (const auto& [name, scene] : GetStorages(lifetime).Scenes)
+            names.push_back(name);
+
+        return names;
     }
 
     void Storage::Shutdown() {
@@ -110,13 +134,15 @@ namespace Thane {
 
     // Scripts may hold a part, so each one stays where it is
     void Storage::Reset() {
-        m_Values = {};
-        m_UnclaimedData.clear();
-        *m_Entities = {};
-        m_ResetCount++;
+        KnownVariables::SendChangesAfter([&] {
+            m_Values = {};
+            m_UnclaimedData.clear();
+            *m_Entities = {};
+            m_ResetCount++;
 
-        for (auto& [type, part] : m_Parts)
-            part.Reset(part.Object.get());
+            for (auto& [type, part] : m_Parts)
+                part.Reset(part.Object.get());
+        });
     }
 
     YAML::Node Storage::Save() const {
@@ -154,16 +180,19 @@ namespace Thane {
             return false;
         }
 
-        Reset();
-        m_Values = Variables::Load(saved[Str::Values]);
+        KnownVariables::SendChangesAfter([&] {
+            Reset();
+            m_Values = Variables::Load(saved[Str::Values]);
+            KnownVariables::WarnAboutLoaded(m_Home, m_Values);
 
-        for (const auto& part : saved[Str::Parts])
-            m_UnclaimedData[part.first.Scalar()] = YAML::Clone(part.second);
+            for (const auto& part : saved[Str::Parts])
+                m_UnclaimedData[part.first.Scalar()] = YAML::Clone(part.second);
 
-        for (auto& [type, part] : m_Parts)
-            LoadUnclaimedData(part);
+            for (auto& [type, part] : m_Parts)
+                LoadUnclaimedData(part);
 
-        *m_Entities = StoredEntities::Load(saved);
+            *m_Entities = StoredEntities::Load(saved);
+        });
 
         return true;
     }

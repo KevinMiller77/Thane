@@ -1,7 +1,10 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
+#include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include <Thane.h>
 #include <Storage/KnownVariables.h>
@@ -9,8 +12,18 @@
 
 #include "error_log.h"
 #include "temp_folder.h"
+#include "warning_log.h"
 
 using namespace Thane;
+
+namespace Facts {
+    struct Purse {
+        Purse() { Storage::Get(Lifetime::Playthrough).GetValues().Set("Gold", 5); }
+
+        void Save(YAML::Node& data) const {}
+        void Load(const YAML::Node& data) {}
+    };
+}
 
 namespace {
     Str( Gold );
@@ -93,11 +106,11 @@ TEST_SUITE("KnownVariable") {
 
     TEST_CASE("A stored value of another kind is one error, and gives the default. A whole number is a number too") {
         Project project("    Gold: { Default: 3 }\n    BestLap: { Default: 0.0 }\n");
+        ErrorLog log;
         Variables& values = Storage::Get(Lifetime::Playthrough).GetValues();
         values.Set(Str::Gold, "many");
         values.Set("BestLap", 70);
 
-        ErrorLog log;
         for (int i = 0; i < 2; i++) {
             CHECK(Read(Str::Gold) == Variables::Value(3));
             CHECK(Read("BestLap") == Variables::Value(70.0f));
@@ -115,6 +128,204 @@ TEST_SUITE("KnownVariable") {
         CHECK(Read(Str::Gold) == Variables::Value(5));
         CHECK(Read("Laps") == Variables::Value(3));
         CheckOnly(log, "The value Laps is a number, but it is listed as a whole number");
+    }
+
+    TEST_CASE("A change is sent with the name, and only if the value is another one") {
+        Project project("    Gold: { Default: 0 }\n    Lever: { Default: false, Home: { Reach: ThisScene } }\n");
+        std::string changed;
+        const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged& change) { changed += change.Name + " "; });
+        Variables& values = Storage::Get(Lifetime::Playthrough).GetValues();
+
+        values.Set(Str::Gold, 0);
+        values.Set("Silver", 5);
+        CHECK(changed.empty());
+
+        values.Set(Str::Gold, 5);
+        values.Set(Str::Gold, 5);
+        CHECK(changed == "Gold ");
+
+        values.Remove(Str::Gold);
+        values.Remove(Str::Gold);
+        CHECK(changed == "Gold Gold ");
+
+        Storage::GetForScene(Str::Cave, Lifetime::Playthrough).GetValues().Set("Lever", true);
+        CHECK(changed == "Gold Gold Lever ");
+    }
+
+    TEST_CASE("The new value is there when the change is heard, and can be changed again") {
+        Project project("    Gold: { Default: 0 }\n");
+        Variables& values = Storage::Get(Lifetime::Playthrough).GetValues();
+        int heard = 0;
+        const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged& change) {
+            heard++;
+            values.Set(Str::Gold, std::min(values.Get(Str::Gold, 0) + 1, 3));
+        });
+
+        values.Set(Str::Gold, 1);
+        CHECK(values.Get(Str::Gold, 0) == 3);
+        CHECK(heard == 3);
+    }
+
+    TEST_CASE("A listener can remove the value, reset or restore the storage, and stop listening") {
+        Project project("    Gold: { Default: 0 }\n    Laps: { Default: 0 }\n");
+        Variables& values = Storage::Get(Lifetime::Playthrough).GetValues();
+        values.Set("Laps", 2);
+        const StorageSnapshot snapshot = Storage::TakeSnapshot(Lifetime::Playthrough);
+
+        const std::pair<std::function<void()>, const char*> reactions[] = {
+            { [&] { values.Remove(Str::Gold); }, "Gold Gold " },
+            { [] { Storage::Reset(Lifetime::Playthrough); }, "Gold Gold Laps " },
+            { [&] { Storage::Restore(snapshot); }, "Gold Gold " },
+        };
+        for (const auto& [react, expected] : reactions) {
+            values.Set("Laps", 2);
+
+            std::string heard;
+            bool hasReacted = false;
+            const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged& change) {
+                heard += change.Name + " ";
+                if (!std::exchange(hasReacted, true))
+                    react();
+            });
+            values.Set(Str::Gold, 5);
+            CHECK(heard == expected);
+            CHECK(values.Get(Str::Gold, 0) == 0);
+        }
+
+        int heard = 0;
+        Listener once;
+        once = Events::Listen<VariableChanged>([&](const VariableChanged&) {
+            once.Stop();
+            heard++;
+        });
+        values.Set(Str::Gold, 5);
+        values.Set(Str::Gold, 6);
+        CHECK(heard == 1);
+    }
+
+    TEST_CASE("A part that sets a value while it is reset sends nothing before everything is in place") {
+        Project project("    Gold: { Default: 0 }\n    Lever: { Default: false, Home: { Reach: ThisScene } }\n");
+        Storage& storage = Storage::Get(Lifetime::Playthrough);
+        Variables& cave = Storage::GetForScene(Str::Cave, Lifetime::Playthrough).GetValues();
+        storage.GetPart<Facts::Purse>();
+        storage.GetValues().Set(Str::Gold, 1);
+        cave.Set("Lever", true);
+
+        std::string heard;
+        const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged& change) {
+            heard += change.Name + (cave.Get("Lever", false) ? "+ " : "- ");
+        });
+        Storage::Reset(Lifetime::Playthrough);
+        CHECK(heard == "Gold- Lever- ");
+        CHECK(Read(Str::Gold) == Variables::Value(5));
+    }
+
+    TEST_CASE("A reset and a load send each value that is different then, once everything is in place") {
+        Project project("    Gold: { Default: 0 }\n    Laps: { Default: 0 }\n    Lever: { Default: false, Home: { Reach: ThisScene } }\n");
+        Storage& storage = Storage::Get(Lifetime::Playthrough);
+        Variables& cave = Storage::GetForScene(Str::Cave, Lifetime::Playthrough).GetValues();
+        storage.GetValues().Set(Str::Gold, 1);
+        storage.GetValues().Set("Laps", 2);
+        cave.Set("Lever", true);
+        const StorageSnapshot snapshot = Storage::TakeSnapshot(Lifetime::Playthrough);
+        const YAML::Node saved = storage.Save();
+
+        std::string heard;
+        const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged& change) {
+            heard += change.Name + (cave.Get("Lever", false) ? "+ " : "- ");
+        });
+
+        Storage::Reset(Lifetime::Playthrough);
+        CHECK(heard == "Gold- Laps- Lever- ");
+        Storage::Reset(Lifetime::Playthrough);
+        CHECK(heard == "Gold- Laps- Lever- ");
+
+        heard.clear();
+        storage.GetValues().Set("Laps", 2);
+        heard.clear();
+        Storage::Restore(snapshot);
+        CHECK(heard == "Gold+ Lever+ ");
+
+        heard.clear();
+        storage.Reset();
+        CHECK(heard == "Gold+ Laps+ ");
+
+        heard.clear();
+        REQUIRE(storage.Load(saved));
+        CHECK(heard == "Gold+ Laps+ ");
+        storage.GetValues().Set(Str::Gold, 7);
+        CHECK(heard == "Gold+ Laps+ Gold+ ");
+    }
+
+    TEST_CASE("When a scene is entered a reset sends nothing, but one before it does") {
+        Project project("    Gold: { Default: 0 }\n");
+        Scenes::Use({ { Str::Cave, [](Scene&) {} } }, Scenes::GetID(Str::Cave));
+        Scenes::Start();
+        Storage::Get(Lifetime::Playthrough).GetValues().Set(Str::Gold, 5);
+
+        int heard = 0;
+        const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged&) { heard++; });
+        REQUIRE(Scenes::Switch(Str::Cave, { .NewPlaythrough = true }));
+        Scenes::ApplySwitch();
+        CHECK(Read(Str::Gold) == Variables::Value(0));
+        CHECK(heard == 0);
+
+        Storage::Get(Lifetime::Playthrough).GetValues().Set(Str::Gold, 5);
+        REQUIRE(Scenes::Switch(Str::Cave));
+        Storage::Reset(Lifetime::Playthrough);
+        CHECK(heard == 2);
+        Scenes::Shutdown();
+    }
+
+    TEST_CASE("A copy of the values sends nothing") {
+        Project project("    Gold: { Default: 0 }\n");
+        int heard = 0;
+        const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged&) { heard++; });
+        Variables copy = Storage::Get(Lifetime::Playthrough).GetValues();
+        copy.Set(Str::Gold, 2);
+        CHECK(heard == 0);
+    }
+
+    TEST_CASE("One that is loaded away from its home is one warning, and removing it there is none") {
+        Project project("    Gold: { Default: 0, Home: { Lifetime: Profile } }\n    Broken: {}\n");
+        ErrorLog errors;
+        WarningLog log;
+        Storage& storage = Storage::Get(Lifetime::Playthrough);
+        for (int i = 0; i < 2; i++)
+            REQUIRE(storage.Load(YAML::Load("Values: { Gold: 5, Broken: 3 }")));
+
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("The value Gold is in EveryScene Playthrough, but it is listed in EveryScene Profile") != std::string::npos);
+
+        REQUIRE(AssetManager::Open(project.Folder.Path(), "raw"));
+        storage.GetValues().Remove(Str::Gold);
+        storage.GetValues().Set("Broken", "word");
+        CHECK(log.Warnings.size() == 1);
+        for (const std::string& error : errors.Errors)
+            CHECK(error.find("needs a Default") != std::string::npos);
+    }
+
+    TEST_CASE("A value that is set away from its home is one warning, and no change") {
+        Project project("    BestLap: { Default: 0.0, Home: { Lifetime: Profile } }\n");
+        int heard = 0;
+        const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged&) { heard++; });
+        WarningLog log;
+        for (float lap : { 70.0f, 60.0f })
+            Storage::GetForScene(Str::Cave, Lifetime::Run).GetValues().Set("BestLap", lap);
+
+        CHECK(heard == 0);
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("The value BestLap is in ThisScene Run, but it is listed in EveryScene Profile") != std::string::npos);
+    }
+
+    TEST_CASE("Another kind than the listed one is one error when it is set, also in another project") {
+        for (int i = 0; i < 2; i++) {
+            Project project("    Gold: { Default: 0 }\n");
+            ErrorLog log;
+            Storage::Get(Lifetime::Playthrough).GetValues().Set(Str::Gold, "many");
+            Storage::Get(Lifetime::Playthrough).GetValues().Set(Str::Gold, 1.5f);
+            CheckOnly(log, "The value Gold is a text, but it is listed as a whole number");
+        }
     }
 
     TEST_CASE("A mistake in the list is an error with its row and line") {

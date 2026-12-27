@@ -3,6 +3,7 @@
 #include <cmath>
 #include <set>
 
+#include <Events/Events.h>
 #include <Scene/Scenes.h>
 #include <Tables/Tables.h>
 #include <Utils/Logging.h>
@@ -10,11 +11,24 @@
 namespace Thane {
     static constexpr float s_LargestExactNumber = 16777216.0f;
 
-    static std::set<std::string> s_ReportedNames;
+    static bool s_IsReplacing = false;
 
-    // Null if it isn't listed. A game without such a table is no mistake
+    struct ReplacingScope {
+        ReplacingScope() { s_IsReplacing = true; }
+        ~ReplacingScope() { s_IsReplacing = false; }
+    };
+
+    static std::set<std::string> s_ReportedNames;
+    static std::set<std::string> s_NamesAwayFromHome;
+
+    // A game without such a table is no mistake
+    bool KnownVariables::HasList() {
+        return Tables::HasRowsOf(GetRowTypeName<KnownVariable>());
+    }
+
+    // Null if it isn't listed
     const KnownVariable* KnownVariables::Find(const std::string& name) {
-        const bool isListed = Tables::HasRowsOf(GetRowTypeName<KnownVariable>()) && Tables::Exists<KnownVariable>(name);
+        const bool isListed = HasList() && Tables::Exists<KnownVariable>(name);
         return isListed ? &Tables::Get<KnownVariable>(name) : nullptr;
     }
 
@@ -56,7 +70,108 @@ namespace Thane {
         return GetUsableValue(name, *variable->Default, Storage::GetForScene(sceneName, variable->Home.Lifetime).GetValues().FindValue(name));
     }
 
+    static std::string DescribeHome(const StorageHome& home) {
+        return GetEnumNames<Reach>().at(home.Reach) + " " + GetEnumNames<Lifetime>().at(home.Lifetime);
+    }
+
+    static void WarnAboutHome(const std::string& name, const StorageHome& home, const StorageHome& listed) {
+        if (s_NamesAwayFromHome.insert(name).second)
+            LOG_WRN("[Storage] The value %s is in %s, but it is listed in %s. Files read only that one\n", name.c_str(), DescribeHome(home).c_str(), DescribeHome(listed).c_str());
+    }
+
+    void KnownVariables::OnChange(const StorageHome& home, const std::string& name, const Variables::Value* before, const Variables::Value* now) {
+        const KnownVariable* variable = Find(name);
+        if (!variable || !variable->Default)
+            return;
+
+        if (home != variable->Home) {
+            if (now)
+                WarnAboutHome(name, home, variable->Home);
+
+            return;
+        }
+
+        const bool isSame = GetUsableValue(name, *variable->Default, before) == GetUsableValue(name, *variable->Default, now);
+        if (!isSame && !s_IsReplacing)
+            Events::Send(VariableChanged { name });
+    }
+
+    // Such as those of a save that was made before the home of one was changed
+    void KnownVariables::WarnAboutLoaded(const StorageHome& home, const Variables& values) {
+        if (values.IsEmpty() || !HasList())
+            return;
+
+        for (const auto& [name, variable] : Tables::GetAll<KnownVariable>()) {
+            if (variable.Default && home != variable.Home && values.FindValue(name))
+                WarnAboutHome(name, home, variable.Home);
+        }
+    }
+
+    // By name and scene. Those that have their default are left out, because a scene without a storage has it too
+    KnownVariables::ChangedValues KnownVariables::GetChangedValues() {
+        ChangedValues changed;
+        if (!HasList())
+            return changed;
+
+        for (const auto& [name, variable] : Tables::GetAll<KnownVariable>()) {
+            if (!variable.Default)
+                continue;
+
+            const auto addIfChanged = [&](const std::string& sceneName, Storage& storage) {
+                const Variables::Value value = GetUsableValue(name, *variable.Default, storage.GetValues().FindValue(name));
+                if (value != *variable.Default)
+                    changed[name][sceneName] = value;
+            };
+
+            if (variable.Home.Reach == Reach::EveryScene) {
+                addIfChanged("", Storage::Get(variable.Home.Lifetime));
+                continue;
+            }
+
+            for (const std::string& sceneName : Storage::GetSceneNames(variable.Home.Lifetime))
+                addIfChanged(sceneName, Storage::GetForScene(sceneName, variable.Home.Lifetime));
+        }
+
+        return changed;
+    }
+
+    // For a reset or a load, once all of it is in place. When a scene is entered, SceneEntered tells of it
+    void KnownVariables::SendChangesAfter(const std::function<void()>& replace) {
+        if (s_IsReplacing) {
+            replace();
+            return;
+        }
+
+        if (Scenes::IsEnteringScene()) {
+            const ReplacingScope scope;
+            replace();
+            return;
+        }
+
+        const ChangedValues before = GetChangedValues();
+        {
+            const ReplacingScope scope;
+            replace();
+        }
+        const ChangedValues now = GetChangedValues();
+
+        std::set<std::string> names;
+        for (const auto& [name, values] : before) {
+            const auto found = now.find(name);
+            if (found == now.end() || found->second != values)
+                names.insert(name);
+        }
+        for (const auto& [name, values] : now) {
+            if (!before.contains(name))
+                names.insert(name);
+        }
+
+        for (const std::string& name : names)
+            Events::Send(VariableChanged { name });
+    }
+
     void KnownVariables::Forget() {
         s_ReportedNames.clear();
+        s_NamesAwayFromHome.clear();
     }
 }

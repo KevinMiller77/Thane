@@ -1,6 +1,7 @@
 #pragma once
 
 #include <optional>
+#include <string>
 
 #include <Storage/Storage.h>
 #include <Storage/Variables.h>
@@ -12,5 +13,9 @@ namespace Thane {
 
         void Save(YAML::Node& data) const;
         void Load(const YAML::Node& data);
+    };
+
+    struct VariableChanged {
+        std::string Name;
     };
 }

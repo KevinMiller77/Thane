@@ -22,11 +22,17 @@ namespace Thane {
     static_assert(std::size(s_KindNames) == std::variant_size_v<Variables::Value>);
 
     void Variables::Set(const std::string& name, const Value& value) {
-        m_Values[name] = value;
+        const std::map<std::string, Value>::node_type before = m_Values.extract(name);
+        const Value& now = m_Values.insert({ name, value }).first->second;
+
+        if (m_Watcher.Call)
+            m_Watcher.Call(name, before ? &before.mapped() : nullptr, &now);
     }
 
     void Variables::Remove(const std::string& name) {
-        m_Values.erase(name);
+        const std::map<std::string, Value>::node_type before = m_Values.extract(name);
+        if (before && m_Watcher.Call)
+            m_Watcher.Call(name, &before.mapped(), nullptr);
     }
 
     const Variables::Value* Variables::Find(const std::string& name) const {

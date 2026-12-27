@@ -61,6 +61,7 @@ namespace Thane {
 
         static void SetPaused(bool isPaused);
         static void StoreCurrent();
+        static bool IsEnteringScene();
 
         static bool ReloadWithSnapshot(const StorageSnapshot& snapshot, const Ref<SceneTransition>& transition);
         static bool IsWaitingForSnapshot();

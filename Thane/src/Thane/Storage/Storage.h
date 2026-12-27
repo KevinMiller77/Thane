@@ -5,6 +5,7 @@
 #include <map>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <entt/entt.hpp>
 
@@ -66,6 +67,7 @@ namespace Thane {
 
     THANE_INTERNAL:
         static bool IsReadable(const YAML::Node& saved);
+        static std::vector<std::string> GetSceneNames(Lifetime lifetime);
         static void Shutdown();
 
     private:
@@ -90,11 +92,13 @@ namespace Thane {
             void (*Load)(void* object, const YAML::Node& data) = nullptr;
         };
 
-        Storage();
+        explicit Storage(const StorageHome& home);
 
         static bool IsWaitingInAScene(const std::string& id);
 
         void LoadUnclaimedData(Part& part);
+
+        StorageHome m_Home;
 
         Variables m_Values;
         std::map<entt::id_type, Part> m_Parts;
