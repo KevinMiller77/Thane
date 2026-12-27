@@ -33,6 +33,9 @@ namespace Thane {
         static void OnUpdate(float ts);
         static void OnEvent(Event& event);
         static void OnImGuiRender();
+
+        static void UpdateScreens(float ts);
+        static void LayOutScreens(const Vec2f& windowInRealPixels);
         static void Draw();
 
         static void ApplyChanges();

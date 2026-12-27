@@ -6,7 +6,9 @@
 #include <Actions/ActionSet.h>
 #include <Core/Layer.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Math/Math.h>
+#include <UI/ScreenList.h>
 
 namespace Thane {
     class AppState : public Layer {
@@ -22,5 +24,14 @@ namespace Thane {
 
         ActionBlocks Blocks = ActionBlocks::Everything;
         std::vector<Ref<ActionSet>> ActionSets;
+
+    THANE_INTERNAL:
+        ScreenList& GetScreens() { return m_Screens; }
+
+    protected:
+        Screen& AddScreen(const std::string& name = {});
+
+    private:
+        ScreenList m_Screens;
     };
 }

@@ -6,6 +6,7 @@
 #include <Core/ProjectSettings.h>
 #include <Core/Window.h>
 #include <Core/ThaneCommon.h>
+#include <Core/ThaneInternal.h>
 #include <Core/Ref.h>
 #include <Core/FramePacer.h>
 #include <Motion/TimedCalls.h>
@@ -121,6 +122,8 @@ namespace Thane{
 
         Sequence StartSequence(const SequenceOptions& options = {});
 
+    THANE_INTERNAL:
+        static void UpdateScreens(float ts, const Vec2f& windowInPoints, float realPixelsPerPoint);
     private:
         static Application* curEngine;
 

@@ -62,6 +62,7 @@ namespace Thane {
         removed->RunDetach();
         Actions::RemoveGroup(state);
         s_AppStates.FromBottom.erase(s_AppStates.FromBottom.begin() + index);
+        removed->GetScreens().Clear();
     }
 
     static void ReplaceState(const Ref<AppState>& from, const Ref<AppState>& to) {
@@ -75,6 +76,7 @@ namespace Thane {
         MakeStateNameUnique(*to);
         s_AppStates.FromBottom[index] = to;
         Actions::ReplaceGroup(from.get(), to.get(), to->Blocks, to->ActionSets);
+        from->GetScreens().Clear();
         to->RunAttach();
     }
 
@@ -169,9 +171,23 @@ namespace Thane {
             state->OnImGuiRender();
     }
 
+    void AppStates::UpdateScreens(float ts) {
+        const std::vector<Ref<AppState>>& states = s_AppStates.FromBottom;
+        const size_t paused = states.size() - GetStatesFrom(&AppState::PausesBelow).size();
+        for (size_t i = 0; i < states.size(); i++)
+            states[i]->GetScreens().Update(ts, ts, i < paused);
+    }
+
+    void AppStates::LayOutScreens(const Vec2f& windowInRealPixels) {
+        for (const Ref<AppState>& state : s_AppStates.FromBottom)
+            state->GetScreens().LayOut(windowInRealPixels);
+    }
+
     void AppStates::Draw() {
-        for (const Ref<AppState>& state : GetStatesFrom(&AppState::HidesBelow))
+        for (const Ref<AppState>& state : GetStatesFrom(&AppState::HidesBelow)) {
             Renderer2D::DrawOnScreen([&](const Vec2f& screenSize) { state->OnDraw(screenSize); });
+            state->GetScreens().Draw();
+        }
     }
 
     void AppStates::ApplyChanges() {
@@ -196,4 +212,13 @@ namespace Thane {
     }
 
     void AppState::Close() { AppStates::Pop(this); }
+
+    // Not in its constructor. A script may have made the state, and all functions given there would end with that script
+    Screen& AppState::AddScreen(const std::string& name) {
+        if (IsStateOn(this))
+            return m_Screens.Add(name);
+
+        LOG_ERR("[App] The state %s adds a screen while it isn't on, such as in its constructor, so the screen isn't shown. Use OnAttach\n", GetName().c_str());
+        return m_Screens.AddNotShown(name);
+    }
 }

@@ -375,6 +375,16 @@ namespace Thane {
         return total > 0.0f ? frameTimes.size() / total : 0.0f;
     }
 
+    // After everything that can change a value. All are asked before the first is laid out, because a function may add a screen elsewhere
+    void Application::UpdateScreens(float ts, const Vec2f& windowInPoints, float realPixelsPerPoint)
+    {
+        THN_PROFILE_FUNCTION();
+        AppStates::UpdateScreens(ts);
+
+        const Vec2f windowInRealPixels = windowInPoints * realPixelsPerPoint;
+        AppStates::LayOutScreens(windowInRealPixels);
+    }
+
     void Application::DrawAll()
     {
         if (AppStates::HidesScene())
@@ -457,6 +467,7 @@ namespace Thane {
                         Renderer::AddAppTime(ts);
                         OnFixedUpdate(ts);
                         OnUpdate(ts);
+                        UpdateScreens(ts, { (float)window->GetWidth(), (float)window->GetHeight() }, window->GetRealPixelsPerPoint());
                         DrawAll();
                     }
                     if (imGuiLayer)
