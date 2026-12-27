@@ -10,11 +10,13 @@
 #include "ListedTask.h"
 #include "Sequence.h"
 #include "SequenceStep.h"
+#include "SpeedChanges.h"
 
 namespace Thane {
     struct SequenceOwner {
         Ref<ScriptOwner> Script;
         std::optional<ScriptOwners> OfFunctions;
+        SpeedChanges* SceneSpeeds = nullptr;
     };
 
     class SequenceTask : public ListedTask {
@@ -22,6 +24,10 @@ namespace Thane {
         SequenceTask(const SequenceOptions& options, const SequenceOwner& owner);
 
         void Add(const Ref<SequenceStep>& step);
+        void NoteThatTimeStops() { m_StopsTime = !UsesAppTime(); }
+        void WarnIfItNeverEnds(const char* step);
+
+        void Stop() override;
 
         int GetStep() const { return IsRunning() ? (int)m_Current + 1 : 0; }
         const SequenceOwner& GetSequenceOwner() const { return m_SequenceOwner; }
@@ -46,6 +52,7 @@ namespace Thane {
         SequenceOwner m_SequenceOwner;
         std::vector<Ref<SequenceStep>> m_Steps;
         size_t m_StepCount = 0;
+        bool m_StopsTime = false;
 
         size_t m_Current = 0;
         bool m_HasBegunStep = false;

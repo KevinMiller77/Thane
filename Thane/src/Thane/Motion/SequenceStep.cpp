@@ -101,4 +101,10 @@ namespace Thane {
         m_Running->Stop();
         m_Running->LetGoOfFunctions();
     }
+
+    // Without Seconds it lasts as long as the sequence, so what is skipped ends as if it had been watched
+    void ChangeSpeedStep::Begin(bool isFrameOver) {
+        m_Change.Stop();
+        m_Change = m_Speeds.Add(m_Speed, m_Options, m_Owner);
+    }
 }

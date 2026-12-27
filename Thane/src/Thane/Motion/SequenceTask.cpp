@@ -17,6 +17,19 @@ namespace Thane {
         m_StepCount = m_Steps.size();
     }
 
+    // At speed 0 the time of the sequence stands still with the scene
+    void SequenceTask::WarnIfItNeverEnds(const char* step) {
+        if (std::exchange(m_StopsTime, false))
+            LOG_WRN("[Motion] %s in a sequence never ends, because ChangeSpeed(0) before it stops the time of the scene. Give the ChangeSpeed Seconds, or the sequence UsesAppTime\n", step);
+    }
+
+    // Now and not in the next update, or a speed would last one more frame
+    void SequenceTask::Stop() {
+        ListedTask::Stop();
+        for (size_t i = 0; i < m_Steps.size() && i <= m_Current; i++)
+            m_Steps[i]->Stop();
+    }
+
     // In steps, because how long an Until takes isn't known
     float SequenceTask::GetProgress() const {
         return m_StepCount > 0 ? (float)m_Current / (float)m_StepCount : 0.0f;
@@ -92,8 +105,13 @@ namespace Thane {
     void SequenceTask::GoToNext() {
         m_HasBegunStep = false;
         m_Current++;
-        if (m_Current == m_Steps.size())
-            Finish();
+        if (m_Current < m_Steps.size())
+            return;
+
+        if (m_Steps.back()->EndsWithSequence())
+            LOG_WRN("[Motion] The last step of a sequence is %s without Seconds, which does nothing, because it lasts as long as the sequence\n", m_Steps.back()->GetName());
+
+        Finish();
     }
 
     void SequenceTask::RunToEnd() {

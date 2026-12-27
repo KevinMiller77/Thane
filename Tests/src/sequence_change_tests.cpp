@@ -36,6 +36,11 @@ namespace {
         TimedCalls Calls;
     };
 
+    class Guide : public NativeScript {
+    public:
+        Sequence Start() { return StartSequence(); }
+    };
+
     class Menu : public AppState {
     public:
         Sequence Start() { return StartSequence(); }
@@ -202,6 +207,77 @@ TEST_SUITE("Changes in a sequence") {
         CHECK_FALSE(intro.IsRunning());
     }
 
+    TEST_CASE("ChangeSpeed goes on at once, with Seconds when they are over, and lasts no longer than the sequence") {
+        Game game;
+        Scene& town = *Scenes::GetCurrent();
+        std::string heard;
+        Sequence intro = town.StartSequence()
+            .ChangeSpeed(0.5f)
+            .Do([&] { heard += 'a'; })
+            .ChangeSpeed(0.0f, { .Seconds = 1.0f })
+            .Do([&] { heard += 'b'; })
+            .Wait(1.0f);
+        Game::RunFrame(0.0f);
+        CHECK(heard == "a");
+        CHECK(town.GetSpeed() == 0.0f);
+        Game::RunFrame(0.75f);
+        CHECK(heard == "a");
+        Game::RunFrame(0.5f);
+        Game::RunFrame(0.0f);
+        CHECK(heard == "ab");
+        CHECK(town.GetSpeed() == 0.5f);
+
+        SUBCASE("Done") { Game::RunFrame(2.0f); }
+        SUBCASE("Finished") { intro.Finish(); }
+
+        CHECK_FALSE(intro.IsRunning());
+        CHECK(town.GetSpeed() == 1.0f);
+    }
+
+    TEST_CASE("Its speed ends at once when the sequence is stopped, or when the script that started it goes") {
+        Game game;
+        Scene& town = *Scenes::GetCurrent();
+        Entity guide = town.CreateEntity("Guide");
+        guide.AddComponent<NativeScriptComponent>().Bind<Guide>();
+        Game::RunFrame(0.0f);
+        Sequence intro = guide.GetScript<Guide>()->Start().ChangeSpeed(0.5f).Wait(5.0f);
+        Game::RunFrame(0.25f);
+        CHECK(town.GetSpeed() == 0.5f);
+
+        SUBCASE("Stopped") {
+            intro.Stop();
+            CHECK(town.GetSpeed() == 1.0f);
+        }
+
+        SUBCASE("The script goes") {
+            guide.RemoveComponent<NativeScriptComponent>();
+            Game::RunFrame(0.0f);
+            CHECK(town.GetSpeed() == 1.0f);
+        }
+
+        CHECK_FALSE(intro.IsRunning());
+    }
+
+    TEST_CASE("A speed of 0 before a step that needs time, and a speed as the last step, are a warning") {
+        Game game;
+        Scene& town = *Scenes::GetCurrent();
+        WarningLog warnings;
+        town.StartSequence().ChangeSpeed(0.0f).Wait(0.0f).Until([] { return true; }).Do([] {});
+        town.StartSequence().ChangeSpeed(0.0f, { .Seconds = 1.0f }).Wait(1.0f);
+        town.StartSequence({ .UsesAppTime = true }).ChangeSpeed(0.0f).Wait(1.0f);
+        CHECK(warnings.Warnings.empty());
+
+        Sequence frozen = town.StartSequence().ChangeSpeed(0.0f).Wait(1.0f).Animate([](float) {}, { .Seconds = 1.0f });
+        REQUIRE(warnings.Warnings.size() == 1);
+        CHECK(warnings.Warnings[0].find("Wait in a sequence never ends") != std::string::npos);
+        frozen.Stop();
+
+        town.StartSequence().Do([] {}).ChangeSpeed(0.5f);
+        Game::RunFrame(0.0f);
+        REQUIRE(warnings.Warnings.size() == 2);
+        CHECK(warnings.Warnings[1].find("The last step of a sequence is ChangeSpeed") != std::string::npos);
+    }
+
     TEST_CASE("What a step can't have is an error, and the sequence goes on") {
         Game game;
         Ref<Menu> menu = CreateRef<Menu>();
@@ -212,6 +288,7 @@ TEST_SUITE("Changes in a sequence") {
 
         ErrorLog errors;
         bool isDone = false;
+        SUBCASE("The speed in a state") { menu->Start().ChangeSpeed(0.5f).Do([&] { isDone = true; }); }
         SUBCASE("A time of its own") { menu->Start().Animate([](float) {}, { .Seconds = 0.0f, .UsesAppTime = true }).Do([&] { isDone = true; }); }
         SUBCASE("No function") { menu->Start().Animate(nullptr, { .Seconds = 1.0f }).Do([&] { isDone = true; }); }
         SUBCASE("Not a number of times") { menu->Start().Change(hero, &TransformComponent::Scale, 2.0f, { .Seconds = 1.0f, .Times = 0 }).Do([&] { isDone = true; }); }

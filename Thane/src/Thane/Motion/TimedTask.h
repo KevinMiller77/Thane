@@ -9,7 +9,7 @@ namespace Thane {
         explicit TimedTask(const Ref<ScriptOwner>& owner) : m_Owner(owner) {}
         virtual ~TimedTask() = default;
 
-        void Stop() { m_IsOver = true; }
+        virtual void Stop() { m_IsOver = true; }
         void Finish();
 
         bool IsRunning() const { return !m_IsOver && (!m_Owner || m_Owner->IsThere()); }

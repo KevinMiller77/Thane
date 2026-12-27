@@ -8,6 +8,7 @@
 #include <Events/Events.h>
 #include <Scene/OwnedFunction.h>
 
+#include "SpeedChanges.h"
 #include "TimeHandle.h"
 #include "ValueChange.h"
 
@@ -37,6 +38,7 @@ namespace Thane {
         template<typename Component, typename T>
         Sequence& Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options);
         Sequence& Animate(const std::function<void(float)>& function, const AnimateOptions& options);
+        Sequence& ChangeSpeed(float speed, const SpeedOptions& options = {});
 
         int GetStep() const;
 

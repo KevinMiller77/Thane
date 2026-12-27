@@ -110,7 +110,9 @@ namespace Thane {
     // The functions of its steps belong to this script too, although they are given later
     Sequence NativeScript::StartSequence(const SequenceOptions& options) {
         Sequence sequence;
-        StartOwn(Str::StartSequence, [&](TimedCalls& calls) { return sequence = calls.StartSequence(options, SequenceOwner { GetAsOwner(), RunningScript::GetOwners() }); });
+        StartOwn(Str::StartSequence, [&](TimedCalls& calls) {
+            return sequence = calls.StartSequence(options, SequenceOwner { GetAsOwner(), RunningScript::GetOwners(), &GetScene()->m_Speeds });
+        });
 
         return sequence;
     }

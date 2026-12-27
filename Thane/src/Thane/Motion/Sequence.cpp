@@ -70,6 +70,8 @@ namespace Thane {
         if (seconds < 0.0f)
             LOG_ERR("[Motion] Wait is given %.2f seconds. A time can't be negative, so it is taken as 0\n", seconds);
 
+        if (seconds > 0.0f)
+            m_Sequence->WarnIfItNeverEnds(WaitStep::Name);
         m_Sequence->Add(CreateRef<WaitStep>(std::max(seconds, 0.0f)));
         return *this;
     }
@@ -101,8 +103,12 @@ namespace Thane {
 
         Ref<ValueChange> change;
         RunAsOwner([&] { change = make(); });
-        if (change)
-            m_Sequence->Add(CreateRef<ChangeStep>(step, change));
+        if (!change)
+            return *this;
+
+        if (change->GetSecondsLeft() > 0.0f)
+            m_Sequence->WarnIfItNeverEnds(step);
+        m_Sequence->Add(CreateRef<ChangeStep>(step, change));
 
         return *this;
     }
@@ -119,5 +125,22 @@ namespace Thane {
             const std::optional<AnimateOptions> checked = ValueChange::CheckOptions(options, MotionCalls::Animate);
             return checked ? CreateRef<AnimatedFunction>(owned, *checked, nullptr) : nullptr;
         });
+    }
+
+    Sequence& Sequence::ChangeSpeed(float speed, const SpeedOptions& options) {
+        if (!CanAdd(ChangeSpeedStep::Name))
+            return *this;
+
+        const SequenceOwner& owner = m_Sequence->GetSequenceOwner();
+        if (!owner.SceneSpeeds) {
+            LOG_ERR("[Motion] ChangeSpeed is given to a sequence of a state or the app, which has no speed, so it is left out. Start the sequence in a scene, or call ChangeSpeed of the scene in a Do\n");
+            return *this;
+        }
+
+        if (speed == 0.0f && !options.Seconds)
+            m_Sequence->NoteThatTimeStops();
+        m_Sequence->Add(CreateRef<ChangeSpeedStep>(speed, options, *owner.SceneSpeeds, owner.Script));
+
+        return *this;
     }
 }

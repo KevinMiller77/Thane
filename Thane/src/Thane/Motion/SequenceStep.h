@@ -7,6 +7,7 @@
 #include <Events/Listener.h>
 #include <Scene/OwnedFunction.h>
 
+#include "SpeedChanges.h"
 #include "ValueChange.h"
 
 namespace Thane {
@@ -22,9 +23,11 @@ namespace Thane {
         virtual void Begin(bool isFrameOver) {}
         virtual void Advance(double seconds, bool isFrameOver) {}
         virtual void FinishNow(bool hasBegun) {}
+        virtual void Stop() {}
         virtual void LetGo() {}
 
         virtual bool IsDone() const = 0;
+        virtual bool EndsWithSequence() const { return false; }
         virtual double GetSecondsLeft() const = 0;
         virtual double GetSecondsUntilDue() const { return GetSecondsLeft(); }
     };
@@ -134,5 +137,32 @@ namespace Thane {
         Ref<ValueChange> m_Pattern;
         std::string m_Target;
         Ref<ValueChange> m_Running;
+    };
+
+    class ChangeSpeedStep : public SequenceStep {
+    public:
+        static constexpr char Name[] = "ChangeSpeed";
+
+        ChangeSpeedStep(float speed, const SpeedOptions& options, SpeedChanges& speeds, const Ref<ScriptOwner>& owner)
+            : m_Speed(speed), m_Options(options), m_Speeds(speeds), m_Owner(owner) {}
+
+        const char* GetName() const override { return Name; }
+
+        void Begin(bool isFrameOver) override;
+        void FinishNow(bool hasBegun) override { m_Change.Stop(); }
+        void Stop() override { m_Change.Stop(); }
+        void LetGo() override { Stop(); }
+
+        bool IsDone() const override { return !m_Options.Seconds || !m_Change.IsRunning(); }
+        bool EndsWithSequence() const override { return !m_Options.Seconds; }
+        double GetSecondsLeft() const override { return m_Options.Seconds ? Unknown : 0.0; }
+
+    private:
+        float m_Speed;
+        SpeedOptions m_Options;
+        SpeedChanges& m_Speeds;
+        Ref<ScriptOwner> m_Owner;
+
+        TimeHandle m_Change;
     };
 }

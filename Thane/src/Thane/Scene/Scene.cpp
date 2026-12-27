@@ -16,6 +16,7 @@
 #include <Graphics/Renderer.h>
 #include <Graphics/Renderer2D.h>
 #include <Motion/PathComponent.h>
+#include <Motion/SequenceTask.h>
 #include <Physics/PhysicsWorld2D.h>
 #include <Scene/Components.h>
 #include <Scene/Entity.h>
@@ -831,7 +832,7 @@ namespace Thane {
 	Sequence Scene::StartSequence(const SequenceOptions& options)
 	{
 		const bool isGivenWhileLeaving = m_IsLeft && !RunningScript::GetOwners().AreAllThere();
-		return isGivenWhileLeaving ? Sequence() : m_TimedCalls.StartSequence(options);
+		return isGivenWhileLeaving ? Sequence() : m_TimedCalls.StartSequence(options, SequenceOwner { .SceneSpeeds = &m_Speeds });
 	}
 
 	// Slower means fewer steps of the same length. In a pause they wait, so it goes on at the same time between two of them, or everything would jump
