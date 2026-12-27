@@ -148,6 +148,7 @@ namespace Thane{
 
 	THANE_INTERNAL:
 		static void DrawWaitingLines();
+		static void DrawOnScreen(const Vec2f& size, const std::function<void()>& draw);
 
 	private:
 		static void FlushAndReset();

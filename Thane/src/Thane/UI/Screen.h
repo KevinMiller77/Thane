@@ -17,8 +17,13 @@ namespace Thane {
     public:
         AssetRef<UIStyle> Style;
 
+        int Layer = 0;
+        bool UsesAppTime = false;
+
         Screen();
         ~Screen() override;
+
+        void Close() { LeaveScreen(); }
 
         template<std::derived_from<Widget> T>
         T& Get(const std::string& name) {
@@ -41,7 +46,11 @@ namespace Thane {
         }
 
     THANE_INTERNAL:
+        bool IsOpen() const { return m_Screen != nullptr; }
+
         void Update(float seconds);
+        void UpdateNew() { UpdateNewValues(); }
+        void StandStill();
         void LayOut(const Vec2f& sizeInUIPixels);
         void Draw(float realPixelsPerUIPixel);
 

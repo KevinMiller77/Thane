@@ -32,10 +32,7 @@ namespace Thane {
 
     // Others may still use it in this frame, so the screen deletes it at its next update
     void Widget::Remove() {
-        if (!m_Parent)
-            return;
-
-        m_IsRemoved = true;
+        m_IsRemoved = m_Parent != nullptr;
         LeaveScreen();
     }
 
@@ -113,10 +110,12 @@ namespace Thane {
 
     // By index, because a function that is asked here may add widgets. It may also remove this one
     void Widget::UpdateValues(float seconds) {
+        m_IsNew = false;
         IsShown.Update();
         if (!IsShown.Get() || !m_Screen)
             return;
 
+        m_HasValues = true;
         auto update = [this](auto& value) {
             if (m_Screen)
                 value.Update();
@@ -132,6 +131,23 @@ namespace Thane {
         for (size_t i = 0; i < m_Children.size() && m_Screen; i++) {
             if (!m_Children[i]->m_IsRemoved)
                 m_Children[i]->UpdateValues(seconds);
+        }
+    }
+
+    // What was added or shown for the first time since the last update is asked once, also in a pause, or it would be seen empty
+    void Widget::UpdateNewValues() {
+        const bool isFirstShown = IsShown.Get() && !m_HasValues;
+        if (m_IsNew || isFirstShown) {
+            UpdateValues(0.0f);
+            return;
+        }
+
+        if (!IsShown.Get())
+            return;
+
+        for (size_t i = 0; i < m_Children.size() && m_Screen; i++) {
+            if (!m_Children[i]->m_IsRemoved)
+                m_Children[i]->UpdateNewValues();
         }
     }
 

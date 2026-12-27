@@ -30,11 +30,15 @@ namespace Thane {
 
     void Screen::Update(float seconds) {
         THN_PROFILE_FUNCTION();
+        StandStill();
+        UpdateValues(seconds);
+    }
+
+    // What was removed goes also while nothing is asked, or it would pile up
+    void Screen::StandStill() {
         DeleteRemoved();
         for (const Scope<Widget>& standIn : m_StandIns)
             standIn->DeleteRemoved();
-
-        UpdateValues(seconds);
     }
 
     void Screen::LayOut(const Vec2f& sizeInUIPixels) {

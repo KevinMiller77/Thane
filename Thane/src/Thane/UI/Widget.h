@@ -161,6 +161,7 @@ namespace Thane {
         void DeleteRemoved();
 
         void UpdateValues(float seconds);
+        void UpdateNewValues();
         LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, LookPart Look::* state) const;
         void UpdateLook(const std::vector<Ref<UIStyle>>& styles, bool isParentEnabled);
         void Draw(float parentOpacity, float realPixelsPerUIPixel);
@@ -184,6 +185,9 @@ namespace Thane {
         Screen* m_Screen = nullptr;
         std::vector<Scope<Widget>> m_Children;
         bool m_IsRemoved = false;
+
+        bool m_IsNew = true;
+        bool m_HasValues = false;
 
         LookPart m_Look;
         std::string m_LookName;

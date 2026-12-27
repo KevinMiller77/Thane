@@ -1,0 +1,110 @@
+#include "ScreenList.h"
+
+#include <algorithm>
+#include <utility>
+
+#include <Core/ThaneCommon.h>
+#include <Debugging/Instrumentor.h>
+#include <Graphics/Renderer2D.h>
+#include <Utils/UsedNames.h>
+
+#include "Screen.h"
+#include "UISettings.h"
+
+namespace Thane {
+    Str( Screen );
+
+    Screen& ScreenList::Add(const std::string& name) {
+        UsedNames used;
+        for (const Ref<Screen>& other : GetFromBack())
+            used.Add(other->GetName());
+
+        const Ref<Screen> added = CreateRef<Screen>();
+        added->SetName(used.FindFree(name, Str::Screen));
+        m_Screens.push_back(added);
+
+        return *added;
+    }
+
+    // For a mistake that was reported, so the game can still fill it and goes on
+    Screen& ScreenList::AddNotShown(const std::string& name) {
+        m_NotShown.push_back(CreateRef<Screen>());
+        m_NotShown.back()->SetName(name);
+
+        return *m_NotShown.back();
+    }
+
+    // Out of the list first, because the destructor of a widget may add more. Closed too, because one of them may be asking a function right now
+    void ScreenList::Clear() {
+        const std::vector<Ref<Screen>> screens = std::exchange(m_Screens, {});
+        const std::vector<Ref<Screen>> notShown = std::exchange(m_NotShown, {});
+        for (const Ref<Screen>& screen : screens)
+            screen->Close();
+    }
+
+    void ScreenList::DeleteClosed() {
+        std::vector<Ref<Screen>> closed;
+        for (Ref<Screen>& screen : m_Screens) {
+            if (!screen->IsOpen())
+                closed.push_back(std::move(screen));
+        }
+
+        std::erase(m_Screens, nullptr);
+    }
+
+    // By index and with a Ref, because a function that is asked here may add screens or clear the list
+    void ScreenList::Update(float seconds, float appSeconds, bool standsStill) {
+        THN_PROFILE_FUNCTION();
+        DeleteClosed();
+
+        for (size_t i = 0; i < m_Screens.size(); i++) {
+            const Ref<Screen> screen = m_Screens[i];
+            if (!screen->IsOpen())
+                continue;
+
+            if (standsStill && !screen->UsesAppTime)
+                screen->StandStill();
+            else
+                screen->Update(screen->UsesAppTime ? appSeconds : seconds);
+        }
+    }
+
+    void ScreenList::LayOut(const Vec2f& windowInRealPixels) {
+        THN_PROFILE_FUNCTION();
+        m_RealPixelsPerUIPixel = UISettings::GetCurrent().GetRealPixelsPerUIPixel(windowInRealPixels);
+        m_SizeInUIPixels = windowInRealPixels * (1.0f / m_RealPixelsPerUIPixel);
+
+        for (size_t i = 0; i < m_Screens.size(); i++) {
+            const Ref<Screen> screen = m_Screens[i];
+            if (screen->IsOpen())
+                screen->UpdateNew();
+
+            if (screen->IsOpen())
+                screen->LayOut(m_SizeInUIPixels);
+        }
+    }
+
+    // On the same Layer, the one that was added later is on top
+    std::vector<Ref<Screen>> ScreenList::GetFromBack() const {
+        std::vector<Ref<Screen>> open;
+        for (const Ref<Screen>& screen : m_Screens) {
+            if (screen->IsOpen())
+                open.push_back(screen);
+        }
+
+        std::stable_sort(open.begin(), open.end(), [](const Ref<Screen>& below, const Ref<Screen>& above) { return below->Layer < above->Layer; });
+
+        return open;
+    }
+
+    void ScreenList::Draw() const {
+        const std::vector<Ref<Screen>> screens = GetFromBack();
+        if (screens.empty())
+            return;
+
+        Renderer2D::DrawOnScreen(m_SizeInUIPixels, [&] {
+            for (const Ref<Screen>& screen : screens)
+                screen->Draw(m_RealPixelsPerUIPixel);
+        });
+    }
+}

@@ -260,9 +260,15 @@ namespace Thane{
 		const Ref<Window> window = Application::Get()->GetWindow();
 		Vec2f screenSize = { (float)window->GetWidth(), (float)window->GetHeight() };
 
+		DrawOnScreen(screenSize, [&] { draw(screenSize); });
+	}
+
+	// The whole window, in units of which it has this many
+	void Renderer2D::DrawOnScreen(const Vec2f& size, const std::function<void()>& draw)
+	{
 		RendererConfig::BeginMainPass(false, {});
-		BeginScene(Mat4f::orthographic(0.0f, screenSize.X, screenSize.Y, 0.0f, -1.0f, 1.0f), false);
-		draw(screenSize);
+		BeginScene(Mat4f::orthographic(0.0f, size.X, size.Y, 0.0f, -1.0f, 1.0f), false);
+		draw();
 		EndScene();
 		RendererConfig::EndMainPass();
 	}
