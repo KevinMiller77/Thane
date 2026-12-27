@@ -63,7 +63,7 @@ namespace Thane {
     class TimedCalls {
     public:
         TimedCalls() = default;
-        ~TimedCalls() { StopAll(); }
+        ~TimedCalls();
 
         TimedCalls(const TimedCalls&) = delete;
         TimedCalls& operator=(const TimedCalls&) = delete;

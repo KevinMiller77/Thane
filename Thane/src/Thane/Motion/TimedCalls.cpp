@@ -98,6 +98,10 @@ namespace Thane {
         return false;
     }
 
+    TimedCalls::~TimedCalls() {
+        StopAll();
+    }
+
     TimeHandle TimedCalls::After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options, const Ref<ScriptOwner>& owner) {
         if (!CanCall(function, Str::After))
             return {};
