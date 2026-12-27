@@ -28,11 +28,15 @@ namespace {
         TalkPlace Place;
     };
 
-    TalkPlace SaveAndLoad(const TalkPlace& place) {
+    std::string Save(const TalkPlace& place) { return YAML::Dump(SaveValue(Memory { place })); }
+
+    TalkPlace Load(const std::string& saved) {
         Memory loaded;
-        LoadValue(YAML::Load(YAML::Dump(SaveValue(Memory { place }))), loaded);
+        LoadValue(YAML::Load(saved), loaded);
         return loaded.Place;
     }
+
+    TalkPlace SaveAndLoad(const TalkPlace& place) { return Load(Save(place)); }
 
     struct Game {
         TalkBox Box;
@@ -190,7 +194,37 @@ TEST_SUITE("Talk place") {
         const TalkPlace gone = last.GetPlace();
         last.Stop();
         CHECK(game.RunOn(Game::Start({ { "Start", "- Say: A\n" } }, gone)) == "start A end ");
-        CHECK(Game::Start({ { "Start", "- Say: A\n" } }, gone).GetPlace().Levels.back().IsAgain);
+        CHECK(Save(Game::Start({ { "Start", "- Say: A\n" } }, gone).GetPlace()) == Save(gone));
+    }
+
+    TEST_CASE("A line that an update puts into an If is only said again if the talk comes there") {
+        Game game;
+        const Parts parts = { { "Start", "- Say: A\n- { Say: B, Once: ThisTalk }\n- Say: C\n" } };
+        const auto runWith = [&](bool isOpen, const char* step) {
+            game.IsOpen = isOpen;
+            return game.KeepAndRunOn(parts, 2, { { "Start", std::string("- Say: A\n") + step + "- Say: C\n" } });
+        };
+
+        const char* inThen = "- { Then: [{ Say: New }, { Say: B, Once: ThisTalk }], If: { IsOpen: true }, Else: [{ Say: No }] }\n";
+        CHECK(runWith(true, inThen) == "start B C end ");
+        CHECK(runWith(false, inThen) == "start No C end ");
+
+        const char* inElse = "- { Then: [{ Say: Yes }], If: { IsOpen: true }, Else: [{ Say: B, Once: ThisTalk }] }\n";
+        CHECK(runWith(true, inElse) == "start Yes C end ");
+        CHECK(runWith(false, inElse) == "start B C end ");
+
+        CHECK(runWith(true, "- { OneOf: [[{ Say: B, Once: ThisTalk }]] }\n") == "start B C end ");
+        CHECK(runWith(false, "- { Then: [{ Say: B }], If: { IsOpen: true } }\n- { Say: B, Once: ThisTalk }\n") == "start C end ");
+    }
+
+    TEST_CASE("A broken place of a line without its words begins at the first step") {
+        Game game;
+        const std::string saved = "Place: { Dialogue: Smith, Levels: [{ Part: Start, IsAgain: true }] }";
+        const Talk talk = Game::Start({ { "Start", "[]" } }, Load(saved));
+        CHECK(Save(talk.GetPlace()) == Save(Load(saved)));
+        talk.Stop();
+        CHECK(game.RunOn(Game::Start({ { "Start", "[]" } }, Load(saved))) == "start end ");
+        CHECK(game.RunOn(Game::Start({ { "Start", "- { Say: A, If: { IsOpen: false } }\n- Say: B\n" } }, Load(saved))) == "start B end ");
     }
 
     TEST_CASE("A message that waits is sent again only if it still waited") {

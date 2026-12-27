@@ -89,6 +89,7 @@ namespace Thane {
 
         const DialogueStep* PeekNextStep();
         const DialogueStep* FindNextStep();
+        void GoInside(const TalkFrame& frame, const std::string& repeated);
         void RunNext();
         void Say(const DialogueStep& step);
         bool OfferAnswers(const DialogueStep& step);
@@ -125,7 +126,8 @@ namespace Thane {
 
         std::vector<TalkFrame> m_Frames;
         std::vector<TalkFrame> m_FramesAtLine;
-        bool m_RepeatsStep = false;
+        TalkPlace m_BeganAt;
+        std::string m_RepeatedStep;
         int m_StepsInFrame = 0;
 
         MarksByDialogue m_UsedUp;

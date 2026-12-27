@@ -189,6 +189,62 @@ namespace Thane {
         return step.Name.empty() && step.Say ? step.Say->GetIDOrWords() : step.Name;
     }
 
+    static std::string DescribeWord(const char* word, const std::string& behind) {
+        return word + (LogStr::Colon + behind);
+    }
+
+    static std::vector<const std::vector<DialogueStep>*> GetListsInside(const DialogueStep& step) {
+        std::vector<const std::vector<DialogueStep>*> lists = { &step.Then, &step.Else };
+        for (const std::vector<DialogueStep>& list : step.OneOf)
+            lists.push_back(&list);
+        for (const DialogueAnswer& answer : step.Answers)
+            lists.push_back(&answer.Then);
+
+        return lists;
+    }
+
+    // What a step is known by in a kept place: its name, its words, or what it does. A number would be wrong when a step is added above it
+    static std::string DescribeStep(const DialogueStep& step) {
+        if (const std::string& mark = GetMark(step); !mark.empty())
+            return mark;
+        if (!step.Answers.empty())
+            return GetMark(step.Answers[0]);
+
+        for (const std::vector<DialogueStep>* list : GetListsInside(step)) {
+            if (!list->empty())
+                return DescribeStep(list->front());
+        }
+
+        if (step.Send)
+            return DescribeWord(Str::Send, step.Send->Name);
+        if (step.JumpTo || step.Visit)
+            return DescribeWord(Str::JumpTo, step.JumpTo ? step.JumpTo->Part : step.Visit->Part);
+        if (!step.Set.empty() || !step.Add.empty())
+            return DescribeWord(Str::Set, (step.Set.empty() ? step.Add : step.Set)[0].Name);
+
+        return Str::End;
+    }
+
+    static bool IsStep(const DialogueStep& step, const std::string& description) {
+        return DescribeStep(step) == description || std::any_of(step.Answers.begin(), step.Answers.end(), [&](const DialogueAnswer& answer) { return GetMark(answer) == description; });
+    }
+
+    static bool IsLineOrAnswers(const DialogueStep& step, const std::string& description) {
+        return (step.Say || !step.Answers.empty()) && IsStep(step, description);
+    }
+
+    static bool HasStep(const std::vector<DialogueStep>& steps, const std::string& description);
+
+    // It is the step, or it has it inside. So a step around a line is found by that line, whatever else is added to it
+    static bool IsOrHasStep(const DialogueStep& step, const std::string& description) {
+        const std::vector<const std::vector<DialogueStep>*> lists = GetListsInside(step);
+        return IsStep(step, description) || std::any_of(lists.begin(), lists.end(), [&](const std::vector<DialogueStep>* list) { return HasStep(*list, description); });
+    }
+
+    static bool HasStep(const std::vector<DialogueStep>& steps, const std::string& description) {
+        return std::any_of(steps.begin(), steps.end(), [&](const DialogueStep& step) { return IsOrHasStep(step, description); });
+    }
+
     MarksByDialogue& RunningTalk::GetUsedUp(Once once) {
         switch (once) {
             case Once::Run:         return Storage::Get(Lifetime::Run).GetPart<DialogueMemory>().UsedUp;
@@ -255,6 +311,17 @@ namespace Thane {
         return PickList(step.Pick, (int)step.OneOf.size(), played);
     }
 
+    // An update of the game can put the line of a kept place into this step. Then it goes on at that line
+    void RunningTalk::GoInside(const TalkFrame& frame, const std::string& repeated) {
+        m_Frames.push_back(frame);
+        const auto found = std::find_if(frame.Steps->begin(), frame.Steps->end(), [&](const DialogueStep& step) { return !repeated.empty() && IsOrHasStep(step, repeated); });
+        if (found == frame.Steps->end())
+            return;
+
+        m_Frames.back().Next = found - frame.Steps->begin();
+        m_RepeatedStep = repeated;
+    }
+
     // One whose If is true, and that isn't used up. A line at a kept place was already said, so it isn't asked again.
     // Goes into Then, Else or one of its lists on its way.
     // A line is used up when it is said, and answers when one is picked or their time is over
@@ -263,7 +330,8 @@ namespace Thane {
             m_Frames.back().Next++;
             m_StepsInFrame++;
 
-            const bool isRepeated = std::exchange(m_RepeatsStep, false);
+            const std::string repeated = std::exchange(m_RepeatedStep, "");
+            const bool isRepeated = !repeated.empty() && IsLineOrAnswers(*step, repeated);
             if (!isRepeated && IsUsedUp(*step, GetMark(*step)))
                 continue;
 
@@ -272,13 +340,13 @@ namespace Thane {
                 UseUp(*step, step->Name);
             if (isTrue && !step->OneOf.empty()) {
                 const int list = PickListOf(*step);
-                m_Frames.push_back({ .Kind = TalkFrameKind::List, .Number = list, .Steps = &step->OneOf[list], .Effects = step, .Left = FindLeft(*step) });
+                GoInside({ .Kind = TalkFrameKind::List, .Number = list, .Steps = &step->OneOf[list], .Effects = step, .Left = FindLeft(*step) }, repeated);
                 continue;
             }
 
             const std::vector<DialogueStep>& inside = isTrue ? step->Then : step->Else;
             if (!inside.empty())
-                m_Frames.push_back({ .Kind = isTrue ? TalkFrameKind::Then : TalkFrameKind::Else, .Steps = &inside, .Effects = step, .Left = isTrue ? FindLeft(*step) : EffectsLeft::None });
+                GoInside({ .Kind = isTrue ? TalkFrameKind::Then : TalkFrameKind::Else, .Steps = &inside, .Effects = step, .Left = isTrue ? FindLeft(*step) : EffectsLeft::None }, repeated);
             else if (isTrue)
                 return step;
         }
@@ -293,6 +361,7 @@ namespace Thane {
     // Notes the place of a line before it is said, because the answers that come with it leave its step
     void RunningTalk::RunNext() {
         m_FramesAtLine.clear();
+        m_BeganAt = {};
         const DialogueStep* step = FindNextStep();
         if (!IsRunning())
             return;
@@ -522,59 +591,12 @@ namespace Thane {
         return true;
     }
 
-    static std::string DescribeWord(const char* word, const std::string& behind) {
-        return word + (LogStr::Colon + behind);
-    }
-
-    static std::vector<const std::vector<DialogueStep>*> GetListsInside(const DialogueStep& step) {
-        std::vector<const std::vector<DialogueStep>*> lists = { &step.Then, &step.Else };
-        for (const std::vector<DialogueStep>& list : step.OneOf)
-            lists.push_back(&list);
-        for (const DialogueAnswer& answer : step.Answers)
-            lists.push_back(&answer.Then);
-
-        return lists;
-    }
-
-    // What a step is known by in a kept place: its name, its words, or what it does. A number would be wrong when a step is added above it
-    static std::string DescribeStep(const DialogueStep& step) {
-        if (const std::string& mark = GetMark(step); !mark.empty())
-            return mark;
-        if (!step.Answers.empty())
-            return GetMark(step.Answers[0]);
-
-        for (const std::vector<DialogueStep>* list : GetListsInside(step)) {
-            if (!list->empty())
-                return DescribeStep(list->front());
-        }
-
-        if (step.Send)
-            return DescribeWord(Str::Send, step.Send->Name);
-        if (step.JumpTo || step.Visit)
-            return DescribeWord(Str::JumpTo, step.JumpTo ? step.JumpTo->Part : step.Visit->Part);
-        if (!step.Set.empty() || !step.Add.empty())
-            return DescribeWord(Str::Set, (step.Set.empty() ? step.Add : step.Set)[0].Name);
-
-        return Str::End;
-    }
-
-    static bool HasStep(const std::vector<DialogueStep>& steps, const std::string& description);
-
-    // It is the step, or it has it inside. So a step around a line is found by that line, whatever else is added to it
-    static bool IsOrHasStep(const DialogueStep& step, const std::string& description) {
-        const std::vector<const std::vector<DialogueStep>*> lists = GetListsInside(step);
-        return DescribeStep(step) == description
-            || std::any_of(step.Answers.begin(), step.Answers.end(), [&](const DialogueAnswer& answer) { return GetMark(answer) == description; })
-            || std::any_of(lists.begin(), lists.end(), [&](const std::vector<DialogueStep>* list) { return HasStep(*list, description); });
-    }
-
-    static bool HasStep(const std::vector<DialogueStep>& steps, const std::string& description) {
-        return std::any_of(steps.begin(), steps.end(), [&](const DialogueStep& step) { return IsOrHasStep(step, description); });
-    }
-
-    // Waiting at a line, that line comes again, and a message that still waits is sent again. Otherwise it goes on after what has just happened.
+    // Where it began, until its first step. Waiting at a line, that line comes again, and a message that still waits is sent again. Otherwise it goes on after what has just happened.
     // From the innermost level out, because all around it are known by it
     TalkPlace RunningTalk::GetPlace() const {
+        if (!m_BeganAt.IsEmpty())
+            return m_BeganAt;
+
         TalkPlace place { m_Name, {}, m_UsedUp };
         const std::vector<TalkFrame>& frames = m_FramesAtLine.empty() ? m_Frames : m_FramesAtLine;
         std::string inside;
@@ -699,14 +721,10 @@ namespace Thane {
 
             frame->Next = *next;
             m_Frames.push_back(*frame);
-            m_RepeatsStep = level.IsAgain;
+            m_RepeatedStep = level.IsAgain ? level.Step : "";
         }
 
-        // The same place, if it is asked for before the line is said again
-        if (m_RepeatsStep) {
-            m_FramesAtLine = m_Frames;
-            m_FramesAtLine.back().Next++;
-        }
+        m_BeganAt = place;
     }
 
     // The step is gone, or its part with it. Then the talk begins at its start
@@ -721,7 +739,7 @@ namespace Thane {
             m_Frames = start;
 
         m_Frames.back().Next = 0;
-        m_RepeatsStep = false;
+        m_RepeatedStep.clear();
         LOG_WRN("[Dialogue] %s has changed since the place was kept, and the step isn't there any more. The talk goes on at the beginning of the part %s\n", m_Name.c_str(), m_Frames.back().Part->Name.c_str());
     }
 
