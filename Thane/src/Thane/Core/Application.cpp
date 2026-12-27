@@ -294,13 +294,11 @@ namespace Thane {
     void Application::PushLayer(Ref<Layer> layer)
     {
         EngLayerStack.PushLayer(layer);
-        layer->OnAttach();
     }
 
     void Application::PushOverlay(Ref<Layer> layer)
     {
         EngLayerStack.PushOverlay(layer);
-        layer->OnAttach();
     }
 
     void Application::PopLayer(Ref<Layer> layer)

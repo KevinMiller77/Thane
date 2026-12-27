@@ -21,6 +21,8 @@ namespace Thane {
         Scene* m_Scene = nullptr;
         NativeScript* m_Before = nullptr;
 
+        friend class Events;
+        friend class LayerStack;
         friend class Scene;
 
         template<typename Signature>

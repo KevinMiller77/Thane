@@ -3,6 +3,7 @@
 #include <functional>
 #include <vector>
 
+#include <Core/LayerStack.h>
 #include <Thane.h>
 
 using namespace Thane;
@@ -10,6 +11,7 @@ using namespace Thane;
 namespace {
     struct Bell {};
     struct Alarm {};
+    struct Fire {};
 
     using Number = OwnedFunction<int()>;
     static_assert(!std::is_constructible_v<OwnedFunction<float()>, Number>);
@@ -48,6 +50,23 @@ namespace {
     class LastWords : public NativeScript {
     protected:
         void OnDestroy() override { s_Given.push_back([] { return 1; }); }
+    };
+
+    struct Outsider : EventListener<Fire> {
+        Number Given;
+
+        void OnEvent(const Fire&) override { Given = [] { return 3; }; }
+    };
+
+    class HearsFire : public NativeScript, public EventListener<Fire> {
+    protected:
+        void OnEvent(const Fire&) override { s_Given.push_back([] { return 4; }); }
+    };
+
+    struct GivingLayer : Layer {
+        Number Given;
+
+        void OnAttach() override { Given = [] { return 5; }; }
     };
 
     struct Stage {
@@ -159,6 +178,55 @@ TEST_SUITE("OwnedFunction") {
 
         stage.Area->RemoveEntity(outer);
         CHECK_FALSE(s_Given[1]);
+    }
+
+    TEST_CASE("Given while a script's event is heard, it belongs to who hears it") {
+        Stage stage;
+        Entity sender = stage.Add();
+
+        Outsider outsider;
+        Entity hearing = stage.Add<HearsFire>();
+        Number given;
+        const Listener listener = Events::Listen<Fire>([&](const Fire&) { given = [] { return 2; }; });
+        s_OnBell = [](NativeScript&) {
+            Events::Send(Fire());
+            s_Given.push_back([] { return 1; });
+        };
+
+        Events::Send(Bell());
+        REQUIRE(s_Given.size() == 2);
+        CHECK(s_Given[0]() == 4);
+        CHECK(s_Given[1]() == 1);
+
+        stage.Area->RemoveEntity(hearing);
+        CHECK_FALSE(s_Given[0]);
+        CHECK(s_Given[1]() == 1);
+
+        stage.Area->RemoveEntity(sender);
+        CHECK_FALSE(s_Given[1]);
+        CHECK(given() == 2);
+        CHECK(outsider.Given() == 3);
+    }
+
+    TEST_CASE("Given by a layer in OnAttach, it belongs to the layer, also when a script pushes it") {
+        Stage stage;
+        Entity pushing = stage.Add();
+
+        LayerStack stack;
+        const Ref<GivingLayer> layer = CreateRef<GivingLayer>();
+        const Ref<GivingLayer> overlay = CreateRef<GivingLayer>();
+        s_OnBell = [&](NativeScript&) {
+            stack.PushLayer(layer);
+            stack.PushOverlay(overlay);
+            s_Given.push_back([] { return 1; });
+        };
+        Events::Send(Bell());
+
+        stage.Area->RemoveEntity(pushing);
+        CHECK(layer->Given() == 5);
+        CHECK(overlay->Given() == 5);
+        REQUIRE(s_Given.size() == 1);
+        CHECK_FALSE(s_Given[0]);
     }
 
     TEST_CASE("Given in OnDestroy, it is never called") {

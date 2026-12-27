@@ -1,5 +1,6 @@
 #include "LayerStack.h"
 
+#include <Scene/RunningScript.h>
 #include <Utils/UsedNames.h>
 
 namespace Thane {
@@ -12,6 +13,13 @@ namespace Thane {
             used.Add(other->GetName());
 
         layer.SetName(used.FindFree(layer.GetName(), s_DefaultLayerName));
+    }
+
+    // What the layer gives here is its own, also when a script pushes it
+    void LayerStack::Attach(Layer& layer) const
+    {
+        RunningScript noScript(nullptr);
+        layer.OnAttach();
     }
 
     LayerStack::~LayerStack()
@@ -33,12 +41,16 @@ namespace Thane {
         MakeNameUnique(*layer);
         layers.emplace(layers.begin() + layerInsertIndex, layer);
         layerInsertIndex++;
+
+        Attach(*layer);
     }
 
     void LayerStack::PushOverlay(Ref<Layer> overlay)
     {
         MakeNameUnique(*overlay);
         layers.emplace_back(overlay);
+
+        Attach(*overlay);
     }
 
     void LayerStack::PopLayer(Ref<Layer> layer)

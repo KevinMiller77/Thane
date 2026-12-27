@@ -37,6 +37,7 @@ namespace Thane{
         size_t GetSize() { return layers.size(); }
     private:
         void MakeNameUnique(Layer& layer) const;
+        void Attach(Layer& layer) const;
 
         std::vector<Ref<Layer>> layers;
         unsigned int layerInsertIndex = 0;

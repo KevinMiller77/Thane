@@ -9,6 +9,7 @@
 #include <cxxabi.h>
 #endif
 
+#include <Scene/RunningScript.h>
 #include <Utils/Logging.h>
 
 namespace Thane {
@@ -95,6 +96,7 @@ namespace Thane {
         return Listener(channel, id, true);
     }
 
+    // While someone hears it, the script that sent it doesn't run. A script that hears it says so itself
     void Events::Send(EventChannel& channel, const void* event) {
         if (!IsMainThread(channel) || s_IsCircle)
             return;
@@ -106,6 +108,8 @@ namespace Thane {
         }
 
         s_Depth++;
+
+        RunningScript noScript(nullptr);
 
         uint64_t newest = channel.LastID;
         auto next = channel.Listeners.begin();
