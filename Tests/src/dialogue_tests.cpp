@@ -449,6 +449,7 @@ TEST_SUITE("Dialogue") {
             { DialogueSteps().Set("", 1), "Set needs a word" },
             { DialogueSteps().Add("", 1), "Add needs a word" },
             { DialogueSteps().Send(""), "Send needs a word" },
+            { DialogueSteps().Send("Shop", { { "", 1 } }), "Values needs a word" },
             { DialogueSteps().JumpTo(""), "JumpTo needs a word" },
             { DialogueSteps().Then(DialogueSteps().Say(hi).Seconds(-1.0f)).If("Gold", 3), "the part Start, step 1 (Then, If), Then, step 1 (Say, Seconds): a step is left out" },
             { DialogueSteps().OneOf({ inside, DialogueSteps().Else(inside) }), "step 1 (OneOf), list 2, step 1 (Else): a step is left out" }

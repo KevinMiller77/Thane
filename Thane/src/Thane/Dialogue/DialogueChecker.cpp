@@ -96,6 +96,7 @@ namespace Thane {
             { Str::Set,   HasEmptyName(checked.Set) },
             { Str::Add,   HasEmptyName(checked.Add) },
             { Str::Send,  checked.Send && checked.Send->Name.empty() },
+            { Str::Values, checked.Send && checked.Send->Values.Has("") },
             { Str::JumpTo,    checked.JumpTo && checked.JumpTo->Part.empty() },
             { Str::Visit, checked.Visit && checked.Visit->Part.empty() },
             { Str::Notes, checked.Notes.contains("") }
