@@ -266,6 +266,8 @@ namespace Thane {
             OnAppUpdate(ts);
         }
 
+        Dialogues::Update();
+
     }
 
     void Application::OnEvent(Event& e)

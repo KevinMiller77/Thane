@@ -27,6 +27,7 @@ namespace Thane {
 
         bool IsRunning() const;
         TalkLine GetLine() const;
+        std::map<std::string, std::string> GetNotes() const;
 
         bool operator==(const Talk& other) const = default;
 

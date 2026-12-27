@@ -1,13 +1,16 @@
 #include "Dialogues.h"
 
+#include <algorithm>
 #include <set>
 #include <vector>
 
+#include <Asset/AssetManager.h>
 #include <Dialogue/Dialogue.h>
 #include <Storage/KnownVariables.h>
 #include <Tables/Tables.h>
 #include <Utils/Logging.h>
 
+#include "DialogueWords.h"
 #include "RunningTalk.h"
 
 namespace Thane {
@@ -71,8 +74,26 @@ namespace Thane {
         return known;
     }
 
+    Talk Dialogues::Start(const std::string& name) {
+        return Start(AssetManager::Load<Dialogue>(name));
+    }
+
     // The first line comes with the next update, so whoever starts it has its Talk by then
     Talk Dialogues::Start(const Ref<Dialogue>& dialogue) {
+        if (!dialogue) {
+            LOG_ERR("[Dialogue] Can't start a dialogue that is null\n");
+            return {};
+        }
+
+        const std::deque<Dialogue::Part>& parts = dialogue->GetParts();
+        const bool hasStart = std::any_of(parts.begin(), parts.end(), [](const Dialogue::Part& part) { return part.Name == Str::Start; });
+        if (!hasStart) {
+            if (!dialogue->CouldNotBeLoaded())
+                LOG_ERR("[Dialogue] %s has no part %s, so it doesn't start\n", dialogue->GetCodeNameOrID().c_str(), Str::Start);
+
+            return {};
+        }
+
         const Ref<RunningTalk> talk = CreateRef<RunningTalk>(*dialogue);
         s_Talks.push_back(talk);
 

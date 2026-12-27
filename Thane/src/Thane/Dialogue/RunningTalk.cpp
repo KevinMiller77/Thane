@@ -11,7 +11,7 @@
 namespace Thane {
     // With its own copy of the parts, because a change of the dialogue counts for the next talk
     RunningTalk::RunningTalk(const Dialogue& dialogue)
-        : m_Parts(dialogue.GetParts()) {
+        : m_Name(dialogue.GetCodeNameOrID()), m_Parts(dialogue.GetParts()), m_Notes(dialogue.GetNotes()) {
         const auto start = std::find_if(m_Parts.begin(), m_Parts.end(), [](const Dialogue::Part& part) { return part.Name == Str::Start; });
         if (start != m_Parts.end())
             m_Frames.push_back({ &start->Steps.GetAll() });

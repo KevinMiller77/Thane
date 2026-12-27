@@ -1,7 +1,9 @@
 #pragma once
 
 #include <deque>
+#include <map>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include <Core/Ref.h>
@@ -25,6 +27,7 @@ namespace Thane {
 
         bool IsRunning() const { return !m_HasEnded; }
         const TalkLine& GetLine() const { return m_Line; }
+        const std::map<std::string, std::string>& GetNotes() const { return m_Notes; }
 
     private:
         const DialogueStep* FindNextStep();
@@ -32,7 +35,9 @@ namespace Thane {
         void Say(const DialogueStep& step);
         void End(bool wasStopped);
 
+        std::string m_Name;
         std::deque<Dialogue::Part> m_Parts;
+        std::map<std::string, std::string> m_Notes;
 
         std::vector<TalkFrame> m_Frames;
         TalkLine m_Line;

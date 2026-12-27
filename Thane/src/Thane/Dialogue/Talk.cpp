@@ -21,4 +21,8 @@ namespace Thane {
     TalkLine Talk::GetLine() const {
         return IsRunning() ? m_Running->GetLine() : TalkLine();
     }
+
+    std::map<std::string, std::string> Talk::GetNotes() const {
+        return IsRunning() ? m_Running->GetNotes() : std::map<std::string, std::string>();
+    }
 }

@@ -23,6 +23,7 @@ namespace Thane {
         static bool IsQuestion(const std::string& name);
         static std::optional<std::map<std::string, std::optional<Variables::Value>>> GetKnownNames();
 
+        static Talk Start(const std::string& name);
         static Talk Start(const Ref<Dialogue>& dialogue);
 
         static void Update();

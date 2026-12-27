@@ -4,6 +4,7 @@
 
 #include <Thane.h>
 
+#include "error_log.h"
 #include "talk_box.h"
 
 using namespace Thane;
@@ -97,5 +98,43 @@ TEST_SUITE("Talk") {
             RunTalkFrame();
             CHECK(box.Heard == expected);
         }
+    }
+
+    TEST_CASE("Two at once each have their own, also of the same dialogue, and a change counts for the next one") {
+        Game game;
+        TalkBox box;
+        const Ref<Dialogue> dialogue = MakeDialogue(DialogueSteps().Say("A").Say("B"));
+        dialogue->SetNotes({ { "Box", "Radio" } });
+        Talk one = Dialogues::Start(dialogue);
+        Talk other = Dialogues::Start(dialogue);
+        RunTalkFrame();
+        CHECK(box.Heard == "start A start A ");
+
+        dialogue->AddPart("Start") = DialogueSteps().Say("New");
+        CHECK(one.NextLine());
+        RunTalkFrame();
+        CHECK(one.GetLine().Words.Get() == "B");
+        CHECK(other.GetLine().Words.Get() == "A");
+        CHECK(one.GetNotes().at("Box") == "Radio");
+        CHECK_FALSE(one == other);
+    }
+
+    TEST_CASE("Without a Start, or without a dialogue, it doesn't start") {
+        Game game;
+        TalkBox box;
+        const ErrorLog log;
+        const Ref<Dialogue> noStart = CreateRef<Dialogue>();
+        noStart->AddPart("Shop").Say("Hello");
+
+        CHECK_FALSE(Dialogues::Start(noStart).IsRunning());
+        CHECK_FALSE(Dialogues::Start(Ref<Dialogue>()).IsRunning());
+        CHECK_FALSE(Dialogues::Start("Smih").IsRunning());
+        REQUIRE(log.Errors.size() == 3);
+        CHECK(log.Errors[0].find("has no part Start, so it doesn't start") != std::string::npos);
+        CHECK(log.Errors[1].find("is null") != std::string::npos);
+        CHECK(log.Errors[2].find("Smih") != std::string::npos);
+
+        RunTalkFrame();
+        CHECK(box.Heard.empty());
     }
 }
