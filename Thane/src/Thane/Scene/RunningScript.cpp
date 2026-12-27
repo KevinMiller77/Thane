@@ -10,8 +10,8 @@
 namespace Thane {
     static const RunningScript* s_Innermost = nullptr;
 
-    RunningScript::RunningScript(NativeScript* script, const RunningScript* around, std::string_view unreadyScript)
-        : m_Script(script), m_Scene(script ? script->GetScene() : nullptr), m_UnreadyScript(unreadyScript), m_Around(around), m_Before(s_Innermost) {
+    RunningScript::RunningScript(NativeScript* script, const RunningScript* around, bool isCalled, std::string_view unreadyScript)
+        : m_Script(script), m_Scene(script ? script->GetScene() : nullptr), m_IsCalled(isCalled), m_UnreadyScript(unreadyScript), m_Around(around), m_Before(s_Innermost) {
         s_Innermost = this;
 
         if (m_Scene)
@@ -29,12 +29,12 @@ namespace Thane {
 
     // What the called script gives belongs to those around the call too, because it may use any of them
     RunningScript RunningScript::AddCall(NativeScript* called) {
-        return RunningScript(called, s_Innermost);
+        return RunningScript(called, s_Innermost, true);
     }
 
     // While its constructor or destructor runs, a script can't own functions
     RunningScript RunningScript::BlockFunctions(std::string_view unreadyScript) {
-        return RunningScript(nullptr, nullptr, unreadyScript);
+        return RunningScript(nullptr, nullptr, false, unreadyScript);
     }
 
     RunningScript::~RunningScript() {
@@ -65,13 +65,13 @@ namespace Thane {
     ScriptOwners RunningScript::GetOwners() {
         ScriptOwners owners;
         for (const RunningScript* running = s_Innermost; running; running = running->m_Around) {
-            if (running->m_Script)
+            if (running->m_Script && running->m_IsCalled)
+                owners.AddCalled(running->m_Script->GetAsOwner());
+            else if (running->m_Script)
                 owners.Add(running->m_Script->GetAsOwner());
 
-            if (running->m_Owners) {
-                for (const Ref<ScriptOwner>& owner : running->m_Owners->GetAll())
-                    owners.Add(owner);
-            }
+            if (running->m_Owners)
+                owners.AddAll(*running->m_Owners);
         }
 
         return owners;

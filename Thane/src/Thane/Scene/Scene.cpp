@@ -330,6 +330,8 @@ namespace Thane {
 			m_DestroyedScripts.emplace_back(&script);
 			script.m_IsRemoved = true;
 			script.m_Listeners.clear();
+			if (script.m_AsOwner)
+				script.m_AsOwner->NameWhenGone = script.GetFullName();
 
 			ListUpdates(script);
 

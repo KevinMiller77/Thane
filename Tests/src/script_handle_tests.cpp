@@ -8,6 +8,7 @@
 #include <Thane.h>
 
 #include "error_log.h"
+#include "warning_log.h"
 
 using namespace Thane;
 
@@ -19,6 +20,10 @@ namespace {
     void Give(int number) { s_Given.push_back([number] { return number; }); }
 
     struct Bell {};
+
+    struct Turn {
+        std::function<void()> Run;
+    };
 
     struct CanOpen {
         virtual ~CanOpen() = default;
@@ -46,6 +51,9 @@ namespace {
     public:
         void Use(const std::function<void()>& run) { run(); }
         void OpenOwn() const { GetScript<Lid>()->Open(); }
+
+    protected:
+        void OnCreate() override { Listen([](const Turn& turn) { turn.Run(); }); }
     };
 
     class Board : public NativeScript {
@@ -93,6 +101,14 @@ namespace {
     class OpenedInOnDestroy : public Lid {
     protected:
         void OnDestroy() override { GetEntity().GetScript<Lid>()->Open(); }
+    };
+
+    class CallsInOnDestroy : public NativeScript {
+    protected:
+        void OnDestroy() override {
+            for (const Number& given : s_Given)
+                given();
+        }
     };
 
     struct Room {
@@ -206,6 +222,118 @@ TEST_SUITE("GetScript") {
             onClosed();
             shown.Update();
             CHECK(asked == 2);
+        }
+    }
+
+    TEST_CASE("A trigger that opens a menu by another script and removes itself, before or after, stops the menu with one warning") {
+        for (bool isRemovedFirst : { true, false }) {
+            Room room;
+            Entity menu = room.Add<Lid>();
+            Entity trigger = room.Add<Key>();
+            menu.SetName("Menu");
+            trigger.SetName("Trigger");
+            Live<int> shown = 5;
+
+            Events::Send(Turn { [&] {
+                if (isRemovedFirst)
+                    room.Area->RemoveEntity(trigger);
+
+                menu.GetScript<Lid>()->Open();
+                menu.GetScript<Lid>()->Do([&] { shown = [] { return 6; }; });
+                room.Area->RemoveEntity(trigger);
+            } });
+
+            WarningLog log;
+            CHECK_FALSE(s_Given[0]);
+            CHECK(log.Warnings.empty());
+
+            for (int i = 0; i < 2; i++) {
+                CHECK(s_Given[0]() == 0);
+                shown.Update();
+                CHECK(shown.Get() == 5);
+            }
+            REQUIRE(log.Warnings.size() == 1);
+            CHECK(log.Warnings[0].find(isRemovedFirst ? "::Key and " : "::Key on Trigger and ") != std::string::npos);
+            CHECK(log.Warnings[0].find("Lid on Menu isn't called any more") != std::string::npos);
+            CHECK(log.Warnings[0].find("hears an event") != std::string::npos);
+        }
+    }
+
+    TEST_CASE("A script that is only asked for a value in the same line stops the function too, and the warning says what to do") {
+        for (bool isCalledByScript : { true, false }) {
+            Room room;
+            Entity hud = room.Add<Board>();
+            Entity enemy = room.Add<Board>();
+            room.Add<Key>();
+            enemy.SetName("Enemy");
+
+            const auto show = [&] { hud.GetScript<Board>()->Show(enemy.GetScript<Board>()->GetNumber()); };
+            if (isCalledByScript)
+                Events::Send(Turn { show });
+            else
+                show();
+
+            WarningLog log;
+            room.Area->RemoveEntity(enemy);
+            CHECK(s_Given[0]() == 0);
+            REQUIRE(log.Warnings.size() == 1);
+            CHECK(log.Warnings[0].find("Board on Enemy is gone") != std::string::npos);
+            CHECK(log.Warnings[0].find("ask for that on a line before") != std::string::npos);
+        }
+    }
+
+    TEST_CASE("There is one warning for each script that is gone and each that was called") {
+        Room room;
+        Entity menus[] = { room.Add<Lid>(), room.Add<Lid>() };
+        Entity triggers[] = { room.Add<Key>(), room.Add<Key>() };
+        for (Entity trigger : triggers) {
+            trigger.GetScript<Key>()->Use([&] {
+                for (int i = 0; i < 6; i++)
+                    menus[i % 2].GetScript<Lid>()->Open();
+            });
+            room.Area->RemoveEntity(trigger);
+        }
+
+        WarningLog log;
+        for (const Number& given : s_Given)
+            given();
+        CHECK(log.Warnings.size() == 4);
+    }
+
+    TEST_CASE("Nothing is said when the script that was called is gone, alone or with the others") {
+        for (bool areAllGone : { true, false }) {
+            Room room;
+            Entity chest = room.Add<Lid>();
+            Entity key = room.Add<Key>();
+            Events::Send(Turn { [&] { chest.GetScript<Lid>()->Open(); } });
+
+            WarningLog log;
+            if (areAllGone)
+                room.Area->RemoveEntity(key);
+            room.Area->RemoveEntity(chest);
+
+            CHECK(s_Given[0]() == 0);
+            CHECK(log.Warnings.empty());
+        }
+    }
+
+    TEST_CASE("Nothing is said while a scene is left, though an OnDestroy calls the function") {
+        for (bool isSceneLeft : { true, false }) {
+            Room room;
+            Entity first = room.Add<Lid>();
+            Entity caller = room.Add<CallsInOnDestroy>();
+            Entity last = room.Add<Lid>();
+            first.GetScript<Lid>()->Do([&] { last.GetScript<Lid>()->Open(); });
+            last.GetScript<Lid>()->Do([&] { first.GetScript<Lid>()->Open(); });
+
+            WarningLog log;
+            if (isSceneLeft) {
+                room.Area->OnStop();
+            } else {
+                room.Area->RemoveEntity(first);
+                room.Area->RemoveEntity(caller);
+            }
+            CHECK(log.Warnings.size() == (isSceneLeft ? 0 : 1));
         }
     }
 

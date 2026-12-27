@@ -13,7 +13,7 @@ namespace Thane {
         RunningScript& operator=(const RunningScript&) = delete;
 
     private:
-        explicit RunningScript(NativeScript* script, const RunningScript* around = nullptr, std::string_view unreadyScript = {});
+        explicit RunningScript(NativeScript* script, const RunningScript* around = nullptr, bool isCalled = false, std::string_view unreadyScript = {});
         explicit RunningScript(const ScriptOwners& owners);
 
         static RunningScript AddCall(NativeScript* called);
@@ -25,6 +25,7 @@ namespace Thane {
         NativeScript* m_Script = nullptr;
         Scene* m_Scene = nullptr;
         const ScriptOwners* m_Owners = nullptr;
+        bool m_IsCalled = false;
         std::string_view m_UnreadyScript;
 
         const RunningScript* m_Around = nullptr;

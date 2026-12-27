@@ -48,11 +48,11 @@ namespace Thane {
         const T& Get() const { return m_Value; }
 
         void Update() {
-            if (!m_Function)
+            if (!m_Function.CanCallOrWarn())
                 return;
 
             m_IsAsking = true;
-            T answer = m_Function();
+            T answer = m_Function.CallAsOwners();
 
             const bool wasAssignedMeanwhile = !std::exchange(m_IsAsking, false);
             if (!wasAssignedMeanwhile)

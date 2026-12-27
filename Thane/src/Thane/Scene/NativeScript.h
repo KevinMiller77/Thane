@@ -105,6 +105,7 @@ namespace Thane {
 		}
 
 		const Ref<ScriptOwner>& GetAsOwner();
+		std::string GetFullName() const;
 
 		void SetUpdating(bool updating);
 
@@ -127,6 +128,7 @@ namespace Thane {
 		friend class PhysicsWorld2D;
 		friend class RunningScript;
 		friend class Scene;
+		friend class ScriptOwners;
 		friend class ScriptTypes;
 
 		friend struct NativeScriptComponent;

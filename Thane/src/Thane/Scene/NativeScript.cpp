@@ -2,9 +2,13 @@
 
 #include <algorithm>
 
+#include <Core/ThaneCommon.h>
+
 #include "Scene.h"
 
 namespace Thane {
+    LogStr( On, " on " );
+
     NativeScript::~NativeScript() {
         if (m_AsOwner)
             m_AsOwner->Script = nullptr;
@@ -12,9 +16,15 @@ namespace Thane {
 
     const Ref<ScriptOwner>& NativeScript::GetAsOwner() {
         if (!m_AsOwner)
-            m_AsOwner = CreateRef<ScriptOwner>(ScriptOwner { this, GetScene() });
+            m_AsOwner = CreateRef<ScriptOwner>(ScriptOwner { this, GetScene(), m_IsRemoved ? GetFullName() : "" });
 
         return m_AsOwner;
+    }
+
+    // Only the type when the script has removed its entity and still runs
+    std::string NativeScript::GetFullName() const {
+        const std::string type(m_TypeName);
+        return GetEntity().IsValid() ? type + LogStr::On + GetEntity().GetName() : type;
     }
 
     void NativeScript::SetUpdating(bool updating) {

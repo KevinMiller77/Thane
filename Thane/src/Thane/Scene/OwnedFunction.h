@@ -42,13 +42,10 @@ namespace Thane {
         explicit operator bool() const { return m_Given && m_Given->Owners.AreAllThere(); }
 
         Result operator()(Args... args) const {
-            if (!*this)
+            if (!CanCallOrWarn())
                 return Result();
 
-            const Ref<GivenFunction> keptWhileItRuns = m_Given;
-            RunningScript running(keptWhileItRuns->Owners);
-
-            return keptWhileItRuns->Run(std::forward<Args>(args)...);
+            return CallAsOwners(std::forward<Args>(args)...);
         }
 
     private:
@@ -57,6 +54,24 @@ namespace Thane {
             ScriptOwners Owners;
         };
 
+        bool CanCallOrWarn() const {
+            const bool canCall = (bool)*this;
+            if (m_Given && !canCall)
+                m_Given->Owners.WarnThatOneIsGone();
+
+            return canCall;
+        }
+
+        Result CallAsOwners(Args... args) const {
+            const Ref<GivenFunction> keptWhileItRuns = m_Given;
+            RunningScript running(keptWhileItRuns->Owners);
+
+            return keptWhileItRuns->Run(std::forward<Args>(args)...);
+        }
+
         Ref<GivenFunction> m_Given;
+
+        template<typename T>
+        friend class Live;
     };
 }
