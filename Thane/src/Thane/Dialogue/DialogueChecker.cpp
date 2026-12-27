@@ -14,20 +14,22 @@
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_WordsThatDoSomething = { Str::Say, Str::Set, Str::Add, Str::Send, Str::Go, Str::Visit, Str::End };
+    static const std::vector<std::string> s_WordsThatDoSomething = { Str::Say, Str::Answers, Str::Set, Str::Add, Str::Send, Str::Go, Str::Visit, Str::End };
     static const std::vector<std::pair<std::string, std::string>> s_NeededWords = { { Str::By, Str::Say }, { Str::Values, Str::Send }, { Str::Waits, Str::Send } };
 
-    LogStr( StepLeftOut, "a step is left out, because " );
-    LogStr( DoesNothing, "it does nothing. It needs a word such as Say, Set or Go" );
-    LogStr( Needs,       " needs " );
-    LogStr( OnlyNumbers, " can only be added to with a number" );
-    LogStr( AfterGo,     "nothing comes back from Go, so Visit can't stand beside it" );
-    LogStr( EndAlone,    "End needs a step of its own, after this one" );
+    LogStr( StepLeftOut,      "a step is left out, because " );
+    LogStr( AnswerLeftOut,    "an answer is left out, because " );
+    LogStr( DoesNothing,      "it does nothing. It needs a word such as Say, Set or Go" );
+    LogStr( Needs,            " needs " );
+    LogStr( OnlyNumbers,      " can only be added to with a number" );
+    LogStr( AfterGo,          "nothing comes back from Go, so Visit can't stand beside it" );
+    LogStr( EndAlone,         "End needs a step of its own, after this one" );
+    LogStr( SayBesideAnswers, "Say can't stand in one step with Answers" );
 
-    LogStr( NoPart,      "there is no part " );
-    LogStr( InDialogue,  " in the dialogue " );
-    LogStr( NoDialogue,  "there is no dialogue with the ID " );
-    LogStr( TalkEnds,    ", so the talk ends there" );
+    LogStr( NoPart,           "there is no part " );
+    LogStr( InDialogue,       " in the dialogue " );
+    LogStr( NoDialogue,       "there is no dialogue with the ID " );
+    LogStr( TalkEnds,         ", so the talk ends there" );
 
     static const UsedWord* FindWord(const StepOrAnswer& checked, const std::string& word) {
         const auto found = std::find_if(checked.UsedWords.begin(), checked.UsedWords.end(), [&](const UsedWord& used) { return used.Word == word; });
@@ -65,8 +67,16 @@ namespace Thane {
             return FileMistake { step.Line, LogStr::DoesNothing };
         if (step.Ends && actions > 1)
             return FileMistake { GetLineOfWord(step, Str::End), LogStr::EndAlone };
+        if (step.Say && FindWord(step, Str::Answers))
+            return FileMistake { GetLineOfWord(step, Str::Say), LogStr::SayBesideAnswers };
+        if (FindWord(step, Str::Answers) && step.Answers.empty())
+            return FileMistake { GetLineOfWord(step, Str::Answers), LogStr::NoAnswers };
 
         return FindSharedMistake(step);
+    }
+
+    static std::optional<FileMistake> FindMistake(const DialogueAnswer& answer) {
+        return answer.Mistake ? answer.Mistake : FindSharedMistake(answer);
     }
 
     // Reads only the names. Loading it could go round in a circle, because two dialogues may visit each other
@@ -122,18 +132,32 @@ namespace Thane {
     }
 
     // One with a mistake is left out as a whole. Without its If or its Once it would do what nobody wanted
-    void DialogueChecker::LeaveOutMistakes(std::vector<DialogueStep>& steps) {
-        std::vector<DialogueStep> kept;
-        for (DialogueStep& step : steps) {
-            if (const std::optional<FileMistake> mistake = FindMistake(step)) {
-                m_Mistakes.push_back({ mistake->Line, LogStr::StepLeftOut + mistake->Problem });
+    template<typename T>
+    void DialogueChecker::KeepRightOnes(std::vector<T>& list, const char* leftOut) {
+        std::vector<T> kept;
+        for (T& checked : list) {
+            if (const std::optional<FileMistake> mistake = FindMistake(checked)) {
+                m_Mistakes.push_back({ mistake->Line, leftOut + mistake->Problem });
                 continue;
             }
 
-            CheckNames(step);
-            kept.push_back(std::move(step));
+            CheckNames(checked);
+            CheckInside(checked);
+            kept.push_back(std::move(checked));
         }
 
-        steps = std::move(kept);
+        list = std::move(kept);
+    }
+
+    void DialogueChecker::CheckInside(DialogueAnswer& answer) {
+        LeaveOutMistakes(answer.Then);
+    }
+
+    void DialogueChecker::CheckInside(DialogueStep& step) {
+        KeepRightOnes(step.Answers, LogStr::AnswerLeftOut);
+    }
+
+    void DialogueChecker::LeaveOutMistakes(std::vector<DialogueStep>& steps) {
+        KeepRightOnes(steps, LogStr::StepLeftOut);
     }
 }

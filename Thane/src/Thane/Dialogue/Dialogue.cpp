@@ -15,7 +15,6 @@
 namespace Thane {
     LogStr( NoData,  "the Data of a dialogue must be a map with Parts in it" );
     LogStr( NoParts, "Parts must be a map from names to their steps" );
-    LogStr( NoSteps, " needs a list of steps, each with a - in front of it" );
     LogStr( NoStart, "there is no part Start, and a dialogue begins with it" );
 
     std::string Dialogue::FindSaveProblem() const {

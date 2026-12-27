@@ -11,13 +11,19 @@
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_StepWords = { Str::By, Str::Say, Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::Go, Str::Visit, Str::End, Str::Notes };
+    static const std::vector<std::string> s_SharedWords = { Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::Go, Str::Visit, Str::Notes };
+    static const std::vector<std::string> s_OnlyInStep = { Str::By, Str::Say, Str::Answers, Str::End };
+    static const std::vector<std::string> s_OnlyInAnswer = { Str::Say, Str::Then };
+
     static const std::vector<std::string> s_TextWords = { Str::ID, Str::Text, Str::Values };
     static const std::vector<std::string> s_TargetWords = { Str::Dialogue, Str::Part };
 
     LogStr( NoMap,       "it isn't a map such as { Say: Hello }" );
     LogStr( UnknownWord, " isn't known in it" );
     LogStr( NoComma,     " isn't known in it. Words with a comma in them need quotes around them" );
+    LogStr( NotOnAnswer, " can't stand on an answer. Put it into its Then" );
+    LogStr( InItself,    "it stands in itself, and would never end" );
+    LogStr( NoSay,       "it needs a Say" );
     LogStr( Twice,       " is in it twice" );
     LogStr( NoValue,     " has no value" );
     LogStr( NoQuotes,    " needs quotes around words that begin with ! or {" );
@@ -50,6 +56,11 @@ namespace Thane {
             if (IsMissing(entry.second))
                 throw MakeMistake(entry.first, word + LogStr::NoValue);
         }
+    }
+
+    static std::vector<std::string> Join(std::vector<std::string> words, const std::vector<std::string>& others) {
+        words.insert(words.end(), others.begin(), others.end());
+        return words;
     }
 
     static std::string ReadWord(const YAML::Node& saved, const std::string& word) {
@@ -165,18 +176,64 @@ namespace Thane {
             read.Notes = ReadNotes(saved[Str::Notes]);
     }
 
+    static std::vector<DialogueStep> ReadList(const YAML::Node& saved, const std::string& word) {
+        if (!saved[word])
+            return {};
+        if (!saved[word].IsSequence())
+            throw MakeMistake(saved[word], word + LogStr::NoSteps);
+
+        return ReadSteps(saved[word]);
+    }
+
+    // The closest known word would be the wrong advice for one that a step knows
+    static void CheckHasNoStepWord(const YAML::Node& saved) {
+        for (const auto& entry : saved) {
+            const std::string word = ReadText(entry.first);
+            const bool isOnlyInStep = std::find(s_OnlyInStep.begin(), s_OnlyInStep.end(), word) != s_OnlyInStep.end() && word != Str::Say;
+            if (isOnlyInStep)
+                throw MakeMistake(entry.first, word + LogStr::NotOnAnswer);
+        }
+    }
+
+    static void ReadAnswer(DialogueAnswer& answer, const YAML::Node& saved) {
+        CheckHasNoStepWord(saved);
+        CheckWords(saved, Join(s_OnlyInAnswer, s_SharedWords));
+        if (!saved[Str::Say])
+            throw MakeMistake(saved, LogStr::NoSay);
+
+        ReadShared(answer, saved);
+        answer.Say = ReadSpokenWords(saved[Str::Say], Str::Say);
+        answer.Then = ReadList(saved, Str::Then);
+    }
+
+    static std::vector<DialogueAnswer> ReadAnswers(const YAML::Node& saved);
+
     static void ReadStep(DialogueStep& step, const YAML::Node& saved) {
-        CheckWords(saved, s_StepWords);
+        CheckWords(saved, Join(s_OnlyInStep, s_SharedWords));
         ReadShared(step, saved);
 
         if (saved[Str::By])
             step.By = ReadWord(saved[Str::By], Str::By);
         if (saved[Str::Say])
             step.Say = ReadSpokenWords(saved[Str::Say], Str::Say);
+        if (saved[Str::Answers])
+            step.Answers = ReadAnswers(saved[Str::Answers]);
 
         step.Ends = saved[Str::End] && ReadBool(saved[Str::End], Str::End);
         if (saved[Str::End] && !step.Ends)
             throw MakeMistake(saved[Str::End], LogStr::NotFalse);
+    }
+
+    static std::vector<YAML::Node> s_OpenNodes;
+
+    struct OpenNodeScope {
+        explicit OpenNodeScope(const YAML::Node& node) { s_OpenNodes.push_back(node); }
+        ~OpenNodeScope() { s_OpenNodes.pop_back(); }
+    };
+
+    // With & and * a file can put a step into itself
+    static bool IsInItself(const YAML::Node& saved) {
+        return std::any_of(s_OpenNodes.begin(), s_OpenNodes.end(), [&](const YAML::Node& open) { return open.is(saved); });
     }
 
     // One that can't be read keeps its mistake, so that DialogueChecker finds all of them in their order
@@ -185,6 +242,10 @@ namespace Thane {
         T read;
         read.Line = GetLineInFile(saved);
         try {
+            if (IsInItself(saved))
+                throw MakeMistake(saved, LogStr::InItself);
+
+            const OpenNodeScope scope(saved);
             if (!saved.IsMap() || HasOwnTag(saved))
                 throw MakeMistake(saved, LogStr::NoMap);
 
@@ -194,6 +255,17 @@ namespace Thane {
         }
 
         return read;
+    }
+
+    static std::vector<DialogueAnswer> ReadAnswers(const YAML::Node& saved) {
+        if (!saved.IsSequence())
+            throw MakeMistake(saved, LogStr::NoAnswers);
+
+        std::vector<DialogueAnswer> answers;
+        for (const YAML::Node& answer : saved)
+            answers.push_back(ReadOrKeepMistake(answer, ReadAnswer));
+
+        return answers;
     }
 
     std::vector<DialogueStep> ReadSteps(const YAML::Node& saved) {

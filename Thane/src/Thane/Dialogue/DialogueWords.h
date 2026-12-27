@@ -3,11 +3,18 @@
 #include <Core/ThaneCommon.h>
 
 namespace Thane {
+    namespace LogStr {
+        inline constexpr char NoSteps[]   = " needs a list of steps, each with a - in front of it";
+        inline constexpr char NoAnswers[] = "Answers needs a list of them, each with a - in front of it";
+    }
+
     Str( Parts    );
     Str( Start    );
 
     Str( By       );
     Str( Say      );
+    Str( Answers  );
+    Str( Then     );
 
     Str( ID       );
     Str( Text     );

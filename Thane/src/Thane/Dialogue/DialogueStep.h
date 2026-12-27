@@ -49,9 +49,19 @@ namespace Thane {
         std::map<std::string, std::string> Notes;
     };
 
+    struct DialogueStep;
+
+    struct DialogueAnswer : StepOrAnswer {
+        Text Say;
+
+        std::vector<DialogueStep> Then;
+    };
+
     struct DialogueStep : StepOrAnswer {
         std::string By;
         std::optional<Text> Say;
+
+        std::vector<DialogueAnswer> Answers;
 
         bool Ends = false;
     };

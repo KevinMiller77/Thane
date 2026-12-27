@@ -1,6 +1,8 @@
 #include <doctest/doctest.h>
 
+#include <iterator>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <yaml-cpp/yaml.h>
@@ -97,6 +99,67 @@ TEST_SUITE("DialogueStep") {
         CHECK_FALSE(read.Steps[1].Send->Waits);
     }
 
+    TEST_CASE("An answer has words and effects, and steps that only it runs") {
+        const ReadList read("- Answers:\n    - { Say: Show me your swords., Send: OpenShop, Notes: { Icon: Sword } }\n    - Say: Who are you?\n      Then:\n        - { Say: A smith. }\n        - Answers: [{ Say: I see., Go: Shop }]\n  Set: { Asked: true }\n");
+        CHECK(read.Mistakes.empty());
+        REQUIRE(read.Steps.size() == 1);
+        CHECK(read.Steps[0].Set.size() == 1);
+
+        const std::vector<DialogueAnswer>& answers = read.Steps[0].Answers;
+        REQUIRE(answers.size() == 2);
+        CHECK(answers[0].Say == Text("Show me your swords."));
+        CHECK(answers[0].Send->Name == "OpenShop");
+        CHECK(answers[0].Notes.at("Icon") == "Sword");
+        CHECK(answers[0].Then.empty());
+
+        REQUIRE(answers[1].Then.size() == 2);
+        CHECK(answers[1].Then[0].Say == Text("A smith."));
+        CHECK(answers[1].Then[1].Answers[0].Go->Part == "Shop");
+    }
+
+    TEST_CASE("Only the answer or the inner step with a mistake is left out") {
+        const ReadList read("- Answers:\n    - { Say: One, Got: Shop }\n    - { Go: Shop }\n    - Two\n    - { Say: Three, Then: { Say: Hi } }\n    - Say: Four\n      Then:\n        - { Sayy: Hi }\n        - { Say: Ho }\n- { Sya: Hi }\n");
+        REQUIRE(read.Steps.size() == 1);
+        REQUIRE(read.Steps[0].Answers.size() == 1);
+        REQUIRE(read.Steps[0].Answers[0].Then.size() == 1);
+        CHECK(read.Steps[0].Answers[0].Then[0].Say == Text("Ho"));
+
+        const std::pair<int, const char*> expected[] = {
+            { 2, "an answer is left out, because Got isn't known in it. Did you mean Go?" }, { 3, "an answer is left out, because it needs a Say" }, { 4, "an answer is left out, because it isn't a map" },
+            { 5, "an answer is left out, because Then needs a list of steps, each with a - in front of it" }, { 8, "a step is left out, because Sayy isn't known in it" }, { 10, "a step is left out, because Sya isn't known in it" }
+        };
+        REQUIRE(read.Mistakes.size() == std::size(expected));
+        for (size_t i = 0; i < std::size(expected); i++) {
+            CAPTURE(read.Mistakes[i].Problem);
+            CHECK(read.Mistakes[i].Line == expected[i].first);
+            CHECK(read.Mistakes[i].Problem.find(expected[i].second) == 0);
+        }
+
+        CheckIsLeftOut("{ Answers: [] }", "Answers needs a list of them");
+        CheckIsLeftOut("{ Answers: { Say: Hi } }", "Answers needs a list of them");
+        CheckIsLeftOut("{ Say: Hi, Answers: [{ Say: Ho }] }", "Say can't stand in one step with Answers");
+    }
+
+    TEST_CASE("If all answers have mistakes, each one is told and no more") {
+        const ReadList read("- Answers: [{ Sya: One }, { Say: Two, Got: Shop }]\n");
+        CHECK(read.Steps.size() == 1);
+        CHECK(read.Mistakes.size() == 2);
+    }
+
+    TEST_CASE("What only a step can have belongs into the Then of an answer") {
+        CheckMistake("- Answers:\n    - Say: Bye\n      End: true\n", 3, "an answer is left out, because End can't stand on an answer. Put it into its Then");
+        CheckMistake("- Answers:\n    - Say: Bye\n      By: Smith\n", 3, "an answer is left out, because By can't stand on an answer. Put it into its Then");
+        CHECK(ReadList("- Answers: [{ Say: Bye, Then: [{ End: true }] }]").Mistakes.empty());
+    }
+
+    TEST_CASE("A step that stands in itself is a mistake, and one that is used twice isn't") {
+        CheckMistake("- &start\n  Answers:\n    - Say: Again\n      Then: [*start]\n", 1, "a step is left out, because it stands in itself, and would never end");
+
+        const ReadList twice("- &bye { Say: Bye }\n- Answers: [{ Say: Leave, Then: [*bye] }, { Say: Go, Then: [*bye, *bye] }]\n");
+        CHECK(twice.Mistakes.empty());
+        CHECK(twice.Steps[1].Answers[1].Then.size() == 2);
+    }
+
     TEST_CASE("The talk goes to another part, comes back, or ends") {
         const ReadList read("- { Say: Hi, Go: Shop }\n- Visit: { Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat }\n- End: true\n");
         CHECK(read.Mistakes.empty());
@@ -123,7 +186,8 @@ TEST_SUITE("DialogueStep") {
         for (const char* step : { "{By: Smith, Say: Come in., Notes: {Code: 007, Mood: Angry}}","{Say: {ID: Welcome, Text: Come in.}}", "{Say: \"\"}", "{Say: \"~\"}", "{Say: \"!Go\"}", "{Say: \"{Gold}: a, b\"}", "{By: \"Null\", Say: Hi}",
                                   "{Say: \"Team #1\"}", "{Say: \"[a\"}", "{Say: \"One\\nTwo: 2\"}", "{Say: \"Who?\"}",
                                   "{Set: {PitStop: true, Job: Done, Code: !<tag:yaml.org,2002:str> 12, Lap: 2.0, Place: [1, 2]}}", "{Say: Hi, Add: {Gold: -20}}", "{Send: OpenShop, Values: {Page: 2}, Waits: true}",
-                                  "{Say: Hi, Go: Shop}", "{Visit: {Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat}}", "{End: true}" })
+                                  "{Say: Hi, Go: Shop}", "{Visit: {Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat}}", "{End: true}",
+                                  "{Answers: [{Say: I come in., Set: {PitStop: true}, Then: [{By: Engineer, Say: Good.}, {End: true}]}, {Say: I stay out.}], Go: Shop}" })
             CheckIsKept(step);
     }
 

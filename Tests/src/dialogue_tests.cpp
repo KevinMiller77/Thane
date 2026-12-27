@@ -106,6 +106,7 @@ TEST_SUITE("Dialogue") {
         REQUIRE(emptyFirst.Loaded->GetParts().size() == 1);
         CHECK(emptyFirst.Loaded->GetParts()[0].Steps[0].Say == Text("Second"));
 
+        CheckOnly(LoadedDialogue("  Parts:\n    Start: &start\n      - Answers:\n          - Say: Again\n            Then: *start\n").Log, "line 9: a step is left out, because it stands in itself");
         CheckOnly(LoadedDialogue("  Note: { Box: Radio }\n  Parts: { Start: [] }\n").Log, "line 7: Note isn't known in a Dialogue. Did you mean Notes?");
         CheckOnly(LoadedDialogue("  Notes: Radio\n  Parts: { Start: [] }\n").Log, "line 7: Notes are a map of words");
         CheckOnly(LoadedDialogue("  Parts: { Start: [], ~: [] }\n").Log, "line 7: an ID is a word");

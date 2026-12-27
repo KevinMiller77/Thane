@@ -54,12 +54,25 @@ namespace Thane {
         return saved;
     }
 
+    static YAML::Node WriteAnswer(const DialogueAnswer& answer) {
+        YAML::Node saved(YAML::NodeType::Map);
+        saved[Str::Say] = WriteWords(answer.Say);
+
+        WriteShared(saved, answer);
+        if (!answer.Then.empty())
+            saved[Str::Then] = WriteSteps(answer.Then);
+
+        return saved;
+    }
+
     static YAML::Node WriteStep(const DialogueStep& step) {
         YAML::Node saved(YAML::NodeType::Map);
         if (!step.By.empty())
             saved[Str::By] = step.By;
         if (step.Say)
             saved[Str::Say] = WriteWords(*step.Say);
+        for (const DialogueAnswer& answer : step.Answers)
+            saved[Str::Answers].push_back(WriteAnswer(answer));
 
         WriteShared(saved, step);
         if (step.Ends)
