@@ -1,0 +1,61 @@
+#include "FileMistakes.h"
+
+#include <Core/ThaneCommon.h>
+#include <Utils/Logging.h>
+#include <Utils/StringOps.h>
+#include <Utils/TextYAML.h>
+
+namespace Thane {
+    LogStr( OnLine,      ", line " );
+    LogStr( NoID,        "an ID is a word. The word Null needs quotes around it" );
+    LogStr( Twice,       " is there twice. The first one is used, in line " );
+    LogStr( UnknownKey,  " isn't known in a " );
+    LogStr( WouldBeLost, "it was loaded with mistakes, and what was left out would be lost. Correct them first: " );
+
+    int GetLineInFile(const YAML::Node& node) {
+        return node.Mark().line + 1;
+    }
+
+    // An empty one doesn't hide another one with the same key below it. Null if there is none
+    YAML::Node FindFirstWithValue(const YAML::Node& data, const std::string& key) {
+        for (const auto& entry : data) {
+            if (ReadText(entry.first) == key && !IsMissing(entry.second))
+                return entry.second;
+        }
+
+        return YAML::Node();
+    }
+
+    void FileMistakes::Log(const YAML::Node& where, const std::string& problem) {
+        const std::string described = m_Owner.GetFilePath().u8string() + LogStr::OnLine + std::to_string(GetLineInFile(where)) + ": " + problem;
+        LOG_ERR("[Asset] %s\n", described.c_str());
+
+        if (m_First.empty())
+            m_First = described;
+    }
+
+    void FileMistakes::LogNoID(const YAML::Node& where) {
+        Log(where, LogStr::NoID);
+    }
+
+    void FileMistakes::LogTwice(const YAML::Node& where, const std::string& name, int firstLine) {
+        Log(where, name + LogStr::Twice + std::to_string(firstLine));
+    }
+
+    // A key that is there already is no typo of another one
+    void FileMistakes::LogUnknownKey(const YAML::Node& key, const YAML::Node& data, const std::vector<std::string>& known) {
+        std::vector<std::string> missing;
+        for (const std::string& name : known) {
+            if (!data[name])
+                missing.push_back(name);
+        }
+
+        const std::string name = ReadText(key);
+        Log(key, name + LogStr::UnknownKey + m_Owner.GetTypeName() + SuggestClosest(name, missing));
+    }
+
+    // Empty if there was no mistake
+    std::string FileMistakes::DescribeSaveProblem() const {
+        return m_First.empty() ? "" : LogStr::WouldBeLost + m_First;
+    }
+}

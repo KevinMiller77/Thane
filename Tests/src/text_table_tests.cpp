@@ -128,6 +128,14 @@ TEST_SUITE("TextTable") {
         CHECK(log.Errors[2].find("line 12: en of Wait has no words") != std::string::npos);
     }
 
+    TEST_CASE("An unknown key beside Texts gets no hint, because Texts is there") {
+        TempFolder folder;
+        ErrorLog log;
+        REQUIRE(LoadTable(folder, "  Colour: 3\n  Texts:\n    Go: { en: Go }\n"));
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("line 6: Colour isn't known in a TextTable\n") != std::string::npos);
+    }
+
     TEST_CASE("The code of a language with a region is no typo") {
         TempFolder folder;
         ErrorLog log;
@@ -234,6 +242,6 @@ TEST_SUITE("TextTable") {
 
         REQUIRE(LoadTable(folder, "  Text: { Go: { en: Go } }\n"));
         REQUIRE(log.Errors.size() == 1);
-        CHECK(log.Errors[0].find("line 6: Text isn't known in a text table. Did you mean Texts?") != std::string::npos);
+        CHECK(log.Errors[0].find("line 6: Text isn't known in a TextTable. Did you mean Texts?") != std::string::npos);
     }
 }

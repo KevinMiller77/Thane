@@ -5,7 +5,11 @@
 #include <cstdint>
 #include <numeric>
 
+#include <Core/ThaneCommon.h>
+
 namespace Thane{
+    LogStr( DidYouMean, ". Did you mean " );
+
     std::string ToLowercase(std::string text) {
         std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) { return (char)std::tolower(c); });
         return text;
@@ -65,5 +69,13 @@ namespace Thane{
         }
 
         return closest;
+    }
+
+    // The hint at the end of an error, or nothing if there are no names. Capitals make no difference
+    std::string SuggestClosest(const std::string& name, const std::vector<std::string>& names) {
+        const std::string wanted = ToLowercase(name);
+        const auto closest = std::ranges::min_element(names, {}, [&](const std::string& other) { return GetEditDistance(wanted, ToLowercase(other)); });
+
+        return closest == names.end() ? "" : LogStr::DidYouMean + *closest + "?";
     }
 }

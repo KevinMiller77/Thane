@@ -10,4 +10,11 @@ TEST_SUITE("StringOps") {
         CHECK(ToLowercase("B\u00c4ume") == "b\u00c4ume");
         CHECK(ToLowercase("").empty());
     }
+
+    TEST_CASE("The suggestion is the closest one, and capitals make no difference") {
+        CHECK(SuggestClosest("SOFT", { "SLOT", "Soft" }) == ". Did you mean Soft?");
+        CHECK(SuggestClosest("COUT", { "Note", "Count" }) == ". Did you mean Count?");
+        CHECK(SuggestClosest("Sofd", { "Hard", "Soft" }) == ". Did you mean Soft?");
+        CHECK(SuggestClosest("Soft", {}).empty());
+    }
 }

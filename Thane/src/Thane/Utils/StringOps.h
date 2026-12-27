@@ -9,4 +9,5 @@ namespace Thane{
 
     size_t GetEditDistance(const std::string& from, const std::string& to);
     std::string FindClosest(const std::string& name, const std::vector<std::string>& names);
+    std::string SuggestClosest(const std::string& name, const std::vector<std::string>& names);
 }

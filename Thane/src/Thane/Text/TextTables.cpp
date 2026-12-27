@@ -15,8 +15,6 @@
 #include "TextTable.h"
 
 namespace Thane {
-    LogStr( DidYouMean, ". Did you mean " );
-
     static constexpr size_t s_MainLanguage = 0;
 
     struct TextInAllLanguages {
@@ -89,9 +87,7 @@ namespace Thane {
             ids.push_back(known);
 
         std::sort(ids.begin(), ids.end());
-        const std::string closest = FindClosest(id, ids);
-        const std::string hint = closest.empty() ? "" : LogStr::DidYouMean + closest + "?";
-        LOG_ERR("[Text] No text table has the ID %s%s\n", id.c_str(), hint.c_str());
+        LOG_ERR("[Text] No text table has the ID %s%s\n", id.c_str(), SuggestClosest(id, ids).c_str());
     }
 
     static void ReportMissingWords(const std::string& id, const std::string& path, bool hasMainWords) {

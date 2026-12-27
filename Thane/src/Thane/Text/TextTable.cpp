@@ -27,26 +27,17 @@ namespace Thane {
 
     static constexpr size_t s_ShortestWithTwoTypos = 4;
 
-    LogStr( NoTexts,       "Texts must be a map from IDs to their languages" );
-    LogStr( NoData,        "the Data of a text table must be a map with Texts in it" );
-    LogStr( UnknownInData, " isn't known in a text table. Did you mean " );
-    LogStr( NoID,          "an ID is a word. The word Null needs quotes around it" );
-    LogStr( NoLanguages,   " needs its languages, such as { en: Continue }" );
-    LogStr( NoLanguage,    " has a language that isn't a word" );
-    LogStr( WrongNote,     " has a Note that isn't a text" );
-    LogStr( NoCountYet,    " has a Count. Words that depend on a number can't be used yet, so it is left out" );
-    LogStr( Misspelled,    " isn't a language. Did you mean " );
-    LogStr( OnLine,        ", line " );
-    LogStr( Of,            " of " );
-    LogStr( Twice,         " is there twice. The first one is used, in line " );
-    LogStr( NoWords,       " has no words, so it is left out. Write \"\" for an empty text, and put quotes around words with a comma and around the word Null" );
-    LogStr( NoFormsYet,    " has several forms. Words that depend on a number can't be used yet, so this language is left out" );
-    LogStr( NeedsQuotes,   " is left out. Words that begin with {, [ or ! need quotes around them" );
-    LogStr( WouldBeLost,   "it was loaded with mistakes, and what was left out would be lost. Correct them first: " );
-
-    static int GetLine(const YAML::Node& node) {
-        return node.Mark().line + 1;
-    }
+    LogStr( NoTexts,     "Texts must be a map from IDs to their languages" );
+    LogStr( NoData,      "the Data of a text table must be a map with Texts in it" );
+    LogStr( NoLanguages, " needs its languages, such as { en: Continue }" );
+    LogStr( NoLanguage,  " has a language that isn't a word" );
+    LogStr( WrongNote,   " has a Note that isn't a text" );
+    LogStr( NoCountYet,  " has a Count. Words that depend on a number can't be used yet, so it is left out" );
+    LogStr( Misspelled,  " isn't a language" );
+    LogStr( Of,          " of " );
+    LogStr( NoWords,     " has no words, so it is left out. Write \"\" for an empty text, and put quotes around words with a comma and around the word Null" );
+    LogStr( NoFormsYet,  " has several forms. Words that depend on a number can't be used yet, so this language is left out" );
+    LogStr( NeedsQuotes, " is left out. Words that begin with {, [ or ! need quotes around them" );
 
     static bool HasForms(const YAML::Node& words) {
         return words.IsMap() && std::any_of(std::begin(s_Forms), std::end(s_Forms), [&](const char* form) { return words[form].IsDefined(); });
@@ -67,26 +58,8 @@ namespace Thane {
         return key != known && typos <= (key.size() < s_ShortestWithTwoTypos ? 1 : 2);
     }
 
-    // An empty Texts doesn't hide one with texts below it
-    static YAML::Node FindFirstTexts(const YAML::Node& data) {
-        for (const auto& entry : data) {
-            if (ReadText(entry.first) == Str::Texts && !IsMissing(entry.second))
-                return entry.second;
-        }
-
-        return YAML::Node();
-    }
-
-    void TextTable::LogProblem(const YAML::Node& where, const std::string& problem) {
-        const std::string described = GetFilePath().u8string() + LogStr::OnLine + std::to_string(GetLine(where)) + ": " + problem;
-        LOG_ERR("[Text] %s\n", described.c_str());
-
-        if (m_FirstProblem.empty())
-            m_FirstProblem = described;
-    }
-
     std::string TextTable::FindSaveProblem() const {
-        return m_FirstProblem.empty() ? "" : LogStr::WouldBeLost + m_FirstProblem;
+        return m_Mistakes.DescribeSaveProblem();
     }
 
     void TextTable::Serialize(YAML::Node& data) const {
@@ -119,14 +92,14 @@ namespace Thane {
         else if (key != Str::Note && IsMissing(words))
             problem = name + LogStr::NoWords;
         else if (IsTypoOf(key, Str::Note) || IsTypoOf(key, Str::Count))
-            problem = name + LogStr::Misspelled + (IsTypoOf(key, Str::Note) ? Str::Note : Str::Count) + "?";
+            problem = name + LogStr::Misspelled + SuggestClosest(key, { Str::Note, Str::Count });
         else if (HasForms(words))
             problem = name + LogStr::NoFormsYet;
         else if (key != Str::Note && !words.IsScalar())
             problem = name + LogStr::NeedsQuotes;
 
         if (!problem.empty()) {
-            LogProblem(where, problem);
+            m_Mistakes.Log(where, problem);
             return false;
         }
 
@@ -147,11 +120,11 @@ namespace Thane {
             const auto first = linesByKey.find(ToLowercase(key));
 
             if (key.empty())
-                LogProblem(entry.first, text.ID + LogStr::NoLanguage);
+                m_Mistakes.Log(entry.first, text.ID + LogStr::NoLanguage);
             else if (first != linesByKey.end())
-                LogProblem(entry.first, key + LogStr::Of + text.ID + LogStr::Twice + std::to_string(first->second));
+                m_Mistakes.LogTwice(entry.first, key + LogStr::Of + text.ID, first->second);
             else if (LoadEntry(text, key, entry.first, entry.second)) {
-                linesByKey[ToLowercase(key)] = GetLine(entry.first);
+                linesByKey[ToLowercase(key)] = GetLineInFile(entry.first);
                 continue;
             }
 
@@ -167,7 +140,7 @@ namespace Thane {
         if (!data.IsMap())
             throw YAML::RepresentationException(data.Mark(), LogStr::NoData);
 
-        const YAML::Node texts = FindFirstTexts(data);
+        const YAML::Node texts = FindFirstWithValue(data, Str::Texts);
         if (!IsMissing(texts) && !texts.IsMap())
             throw YAML::RepresentationException(texts.Mark(), LogStr::NoTexts);
 
@@ -175,11 +148,11 @@ namespace Thane {
         for (const auto& entry : data) {
             const std::string key = ReadText(entry.first);
             if (key != Str::Texts)
-                LogProblem(entry.first, key + LogStr::UnknownInData + Str::Texts + "?");
+                m_Mistakes.LogUnknownKey(entry.first, data, { Str::Texts });
             else if (lineOfTexts > 0)
-                LogProblem(entry.first, key + LogStr::Twice + std::to_string(lineOfTexts));
+                m_Mistakes.LogTwice(entry.first, key, lineOfTexts);
             else if (!IsMissing(entry.second))
-                lineOfTexts = GetLine(entry.first);
+                lineOfTexts = GetLineInFile(entry.first);
         }
 
         std::map<std::string, int> linesByID;
@@ -189,16 +162,16 @@ namespace Thane {
             const auto first = linesByID.find(id);
 
             if (id.empty())
-                LogProblem(entry.first, LogStr::NoID);
+                m_Mistakes.LogNoID(entry.first);
             else if (first != linesByID.end())
-                LogProblem(entry.first, id + LogStr::Twice + std::to_string(first->second));
+                m_Mistakes.LogTwice(entry.first, id, first->second);
             else if (!entry.second.IsMap())
-                LogProblem(entry.first, id + LogStr::NoLanguages);
+                m_Mistakes.Log(entry.first, id + LogStr::NoLanguages);
             else {
                 TranslatedText text;
                 text.ID = id;
                 if (LoadText(text, entry.second))
-                    linesByID[id] = GetLine(entry.first);
+                    linesByID[id] = GetLineInFile(entry.first);
 
                 const auto [place, isNew] = placesByID.insert({ id, m_Texts.size() });
                 if (isNew)

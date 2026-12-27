@@ -4,6 +4,7 @@
 #include <vector>
 
 #include <Asset/Asset.h>
+#include <Asset/FileMistakes.h>
 
 namespace Thane {
     struct Translation {
@@ -33,11 +34,10 @@ namespace Thane {
     private:
         std::string FindSaveProblem() const override;
 
-        void LogProblem(const YAML::Node& where, const std::string& problem);
         bool LoadText(TranslatedText& text, const YAML::Node& saved);
         bool LoadEntry(TranslatedText& text, const std::string& key, const YAML::Node& where, const YAML::Node& words);
 
         std::vector<TranslatedText> m_Texts;
-        std::string m_FirstProblem;
+        FileMistakes m_Mistakes { *this };
     };
 }

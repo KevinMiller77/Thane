@@ -7,10 +7,9 @@
 #include <Utils/StringOps.h>
 
 namespace Thane {
-    LogStr( Line,       " (line " );
-    LogStr( DidYouMean, ". Did you mean " );
-    LogStr( NoValue,    " has no value \"" );
-    LogStr( LeftOut,    "\", so it is left out" );
+    LogStr( Line,    " (line " );
+    LogStr( NoValue, " has no value \"" );
+    LogStr( LeftOut, "\", so it is left out" );
 
     // Data from a save is a copy, which has no line numbers
     static std::string GetLine(const YAML::Mark& mark) {
@@ -61,8 +60,7 @@ namespace Thane {
             if (std::ranges::find(names, field) != names.end())
                 continue;
 
-            std::string hint = names.empty() ? "" : LogStr::DidYouMean + FindClosest(name, names) + "?";
-            LOG_ERR("[Storage] %s has no field \"%s\"%s%s\n", place.c_str(), name.c_str(), GetLine(entry.first.Mark()).c_str(), hint.c_str());
+            LOG_ERR("[Storage] %s has no field \"%s\"%s%s\n", place.c_str(), name.c_str(), GetLine(entry.first.Mark()).c_str(), SuggestClosest(name, names).c_str());
         }
     }
 }
