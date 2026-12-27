@@ -17,5 +17,6 @@ namespace Thane {
 
     struct VariableChanged {
         std::string Name;
+        std::string SceneName;
     };
 }

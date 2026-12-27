@@ -131,7 +131,8 @@ namespace Thane {
             LOG_WRN("[Storage] The value %s is in %s, but it is listed in %s. Files read only that one\n", name.c_str(), DescribeHome(home).c_str(), DescribeHome(listed).c_str());
     }
 
-    void KnownVariables::OnChange(const StorageHome& home, const std::string& name, const Variables::Value* before, const Variables::Value* now) {
+    // The scene is empty for a storage of every scene
+    void KnownVariables::OnChange(const StorageHome& home, const std::string& scene, const std::string& name, const Variables::Value* before, const Variables::Value* now) {
         const KnownVariable* variable = Find(name);
         if (!variable || !variable->Default)
             return;
@@ -145,7 +146,7 @@ namespace Thane {
 
         const bool isSame = GetUsableValue(name, *variable->Default, before) == GetUsableValue(name, *variable->Default, now);
         if (!isSame && !s_IsReplacing)
-            Events::Send(VariableChanged { name });
+            Events::Send(VariableChanged { name, scene });
     }
 
     // Of a save that was made before one got another name. If several of its names have a value, the newest name counts
@@ -193,7 +194,7 @@ namespace Thane {
             const auto addIfChanged = [&](const std::string& sceneName, Storage& storage) {
                 const Variables::Value value = GetUsableValue(name, *variable.Default, storage.GetValues().FindValue(name));
                 if (value != *variable.Default)
-                    changed[name][sceneName] = value;
+                    changed[{ name, sceneName }] = value;
             };
 
             if (variable.Home.Reach == Reach::EveryScene) {
@@ -206,6 +207,20 @@ namespace Thane {
         }
 
         return changed;
+    }
+
+    // By name, and then by scene
+    std::set<std::pair<std::string, std::string>> KnownVariables::FindDifferent(const ChangedValues& before, const ChangedValues& now) {
+        std::set<std::pair<std::string, std::string>> different;
+        for (const auto& [some, others] : { std::pair(&before, &now), std::pair(&now, &before) }) {
+            for (const auto& [place, value] : *some) {
+                const auto other = others->find(place);
+                if (other == others->end() || other->second != value)
+                    different.insert(place);
+            }
+        }
+
+        return different;
     }
 
     // For a reset or a load, once all of it is in place. When a scene is entered, SceneEntered tells of it
@@ -228,19 +243,8 @@ namespace Thane {
         }
         const ChangedValues now = GetChangedValues();
 
-        std::set<std::string> names;
-        for (const auto& [name, values] : before) {
-            const auto found = now.find(name);
-            if (found == now.end() || found->second != values)
-                names.insert(name);
-        }
-        for (const auto& [name, values] : now) {
-            if (!before.contains(name))
-                names.insert(name);
-        }
-
-        for (const std::string& name : names)
-            Events::Send(VariableChanged { name });
+        for (const auto& [name, scene] : FindDifferent(before, now))
+            Events::Send(VariableChanged { name, scene });
     }
 
     void KnownVariables::Forget() {

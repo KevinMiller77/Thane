@@ -42,8 +42,8 @@ namespace Thane {
     }
 
     Storage::Storage(const StorageHome& home, const std::string& scene) : m_Home(home), m_Scene(scene), m_Entities(CreateScope<StoredEntities>()) {
-        m_Values.SetOnChange([home](const std::string& name, const Variables::Value* before, const Variables::Value* now) {
-            KnownVariables::OnChange(home, name, before, now);
+        m_Values.SetOnChange([home, scene](const std::string& name, const Variables::Value* before, const Variables::Value* now) {
+            KnownVariables::OnChange(home, scene, name, before, now);
         });
     }
 

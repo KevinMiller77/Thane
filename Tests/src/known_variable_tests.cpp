@@ -304,6 +304,26 @@ TEST_SUITE("KnownVariable") {
         CHECK(heard == "Gold+ Laps+ Gold+ ");
     }
 
+    TEST_CASE("A change says which scene it is about, also when several are reset") {
+        Project project("    Gold: { Default: 0 }\n    Lever: { Default: false, Home: { Reach: ThisScene } }\n");
+        std::string heard;
+        const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged& change) { heard += change.Name + ":" + change.SceneName + " "; });
+
+        Storage::Get(Lifetime::Playthrough).GetValues().Set(Str::Gold, 1);
+        for (const char* scene : { Str::Lake, Str::Cave })
+            Storage::GetForScene(scene, Lifetime::Playthrough).GetValues().Set("Lever", true);
+        CHECK(heard == "Gold: Lever:Lake Lever:Cave ");
+
+        heard.clear();
+        Storage::GetForScene(Str::Lake, Lifetime::Playthrough).Reset();
+        CHECK(heard == "Lever:Lake ");
+
+        Storage::GetForScene(Str::Lake, Lifetime::Playthrough).GetValues().Set("Lever", true);
+        heard.clear();
+        Storage::Reset(Lifetime::Playthrough);
+        CHECK(heard == "Gold: Lever:Cave Lever:Lake ");
+    }
+
     TEST_CASE("When a scene is entered a reset sends nothing, but one before it does") {
         Project project("    Gold: { Default: 0 }\n");
         Scenes::Use({ { Str::Cave, [](Scene&) {} } }, Scenes::GetID(Str::Cave));
