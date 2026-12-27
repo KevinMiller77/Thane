@@ -23,6 +23,7 @@
 #include <Graphics/Material.h>
 #include <Prompts/InputPrompts.h>
 #include <Prompts/PromptSet.h>
+#include <Scene/ComponentTypes.h>
 #include <Scene/SceneAsset.h>
 #include <Storage/FieldsYAML.h>
 #include <Tables/DataTable.h>
@@ -42,6 +43,9 @@ namespace Thane {
     Str( Children   );
     Str( EntryPoint );
     Str( IsDefault  );
+    Str( Persistent );
+    Str( Keep       );
+    Str( Forget     );
 
     Str( Points   );
     Str( Row      );
@@ -205,6 +209,58 @@ namespace Thane {
                     const std::string& name = isPrompt(found.Name) ? found.NameWithDigits : found.Name;
                     if (reported.insert(name).second)
                         ReportUnknownPrompt(name, found.ValuesBeside, entry.Path, actions);
+                }
+            });
+        }
+    }
+
+    static void FindComponentNames(const YAML::Node& entities, std::set<std::string>& names) {
+        if (!entities || !entities.IsSequence())
+            return;
+
+        for (const YAML::Node& entity : entities) {
+            if (!entity.IsMap())
+                continue;
+
+            const YAML::Node components = entity[Str::Components];
+            if (components && components.IsMap()) {
+                for (const auto& component : components)
+                    names.insert(ReadText(component.first));
+            }
+
+            FindComponentNames(entity[Str::Children], names);
+        }
+    }
+
+    // The game registers components of its own, and they are only known here if a scene has one
+    static void CheckKeptComponents(const std::filesystem::path& folder, const std::vector<AssetEntry>& assets) {
+        std::map<std::string, YAML::Node> entitiesByPath;
+        std::set<std::string> names;
+
+        ComponentTypes::RegisterEngineTypes();
+        for (const ComponentType& type : ComponentTypes::GetAll())
+            names.insert(type.Name);
+
+        for (const AssetEntry& entry : assets) {
+            YAML::Node data;
+            if (entry.Header.Type != SceneAsset::TypeName || !AssetFile::ReadData(folder / std::filesystem::u8path(entry.Path), data) || !data.IsMap())
+                continue;
+
+            entitiesByPath[entry.Path] = data[Str::Entities];
+            FindComponentNames(data[Str::Entities], names);
+        }
+
+        std::set<std::pair<std::string, std::string>> reported;
+        const std::vector<std::string> known(names.begin(), names.end());
+        for (const auto& [path, entities] : entitiesByPath) {
+            VisitComponents(entities, Str::Persistent, [&, &path = path](const YAML::Node& persistent) {
+                for (const char* word : { Str::Keep, Str::Forget }) {
+                    const YAML::Node chosen = persistent.IsMap() ? persistent[word] : YAML::Node();
+                    for (const YAML::Node& component : chosen) {
+                        const std::string name = ReadText(component);
+                        if (!names.contains(name) && reported.insert({ path, name }).second)
+                            LOG_WRN("[Check] %s: %s has %s, and neither the engine nor a scene has such a component. That is fine if the game registers it%s\n", path.c_str(), word, name.c_str(), SuggestClosest(name, known).c_str());
+                    }
                 }
             });
         }
@@ -374,10 +430,11 @@ namespace Thane {
         return count;
     }
 
-    static void CheckAsset(const AssetEntry& asset, const std::filesystem::path& folder, const AssetRegistry& registry, const CollisionTags& collision, PictureSizes& pictureSizes) {
+    // False if it can't be read at all, so that nothing reads it again and reports it twice
+    static bool CheckAsset(const AssetEntry& asset, const std::filesystem::path& folder, const AssetRegistry& registry, const CollisionTags& collision, PictureSizes& pictureSizes) {
         YAML::Node data;
         if (!AssetFile::ReadData(folder / std::filesystem::u8path(asset.Path), data))
-            return;
+            return false;
 
         std::set<GUID> links;
         FindLinks(data, links);
@@ -418,6 +475,8 @@ namespace Thane {
 
         if (asset.Header.Type == UIStyle::TypeName)
             CheckUIStyle(asset, data);
+
+        return true;
     }
 
     static void CheckProjectLink(const char* what, const GUID& id, const char* type, const AssetRegistry& registry) {
@@ -540,10 +599,14 @@ namespace Thane {
         std::stable_partition(texturesFirst.begin(), texturesFirst.end(), [](const AssetEntry& asset) { return asset.Header.Type == TextureAsset::TypeName; });
 
         PictureSizes pictureSizes;
-        for (const AssetEntry& asset : texturesFirst)
-            CheckAsset(asset, folder, registry, project.Collision, pictureSizes);
+        std::vector<AssetEntry> readable;
+        for (const AssetEntry& asset : texturesFirst) {
+            if (CheckAsset(asset, folder, registry, project.Collision, pictureSizes))
+                readable.push_back(asset);
+        }
 
         CheckDataTables(folder, registry);
+        CheckKeptComponents(folder, readable);
 
         std::vector<std::string> actions = CheckActionSets(folder, registry);
         CheckTextPrompts(folder, registry, actions);

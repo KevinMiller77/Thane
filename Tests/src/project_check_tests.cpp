@@ -176,6 +176,33 @@ TEST_SUITE("ProjectCheck") {
         CHECK(camp.Check() == 1);
     }
 
+    TEST_CASE("Two scenes can't have one name") {
+        Camp camp;
+        camp.Add("Town.thicket", "Scene", s_TreeID, "  Entities: []\n");
+        REQUIRE(SaveFile(camp.Folder / "assets/Old.thicket", Camp::MakeText("Town.thicket", "Scene", s_ShaderID, "  Entities: []\n")));
+        CHECK(camp.Check() == 1);
+        CHECK(camp.HasError("are both a Scene with the code name Town.thicket"));
+    }
+
+    TEST_CASE("Keep and Forget name a component of the engine or of a scene, or there is a warning") {
+        Camp camp;
+        camp.AddTown({ "Persistent: { Name: Chest, Keep: [Transform, Purse, Trnsform] }", "Persistent: { Name: Door, Forget: [Padlok] }", "Purse: { Coins: 3 }" });
+        CHECK(camp.Check() == 0);
+        CHECK(camp.HasWarning("Town.thicket: Keep has Trnsform, and neither the engine nor a scene has such a component. That is fine if the game registers it. Did you mean Transform?"));
+        CHECK(camp.HasWarning("Town.thicket: Forget has Padlok,"));
+        CHECK_FALSE(camp.HasWarning("Keep has Purse"));
+        CHECK_FALSE(camp.HasWarning("Keep has Transform"));
+
+        const WarningLog warnings;
+        camp.AddTown({ "Persistent: { Name: Chest, Keep: [Padlok] }", "Persistent: { Name: Box, Keep: [Padlok] }" });
+        CountProblems(camp.Settings);
+        CHECK(std::count_if(warnings.Warnings.begin(), warnings.Warnings.end(), [](const std::string& warning) { return warning.find("Padlok") != std::string::npos; }) == 1);
+
+        camp.Add("Village.thicket", "Scene", s_SceneID, "  Entities:\n    - Components:\n        Persistent: { Name: Box, Keep: [Padlok] }\n");
+        CountProblems(camp.Settings);
+        CHECK(ContainsText(warnings.Warnings, "Village.thicket: Keep has Padlok,"));
+    }
+
     TEST_CASE("The collision tags of shapes have to be in the project") {
         Camp camp;
         camp.Add("Pond.thebble", "Sprite", s_TreeID, std::string(s_PlainSprite) + "  Colliders:\n    - {Type: Circle, Tag: Water, Points: [[1, 1]], Radius: 1}\n    - {Type: Circle, Tag: Solid, Points: [[1, 1]], Radius: 1}\n");
