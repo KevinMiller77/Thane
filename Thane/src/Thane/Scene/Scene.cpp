@@ -620,7 +620,7 @@ namespace Thane {
 			Renderer2D::DrawQuad(position, scale, world.Rotation, asset->GetTexture(), sprite.TilingFactor, sprite.Color, sprite.FlipX, sprite.FlipY, (int)entity.GetID());
 
 			if (ShapeOutlines::IsEnabled())
-				ShapeOutlines::DrawSprite(*asset, world, sprite.FlipX, sprite.FlipY);
+				ShapeOutlines::DrawSprite(entity, *asset, world, sprite.FlipX, sprite.FlipY);
 		}
 		else if (sprite.Texture)
 			Renderer2D::DrawQuad(world.Translation, world.Scale, world.Rotation, sprite.Texture, sprite.TilingFactor, sprite.Color, sprite.FlipX, sprite.FlipY, (int)entity.GetID());

@@ -11,6 +11,7 @@ namespace Thane {
 
     static bool s_Enabled = false;
 
+    static const Vec4f s_UnusedColor = { 0.5f, 0.5f, 0.5f, 1.0f };
     static const Vec4f s_TagColors[] = {
         { 0.7f, 0.5f, 1.0f, 1.0f },
         { 1.0f, 0.9f, 0.1f, 1.0f },
@@ -29,14 +30,18 @@ namespace Thane {
         return s_TagColors[sum % std::size(s_TagColors)];
     }
 
-    static void DrawOutline(const Collider2D& collider, const TransformComponent& world, const std::function<Vec2f(const Vec2f&)>& placePoint) {
+    // Gray for a shape that nothing uses, because the entity lacks the component for it
+    Vec4f ShapeOutlines::GetSpriteShapeColor(Entity entity, const Collider2D& shape) {
+        return entity.HasComponent<SpriteColliderComponent>() ? GetTagColor(shape.Tag) : s_UnusedColor;
+    }
+
+    static void DrawOutline(const Collider2D& collider, Vec4f color, const TransformComponent& world, const std::function<Vec2f(const Vec2f&)>& placePoint) {
         std::vector<Vec3f> corners;
         for (const Vec2f& point : collider.Shape.GetOutline()) {
             Vec2f local = placePoint(point);
             corners.push_back(world.Translation + Quat(world.Rotation).Rotate({ local.X * world.Scale.X, local.Y * world.Scale.Y, 0.0f }));
         }
 
-        Vec4f color = GetTagColor(collider.Tag);
         if (!collider.Enabled)
             color.W = s_SwitchedOffAlpha;
 
@@ -52,14 +57,14 @@ namespace Thane {
         return s_Enabled;
     }
 
-    void ShapeOutlines::DrawSprite(const Sprite& sprite, const TransformComponent& world, bool flipX, bool flipY) {
+    void ShapeOutlines::DrawSprite(Entity entity, const Sprite& sprite, const TransformComponent& world, bool flipX, bool flipY) {
         for (const Collider2D& collider : sprite.GetColliders())
-            DrawOutline(collider, world, [&](const Vec2f& pixel) { return sprite.GetPixelFromPivot(pixel, flipX, flipY); });
+            DrawOutline(collider, GetSpriteShapeColor(entity, collider), world, [&](const Vec2f& pixel) { return sprite.GetPixelFromPivot(pixel, flipX, flipY); });
     }
 
     void ShapeOutlines::DrawCollider(const ColliderComponent2D& component, const TransformComponent& world) {
         for (const Collider2D& collider : component.GetColliders())
-            DrawOutline(collider, world, [](const Vec2f& point) { return point; });
+            DrawOutline(collider, GetTagColor(collider.Tag), world, [](const Vec2f& point) { return point; });
     }
 
     void ShapeOutlines::DrawTiles(const TileMap& map, const TileMapLayer& layer, const TransformComponent& world) {
@@ -70,7 +75,7 @@ namespace Thane {
                     continue;
 
                 for (const Collider2D& collider : map.GetTileSet()->GetColliders((uint32_t)tile))
-                    DrawOutline(collider, world, [&](const Vec2f& pixel) { return map.GetPixelFromCorner(x, y, pixel); });
+                    DrawOutline(collider, GetTagColor(collider.Tag), world, [&](const Vec2f& pixel) { return map.GetPixelFromCorner(x, y, pixel); });
             }
         }
     }
@@ -79,7 +84,7 @@ namespace Thane {
         for (const CollisionShape2D& wall : GetEdgeWalls(map, component)) {
             Collider2D collider = { wall, component.EdgeTag };
             collider.Enabled = component.Enabled;
-            DrawOutline(collider, world, [](const Vec2f& point) { return point; });
+            DrawOutline(collider, GetTagColor(collider.Tag), world, [](const Vec2f& point) { return point; });
         }
     }
 }
