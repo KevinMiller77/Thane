@@ -1,0 +1,31 @@
+#pragma once
+
+#include <cstddef>
+#include <string>
+#include <vector>
+
+#include <Core/ThaneInternal.h>
+
+namespace Thane {
+    struct Language {
+        std::string Code;
+        std::string Name;
+
+        bool operator==(const Language& other) const = default;
+    };
+
+    struct LanguageChanged {};
+
+    class Languages {
+    public:
+        static void Set(const std::string& code);
+
+        static const Language& GetCurrent();
+        static const std::vector<Language>& GetAll();
+
+        static std::vector<std::string> FindProblems(const std::vector<Language>& languages);
+
+    THANE_INTERNAL:
+        static bool Use(const std::vector<Language>& languages, const std::string& computerLanguage);
+    };
+}

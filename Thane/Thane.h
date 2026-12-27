@@ -52,6 +52,7 @@
 #include <Storage/StorageSnapshot.h>
 #include <Storage/Variables.h>
 
+#include <Text/Languages.h>
 #include <Text/Text.h>
 
 #include <Utils/Timer.h>

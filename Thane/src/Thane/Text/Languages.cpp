@@ -1,0 +1,158 @@
+#include "Languages.h"
+
+#include <algorithm>
+#include <functional>
+#include <iterator>
+#include <optional>
+#include <set>
+#include <string_view>
+
+#include <Core/ThaneCommon.h>
+#include <Events/Events.h>
+#include <Utils/Logging.h>
+#include <Utils/StringOps.h>
+
+namespace Thane {
+    Str( en      );
+    Str( English );
+
+    LogStr( NoCode,    "a language needs a Code, such as en or pt-BR" );
+    LogStr( WrongCode, " isn't the code of a language. It has only letters, digits and -, such as pt-BR" );
+    LogStr( NoName,    " needs a Name, for the menu where the player chooses" );
+    LogStr( Twice,     " is there twice" );
+
+    static constexpr char s_InEachCode[] = "abcdefghijklmnopqrstuvwxyz0123456789-";
+
+    struct OtherCodes {
+        std::string_view Code;
+        std::string_view InFull;
+        std::string_view CountsAs;
+    };
+
+    static constexpr OtherCodes s_OtherCodes[] = {
+        { "zh-cn", "zh-hans-cn", "zh-hans" },
+        { "zh-sg", "zh-hans-sg", "zh-hans" },
+        { "zh-tw", "zh-hant-tw", "zh-hant" },
+        { "zh-hk", "zh-hant-hk", "zh-hant" },
+        { "zh-mo", "zh-hant-mo", "zh-hant" },
+
+        { "nb", "nb", "no" },
+        { "nn", "nn", "no" }
+    };
+
+    static const std::vector<Language> s_WithoutProject = { { Str::en, Str::English } };
+
+    static std::vector<Language> s_Languages = s_WithoutProject;
+    static size_t s_Current = 0;
+
+    static std::optional<size_t> FindIndex(const std::vector<Language>& languages, const std::function<bool(const std::string&)>& isWanted) {
+        const auto found = std::find_if(languages.begin(), languages.end(), [&](const Language& language) { return isWanted(ToLowercase(language.Code)); });
+        return found != languages.end() ? std::optional<size_t>(found - languages.begin()) : std::nullopt;
+    }
+
+    static std::optional<size_t> FindIndexByCode(const std::vector<Language>& languages, const std::string& code) {
+        return FindIndex(languages, [wanted = ToLowercase(code)](const std::string& known) { return known == wanted; });
+    }
+
+    static const std::string& FindClosestCode(const std::vector<Language>& languages, const std::string& code) {
+        std::vector<std::string> codes;
+        for (const Language& language : languages)
+            codes.push_back(ToLowercase(language.Code));
+
+        const std::string closest = FindClosest(ToLowercase(code), codes);
+        return languages[*FindIndexByCode(languages, closest)].Code;
+    }
+
+    static OtherCodes FindOtherCodes(const std::string& code) {
+        const auto found = std::find_if(std::begin(s_OtherCodes), std::end(s_OtherCodes), [&](const OtherCodes& other) { return other.Code == code; });
+        return found != std::end(s_OtherCodes) ? *found : OtherCodes { code, code, "" };
+    }
+
+    static std::string FindBroaderCode(const std::string& code) {
+        const size_t lastPart = code.rfind('-');
+        return lastPart != std::string::npos ? code.substr(0, lastPart) : std::string(FindOtherCodes(code).CountsAs);
+    }
+
+    // The order of s_OtherCodes decides, not that of the project. So nb wins over nn
+    static std::optional<size_t> FindIndexCountingAs(const std::vector<Language>& languages, const std::string& code) {
+        for (const OtherCodes& other : s_OtherCodes) {
+            if (other.CountsAs != code)
+                continue;
+
+            if (const std::optional<size_t> found = FindIndex(languages, [&](const std::string& known) { return known == other.Code || known == other.InFull; }))
+                return found;
+        }
+
+        return std::nullopt;
+    }
+
+    // zh-TW looks for zh-Hant-TW, then zh-Hant, then zh. In the project, zh-TW counts as each of the first two
+    static size_t FindStartLanguage(const std::vector<Language>& languages, const std::string& computerLanguage) {
+        if (const std::optional<size_t> exact = FindIndexByCode(languages, computerLanguage))
+            return *exact;
+
+        for (std::string code(FindOtherCodes(ToLowercase(computerLanguage)).InFull); !code.empty(); code = FindBroaderCode(code)) {
+            if (const std::optional<size_t> found = FindIndex(languages, [&](const std::string& known) { return FindOtherCodes(known).InFull == code; }))
+                return *found;
+            if (const std::optional<size_t> found = FindIndexCountingAs(languages, code))
+                return *found;
+        }
+
+        return 0;
+    }
+
+    std::vector<std::string> Languages::FindProblems(const std::vector<Language>& languages) {
+        std::vector<std::string> problems;
+        std::set<std::string> codes;
+
+        for (const Language& language : languages) {
+            const std::string code = ToLowercase(language.Code);
+            if (code.empty())
+                problems.push_back(LogStr::NoCode);
+            else if (code.find_first_not_of(s_InEachCode) != std::string::npos)
+                problems.push_back(language.Code + LogStr::WrongCode);
+            else if (!codes.insert(code).second)
+                problems.push_back(language.Code + LogStr::Twice);
+            else if (language.Name.empty())
+                problems.push_back(language.Code + LogStr::NoName);
+        }
+
+        return problems;
+    }
+
+    bool Languages::Use(const std::vector<Language>& languages, const std::string& computerLanguage) {
+        const std::vector<std::string> problems = FindProblems(languages);
+        for (const std::string& problem : problems)
+            LOG_ERR("[Text] These languages aren't used: %s\n", problem.c_str());
+
+        if (!problems.empty())
+            return false;
+
+        s_Languages = languages.empty() ? s_WithoutProject : languages;
+        s_Current = FindStartLanguage(s_Languages, computerLanguage);
+
+        return true;
+    }
+
+    void Languages::Set(const std::string& code) {
+        const std::optional<size_t> wanted = FindIndexByCode(s_Languages, code);
+        if (!wanted) {
+            LOG_ERR("[Text] The project has no language %s. Did you mean %s?\n", code.c_str(), FindClosestCode(s_Languages, code).c_str());
+            return;
+        }
+
+        if (*wanted == s_Current)
+            return;
+
+        s_Current = *wanted;
+        Events::Send(LanguageChanged());
+    }
+
+    const Language& Languages::GetCurrent() {
+        return s_Languages[s_Current];
+    }
+
+    const std::vector<Language>& Languages::GetAll() {
+        return s_Languages;
+    }
+}

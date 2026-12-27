@@ -14,6 +14,7 @@ namespace {
     template<typename T> concept OpensAsset        = requires(T& asset) { asset.SetID(Thane::GUID()); };
     template<typename T> concept OpensFont         = requires { T::UseFallbacks(std::vector<Thane::GUID>()); } || requires { T::UseSettings(0, 0); };
     template<typename T> concept OpensScreen      = requires(T& screen) { screen.Update(); };
+    template<typename T> concept OpensLanguages   = requires { T::Use(std::vector<Language>(), std::string()); };
 
     static_assert(!OpensActions<Actions>);
     static_assert(!OpensAppStates<AppStates>);
@@ -25,4 +26,5 @@ namespace {
     static_assert(!OpensAsset<Asset>);
     static_assert(!OpensFont<Font>);
     static_assert(!OpensScreen<Screen>);
+    static_assert(!OpensLanguages<Languages>);
 }
