@@ -403,8 +403,9 @@ namespace Thane {
 
                 ts = std::max(ts - std::exchange(m_RequestSeconds, 0.0f), 0.0f);
 
-                Actions::SetMinimized(window->IsMinimized());
-                if (!window->IsMinimized())
+                const bool isShown = !window->IsMinimized();
+                Actions::SetMinimized(!isShown);
+                if (isShown)
                 {
                     Actions::Update(ts);
                     ts = m_Pacer.Next(ts, window->GetRefreshInterval(), window->IsVSync());
@@ -428,7 +429,11 @@ namespace Thane {
                         RendererConfig::BeginMainPass(false, {});
                         RendererConfig::Commit();
                     }
+                }
 
+                frame.StartNext();
+                if (isShown)
+                {
                     if (running)
                         ApplyRequests();
 

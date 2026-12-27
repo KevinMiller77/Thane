@@ -208,6 +208,7 @@ TEST_SUITE("Script timers") {
         Scenes::Switch(Str::House);
         CHECK(RunFrame(0.0f).empty());
         REQUIRE(Scenes::GetCurrent()->FindPersistent("Hero"));
+        CHECK(RunFrame(5.0f).empty());
         CHECK(RunFrame(0.75f).empty());
         CHECK(RunFrame(0.25f) == "a");
     }

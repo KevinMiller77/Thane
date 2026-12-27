@@ -144,7 +144,7 @@ TEST_SUITE("Scene timers") {
         CHECK(Game::RunFrame(ts).empty());
     }
 
-    TEST_CASE("A scene that is still built can start one, and one without a function is an error there too") {
+    TEST_CASE("A scene that is still built can start one, which doesn't count the frame that ends there, and one without a function is an error there too") {
         Game game;
         ErrorLog errors;
         s_BuildHouse = [](Scene& scene) {
@@ -154,6 +154,7 @@ TEST_SUITE("Scene timers") {
         Scenes::Switch(Str::House);
         Game::RunFrame(0.0f);
         CHECK(errors.Errors.size() == 1);
+        CHECK(Game::RunFrame(1.0f).empty());
         CHECK(Game::RunFrame(1.0f) == "a");
     }
 

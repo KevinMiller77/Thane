@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <string>
+#include <utility>
 
 #include <Thane.h>
 #include <Core/AppSteps.h>
@@ -127,12 +128,13 @@ TEST_SUITE("State timers") {
         CHECK(RunFrame(5.0f).empty());
     }
 
-    TEST_CASE("What starts in OnAttach or in a step counts from the next frame") {
+    TEST_CASE("What starts in OnAttach or in a step doesn't count the frame that ends or runs there") {
         Game game;
         Ref<Menu> menu = CreateRef<Menu>();
         menu->OnStart = [&] { menu->Wait(0.25f, Note('a')); };
         AppStates::Push(menu);
-        RunFrame(0.0f);
+        CHECK(RunFrame(0.0f).empty());
+        CHECK(RunFrame(0.25f) == "u");
 
         TimeHandle inStep;
         menu->OnStep = [&] { inStep = menu->Wait(0.25f, [] {}); };
@@ -208,7 +210,39 @@ TEST_SUITE("State timers") {
             check(isOverlay, "suptu", [](Menu& below, Menu& popped, const auto& pop) { popped.Repeat(1.0f, pop); });
             check(isOverlay, "suuptu", [](Menu& below, Menu& popped, const auto& pop) { popped.OnFrame = pop; });
             check(isOverlay, "psutu", [](Menu& below, Menu& popped, const auto& pop) { popped.OnStep = pop; });
-            check(isOverlay, "psutu", [](Menu& below, Menu& popped, const auto& pop) { below.OnStep = pop; });
+            check(isOverlay, "psutu", [](Menu& below, Menu& popped, const auto& pop) {
+                popped.OnStep = Note('x');
+                below.OnStep = pop;
+            });
+        }
+    }
+
+    TEST_CASE("A layer that is pushed while others run starts with the next step or update, and each of them runs once") {
+        for (bool isInStep : { false, true }) {
+            LayerStack stack;
+            Ref<Menu> below = CreateRef<Menu>(), pushed = CreateRef<Menu>(), above = CreateRef<Menu>();
+            stack.PushLayer(below);
+            stack.PushOverlay(above);
+            above->OnStep = Note('s');
+            above->OnFrame = Note('a');
+            pushed->OnStep = Note('n');
+            pushed->OnFrame = Note('m');
+
+            bool hasPushed = false;
+            (isInStep ? below->OnStep : below->OnFrame) = [&] {
+                if (!std::exchange(hasPushed, true))
+                    stack.PushLayer(pushed);
+            };
+
+            s_Heard.clear();
+            stack.RunFixedUpdate(1.0f);
+            stack.RunUpdate(1.0f);
+            CHECK(s_Heard == (isInStep ? "suumua" : "suua"));
+
+            s_Heard.clear();
+            stack.RunFixedUpdate(1.0f);
+            stack.RunUpdate(1.0f);
+            CHECK(s_Heard == "nsuumua");
         }
     }
 }

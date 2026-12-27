@@ -8,6 +8,8 @@ namespace Thane {
         AppFrame();
         ~AppFrame();
 
+        void StartNext() const;
+
         AppFrame(const AppFrame&) = delete;
         AppFrame& operator=(const AppFrame&) = delete;
 

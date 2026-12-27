@@ -9,6 +9,11 @@ namespace Thane {
         s_RunningNumber = ++s_LastNumber;
     }
 
+    // The window measures a frame once all of it is over. What starts after this has seen none of the next one either
+    void AppFrame::StartNext() const {
+        s_RunningNumber = s_LastNumber + 1;
+    }
+
     AppFrame::~AppFrame() {
         s_RunningNumber = 0;
     }

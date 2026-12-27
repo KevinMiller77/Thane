@@ -13,6 +13,8 @@ inline void RunAppFrame(float ts, float step, uint32 maxSteps, const std::functi
 
     Thane::Scenes::OnUpdate(ts);
     Thane::AppStates::OnUpdate(ts);
+
+    frame.StartNext();
     Thane::Scenes::ApplySwitch();
     Thane::AppStates::ApplyChanges();
 }
