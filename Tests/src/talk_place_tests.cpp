@@ -285,16 +285,26 @@ TEST_SUITE("Talk place") {
         CHECK(runWith("- { Say: Z }\n- Say: Last\n", "- Say: S\n") == "start Z Last end ");
     }
 
+    TEST_CASE("In a save it is short, because what is as usual isn't written") {
+        Game game;
+        const Talk talk = Game::Start({ { "Start", "- { Then: [{ Say: A, Once: ThisTalk }], If: { IsOpen: true } }\n" } });
+        game.RunFrame();
+        CHECK(Save(talk.GetPlace()) == "Place:\n  Dialogue: Smith\n  Levels:\n    - Part: Start\n      Step: A\n    - Kind: Then\n      Step: A\n      IsAgain: true\n  UsedUp:\n    Smith:\n      - A");
+
+        CHECK(SaveAndLoad(TalkPlace()).IsEmpty());
+        CHECK(Load("Place: {}").IsEmpty());
+        CHECK(Load("Place: { Dialogue: Smith }").IsEmpty());
+        CHECK_THROWS_AS(Load("Place: { Dialogue: Smith, Levels: 3 }"), YAML::Exception);
+    }
+
     TEST_CASE("One of another dialogue is an error, and an empty one is the start") {
         Game game;
-        TalkPlace place = Game::Start({ { "Start", "- Say: A\n- Say: B\n" } }).GetPlace();
-        CHECK_FALSE(place.IsEmpty());
+        CHECK_FALSE(Game::Start({ { "Start", "- Say: A\n- Say: B\n" } }).GetPlace().IsEmpty());
         CHECK(Talk().GetPlace().IsEmpty());
         CHECK(game.RunOn(Game::Start({ { "Start", "- Say: A\n" } }, TalkPlace())).ends_with("A end "));
 
-        place.Dialogue = "Baker";
         const ErrorLog log;
-        const Talk talk = Game::Start({ { "Start", "- Say: A\n" } }, place);
+        const Talk talk = Game::Start({ { "Start", "- Say: A\n" } }, Load("Place: { Dialogue: Baker, Levels: [{ Part: Start }] }"));
         CHECK(game.RunOn(talk) == "start A end ");
         REQUIRE(log.Errors.size() == 1);
         CHECK(log.Errors[0].find("The place is one of Baker, so Smith begins at its start") != std::string::npos);

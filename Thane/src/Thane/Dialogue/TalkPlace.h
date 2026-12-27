@@ -1,33 +1,30 @@
 #pragma once
 
-#include <map>
-#include <string>
-#include <vector>
+#include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
+
+namespace YAML {
+    class Node;
+}
 
 namespace Thane {
-    enum class TalkFrameKind { Part, Then, Else, List, Answer, Effects };
+    struct TalkPlaceFields;
 
-    enum class EffectsLeft { None, JumpOrVisit, Send, All };
+    class TalkPlace {
+    public:
+        TalkPlace() = default;
 
-    struct TalkPlaceLevel {
-        TalkFrameKind Kind = TalkFrameKind::Part;
-        std::string OtherDialogue;
-        std::string Part;
-        std::string Answer;
-        int Number = 0;
+        bool IsEmpty() const { return !m_Fields; }
 
-        std::string Step;
-        int SameBefore = 0;
-        bool IsAgain = false;
+        void Save(YAML::Node& data) const;
+        void Load(const YAML::Node& data);
 
-        EffectsLeft Left = EffectsLeft::None;
-    };
+    THANE_INTERNAL:
+        explicit TalkPlace(const TalkPlaceFields& fields);
 
-    struct TalkPlace {
-        std::string Dialogue;
-        std::vector<TalkPlaceLevel> Levels;
-        std::map<std::string, std::vector<std::string>> UsedUp;
+        const TalkPlaceFields& GetFields() const { return *m_Fields; }
 
-        bool IsEmpty() const { return Levels.empty(); }
+    private:
+        Ref<const TalkPlaceFields> m_Fields;
     };
 }

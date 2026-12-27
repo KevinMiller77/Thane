@@ -599,7 +599,7 @@ namespace Thane {
         if (!m_BeganAt.IsEmpty())
             return m_BeganAt;
 
-        TalkPlace place { m_Name, {}, m_UsedUp };
+        TalkPlaceFields place { m_Name, {}, m_UsedUp };
         const std::vector<TalkFrame>& frames = m_FramesAtLine.empty() ? m_Frames : m_FramesAtLine;
         std::string inside;
         for (auto it = frames.rbegin(); it != frames.rend(); ++it) {
@@ -632,7 +632,7 @@ namespace Thane {
         else if (m_IsWaiting)
             place.Levels.back().Left = EffectsLeft::Send;
 
-        return place;
+        return TalkPlace(place);
     }
 
     // How many steps are done before it goes on there. Nothing if the step is gone
@@ -706,14 +706,15 @@ namespace Thane {
 
     // From the lowest level up, so each one finds its step in the one below. If one is gone, all above it is gone too
     void RunningTalk::BeginAt(const TalkPlace& place) {
-        if (place.Dialogue != m_Name) {
-            LOG_ERR("[Dialogue] The place is one of %s, so %s begins at its start\n", place.Dialogue.c_str(), m_Name.c_str());
+        const TalkPlaceFields& fields = place.GetFields();
+        if (fields.Dialogue != m_Name) {
+            LOG_ERR("[Dialogue] The place is one of %s, so %s begins at its start\n", fields.Dialogue.c_str(), m_Name.c_str());
             return;
         }
 
         const std::vector<TalkFrame> start = std::exchange(m_Frames, {});
-        m_UsedUp = place.UsedUp;
-        for (const TalkPlaceLevel& level : place.Levels) {
+        m_UsedUp = fields.UsedUp;
+        for (const TalkPlaceLevel& level : fields.Levels) {
             std::optional<TalkFrame> frame = FindFrame(level);
             const std::optional<size_t> next = frame ? FindNextNumber(*frame->Steps, level) : std::nullopt;
             if (!next) {

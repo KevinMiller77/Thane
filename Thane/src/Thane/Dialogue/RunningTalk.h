@@ -12,6 +12,7 @@
 #include <Dialogue/DialogueMemory.h>
 #include <Dialogue/DialogueStep.h>
 #include <Dialogue/Talk.h>
+#include <Dialogue/TalkPlaceFields.h>
 #include <Scene/OwnedFunction.h>
 
 namespace Thane {
