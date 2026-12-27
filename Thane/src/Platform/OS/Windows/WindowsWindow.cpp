@@ -14,6 +14,7 @@
 #include <Thane_pch.h>
 
 #include <chrono>
+#include <cmath>
 #include <optional>
 
 
@@ -87,10 +88,46 @@ namespace Thane{
         }
     }
 
+    // 1.5 on a screen at 150%. Games give and get sizes and places in points, as on the Mac, and only what is drawn is in real pixels
+    static float FindRealPixelsPerPoint(HWND hWnd) {
+        const UINT dpi = GetDpiForWindow(hWnd);
+        return dpi > 0 ? (float)dpi / USER_DEFAULT_SCREEN_DPI : 1.0f;
+    }
+
+    static void KeepSize(HWND hWnd, uint32 realWidth, uint32 realHeight) {
+        const float realPixelsPerPoint = FindRealPixelsPerPoint(hWnd);
+
+        WindowsWindow::data.realWidth = realWidth;
+        WindowsWindow::data.realHeight = realHeight;
+        WindowsWindow::data.width = (uint32)std::lround(realWidth / realPixelsPerPoint);
+        WindowsWindow::data.height = (uint32)std::lround(realHeight / realPixelsPerPoint);
+    }
+
+    static void SendSize(HWND hWnd, uint32 realWidth, uint32 realHeight) {
+        KeepSize(hWnd, realWidth, realHeight);
+
+        WindowResizeEvent event({ WindowsWindow::data.width, WindowsWindow::data.height });
+        WindowsWindow::data.EventCallback(event);
+    }
+
+    // Windows says where the window goes on a screen with another scale. In fullscreen it fills that screen. The size is told anyway, because as many real pixels can be another size in points now
+    static void FitToScreen(HWND hWnd, RECT wanted) {
+        MONITORINFO monitor = { sizeof(MONITORINFO) };
+        if (WindowsWindow::data.fullscreen && GetMonitorInfo(MonitorFromRect(&wanted, MONITOR_DEFAULTTONEAREST), &monitor))
+            wanted = monitor.rcMonitor;
+
+        SetWindowPos(hWnd, nullptr, wanted.left, wanted.top, wanted.right - wanted.left, wanted.bottom - wanted.top, SWP_NOZORDER | SWP_NOACTIVATE);
+
+        RECT client;
+        if (!IsIconic(hWnd) && GetClientRect(hWnd, &client))
+            SendSize(hWnd, client.right, client.bottom);
+    }
+
     static void SendMousePlace(HWND hWnd, LPARAM lParam) {
         AskWhenMouseLeaves(hWnd);
 
-        MouseMovedEvent event(Vec2f((float)GET_X_LPARAM(lParam), (float)GET_Y_LPARAM(lParam)));
+        const Vec2f inRealPixels = { (float)GET_X_LPARAM(lParam), (float)GET_Y_LPARAM(lParam) };
+        MouseMovedEvent event(inRealPixels / FindRealPixelsPerPoint(hWnd));
         winRef->data.EventCallback(event);
     }
 
@@ -211,10 +248,11 @@ namespace Thane{
                 if (wParam == SIZE_MINIMIZED)
                     break;
 
-                winRef->data.width = LOWORD(lParam);
-                winRef->data.height = HIWORD(lParam);
-                WindowResizeEvent event({LOWORD(lParam), HIWORD(lParam)});
-                winRef->data.EventCallback(event);
+                SendSize(hWnd, LOWORD(lParam), HIWORD(lParam));
+                break;
+            }
+            case WM_DPICHANGED: {
+                FitToScreen(hWnd, *(const RECT*)lParam);
                 break;
             }
             case WM_MOVING: {
@@ -298,6 +336,7 @@ namespace Thane{
         SetEventCallback(inf.EventCallback);
 
         LOG_INF("[Windows] Creating window\n");
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         LPCSTR WNDCLASS_NAME_CSTR = "ThaneWindowClass";
         const wchar_t WNDCLASS_NAME[] = L"ThaneWindowClass";
@@ -337,6 +376,9 @@ namespace Thane{
             exit(1);
         }
 
+        const float realPixelsPerPoint = GetRealPixelsPerPoint();
+        KeepSize(s_WindowHandle, (uint32)std::lround(inf.Width * realPixelsPerPoint), (uint32)std::lround(inf.Height * realPixelsPerPoint));
+
         s_HidGamepads = &m_HidGamepads;
         m_HidGamepads.Listen(s_WindowHandle);
 
@@ -347,7 +389,7 @@ namespace Thane{
         
         LockWindowUpdate(NULL);
 
-        SetWindowSize(data.width, data.height);
+        SetSizeInRealPixels(data.realWidth, data.realHeight);
 
         // Default to VSycnc on
         SetVSync(true);
@@ -373,7 +415,7 @@ namespace Thane{
 
         // The frame's thickness changes, so the size is applied again to keep the client area
         SetWindowStyleVar(WS_MAXIMIZEBOX | WS_THICKFRAME, resizeable);
-        SetWindowSize(data.width, data.height);
+        SetSizeInRealPixels(data.realWidth, data.realHeight);
     }
 
     
@@ -383,12 +425,14 @@ namespace Thane{
         int windowHeight = GetDeviceCaps(hdc, VERTRES);
         ReleaseDC(s_WindowHandle, hdc);
 
-        return Vec2u(windowWidth, windowHeight);
+        const float realPixelsPerPoint = GetRealPixelsPerPoint();
+        return Vec2u((uint32)(windowWidth / realPixelsPerPoint), (uint32)(windowHeight / realPixelsPerPoint));
     }
 
 
+    // Back to a window it first goes to the screen where that was, and then gets its size. The other way round Windows would scale the size once more
     void WindowsWindow::ToggleFullscreen()
-    {    
+    {
         if (!data.fullscreen) {
 
             RECT rect;
@@ -421,6 +465,9 @@ namespace Thane{
                 data.fullscreen = true;
             }
         } else {
+            constexpr UINT OnlyMove = SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE;
+            SetWindowPos(s_WindowHandle, nullptr, data.posX, data.posY, 0, 0, OnlyMove);
+
             SetWindowLongPtr(s_WindowHandle, GWL_STYLE, WindowedStyle());
             bool err = !SetWindowPos(s_WindowHandle, data.floating ? HWND_TOPMOST : HWND_NOTOPMOST,
                 data.posX, data.posY, data.w_width, data.w_height,
@@ -515,7 +562,7 @@ namespace Thane{
         } else {
             SetWindowLong(s_WindowHandle, GWL_STYLE, WS_VISIBLE | WS_POPUP);
         }
-        SetWindowSize(data.width, data.height);
+        SetSizeInRealPixels(data.realWidth, data.realHeight);
 
         data.decorated = enabled;
     }
@@ -583,7 +630,23 @@ namespace Thane{
     }
 
     
+    float WindowsWindow::GetRealPixelsPerPoint() const
+    {
+        return FindRealPixelsPerPoint(s_WindowHandle);
+    }
+
+    Vec2u WindowsWindow::GetSizeInRealPixels() const
+    {
+        return { data.realWidth, data.realHeight };
+    }
+
     void WindowsWindow::SetWindowSize(uint32 width, uint32 height)
+    {
+        const float realPixelsPerPoint = GetRealPixelsPerPoint();
+        SetSizeInRealPixels((uint32)std::lround(width * realPixelsPerPoint), (uint32)std::lround(height * realPixelsPerPoint));
+    }
+
+    void WindowsWindow::SetSizeInRealPixels(uint32 width, uint32 height)
     {
         RECT rect;
         if (!GetWindowRect(s_WindowHandle, &rect)) {
@@ -595,7 +658,7 @@ namespace Thane{
         data.posY = rect.top;
 
         RECT outer = { 0, 0, (LONG)width, (LONG)height };
-        AdjustWindowRectEx(&outer, (DWORD)GetWindowLong(s_WindowHandle, GWL_STYLE), FALSE, (DWORD)GetWindowLong(s_WindowHandle, GWL_EXSTYLE));
+        AdjustWindowRectExForDpi(&outer, (DWORD)GetWindowLong(s_WindowHandle, GWL_STYLE), FALSE, (DWORD)GetWindowLong(s_WindowHandle, GWL_EXSTYLE), GetDpiForWindow(s_WindowHandle));
 
         HWND windowTopOrTopmost = data.floating ? HWND_TOPMOST : HWND_TOP;
         bool err = !SetWindowPos(s_WindowHandle,  windowTopOrTopmost,
@@ -607,8 +670,7 @@ namespace Thane{
             return;
         }
 
-        data.width = width;
-        data.height = height;
+        KeepSize(s_WindowHandle, width, height);
     }
 
     void WindowsWindow::UpdateWindowAttribs() {
@@ -617,7 +679,7 @@ namespace Thane{
         SetTransparentFramebuffer(data.transparent);
 
         // Setting win size also sets floating info
-        SetWindowSize(data.width, data.height);
+        SetSizeInRealPixels(data.realWidth, data.realHeight);
     }  
 
     void WindowsWindow::ShutDown()
@@ -761,12 +823,13 @@ namespace Thane{
             return Vec2f();
         }
 
-        return Vec2f((float)point.x, (float)point.y);
+        return Vec2f((float)point.x, (float)point.y) / FindRealPixelsPerPoint(s_WindowHandle);
     }
 
     void WindowsInput::SetMousePosInt(Vec2f pos)
     {
-        POINT point = { (LONG)pos.X, (LONG)pos.Y };
+        const Vec2f inRealPixels = pos * FindRealPixelsPerPoint(s_WindowHandle);
+        POINT point = { (LONG)inRealPixels.X, (LONG)inRealPixels.Y };
         if (!ClientToScreen(s_WindowHandle, &point) || !SetCursorPos(point.x, point.y)) {
             HandleError_Int();
             return;
@@ -799,6 +862,9 @@ namespace Thane{
     void WindowsWindow::SetVSync(bool enabled) {}
     bool WindowsWindow::IsVSync() const { return true; }
     float WindowsWindow::GetRefreshInterval() const { return 0.0f; }
+    float WindowsWindow::GetRealPixelsPerPoint() const { return 1.0f; }
+    Vec2u WindowsWindow::GetSizeInRealPixels() const { return Vec2u(0, 0); }
+    void WindowsWindow::SetSizeInRealPixels(uint32 width, uint32 height) {}
     void* WindowsWindow::GetNativeWindow() { return nullptr; }
     void WindowsWindow::EnableConsole()  {}
     void WindowsWindow::DisableConsole() {}

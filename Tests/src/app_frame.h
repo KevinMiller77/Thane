@@ -18,7 +18,7 @@ inline void RunAppFrame(float ts, float step, uint32 maxSteps, const std::functi
     Thane::Dialogues::Update(ts);
 
     const float realPixelsPerPoint = 2.0f;
-    Thane::Application::UpdateScreens(ts, s_WindowInPoints, realPixelsPerPoint);
+    Thane::Application::UpdateScreens(ts, s_WindowInPoints * realPixelsPerPoint, realPixelsPerPoint);
 
     frame.StartNext();
     Thane::Scenes::ApplySwitch();

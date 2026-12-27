@@ -353,14 +353,13 @@ namespace Thane {
     }
 
     // After everything that can change a value. All are asked before the first is laid out, because a function may add a screen elsewhere
-    void Application::UpdateScreens(float ts, const Vec2f& windowInPoints, float realPixelsPerPoint)
+    void Application::UpdateScreens(float ts, const Vec2f& windowInRealPixels, float realPixelsPerPoint)
     {
         THN_PROFILE_FUNCTION();
         AppStates::PointAtScreens();
         Scenes::UpdateScreens(ts);
         AppStates::UpdateScreens(ts);
 
-        const Vec2f windowInRealPixels = windowInPoints * realPixelsPerPoint;
         Scenes::LayOutScreens(windowInRealPixels);
         AppStates::LayOutScreens(windowInRealPixels, realPixelsPerPoint);
     }
@@ -447,7 +446,8 @@ namespace Thane {
                         Renderer::AddAppTime(ts);
                         OnFixedUpdate(ts);
                         OnUpdate(ts);
-                        UpdateScreens(ts, { (float)window->GetWidth(), (float)window->GetHeight() }, window->GetRealPixelsPerPoint());
+                        const Vec2u windowInRealPixels = window->GetSizeInRealPixels();
+                        UpdateScreens(ts, { (float)windowInRealPixels.X, (float)windowInRealPixels.Y }, window->GetRealPixelsPerPoint());
                         DrawAll();
                     }
                     if (imGuiLayer)

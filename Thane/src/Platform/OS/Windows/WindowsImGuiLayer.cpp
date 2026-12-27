@@ -89,7 +89,8 @@ namespace Thane{
 		THN_PROFILE_FUNCTION();
         ImGuiIO& io = ImGui::GetIO();
         Application* app = Application::Get();
-        io.DisplaySize = ImVec2((float)app->GetWindow()->GetWidth(), (float)app->GetWindow()->GetHeight());
+        const Vec2u inRealPixels = app->GetWindow()->GetSizeInRealPixels();
+        io.DisplaySize = ImVec2((float)inRealPixels.X, (float)inRealPixels.Y);
 
         // Rendering
         ImGui::Render();

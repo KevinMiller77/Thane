@@ -108,7 +108,8 @@ namespace Thane{
         bool IsRunning() { return running; }
 
     THANE_INTERNAL:
-        static void UpdateScreens(float ts, const Vec2f& windowInPoints, float realPixelsPerPoint);
+        static void UpdateScreens(float ts, const Vec2f& windowInRealPixels, float realPixelsPerPoint);
+
     private:
         static Application* curEngine;
 

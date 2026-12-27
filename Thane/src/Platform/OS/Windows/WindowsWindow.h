@@ -18,6 +18,7 @@ namespace Thane{
     struct WindowsData
     {
         uint32 width, height;
+        uint32 realWidth, realHeight;
         uint32 posX, posY;
         int w_width, w_height;
         int windowed_x, windowed_y;
@@ -84,6 +85,8 @@ namespace Thane{
         void SetVSync(bool enabled) override;
         bool IsVSync() const override;
         float GetRefreshInterval() const override;
+        float GetRealPixelsPerPoint() const override;
+        Vec2u GetSizeInRealPixels() const override;
 
         void* GetNativeWindow() override;
         Ref<GraphicsContext> GetContext() override { return m_Context; }
@@ -99,6 +102,7 @@ namespace Thane{
     private:
         bool SetWindowStyleVar(int style, bool enable);
         void UpdateWindowAttribs();
+        void SetSizeInRealPixels(uint32 width, uint32 height);
 
         Ref<GraphicsContext> m_Context;
         WindowsGamepads m_Gamepads;
