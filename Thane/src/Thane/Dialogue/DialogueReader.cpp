@@ -1,0 +1,109 @@
+#include "DialogueReader.h"
+
+#include <algorithm>
+#include <set>
+
+#include <Asset/FileMistakes.h>
+#include <Utils/StringOps.h>
+#include <Utils/TextYAML.h>
+
+#include "DialogueWords.h"
+
+namespace Thane {
+    static const std::vector<std::string> s_StepWords = { Str::By, Str::Say };
+    static const std::vector<std::string> s_TextWords = { Str::ID, Str::Text, Str::Values };
+
+    LogStr( NoMap,       "it isn't a map such as { Say: Hello }" );
+    LogStr( UnknownWord, " isn't known in it" );
+    LogStr( NoComma,     " isn't known in it. Words with a comma in them need quotes around them" );
+    LogStr( Twice,       " is in it twice" );
+    LogStr( NoValue,     " has no value" );
+    LogStr( NoQuotes,    " needs quotes around words that begin with ! or {" );
+    LogStr( NoWord,      " needs a word" );
+
+    static YAML::RepresentationException MakeMistake(const YAML::Node& where, const std::string& problem) {
+        return YAML::RepresentationException(where.Mark(), problem);
+    }
+
+    // So a misspelled If can't be overlooked, or a step would run that shouldn't
+    static void CheckWords(const YAML::Node& saved, const std::vector<std::string>& known) {
+        std::vector<std::string> missing = known;
+        for (const auto& entry : saved)
+            std::erase(missing, ReadText(entry.first));
+
+        std::set<std::string> found;
+        for (const auto& entry : saved) {
+            const std::string word = ReadText(entry.first);
+            if (std::find(known.begin(), known.end(), word) == known.end())
+                throw MakeMistake(entry.first, word + (IsMissing(entry.second) ? LogStr::NoComma : LogStr::UnknownWord + SuggestClosest(word, missing)));
+            if (!found.insert(word).second)
+                throw MakeMistake(entry.first, word + LogStr::Twice);
+            if (HasOwnTag(entry.first) || HasOwnTag(entry.second))
+                throw MakeMistake(entry.first, word + LogStr::NoQuotes);
+            if (IsMissing(entry.second))
+                throw MakeMistake(entry.first, word + LogStr::NoValue);
+        }
+    }
+
+    static std::string ReadWord(const YAML::Node& saved, const std::string& word) {
+        const std::string text = ReadText(saved);
+        if (text.empty())
+            throw MakeMistake(saved, word + LogStr::NoWord);
+
+        return text;
+    }
+
+    // For YAML, {Gold} without quotes is a map in which Gold has no value
+    static Text ReadSpokenWords(const YAML::Node& saved, const std::string& word) {
+        const bool isNameInBraces = saved.IsMap() && saved.size() == 1 && IsMissing(saved.begin()->second);
+        if (isNameInBraces && ReadText(saved.begin()->first) != Str::ID)
+            throw MakeMistake(saved, word + LogStr::NoQuotes);
+        if (saved.IsMap())
+            CheckWords(saved, s_TextWords);
+
+        Text words;
+        words.Load(saved);
+
+        return words;
+    }
+
+    static void ReadShared(StepOrAnswer& read, const YAML::Node& saved) {
+        for (const auto& entry : saved)
+            read.UsedWords.push_back({ ReadText(entry.first), GetLineInFile(entry.first) });
+    }
+
+    static void ReadStep(DialogueStep& step, const YAML::Node& saved) {
+        CheckWords(saved, s_StepWords);
+        ReadShared(step, saved);
+
+        if (saved[Str::By])
+            step.By = ReadWord(saved[Str::By], Str::By);
+        if (saved[Str::Say])
+            step.Say = ReadSpokenWords(saved[Str::Say], Str::Say);
+    }
+
+    // One that can't be read keeps its mistake, so that DialogueChecker finds all of them in their order
+    template<typename T>
+    static T ReadOrKeepMistake(const YAML::Node& saved, void (*readInto)(T& read, const YAML::Node& saved)) {
+        T read;
+        read.Line = GetLineInFile(saved);
+        try {
+            if (!saved.IsMap() || HasOwnTag(saved))
+                throw MakeMistake(saved, LogStr::NoMap);
+
+            readInto(read, saved);
+        } catch (const YAML::Exception& error) {
+            read.Mistake = FileMistake { error.mark.line + 1, error.msg };
+        }
+
+        return read;
+    }
+
+    std::vector<DialogueStep> ReadSteps(const YAML::Node& saved) {
+        std::vector<DialogueStep> steps;
+        for (const YAML::Node& step : saved)
+            steps.push_back(ReadOrKeepMistake(step, ReadStep));
+
+        return steps;
+    }
+}
