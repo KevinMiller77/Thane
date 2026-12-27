@@ -1,6 +1,5 @@
 #include "ScreenKeys.h"
 
-#include <cmath>
 #include <optional>
 #include <set>
 #include <string>
@@ -13,6 +12,7 @@
 #include <UI/UIActions.h>
 
 #include "AppStates.h"
+#include "HeldSide.h"
 
 namespace Thane {
     struct FocusedScreen {
@@ -24,6 +24,10 @@ namespace Thane {
         std::optional<const AppState*> Owner;
         Ref<ActionSet> Set;
         Listener Actions;
+
+        HeldSide Side;
+        float SteppedAt = 0.0f;
+        std::optional<float> RepeatDelay;
     };
 
     static ScreenKeysState s_ScreenKeys;
@@ -56,16 +60,24 @@ namespace Thane {
         return std::nullopt;
     }
 
-    static Side TurnIntoSide(const Vec2f& direction) {
-        if (std::abs(direction.X) > std::abs(direction.Y))
-            return direction.X > 0.0f ? Side::Right : Side::Left;
-
-        return direction.Y > 0.0f ? Side::Top : Side::Bottom;
-    }
-
     static bool IsForScreens(const ActionEvent& event) {
         static const std::set<std::string> s_Names = { Str::UIMove, Str::UIAccept, Str::UIBack, Str::UINext, Str::UIPrevious };
-        return s_ScreenKeys.Owner && event.Moment != ActionMoment::Ongoing && s_Names.contains(event.Name);
+        return s_ScreenKeys.Owner && (event.Moment != ActionMoment::Ongoing || event.Is(Str::UIMove)) && s_Names.contains(event.Name);
+    }
+
+    // A stick counts from the point where it is clearly on one side, which can be long after it began to move. From there the delay counts too
+    static void MoveFocus(ScreenFocus& focus, const ActionEvent& event) {
+        const bool isStep = s_ScreenKeys.Side.StepsTo(event.Axis2D);
+        if (isStep) {
+            s_ScreenKeys.SteppedAt = event.HeldTime;
+            focus.NoteNewPress();
+        }
+
+        const std::optional<Side> side = s_ScreenKeys.Side.Get();
+        const std::optional<float>& delay = s_ScreenKeys.RepeatDelay;
+        const bool isRepeat = delay && event.Moment == ActionMoment::Triggered && event.HeldTime - s_ScreenKeys.SteppedAt >= *delay;
+        if (side && (isStep || isRepeat))
+            focus.Move(*side);
     }
 
     // The screen is looked for again each time, because the action before this one in the same frame may have closed it
@@ -79,22 +91,32 @@ namespace Thane {
 
         ScreenFocus& focus = focused->Active->GetFocus();
         const bool isLetGo = event.Moment == ActionMoment::Stopped || event.Moment == ActionMoment::Canceled;
-        if (isLetGo && event.Is(Str::UIMove))
+        if (isLetGo && event.Is(Str::UIMove)) {
+            s_ScreenKeys.Side = {};
             focus.EndMove();
-        else if (isLetGo && event.Is(Str::UIAccept))
+        } else if (isLetGo && event.Is(Str::UIAccept)) {
             focus.Release();
+        } else if (event.Is(Str::UIMove)) {
+            MoveFocus(focus, event);
+        }
 
         if (event.Moment != ActionMoment::Triggered)
             return;
 
-        if (event.Is(Str::UIMove))
-            focus.Move(TurnIntoSide(event.Axis2D));
-        else if (event.Is(Str::UIAccept))
+        if (event.Is(Str::UIAccept))
             focus.Press();
         else if (event.Is(Str::UINext) || event.Is(Str::UIPrevious))
             focus.GoToPage(event.Is(Str::UINext));
         else if (event.Is(Str::UIBack) && focused->Active->OnBack)
             focused->Active->OnBack();
+    }
+
+    // Nothing if the project has a set UI of its own in which a held key doesn't go on
+    static std::optional<float> FindRepeatDelay(const ActionSet& set) {
+        const std::vector<Action>& actions = set.GetActions();
+        const auto move = std::find_if(actions.begin(), actions.end(), [](const Action& action) { return action.Name == Str::UIMove; });
+        const bool repeats = move != actions.end() && move->When.Rule == ActionRule::Repeat;
+        return repeats ? std::optional(move->When.Seconds) : std::nullopt;
     }
 
     // For a state its own sets lie over the set UI, so what the game says there wins. In the scene the set lies over what drives the car
@@ -108,6 +130,8 @@ namespace Thane {
 
         const bool isScene = *owner == nullptr;
         s_ScreenKeys.Set = UIActions::FindSet();
+        s_ScreenKeys.RepeatDelay = FindRepeatDelay(*s_ScreenKeys.Set);
+        s_ScreenKeys.Side = {};
         Actions::AddToGroup(*owner, s_ScreenKeys.Set, isScene);
 
         if (!s_ScreenKeys.Actions.IsListening())

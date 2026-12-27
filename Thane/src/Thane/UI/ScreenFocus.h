@@ -30,6 +30,7 @@ namespace Thane {
         bool IsHighlighted(const Widget& widget) const;
         bool IsPressed(const Widget& widget) const { return m_Pressed == &widget; }
 
+        void NoteNewPress() { m_CameBy.reset(); }
         void Move(Side side);
         void EndMove();
         void GoToPage(bool isForward);
