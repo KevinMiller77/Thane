@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <map>
+#include <optional>
 #include <set>
 
 #include <yaml-cpp/yaml.h>
 
+#include <Asset/AssetManager.h>
 #include <Asset/AssetRefYAML.h>
 #include <Utils/Logging.h>
 #include <Utils/TextYAML.h>
@@ -14,6 +16,7 @@
 #include "DialogueReader.h"
 #include "DialogueWords.h"
 #include "DialogueWriter.h"
+#include "StepMarks.h"
 
 namespace Thane {
     LogStr( NoData,         "the Data of a dialogue must be a map with Parts in it" );
@@ -31,6 +34,46 @@ namespace Thane {
 
         const auto known = std::find_if(m_Parts.begin(), m_Parts.end(), [&](const Part& part) { return part.Name == name; });
         return known != m_Parts.end() ? known->Steps : m_Parts.emplace_back(Part { name, {} }).Steps;
+    }
+
+    static bool IsRememberedInSave(const StepOrAnswer& checked) {
+        return checked.Once == Once::Playthrough || checked.Once == Once::Profile;
+    }
+
+    // What it is known by. Nothing if no step has to be known again
+    static std::optional<std::string> FindFirstRememberedInSave(const std::vector<DialogueStep>& steps) {
+        for (const DialogueStep& step : steps) {
+            if (step.Pick != PickOrder::Random || IsRememberedInSave(step))
+                return DescribeStep(step);
+
+            const auto answer = std::find_if(step.Answers.begin(), step.Answers.end(), [](const DialogueAnswer& checked) { return IsRememberedInSave(checked); });
+            if (answer != step.Answers.end())
+                return GetMark(*answer);
+
+            for (const std::vector<DialogueStep>* list : GetListsInside(step)) {
+                if (const std::optional<std::string> found = FindFirstRememberedInSave(*list))
+                    return found;
+            }
+        }
+
+        return std::nullopt;
+    }
+
+    // Without a name it is known by its ID, and that is another one in the next run. Told once for what it remembers, because a game can make it anew for each talk
+    void Dialogue::WarnIfSaveForgetsIt(const std::deque<Part>& parts) const {
+        if (!GetCodeName().empty() || AssetManager::HasFile(*this))
+            return;
+
+        std::optional<std::string> remembered;
+        for (const Part& part : parts) {
+            const std::vector<DialogueStep>& steps = part.Steps.GetAll();
+            if (!remembered)
+                remembered = m_RemembersLines && !steps.empty() ? DescribeStep(steps.front()) : FindFirstRememberedInSave(steps);
+        }
+
+        static std::set<std::string> s_Reported;
+        if (remembered && s_Reported.insert(*remembered).second)
+            LOG_WRN("[Dialogue] A dialogue made in code has no name, so a save can't tell later what was already said in it. Give it one with SetCodeName\n");
     }
 
     // The load has checked what stands in the file, but nothing has checked what is made in code. Each mistake is told once
@@ -61,6 +104,8 @@ namespace Thane {
                     LOG_ERR("[Dialogue] %s\n", problem.c_str());
             }
         }
+
+        WarnIfSaveForgetsIt(parts);
 
         return parts;
     }

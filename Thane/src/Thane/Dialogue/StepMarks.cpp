@@ -22,7 +22,7 @@ namespace Thane {
         return word + (LogStr::Colon + behind);
     }
 
-    static std::vector<const std::vector<DialogueStep>*> GetListsInside(const DialogueStep& step) {
+    std::vector<const std::vector<DialogueStep>*> GetListsInside(const DialogueStep& step) {
         std::vector<const std::vector<DialogueStep>*> lists = { &step.Then, &step.Else };
         for (const std::vector<DialogueStep>& list : step.OneOf)
             lists.push_back(&list);

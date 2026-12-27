@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -11,6 +12,7 @@
 #include <Utils/Random.h>
 
 #include "talk_box.h"
+#include "warning_log.h"
 
 using namespace Thane;
 
@@ -80,6 +82,32 @@ TEST_SUITE("Talk memory") {
         CHECK(RunThrough(apart) == "start Hi Bye end ");
         CHECK(RunThrough(apart) == "start Bye end ");
         CHECK(bells == "bell bell ");
+    }
+
+    TEST_CASE("One made in code without a name warns once if a save has to know it again") {
+        Game game;
+        const auto countWarnings = [](const DialogueSteps& steps, const std::string& name = {}, bool remembersLines = false) {
+            const WarningLog log;
+            for (int i = 0; i < 2; i++) {
+                const Ref<Dialogue> dialogue = CreateRef<Dialogue>();
+                dialogue->SetCodeName(name);
+                dialogue->SetRemembersLines(remembersLines);
+                dialogue->AddPart("Start") = steps;
+                for (int talk = 0; talk < 2; talk++)
+                    Dialogues::Start(dialogue, {}, {}).Stop();
+            }
+
+            return std::count_if(log.Warnings.begin(), log.Warnings.end(), [](const std::string& warning) { return warning.find("has no name") != std::string::npos; });
+        };
+
+        const DialogueSteps ever = Say("Hi").Once(Once::Profile);
+        CHECK(countWarnings(ever, "Smith") == 0);
+        CHECK(countWarnings(ever) == 1);
+        CHECK(countWarnings(Say("Hi").Once(Once::Run)) == 0);
+        CHECK(countWarnings(Say("Hello"), "", true) == 1);
+        CHECK(countWarnings(DialogueSteps().Answers({ Answer("In").Once(Once::Playthrough) })) == 1);
+        CHECK(countWarnings(DialogueSteps().Answers({ Answer("In").Then(Say("Bye").Once(Once::Profile)) })) == 1);
+        CHECK(countWarnings(DialogueSteps().OneOf({ Say("A"), Say("B") }, PickOrder::Next).Name("Hints")) == 1);
     }
 
     TEST_CASE("It is in a save, and a new step above or another dialogue doesn't change it") {
