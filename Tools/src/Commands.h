@@ -10,6 +10,7 @@ namespace Thane {
         bool Reimport(const std::filesystem::path& asset, const std::filesystem::path& source);
         bool Copy(const std::filesystem::path& asset, const std::filesystem::path& to);
         bool Check(const std::filesystem::path& project);
+        bool NameTexts();
         bool TestInput(const std::filesystem::path& logFolder);
     }
 }

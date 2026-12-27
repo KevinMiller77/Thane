@@ -24,6 +24,8 @@ namespace Thane {
         void SetSpeakers(const Ref<DataTable>& table);
         void SetRemembersLines(bool remembersLines);
 
+        bool AnalyzeForMistakes() const { return !m_Mistakes.DescribeSaveProblem().empty(); }
+
         void Serialize(YAML::Node& data) const override;
         bool Deserialize(const YAML::Node& data, uint32_t version) override;
 

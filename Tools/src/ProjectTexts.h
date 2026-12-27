@@ -36,6 +36,8 @@ namespace Thane {
         std::vector<std::string> UnreadOthers;
     };
 
+    size_t FindEndOfQuoted(const std::string& contents, size_t start);
+
     std::vector<FoundText> FindTexts(const AssetEntry& asset, const YAML::Node& data);
     ProjectTexts LoadProjectTexts(const std::vector<AssetEntry>& assets, const std::filesystem::path& folder);
 }

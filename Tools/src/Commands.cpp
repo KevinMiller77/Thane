@@ -8,6 +8,7 @@
 
 #include <Animation/Flipbook.h>
 #include <Asset/AssetManager.h>
+#include <Asset/AssetRegistry.h>
 #include <Asset/AssetTypes.h>
 #include <Asset/FontAsset.h>
 #include <Asset/ShaderAsset.h>
@@ -20,6 +21,7 @@
 
 #include "NewGame.h"
 #include "ProjectCheck.h"
+#include "TextNames.h"
 
 namespace Thane {
     static const std::map<std::string, std::string> s_TypeByExtension = {
@@ -244,5 +246,18 @@ namespace Thane {
         printf("%s has %zu problem%s\n", project->Name.c_str(), problems, problems == 1 ? "" : "s");
 
         return problems == 0;
+    }
+
+    // The project isn't opened, because the tool doesn't know the variables and questions of the game. They would all be errors
+    bool Commands::NameTexts() {
+        const std::optional<ProjectSettings> project = LoadProject({});
+        if (!project)
+            return false;
+
+        const std::filesystem::path folder = project->Folder / project->AssetFolder;
+        AssetRegistry registry;
+        registry.Scan(folder, {});
+
+        return Thane::NameTexts(registry.GetAll(), folder);
     }
 }

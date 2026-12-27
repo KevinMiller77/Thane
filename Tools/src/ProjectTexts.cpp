@@ -81,6 +81,20 @@ namespace Thane {
         });
     }
 
+    // Behind the closing quote. Nothing if there is none
+    size_t FindEndOfQuoted(const std::string& contents, size_t start) {
+        const char quote = contents[start];
+        for (size_t i = start + 1; i < contents.size(); i++) {
+            const bool isDoubled = quote == '\'' && contents.compare(i, 2, "''") == 0;
+            if (isDoubled || (quote == '"' && contents[i] == '\\'))
+                i++;
+            else if (contents[i] == quote)
+                return i + 1;
+        }
+
+        return std::string::npos;
+    }
+
     static bool IsTextWithID(const YAML::Node& node) {
         const auto isTextWord = [](const auto& entry) {
             const std::string word = ReadText(entry.first);

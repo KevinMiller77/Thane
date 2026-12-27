@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <functional>
@@ -41,6 +42,9 @@ static const std::vector<Command> s_Commands = {
     { "check", "[project]", "Lists what is broken in a project's assets", 0, 1,
       [](const Arguments& arguments) { return Thane::Commands::Check(arguments.empty() ? "" : arguments[0]); } },
 
+    { "texts name", "", "Gives an ID to each line and answer of all dialogues that has none", 0, 0,
+      [](const Arguments&) { return Thane::Commands::NameTexts(); } },
+
     { "input", "[log folder]", "Opens a window that tests every key, button and stick you have", 0, 1,
       [](const Arguments& arguments) { return Thane::Commands::TestInput(arguments.empty() ? "input-tests" : arguments[0]); } },
 };
@@ -48,12 +52,19 @@ static const std::vector<Command> s_Commands = {
 static void PrintHelp() {
     printf("Thane's tools. In a project's folder, run:\n\n");
     for (const Command& command : s_Commands)
-        printf("  thane %-9s %-18s %s\n", command.Name.c_str(), command.Takes.c_str(), command.Does.c_str());
+        printf("  thane %-11s %-18s %s\n", command.Name.c_str(), command.Takes.c_str(), command.Does.c_str());
 }
 
 int main(int count, char** values) {
     std::string name = count > 1 ? values[1] : "";
     Arguments arguments(values + (count > 1 ? 2 : count), values + count);
+
+    const std::string twoWords = arguments.empty() ? "" : name + " " + arguments[0].u8string();
+    const bool hasTwoWords = std::any_of(s_Commands.begin(), s_Commands.end(), [&](const Command& command) { return command.Name == twoWords; });
+    if (hasTwoWords) {
+        name = twoWords;
+        arguments.erase(arguments.begin());
+    }
 
     for (const Command& command : s_Commands) {
         if (command.Name != name || arguments.size() < command.FewestArguments || arguments.size() > command.MostArguments)
