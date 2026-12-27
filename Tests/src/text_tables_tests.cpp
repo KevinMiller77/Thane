@@ -228,6 +228,82 @@ TEST_SUITE("TextTables") {
         CHECK(warnings.Warnings.empty());
     }
 
+    TEST_CASE("The number decides which form is shown, by the rule of each language") {
+        Project project(R"(    LapsLeft:
+      en: { One: "{Laps} lap left", Other: "{Laps} laps left" }
+      pl: { One: "{Laps} okrążenie", Few: "{Laps} okrążenia", Many: "{Laps} okrążeń", Other: "{Laps} okrążenia" }
+      ar: { Zero: "لا لفات", One: "لفة واحدة", Two: "لفتان", Few: "{Laps} لفات", Many: "{Laps} لفة", Other: "{Laps} من اللفات" }
+      tlh: { One: "wa' {Laps}", Other: "Hoch {Laps}" }
+)");
+        REQUIRE(Languages::Use({ { "en", "English" }, { "pl", "Polski", ",", " " }, { "ar", "العربية" }, { "tlh", "tlhIngan Hol" } }, "en"));
+        ErrorLog errors;
+        WarningLog warnings;
+
+        const std::pair<const char*, std::vector<std::pair<TextValue, const char*>>> languages[] = {
+            { "en", { { 0, "0 laps left" }, { 1, "1 lap left" }, { 1.0f, "1 lap left" }, { 1.5, "1.5 laps left" }, { 21, "21 laps left" } } },
+            { "pl", { { 1, "1 okrążenie" }, { 3, "3 okrążenia" }, { 5, "5 okrążeń" }, { 1.5, "1,5 okrążenia" }, { 12000, "12 000 okrążeń" } } },
+            { "ar", { { 0, "لا لفات" }, { 1, "لفة واحدة" }, { 2, "لفتان" }, { 5, "5 لفات" }, { 11, "11 لفة" }, { 100, "100 من اللفات" } } },
+            { "tlh", { { 1, "wa' 1" }, { 2, "Hoch 2" }, { 0, "Hoch 0" } } }
+        };
+        for (const auto& [code, numbers] : languages) {
+            Languages::Set(code);
+            for (const auto& [number, shown] : numbers) {
+                CHECK(TextID("LapsLeft", { { "Laps", number } }).Get() == shown);
+                CHECK(TextID("LapsLeft", { { "Laps", number } }).GetRichText() == shown);
+            }
+        }
+        CHECK(errors.Errors.empty());
+        CHECK(warnings.Warnings.empty());
+    }
+
+    TEST_CASE("Count names the value that decides, and it counts with the digits that are shown") {
+        Project project(R"(    Found:
+      Count: Coins
+      en: { One: "{Player} found the last coin", Other: "{Player} found {Coins} coins" }
+    Wait: { en: { One: "{Seconds} second", Other: "{Seconds:1} seconds" }, de: { Other: "{Seconds:0} Sekunden", One: "{Seconds:0} Sekunde" } }
+)");
+        ErrorLog log;
+        CHECK(TextID("Found", { { "Player", "Ann" }, { "Coins", 1 } }).Get() == "Ann found the last coin");
+        CHECK(TextID("Found", { { "Player", 1 }, { "Coins", 3 } }).Get() == "1 found 3 coins");
+
+        const Text wait = TextID("Wait", { { "Seconds", 1.2 } });
+        CHECK(TextID("Wait", { { "Seconds", 1 } }).Get() == "1.0 seconds");
+        CHECK(wait.Get() == "1.2 seconds");
+        Languages::Set("de");
+        CHECK(wait.Get() == "1 Sekunde");
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("Forms without a number to decide are one error, and those of Other are shown") {
+        Project project(R"(    NoCount: { en: { One: "{A} {B} lap", Other: "{A} {B} laps" } }
+    WrongCount: { Count: Lasp, en: { One: "{Laps} lap", Other: "{Laps} laps" } }
+    WordCount: { en: { One: "{Laps} lap", Other: "{Laps} laps" } }
+)");
+        const std::pair<Text, std::pair<const char*, const char*>> broken[] = {
+            { TextID("NoCount", { { "A", 1 }, { "B", 1 } }), { "1 1 laps", "NoCount have forms for a number, but Count has to name the value that decides, because there isn't exactly one" } },
+            { TextID("WrongCount", { { "Laps", 1 } }), { "1 laps", "WrongCount have forms for a number, but Lasp isn't among the values of the text" } },
+            { TextID("WordCount", { { "Laps", "one" } }), { "one laps", "WordCount have forms for a number, but Laps isn't one. Those of Other are shown" } }
+        };
+        for (const auto& [text, expected] : broken) {
+            ErrorLog log;
+            for (int i = 0; i < 2; i++)
+                CHECK(text.Get() == expected.first);
+            CheckOnly(log.Errors, expected.second);
+        }
+    }
+
+    TEST_CASE("Without words in this language, the main one's own rule counts, and a form that no number takes is a warning") {
+        Project project("    Laps: { en: { Zero: No laps, One: \"{Laps} lap\", Other: \"{Laps} laps\" } }\n");
+        WarningLog log;
+        Languages::Set("pl");
+        CHECK(TextID("Laps", { { "Laps", 1 } }).Get() == "1 lap");
+        CHECK(TextID("Laps", { { "Laps", 3 } }).Get() == "3 laps");
+        CHECK(TextID("Laps", { { "Laps", 0 } }).Get() == "0 laps");
+        REQUIRE(log.Warnings.size() == 2);
+        CHECK(log.Warnings[0].find("Laps in texts/Menu.thebble has Zero in en, but no number takes that form there") != std::string::npos);
+        CHECK(log.Warnings[1].find("Laps has no words in pl") != std::string::npos);
+    }
+
     TEST_CASE("Capitals don't matter in the code of a language") {
         Project project("    Go: { EN: Go, De: Los }\n");
         WarningLog log;

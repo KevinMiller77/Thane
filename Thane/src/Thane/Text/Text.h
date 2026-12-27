@@ -3,6 +3,7 @@
 #include <concepts>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -16,6 +17,7 @@ namespace YAML {
 
 namespace Thane {
     class Text;
+    struct FoundWords;
 
     class TextValue {
     public:
@@ -47,6 +49,7 @@ namespace Thane {
 
         std::string Get(int digits) const;
         std::string GetRichText(int digits) const;
+        std::optional<std::string> WriteIfNumber(int digits) const;
 
         YAML::Node Save() const;
         static TextValue Load(const YAML::Node& saved);
@@ -83,6 +86,8 @@ namespace Thane {
 
     private:
         std::string FillIn(bool isRichText) const;
+        const std::string& ChooseForm(const FoundWords& found) const;
+        void ReportNoNumber(const std::string& count) const;
         void ReportUnknownName(const std::string& name, const std::string& words) const;
 
         static Text LoadMap(const YAML::Node& data);

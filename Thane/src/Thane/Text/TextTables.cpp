@@ -8,6 +8,7 @@
 
 #include <Asset/AssetManager.h>
 #include <Core/ThaneCommon.h>
+#include <Utils/EnumNames.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 
@@ -19,8 +20,9 @@ namespace Thane {
 
     struct TextInAllLanguages {
         std::string Path;
+        std::string Count;
 
-        std::vector<std::optional<std::string>> WordsByLanguage;
+        std::vector<std::optional<Translation>> WordsByLanguage;
         std::vector<bool> IsMissingReported;
         bool IsTwiceReported = false;
     };
@@ -34,16 +36,25 @@ namespace Thane {
 
     static TextTablesData s_Data;
 
-    static TextInAllLanguages MakeWithoutWords(const std::string& path) {
+    static TextInAllLanguages MakeWithoutWords(const std::string& path, const std::string& count = "") {
         const size_t languageCount = Languages::GetAll().size();
-        return { path, std::vector<std::optional<std::string>>(languageCount), std::vector<bool>(languageCount) };
+        return { path, count, std::vector<std::optional<Translation>>(languageCount), std::vector<bool>(languageCount) };
+    }
+
+    // Such as Zero in English, where 0 takes Other
+    static void WarnAboutUnusedForms(const Translation& translation, const std::string& id, const std::string& path) {
+        const std::vector<PluralForm>& used = PluralRules::GetForms(translation.LanguageCode);
+        for (const auto& [form, words] : translation.WordsByForm) {
+            if (std::find(used.begin(), used.end(), form) == used.end())
+                LOG_WRN("[Text] %s in %s has %s in %s, but no number takes that form there\n", id.c_str(), path.c_str(), GetEnumNames<PluralForm>().at(form).c_str(), translation.LanguageCode.c_str());
+        }
     }
 
     static void AddTable(const TextTable& table, const std::string& path) {
         std::set<std::string> unknownLanguages;
 
         for (const TranslatedText& text : table.GetTexts()) {
-            const auto [added, isNew] = s_Data.Texts.insert({ text.ID, MakeWithoutWords(path) });
+            const auto [added, isNew] = s_Data.Texts.insert({ text.ID, MakeWithoutWords(path, text.Count) });
             if (!isNew) {
                 LOG_ERR("[Text] %s is in %s and again in %s. The first one is used\n", text.ID.c_str(), added->second.Path.c_str(), path.c_str());
                 continue;
@@ -51,10 +62,12 @@ namespace Thane {
 
             for (const Translation& translation : text.Translations) {
                 const std::string& code = translation.LanguageCode;
-                if (const std::optional<size_t> language = Languages::FindIndex(code))
-                    added->second.WordsByLanguage[*language] = translation.Words;
-                else if (unknownLanguages.insert(code).second)
+                if (const std::optional<size_t> language = Languages::FindIndex(code)) {
+                    added->second.WordsByLanguage[*language] = translation;
+                    WarnAboutUnusedForms(translation, text.ID, path);
+                } else if (unknownLanguages.insert(code).second) {
                     LOG_WRN("[Text] %s has words in %s, which isn't a language of the project. Did you mean %s?\n", path.c_str(), code.c_str(), Languages::FindClosestCode(code).c_str());
+                }
             }
         }
     }
@@ -102,35 +115,35 @@ namespace Thane {
             LOG_ERR("[Text] %s in %s has no words in %s, the main language\n", id.c_str(), path.c_str(), mainCode.c_str());
     }
 
-    static const std::string* GetWordsOrNull(const TextInAllLanguages& text, size_t language) {
-        const std::optional<std::string>& words = text.WordsByLanguage[language];
-        return words ? &*words : nullptr;
+    static FoundWords FindInTable(const TextInAllLanguages& text, size_t language) {
+        const std::optional<Translation>& found = text.WordsByLanguage[language];
+        return found ? FoundWords { &found->Words, &*found, &text.Count } : FoundWords();
     }
 
-    // Null if there are none, also not in the main language. The words beside an ID are in the main language
-    const std::string* TextTables::FindWords(const std::string& id, const std::string& wordsBesideID) {
+    // Without words if there are none, also not in the main language. Those beside an ID are in the main language
+    FoundWords TextTables::FindWords(const std::string& id, const std::string& wordsBesideID) {
         LoadOnce();
 
         TextInAllLanguages& text = FindOrAddUnknown(id);
-        const std::string* mainWords = GetWordsOrNull(text, s_MainLanguage);
+        FoundWords mainWords = FindInTable(text, s_MainLanguage);
         if (!wordsBesideID.empty()) {
-            if (mainWords && !text.IsTwiceReported) {
+            if (mainWords.Words && !text.IsTwiceReported) {
                 text.IsTwiceReported = true;
                 LOG_WRN("[Text] %s has words in %s beside its ID and also in %s. Those beside the ID are used\n", id.c_str(), Languages::GetAll()[s_MainLanguage].Code.c_str(), text.Path.c_str());
             }
 
-            mainWords = &wordsBesideID;
+            mainWords = { &wordsBesideID };
         }
 
         const size_t current = Languages::GetCurrentIndex();
-        const std::string* words = current == s_MainLanguage ? mainWords : GetWordsOrNull(text, current);
-        if (words)
-            return words;
+        const FoundWords found = current == s_MainLanguage ? mainWords : FindInTable(text, current);
+        if (found.Words)
+            return found;
 
-        const size_t missing = mainWords ? current : s_MainLanguage;
+        const size_t missing = mainWords.Words ? current : s_MainLanguage;
         if (!text.IsMissingReported[missing]) {
             text.IsMissingReported[missing] = true;
-            ReportMissingWords(id, text.Path, mainWords != nullptr);
+            ReportMissingWords(id, text.Path, mainWords.Words != nullptr);
         }
 
         return mainWords;

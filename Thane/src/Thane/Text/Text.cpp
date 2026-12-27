@@ -21,6 +21,7 @@
 #include <Utils/TextYAML.h>
 
 #include "Languages.h"
+#include "TextTable.h"
 #include "TextTables.h"
 
 namespace Thane {
@@ -38,6 +39,9 @@ namespace Thane {
     LogStr( WrongValue,  "a value of a text is a number, a word, or another text" );
     LogStr( OfID,        " of the ID " );
     LogStr( UnknownKey,  " isn't known in a text. Did you mean " );
+    LogStr( NeedsCount,  "Count has to name the value that decides, because there isn't exactly one" );
+    LogStr( NotANumber,  " isn't one" );
+    LogStr( NoSuchValue, " isn't among the values of the text" );
 
     static constexpr char s_InEachNumber[] = "0123456789.";
 
@@ -177,11 +181,19 @@ namespace Thane {
         return m_Value == other.m_Value;
     }
 
-    std::string TextValue::Get(int digits) const {
+    // With a point in every language
+    std::optional<std::string> TextValue::WriteIfNumber(int digits) const {
         if (const int64_t* number = std::get_if<int64_t>(&m_Value))
-            return UseSignsOfLanguage(WriteWholeNumber(*number, digits));
+            return WriteWholeNumber(*number, digits);
         if (const double* number = std::get_if<double>(&m_Value))
-            return UseSignsOfLanguage(WriteNumber(*number, digits));
+            return WriteNumber(*number, digits);
+
+        return std::nullopt;
+    }
+
+    std::string TextValue::Get(int digits) const {
+        if (const std::optional<std::string> number = WriteIfNumber(digits))
+            return UseSignsOfLanguage(*number);
         if (const std::string* word = std::get_if<std::string>(&m_Value))
             return *word;
 
@@ -275,14 +287,57 @@ namespace Thane {
         }
     }
 
+    static int FindShownDigits(const std::string& words, const std::string& name) {
+        int digits = s_AsManyAsNeeded;
+        ReadWords(words, false, [](char, bool) {}, [&](const std::string& inside) {
+            std::string shown = inside;
+            const int shownDigits = SplitOffDigits(shown);
+            if (shown == name)
+                digits = shownDigits;
+
+            return shown.find('{') == std::string::npos;
+        });
+
+        return digits;
+    }
+
+    void Text::ReportNoNumber(const std::string& count) const {
+        std::string problem = LogStr::NeedsCount;
+        if (!count.empty())
+            problem = count + (m_Values.contains(count) ? LogStr::NotANumber : LogStr::NoSuchValue);
+
+        if (IsFirstTime(m_ID + problem))
+            LOG_ERR("[Text] The words of the ID %s have forms for a number, but %s. Those of Other are shown\n", m_ID.c_str(), problem.c_str());
+    }
+
+    // The number counts as Other shows it, because it is 1 lap, but 1.0 laps
+    const std::string& Text::ChooseForm(const FoundWords& found) const {
+        if (!found.FromTable || found.FromTable->WordsByForm.empty())
+            return *found.Words;
+
+        const bool isOnlyValue = found.Count->empty() && m_Values.size() == 1;
+        const auto counted = isOnlyValue ? m_Values.begin() : m_Values.find(*found.Count);
+        const std::optional<std::string> number = counted != m_Values.end() ? counted->second.WriteIfNumber(FindShownDigits(*found.Words, counted->first)) : std::nullopt;
+        if (!number) {
+            ReportNoNumber(isOnlyValue ? counted->first : *found.Count);
+            return *found.Words;
+        }
+
+        const std::map<PluralForm, std::string>& forms = found.FromTable->WordsByForm;
+        const auto form = forms.find(PluralRules::FindForm(found.FromTable->LanguageCode, *number));
+        return form != forms.end() ? form->second : *found.Words;
+    }
+
     // Words without values and without an ID stay exactly as they are
     std::string Text::FillIn(bool isRichText) const {
         if (m_ID.empty() && m_Values.empty())
             return m_Words;
 
-        const std::string* words = m_ID.empty() ? &m_Words : TextTables::FindWords(m_ID, m_Words);
-        if (!words)
+        const FoundWords found = m_ID.empty() ? FoundWords { &m_Words } : TextTables::FindWords(m_ID, m_Words);
+        if (!found.Words)
             return isRichText ? DoubleSigns(m_ID) : m_ID;
+
+        const std::string& words = ChooseForm(found);
 
         std::string filled;
         const auto addLetter = [&](char letter, bool isDoubled) { filled.append(isDoubled && isRichText ? 2 : 1, letter); };
@@ -297,7 +352,7 @@ namespace Thane {
 
                 filled += isRichText ? value->second.GetRichText(digits) : value->second.Get(digits);
                 if (isRichText && IsFirstTime(name) && IsPrompt(name))
-                    LOG_WRN("[Text] {%s} in %s is a value and also an action or input. The value is shown\n", name.c_str(), DescribeWords(m_ID, *words).c_str());
+                    LOG_WRN("[Text] {%s} in %s is a value and also an action or input. The value is shown\n", name.c_str(), DescribeWords(m_ID, words).c_str());
 
                 return true;
             }
@@ -309,12 +364,12 @@ namespace Thane {
 
             filled.append(isRichText ? 2 : 1, '{');
             if (name.find('{') == std::string::npos)
-                ReportUnknownName(name, *words);
+                ReportUnknownName(name, words);
 
             return false;
         };
 
-        ReadWords(*words, isRichText, addLetter, addName);
+        ReadWords(words, isRichText, addLetter, addName);
         return filled;
     }
 
