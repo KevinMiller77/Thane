@@ -1,9 +1,11 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
 #include <Core/Ref.h>
+#include <Events/InputCodes.h>
 #include <Math/Math.h>
 
 namespace Thane {
@@ -28,9 +30,17 @@ namespace Thane {
         void LayOut(const Vec2f& windowInRealPixels);
         void Draw() const;
 
+        bool MoveMouse(const std::optional<Vec2f>& realPixelsFromTopLeft, bool isCovered, bool isHeld);
+        bool PressMouse(MouseCode button);
+        void ReleaseMouse(MouseCode button);
+        void CancelPresses();
+        bool HoldsMouse() const;
+
         std::vector<Ref<Screen>> GetFromBack() const;
 
     private:
+        std::vector<Ref<Screen>> GetFromFront() const;
+
         std::vector<Ref<Screen>> m_Screens;
         std::vector<Ref<Screen>> m_NotShown;
 

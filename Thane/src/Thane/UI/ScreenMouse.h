@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <optional>
 #include <vector>
 
@@ -18,26 +19,38 @@ namespace Thane {
 
         bool Press(MouseCode button);
         void Release(MouseCode button);
-        bool HoldsMouse() const { return m_Pressed != nullptr; }
+        void CancelPresses();
+        bool HoldsMouse() const { return !m_Pressed.empty(); }
 
         bool HasFocus(const Widget& widget) const { return m_Focused == &widget; }
-        bool IsPressed(const Widget& widget) const { return m_Pressed == &widget && IsUnderMouse(widget); }
+        bool IsPressed(const Widget& widget) const;
 
         void Forget(const Widget& widget);
 
     private:
+        struct PressedWidget {
+            Widget* Pressed = nullptr;
+            bool IsDragged = false;
+        };
+
         static bool AddUnder(Widget& widget, const Vec2f& place, std::vector<Widget*>& under);
         static bool IsUsable(const Widget& widget);
+        static bool IsInOrSame(const Widget& widget, const Widget& around);
+        static void EndDrag(const PressedWidget& press);
 
         bool IsUnderMouse(const Widget& widget) const;
+        void LeaveOutOthers(std::vector<Widget*>& under) const;
+        void TellHovered(const std::vector<Widget*>& before);
+        void MoveDragged(const std::optional<Vec2f>& place);
         void UpdateFocus();
 
         Screen& m_Screen;
 
+        std::optional<Vec2f> m_Place;
         std::vector<Widget*> m_Under;
         bool m_IsTaken = false;
 
-        Widget* m_Pressed = nullptr;
+        std::map<MouseCode, PressedWidget> m_Pressed;
         Widget* m_Focused = nullptr;
     };
 }

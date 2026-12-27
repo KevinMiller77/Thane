@@ -26,7 +26,7 @@ namespace Thane {
         Screen();
         ~Screen() override;
 
-        void Close() { LeaveScreen(); }
+        void Close();
 
         template<std::derived_from<Widget> T>
         T& Get(const std::string& name) {

@@ -37,35 +37,99 @@ namespace Thane {
         return std::find(m_Under.begin(), m_Under.end(), &widget) != m_Under.end();
     }
 
+    bool ScreenMouse::IsInOrSame(const Widget& widget, const Widget& around) {
+        const Widget* found = &widget;
+        while (found && found != &around)
+            found = found->m_Parent;
+
+        return found != nullptr;
+    }
+
+    // Whoever took a press keeps the mouse until it is let go, and so does all that is in it and around it
+    void ScreenMouse::LeaveOutOthers(std::vector<Widget*>& under) const {
+        if (m_Pressed.empty())
+            return;
+
+        const Widget& pressed = *m_Pressed.begin()->second.Pressed;
+        std::erase_if(under, [&](const Widget* widget) { return !IsInOrSame(*widget, pressed) && !IsInOrSame(pressed, *widget); });
+    }
+
+    // Each of these functions may remove others, or close the screen. What is removed is only deleted later
+    void ScreenMouse::TellHovered(const std::vector<Widget*>& before) {
+        const std::vector<Widget*> now = m_Under;
+        const auto tell = [](const std::vector<Widget*>& widgets, const std::vector<Widget*>& others, bool isHovered) {
+            for (Widget* widget : widgets) {
+                const bool isChanged = std::find(others.begin(), others.end(), widget) == others.end();
+                if (isChanged && widget->m_Screen)
+                    widget->OnHover(isHovered);
+            }
+        };
+
+        tell(before, now, false);
+        tell(now, before, true);
+    }
+
+    void ScreenMouse::EndDrag(const PressedWidget& press) {
+        if (press.IsDragged && press.Pressed->m_Screen)
+            press.Pressed->OnDragEnd();
+    }
+
+    void ScreenMouse::MoveDragged(const std::optional<Vec2f>& place) {
+        const std::map<MouseCode, PressedWidget> pressed = m_Pressed;
+        for (const auto& [button, press] : pressed) {
+            if (!press.IsDragged || !m_Pressed.contains(button))
+                continue;
+
+            if (!IsUsable(*press.Pressed)) {
+                m_Pressed.erase(button);
+                EndDrag(press);
+            } else if (place) {
+                press.Pressed->OnDrag(*place);
+            }
+        }
+    }
+
     // Used with the mouse, the one it points at has the focus. A press keeps it
     void ScreenMouse::UpdateFocus() {
+        const auto pressed = m_Pressed.find(MouseCode::ButtonLeft);
         const auto found = std::find_if(m_Under.begin(), m_Under.end(), [](const Widget* widget) { return widget->CanFocus(); });
 
         m_Focused = found != m_Under.end() && IsUsable(**found) ? *found : nullptr;
-        if (m_Pressed)
-            m_Focused = m_Pressed;
+        if (pressed != m_Pressed.end())
+            m_Focused = pressed->second.Pressed;
     }
 
     // True if this screen takes the mouse, so that nothing below it does
     bool ScreenMouse::MoveTo(const std::optional<Vec2f>& place, bool isCovered) {
-        m_Under.clear();
+        const std::vector<Widget*> before = std::exchange(m_Under, {});
+        m_Place = place;
+
         m_IsTaken = place && !isCovered && AddUnder(m_Screen, *place, m_Under);
+        LeaveOutOthers(m_Under);
+
+        const bool isTaken = m_IsTaken;
+        TellHovered(before);
+        MoveDragged(place);
         UpdateFocus();
 
-        return m_IsTaken;
+        return isTaken;
     }
 
-    // True if it is taken. What is off takes a press too, or it would reach what is behind
+    // True if it is taken. What is off takes a press too, or it would reach what is behind. A drag may tell the game something that ends the press, so it counts as one from the start
     bool ScreenMouse::Press(MouseCode button) {
-        if (button != MouseCode::ButtonLeft)
-            return false;
-
-        const auto found = std::find_if(m_Under.begin(), m_Under.end(), [](const Widget* widget) { return widget->CanFocus(); });
+        const bool isLeft = button == MouseCode::ButtonLeft;
+        const auto found = std::find_if(m_Under.begin(), m_Under.end(), [&](const Widget* widget) { return isLeft ? widget->CanFocus() : (bool)widget->OnOtherClick; });
         if (found == m_Under.end())
-            return m_IsTaken;
+            return isLeft && m_IsTaken;
 
-        if (IsUsable(**found))
-            m_Pressed = *found;
+        Widget& widget = **found;
+        if (!IsUsable(widget))
+            return true;
+
+        m_Pressed[button] = { &widget, isLeft };
+        const bool isDragged = isLeft && widget.OnDrag(*m_Place);
+        if (auto press = m_Pressed.find(button); press != m_Pressed.end())
+            press->second.IsDragged = isDragged;
         UpdateFocus();
 
         return true;
@@ -73,21 +137,40 @@ namespace Thane {
 
     // A click is one only if the mouse is still over the widget
     void ScreenMouse::Release(MouseCode button) {
-        if (button != MouseCode::ButtonLeft || !m_Pressed)
+        const auto found = m_Pressed.find(button);
+        if (found == m_Pressed.end())
             return;
 
-        Widget& widget = *std::exchange(m_Pressed, nullptr);
-        if (IsUnderMouse(widget) && IsUsable(widget))
+        const PressedWidget press = found->second;
+        m_Pressed.erase(found);
+
+        Widget& widget = *press.Pressed;
+        const bool isClick = !press.IsDragged && IsUnderMouse(widget) && IsUsable(widget);
+        if (isClick && button == MouseCode::ButtonLeft)
             widget.OnPress();
+        else if (isClick)
+            widget.OnOtherClick(button);
+
+        EndDrag(press);
+        UpdateFocus();
+    }
+
+    void ScreenMouse::CancelPresses() {
+        for (const auto& [button, press] : std::exchange(m_Pressed, {}))
+            EndDrag(press);
 
         UpdateFocus();
+    }
+
+    bool ScreenMouse::IsPressed(const Widget& widget) const {
+        const auto press = m_Pressed.find(MouseCode::ButtonLeft);
+        return press != m_Pressed.end() && press->second.Pressed == &widget && (press->second.IsDragged || IsUnderMouse(widget));
     }
 
     // Before it is deleted
     void ScreenMouse::Forget(const Widget& widget) {
         std::erase(m_Under, &widget);
-        if (m_Pressed == &widget)
-            m_Pressed = nullptr;
+        std::erase_if(m_Pressed, [&](const auto& press) { return press.second.Pressed == &widget; });
         if (m_Focused == &widget)
             m_Focused = nullptr;
     }

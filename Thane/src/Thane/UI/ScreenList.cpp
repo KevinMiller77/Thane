@@ -105,6 +105,46 @@ namespace Thane {
         return open;
     }
 
+    std::vector<Ref<Screen>> ScreenList::GetFromFront() const {
+        const std::vector<Ref<Screen>> open = GetFromBack();
+        return { open.rbegin(), open.rend() };
+    }
+
+    // Compared with the last layout, which is what the player sees. True if one of these screens takes it, or something above them did
+    bool ScreenList::MoveMouse(const std::optional<Vec2f>& realPixelsFromTopLeft, bool isCovered, bool isHeld) {
+        std::optional<Vec2f> place;
+        if (realPixelsFromTopLeft)
+            place = Vec2f(realPixelsFromTopLeft->X / m_RealPixelsPerUIPixel, m_SizeInUIPixels.Y - realPixelsFromTopLeft->Y / m_RealPixelsPerUIPixel);
+
+        for (const Ref<Screen>& screen : GetFromFront()) {
+            ScreenMouse& mouse = screen->GetMouse();
+            const bool isHeldElsewhere = isHeld && !mouse.HoldsMouse();
+            isCovered |= mouse.MoveTo(place, isCovered || isHeldElsewhere);
+        }
+
+        return isCovered;
+    }
+
+    bool ScreenList::PressMouse(MouseCode button) {
+        const std::vector<Ref<Screen>> screens = GetFromFront();
+        return std::any_of(screens.begin(), screens.end(), [&](const Ref<Screen>& screen) { return screen->GetMouse().Press(button); });
+    }
+
+    void ScreenList::ReleaseMouse(MouseCode button) {
+        for (const Ref<Screen>& screen : GetFromFront())
+            screen->GetMouse().Release(button);
+    }
+
+    void ScreenList::CancelPresses() {
+        for (const Ref<Screen>& screen : GetFromFront())
+            screen->GetMouse().CancelPresses();
+    }
+
+    bool ScreenList::HoldsMouse() const {
+        const std::vector<Ref<Screen>> screens = GetFromBack();
+        return std::any_of(screens.begin(), screens.end(), [](const Ref<Screen>& screen) { return screen->GetMouse().HoldsMouse(); });
+    }
+
     void ScreenList::Draw() const {
         const std::vector<Ref<Screen>> screens = GetFromBack();
         if (screens.empty())

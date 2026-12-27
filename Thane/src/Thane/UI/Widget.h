@@ -12,7 +12,9 @@
 #include <vector>
 
 #include <Core/Ref.h>
+#include <Events/InputCodes.h>
 #include <Math/AABB2D.h>
+#include <Scene/OwnedFunction.h>
 #include <Utils/Fields.h>
 #include <Utils/TypeName.h>
 
@@ -45,6 +47,9 @@ namespace Thane {
 
         Live<bool> IsShown = true;
         Live<bool> IsEnabled = true;
+
+        OwnedFunction<void(bool)> OnHover;
+        OwnedFunction<void(MouseCode)> OnOtherClick;
 
         Widget() = default;
         virtual ~Widget();
@@ -111,6 +116,8 @@ namespace Thane {
         virtual bool IsChosen() const { return false; }
 
         virtual void OnPress() {}
+        virtual bool OnDrag(const Vec2f& place) { return false; }
+        virtual void OnDragEnd() {}
 
     private:
         struct LookState {
