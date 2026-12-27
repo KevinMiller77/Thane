@@ -14,6 +14,7 @@
 #include <Events/EventListener.h>
 #include <Graphics/Renderer.h>
 #include <Graphics/Renderer2D.h>
+#include <Motion/PathComponent.h>
 #include <Physics/PhysicsWorld2D.h>
 #include <Scene/Components.h>
 #include <Scene/Entity.h>
@@ -45,6 +46,7 @@ namespace Thane {
 		m_Registry.on_construct<CameraComponent>().connect<&Scene::OnCameraAdded>(*this);
 		m_Registry.on_destroy<CameraComponent>().connect<&Scene::OnCameraRemoved>(*this);
 		m_Registry.on_destroy<SoundPlayerComponent>().connect<&Scene::OnSoundRemoved>(*this);
+		m_Registry.on_construct<PathComponent>().connect<&PathComponent::OnAdded>(*this);
     }
 
     Scene::~Scene()

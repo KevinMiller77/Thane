@@ -5,6 +5,7 @@
 #include <Asset/AssetRefYAML.h>
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
+#include <Motion/PathComponent.h>
 #include <Scene/Components.h>
 #include <Storage/FieldsYAML.h>
 #include <Utils/EnumNames.h>
@@ -25,6 +26,7 @@ namespace Thane {
     Str( SpriteCollider   );
     Str( TileMapCollider  );
     Str( Mover2D          );
+    Str( Path             );
 
     Str( SoundPlayer      );
     Str( AudioListener    );
@@ -463,6 +465,7 @@ namespace Thane {
         Register<SpriteColliderComponent>(Str::SpriteCollider);
         Register<TileMapColliderComponent>(Str::TileMapCollider);
         Register<MoverComponent2D>(Str::Mover2D);
+        Register<PathComponent>(Str::Path);
 
         Register<SoundPlayerComponent>(Str::SoundPlayer, SaveSoundPlayer, LoadSoundPlayer);
         Register<AudioListenerComponent>(Str::AudioListener, SaveAudioListener, LoadAudioListener);

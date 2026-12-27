@@ -6,6 +6,7 @@
 #include <limits>
 #include <utility>
 
+#include <Scene/Components.h>
 #include <Utils/Logging.h>
 
 namespace Thane {
@@ -100,7 +101,7 @@ namespace Thane {
 
     Path::Path(const std::vector<Vec3f>& points, const PathOptions& options)
         : m_Options(options) {
-        if (!std::all_of(points.begin(), points.end(), IsFinite)) {
+        if (!AreNumbers(points)) {
             LOG_ERR("[Path] A point of a path isn't a number, so the path has no points\n");
             return;
         }
@@ -125,6 +126,26 @@ namespace Thane {
 
             m_Distances.push_back((float)distance);
         }
+    }
+
+    bool Path::AreNumbers(const std::vector<Vec3f>& points) {
+        return std::all_of(points.begin(), points.end(), IsFinite);
+    }
+
+    // The pieces of a curve are stretched and not made again, so one that is stretched a lot in one direction shows corners.
+    // What was reported stays reported, so a path that moves doesn't repeat its error in every frame
+    void Path::PlaceFrom(const Path& local, const TransformComponent& world) {
+        m_Points = local.m_Points;
+        m_Options = local.m_Options;
+        m_Line = local.m_Line;
+
+        Quat rotation(world.Rotation);
+        for (std::vector<Vec3f>* places : { &m_Points, &m_Line }) {
+            for (Vec3f& place : *places)
+                place = world.Translation + rotation.Rotate(place * world.Scale);
+        }
+
+        Measure();
     }
 
     float Path::GetLength() const {

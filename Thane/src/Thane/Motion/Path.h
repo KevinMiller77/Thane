@@ -3,9 +3,12 @@
 #include <cstddef>
 #include <vector>
 
+#include <Core/ThaneInternal.h>
 #include <Math/Math.h>
 
 namespace Thane {
+    struct TransformComponent;
+
     struct PathOptions {
         bool IsCurved = false;
         bool IsClosed = false;
@@ -24,6 +27,11 @@ namespace Thane {
         Vec3f GetPoint(float distance) const;
         Vec3f GetDirection(float distance) const;
         float GetClosestDistance(const Vec3f& place) const;
+
+    THANE_INTERNAL:
+        static bool AreNumbers(const std::vector<Vec3f>& points);
+
+        void PlaceFrom(const Path& local, const TransformComponent& world);
 
     private:
         struct Spot {

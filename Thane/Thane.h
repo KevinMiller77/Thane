@@ -82,6 +82,7 @@
 #include <Graphics/Font.h>
 
 #include <Motion/Path.h>
+#include <Motion/PathComponent.h>
 #include <Motion/SpeedChanges.h>
 #include <Motion/TimeHandle.h>
 
