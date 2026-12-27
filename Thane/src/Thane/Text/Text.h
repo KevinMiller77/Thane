@@ -87,6 +87,8 @@ namespace Thane {
         void Load(const YAML::Node& data);
 
     THANE_INTERNAL:
+        const std::string& GetIDOrWords() const { return m_ID.empty() ? m_Words : m_ID; }
+
         using FindValue = std::function<std::optional<TextValue>(const std::string& name)>;
         Text WithValues(const FindValue& findValue, const std::vector<std::string>& knownNames) const;
 

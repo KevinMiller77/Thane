@@ -369,16 +369,13 @@ TEST_SUITE("Talk steps") {
             TalkBox box;
             StartTalk(DialogueSteps().OneOf({ Say("A") }));
             RunTalkFrame();
-            StartTalk(DialogueSteps().Then(Say("Ho")).If("Job", "Open").Once(Once::Run).Name("Ho"));
-            RunTalkFrame();
         }
 
         StartTalk(Say("Hi"));
         RunTalkFrame();
-        REQUIRE(log.Warnings.size() == 3);
+        REQUIRE(log.Warnings.size() == 2);
         CHECK(log.Warnings[0].find("Smith uses OneOf, which does nothing in a running talk yet") != std::string::npos);
-        CHECK(log.Warnings[1].find("Smith uses Once, which does nothing in a running talk yet") != std::string::npos);
-        CHECK(log.Warnings[2].find("Smith waits at a line, but nothing hears DialogueSaid") != std::string::npos);
+        CHECK(log.Warnings[1].find("Smith waits at a line, but nothing hears DialogueSaid") != std::string::npos);
     }
 
     TEST_CASE("A question is asked when a step needs it, with the talk, and can stop it") {

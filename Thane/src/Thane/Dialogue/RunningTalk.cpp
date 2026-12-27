@@ -8,6 +8,7 @@
 #include <Dialogue/Dialogues.h>
 #include <Events/Events.h>
 #include <Storage/KnownVariables.h>
+#include <Storage/Storage.h>
 #include <Utils/Logging.h>
 
 #include "DialogueWords.h"
@@ -22,7 +23,7 @@ namespace Thane {
         if (m_Owner.SecondsPlayed)
             m_SecondsPlayed = *m_Owner.SecondsPlayed;
 
-        const TalkDialogue& own = m_Dialogues[dialogue.GetID()] = { m_Name, dialogue.CopyPartsForTalk() };
+        const TalkDialogue& own = m_Dialogues[dialogue.GetID()] = { m_Name, dialogue.CopyPartsForTalk(), dialogue.RemembersLines() };
         if (const Dialogue::Part* start = own.FindPart(Str::Start))
             m_Frames.push_back({ .Steps = &start->Steps.GetAll(), .From = &own, .Part = start });
     }
@@ -78,6 +79,9 @@ namespace Thane {
     }
 
     void RunningTalk::StopWaiting() {
+        if (!m_Answers.empty())
+            UseUp(*m_AnswersStep, m_AnswersStep->Name);
+
         m_Answers.clear();
         m_SecondsLeft.reset();
         m_IsWaiting = false;
@@ -163,6 +167,33 @@ namespace Thane {
         return words.WithValues(findValue, *m_KnownNames);
     }
 
+    // What a line or an answer is remembered by. A step that is added above it doesn't change that
+    static const std::string& GetMark(const DialogueAnswer& answer) {
+        return answer.Name.empty() ? answer.Say.GetIDOrWords() : answer.Name;
+    }
+
+    static const std::string& GetMark(const DialogueStep& step) {
+        return step.Name.empty() && step.Say ? step.Say->GetIDOrWords() : step.Name;
+    }
+
+    MarksByDialogue& RunningTalk::GetUsedUp(Once once) {
+        switch (once) {
+            case Once::Run:         return Storage::Get(Lifetime::Run).GetPart<DialogueMemory>().UsedUp;
+            case Once::Playthrough: return Storage::Get(Lifetime::Playthrough).GetPart<DialogueMemory>().UsedUp;
+            case Once::Profile:     return Storage::Get(Lifetime::Profile).GetPart<DialogueMemory>().UsedUp;
+            default:                return m_UsedUp;
+        }
+    }
+
+    bool RunningTalk::IsUsedUp(const StepOrAnswer& words, const std::string& mark) {
+        return words.Once && HasMark(GetUsedUp(*words.Once), GetPartFrame().From->Name, mark);
+    }
+
+    void RunningTalk::UseUp(const StepOrAnswer& words, const std::string& mark) {
+        if (words.Once)
+            AddMark(GetUsedUp(*words.Once), GetPartFrame().From->Name, mark);
+    }
+
     static bool HasEffects(const StepOrAnswer& words) {
         return !words.Set.empty() || !words.Add.empty() || words.Send || words.JumpTo || words.Visit;
     }
@@ -182,12 +213,17 @@ namespace Thane {
         return nullptr;
     }
 
-    // One whose If is true. Goes into Then or Else on its way
+    // One whose If is true, and that isn't used up. Goes into Then or Else on its way.
+    // A line is used up when it is said, and answers when one is picked or their time is over
     const DialogueStep* RunningTalk::FindNextStep() {
         while (const DialogueStep* step = IsRunning() ? PeekNextStep() : nullptr) {
             m_Frames.back().Next++;
+            if (IsUsedUp(*step, GetMark(*step)))
+                continue;
 
             const bool isTrue = IsTrue(step->If);
+            if (isTrue && !step->Say && step->Answers.empty())
+                UseUp(*step, step->Name);
             if (isTrue)
                 WarnNotYet(*step);
 
@@ -224,7 +260,6 @@ namespace Thane {
     }
 
     void RunningTalk::WarnNotYet(const DialogueStep& step) const {
-        WarnNotYet(step.Once.has_value(), Str::Once);
         WarnNotYet(!step.OneOf.empty(), Str::OneOf);
     }
 
@@ -286,7 +321,7 @@ namespace Thane {
             return known->second;
 
         const Ref<Dialogue> loaded = AssetManager::Load<Dialogue>(id);
-        return m_Dialogues[id] = { loaded->CouldNotBeLoaded() ? id.ToString() : loaded->GetCodeNameOrID(), loaded->CopyPartsForTalk() };
+        return m_Dialogues[id] = { loaded->CouldNotBeLoaded() ? id.ToString() : loaded->GetCodeNameOrID(), loaded->CopyPartsForTalk(), loaded->RemembersLines() };
     }
 
     // JumpTo leaves the part that runs, but not the one that visits it
@@ -314,6 +349,18 @@ namespace Thane {
         const bool hasEntity = speaker != m_Speakers.end() && speaker->second.IsValid();
 
         m_Line = { FillIn(*step.Say), step.By, hasEntity ? speaker->second : Entity(), step.Notes };
+        if (!IsRunning())
+            return;
+
+        const TalkDialogue& dialogue = *GetPartFrame().From;
+        const std::string& mark = GetMark(step);
+        UseUp(step, mark);
+        if (dialogue.RemembersLines) {
+            MarksByDialogue& saidLines = Storage::Get(Lifetime::Playthrough).GetPart<DialogueMemory>().SaidLines;
+            m_Line.WasSeen = HasMark(saidLines, dialogue.Name, mark);
+            AddMark(saidLines, dialogue.Name, mark);
+        }
+
         if (HasEffects(step))
             m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = &step });
         else
@@ -343,13 +390,17 @@ namespace Thane {
             if (!IsRunning())
                 break;
 
+            const std::string& mark = GetMark(answer);
+            if (IsUsedUp(answer, mark))
+                continue;
+
             const bool canBePicked = IsTrue(answer.If);
             if (!canBePicked && !answer.Reason)
                 continue;
 
+            const bool wasPicked = HasMark(Storage::Get(Lifetime::Playthrough).GetPart<DialogueMemory>().PickedAnswers, GetPartFrame().From->Name, mark);
             m_OfferedAnswers.push_back(&answer);
-            m_Answers.push_back({ FillIn(answer.Say), canBePicked, canBePicked ? Text() : FillIn(*answer.Reason), answer.Notes });
-            WarnNotYet(answer.Once.has_value(), Str::Once);
+            m_Answers.push_back({ FillIn(answer.Say), canBePicked, canBePicked ? Text() : FillIn(*answer.Reason), answer.Notes, wasPicked });
         }
 
         const bool canPickOne = IsRunning() && std::any_of(m_Answers.begin(), m_Answers.end(), [](const TalkAnswer& answer) { return answer.CanBePicked; });
@@ -366,7 +417,7 @@ namespace Thane {
                 return;
 
             m_Frames.back().Next++;
-            if (!IsTrue(next->If))
+            if (IsUsedUp(*next, next->Name) || !IsTrue(next->If))
                 continue;
 
             WarnNotYet(*next);
@@ -396,6 +447,10 @@ namespace Thane {
         }
 
         const DialogueAnswer& answer = *m_OfferedAnswers[number];
+        const std::string& mark = GetMark(answer);
+        UseUp(answer, mark);
+        AddMark(Storage::Get(Lifetime::Playthrough).GetPart<DialogueMemory>().PickedAnswers, GetPartFrame().From->Name, mark);
+
         if (HasEffects(*m_AnswersStep))
             m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = m_AnswersStep });
         m_Frames.push_back({ .Steps = &answer.Then, .EffectsAfter = &answer, .Which = EffectsToRun::OnlyWay });

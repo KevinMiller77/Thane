@@ -9,6 +9,7 @@
 
 #include <Core/Ref.h>
 #include <Dialogue/Dialogue.h>
+#include <Dialogue/DialogueMemory.h>
 #include <Dialogue/DialogueStep.h>
 #include <Dialogue/Talk.h>
 #include <Scene/OwnedFunction.h>
@@ -25,6 +26,7 @@ namespace Thane {
     struct TalkDialogue {
         std::string Name;
         std::deque<Dialogue::Part> Parts;
+        bool RemembersLines = false;
 
         const Dialogue::Part* FindPart(const std::string& name) const;
     };
@@ -74,6 +76,10 @@ namespace Thane {
         TextValue ShowValue(const std::string& name, const Variables::Value& value) const;
         Text FillIn(const Text& words);
 
+        MarksByDialogue& GetUsedUp(Once once);
+        bool IsUsedUp(const StepOrAnswer& words, const std::string& mark);
+        void UseUp(const StepOrAnswer& words, const std::string& mark);
+
         const DialogueStep* PeekNextStep();
         const DialogueStep* FindNextStep();
         void RunNext();
@@ -108,6 +114,7 @@ namespace Thane {
         std::optional<float> m_SecondsLeft;
 
         std::vector<TalkFrame> m_Frames;
+        MarksByDialogue m_UsedUp;
         TalkLine m_Line;
 
         const DialogueStep* m_AnswersStep = nullptr;

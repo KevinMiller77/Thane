@@ -28,6 +28,7 @@ namespace Thane {
         Entity SpeakerEntity;
 
         std::map<std::string, std::string> Notes;
+        bool WasSeen = false;
     };
 
     struct TalkAnswer {
@@ -37,6 +38,7 @@ namespace Thane {
         Text Reason;
 
         std::map<std::string, std::string> Notes;
+        bool WasPicked = false;
     };
 
     class Talk {

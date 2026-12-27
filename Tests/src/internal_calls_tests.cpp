@@ -23,7 +23,7 @@ namespace {
     template<typename T> concept OpensTables      = requires { T::Forget(); } || requires { T::HasRowsOf(std::string()); } || requires { T::HaveMistakes(); } || requires { T::ReadAgain(); } || requires { T::ForgetOldRows(); } || requires { T::template FindCurrentID<KnownVariable>(std::string()); };
     template<typename T> concept OpensEvents      = requires { T::template IsHeard<int>(); };
     template<typename T> concept OpensSent        = requires(T& sent) { sent.WasAskedFor(); };
-    template<typename T> concept OpensText        = requires(T& text) { text.WithValues(nullptr, {}); };
+    template<typename T> concept OpensText        = requires(T& text) { text.WithValues(nullptr, {}); } || requires(T& text) { text.GetIDOrWords(); };
     template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires(T& values) { values.FindValue(std::string()); };
     template<typename T> concept OpensLayer       = requires(T& layer) { layer.RunUpdate(0.0f); };
     template<typename T> concept OpensUIStyle     = requires { T::GetEngineStyle(); };
