@@ -1,6 +1,7 @@
 #include "PersistentComponent.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <yaml-cpp/yaml.h>
 
@@ -20,7 +21,10 @@ namespace Thane {
     Str( Forget      );
     Str( Values      );
 
-    LogStr( NoNameList, "expected a list of component names" );
+    LogStr( NoNameList,   "expected a list of component names" );
+    LogStr( BothChosen,   "has both Keep and Forget, so only the first one counts" );
+    LogStr( CantKeep,     "can't keep the component " );
+    LogStr( Unregistered, ", because it isn't registered" );
 
     template<typename T>
     static void LoadField(const YAML::Node& data, const char* name, const std::string& entity, T& value) {
@@ -45,17 +49,26 @@ namespace Thane {
         return m_Choice == Choice::Keep ? isChosen : !isChosen;
     }
 
-    bool PersistentComponent::CanChoose(Choice choice, const std::string& entity) const {
-        if (m_Choice == Choice::Everything || m_Choice == choice)
-            return true;
+    // A component without a name doesn't know its entity, so the problem waits until the scene finds it
+    void PersistentComponent::AddProblem(const std::string& problem) {
+        m_Problems.push_back(problem);
 
-        LOG_ERR("[Storage] %s has both Keep and Forget, so only the first one counts\n", entity.c_str());
-        return false;
+        const std::string& entity = Name.empty() ? m_EntityName : Name;
+        if (!entity.empty())
+            LogProblemsAs(entity);
+    }
+
+    void PersistentComponent::LogProblemsAs(const std::string& entity) {
+        m_EntityName = entity;
+        for (const std::string& problem : std::exchange(m_Problems, {}))
+            LOG_ERR("[Storage] %s %s\n", entity.c_str(), problem.c_str());
     }
 
     void PersistentComponent::Choose(Choice choice, const std::vector<ChosenType>& types) {
-        if (!CanChoose(choice, Name))
+        if (!CanChoose(choice)) {
+            AddProblem(LogStr::BothChosen);
             return;
+        }
 
         m_Choice = choice;
         for (const ChosenType& chosen : types) {
@@ -64,7 +77,7 @@ namespace Thane {
             else if (choice == Choice::Forget)
                 m_ForgottenUnregistered.insert(chosen.ID);
             else
-                LOG_ERR("[Storage] %s can't keep the component %s, because it isn't registered\n", Name.c_str(), chosen.TypeName.c_str());
+                AddProblem(LogStr::CantKeep + chosen.TypeName + LogStr::Unregistered);
         }
     }
 
@@ -88,6 +101,7 @@ namespace Thane {
     void PersistentComponent::Load(const YAML::Node& data, const std::string& entity) {
         *this = PersistentComponent();
         Name = ReadText(data[Str::Name]);
+        m_EntityName = entity;
         const std::string keptName = Name.empty() ? entity : Name;
 
         LoadField(data, Str::Reach, keptName, Reach);
@@ -99,8 +113,13 @@ namespace Thane {
 
         for (Choice choice : { Choice::Keep, Choice::Forget }) {
             const YAML::Node chosen = data[choice == Choice::Keep ? Str::Keep : Str::Forget];
-            if (!chosen || !CanChoose(choice, keptName))
+            if (!chosen)
                 continue;
+
+            if (!CanChoose(choice)) {
+                AddProblem(LogStr::BothChosen);
+                continue;
+            }
 
             std::vector<std::string> names = ReadComponents(chosen);
             m_Choice = choice;

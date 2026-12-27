@@ -54,8 +54,10 @@ namespace Thane {
         };
 
         void Choose(Choice choice, const std::vector<ChosenType>& types);
-        bool CanChoose(Choice choice, const std::string& entity) const;
+        bool CanChoose(Choice choice) const { return m_Choice == Choice::Everything || m_Choice == choice; }
 
+        void AddProblem(const std::string& problem);
+        void LogProblemsAs(const std::string& entity);
         static void WarnAboutOldValues(const YAML::Node& saved, const std::string& entity);
 
         Choice m_Choice = Choice::Everything;
@@ -63,6 +65,9 @@ namespace Thane {
         std::set<entt::id_type> m_ForgottenUnregistered;
 
         std::optional<std::string> m_BuiltIn;
+
+        std::string m_EntityName;
+        std::vector<std::string> m_Problems;
 
         friend class RememberedEntities;
     };

@@ -264,6 +264,8 @@ namespace Thane {
         }
 
         for (Entity entity : found) {
+            entity.GetComponent<PersistentComponent>().LogProblemsAs(GetKeptName(entity));
+
             std::string& ownName = entity.GetComponent<PersistentComponent>().Name;
             if (ownName.empty() && entity.HasDefaultName()) {
                 LOG_ERR("[Storage] %s in %s needs a name, so it isn't kept\n", entity.GetName().c_str(), m_SceneName.c_str());
@@ -347,15 +349,17 @@ namespace Thane {
             entityByID[Entity(handle, &m_Scene).GetComponent<IdentityComponent>().ID] = { handle, &m_Scene };
 
         for (const YAML::Node& saved : std::exchange(m_WaitForParents, {})) {
+            Entity entity;
             try {
-                Entity entity = entityByID[GUID::FromString(ReadText(saved[Str::Id]))];
+                entity = entityByID[GUID::FromString(ReadText(saved[Str::Id]))];
                 Entity parent = entityByID[GUID::FromString(ReadText(saved[Str::Parent][Str::Id]))];
                 if (!parent)
                     m_WaitForParents.push_back(saved);
                 else if (entity && !entity.GetParent())
                     PutBackIntoParent(entity, parent, saved);
             } catch (const YAML::Exception& error) {
-                LOG_ERR("[Storage] The parent of %s is broken: %s\n", ReadText(saved[Str::Name]).c_str(), error.what());
+                const std::string name = entity ? GetKeptName(entity) : ReadText(saved[Str::Name]);
+                LOG_ERR("[Storage] The parent of %s is broken: %s\n", name.c_str(), error.what());
             }
         }
     }
@@ -512,7 +516,7 @@ namespace Thane {
 
             PersistentComponent::WarnAboutOldValues(changes, GetKeptName(remembered.Entity));
         } catch (const YAML::Exception& error) {
-            LOG_ERR("[Storage] What is stored about %s is broken: %s\n", remembered.Key.c_str(), error.what());
+            LOG_ERR("[Storage] What is stored about %s is broken: %s\n", GetKeptName(remembered.Entity).c_str(), error.what());
         }
     }
 
@@ -525,7 +529,7 @@ namespace Thane {
         }
 
         Entity entity = remembered.Entity;
-        if (!entity.GetComponent<PersistentComponent>().Keeps(name))
+        if (IsOutsideKeepAndForget(*type) || !entity.GetComponent<PersistentComponent>().Keeps(name))
             return;
 
         auto built = remembered.Built.find(name);
@@ -543,7 +547,7 @@ namespace Thane {
         try {
             type->Load(entity, wasBuilt ? ApplyChangedFields(built->second, changes) : changes);
         } catch (const YAML::Exception& error) {
-            LOG_ERR("[Storage] The component %s of %s is broken, so it is as built: %s\n", name.c_str(), remembered.Key.c_str(), error.what());
+            LOG_ERR("[Storage] The component %s of %s is broken, so it is as built: %s\n", name.c_str(), GetKeptName(entity).c_str(), error.what());
             if (wasThere)
                 type->Load(entity, before);
             else

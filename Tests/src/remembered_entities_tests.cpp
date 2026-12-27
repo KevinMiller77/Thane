@@ -840,6 +840,64 @@ TEST_SUITE("Remembered entities") {
         CHECK(Game::Stored()["Changed"]["Later"]["Components"]["Magic"]["Power"].as<int>() == 1);
     }
 
+    TEST_CASE("Broken data of an entity without a persistent name is an error with the entity's name") {
+        s_AddMore = [](Scene& scene) {
+            scene.CreateEntity("Lamp").AddComponent<PersistentComponent>();
+            scene.CreateEntity("Lamp").AddComponent<PersistentComponent>();
+            scene.CreateEntity(Str::Wall).AddComponent<PersistentComponent>("Gate");
+            scene.CreateEntity(Str::Wall).AddComponent<PersistentComponent>("Fence");
+        };
+        Game game;
+        const std::string firstID = Game::Find("Lamp").GetComponent<IdentityComponent>().ID.ToString();
+        const std::string secondID = Game::Find("Lamp1").GetComponent<IdentityComponent>().ID.ToString();
+        const std::string brokenDoor = ": { Components: { Door: { IsOpen: maybe } } }";
+        Game::GoTo(Str::Town);
+        REQUIRE(Storage::GetForScene(Str::Temple, Lifetime::Playthrough).Load(YAML::Load("Changed: { " + firstID + ": 7, " + secondID + brokenDoor + ", Gate: 7, Fence" + brokenDoor + " }")));
+
+        ErrorLog log;
+        Game::GoTo(Str::Temple);
+        REQUIRE(log.Errors.size() == 4);
+        for (const std::string text : { "What is stored about Lamp is broken", "The component Door of Lamp1 is broken", "What is stored about Gate is broken", "The component Door of Fence is broken" })
+            CHECK(std::count_if(log.Errors.begin(), log.Errors.end(), [&](const std::string& error) { return error.find(text) != std::string::npos; }) == 1);
+    }
+
+    TEST_CASE("How an entity is kept isn't changed by what is stored about its components") {
+        s_AddMore = [](Scene& scene) { scene.CreateEntity(Str::Wall).AddComponent<PersistentComponent>("Gate"); };
+        Game game;
+        Game::GoTo(Str::Town);
+        REQUIRE(Storage::GetForScene(Str::Temple, Lifetime::Playthrough).Load(YAML::Load("Changed: { Gate: { Components: { Persistent: { Keep: 5 } } } }")));
+
+        ErrorLog log;
+        Game::GoTo(Str::Temple);
+        CHECK(log.Errors.empty());
+        CHECK(Game::Find(Str::Wall).GetComponent<PersistentComponent>().Name == "Gate");
+    }
+
+    TEST_CASE("The error about a broken parent has the name the entity is kept as, also if the data has none") {
+        Game game;
+        Game::GoTo(Str::Town);
+        REQUIRE(Storage::GetForScene(Str::Temple, Lifetime::Playthrough).Load(YAML::Load(
+            "Added: [{ Id: 7f3c9a1e-5b2d-4c11-9e0a-3d6f2b8c4a71, Parent: 7, Components: { Persistent: { Name: Relic }, Transform: { Translation: [6, 0, 0], Rotation: [0, 0, 0], Scale: [1, 1, 1] } } }]")));
+
+        ErrorLog log;
+        Game::GoTo(Str::Temple);
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("The parent of Relic is broken") != std::string::npos);
+    }
+
+    TEST_CASE("A mistake with Keep and Forget is an error with the entity's name, also if it is kept without one of its own") {
+        ErrorLog log;
+        s_AddMore = [](Scene& scene) { scene.CreateEntity("Lamp").AddComponent<PersistentComponent>().Keep<Unregistered>().Forget<Door>(); };
+        Game game;
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("Lamp can't keep the component ") != std::string::npos);
+        CHECK(log.Errors[1].find("Lamp has both Keep and Forget") != std::string::npos);
+
+        Game::Find("Lamp").GetComponent<PersistentComponent>().Forget<Door>();
+        REQUIRE(log.Errors.size() == 3);
+        CHECK(log.Errors[2].find("Lamp has both Keep and Forget") != std::string::npos);
+    }
+
     TEST_CASE("Values of entities in an older save are left out with a warning, and the rest loads") {
         s_AddMore = [](Scene& scene) {
             scene.CreateEntity("Lamp").AddComponent<PersistentComponent>();
