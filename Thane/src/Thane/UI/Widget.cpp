@@ -72,6 +72,7 @@ namespace Thane {
             return;
 
         m_Screen->m_UsedNames.Remove(m_Name);
+        m_Screen->m_Mouse.Forget(*this);
         m_Screen = nullptr;
 
         for (const Scope<Widget>& child : m_Children)
@@ -156,6 +157,10 @@ namespace Thane {
         std::vector<LookPart Look::*> parts;
         if (!IsEnabled)
             parts.push_back(&Look::Disabled);
+        if (IsPressed)
+            parts.push_back(&Look::Pressed);
+        if (IsFocused)
+            parts.push_back(&Look::Focused);
         if (IsChosen)
             parts.push_back(&Look::Chosen);
 
@@ -169,6 +174,8 @@ namespace Thane {
 
         LookState state;
         state.IsEnabled = around.IsEnabled && IsEnabled.Get();
+        state.IsPressed = m_Screen->m_Mouse.IsPressed(*this) || (isPart && around.IsPressed);
+        state.IsFocused = m_Screen->m_Mouse.HasFocus(*this) || (isPart && around.IsFocused);
         state.IsChosen = IsChosen() || (isPart && around.IsChosen);
 
         return state;

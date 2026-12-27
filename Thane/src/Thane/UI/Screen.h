@@ -11,6 +11,7 @@
 #include <Utils/UsedNames.h>
 
 #include "Panel.h"
+#include "ScreenMouse.h"
 
 namespace Thane {
     class NativeScript;
@@ -49,6 +50,7 @@ namespace Thane {
 
     THANE_INTERNAL:
         bool IsOpen() const { return m_Screen != nullptr; }
+        ScreenMouse& GetMouse() { return m_Mouse; }
 
         void Update(float seconds);
         void UpdateNew() { UpdateNewValues(); }
@@ -72,6 +74,8 @@ namespace Thane {
         std::vector<uint64_t> m_StyleRevisions;
         uint64_t m_StyleChanges = 1;
         std::set<std::string> m_ReportedLooks;
+
+        ScreenMouse m_Mouse { *this };
 
         UsedNames m_UsedNames;
         std::vector<Scope<Widget>> m_StandIns;

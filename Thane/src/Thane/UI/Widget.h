@@ -107,11 +107,16 @@ namespace Thane {
         virtual std::string_view GetEngineTypeName() const { return {}; }
 
         virtual bool CanFocus() const { return false; }
+        virtual bool KeepsMouse() const { return false; }
         virtual bool IsChosen() const { return false; }
+
+        virtual void OnPress() {}
 
     private:
         struct LookState {
             bool IsEnabled = true;
+            bool IsPressed = false;
+            bool IsFocused = false;
             bool IsChosen = false;
 
             bool operator==(const LookState& other) const = default;
@@ -217,5 +222,6 @@ namespace Thane {
         float m_RealPixelsPerUIPixel = 1.0f;
 
         friend class Screen;
+        friend class ScreenMouse;
     };
 }
