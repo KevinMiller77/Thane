@@ -115,6 +115,17 @@ TEST_SUITE("Text") {
         Languages::Use({}, "");
     }
 
+    TEST_CASE("A sign of more than one byte, such as a space that doesn't break a line, stands whole between the digits") {
+        REQUIRE(Languages::Use({ { "fr", "Français", ",", "\u202F" }, { "pl", "Polski", "\u066B", "\u00A0" } }, "fr"));
+        const Text half("{Lap:1}", { { Str::Lap, -1234567.25 } });
+        CHECK(half.Get() == "-1\u202F234\u202F567,3");
+        CHECK(half.GetRichText() == "-1\u202F234\u202F567,3");
+
+        Languages::Set("pl");
+        CHECK(half.Get() == "-1\u00A0234\u00A0567\u066B3");
+        Languages::Use({}, "");
+    }
+
     TEST_CASE("Not a number and without end are words, and equal to themselves") {
         const double noNumber = std::numeric_limits<double>::quiet_NaN(), endless = std::numeric_limits<double>::infinity();
         const std::pair<double, std::string> numbers[] = { { noNumber, "nan" }, { -noNumber, "nan" }, { endless, "inf" }, { -endless, "-inf" } };
