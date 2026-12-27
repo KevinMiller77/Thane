@@ -110,6 +110,7 @@ namespace Thane{
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, ID);
 		glViewport(0, 0, Spec.Width, Spec.Height);
+		glDisable(GL_SCISSOR_TEST);
     }
     void GLFramebuffer::Unbind()
 	{
@@ -128,12 +129,16 @@ namespace Thane{
 
     int GLFramebuffer::ReadPixel(uint32 colorAttachmentID, int x, int y) 
     {
-        Bind();
+        int previous = 0;
+        glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, ID);
 
         assert((colorAttachmentID < m_ColorAttachments.size()));
         glReadBuffer(GL_COLOR_ATTACHMENT0 + colorAttachmentID);
         int pixel;
         glReadPixels(x, y, 1, 1, GL_RED_INTEGER, GL_INT, &pixel);
+
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, previous);
 
         return pixel;
     }
