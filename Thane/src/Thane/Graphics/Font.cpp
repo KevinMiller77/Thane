@@ -20,6 +20,8 @@ namespace Thane {
     static constexpr int Padding = 8;
 
     static constexpr uint32_t AtlasSize = 1024;
+    static constexpr int PictureGap = 1;
+    static constexpr size_t BytesPerPixel = 4;
 
     static uint16_t KerningKey(char left, char right)
     {
@@ -35,12 +37,12 @@ namespace Thane {
         std::vector<uint8_t> Pixels;
     };
 
-    static std::vector<Line> GetOutline(const stbtt_fontinfo& info, char c, float scale)
+    static std::vector<Line> GetOutline(const stbtt_fontinfo& info, int glyphIndex, float scale)
     {
         constexpr int CurveSteps = 8;
 
         stbtt_vertex* vertices = nullptr;
-        int count = stbtt_GetCodepointShape(&info, c, &vertices);
+        int count = stbtt_GetGlyphShape(&info, glyphIndex, &vertices);
 
         std::vector<Line> lines;
         Vec2f pen;
@@ -82,22 +84,23 @@ namespace Thane {
         return lines;
     }
 
-    // stb_truetype has this too, but it leaves out the curves of otf fonts
-    static GlyphBitmap DrawDistanceField(const stbtt_fontinfo& info, char c, float scale)
+    // The place and size the picture will have, without its pixels. Empty for a letter without lines, such as a space.
+    static GlyphBitmap MeasureBitmap(const stbtt_fontinfo& info, int glyphIndex, float scale)
     {
-        std::vector<Line> outline = GetOutline(info, c, scale);
-        if (outline.empty())
+        int left, top, right, bottom;
+        stbtt_GetGlyphBitmapBox(&info, glyphIndex, scale, scale, &left, &top, &right, &bottom);
+        if (left == right || top == bottom)
             return {};
 
-        int left, top, right, bottom;
-        stbtt_GetCodepointBitmapBox(&info, c, scale, scale, &left, &top, &right, &bottom);
+        return { left - Padding, top - Padding, right - left + Padding * 2, bottom - top + Padding * 2 };
+    }
 
-        GlyphBitmap bitmap;
-        bitmap.X = left - Padding;
-        bitmap.Y = top - Padding;
-        bitmap.Width = right - left + Padding * 2;
-        bitmap.Height = bottom - top + Padding * 2;
+    // stb_truetype has this too, but it leaves out the curves of otf fonts
+    static GlyphBitmap DrawDistanceField(const stbtt_fontinfo& info, int glyphIndex, float scale)
+    {
+        GlyphBitmap bitmap = MeasureBitmap(info, glyphIndex, scale);
 
+        std::vector<Line> outline = GetOutline(info, glyphIndex, scale);
         const Vec2f corner((float)bitmap.X, (float)bitmap.Y);
         for (Line& line : outline)
             line = { line.Start - corner, line.End - corner };
@@ -106,6 +109,50 @@ namespace Thane {
 
         return bitmap;
     }
+
+    // White, with the distance as alpha. A texture has its bottom row first.
+    static std::vector<uint8_t> ToTexturePixels(const GlyphBitmap& bitmap)
+    {
+        std::vector<uint8_t> pixels(bitmap.Pixels.size() * BytesPerPixel, 255);
+        for (int y = 0; y < bitmap.Height; y++) {
+            int row = bitmap.Height - 1 - y;
+            for (int x = 0; x < bitmap.Width; x++)
+                pixels[(row * bitmap.Width + x) * BytesPerPixel + 3] = bitmap.Pixels[y * bitmap.Width + x];
+        }
+
+        return pixels;
+    }
+
+    struct AtlasPage
+    {
+        AtlasPage()
+            : Picture(Texture2D::Create(AtlasSize, AtlasSize)), Nodes(AtlasSize)
+        {
+            std::vector<uint8_t> empty(AtlasSize * AtlasSize * BytesPerPixel, 0);
+            Picture->SetData(empty.data(), (uint32_t)empty.size());
+            Picture->SetEnlarged(Enlarged::Smooth);
+
+            stbrp_init_target(&Packer, AtlasSize, AtlasSize, Nodes.data(), (int)Nodes.size());
+        }
+
+        Ref<Texture2D> AddIfItFits(const GlyphBitmap& bitmap)
+        {
+            stbrp_rect rect = {};
+            rect.w = bitmap.Width + PictureGap;
+            rect.h = bitmap.Height + PictureGap;
+            if (!stbrp_pack_rects(&Packer, &rect, 1))
+                return nullptr;
+
+            int bottom = (int)AtlasSize - rect.y - bitmap.Height;
+            Picture->SetPart({ rect.x, bottom, bitmap.Width, bitmap.Height }, ToTexturePixels(bitmap));
+
+            return Picture->GetSubTexture(rect.x, bottom, bitmap.Width, bitmap.Height);
+        }
+
+        Ref<Texture2D> Picture;
+        std::vector<stbrp_node> Nodes;
+        stbrp_context Packer;
+    };
 
     static bool ReadInfo(const std::vector<uint8_t>& file, stbtt_fontinfo& info)
     {
@@ -152,9 +199,7 @@ namespace Thane {
         font->m_Ascent = ascent * scale / BakeHeight;
         font->m_LineHeight = (ascent - descent + lineGap) * scale / BakeHeight;
 
-        std::vector<GlyphBitmap> bitmaps;
-        std::vector<stbrp_rect> rects;
-
+        AtlasPage page;
         for (char c = FirstChar; c <= LastChar; c++) {
             Glyph& glyph = font->m_Glyphs[c - FirstChar];
 
@@ -162,17 +207,15 @@ namespace Thane {
             stbtt_GetCodepointHMetrics(&info, c, &advance, &leftBearing);
             glyph.Advance = advance * scale / BakeHeight;
 
-            GlyphBitmap bitmap = DrawDistanceField(info, c, scale);
+            GlyphBitmap bitmap = DrawDistanceField(info, stbtt_FindGlyphIndex(&info, c), scale);
             glyph.Size = { bitmap.Width / BakeHeight, bitmap.Height / BakeHeight };
             glyph.Offset = { bitmap.X / BakeHeight, -(bitmap.Y + bitmap.Height) / BakeHeight };
 
-            stbrp_rect rect = {};
-            rect.id = c - FirstChar;
-            rect.w = bitmap.Pixels.empty() ? 0 : bitmap.Width + 1;
-            rect.h = bitmap.Pixels.empty() ? 0 : bitmap.Height + 1;
-            rects.push_back(rect);
-
-            bitmaps.push_back(std::move(bitmap));
+            if (!bitmap.Pixels.empty()) {
+                glyph.Texture = page.AddIfItFits(bitmap);
+                if (!glyph.Texture)
+                    LOG_ERR("[Font] There is no room for '%c' in an atlas of %u\n", c, AtlasSize);
+            }
 
             for (char next = FirstChar; next <= LastChar; next++) {
                 int kern = stbtt_GetCodepointKernAdvance(&info, c, next);
@@ -180,38 +223,6 @@ namespace Thane {
                     font->m_Kerning[KerningKey(c, next)] = kern * scale / BakeHeight;
             }
         }
-
-        std::vector<stbrp_node> nodes(AtlasSize);
-        stbrp_context packer;
-        stbrp_init_target(&packer, AtlasSize, AtlasSize, nodes.data(), (int)nodes.size());
-        if (!stbrp_pack_rects(&packer, rects.data(), (int)rects.size())) {
-            LOG_ERR("[Font] The letters don't fit a %u px atlas\n", AtlasSize);
-        }
-
-        // Rows run bottom-up like loaded images
-        std::vector<uint8_t> atlas(AtlasSize * AtlasSize * 4, 0);
-        for (size_t i = 0; i < atlas.size(); i += 4)
-            atlas[i] = atlas[i + 1] = atlas[i + 2] = 255;
-
-        font->m_Atlas = Texture2D::Create(AtlasSize, AtlasSize);
-        font->m_Atlas->SetEnlarged(Enlarged::Smooth);
-
-        for (const stbrp_rect& rect : rects) {
-            const GlyphBitmap& bitmap = bitmaps[rect.id];
-            if (bitmap.Pixels.empty() || !rect.was_packed)
-                continue;
-
-            for (int y = 0; y < bitmap.Height; y++) {
-                uint32_t row = AtlasSize - 1 - (rect.y + y);
-                for (int x = 0; x < bitmap.Width; x++)
-                    atlas[(row * AtlasSize + rect.x + x) * 4 + 3] = bitmap.Pixels[y * bitmap.Width + x];
-            }
-
-            int bottom = AtlasSize - rect.y - bitmap.Height;
-            font->m_Glyphs[rect.id].Texture = font->m_Atlas->GetSubTexture(rect.x, bottom, bitmap.Width, bitmap.Height);
-        }
-
-        font->m_Atlas->SetData(atlas.data(), (uint32_t)atlas.size());
 
         return font;
     }

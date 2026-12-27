@@ -41,7 +41,6 @@ namespace Thane {
         static constexpr char FirstChar = 32;
         static constexpr char LastChar = 126;
 
-        Ref<Texture2D> m_Atlas;
         std::array<Glyph, LastChar - FirstChar + 1> m_Glyphs;
 
         std::unordered_map<uint16_t, float> m_Kerning;
