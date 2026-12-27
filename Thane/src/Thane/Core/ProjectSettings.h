@@ -9,6 +9,7 @@
 #include <Graphics/Font.h>
 #include <Math/Math.h>
 #include <Physics/CollisionTags.h>
+#include <Physics/ShapeGrid2D.h>
 #include <Scene/SceneFunction.h>
 #include <Text/Languages.h>
 #include <UI/UISettings.h>
@@ -37,6 +38,8 @@ namespace Thane {
         std::vector<GUID> ActionSets;
 
         CollisionTags Collision;
+        float CollisionCellSize = ShapeGrid2D::UsualCellSize;
+
         InputSettings Input;
         UISettings UI;
 

@@ -34,6 +34,7 @@ namespace Thane {
 
     Str( ActionSets  );
     Str( Collision   );
+    Str( CollisionCellSize );
     Str( Input       );
     Str( UI          );
 
@@ -83,7 +84,7 @@ namespace Thane {
         Str::Collision,    Str::Input,
         Str::UI,           Str::Languages,
         Str::FallbackFonts, Str::FontAtlasSize,
-        Str::FontSharpness
+        Str::FontSharpness, Str::CollisionCellSize
     };
 
     static const std::pair<const char*, CollisionAnswer> s_AnswerKeys[] = {
@@ -516,9 +517,26 @@ namespace Thane {
             throw YAML::RepresentationException(sharpness.Mark(), problems.front());
     }
 
+    static float LoadCollisionCellSize(const YAML::Node& saved) {
+        constexpr float NotANumber = 0.0f;
+
+        if (IsMissing(saved))
+            return ShapeGrid2D::UsualCellSize;
+
+        float size = 0.0f;
+        if (!YAML::convert<float>::decode(saved, size))
+            size = NotANumber;
+
+        const std::vector<std::string> problems = ShapeGrid2D::FindProblems(size);
+        if (!problems.empty())
+            throw YAML::RepresentationException(saved.Mark(), problems.front());
+
+        return size;
+    }
+
     static std::vector<std::string> FindProblems(const ProjectSettings& project) {
         std::vector<std::string> problems = project.Input.FindProblems();
-        for (const std::vector<std::string>& more : { project.UI.FindProblems(), Languages::FindProblems(project.Languages), Font::FindProblems(project.FontAtlasSize, project.FontSharpness) })
+        for (const std::vector<std::string>& more : { project.UI.FindProblems(), ShapeGrid2D::FindProblems(project.CollisionCellSize), Languages::FindProblems(project.Languages), Font::FindProblems(project.FontAtlasSize, project.FontSharpness) })
             problems.insert(problems.end(), more.begin(), more.end());
 
         return problems;
@@ -565,6 +583,8 @@ namespace Thane {
         YAML::Node collision = SaveCollision(Collision);
         if (!collision.IsNull())
             root[Str::Collision] = collision;
+        if (CollisionCellSize != ShapeGrid2D::UsualCellSize)
+            root[Str::CollisionCellSize] = CollisionCellSize;
 
         YAML::Node input = SaveInputSettings(Input);
         if (!input.IsNull())
@@ -626,6 +646,8 @@ namespace Thane {
 
             if (root[Str::Collision])
                 project.Collision = LoadCollision(root[Str::Collision]);
+
+            project.CollisionCellSize = LoadCollisionCellSize(root[Str::CollisionCellSize]);
 
             if (root[Str::Input])
                 project.Input = LoadInputSettings(root[Str::Input]);

@@ -6,6 +6,8 @@
 #include <Physics/ShapeGrid2D.h>
 #include <Utils/Random.h>
 
+#include "error_log.h"
+
 using namespace Thane;
 
 namespace {
@@ -27,27 +29,51 @@ namespace {
 
 TEST_SUITE("ShapeGrid2D") {
     TEST_CASE("It finds everything that looking at each shape finds") {
-        Random::Seed(4);
+        for (float cellSize : { ShapeGrid2D::UsualCellSize, 0.3f, 50.0f }) {
+            CAPTURE(cellSize);
+            Random::Seed(4);
+            REQUIRE(ShapeGrid2D::UseCellSize(cellSize));
 
-        ShapeGrid2D grid;
-        std::map<uint32_t, AABB2D> shapes;
-        for (uint32_t id = 0; id < 1000; id++) {
-            shapes[id] = RandomBounds(100.0f, id % 100 == 0 ? 80.0f : 3.0f);
-            grid.Insert(id, shapes[id]);
+            ShapeGrid2D grid;
+            std::map<uint32_t, AABB2D> shapes;
+            for (uint32_t id = 0; id < 1000; id++) {
+                shapes[id] = RandomBounds(100.0f, id % 100 == 0 ? 80.0f : 3.0f);
+                grid.Insert(id, shapes[id]);
+            }
+
+            for (int i = 0; i < 200; i++)
+                CheckFindsAll(grid, shapes, RandomBounds(110.0f, i % 10 == 0 ? 300.0f : 5.0f));
+
+            for (uint32_t id = 0; id < 1000; id += 2) {
+                grid.Remove(id, shapes[id]);
+                shapes.erase(id);
+            }
+
+            for (int i = 0; i < 200; i++)
+                CheckFindsAll(grid, shapes, RandomBounds(110.0f, 5.0f));
+
+            CHECK(grid.FindNear({ { -1000.0f, -1000.0f }, { 1000.0f, 1000.0f } }).size() == shapes.size());
         }
 
-        for (int i = 0; i < 200; i++)
-            CheckFindsAll(grid, shapes, RandomBounds(110.0f, i % 10 == 0 ? 300.0f : 5.0f));
+        ShapeGrid2D::UseCellSize(ShapeGrid2D::UsualCellSize);
+    }
 
-        for (uint32_t id = 0; id < 1000; id += 2) {
-            grid.Remove(id, shapes[id]);
-            shapes.erase(id);
+    TEST_CASE("With larger cells, large shapes that are far apart are told apart, and a grid keeps the size it began with") {
+        const AABB2D left = { { 0.0f, 0.0f }, { 40.0f, 40.0f } }, right = { { 1000.0f, 0.0f }, { 1040.0f, 40.0f } };
+        ShapeGrid2D small;
+        REQUIRE(ShapeGrid2D::UseCellSize(64.0f));
+        ShapeGrid2D large;
+        for (ShapeGrid2D* grid : { &small, &large }) {
+            grid->Insert(1, left);
+            grid->Insert(2, right);
         }
+        CHECK(small.FindNear(left).size() == 2);
+        CHECK(large.FindNear(left) == std::vector<uint32_t> { 1 });
 
-        for (int i = 0; i < 200; i++)
-            CheckFindsAll(grid, shapes, RandomBounds(110.0f, 5.0f));
-
-        CHECK(grid.FindNear({ { -1000.0f, -1000.0f }, { 1000.0f, 1000.0f } }).size() == shapes.size());
+        ErrorLog log;
+        CHECK_FALSE(ShapeGrid2D::UseCellSize(-1.0f));
+        CHECK(log.Errors.size() == 1);
+        ShapeGrid2D::UseCellSize(ShapeGrid2D::UsualCellSize);
     }
 
     TEST_CASE("It leaves out what is far away") {

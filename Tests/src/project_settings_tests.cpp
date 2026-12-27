@@ -170,6 +170,29 @@ TEST_SUITE("ProjectSettings") {
         CHECK(log.Errors.size() == 5);
     }
 
+    TEST_CASE("The size of a collision cell is any number above zero") {
+        TempFolder folder;
+        const std::string start = "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\nCollisionCellSize: ";
+        CHECK(Loads(folder, start + "\n"));
+        CHECK(ProjectSettings::Load(folder / s_File).value().CollisionCellSize == 2.0f);
+
+        for (const char* size : { "0.25", "64" }) {
+            REQUIRE(Loads(folder, start + size + "\n"));
+            const ProjectSettings camp = ProjectSettings::Load(folder / s_File).value();
+            CHECK(camp.CollisionCellSize == std::stof(size));
+
+            REQUIRE(camp.Save(folder / s_File));
+            CHECK(ProjectSettings::Load(folder / s_File).value().CollisionCellSize == std::stof(size));
+        }
+
+        ErrorLog log;
+        for (const char* size : { "0", "-2", "large", ".inf", ".nan", "[2, 2]" }) {
+            CHECK_FALSE(Loads(folder, start + size + "\n"));
+            CHECK(log.Errors.back().find("CollisionCellSize must be a number above 0 (line 5)") != std::string::npos);
+        }
+        CHECK(log.Errors.size() == 6);
+    }
+
     TEST_CASE("A project that couldn't be loaded again isn't saved, and the file stays as it was") {
         TempFolder folder;
         ProjectSettings camp;
@@ -182,6 +205,8 @@ TEST_SUITE("ProjectSettings") {
         ProjectSettings tooSharp = camp;
         tooSharp.FontAtlasSize = 512;
         tooSharp.FontSharpness = 256;
+        ProjectSettings noCells = camp;
+        noCells.CollisionCellSize = 0.0f;
         ProjectSettings noSize = camp;
         noSize.UI.DesignSize = { 640, 0 };
         ProjectSettings noPress = camp;
@@ -190,6 +215,7 @@ TEST_SUITE("ProjectSettings") {
         const std::pair<ProjectSettings, const char*> mistakes[] = {
             { largeLetters, "FontAtlasSize" },
             { tooSharp, "FontSharpness" },
+            { noCells, "CollisionCellSize" },
             { noSize, "DesignSize" },
             { noPress, "AxisSide" }
         };

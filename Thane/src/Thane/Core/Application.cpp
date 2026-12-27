@@ -137,6 +137,7 @@ namespace Thane {
     {
         m_Project = project;
         CollisionTags::Use(project.Collision);
+        ShapeGrid2D::UseCellSize(project.CollisionCellSize);
         InputSettings::Use(project.Input);
         UISettings::Use(project.UI);
         Languages::Use(project.Languages, GetComputerLanguage());

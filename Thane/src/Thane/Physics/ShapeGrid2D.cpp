@@ -3,16 +3,43 @@
 #include <algorithm>
 #include <cmath>
 
+#include <Core/ThaneCommon.h>
+#include <Utils/Logging.h>
+
 namespace Thane {
-    static constexpr float s_CellSize = 2.0f;
+    Str( CollisionCellSize );
+
+    LogStr( NotAboveZero, " must be a number above 0" );
+
     static constexpr float s_FarthestCell = 1e6f;
     static constexpr uint64_t s_MostCellsPerShape = 64;
 
-    static int32_t GetCell(float position) {
-        return (int32_t)std::clamp(std::floor(position / s_CellSize), -s_FarthestCell, s_FarthestCell);
+    float ShapeGrid2D::s_CellSize = ShapeGrid2D::UsualCellSize;
+
+    std::vector<std::string> ShapeGrid2D::FindProblems(float cellSize) {
+        if (std::isfinite(cellSize) && cellSize > 0.0f)
+            return {};
+
+        return { Str::CollisionCellSize + std::string(LogStr::NotAboveZero) };
     }
 
-    ShapeGrid2D::CellRange ShapeGrid2D::GetCells(const AABB2D& bounds) {
+    // Counts for the scenes that are made from now on
+    bool ShapeGrid2D::UseCellSize(float cellSize) {
+        const std::vector<std::string> problems = FindProblems(cellSize);
+        for (const std::string& problem : problems)
+            LOG_ERR("[Physics] The size %g isn't used. %s\n", cellSize, problem.c_str());
+
+        if (problems.empty())
+            s_CellSize = cellSize;
+
+        return problems.empty();
+    }
+
+    int32_t ShapeGrid2D::GetCell(float position) const {
+        return (int32_t)std::clamp(std::floor(position / m_CellSize), -s_FarthestCell, s_FarthestCell);
+    }
+
+    ShapeGrid2D::CellRange ShapeGrid2D::GetCells(const AABB2D& bounds) const {
         return { GetCell(bounds.Min.X), GetCell(bounds.Min.Y), GetCell(bounds.Max.X), GetCell(bounds.Max.Y) };
     }
 
