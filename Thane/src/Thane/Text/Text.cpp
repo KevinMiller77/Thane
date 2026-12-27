@@ -260,7 +260,7 @@ namespace Thane {
         if (m_ID.empty() && m_Values.empty())
             return m_Words;
 
-        const std::string* words = m_ID.empty() || !m_Words.empty() ? &m_Words : TextTables::FindWords(m_ID);
+        const std::string* words = m_ID.empty() ? &m_Words : TextTables::FindWords(m_ID, m_Words);
         if (!words)
             return isRichText ? DoubleSigns(m_ID) : m_ID;
 

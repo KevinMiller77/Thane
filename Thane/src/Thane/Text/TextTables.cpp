@@ -24,6 +24,7 @@ namespace Thane {
 
         std::vector<std::optional<std::string>> WordsByLanguage;
         std::vector<bool> IsMissingReported;
+        bool IsTwiceReported = false;
     };
 
     struct TextTablesData {
@@ -109,12 +110,20 @@ namespace Thane {
         return words ? &*words : nullptr;
     }
 
-    // Null if there are none, also not in the main language
-    const std::string* TextTables::FindWords(const std::string& id) {
+    // Null if there are none, also not in the main language. The words beside an ID are in the main language
+    const std::string* TextTables::FindWords(const std::string& id, const std::string& wordsBesideID) {
         LoadOnce();
 
         TextInAllLanguages& text = FindOrAddUnknown(id);
         const std::string* mainWords = GetWordsOrNull(text, s_MainLanguage);
+        if (!wordsBesideID.empty()) {
+            if (mainWords && !text.IsTwiceReported) {
+                text.IsTwiceReported = true;
+                LOG_WRN("[Text] %s has words in %s beside its ID and also in %s. Those beside the ID are used\n", id.c_str(), Languages::GetAll()[s_MainLanguage].Code.c_str(), text.Path.c_str());
+            }
+
+            mainWords = &wordsBesideID;
+        }
 
         const size_t current = Languages::GetCurrentIndex();
         const std::string* words = current == s_MainLanguage ? mainWords : GetWordsOrNull(text, current);

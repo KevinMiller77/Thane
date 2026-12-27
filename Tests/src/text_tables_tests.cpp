@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include <yaml-cpp/yaml.h>
+
 #include <Thane.h>
 #include <Utils/FileIO.h>
 
@@ -13,6 +15,9 @@
 using namespace Thane;
 
 namespace {
+    Str( ID   );
+    Str( Text );
+
     Str( Place );
 
     struct Project {
@@ -37,6 +42,16 @@ namespace {
             REQUIRE(SaveFile(Folder / ("assets/texts/" + name + ".thebble"), header + texts));
         }
     };
+
+    Text MakeWithWordsBeside(const std::string& id, const std::string& words) {
+        YAML::Node saved;
+        saved[Str::ID] = id;
+        saved[Str::Text] = words;
+
+        Text text;
+        text.Load(saved);
+        return text;
+    }
 
     void CheckOnly(const std::vector<std::string>& messages, const std::string& expected) {
         REQUIRE(messages.size() == 1);
@@ -123,6 +138,41 @@ TEST_SUITE("TextTables") {
         CHECK(TextID("Go").Get() == "First");
         CHECK(TextID("Stop").Get() == "Stop");
         CheckOnly(log.Errors, "Go is in texts/Menu.thebble and again in texts/Race.thebble");
+    }
+
+    TEST_CASE("Words beside an ID are those of the main language, and only the others come from a table") {
+        Project project("    Go: { de: Los }\n    Both: { en: In the table, de: Beide }\n");
+        ErrorLog errors;
+        WarningLog warnings;
+        CHECK(MakeWithWordsBeside("Go", "Go on").Get() == "Go on");
+        CHECK(MakeWithWordsBeside("Unknown", "Nowhere").Get() == "Nowhere");
+        CHECK(warnings.Warnings.empty());
+
+        for (int i = 0; i < 2; i++)
+            CHECK(MakeWithWordsBeside("Both", "Beside").Get() == "Beside");
+        CheckOnly(warnings.Warnings, "Both has words in en beside its ID and also in texts/Menu.thebble");
+        warnings.Warnings.clear();
+
+        Languages::Set("de");
+        CHECK(MakeWithWordsBeside("Go", "Go on").Get() == "Los");
+        CHECK(MakeWithWordsBeside("Both", "Beside").Get() == "Beide");
+        CHECK(warnings.Warnings.empty());
+
+        CHECK(MakeWithWordsBeside("Unknown", "Nowhere").Get() == "Nowhere");
+        CheckOnly(warnings.Warnings, "Unknown has no words in de");
+        CHECK(errors.Errors.empty());
+    }
+
+    TEST_CASE("Words beside an ID win over those of the main language in a table, also when another language is on") {
+        Project project("    OnlyMain: { en: In the table }\n");
+        WarningLog log;
+        Languages::Set("de");
+        for (int i = 0; i < 2; i++)
+            CHECK(MakeWithWordsBeside("OnlyMain", "Beside").Get() == "Beside");
+
+        REQUIRE(log.Warnings.size() == 2);
+        CHECK(log.Warnings[0].find("OnlyMain has words in en beside its ID and also in texts/Menu.thebble") != std::string::npos);
+        CHECK(log.Warnings[1].find("OnlyMain has no words in de. Those in en are shown") != std::string::npos);
     }
 
     TEST_CASE("A misspelled value in one language is an error that names the ID") {
