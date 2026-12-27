@@ -31,12 +31,13 @@ namespace Thane {
         const Dialogue::Part* FindPart(const std::string& name) const;
     };
 
-    enum class TalkFrameKind { Part, Then, Else, Answer, Effects };
+    enum class TalkFrameKind { Part, Then, Else, List, Answer, Effects };
 
     enum class EffectsLeft { None, JumpOrVisit, Send, All };
 
     struct TalkFrame {
         TalkFrameKind Kind = TalkFrameKind::Part;
+        int List = 0;
 
         const std::vector<DialogueStep>* Steps = nullptr;
         size_t Next = 0;
@@ -85,6 +86,9 @@ namespace Thane {
         bool IsUsedUp(const StepOrAnswer& words, const std::string& mark);
         void UseUp(const StepOrAnswer& words, const std::string& mark);
 
+        std::string DescribePath() const;
+        int PickListOf(const DialogueStep& step);
+
         const DialogueStep* PeekNextStep();
         const DialogueStep* FindNextStep();
         void RunNext();
@@ -92,8 +96,6 @@ namespace Thane {
         bool OfferAnswers(const DialogueStep& step);
         void OfferAnswersAfterLine();
         void WaitForGame(const DialogueStep& step);
-        void WarnNotYet(const DialogueStep& step) const;
-        void WarnNotYet(bool isUsed, const char* word) const;
 
         void RunEffects();
         void ChangeVariables(const StepOrAnswer& effects);

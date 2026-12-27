@@ -226,7 +226,28 @@ namespace Thane {
         return nullptr;
     }
 
-    // One whose If is true, and that isn't used up. Goes into Then or Else on its way.
+    // Where the next step stands, to know one without a name again. Only for a run, because the file can change after it
+    std::string RunningTalk::DescribePath() const {
+        std::string path;
+        for (const TalkFrame& frame : m_Frames) {
+            if (frame.Kind == TalkFrameKind::Part)
+                path = frame.Part->Name;
+
+            path += " " + std::to_string((int)frame.Kind) + "." + std::to_string(frame.List) + "." + std::to_string(frame.Next);
+        }
+
+        return path;
+    }
+
+    // Random only keeps its last one, to not play it twice in a row. The others go on where they were in the playthrough
+    int RunningTalk::PickListOf(const DialogueStep& step) {
+        DialogueMemory& memory = Storage::Get(step.Pick == PickOrder::Random ? Lifetime::Run : Lifetime::Playthrough).GetPart<DialogueMemory>();
+        std::vector<int>& played = memory.PlayedLists[GetPartFrame().From->Name][step.Name.empty() ? DescribePath() : step.Name];
+
+        return PickList(step.Pick, (int)step.OneOf.size(), played);
+    }
+
+    // One whose If is true, and that isn't used up. Goes into Then, Else or one of its lists on its way.
     // A line is used up when it is said, and answers when one is picked or their time is over
     const DialogueStep* RunningTalk::FindNextStep() {
         while (const DialogueStep* step = IsRunning() ? PeekNextStep() : nullptr) {
@@ -238,8 +259,11 @@ namespace Thane {
             const bool isTrue = IsTrue(step->If);
             if (isTrue && !step->Say && step->Answers.empty())
                 UseUp(*step, step->Name);
-            if (isTrue)
-                WarnNotYet(*step);
+            if (isTrue && !step->OneOf.empty()) {
+                const int list = PickListOf(*step);
+                m_Frames.push_back({ .Kind = TalkFrameKind::List, .List = list, .Steps = &step->OneOf[list], .Effects = step, .Left = FindLeft(*step) });
+                continue;
+            }
 
             const std::vector<DialogueStep>& inside = isTrue ? step->Then : step->Else;
             if (!inside.empty())
@@ -273,16 +297,6 @@ namespace Thane {
         } else {
             m_Frames.push_back(MakeEffectsFrame(*step));
         }
-    }
-
-    void RunningTalk::WarnNotYet(const DialogueStep& step) const {
-        WarnNotYet(!step.OneOf.empty(), Str::OneOf);
-    }
-
-    void RunningTalk::WarnNotYet(bool isUsed, const char* word) const {
-        static std::set<std::pair<std::string, std::string>> s_Reported;
-        if (isUsed && s_Reported.insert({ m_Name, word }).second)
-            LOG_WRN("[Dialogue] %s uses %s, which does nothing in a running talk yet\n", m_Name.c_str(), word);
     }
 
     // Those that come next. They aren't left any more when they begin, because who hears them can stop the talk or wait
@@ -443,7 +457,6 @@ namespace Thane {
             if (IsUsedUp(*next, next->Name) || !IsTrue(next->If))
                 continue;
 
-            WarnNotYet(*next);
             if (OfferAnswers(*next))
                 return;
         }

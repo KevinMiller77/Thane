@@ -362,20 +362,13 @@ TEST_SUITE("Talk steps") {
             CHECK(log.Errors[i].find(expected[i]) != std::string::npos);
     }
 
-    TEST_CASE("What a running talk can't do yet is a warning, and so is a line that nobody hears") {
+    TEST_CASE("A line that nobody hears is a warning") {
         Game game;
         const WarningLog log;
-        {
-            TalkBox box;
-            StartTalk(DialogueSteps().OneOf({ Say("A") }));
-            RunTalkFrame();
-        }
-
         StartTalk(Say("Hi"));
         RunTalkFrame();
-        REQUIRE(log.Warnings.size() == 2);
-        CHECK(log.Warnings[0].find("Smith uses OneOf, which does nothing in a running talk yet") != std::string::npos);
-        CHECK(log.Warnings[1].find("Smith waits at a line, but nothing hears DialogueSaid") != std::string::npos);
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("Smith waits at a line, but nothing hears DialogueSaid") != std::string::npos);
     }
 
     TEST_CASE("A question is asked when a step needs it, with the talk, and can stop it") {

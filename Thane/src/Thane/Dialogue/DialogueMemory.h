@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+#include <Dialogue/DialogueEnums.h>
+
 namespace Thane {
     using MarksByDialogue = std::map<std::string, std::vector<std::string>>;
 
@@ -14,5 +16,9 @@ namespace Thane {
         MarksByDialogue UsedUp;
         MarksByDialogue SaidLines;
         MarksByDialogue PickedAnswers;
+
+        std::map<std::string, std::map<std::string, std::vector<int>>> PlayedLists;
     };
+
+    int PickList(PickOrder order, int count, std::vector<int>& played);
 }
