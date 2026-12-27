@@ -211,6 +211,9 @@ namespace Thane {
                 run(i);
         }
 
+        for (Member& member : m_Members)
+            member.WasDone = member.IsDone();
+
         m_IsRunningMembers = wasRunning;
     }
 
@@ -218,7 +221,7 @@ namespace Thane {
         RemoveAdded();
         m_HasBegun = false;
         for (Member& member : m_Members) {
-            member.HasBegun = member.IsFinishing = false;
+            member.HasBegun = member.IsFinishing = member.WasDone = false;
             member.Step->Reset();
         }
     }
@@ -307,17 +310,18 @@ namespace Thane {
         return longest;
     }
 
-    // Its last step can have ended between two frames, and then the whole next one is for what follows
+    // Its last step can have ended between two frames, and then the whole next one is for what follows.
+    // A move arrives in the steps of this frame, so there the frame is over with it
     double TogetherStep::GetSecondsUntilDue() const {
-        if (IsDone())
-            return 0.0;
-
-        double next = Unknown;
-        for (const Member& member : m_Members)
+        double next = Unknown, ofLastOnes = 0.0;
+        for (const Member& member : m_Members) {
             if (!member.IsDone())
                 next = std::min(next, member.HasBegun ? member.Step->GetSecondsUntilDue() : 0.0);
+            else if (!member.WasDone)
+                ofLastOnes = std::max(ofLastOnes, member.Step->GetSecondsUntilDue());
+        }
 
-        return next;
+        return IsDone() ? ofLastOnes : next;
     }
 
     // After the last round it starts to count anew, because an earlier Repeat can come again with a later one

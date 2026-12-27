@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <string>
+#include <vector>
 
 #include <Thane.h>
 
@@ -25,6 +26,16 @@ namespace {
         }
 
         std::string Heard;
+    };
+
+    struct BellRung {};
+
+    class Visitor : public NativeScript {
+    public:
+        std::function<void()> OnEachUpdate;
+
+    protected:
+        void OnUpdate(float ts) override { OnEachUpdate(); }
     };
 }
 
@@ -147,6 +158,81 @@ TEST_SUITE("Moves in a sequence") {
         calls.Update(Step, Step);
         CHECK(watch.Heard == "a");
         CHECK(warnings.Warnings.size() == 1);
+    }
+
+    TEST_CASE("When the script that gave a function of a move is gone, the sequence ends with a warning, whichever it is") {
+        const Path way({ {}, { 8.0f, 0.0f, 0.0f } });
+        const std::vector<std::function<void(Sequence&, Entity)>> cases = {
+            [](Sequence& intro, Entity guard) { intro.MoveTo(guard, { 8.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = [] {} }); },
+            [](Sequence& intro, Entity guard) { intro.MoveTo(guard, { 8.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnBlocked = [] {} }); },
+            [&](Sequence& intro, Entity guard) { intro.MoveAlong(guard, way, { .Speed = 4.0f, .OnPoint = [](int) {} }); }
+        };
+
+        for (size_t i = 0; i < cases.size(); i++) {
+            CAPTURE(i);
+            Watch watch;
+            Entity guard = watch.Add({ 0.0f, 0.0f, 0.0f }), visitor = watch.Add({ 0.0f, 0.0f, 0.0f });
+            Sequence intro = watch.Area->StartSequence().Wait(2.0f * Step);
+            visitor.AddComponent<NativeScriptComponent>().Bind<Visitor>();
+            watch.Run(1);
+            visitor.GetScript<Visitor>()->OnEachUpdate = [&] {
+                cases[i](intro, guard);
+                watch.Area->RemoveEntity(visitor);
+            };
+
+            WarningLog warnings;
+            watch.RunFrames(5);
+            CHECK_FALSE(intro.IsRunning());
+            CHECK(IsNear(GetPlace(guard), {}));
+            REQUIRE(warnings.Warnings.size() == 1);
+            CHECK(warnings.Warnings[0].find("ends at step 2 of 2") != std::string::npos);
+        }
+    }
+
+    TEST_CASE("The frame in which it arrives belongs to the move, also in a Together, but one that ends without it doesn't") {
+        for (bool isTogether : { false, true }) {
+            CAPTURE(isTogether);
+            Watch watch;
+            Entity guard = watch.Add({ 0.0f, 0.0f, 0.0f });
+            Sequence intro = watch.Area->StartSequence();
+            if (isTogether)
+                intro.Together([&](Sequence& all) { all.MoveTo(guard, { 0.5f, 0.0f, 0.0f }, { .Speed = 4.0f }); });
+            else
+                intro.MoveTo(guard, { 0.5f, 0.0f, 0.0f }, { .Speed = 4.0f });
+            intro.Wait(Step).Do(watch.Note('a'));
+
+            watch.RunFrames(2);
+            CHECK(IsNear(GetPlace(guard), { 0.5f, 0.0f, 0.0f }));
+            CHECK(watch.Heard.empty());
+            watch.RunFrames(1);
+            CHECK(watch.Heard == "a");
+        }
+
+        Watch watch;
+        Entity guard = watch.Add({ 0.0f, 0.0f, 0.0f });
+        watch.Area->StartSequence()
+            .Together([&](Sequence& all) { all.MoveTo(guard, { 0.5f, 0.0f, 0.0f }, { .Speed = 4.0f }).UntilEvent<BellRung>(); })
+            .Wait(Step)
+            .Do(watch.Note('b'));
+        watch.RunFrames(2);
+        Events::Send(BellRung());
+        watch.RunFrames(1);
+        CHECK(watch.Heard == "b");
+    }
+
+    TEST_CASE("A move that the OnDone of another one adds to a Together comes once in each round") {
+        Watch watch;
+        Entity lift = watch.Add({ 0.0f, 0.0f, 0.0f }), guard = watch.Add({ 0.0f, 0.0f, 0.0f });
+        watch.Area->StartSequence()
+            .Together([&](Sequence& all) {
+                all.MoveTo(lift, { 0.5f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = [&, all]() mutable {
+                    all.MoveTo(guard, { 0.0f, 0.5f, 0.0f }, { .Speed = 4.0f, .OnDone = watch.Note('+') });
+                } });
+            })
+            .Do(watch.Note('c'))
+            .Repeat(3);
+        watch.RunFrames(30);
+        CHECK(watch.Heard == "+c+c+c");
     }
 
     TEST_CASE("What can't be is an error where it is written, and the sequence goes on") {

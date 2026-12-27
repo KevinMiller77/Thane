@@ -206,6 +206,11 @@ namespace Thane {
         LetGoOfFunctions();
     }
 
+    // One that was never given isn't lost
+    bool EntityMove::HasLostFunction() const {
+        return m_OnDone.HasLostOwner() || m_OnBlocked.HasLostOwner();
+    }
+
     void EntityMove::LetGoOfFunctions() {
         m_OnDone = OwnedFunction<void()>();
         m_OnBlocked = OwnedFunction<void()>();

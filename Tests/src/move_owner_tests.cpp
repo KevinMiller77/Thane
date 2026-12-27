@@ -19,6 +19,7 @@ namespace {
     constexpr float s_Step = 0.25f;
 
     int s_Done = 0;
+    std::function<void(Scene& scene)> s_BuildHouse;
 
     void CountDone() {
         s_Done++;
@@ -57,7 +58,8 @@ namespace {
         Game() {
             AppSteps::Reset();
             Actions::Reset();
-            Scenes::Use({ { Str::Town, [](Scene& scene) {} }, { Str::House, [](Scene& scene) {} } }, Scenes::GetID(Str::Town));
+            s_BuildHouse = [](Scene& scene) {};
+            Scenes::Use({ { Str::Town, [](Scene& scene) {} }, { Str::House, [](Scene& scene) { s_BuildHouse(scene); } } }, Scenes::GetID(Str::Town));
             Scenes::Start();
             Run(0);
             s_Done = 0;
@@ -184,6 +186,25 @@ TEST_SUITE("Moves of each owner") {
         walk.Finish();
         Game::Run(2);
         CHECK(s_Done == 0);
+    }
+
+    TEST_CASE("With 0 seconds, what a new scene moves is there after its first step, and as the first step of a sequence after the second") {
+        Game game;
+        Entity gate, lamp;
+        s_BuildHouse = [&](Scene& scene) {
+            gate = scene.CreateEntity("Gate");
+            lamp = scene.CreateEntity("Lamp");
+            scene.MoveTo(gate, { 1.0f, 0.0f, 0.0f }, { .Seconds = 0.0f });
+            scene.StartSequence().MoveTo(lamp, { 2.0f, 0.0f, 0.0f }, { .Seconds = 0.0f });
+        };
+        Scenes::Switch(Str::House);
+        Game::Run(0);
+
+        Game::Run(1);
+        CHECK(IsNear(GetPlace(gate), { 1.0f, 0.0f, 0.0f }));
+        CHECK(IsNear(GetPlace(lamp), {}));
+        Game::Run(1);
+        CHECK(IsNear(GetPlace(lamp), { 2.0f, 0.0f, 0.0f }));
     }
 
     TEST_CASE("Whoever starts the last one takes over, also from another owner") {

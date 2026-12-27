@@ -23,6 +23,7 @@ namespace Thane {
         void Begin() override;
         float GetProgress() const override;
         float GetSecondsLeft() const override;
+        bool HasLostFunction() const override;
         void LetGoOfFunctions() override;
 
     protected:

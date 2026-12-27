@@ -22,6 +22,7 @@ namespace Thane {
 
         bool CanStart() const;
         bool IsGone() const { return m_InScene.expired() || !m_Entity.IsValid(); }
+        virtual bool HasLostFunction() const;
         virtual Ref<EntityMove> Copy() const = 0;
 
         virtual Entity GetCarrier() const { return {}; }

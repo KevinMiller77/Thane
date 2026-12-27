@@ -170,6 +170,7 @@ namespace Thane {
         explicit MoveStep(const Ref<EntityMove>& pattern);
 
         const char* GetName() const override { return m_Pattern->GetName(); }
+        bool HasLostFunction() const override { return m_Pattern->HasLostFunction(); }
         Entity GetMoved() const override { return m_Pattern->IsGone() ? Entity() : m_Pattern->GetEntity(); }
         Entity GetCarrier() const override { return m_Pattern->IsGone() ? Entity() : m_Pattern->GetCarrier(); }
 
@@ -250,6 +251,7 @@ namespace Thane {
             Ref<SequenceStep> Step;
             bool HasBegun = false;
             bool IsFinishing = false;
+            bool WasDone = false;
 
             bool IsDone() const { return HasBegun && Step->IsDone(); }
         };

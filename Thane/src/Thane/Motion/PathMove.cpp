@@ -59,6 +59,10 @@ namespace Thane {
         m_Options.Ease = options.Ease;
     }
 
+    bool PathMove::HasLostFunction() const {
+        return EntityMove::HasLostFunction() || m_OnPoint.HasLostOwner();
+    }
+
     void PathMove::LetGoOfFunctions() {
         EntityMove::LetGoOfFunctions();
         m_OnPoint = OwnedFunction<void(int)>();
