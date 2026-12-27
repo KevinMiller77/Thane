@@ -9,6 +9,7 @@
 #include <Thane.h>
 
 #include "clicked_page.h"
+#include "warning_log.h"
 #include "widget_box.h"
 
 using namespace Thane;
@@ -197,6 +198,110 @@ TEST_SUITE("List") {
         CHECK(page.GetTop(25) == doctest::Approx(10.0f));
         CHECK(page.GetTop(26) == doctest::Approx(55.0f));
         CHECK(page.GetTop(27) == doctest::Approx(90.0f));
+    }
+
+    TEST_CASE("Without a width of its own it stays as wide as the widest that was seen, until Refresh") {
+        ListPage page;
+        WarningLog warnings;
+        page.Saves.Width = Thane::Size::Content();
+        page.Saves.ShowItem = [&](Row& row, size_t index) {
+            row.Add<Block>(Vec2f(index == 3 ? 120.0f : 50.0f, 10.0f));
+            row.Add<Space>();
+            row.Add<Block>(Vec2f(0.0f, 20.0f)).SetName("End" + std::to_string(index));
+        };
+        page.RunFrame();
+        CHECK(warnings.Warnings.empty());
+        CHECK(page.Window.Get<Block>("End1").GetBox().Min.X == 120.0f);
+        CHECK(page.Saves.GetBox().GetSize().X == 120.0f);
+        page.ScrollBy(400.0f);
+        page.RunFrame();
+        CHECK(page.Saves.GetBox().GetSize().X == 120.0f);
+        page.Saves.Refresh();
+        page.RunFrame();
+        CHECK(page.Saves.GetBox().GetSize().X == 50.0f);
+    }
+
+    TEST_CASE("In a Scroll it makes only what is seen there, and the one at the top stays when a higher one comes") {
+        ListPage page;
+        page.Saves.IsShown = false;
+        Scroll& area = page.Window.Add<Scroll>();
+        area.Width = 200.0f;
+        area.Height = 100.0f;
+        area.ShowsBar = false;
+        Column& column = area.Add<Column>();
+        column.Add<Block>(Vec2f(50.0f, 30.0f));
+        List& list = column.Add<List>();
+        list.Count = 1000;
+        list.ShowItem = page.Saves.ShowItem;
+        page.Higher = 305;
+        page.RunFrame();
+        CHECK(page.TakeShown() == std::vector<size_t> { 0, 1, 2, 3, 4 });
+        page.RunFrame();
+        CHECK(page.Shown.empty());
+
+        area.ScrollBy({ 0.0f, 6030.0f });
+        page.RunFrame();
+        CHECK(page.TakeShown().size() <= 8);
+        CHECK(page.GetTop(300) == 10.0f);
+        CHECK(page.GetTop(301) == 50.0f);
+        CHECK(list.GetBox().GetSize().Y == 40000.0f);
+
+        area.ScrollBy({ 0.0f, -1.0e9f });
+        page.RunFrame();
+        CHECK(page.TakeShown().size() <= 5);
+        CHECK(page.GetTop(0) == 40.0f);
+    }
+
+    TEST_CASE("In a Scroll it keeps the height of the highest one, also where its width isn't exactly the one it was measured with") {
+        ListPage page;
+        page.Saves.IsShown = false;
+        Scroll& area = page.Window.Add<Scroll>();
+        area.Offset = { 809.99994f, 0.0f };
+        area.Height = 100.0f;
+        List& list = area.Add<List>();
+        list.Width = 300.0f;
+        list.Count = 1000;
+        list.ShowItem = page.Saves.ShowItem;
+        page.Higher = 2;
+        page.RunFrame();
+        REQUIRE(list.GetBox().GetSize().X != 300.0f);
+        CHECK(list.GetBox().GetSize().Y == 40000.0f);
+
+        area.ScrollBy({ 0.0f, 5000.0f });
+        page.RunFrame();
+        page.RunFrame();
+        CHECK(list.GetBox().GetSize().Y == 40000.0f);
+    }
+
+    TEST_CASE("In a Scroll in a Scroll it makes only what is seen in both") {
+        ListPage page;
+        page.Saves.IsShown = false;
+        Scroll& outer = page.Window.Add<Scroll>();
+        outer.Height = 100.0f;
+        Column& column = outer.Add<Column>();
+        column.Add<Block>(Vec2f(50.0f, 30.0f));
+        Scroll& inner = column.Add<Scroll>();
+        inner.Height = 300.0f;
+        List& list = inner.Add<List>();
+        list.Count = 1000;
+        list.ShowItem = page.Saves.ShowItem;
+        page.RunFrame();
+        CHECK(page.TakeShown() == std::vector<size_t> { 0, 1, 2, 3, 4 });
+
+        outer.ScrollBy({ 0.0f, 1.0e9f });
+        inner.ScrollBy({ 0.0f, 2000.0f });
+        page.RunFrame();
+        CHECK(page.TakeShown() == std::vector<size_t> { 109, 110, 111, 112, 113, 114, 115 });
+        CHECK(page.GetTop(110) == 0.0f);
+    }
+
+    TEST_CASE("Far down in a very long one all rows are as far from each other as at the top") {
+        ListPage page(100000);
+        page.Saves.ShowItem = [](Row& row, size_t index) { row.Add<Block>(Vec2f(50.0f, 45.7f)).SetName("Save" + std::to_string(index)); };
+        page.RunFrame();
+        page.ScrollBy(1.0e9f);
+        for (size_t index = 99997; index < 99999; index++)
+            CHECK(page.GetTop(index + 1) - page.GetTop(index) == doctest::Approx(45.7f).epsilon(0.0001));
     }
 
     TEST_CASE("Without a height of its own it is as high as its items, and never higher than the room") {

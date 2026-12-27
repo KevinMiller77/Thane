@@ -29,6 +29,7 @@ namespace Thane {
         SeenPart GetSeenPart(int axis) const;
         const AABB2D& GetView() const { return m_View; }
         const Vec2f& GetScrolled() const { return m_Scrolled; }
+        const Vec2f& GetScrolledWhenPlaced() const { return m_ScrolledWhenPlaced; }
 
         virtual bool ScrollsAlong(int axis) const = 0;
 

@@ -57,27 +57,50 @@ namespace Thane {
         return found != items.end() ? *found : nullptr;
     }
 
+    // Counted down from the top of the first item. An area around the list can cut it too, and may have scrolled since the last layout. Out of its view this has no height
+    List::SeenHeight List::FindSeenHeight() const {
+        const AABB2D& view = GetView();
+        float cutAbove = 0.0f, cutBelow = 0.0f, moved = 0.0f;
+        for (const Widget* around = m_Parent; around; around = around->m_Parent) {
+            if (const ScrollArea* area = dynamic_cast<const ScrollArea*>(around)) {
+                moved += area->GetScrolled().Y - area->GetScrolledWhenPlaced().Y;
+                cutAbove = std::max(cutAbove, view.Max.Y + moved - area->GetView().Max.Y);
+                cutBelow = std::max(cutBelow, area->GetView().Min.Y - view.Min.Y - moved);
+            }
+        }
+
+        const float height = GetViewSize().Y, start = GetScrolled().Y + std::min(cutAbove, height);
+        return { start, std::max(GetScrolled().Y + height - cutBelow, start) };
+    }
+
     // One more on each side, so that keys find the next one. Before the first one is there, nobody knows how high they are
     List::Range List::FindSeen() const {
         const size_t count = Count.Get();
         if (count == 0 || m_LargestItem.Y <= 0.0f)
             return { 0, std::min(count, (size_t)1) };
 
-        const float step = std::max(GetStep(), s_SmallestStep), start = GetScrolled().Y;
-        const size_t first = (size_t)std::max(std::floor(start / step) - 1.0f, 0.0f);
-        const size_t end = (size_t)std::ceil((start + GetViewSize().Y) / step) + 1;
+        const SeenHeight seen = FindSeenHeight();
+        const float step = std::max(GetStep(), s_SmallestStep);
+        const size_t first = (size_t)std::max(std::floor(seen.Start / step) - 1.0f, 0.0f);
+        const size_t end = (size_t)std::ceil(seen.End / step) + 1;
 
         return { std::min(first, count), std::min(end, count) };
     }
 
+    // Those that have gone count too, until Refresh. Without a Width of its own the list would else get narrower when the longest one leaves
     Vec2f List::MeasureItems(const Vec2f& view) const {
-        Vec2f largest = std::abs(view.X - m_ItemWidth) <= s_SameWidth ? m_LargestItem : Vec2f();
+        float width = 0.0f, height = 0.0f;
         for (const ListItem* item : GetItems()) {
             const Vec2f size = MeasureWithoutEnd(*item, view);
-            largest = { std::max(largest.X, size.X), std::max(largest.Y, size.Y) };
+            width = std::max(width, size.X);
+            height = std::max(height, size.Y);
         }
 
-        return largest;
+        if (!HasRoomToFill(X))
+            width = std::max(width, std::min(m_ItemWidth, view.X));
+        const bool isSameWidth = std::abs(m_ItemWidth - (HasRoomToFill(X) ? view.X : width)) <= s_SameWidth;
+
+        return { width, isSameWidth ? std::max(height, m_LargestItem.Y) : height };
     }
 
     // All are as high as the highest that was seen, because the others don't exist yet
@@ -88,19 +111,48 @@ namespace Thane {
         return { largest.X, largest.Y > 0.0f && count > 0.0f ? count * (largest.Y + Gap) - Gap : 0.0f };
     }
 
+    // The list itself, or the area around it in which it is as high as all its items
+    ScrollArea* List::FindScrolling() {
+        for (Widget* around = this; around; around = around->m_Parent) {
+            ScrollArea* area = dynamic_cast<ScrollArea*>(around);
+            if (area && area->GetSeenPart(Y).Length < 1.0f)
+                return area;
+        }
+
+        return nullptr;
+    }
+
     // When a higher one comes, or the words break at another width, the same item stays at the top
-    void List::PlaceInside(const AABB2D& inside) {
+    void List::KeepInPlace(float stepBefore) {
+        ScrollArea* scrolling = FindScrolling();
+        if (scrolling && scrolling->ScrollBy({ 0.0f, FindSeenHeight().Start * (GetStep() / stepBefore - 1.0f) }))
+            AskForParts();
+    }
+
+    // Once it is placed there is room to fill, also in a list without a Width
+    bool List::HasRoomToFill(int axis) const { return ScrollArea::HasRoomToFill(axis) || (axis == X && m_IsPlacingItem); }
+
+    // Counted from the view, because far down a float knows no half pixels, and some rows would come closer than others
+    void List::PlaceItem(ListItem& item) {
+        const AABB2D& view = GetView();
+        const double fromView = (double)item.Index * GetStep() - GetScrolledWhenPlaced().Y;
+        const float top = (float)(view.Max.Y - fromView);
+
+        m_IsPlacingItem = true;
+        PlaceChild(item, { { view.Min.X, top - m_LargestItem.Y }, { view.Max.X, top } });
+        m_IsPlacingItem = false;
+    }
+
+    void List::PlaceInside(const AABB2D&) {
         const Vec2f view = GetViewSize();
         const float stepBefore = m_LargestItem.Y > 0.0f ? GetStep() : 0.0f;
         m_LargestItem = MeasureItems(view);
         m_ItemWidth = view.X;
-        if (stepBefore > 0.0f && GetStep() != stepBefore && ScrollBy({ 0.0f, GetScrolled().Y * (GetStep() / stepBefore - 1.0f) }))
-            AskForParts();
+        if (stepBefore > 0.0f && GetStep() != stepBefore)
+            KeepInPlace(stepBefore);
 
-        for (ListItem* item : GetItems()) {
-            const float top = inside.Max.Y - (float)item->Index * GetStep();
-            PlaceChild(*item, { { inside.Min.X, top - m_LargestItem.Y }, { inside.Min.X + view.X, top } });
-        }
+        for (ListItem* item : GetItems())
+            PlaceItem(*item);
 
         const Range seen = FindSeen();
         for (size_t i = seen.First; i < seen.End; i++) {
