@@ -32,7 +32,9 @@ namespace NS::Private::Selector {
     _APPKIT_PRIVATE_DEF_SEL( ns_event_mouse_location_, "locationInWindow" );
     _APPKIT_PRIVATE_DEF_SEL( ns_event_button_number_, "buttonNumber" );
     _APPKIT_PRIVATE_DEF_SEL( ns_event_event_number_, "eventNumber" );
+    _APPKIT_PRIVATE_DEF_SEL( ns_event_window_, "window" );
     _APPKIT_PRIVATE_DEF_SEL( ns_event_class_mouse_location_, "mouseLocation" );
+    _APPKIT_PRIVATE_DEF_SEL( ns_event_class_pressed_mouse_buttons_, "pressedMouseButtons" );
     _APPKIT_PRIVATE_DEF_SEL( ns_event_delta_x_, "deltaX" );
     _APPKIT_PRIVATE_DEF_SEL( ns_event_delta_y_, "deltaY" );
     _APPKIT_PRIVATE_DEF_SEL( ns_event_delta_z_, "deltaZ" );
@@ -215,10 +217,13 @@ namespace NS {
         PressureBehaviorPrimaryDeepDrag = 6,
     };
 
+    class Window;
+
     class Event : public NS::Referencing< Event > {
     public:
         NS::EventType type();
         EventSubtype subtype();
+        NS::Window* window();
 
         // Keyboard
         uint16_t kb_Keycode();
@@ -231,6 +236,7 @@ namespace NS {
         NS::Integer m_EventNumber();
         // Screen coordinates
         static NS::Point mouseLocation();
+        static NS::UInteger pressedMouseButtons();
 
         // Scroll wheel
         NS::Float m_DeltaX();
@@ -245,6 +251,10 @@ _NS_INLINE NS::EventType NS::Event::type() {
 
 _NS_INLINE NS::EventSubtype NS::Event::subtype() {
     return _OBJ_C_SEND( NS::EventSubtype, this, ns_event_subtype_ );
+}
+
+_NS_INLINE NS::Window* NS::Event::window() {
+    return _OBJ_C_SEND( NS::Window*, this, ns_event_window_ );
 }
 
 _NS_INLINE uint16_t NS::Event::kb_Keycode() {
@@ -265,6 +275,10 @@ _NS_INLINE NS::Point NS::Event::m_MouseLocation() {
 
 _NS_INLINE NS::Point NS::Event::mouseLocation() {
     return _OBJ_C_SEND_S( NS::Point, NSEvent, ns_event_class_mouse_location_ );
+}
+
+_NS_INLINE NS::UInteger NS::Event::pressedMouseButtons() {
+    return _OBJ_C_SEND_S( NS::UInteger, NSEvent, ns_event_class_pressed_mouse_buttons_ );
 }
 
 _NS_INLINE NS::Integer NS::Event::m_ButtonNumber() {

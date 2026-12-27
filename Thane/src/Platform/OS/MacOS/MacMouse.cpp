@@ -1,6 +1,8 @@
 #include "MacMouse.h"
 
 #include <algorithm>
+#include <limits>
+#include <set>
 
 #include <Utils/Logging.h>
 
@@ -35,5 +37,38 @@ namespace Thane {
         m_HeldBy.erase(held);
 
         return true;
+    }
+
+    // While the window is dragged or resized, macOS keeps the release for itself. Each bit of buttonsDown is a button that is really down
+    std::vector<MouseCode> MacMouse::ReleaseLost(uint64_t buttonsDown) {
+        if (m_HeldBy.empty())
+            return {};
+
+        std::set<MouseCode> down;
+        for (int number = 0; number < std::numeric_limits<uint64_t>::digits; number++) {
+            if (buttonsDown >> number & 1)
+                down.insert(FindButton(number));
+        }
+
+        std::vector<MouseCode> lost;
+        for (const auto& [button, eventNumber] : m_HeldBy) {
+            if (!down.contains(button))
+                lost.push_back(button);
+        }
+
+        for (MouseCode button : lost)
+            m_HeldBy.erase(button);
+
+        return lost;
+    }
+
+    MouseCode MacMouse::FindButton(int64_t number) {
+        switch (number) {
+            case 0:  return MouseCode::ButtonLeft;
+            case 1:  return MouseCode::ButtonRight;
+            case 2:  return MouseCode::ButtonMiddle;
+            case 3:  return MouseCode::ButtonLast;
+            default: return MouseCode::ButtonNext;
+        }
     }
 }

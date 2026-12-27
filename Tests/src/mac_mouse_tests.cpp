@@ -30,6 +30,20 @@ TEST_SUITE("MacMouse") {
         CHECK(mouse.Release(MouseCode::ButtonLeft, 42));
     }
 
+    TEST_CASE("A button that is up is let go though no release came") {
+        MacMouse mouse;
+        const uint64_t onlyRight = 1 << 1;
+
+        mouse.Press(MouseCode::ButtonLeft, 41);
+        mouse.Press(MouseCode::ButtonRight, 42);
+
+        CHECK(mouse.ReleaseLost(onlyRight) == std::vector { MouseCode::ButtonLeft });
+        CHECK(mouse.ReleaseLost(onlyRight).empty());
+
+        CHECK_FALSE(mouse.Release(MouseCode::ButtonLeft, 41));
+        CHECK(mouse.Release(MouseCode::ButtonRight, 42));
+    }
+
     TEST_CASE("Another button with the same number is a press of its own") {
         MacMouse mouse;
 

@@ -173,20 +173,27 @@ namespace Thane {
         m_HasPendingResize = true;
     }
 
-    static MouseCode FindMouseButton(NS::Integer number) {
-        switch (number) {
-            case 0:  return MouseCode::ButtonLeft;
-            case 1:  return MouseCode::ButtonRight;
-            case 2:  return MouseCode::ButtonMiddle;
-            case 3:  return MouseCode::ButtonLast;
-            default: return MouseCode::ButtonNext;
-        }
+    static Vec2f GetMousePlace(NS::Event* event) {
+        const NS::Point location = event->m_MouseLocation();
+
+        return Vec2f(location.x, MacWindow::m_Data.height - location.y);
+    }
+
+    // A press on the title bar belongs to macOS. In fullscreen the title bar is a window of its own
+    bool MacWindow::IsInWindow(NS::Event* event) const {
+        if (event->window() != m_Window)
+            return false;
+
+        const Vec2f place = GetMousePlace(event);
+        const bool isBeside = place.X < 0.0f || place.X > MacWindow::m_Data.width;
+        const bool isAboveOrBelow = place.Y < 0.0f || place.Y > MacWindow::m_Data.height;
+
+        return !isBeside && !isAboveOrBelow;
     }
 
     // Also before a press. While another app is in front, macOS doesn't tell where the mouse goes, and the next click can come without a move
     void MacWindow::MoveMouse_Int(NS::Event* event) {
-        const NS::Point location = event->m_MouseLocation();
-        const Vec2f position = Vec2f(location.x, m_Data.height - location.y);
+        const Vec2f position = GetMousePlace(event);
 
         MouseMovedEvent moved(position);
         m_Data.EventCallback(moved);
@@ -217,8 +224,8 @@ namespace Thane {
             case (NS::EventTypeRightMouseDown): 
             case (NS::EventTypeLeftMouseDown): 
             case (NS::EventTypeOtherMouseDown): {
-                const MouseCode button = FindMouseButton(event->m_ButtonNumber());
-                if (!m_Mouse.Press(button, event->m_EventNumber()))
+                const MouseCode button = MacMouse::FindButton(event->m_ButtonNumber());
+                if (!IsInWindow(event) ||!m_Mouse.Press(button, event->m_EventNumber()))
                     break;
 
                 MoveMouse_Int(event);
@@ -229,7 +236,7 @@ namespace Thane {
             case (NS::EventTypeLeftMouseUp):
             case (NS::EventTypeRightMouseUp):
             case (NS::EventTypeOtherMouseUp): {
-                const MouseCode button = FindMouseButton(event->m_ButtonNumber());
+                const MouseCode button = MacMouse::FindButton(event->m_ButtonNumber());
                 if (!m_Mouse.Release(button, event->m_EventNumber()))
                     break;
 
@@ -524,6 +531,11 @@ namespace Thane {
         }
         if (forwardedAny) {
             m_Application->updateWindows();
+        }
+
+        for (MouseCode button : m_Mouse.ReleaseLost(NS::Event::pressedMouseButtons())) {
+            MouseButtonReleasedEvent released(button);
+            m_Data.EventCallback(released);
         }
 
         m_Gamepads->SendInputs(m_Data.EventCallback);

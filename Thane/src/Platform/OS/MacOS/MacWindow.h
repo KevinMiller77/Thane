@@ -111,6 +111,7 @@ namespace Thane{
         void handleNotification(NS::Notification* pNotification) override;
 
         NS::Event* HandleEvent_Int(NS::Event* event);
+        bool IsInWindow(NS::Event* event) const;
         void MoveMouse_Int(NS::Event* event);
         void CreateWindow_Int();
         void QueueResize();
