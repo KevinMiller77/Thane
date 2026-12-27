@@ -275,7 +275,7 @@ TEST_SUITE("AssetFile") {
 
     TEST_CASE("Only a file that YAML can't read gets the hint about quotes") {
         const std::string hint = "needs quotes around it";
-        for (const char* label : { "again: two", "{Laps} left", "*sigh*", "'Tis 'time" }) {
+        for (const char* label : { "again: two", "{Laps} left", "*sigh*", "'Tis 'time", "{ Say: Who? }", "{ Say: Who?, Go: Shop }" }) {
             CAPTURE(label);
             const std::string broken = Replaced(s_Rock, "big one", label);
             ErrorLog log;
