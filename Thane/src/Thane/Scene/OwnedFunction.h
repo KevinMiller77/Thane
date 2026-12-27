@@ -33,6 +33,12 @@ namespace Thane {
             m_Given = CreateRef<GivenFunction>(GivenFunction { std::move(run), RunningScript::GetOwners() });
         }
 
+        template<typename Function>
+            requires (!IsOwnedFunction<Function> && std::is_invocable_r_v<Result, Function&, Args...>)
+        OwnedFunction& operator=(Function function) {
+            return *this = OwnedFunction(std::move(function));
+        }
+
         explicit operator bool() const { return m_Given && m_Given->Owners.AreAllThere(); }
 
         Result operator()(Args... args) const {

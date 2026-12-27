@@ -66,6 +66,12 @@ namespace {
         int m_Shown = 0;
     };
 
+    class Menu : public NativeScript {
+    public:
+        Number OnClosed;
+        Live<int> Shown = 0;
+    };
+
     class CallsInConstructor : public NativeScript {
     public:
         CallsInConstructor() {
@@ -167,6 +173,32 @@ TEST_SUITE("GetScript") {
                 room.Area->RemoveEntity(doesCallerGoFirst ? player : hud);
                 CHECK(s_Given[0]() == 0);
             }
+        }
+    }
+
+    TEST_CASE("A function that is assigned to a field of another script belongs to both, whoever goes first") {
+        for (bool doesCallerGoFirst : { true, false }) {
+            Room room;
+            Entity menu = room.Add<Menu>();
+            Entity key = room.Add<Key>();
+            int asked = 0;
+
+            key.GetScript<Key>()->Use([&] {
+                menu.GetScript<Menu>()->OnClosed = [&] { return ++asked; };
+                menu.GetScript<Menu>()->Shown = [&] { return ++asked; };
+            });
+            const Number onClosed = menu.GetScript<Menu>()->OnClosed;
+            Live<int> shown = menu.GetScript<Menu>()->Shown;
+
+            CHECK(onClosed() == 1);
+            shown.Update();
+            CHECK(shown.Get() == 2);
+
+            room.Area->RemoveEntity(doesCallerGoFirst ? key : menu);
+            CHECK_FALSE(onClosed);
+            onClosed();
+            shown.Update();
+            CHECK(asked == 2);
         }
     }
 
