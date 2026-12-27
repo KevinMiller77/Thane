@@ -427,7 +427,7 @@ namespace Thane {
         m_IsWaiting = true;
         m_HasWaited = true;
         m_IsSkipping = false;
-        Events::Send(DialogueSaid { Talk(shared_from_this()), m_Line, m_Answers });
+        Events::Send(DialogueSaid { Talk(shared_from_this()), GetLine(), m_Answers });
     }
 
     // False if none can be picked. Then it goes on as if the step wasn't there, or a list of questions would never end

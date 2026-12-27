@@ -173,6 +173,23 @@ TEST_SUITE("Talk") {
         CHECK(box.Heard == "start Smith:Hello Smith:Bye ");
     }
 
+    TEST_CASE("Nor is it in answers that come after its line, without one of their own") {
+        Game game;
+        TalkBox box;
+        const Entity smith = Scenes::GetCurrent()->CreateEntity("Smith");
+        const Talk talk = StartInScene(DialogueSteps().Say("Smith", "Goodbye").Send("Leave").Answers({ Answer("Wait") }), { .Speakers = { { "Smith", smith } } });
+        RunTalkFrame();
+
+        const Listener leaves = Events::Listen<DialogueSent>([&](const DialogueSent& sent) {
+            if (sent.Is("Leave"))
+                Scenes::GetCurrent()->RemoveEntity(smith);
+        });
+        const Listener said = Events::Listen<DialogueSaid>([](const DialogueSaid& said) { CHECK_FALSE(said.Line.SpeakerEntity); });
+        CHECK(talk.NextLine());
+        RunTalkFrame();
+        CHECK(box.Heard == "start Smith:Goodbye Smith:Goodbye ?Wait ");
+    }
+
     TEST_CASE("Without a Start, or without a dialogue, it doesn't start") {
         Game game;
         TalkBox box;
