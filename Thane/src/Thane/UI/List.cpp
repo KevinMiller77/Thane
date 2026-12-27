@@ -143,11 +143,25 @@ namespace Thane {
         return nullptr;
     }
 
-    // When a higher one comes, or the words break at another width, the same item stays at the top
+    // When a higher one comes, or the words break at another width, the one with the focus stays where it is seen, all of it. If it isn't seen, the same item stays at the top
     void List::KeepInPlace(float stepBefore) {
+        const SeenHeight seen = FindSeenHeight();
+        float start = seen.Start * GetStep() / stepBefore;
+
+        if (const std::optional<size_t> focused = FindFocused()) {
+            const float height = seen.End - seen.Start, top = (float)*focused * stepBefore - seen.Start;
+            const bool wasSeen = top > -stepBefore && top < height;
+            if (wasSeen)
+                start = (float)*focused * GetStep() - std::clamp(top, 0.0f, std::max(height - m_LargestItem.Y, 0.0f));
+        }
+
+        ScreenFocus& focus = m_Screen->GetFocus();
+        const bool wasByKeys = focus.IsScrolledByKeys();
         ScrollArea* scrolling = FindScrolling();
-        if (scrolling && scrolling->ScrollBy({ 0.0f, FindSeenHeight().Start * (GetStep() / stepBefore - 1.0f) }))
+        if (scrolling && scrolling->ScrollBy({ 0.0f, start - seen.Start }))
             AskForParts();
+        if (wasByKeys)
+            focus.NoteScrolledByKeys();
     }
 
     // Once it is placed there is room to fill, also in a list without a Width

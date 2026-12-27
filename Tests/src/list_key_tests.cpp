@@ -26,7 +26,7 @@ namespace {
             Saves.Count = [this] { return Total; };
             Saves.ShowItem = [this](Row& row, size_t index) {
                 Asked = std::max(Asked, index);
-                row.Height = 20.0f;
+                row.Height = index == Higher ? 40.0f : 20.0f;
                 row.IsEnabled = [this, index] { return !Off.contains(index); };
             };
             Saves.OnFocus = [this](size_t index) { Focused.push_back(index); };
@@ -50,7 +50,7 @@ namespace {
 
         bool IsBackFocused() { return Menu.GetFocus().Get() == &Back; }
 
-        size_t Total = 1000, Asked = 0;
+        size_t Total = 1000, Higher = 5000, Asked = 0;
         std::set<size_t> Off;
         std::vector<size_t> Focused, Chosen;
         Ref<MenuPage> Page = Push();
@@ -139,6 +139,20 @@ TEST_SUITE("List by keys") {
             game.PressKey(KeyCode::Tab);
             CHECK(game.Focused.back() == 31);
         }
+    }
+
+    TEST_CASE("Past items that are off keys go on also when a higher one is made on the way") {
+        SavesMenu game;
+        game.TurnOff(5, 30);
+        game.Higher = 14;
+        game.PressKey(KeyCode::Down, 5);
+        float scrolled = game.Saves.GetScrolled().Y;
+        for (int i = 0; i < 40 && game.Focused.back() == 4; i++) {
+            game.PressKey(KeyCode::Down);
+            CHECK(game.Saves.GetScrolled().Y > scrolled);
+            scrolled = game.Saves.GetScrolled().Y;
+        }
+        CHECK(game.Focused.back() == 31);
     }
 
     TEST_CASE("Keys get back into a list in which everything in view is off, to the last one that isn't") {
@@ -234,6 +248,19 @@ TEST_SUITE("List by keys") {
         CHECK(game.Focused.back() == 1);
     }
 
+    TEST_CASE("When a higher one is made, the one with the focus is still seen, and each key goes one on") {
+        SavesMenu game;
+        game.Higher = 8;
+        for (size_t i = 0; i < 12; i++) {
+            game.PressKey(KeyCode::Down);
+            CHECK(game.Focused.back() == i);
+
+            const AABB2D box = game.Menu.GetFocus().Get()->GetBox(), view = game.Saves.GetBox();
+            CHECK(box.Min.Y >= view.Min.Y);
+            CHECK(box.Max.Y <= view.Max.Y);
+        }
+    }
+
     TEST_CASE("A key after some were deleted in the same frame asks for none that is gone") {
         SavesMenu game;
         game.Saves.GoesAround = true;
@@ -267,6 +294,17 @@ TEST_SUITE("List by keys") {
         CHECK(game.Focused.back() == 3);
         game.PressKey(KeyCode::Down);
         CHECK(game.Focused.back() == 4);
+    }
+
+    TEST_CASE("When the last ones go, the nearest one has the focus") {
+        SavesMenu game;
+        game.PressKey(KeyCode::Down, 31);
+        game.Total = 12;
+        game.RunFrame(2);
+        CHECK(game.Focused.back() == 11);
+        game.Total = 0;
+        game.RunFrame(2);
+        CHECK(game.IsBackFocused());
     }
 
     TEST_CASE("The mouse tells it too, and Refresh leaves the focus where it is") {

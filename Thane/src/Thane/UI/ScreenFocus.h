@@ -43,6 +43,8 @@ namespace Thane {
         void NoteShown();
         bool ShowNew();
         void Scroll(const Vec2f& stick, float seconds);
+        bool IsScrolledByKeys() const;
+        void NoteScrolledByKeys();
 
         void NoteNewPress() { m_CameBy.reset(); }
         void Move(Side side);

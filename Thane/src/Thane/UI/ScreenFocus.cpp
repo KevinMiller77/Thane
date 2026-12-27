@@ -280,6 +280,9 @@ namespace Thane {
         return scrolled;
     }
 
+    bool ScreenFocus::IsScrolledByKeys() const { return m_Focused && !m_ScrolledByKeys.empty() && m_ScrolledByKeys == ListScrolled(*m_Focused); }
+    void ScreenFocus::NoteScrolledByKeys() { m_ScrolledByKeys = ListScrolled(*m_Focused); }
+
     // Keys have scrolled on past the focus, and one leads back to it
     static bool IsAheadOfView(const AABB2D& box, const AABB2D& view, Side side) {
         return GetSpan(box, side).Start >= GetSpan(view, side).End;
@@ -303,7 +306,7 @@ namespace Thane {
             if (next && !IsAheadOfView(m_Focused->m_Box, area->GetView(), side))
                 return Enter(next, all, side);
             if (area->ScrollBy(GetWay(side) * area->WheelStep)) {
-                m_ScrolledByKeys = ListScrolled(*m_Focused);
+                NoteScrolledByKeys();
                 return;
             }
 
@@ -529,7 +532,7 @@ namespace Thane {
         if (!m_Focused)
             return false;
 
-        const bool canGoOn = onlyGoesOn && !m_ScrolledByKeys.empty() && m_ScrolledByKeys == ListScrolled(*m_Focused);
+        const bool canGoOn = onlyGoesOn && IsScrolledByKeys();
         if (highlighted == m_Focused && !m_IsUnseen && m_IsActive && (canGoOn || IsSeen(*m_Focused)))
             return true;
 
