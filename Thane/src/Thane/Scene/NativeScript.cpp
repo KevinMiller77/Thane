@@ -103,7 +103,7 @@ namespace Thane {
         if (m_HasWarnedAboutTimers || --m_TimersUntilCount > 0)
             return;
 
-        const size_t running = GetScene()->m_TimedCalls.CountRunning(GetAsOwner());
+        const size_t running = GetScene()->m_TimedCalls.CountRunningTimers(GetAsOwner());
         m_HasWarnedAboutTimers = running >= s_MostTimers;
         if (!m_HasWarnedAboutTimers) {
             m_TimersUntilCount = s_MostTimers - running;

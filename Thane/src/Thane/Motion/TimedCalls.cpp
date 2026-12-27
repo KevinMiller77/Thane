@@ -6,7 +6,6 @@
 #include <tuple>
 #include <utility>
 
-#include <Core/AppFrame.h>
 #include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
 
@@ -17,19 +16,19 @@ namespace Thane {
     namespace {
         constexpr float s_ShortestSeconds = 0.0001f;
 
-        struct DueCall {
+        struct DueTask {
             double PartOfFrame;
             size_t Order;
 
-            Ref<TimedCall> Call;
+            Ref<ListedTask> Task;
             float FrameSeconds;
 
-            bool operator>(const DueCall& other) const { return std::tie(PartOfFrame, Order) > std::tie(other.PartOfFrame, other.Order); }
+            bool operator>(const DueTask& other) const { return std::tie(PartOfFrame, Order) > std::tie(other.PartOfFrame, other.Order); }
         };
     }
 
     TimedCall::TimedCall(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options, const Ref<ScriptOwner>& owner)
-        : TimedTask(owner), m_Seconds(seconds), m_Function(function), m_Options(options), m_SecondsLeft(options.StartsAtOnce ? 0.0f : seconds), m_TimesLeft(options.Times), m_StartFrame(AppFrame::GetNumber()) {}
+        : ListedTask(options.UsesAppTime, owner), m_Seconds(seconds), m_Function(function), m_SecondsLeft(options.StartsAtOnce ? 0.0f : seconds), m_TimesLeft(options.Times) {}
 
     // Until the next time it calls. How often it still does isn't in it
     float TimedCall::GetProgress() const {
@@ -43,11 +42,6 @@ namespace Thane {
     // When in this frame it is due, from 0 to 1. Scenes and the app have frames of different lengths, and this fits both
     double TimedCall::GetPartOfFrame(float frameSeconds) const {
         return frameSeconds > 0.0f ? 1.0 + m_SecondsLeft / frameSeconds : 0.0;
-    }
-
-    // The time of this frame had passed before the call started, so it doesn't count for it
-    bool TimedCall::HasStartedInThisFrame() const {
-        return m_StartFrame != 0 && m_StartFrame == AppFrame::GetNumber();
     }
 
     // Otherwise a long one would look as if it runs until its time is over. Calling the function says who is gone
@@ -87,7 +81,7 @@ namespace Thane {
                 CallOnce();
         }
 
-        LetGoOfFunction();
+        LetGoOfFunctions();
     }
 
     static bool CanCall(const OwnedFunction<void()>& function, const char* name) {
@@ -135,64 +129,64 @@ namespace Thane {
         return Add(CreateRef<TimedCall>(seconds, function, options, owner));
     }
 
-    TimeHandle TimedCalls::Add(const Ref<TimedCall>& call) {
-        m_Calls.push_back(call);
-        return TimeHandle(call);
+    TimeHandle TimedCalls::Add(const Ref<ListedTask>& task) {
+        m_Tasks.push_back(task);
+        return TimeHandle(task);
     }
 
-    // A kept handle keeps the call. Its function goes here, with all that it has captured
+    // A kept handle keeps the task. Its functions go here, with all that they have captured
     void TimedCalls::StopAll() {
-        for (const Ref<TimedCall>& call : std::exchange(m_Calls, {})) {
-            call->Stop();
-            call->LetGoOfFunction();
+        for (const Ref<ListedTask>& task : std::exchange(m_Tasks, {})) {
+            task->Stop();
+            task->LetGoOfFunctions();
         }
     }
 
-    size_t TimedCalls::CountRunning(const Ref<ScriptOwner>& owner) const {
-        return std::count_if(m_Calls.begin(), m_Calls.end(), [&](const Ref<TimedCall>& call) { return call->BelongsTo(owner) && call->IsRunning(); });
+    size_t TimedCalls::CountRunningTimers(const Ref<ScriptOwner>& owner) const {
+        return std::count_if(m_Tasks.begin(), m_Tasks.end(), [&](const Ref<ListedTask>& task) { return task->IsTimer() && task->BelongsTo(owner) && task->IsRunning(); });
     }
 
     // Out of the list first, because what a function has captured can start something when it goes
     void TimedCalls::RemoveEnded() {
-        std::vector<Ref<TimedCall>> ended;
-        std::erase_if(m_Calls, [&](const Ref<TimedCall>& call) {
-            call->EndIfFunctionIsGone();
-            if (call->IsRunning())
+        std::vector<Ref<ListedTask>> ended;
+        std::erase_if(m_Tasks, [&](const Ref<ListedTask>& task) {
+            task->EndIfFunctionIsGone();
+            if (task->IsRunning())
                 return false;
 
-            ended.push_back(call);
+            ended.push_back(task);
             return true;
         });
 
-        for (const Ref<TimedCall>& call : ended)
-            call->LetGoOfFunction();
+        for (const Ref<ListedTask>& task : ended)
+            task->LetGoOfFunctions();
     }
 
     // What the functions start isn't looked at before the next frame
     void TimedCalls::Run(std::optional<float> seconds, float appSeconds) {
         RemoveEnded();
 
-        std::priority_queue<DueCall, std::vector<DueCall>, std::greater<>> due;
-        for (size_t i = 0; i < m_Calls.size(); i++) {
-            const Ref<TimedCall>& call = m_Calls[i];
-            const std::optional<float> frameSeconds = call->UsesAppTime() ? appSeconds : seconds;
-            if (!frameSeconds || call->HasStartedInThisFrame())
+        std::priority_queue<DueTask, std::vector<DueTask>, std::greater<>> due;
+        for (size_t i = 0; i < m_Tasks.size(); i++) {
+            const Ref<ListedTask>& task = m_Tasks[i];
+            const std::optional<float> frameSeconds = task->UsesAppTime() ? appSeconds : seconds;
+            if (!frameSeconds || task->HasStartedInThisFrame())
                 continue;
 
-            call->AddTime(*frameSeconds);
-            if (call->IsDue())
-                due.push({ call->GetPartOfFrame(*frameSeconds), i, call, *frameSeconds });
+            task->AddTime(*frameSeconds);
+            if (task->IsDue())
+                due.push({ task->GetPartOfFrame(*frameSeconds), i, task, *frameSeconds });
         }
 
         while (!due.empty()) {
-            const DueCall next = due.top();
+            const DueTask next = due.top();
             due.pop();
-            if (!next.Call->IsRunning())
+            if (!next.Task->IsRunning())
                 continue;
 
-            next.Call->RunWhenDue();
-            if (next.Call->IsRunning() && next.Call->IsDue())
-                due.push({ next.Call->GetPartOfFrame(next.FrameSeconds), next.Order, next.Call, next.FrameSeconds });
+            next.Task->RunWhenDue();
+            if (next.Task->IsRunning() && next.Task->IsDue())
+                due.push({ next.Task->GetPartOfFrame(next.FrameSeconds), next.Order, next.Task, next.FrameSeconds });
         }
 
         RemoveEnded();

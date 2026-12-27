@@ -1,20 +1,16 @@
 #pragma once
 
-#include <limits>
 #include <optional>
 #include <vector>
 
 #include <Core/Ref.h>
-#include <Core/ThaneCommon.h>
 #include <Core/ThaneInternal.h>
 #include <Scene/OwnedFunction.h>
 
+#include "ListedTask.h"
 #include "TimeHandle.h"
-#include "TimedTask.h"
 
 namespace Thane {
-    inline constexpr int Forever = std::numeric_limits<int>::max();
-
     struct AfterOptions {
         bool UsesAppTime = false;
     };
@@ -25,25 +21,22 @@ namespace Thane {
         bool UsesAppTime = false;
     };
 
-    class TimedCall : public TimedTask {
+    class TimedCall : public ListedTask {
     THANE_INTERNAL:
         TimedCall(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options, const Ref<ScriptOwner>& owner);
 
         float GetProgress() const override;
         float GetSecondsLeft() const override;
 
-        bool BelongsTo(const Ref<ScriptOwner>& owner) const { return GetOwner() == owner; }
-        bool UsesAppTime() const { return m_Options.UsesAppTime; }
-        bool IsDue() const { return m_SecondsLeft <= 0.0; }
-        double GetPartOfFrame(float frameSeconds) const;
+        bool IsTimer() const override { return true; }
 
-        bool HasStartedInThisFrame() const;
+        void AddTime(float seconds) override { m_SecondsLeft -= seconds; }
+        bool IsDue() const override { return m_SecondsLeft <= 0.0; }
+        double GetPartOfFrame(float frameSeconds) const override;
+        void RunWhenDue() override;
 
-        void AddTime(float seconds) { m_SecondsLeft -= seconds; }
-        void RunWhenDue();
-
-        void EndIfFunctionIsGone();
-        void LetGoOfFunction() { m_Function = OwnedFunction<void()>(); }
+        void EndIfFunctionIsGone() override;
+        void LetGoOfFunctions() override { m_Function = OwnedFunction<void()>(); }
 
     protected:
         void RunToEnd() override;
@@ -53,11 +46,9 @@ namespace Thane {
 
         float m_Seconds;
         OwnedFunction<void()> m_Function;
-        EveryOptions m_Options;
 
         double m_SecondsLeft;
         int m_TimesLeft;
-        uint64 m_StartFrame;
     };
 
     class TimedCalls {
@@ -73,17 +64,17 @@ namespace Thane {
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         void StopAll();
 
-        size_t CountRunning(const Ref<ScriptOwner>& owner) const;
+        size_t CountRunningTimers(const Ref<ScriptOwner>& owner) const;
 
         void Update(float seconds, float appSeconds) { Run(seconds, appSeconds); }
         void UpdateInPause(float appSeconds) { Run(std::nullopt, appSeconds); }
 
     private:
-        TimeHandle Add(const Ref<TimedCall>& call);
+        TimeHandle Add(const Ref<ListedTask>& task);
 
         void Run(std::optional<float> seconds, float appSeconds);
         void RemoveEnded();
 
-        std::vector<Ref<TimedCall>> m_Calls;
+        std::vector<Ref<ListedTask>> m_Tasks;
     };
 }

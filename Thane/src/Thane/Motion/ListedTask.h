@@ -1,0 +1,36 @@
+#pragma once
+
+#include <limits>
+
+#include <Core/ThaneCommon.h>
+#include <Core/ThaneInternal.h>
+
+#include "TimedTask.h"
+
+namespace Thane {
+    inline constexpr int Forever = std::numeric_limits<int>::max();
+
+    class ListedTask : public TimedTask {
+    public:
+        ListedTask(bool usesAppTime, const Ref<ScriptOwner>& owner);
+
+        virtual bool IsTimer() const { return false; }
+
+        virtual void AddTime(float seconds) = 0;
+        virtual bool IsDue() const = 0;
+        virtual double GetPartOfFrame(float frameSeconds) const = 0;
+        virtual void RunWhenDue() = 0;
+
+        virtual void EndIfFunctionIsGone() {}
+        virtual void LetGoOfFunctions() = 0;
+
+    THANE_INTERNAL:
+        bool BelongsTo(const Ref<ScriptOwner>& owner) const { return GetOwner() == owner; }
+        bool UsesAppTime() const { return m_UsesAppTime; }
+        bool HasStartedInThisFrame() const;
+
+    private:
+        bool m_UsesAppTime;
+        uint64 m_StartFrame;
+    };
+}
