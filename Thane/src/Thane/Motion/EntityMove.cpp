@@ -208,16 +208,16 @@ namespace Thane {
             return;
 
         const Vec3f place = GetPlace();
-        const bool isThere = IsThere(place), isTakenThere = IsClose(GetMissedRide(), {});
+        const bool isThere = IsThere(place);
+        if (isThere)
+            m_Arrival = IsClose(GetMissedRide(), {}) ? Arrival::AtGoal : Arrival::WithoutItsRide;
+
         ReportWhenBlocked(place - GetWayRidden(), seconds);
         if (IsRunning() && m_Entity.IsValid())
             NoteStep(place);
 
-        if (!isThere || !IsRunning() || !m_Entity.IsValid())
-            return;
-
-        m_HasArrived = isTakenThere;
-        Finish();
+        if (isThere && IsRunning() && m_Entity.IsValid())
+            Finish();
     }
 
     // At once, so what a script sets right after it stays, for a push back
@@ -240,8 +240,9 @@ namespace Thane {
     // One that didn't get there by itself is put there
     void EntityMove::RunToEnd() {
         StandStill();
+        const Arrival arrival = std::exchange(m_Arrival, Arrival::AtGoal);
         if (m_Entity.IsValid()) {
-            if (!m_HasArrived)
+            if (arrival != Arrival::AtGoal)
                 JumpTo(GetGoal(GetPlace()));
 
             m_OnDone();

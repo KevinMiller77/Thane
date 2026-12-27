@@ -153,7 +153,7 @@ namespace Thane {
 
     // Before it was there. What removes it when it is there is right
     bool MoveStep::IsLost() const {
-        return m_Running->IsGone() && m_Running->GetProgress() < 1.0f;
+        return m_Running->IsGone() && !m_Running->HasArrived();
     }
 
     // The scene moves it at each step, and here it is only waited for

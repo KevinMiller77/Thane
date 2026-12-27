@@ -224,6 +224,54 @@ TEST_SUITE("Moves in a sequence") {
         }
     }
 
+    TEST_CASE("Who leaves at the last point of its way is done in that same frame, as with OnDone") {
+        Watch watch;
+        Entity visitor = watch.Add({});
+        watch.Area->StartSequence()
+            .MoveAlong(visitor, Path({ {}, { 0.5f, 0.0f, 0.0f } }), { .Speed = 4.0f, .OnPoint = [&](int) { watch.Area->RemoveEntity(visitor); } })
+            .Do(watch.Note('a'));
+        for (int i = 0; i < 10 && visitor.IsValid(); i++)
+            watch.RunFrames(1);
+
+        CHECK_FALSE(visitor.IsValid());
+        CHECK(watch.Heard == "a");
+    }
+
+    TEST_CASE("Who is stopped right before its goal and leaves in OnBlocked was never there, and that is a warning") {
+        const Vec3f behindWall(1.1f, 0.0f, 0.0f);
+        const std::vector<std::function<void(Sequence&, Entity, const std::function<void()>&)>> cases = {
+            [&](Sequence& tour, Entity visitor, const std::function<void()>& leave) { tour.MoveTo(visitor, behindWall, { .Seconds = 0.275f, .OnBlocked = leave, .BlockedAfter = Step }); },
+            [&](Sequence& tour, Entity visitor, const std::function<void()>& leave) { tour.MoveAlong(visitor, Path({ {}, behindWall }), { .Speed = 4.0f, .OnBlocked = leave, .BlockedAfter = Step }); }
+        };
+
+        for (size_t i = 0; i < cases.size(); i++) {
+            for (int rounds : { 1, 2 }) {
+                CAPTURE(i);
+                CAPTURE(rounds);
+                Watch watch;
+                Entity visitor = watch.AddMover({});
+                watch.AddWall({ 2.0f, 0.0f, 0.0f }, { 1.0f, 8.0f });
+                Vec3f last;
+                Sequence tour = watch.Area->StartSequence();
+                cases[i](tour, visitor, [&] {
+                    last = GetPlace(visitor);
+                    watch.Area->RemoveEntity(visitor);
+                });
+                tour.Do([&] {
+                    watch.Heard += 'a';
+                    CHECK_FALSE(visitor.IsValid());
+                }).Repeat(rounds);
+
+                WarningLog warnings;
+                watch.RunFrames(10);
+                CHECK(last.X == doctest::Approx(1.0f).epsilon(0.02));
+                CHECK(watch.Heard == std::string(rounds, 'a'));
+                REQUIRE(warnings.Warnings.size() == 1);
+                CHECK(warnings.Warnings[0].find("goes on without this step") != std::string::npos);
+            }
+        }
+    }
+
     TEST_CASE("A script that removes itself in OnPoint or OnBlocked of its own move doesn't end the sequence. If it wasn't there yet, that is a warning") {
         struct Leaving {
             std::function<void(Watch&, Sequence&, Entity, const std::function<void()>&)> AddMove;

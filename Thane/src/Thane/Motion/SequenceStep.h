@@ -189,7 +189,7 @@ namespace Thane {
         void Stop() override;
         void LetGo() override;
 
-        bool IsDone() const override { return !m_Running || (!m_Running->IsRunning() && !IsLost()); }
+        bool IsDone() const override { return !m_Running || ((!m_Running->IsRunning() || m_Running->IsGone()) && !IsLost()); }
         double GetSecondsLeft() const override { return m_Running ? m_Running->GetSecondsLeft() : Unknown; }
         double GetSecondsUntilDue() const override { return Unknown; }
 

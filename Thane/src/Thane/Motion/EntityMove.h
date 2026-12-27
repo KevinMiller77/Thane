@@ -22,6 +22,7 @@ namespace Thane {
 
         bool CanStart() const;
         bool IsGone() const { return m_InScene.expired() || !m_Entity.IsValid(); }
+        bool HasArrived() const { return m_Arrival != Arrival::NotYet; }
         virtual bool HasLostFunction() const;
         virtual Ref<EntityMove> Copy() const = 0;
 
@@ -64,6 +65,8 @@ namespace Thane {
         void SetCarried(const Vec3f& way) { m_Carried = GetWay({}, way); }
 
     private:
+        enum class Arrival { NotYet, WithoutItsRide, AtGoal };
+
         Vec3f GetOwnWay(const Vec3f& place) const { return place - m_From - m_Carried; }
         float GetOwnSeconds(float dt) const;
         bool IsCarriedInCircle() const;
@@ -103,6 +106,6 @@ namespace Thane {
 
         std::optional<Vec2f> m_GivenVelocity;
         bool m_HasWarnedAboutVelocity = false;
-        bool m_HasArrived = false;
+        Arrival m_Arrival = Arrival::NotYet;
     };
 }
