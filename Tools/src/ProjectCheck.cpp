@@ -34,6 +34,7 @@
 #include <Utils/StringOps.h>
 #include <Utils/TextYAML.h>
 
+#include "ProjectTexts.h"
 #include "SceneComponents.h"
 #include "TextCheck.h"
 
@@ -458,6 +459,9 @@ namespace Thane {
 
         if (asset.Header.Type == UIStyle::TypeName)
             CheckUIStyle(asset, data);
+
+        if (asset.Header.Type == Dialogue::TypeName)
+            AssetFile::Load<Dialogue>(folder / std::filesystem::u8path(asset.Path));
 
         return true;
     }

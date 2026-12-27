@@ -140,6 +140,34 @@ TEST_SUITE("TextCheck") {
         CHECK(project.Check().HasOnlyWarning("Gate.thebble, line 8: Hi has words in en beside its ID and also in Texts.thebble. Those beside the ID are used"));
     }
 
+    TEST_CASE("What a dialogue itself has wrong is a problem, and names that only the game knows aren't") {
+        const std::pair<const char*, const char*> wrong[] = {
+            { "  Partss: { Start: [{ Say: Hi }] }\n", "line 6: Partss isn't known in a Dialogue. Did you mean Parts?" },
+            { "  Parts:\n    Start: [{ Say: Hi }]\n    Shop: Hi\n", "line 8: Shop needs a list of steps" },
+            { "  Parts:\n    Start: [{ Say: Hi }]\n    Start: [{ Say: Hi }]\n", "line 8: Start is there twice" },
+            { "  Notes: Hi\n  Parts: { Start: [{ Say: Hi }] }\n", "Gate.thebble, line 6: Notes" },
+            { "  RemembersLines: maybe\n  Parts: { Start: [{ Say: Hi }] }\n", "line 6: RemembersLines is true or false" },
+            { "  Parts:\n    Begin: [{ Say: Hi }]\n", "line 7: there is no part Start, and a dialogue begins with it" },
+            { "  Parts:\n    Start:\n      - { Say: Hi, If: { Gold: 3 } }\n      - { Seconds: 3 }\n", "Gate.thebble, line 9: a step is left out, because it does nothing" },
+            { "  Parts:\n    Start:\n      - { Say: Hi, JumpTo: Shopp }\n    Shop: [{ Say: Hi }]\n", "line 8: there is no part Shopp, so the talk ends there. Did you mean Shop?" },
+            { "  Parts:\n    Start:\n      - { Answers: [{ Say: Hi, Then: [{ OneOf: [[{ Visit: Shopp }]] }] }] }\n    Shop: [{ Say: Hi }]\n", "there is no part Shopp" }
+        };
+        for (const auto& [data, problem] : wrong) {
+            CAPTURE(data);
+            Project project;
+            project.Add("Gate.thebble", "Dialogue", data);
+            CHECK(project.Check().HasOnlyError(problem));
+        }
+
+        Project project;
+        project.Add("Cast.thebble", "DataTable", "  Row: Speaker\n  Rows: { Smith: {} }\n");
+        project.Add("Shop.thebble", "Dialogue", "  Parts: { Start: [{ Say: Hi }] }\n");
+        project.Add("Gate.thebble", "Dialogue", "  Speakers: " + Project::MakeID(2) + "\n  Parts:\n    Start:\n      - { By: Nobody, Say: Hi, Set: { Gold: 3 } }\n      - { JumpTo: { Dialogue: " + Project::MakeID(3) + ", Part: Other } }\n");
+        const Checked checked = project.Check();
+        CHECK(checked.Problems == 0);
+        CHECK(checked.Warnings.empty());
+    }
+
     TEST_CASE("Texts that miss a language are listed, and the main one is a problem") {
         Project project;
         project.AddTexts("Texts.thebble", "    Hi: { en: Hi }\n    Bye: { en: Bye, de: Ciao }\n    Yes: { en: \"Yes\", DE: Ja }\n");
