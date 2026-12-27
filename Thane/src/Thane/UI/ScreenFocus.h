@@ -52,6 +52,7 @@ namespace Thane {
         void Release() { m_Pressed = nullptr; }
         void LetGo();
 
+        void HandOver(Widget& from, Widget& to);
         void Forget(const Widget& widget);
 
     private:

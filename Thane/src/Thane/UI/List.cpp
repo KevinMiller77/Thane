@@ -22,7 +22,14 @@ namespace Thane {
 
     protected:
         bool CanFocus() const override { return true; }
-        void OnPress() override { m_List.OnChoose(Index); }
+
+        // Another press in the same frame may have deleted it
+        void OnPress() override {
+            m_List.Count.Update();
+            if (Index < m_List.Count.Get())
+                m_List.OnChoose(Index);
+        }
+
         std::string_view GetEngineTypeName() const override { return {}; }
 
     private:
@@ -102,27 +109,38 @@ namespace Thane {
         }
     }
 
-    // Only here the game is asked, and never in the middle of a layout
+    // Only here the game is asked, and never in the middle of a layout. How many there are comes first, or it would be asked for one that is gone
     void List::UpdateParts() {
         ScrollArea::UpdateParts();
-        if (std::exchange(m_IsOld, false))
-            ShowAgain();
+        Count.Update();
+        if (!m_Screen)
+            return;
 
         const Range seen = FindSeen();
         RemoveUnseen(seen);
+        if (std::exchange(m_IsOld, false))
+            MakeAgain();
+
         MakeMissing(seen);
         SortItems();
     }
 
-    // The same items filled again, so the one with the focus keeps it
-    void List::ShowAgain() {
+    // Each gets a new row, because the game may have set something on the old one. Who has the focus or is pressed stays that
+    void List::MakeAgain() {
         m_ItemWidth = 0.0f;
-        for (ListItem* item : GetItems()) {
-            if (!m_Screen)
-                return;
+        for (ListItem* old : GetItems()) {
+            const bool isGone = !old->m_Screen;
+            if (isGone)
+                continue;
 
-            item->Clear();
-            ShowItem(*item, item->Index);
+            ListItem& item = Add<ListItem>(*this, old->Index);
+            item.m_Box = old->m_Box;
+            item.m_PlacedIn = old->m_PlacedIn;
+            m_Screen->GetFocus().HandOver(*old, item);
+            m_Screen->GetMouse().HandOver(*old, item);
+
+            old->Remove();
+            ShowItem(item, item.Index);
         }
     }
 

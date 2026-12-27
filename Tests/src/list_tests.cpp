@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <map>
 #include <string>
 #include <utility>
 #include <vector>
@@ -86,6 +87,79 @@ TEST_SUITE("List") {
         page.RunFrame();
         CHECK(page.TakeShown() == std::vector<size_t> { 0, 1, 2, 3, 4, 5 });
         CHECK(page.GetTop(1) == 20.0f);
+    }
+
+    TEST_CASE("When the last one is deleted, Refresh doesn't ask for it any more, also on a screen that stands still") {
+        ListPage page(3);
+        page.RunFrame();
+        page.TakeShown();
+        page.Total = 2;
+        page.Saves.Refresh();
+        SUBCASE("Running") { page.RunFrame(); }
+        SUBCASE("Standing still") {
+            page.Window.UpdateNew();
+            page.Window.LayOut({ 1000.0f, 500.0f });
+        }
+        CHECK(page.TakeShown() == std::vector<size_t> { 0, 1 });
+        page.Click(Vec2f(20.0f, 455.0f));
+        CHECK(page.Chosen.empty());
+    }
+
+    TEST_CASE("Of two presses in one frame, where the first deletes the last one, the second chooses nothing") {
+        ListPage page(3);
+        page.Saves.OnChoose = [&](size_t index) {
+            page.Chosen.push_back(index);
+            page.Total--;
+        };
+        page.RunFrame();
+        page.PointAt(Vec2f(20.0f, 450.0f));
+        for (int i = 0; i < 2; i++) {
+            page.Press();
+            page.Release();
+        }
+        CHECK(page.Chosen == std::vector<size_t> { 2 });
+    }
+
+    TEST_CASE("After Refresh a row has nothing of what the game had set on the old one") {
+        ListPage page;
+        size_t locked = 1;
+        std::vector<bool> hovers;
+        std::map<size_t, Row*> rows;
+        page.Saves.ShowItem = [&](Row& row, size_t index) {
+            rows[index] = &row;
+            row.Add<Block>(Vec2f(50.0f, 20.0f));
+            if (index != locked)
+                return;
+
+            row.IsEnabled = false;
+            row.Style = "Locked";
+            row.OnHover = [&](bool isHovered) { hovers.push_back(isHovered); };
+        };
+        page.RunFrame();
+        page.Click(Vec2f(20.0f, 470.0f));
+        CHECK(page.Chosen.empty());
+        CHECK(hovers == std::vector<bool> { true });
+
+        locked = 5000;
+        page.Saves.Refresh();
+        page.RunFrame();
+        CHECK(rows.at(1)->Style.empty());
+        page.Click(Vec2f(20.0f, 470.0f));
+        CHECK(page.Chosen == std::vector<size_t> { 1 });
+        page.PointAt(Vec2f(500.0f, 470.0f));
+        CHECK(hovers.size() == 1);
+    }
+
+    TEST_CASE("Refresh in the middle of a press leaves it on the same item") {
+        ListPage page;
+        page.RunFrame();
+        page.PointAt(Vec2f(20.0f, 470.0f));
+        page.Press();
+        page.Saves.Refresh();
+        page.RunFrame();
+        page.PointAt(Vec2f(20.0f, 470.0f));
+        page.Release();
+        CHECK(page.Chosen == std::vector<size_t> { 1 });
     }
 
     TEST_CASE("There can be more, fewer or none of them") {

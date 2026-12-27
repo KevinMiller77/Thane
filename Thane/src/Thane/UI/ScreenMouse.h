@@ -30,6 +30,7 @@ namespace Thane {
         Widget* GetPointed() const { return m_Pointed; }
         bool IsPressed(const Widget& widget) const;
 
+        void HandOver(Widget& from, Widget& to);
         void Forget(const Widget& widget);
 
     private:

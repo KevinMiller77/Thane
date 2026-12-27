@@ -42,8 +42,8 @@ namespace Thane {
         Range FindSeen() const;
         Vec2f MeasureItems(const Vec2f& view) const;
 
-        void ShowAgain();
         void RemoveUnseen(const Range& seen);
+        void MakeAgain();
         void MakeMissing(const Range& seen);
         void SortItems();
 

@@ -203,6 +203,18 @@ namespace Thane {
         return press != m_Pressed.end() && press->second.Pressed == &widget && (press->second.IsDragged || IsUnderMouse(widget));
     }
 
+    // To the one that takes its place, before it is removed. That one is hovered already, so nobody is told
+    void ScreenMouse::HandOver(Widget& from, Widget& to) {
+        if (m_Pointed && IsInOrSame(*m_Pointed, from))
+            m_Pointed = &to;
+
+        std::replace(m_Under.begin(), m_Under.end(), &from, &to);
+        for (auto& [button, press] : m_Pressed) {
+            if (press.Pressed == &from)
+                press.Pressed = &to;
+        }
+    }
+
     // Before it is deleted
     void ScreenMouse::Forget(const Widget& widget) {
         std::erase(m_Under, &widget);

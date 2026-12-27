@@ -547,6 +547,14 @@ namespace Thane {
         widget.OnPress();
     }
 
+    // To the one that takes its place, before it is removed
+    void ScreenFocus::HandOver(Widget& from, Widget& to) {
+        for (Widget** widget : { &m_Focused, &m_Pressed, &m_Moved }) {
+            if (*widget == &from)
+                *widget = &to;
+        }
+    }
+
     // Before it is deleted. Its place is kept, and the nearest to that comes next
     void ScreenFocus::Forget(const Widget& widget) {
         if (m_Focused == &widget)
