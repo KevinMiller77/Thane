@@ -1,0 +1,210 @@
+#include <doctest/doctest.h>
+
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include <Thane.h>
+#include <Utils/FileIO.h>
+
+#include "error_log.h"
+#include "temp_folder.h"
+
+using namespace Thane;
+
+namespace Kart {
+    Str( Rival  );
+    Str( Nobody );
+
+    enum class Surface { Dry, Wet };
+
+    struct Wear {
+        float PerLap = 0.1f;
+        int Limit = 9;
+    };
+
+    struct Tire {
+        Text Name;
+        float Grip = 1.0f;
+        int Laps = 20;
+        Surface For = Surface::Dry;
+        Wear Loss;
+        AssetRef<Sprite> Icon;
+    };
+
+    struct Track {
+        int Laps = 3;
+    };
+
+    struct Driver {
+        Scope<int> Loan;
+        int Age = 20;
+
+        Unsaved( Loan );
+    };
+
+    struct Racer {
+        std::string Rival;
+        bool IsRivalKnown = false;
+
+        void Save(YAML::Node& data) const { data[Str::Rival] = Rival; }
+
+        void Load(const YAML::Node& data) {
+            Rival = data[Str::Rival].as<std::string>();
+            if (Rival == Str::Nobody)
+                throw std::runtime_error(Str::Nobody);
+
+            IsRivalKnown = Tables::Exists<Racer>(Rival);
+        }
+    };
+
+    struct Echo {
+        int Volume = 0;
+
+        Echo();
+        Fields( Volume );
+    };
+
+    Echo::Echo() {
+        Volume = Tables::Get<Echo>("Loud").Volume;
+    }
+}
+
+namespace {
+    const std::string s_TireRows = "  Row: Kart.Tire\n  Rows:\n";
+
+    struct Project {
+        TempFolder Folder;
+
+        Project() { AssetTypes::RegisterEngineTypes(); }
+        ~Project() { AssetManager::Open(Folder / "missing", "raw"); }
+
+        void Write(const std::string& path, const std::string& data, const std::string& type = "DataTable") {
+            const std::string header = "Thebble: 1\nType: " + type + "\nId: " + Thane::GUID::Generate().ToString() + "\nTypeVersion: 1\nData:\n";
+            REQUIRE(SaveFile(Folder / ("assets/" + path), header + data));
+        }
+
+        void Open() { REQUIRE(AssetManager::Open(Folder.Path(), "raw")); }
+    };
+
+    void CheckOnly(const ErrorLog& log, const std::string& expected) {
+        REQUIRE(log.Errors.size() == 1);
+        CAPTURE(log.Errors[0]);
+        CHECK(log.Errors[0].find(expected) != std::string::npos);
+    }
+}
+
+TEST_SUITE("Tables") {
+    TEST_CASE("A row has what the file says, and the struct's defaults for the rest") {
+        Project project;
+        project.Write("Tires.thebble", s_TireRows + "    Soft: { Name: Softy, Grip: 1.5, For: Wet, Loss: { Limit: 4 } }\n    Hard: {}\n");
+        project.Open();
+
+        ErrorLog log;
+        const Kart::Tire& soft = Tables::Get<Kart::Tire>("Soft");
+        CHECK(soft.Name == "Softy");
+        CHECK(soft.Grip == 1.5f);
+        CHECK(soft.Laps == 20);
+        CHECK(soft.For == Kart::Surface::Wet);
+        CHECK(soft.Loss.Limit == 4);
+        CHECK(soft.Loss.PerLap == 0.1f);
+        CHECK(Tables::Get<Kart::Tire>("Hard").Grip == 1.0f);
+
+        CHECK(&soft == &Tables::Get<Kart::Tire>("Soft"));
+        CHECK(Tables::Exists<Kart::Tire>("Hard"));
+        CHECK_FALSE(Tables::Exists<Kart::Tire>("hard"));
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("Several tables count as one, by path and then in the order of the file") {
+        Project project;
+        project.Write("b/More.thebble", s_TireRows + "    Rain: {}\n    Soft: { Laps: 2 }\n");
+        project.Write("a/Tires.thebble", s_TireRows + "    Soft: { Laps: 1 }\n    Hard: {}\n");
+        project.Write("Tracks.thebble", "  Row: Kart.Track\n  Rows: { Soft: {} }\n");
+        project.Open();
+
+        ErrorLog log;
+        std::string ids;
+        for (const auto& [id, tire] : Tables::GetAll<Kart::Tire>())
+            ids += id + " ";
+
+        CHECK(ids == "Soft Hard Rain ");
+        CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 1);
+        CHECK(Tables::Get<Kart::Track>("Soft").Laps == 3);
+        CheckOnly(log, "Soft is in a/Tires.thebble and again in b/More.thebble. The first one is used");
+    }
+
+    TEST_CASE("Another project has its own rows, also of a type that was unknown") {
+        Project first, second;
+        first.Write("Tires.thebble", s_TireRows + "    Soft: { Laps: 1 }\n");
+        second.Write("Tires.thebble", s_TireRows + "    Soft: { Laps: 2 }\n");
+        second.Write("Tracks.thebble", "  Row: Kart.Track\n  Rows: { Lake: { Laps: 7 } }\n");
+
+        first.Open();
+        CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 1);
+        CHECK_FALSE(Tables::Exists<Kart::Track>("Lake"));
+
+        second.Open();
+        CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 2);
+        CHECK(Tables::Get<Kart::Track>("Lake").Laps == 7);
+    }
+
+    TEST_CASE("A row can have a field that can't be copied") {
+        Project project;
+        project.Write("Drivers.thebble", "  Row: Kart.Driver\n  Rows: { Ada: { Age: 30 } }\n");
+        project.Open();
+
+        CHECK(Tables::Get<Kart::Driver>("Ada").Age == 30);
+    }
+
+    TEST_CASE("All rows are there before the first one is loaded, and one whose own Load fails has its defaults") {
+        Project project;
+        project.Write("Racers.thebble", "  Row: Kart.Racer\n  Rows:\n    Ada: { Rival: Bob }\n    Eve: { Rival: Nobody }\n    Bob: { Rival: Eva }\n");
+        project.Open();
+
+        ErrorLog log;
+        CHECK(Tables::Get<Kart::Racer>("Ada").IsRivalKnown);
+        CHECK_FALSE(Tables::Get<Kart::Racer>("Bob").IsRivalKnown);
+        CHECK(Tables::Get<Kart::Racer>("Eve").Rival.empty());
+        CheckOnly(log, "Racers.thebble.Eve can't be read (line 9), so it keeps its usual value: Nobody");
+    }
+
+    TEST_CASE("A link to a missing asset is named with its table, row and field, also while something else is loaded") {
+        const std::string id = Thane::GUID::Generate().ToString();
+        Project project;
+        project.Write("Tires.thebble", s_TireRows + "    Soft: { Icon: " + id + ", Laps: 5 }\n");
+        project.Open();
+
+        ErrorLog log;
+        LoadedFieldScope otherPlace("Scene", "Tire");
+        CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 5);
+        CheckOnly(log, "No Sprite has the ID " + id + ", needed by Tires.thebble.Soft.Icon\n");
+    }
+
+    TEST_CASE("A row whose constructor asks for its own type is an error and no endless loop") {
+        Project project;
+        project.Write("Echoes.thebble", "  Row: Kart.Echo\n  Rows: { Loud: {} }\n");
+        project.Open();
+
+        for (int i = 0; i < 2; i++) {
+            ErrorLog log;
+            CHECK_THROWS_AS(Tables::Get<Kart::Echo>("Loud"), std::logic_error);
+            CheckOnly(log, "A Kart.Echo asks for a row of its own type while it is made");
+        }
+    }
+
+    TEST_CASE("Code can save a table again after somebody asked for its rows") {
+        Project project;
+        std::filesystem::create_directories(project.Folder / "assets");
+        project.Open();
+
+        ErrorLog log;
+        for (int laps : { 5, 6 }) {
+            const Ref<DataTable> table = CreateRef<DataTable>();
+            table->Set("Soft", Kart::Tire { .Laps = laps });
+            CHECK(AssetManager::Save(table, "Tires.thebble"));
+            CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 5);
+        }
+        CHECK(log.Errors.empty());
+    }
+}

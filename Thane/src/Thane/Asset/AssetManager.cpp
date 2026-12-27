@@ -17,6 +17,8 @@
 #include <Asset/AssetTypes.h>
 #include <Asset/UnsavedLinks.h>
 #include <Core/ThaneCommon.h>
+#include <Storage/FieldsYAML.h>
+#include <Tables/Tables.h>
 #include <Text/TextTables.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
@@ -75,7 +77,12 @@ namespace Thane {
         return !relative.empty() && *relative.begin() != "..";
     }
 
+    // The rows of a table are made after its file was read, and their place has the file in it
     static std::string NeededBy() {
+        const bool isInRow = s_SkipsBrokenFields && !s_LoadedField.empty();
+        if (isInRow)
+            return LogStr::NeededByFile + s_LoadedField;
+
         if (s_Data.FilesBeingRead.empty())
             return "";
 
@@ -524,6 +531,7 @@ namespace Thane {
     bool AssetManager::Open(const std::filesystem::path& project, const std::filesystem::path& rawFolder, const std::filesystem::path& assetFolder) {
         s_Data = {};
         TextTables::Forget();
+        Tables::Forget();
 
         std::error_code error;
         std::filesystem::path root = std::filesystem::canonical(project, error);

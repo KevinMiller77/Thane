@@ -1,0 +1,100 @@
+#pragma once
+
+#include <functional>
+#include <string>
+#include <typeindex>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+#include <yaml-cpp/yaml.h>
+
+#include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
+#include <Storage/FieldsYAML.h>
+#include <Tables/DataTable.h>
+#include <Utils/TypeName.h>
+
+namespace Thane {
+    template<typename T>
+    struct LoadedRows {
+        std::vector<std::pair<std::string, T>> Rows;
+        std::unordered_map<std::string, size_t> IndicesByID;
+
+        T Defaults {};
+    };
+
+    class Tables {
+    public:
+        template<typename T>
+        static const T& Get(const std::string& id) {
+            const LoadedRows<T>& loaded = GetLoaded<T>();
+            const auto found = loaded.IndicesByID.find(id);
+            return found != loaded.IndicesByID.end() ? loaded.Rows[found->second].second : loaded.Defaults;
+        }
+
+        template<typename T>
+        static bool Exists(const std::string& id) { return GetLoaded<T>().IndicesByID.contains(id); }
+
+        template<typename T>
+        static const std::vector<std::pair<std::string, T>>& GetAll() { return GetLoaded<T>().Rows; }
+
+    THANE_INTERNAL:
+        static void Forget();
+
+    private:
+        struct FoundRow {
+            std::string ID;
+            std::string Path;
+            YAML::Node Fields;
+        };
+
+        class MakingScope {
+        public:
+            explicit MakingScope(const std::string& type);
+            ~MakingScope();
+
+        private:
+            std::string m_Type;
+        };
+
+        static Ref<void>& GetSlot(const std::type_index& type);
+        static std::vector<FoundRow> FindRows(const std::string& type);
+        static bool LoadRow(const FoundRow& row, const std::function<void()>& load);
+
+        template<typename T>
+        static const LoadedRows<T>& GetLoaded() {
+            static_assert(IsRowType<T>, "A row is a struct with fields, or one with its own Save and Load");
+
+            Ref<void>& slot = GetSlot(typeid(T));
+            if (slot)
+                return *std::static_pointer_cast<LoadedRows<T>>(slot);
+
+            const std::vector<FoundRow> found = FindRows(GetTypeName<T>());
+            const Ref<LoadedRows<T>> loaded = MakeWithDefaults<T>(found);
+            slot = loaded;
+
+            for (size_t i = 0; i < found.size(); i++) {
+                T& row = loaded->Rows[i].second;
+                if (!LoadRow(found[i], [&] { LoadValue(found[i].Fields, row); }))
+                    row = T {};
+            }
+
+            return *loaded;
+        }
+
+        template<typename T>
+        static Ref<LoadedRows<T>> MakeWithDefaults(const std::vector<FoundRow>& found) {
+            MakingScope scope(GetTypeName<T>());
+
+            const Ref<LoadedRows<T>> made = CreateRef<LoadedRows<T>>();
+            made->Rows.reserve(found.size());
+            for (const FoundRow& row : found) {
+                made->IndicesByID[row.ID] = made->Rows.size();
+                made->Rows.emplace_back(row.ID, T {});
+            }
+
+            return made;
+        }
+    };
+}

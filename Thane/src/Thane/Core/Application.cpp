@@ -26,6 +26,7 @@
 #include <Storage/SavedNames.h>
 #include <Storage/Saves.h>
 #include <Storage/Storage.h>
+#include <Tables/Tables.h>
 #include <Text/ComputerLanguage.h>
 #include <Text/Languages.h>
 #include <Utils/FileIO.h>
@@ -371,6 +372,7 @@ namespace Thane {
         Saves::Shutdown();
         Scenes::Shutdown();
         Storage::Shutdown();
+        Tables::Forget();
     }
 
     void Application::Run()
