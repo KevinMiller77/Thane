@@ -403,12 +403,42 @@ namespace Thane {
         return names;
     }
 
-    void Text::ReportUnknownName(const std::string& name, const std::string& words) const {
+    // For the words of every language, because the player can change it while they are shown
+    Text Text::WithValues(const FindValue& findValue, const std::vector<std::string>& knownNames) const {
+        Text filled = *this;
+        for (auto& [name, value] : filled.m_Values) {
+            if (const Ref<Text>* text = std::get_if<Ref<Text>>(&value.m_Value))
+                value = TextValue((*text)->WithValues(findValue, knownNames));
+        }
+
+        WordsInAllLanguages all = m_ID.empty() ? WordsInAllLanguages() : TextTables::GetWordsInAllLanguages(m_ID);
+        all.Words.push_back(m_Words);
+        for (const std::string& words : all.Words) {
+            for (const NameInText& inside : Text(words).FindNamesWithoutValue()) {
+                if (filled.m_Values.contains(inside.Name))
+                    continue;
+
+                if (const std::optional<TextValue> value = findValue(inside.Name))
+                    filled.m_Values.insert({ inside.Name, *value });
+                else if (!IsPrompt(inside.Name))
+                    ReportUnknownName(inside.Name, words, knownNames);
+            }
+        }
+
+        const std::optional<TextValue> counted = all.Count.empty() ? std::nullopt : findValue(all.Count);
+        if (counted)
+            filled.m_Values.insert({ all.Count, *counted });
+
+        return filled;
+    }
+
+    void Text::ReportUnknownName(const std::string& name, const std::string& words, const std::vector<std::string>& knownNames) const {
         const std::string where = DescribeWords(m_ID, words);
         if (!IsFirstTime(where + name))
             return;
 
         std::vector<std::string> names = Actions::GetKnownNames();
+        names.insert(names.end(), knownNames.begin(), knownNames.end());
         for (const auto& [known, value] : m_Values)
             names.push_back(known);
 

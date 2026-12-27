@@ -149,6 +149,28 @@ namespace Thane {
         return mainWords;
     }
 
+    // With those of every form
+    WordsInAllLanguages TextTables::GetWordsInAllLanguages(const std::string& id) {
+        LoadOnce();
+
+        WordsInAllLanguages all;
+        const auto known = s_Data.Texts.find(id);
+        if (known == s_Data.Texts.end())
+            return all;
+
+        all.Count = known->second.Count;
+        for (const std::optional<Translation>& translation : known->second.WordsByLanguage) {
+            if (!translation)
+                continue;
+
+            all.Words.push_back(translation->Words);
+            for (const auto& [form, words] : translation->WordsByForm)
+                all.Words.push_back(words);
+        }
+
+        return all;
+    }
+
     void TextTables::Forget() {
         s_Data = {};
     }

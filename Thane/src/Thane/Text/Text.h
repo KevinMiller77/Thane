@@ -2,6 +2,7 @@
 
 #include <concepts>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -10,6 +11,7 @@
 #include <vector>
 
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 
 namespace YAML {
     class Node;
@@ -84,11 +86,15 @@ namespace Thane {
         void Save(YAML::Node& data) const;
         void Load(const YAML::Node& data);
 
+    THANE_INTERNAL:
+        using FindValue = std::function<std::optional<TextValue>(const std::string& name)>;
+        Text WithValues(const FindValue& findValue, const std::vector<std::string>& knownNames) const;
+
     private:
         std::string FillIn(bool isRichText) const;
         const std::string& ChooseForm(const FoundWords& found) const;
         void ReportNoNumber(const std::string& count) const;
-        void ReportUnknownName(const std::string& name, const std::string& words) const;
+        void ReportUnknownName(const std::string& name, const std::string& words, const std::vector<std::string>& knownNames = {}) const;
 
         static Text LoadMap(const YAML::Node& data);
         static TextValues LoadValues(const YAML::Node& saved);

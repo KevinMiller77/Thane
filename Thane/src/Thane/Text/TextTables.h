@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace Thane {
     struct Translation;
@@ -12,9 +13,15 @@ namespace Thane {
         const std::string* Count = nullptr;
     };
 
+    struct WordsInAllLanguages {
+        std::vector<std::string> Words;
+        std::string Count;
+    };
+
     class TextTables {
     public:
         static FoundWords FindWords(const std::string& id, const std::string& wordsBesideID);
+        static WordsInAllLanguages GetWordsInAllLanguages(const std::string& id);
 
         static void Forget();
     };

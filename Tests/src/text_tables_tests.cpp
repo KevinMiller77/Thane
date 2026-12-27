@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -170,6 +171,62 @@ TEST_SUITE("TextTables") {
         Languages::Set("de");
         CHECK(finished.Get() == "Nummer {Plaec}");
         CheckOnly(log.Errors, "{Plaec} in \"Nummer {Plaec}\" of the ID Finished is no value, action or input. Did you mean {Place}?");
+    }
+
+    TEST_CASE("Values are found for the names in every form too, and for the one that Count names") {
+        TextProject project(R"(    Left:
+      Count: Laps
+      en: { One: "The last lap in {City}", Other: "{Laps} laps" }
+    Found:
+      Count: Coins
+      en: { One: "A coin", Other: "Many coins" }
+    Lost:
+      en: { One: "{Laps} lap in {City}", Other: "{Laps} laps in {City}" }
+)");
+        const ErrorLog log;
+        int laps = 1;
+        const auto findValue = [&](const std::string& name) -> std::optional<TextValue> {
+            return name == "City" ? std::optional<TextValue>("Bree") : std::optional<TextValue>(laps);
+        };
+
+        CHECK(TextID("Left").WithValues(findValue, {}).Get() == "The last lap in Bree");
+        CHECK(TextID("Found").WithValues(findValue, {}).Get() == "A coin");
+        laps = 2;
+        CHECK(TextID("Found").WithValues(findValue, {}).Get() == "Many coins");
+        CHECK(log.Errors.empty());
+
+        CHECK(TextID("Lost").WithValues(findValue, {}).Get() == "2 laps in Bree");
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Lost have forms for a number, but") != std::string::npos);
+    }
+
+    TEST_CASE("Values are found for the names in every language, and an unknown name is an error with the closest one") {
+        TextProject project("    Hint: { en: \"{Gold} coins\", de: \"{Gold:1} Taler in {City}\" }\n");
+        const ErrorLog log;
+        std::string asked;
+        const auto findValue = [&](const std::string& name) -> std::optional<TextValue> {
+            asked += name + " ";
+            if (name == "Gold")
+                return 20;
+
+            return name == "City" ? std::optional<TextValue>("Bree") : std::nullopt;
+        };
+        const std::vector<std::string> names = { "Gold", "City" };
+
+        const Text hint = TextID("Hint").WithValues(findValue, names);
+        CHECK(asked == "Gold City ");
+        CHECK(hint.Get() == "20 coins");
+        Languages::Set("de");
+        CHECK(hint.Get() == "20.0 Taler in Bree");
+
+        CHECK(Text("Nothing in {{ here").WithValues(findValue, names).Get() == "Nothing in {{ here");
+        CHECK(Text("{Gold} and {Mine}", { { "Mine", Text("{City}") } }).WithValues(findValue, names).Get() == "20 and Bree");
+        CHECK(Text("{Gold}", { { "Gold", 3 } }).WithValues(findValue, names).Get() == "3");
+        CHECK(Text("Press {Key.Space}").WithValues(findValue, names).Get() == "Press {Key.Space}");
+        CHECK(log.Errors.empty());
+
+        CHECK(Text("{Citty}!").WithValues(findValue, names).Get() == "{Citty}!");
+        CheckOnly(log.Errors, "{Citty} in \"{Citty}!\" is no value, action or input. Did you mean {City}?");
     }
 
     TEST_CASE("Another project has its own texts") {
