@@ -31,6 +31,7 @@ namespace Thane {
         void NoteThatItRepeats();
 
         void Stop() override;
+        void GoOnAtAnswers();
 
         int GetStep() const { return IsRunning() ? (int)m_Current + 1 : 0; }
         const SequenceOwner& GetSequenceOwner() const { return m_SequenceOwner; }
@@ -47,6 +48,7 @@ namespace Thane {
     protected:
         void AddTime(float seconds) override;
         void RunToEnd() override;
+        bool OutlastsFinish() const override;
 
     private:
         bool CanRunCurrent();

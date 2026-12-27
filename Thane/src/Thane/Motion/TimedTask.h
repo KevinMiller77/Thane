@@ -18,6 +18,11 @@ namespace Thane {
 
     protected:
         virtual void RunToEnd() = 0;
+        virtual bool OutlastsFinish() const { return false; }
+
+        bool IsFinishing() const { return m_IsFinishing; }
+        void FinishRest();
+        void GoOnUnfinished() { m_IsFinishing = false; }
 
         const Ref<ScriptOwner>& GetOwner() const { return m_Owner; }
 

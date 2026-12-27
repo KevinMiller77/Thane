@@ -22,11 +22,13 @@ namespace Thane {
 
         void Reset() override { m_Talk = {}; }
         void Begin(bool isFrameOver) override;
-        void FinishNow(bool hasBegun) override { m_Talk.Stop(); }
+        void FinishNow(bool hasBegun) override;
         void Stop() override { m_Talk.StopWithNextUpdate(); }
         void LetGo() override { m_OnDone = nullptr; }
 
         bool IsDone() const override { return !m_Talk.IsRunning(); }
+        bool OutlastsFinish() const override { return m_Talk.IsRunning(); }
+
         double GetSecondsLeft() const override { return Unknown; }
         double GetSecondsUntilDue() const override { return IsDone() ? 0.0 : Unknown; }
 

@@ -7,7 +7,13 @@ namespace Thane {
             return;
 
         m_IsFinishing = true;
+        FinishRest();
+    }
+
+    // Something in it can outlast this, such as the answers of a talk. Then it is still finishing
+    void TimedTask::FinishRest() {
         RunToEnd();
-        Stop();
+        if (!OutlastsFinish())
+            Stop();
     }
 }

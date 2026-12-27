@@ -7,6 +7,7 @@
 
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
+#include <Dialogue/DialogueEnums.h>
 #include <Dialogue/TalkPlace.h>
 #include <Scene/Entity.h>
 #include <Storage/Variables.h>
@@ -21,6 +22,7 @@ namespace Thane {
 
         std::function<void()> OnDone;
         bool UsesAppTime = false;
+        TalkSkip WhenSkipped = TalkSkip::ToAnswers;
     };
 
     struct TalkLine {

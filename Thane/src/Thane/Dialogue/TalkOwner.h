@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <string>
 
 #include <Core/Ref.h>
@@ -13,5 +14,7 @@ namespace Thane {
 
         std::string SceneName;
         const double* SecondsPlayed = nullptr;
+
+        std::function<void()> OnAnswers;
     };
 }

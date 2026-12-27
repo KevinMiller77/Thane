@@ -40,7 +40,7 @@ namespace Thane {
 
     // With its own copy of the parts, because a change of the dialogue counts for the next talk
     RunningTalk::RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options, const OwnedFunction<void()>& onDone)
-        : m_Name(dialogue.GetCodeNameOrID()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(onDone), m_UsesAppTime(options.UsesAppTime) {
+        : m_Name(dialogue.GetCodeNameOrID()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(onDone), m_WhenSkipped(options.WhenSkipped), m_UsesAppTime(options.UsesAppTime) {
         if (m_Owner.SecondsPlayed)
             m_SecondsPlayed = *m_Owner.SecondsPlayed;
 
@@ -453,6 +453,9 @@ namespace Thane {
         m_SecondsLeft = m_Answers.empty() ? step.Seconds : m_AnswersStep->Seconds;
         m_Wait = m_Answers.empty() ? TalkWait::Line : TalkWait::Answers;
         m_IsSkipping = false;
+        if (m_Wait == TalkWait::Answers && m_Owner.OnAnswers)
+            m_Owner.OnAnswers();
+
         Events::Send(DialogueSaid { Talk(shared_from_this()), GetLine(), m_Answers });
     }
 
@@ -519,8 +522,13 @@ namespace Thane {
     }
 
     // Also before the first line. While answers wait it does nothing, because nobody chooses for the player.
-    // While a message waits it goes on once that wait is over
+    // While a message waits it goes on once that wait is over. With Stop it ends wherever it is
     bool RunningTalk::Skip() {
+        if (IsRunning() && m_WhenSkipped == TalkSkip::Stop) {
+            End(true);
+            return true;
+        }
+
         if (!IsRunning() || m_Wait == TalkWait::Answers)
             return false;
 

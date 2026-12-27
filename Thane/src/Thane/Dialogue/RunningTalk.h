@@ -127,6 +127,7 @@ namespace Thane {
         std::map<std::string, Entity> m_Speakers;
         OwnedFunction<void()> m_OnDone;
 
+        TalkSkip m_WhenSkipped = TalkSkip::ToAnswers;
         bool m_UsesAppTime = false;
         double m_SecondsPlayed = 0.0;
         std::optional<float> m_SecondsLeft;

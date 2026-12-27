@@ -201,6 +201,12 @@ namespace Thane {
         m_Change = m_Speeds.Add(m_Speed, m_Options, m_Owner);
     }
 
+    // One with Seconds would be over by now
+    void ChangeSpeedStep::BeginIfPassedOver() {
+        if (!m_Options.Seconds && !m_Change.IsRunning())
+            Begin(true);
+    }
+
     bool TogetherStep::HasLostFunction() const {
         return std::any_of(m_Members.begin(), m_Members.end(), [](const Member& member) { return !member.IsDone() && member.Step->HasLostFunction(); });
     }
@@ -270,7 +276,7 @@ namespace Thane {
             const Ref<SequenceStep> step = m_Members[i].Step;
             if (!std::exchange(m_Members[i].HasBegun, true))
                 step->Begin(isFrameOver);
-            else if (!step->IsDone())
+            else if (!m_Members[i].IsDone())
                 step->Advance(seconds, isFrameOver);
         });
     }
@@ -278,6 +284,9 @@ namespace Thane {
     void TogetherStep::FinishNow(bool hasBegun) {
         m_HasBegun = true;
         m_Added.CountAnew();
+        for (Member& member : m_Members)
+            member.IsFinishing = false;
+
         RunMembers([&](size_t i) { FinishMember(i); });
     }
 
@@ -298,10 +307,14 @@ namespace Thane {
         if (!m_Sequence.IsRunning())
             return;
 
-        const bool isDone = m_Members[member].IsDone();
         const bool hasBegun = std::exchange(m_Members[member].HasBegun, true);
-        if (!isDone)
+        if (!hasBegun || !step->IsDone())
             step->FinishNow(hasBegun);
+    }
+
+    void TogetherStep::BeginIfPassedOver() {
+        for (const Member& member : m_Members)
+            member.Step->BeginIfPassedOver();
     }
 
     void TogetherStep::Stop() {
@@ -317,6 +330,10 @@ namespace Thane {
 
     bool TogetherStep::IsDone() const {
         return std::all_of(m_Members.begin(), m_Members.end(), [](const Member& member) { return member.IsDone(); });
+    }
+
+    bool TogetherStep::OutlastsFinish() const {
+        return std::any_of(m_Members.begin(), m_Members.end(), [](const Member& member) { return member.Step->OutlastsFinish(); });
     }
 
     double TogetherStep::GetSecondsLeft() const {

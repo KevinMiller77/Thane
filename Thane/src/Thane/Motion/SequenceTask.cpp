@@ -53,6 +53,16 @@ namespace Thane {
             m_Steps[i]->Stop();
     }
 
+    // The player is back in it, so what comes now is played, and all is as if it had been watched until here
+    void SequenceTask::GoOnAtAnswers() {
+        if (!IsFinishing() || !IsRunning())
+            return;
+
+        GoOnUnfinished();
+        for (size_t i = 0; i < m_Steps.size() && i <= m_Current; i++)
+            m_Steps[i]->BeginIfPassedOver();
+    }
+
     // In steps, because how long an Until takes isn't known
     float SequenceTask::GetProgress() const {
         return m_StepCount > 0 ? (float)m_Current / (float)m_StepCount : 0.0f;
@@ -105,11 +115,15 @@ namespace Thane {
             return;
 
         RunStep(*step);
-        if (!IsRunning())
+        const bool hasFinishedItself = !IsRunning() || m_Steps[m_Current] != step;
+        if (hasFinishedItself)
             return;
 
         if (!step->IsDone()) {
             m_HasRunThisFrame = m_SecondsLeftOfFrame <= 0.0 && step->GetSecondsUntilDue() > 0.0;
+        }
+        else if (IsFinishing()) {
+            FinishRest();
         }
         else if (step->GoesToFirst()) {
             GoToFirst();
@@ -173,6 +187,7 @@ namespace Thane {
         m_HasRunThisFrame = std::exchange(m_SecondsOfRound, 0.0) < ShortestSeconds;
     }
 
+    // Until a talk that has come to its answers or is still being skipped
     void SequenceTask::RunToEnd() {
         m_Added.CountAnew();
         for (; m_Current < m_Steps.size() && IsRunning(); m_Current++) {
@@ -181,9 +196,18 @@ namespace Thane {
             const bool isDone = hasBegun && step->IsDone();
             if (!isDone && CanRunCurrent())
                 step->FinishNow(hasBegun);
+
+            if (IsRunning() && step->OutlastsFinish()) {
+                m_HasBegunStep = true;
+                return;
+            }
         }
 
         LetGoOfFunctions();
+    }
+
+    bool SequenceTask::OutlastsFinish() const {
+        return IsRunning() && m_Current < m_Steps.size();
     }
 
     // Out of the list first, because what a function has captured can add something when it goes

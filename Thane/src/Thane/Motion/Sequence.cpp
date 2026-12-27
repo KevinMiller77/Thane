@@ -218,7 +218,13 @@ namespace Thane {
         TalkOptions ofSequence = options;
         ofSequence.OnDone = nullptr;
         ofSequence.UsesAppTime = m_Sequence->UsesAppTime();
-        AddStep(CreateRef<TalkStep>(dialogue, m_Sequence->GetSequenceOwner().OfTalks, ofSequence, onDone));
+
+        TalkOwner owner = m_Sequence->GetSequenceOwner().OfTalks;
+        owner.OnAnswers = [sequence = std::weak_ptr<SequenceTask>(m_Sequence)] {
+            if (const Ref<SequenceTask> running = sequence.lock())
+                running->GoOnAtAnswers();
+        };
+        AddStep(CreateRef<TalkStep>(dialogue, owner, ofSequence, onDone));
 
         return *this;
     }

@@ -41,12 +41,14 @@ namespace Thane {
         virtual void Begin(bool isFrameOver) {}
         virtual void Advance(double seconds, bool isFrameOver) {}
         virtual void FinishNow(bool hasBegun) {}
+        virtual void BeginIfPassedOver() {}
         virtual void Stop() {}
         virtual void LetGo() {}
 
         virtual bool IsDone() const = 0;
         virtual bool EndsWithSequence() const { return false; }
         virtual bool GoesToFirst() const { return false; }
+        virtual bool OutlastsFinish() const { return false; }
 
         virtual double GetSecondsLeft() const = 0;
         virtual double GetSecondsUntilDue() const { return GetSecondsLeft(); }
@@ -212,6 +214,7 @@ namespace Thane {
 
         void Begin(bool isFrameOver) override;
         void FinishNow(bool hasBegun) override { m_Change.Stop(); }
+        void BeginIfPassedOver() override;
         void Stop() override { m_Change.Stop(); }
         void LetGo() override { Stop(); }
 
@@ -246,10 +249,12 @@ namespace Thane {
         void Begin(bool isFrameOver) override;
         void Advance(double seconds, bool isFrameOver) override;
         void FinishNow(bool hasBegun) override;
+        void BeginIfPassedOver() override;
         void Stop() override;
         void LetGo() override;
 
         bool IsDone() const override;
+        bool OutlastsFinish() const override;
         double GetSecondsLeft() const override;
         double GetSecondsUntilDue() const override;
 
@@ -260,7 +265,7 @@ namespace Thane {
             bool IsFinishing = false;
             bool WasDone = false;
 
-            bool IsDone() const { return HasBegun && Step->IsDone(); }
+            bool IsDone() const { return HasBegun && (Step->IsDone() || (IsFinishing && !Step->OutlastsFinish())); }
         };
 
         void RunMembers(const std::function<void(size_t member)>& run);

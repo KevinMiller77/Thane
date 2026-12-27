@@ -77,6 +77,29 @@ TEST_SUITE("Talk skip") {
         CHECK(game.RunFrame() == "Shop ");
     }
 
+    TEST_CASE("With Stop, Skip ends any talk, wherever it is") {
+        for (int lines : { 0, 1, 2 }) {
+            CAPTURE(lines);
+            Game game;
+            const Ref<Dialogue> dialogue = CreateRef<Dialogue>();
+            dialogue->SetCodeName("Smith");
+            dialogue->AddPart("Start") = Say("Hi").Say("Well?").Answers({ Answer("Yes") });
+            const Talk talk = Dialogues::Start(dialogue, {}, { .OnDone = [&] { game.Done++; }, .WhenSkipped = TalkSkip::Stop });
+            for (int i = 0; i < lines; i++) {
+                game.RunFrame();
+                talk.NextLine();
+            }
+
+            game.Box.Heard.clear();
+            CHECK(talk.Skip());
+            CHECK_FALSE(talk.IsRunning());
+            CHECK_FALSE(talk.Skip());
+            CHECK(game.Box.Heard == (lines == 0 ? "" : "stopped "));
+            CHECK(game.RunFrame().empty());
+            CHECK(game.Done == 0);
+        }
+    }
+
     TEST_CASE("Done ends the wait of its own message, and not that of a later one or of a line") {
         Game game;
         const Talk talk = game.Start(DialogueSteps().SendAndWait("Walk").Step().SendAndWait("Walk").Say("Here"));
