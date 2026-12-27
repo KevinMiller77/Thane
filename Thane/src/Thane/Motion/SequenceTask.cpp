@@ -29,7 +29,7 @@ namespace Thane {
 
     // Those in the same Together run at the same time, so there it doesn't matter which one is first
     void SequenceTask::NoteThatTimeStops(bool isInTogether) {
-        m_StopsTime = !UsesAppTime();
+        m_StopsTime = !IgnoresSceneSpeed();
         if (m_StopsTime && isInTogether && m_TogetherThatNeedsTime == m_Steps.size())
             WarnThatItNeverEnds();
     }

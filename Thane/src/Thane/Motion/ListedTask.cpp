@@ -8,6 +8,13 @@ namespace Thane {
     ListedTask::ListedTask(bool usesAppTime, const Ref<ScriptOwner>& owner)
         : TimedTask(owner), m_UsesAppTime(usesAppTime), m_StartFrame(AppFrame::GetNumber()), m_StartedBeforeUpdates(AppFrame::IsBeforeUpdates()) {}
 
+    bool ListedTask::IgnoresSceneSpeed() const {
+        if (m_UsesAppTime || !GetOwner() || !GetOwner()->IsThere())
+            return m_UsesAppTime;
+
+        return EntitySpeeds::WillIgnoreSceneSpeed(GetOwner()->Script->GetEntity());
+    }
+
     // None in a pause. What a script has started also follows the speed of its entity.
     // What the function of another task has captured can have removed that entity when it was let go
     std::optional<float> ListedTask::GetFrameSeconds(std::optional<float> seconds, float appSeconds) const {

@@ -10,18 +10,27 @@ namespace Thane {
 
     class EntitySpeeds {
     public:
-        void BeginFrame(Scene& scene, float sceneSpeed);
+        void BeginFrame(Scene& scene, float sceneSpeed, bool countsSteps);
 
-        float Get(const Entity& entity) const { return GetOwn(entity) * m_SceneSpeed; }
-        float GetInStep(const Entity& entity) const { return GetOwn(entity); }
-        bool StandsStill(const Entity& entity) const { return GetOwn(entity) == 0.0f; }
+        float Get(const Entity& entity) const;
+        float GetInStep(const Entity& entity) const;
+        float GetOfSteps() const { return m_StepSpeed; }
+        static bool WillIgnoreSceneSpeed(const Entity& entity);
+        bool StandsStill(const Entity& entity) const { return GetOwn(entity).Speed == 0.0f; }
 
     private:
-        float GetOwn(const Entity& entity) const;
+        struct OwnSpeed {
+            float Speed = 1.0f;
+            bool IgnoresSceneSpeed = false;
+        };
+
+        OwnSpeed GetOwn(const Entity& entity) const;
         float GetSpeedOrReport(const Entity& entity);
 
         float m_SceneSpeed = 1.0f;
-        std::unordered_map<uint32_t, float> m_ByEntity;
+        float m_StepSpeed = 1.0f;
+        bool m_CountsSteps = false;
+        std::unordered_map<uint32_t, OwnSpeed> m_ByEntity;
         std::set<uint32_t> m_Reported;
     };
 }

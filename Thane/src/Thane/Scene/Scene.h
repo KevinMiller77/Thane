@@ -145,7 +145,7 @@ namespace Thane{
         bool IsGivenWhileLeaving(const OwnedFunction<Signature>& function) const { return m_IsLeft && !function; }
 
         void AddFrame(float ts, float step, uint32 maxSteps);
-        void BeginSpeeds();
+        void BeginSpeeds(bool countsSteps);
         bool RunNextStep();
         void WarnTooFastForPhysics(bool isTooFast, uint32 maxSteps);
         void WarnThatStepsIgnoreSpeed();

@@ -191,7 +191,7 @@ namespace Thane {
 			m_Remembered->EndBuilding();
 
 		StartNewScripts();
-		m_EntitySpeeds.BeginFrame(*this, m_FrameSpeed);
+		m_EntitySpeeds.BeginFrame(*this, m_FrameSpeed, m_Steps.IsCounting());
 		StartNewSounds();
 		ShowAnimatedSprites();
 
@@ -867,26 +867,25 @@ namespace Thane {
 		return isGivenWhileLeaving ? Sequence() : m_TimedCalls.StartSequence(options, SequenceOwner { .SceneSpeeds = &m_Speeds });
 	}
 
-	void Scene::BeginSpeeds()
+	void Scene::BeginSpeeds(bool countsSteps)
 	{
 		m_FrameSpeed = m_Speeds.BeginFrame();
-		m_EntitySpeeds.BeginFrame(*this, m_FrameSpeed);
+		m_EntitySpeeds.BeginFrame(*this, m_FrameSpeed, countsSteps);
 	}
 
 	// Slower means fewer steps of the same length. In a pause they wait, so it goes on at the same time between two of them, or everything would jump
 	void Scene::AddFrame(float ts, float step, uint32 maxSteps)
 	{
-		BeginSpeeds();
+		BeginSpeeds(true);
 		if (m_IsPaused)
 		{
 			m_Steps.AddPausedFrame();
 			return;
 		}
 
-		m_Steps.AddFrame(ts * m_FrameSpeed, step, maxSteps);
-
-		const float mostTime = step * maxSteps;
-		WarnTooFastForPhysics(ts <= mostTime && ts * m_FrameSpeed > mostTime, maxSteps);
+		const float mostTime = step * maxSteps, stepTime = ts * m_EntitySpeeds.GetOfSteps();
+		m_Steps.AddFrame(stepTime, step, maxSteps);
+		WarnTooFastForPhysics(ts <= mostTime && stepTime > mostTime, maxSteps);
 	}
 
 	// Only when it goes on. A single frame that took long is no reason to raise a number
@@ -975,13 +974,13 @@ namespace Thane {
 		}
 
 		if (!m_Steps.IsCounting())
-			BeginSpeeds();
+			BeginSpeeds(false);
 
 		const float ts = appSeconds * m_FrameSpeed;
 		m_SecondsPlayed += ts;
 		MatchWindowSize();
 
-		m_Physics->BeginFrame(ts, GetFixedAlpha());
+		m_Physics->BeginFrame(appSeconds * m_EntitySpeeds.GetOfSteps(), GetFixedAlpha());
 
 		m_TimedCalls.Update(ts, appSeconds);
 		UpdateScriptsAndAnimators(appSeconds);
