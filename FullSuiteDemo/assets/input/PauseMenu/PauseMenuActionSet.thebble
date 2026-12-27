@@ -1,0 +1,23 @@
+Thebble: 1
+Type: ActionSet
+Id: 86557cca-b2c2-44e4-83fd-58867faa646e
+CodeName: PauseMenuActionSet
+TypeVersion: 1
+Data:
+  Actions:
+    - Name: MoveInMenu
+      Kind: Axis2D
+      When: { Repeat: { Delay: 0.4, Every: 0.08 } }
+      Inputs:
+        - {Up: Key.Up, Down: Key.Down, Left: Key.Left, Right: Key.Right}
+        - {Up: Key.W, Down: Key.S, Left: Key.A, Right: Key.D}
+        - Pad.LeftStick
+        - Pad.DPad
+    - Name: Grab
+      Inputs:
+        - Mouse.Left
+    - Name: CloseMenu
+      Inputs:
+        - Key.Escape
+        - Pad.Start
+        - Pad.East

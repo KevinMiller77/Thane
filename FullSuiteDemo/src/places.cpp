@@ -167,6 +167,7 @@ namespace Demo {
         Entity barrel = AddLiftable(scene, Str::Barrel, Str::Barrel, { 11.5f, 4.2f });
         barrel.GetComponent<Liftable>().FitsInChest = false;
         barrel.AddComponent<Hits>();
+        barrel.AddComponent<NativeScriptComponent>().Bind<TakeHits>();
         barrel.AddComponent<PersistentComponent>();
     }
 

@@ -17,7 +17,7 @@ namespace Demo {
         return *person.GetComponent<SpriteAnimatorComponent>().Animator;
     }
 
-    static bool IsActing(Entity person) {
+    bool IsActing(Entity person) {
         const std::string& state = GetAnimator(person).GetStateName();
         return state == Str::Attack || state == Str::Use;
     }
@@ -77,12 +77,24 @@ namespace Demo {
         RegisterTypes<ExitTarget, LeaveThroughExit, PlayerControl>();
     }
 
+    // Only someone with a mover can hit things that stand still
+    void AddBody(Entity person) {
+        person.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Capsule({ -0.2f, 0.15f }, { 0.2f, 0.15f }, 0.15f), CollisionTags::Body, Str::Feet });
+        person.AddComponent<SpriteColliderComponent>();
+        person.AddComponent<MoverComponent2D>();
+    }
+
+    void RemoveBody(Entity person) {
+        person.RemoveComponent<MoverComponent2D>();
+        person.RemoveComponent<SpriteColliderComponent>();
+        person.RemoveComponent<ColliderComponent2D>();
+    }
+
     void StartWalking(Entity hero) {
         if (hero.HasComponent<MoverComponent2D>())
             return;
 
-        hero.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Capsule({ -0.2f, 0.15f }, { 0.2f, 0.15f }, 0.15f), CollisionTags::Body, Str::Feet });
-        hero.AddComponent<MoverComponent2D>();
+        AddBody(hero);
         hero.GetComponent<NativeScriptComponent>().Bind<PlayerControl>();
     }
 }

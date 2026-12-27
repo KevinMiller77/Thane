@@ -9,6 +9,8 @@ namespace Demo {
     Str( ShowNo    );
     Str( ShowClick );
 
+    enum class Volume { Master, Music, Effects };
+
     class SoundOnNotify : public Thane::NativeScript {
     protected:
         void OnNotify(const std::string& name) override;
@@ -34,6 +36,11 @@ namespace Demo {
     void RegisterSounds();
     float GetBalancedGain(const std::string& name);
     void SetSilent(bool isSilent);
+
+    float GetVolume(Volume kind);
+    void SetVolume(Volume kind, float volume);
+    void LoadVolumes();
+    void SaveVolumes();
 
     void PlaySound(const std::string& name, float gain = 1.0f);
     void StopSounds();

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: cdd35769-f0d2-4b21-bde3-52bdf0545993
+CodeName: MechanicAttackSouthWest5Sprite
+TypeVersion: 1
+Data:
+  Texture: 089b6872-ecb2-425e-b005-cca2fd0f8e9a
+  Region: [0, 0, 84, 84]
+  Pivot: [42, 12]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Attack
+      Type: Polygon
+      Points: [[10, 0], [40, 0], [40, 16], [10, 16]]

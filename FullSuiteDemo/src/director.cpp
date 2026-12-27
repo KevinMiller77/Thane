@@ -12,7 +12,6 @@ using namespace Thane;
 
 namespace Demo {
     Str( Speed );
-    Str( Hits  );
     Str( fast  );
     Str( walk  );
 
@@ -20,9 +19,9 @@ namespace Demo {
 
     static constexpr char ModeSetBy[] = "FULL_SUITE_DEMO";
     static constexpr char HiddenSetBy[] = "THANE_DEBUG_BACKGROUND";
-    static constexpr char ShowHelp[] = "{PauseShow} pause     {SkipStep} skip     {StartWalking} walk";
+    static constexpr char ShowHelp[] = "{PauseShow} pause     {SkipStep} skip     {StartWalking} walk     {OpenMenu} menu";
     static constexpr char PausedHelp[] = "PAUSED     {PauseShow} go on";
-    static constexpr char WalkingHelp[] = "{Move} walk     {Attack} attack     {Use} open or close     {PickUp} pick up or put down     {ShowShapes} collision shapes     {HideLabels} labels";
+    static constexpr char WalkingHelp[] = "{Move} walk     {Attack} attack     {Use} open or close     {PickUp} pick up or put down     {ShowShapes} collision shapes     {HideLabels} labels     {OpenMenu} menu";
 
     static constexpr float FriendDistance = 1.5f;
     static constexpr float FadeSeconds = 0.5f;
@@ -46,7 +45,7 @@ namespace Demo {
     static const Vec4f Dark = { 0.03f, 0.04f, 0.07f, 0.88f };
 
     void Director::OnAttach() {
-        RegisterType<Hits>(Str::Hits);
+        RegisterHitting();
         RegisterCarrying();
         RegisterOpening();
         RegisterSounds();
@@ -58,6 +57,8 @@ namespace Demo {
         m_IsFast = mode && mode == std::string(Str::fast);
         m_IsWalking = mode && mode == std::string(Str::walk);
         SetSilent(m_IsFast || std::getenv(HiddenSetBy));
+
+        LoadVolumes();
 
         m_ShowActions = AssetManager::Load<ActionSet>(Str::ShowActionSet);
         if (!m_IsWalking)
@@ -99,6 +100,31 @@ namespace Demo {
         m_Steps.push_back({ words, [this, target] { m_WalkTarget = target; }, [this](float ts) { return MoveTowards(FindPersistent(Str::Hero), m_WalkTarget, 0.0f, ts); }, seconds });
     }
 
+    void Director::HitBarrel(const Words& words, int left) {
+        const auto begin = [] {
+            Entity hero = FindPersistent(Str::Hero);
+            hero.GetComponent<SpriteAnimatorComponent>().Animator->SetFacing({ 0.0f, -1.0f });
+            AddBody(hero);
+        };
+
+        const auto isDone = [left](float ts) {
+            Entity hero = FindPersistent(Str::Hero);
+            if (!hero.HasComponent<MoverComponent2D>())
+                return true;
+
+            const bool isHit = FindPersistent(Str::Barrel).GetComponent<Hits>().Left <= left;
+            if (!isHit)
+                Act(hero, Str::Attack);
+            if (!isHit || IsActing(hero))
+                return false;
+
+            RemoveBody(hero);
+            return true;
+        };
+
+        m_Steps.push_back({ words, begin, isDone, 4.0f });
+    }
+
     void Director::Travel(const Words& words, const std::string& scene) {
         Walk(words, scene == Str::Cave ? EastDoor : WestDoor);
 
@@ -129,7 +155,7 @@ namespace Demo {
 
         if (m_WantsToWalk)
             StopShow();
-        else if (!m_IsPaused && !m_IsWalking)
+        else if (!m_IsPaused && !m_IsWalking && !Scenes::IsPaused())
             MoveOn(ts);
 
         ShowPanel();
@@ -204,6 +230,14 @@ namespace Demo {
     void Director::OnEvent(const Triggered<Str::HideLabels>& action) {
         m_AreLabelsHidden = !m_AreLabelsHidden;
         PlaySound(Str::ShowClick);
+    }
+
+    void Director::OnEvent(const Triggered<Str::OpenMenu>& action) {
+        if (Scenes::IsSwitching() || AppStates::Has<PauseMenu>())
+            return;
+
+        PlaySound(Str::ShowClick);
+        AppStates::Push(CreateRef<PauseMenu>());
     }
 
     // The show may have left the hero inside a wall or with a full hand, so walking starts with a new game
@@ -297,7 +331,7 @@ namespace Demo {
         Place(m_Title, { 24.0f, PanelHeight - 36.0f });
         Place(m_Text, { 24.0f, PanelHeight - 70.0f });
         Place(m_Code, { 24.0f, 20.0f });
-        Place(m_Help, { size.X - 330.0f, PanelHeight - 28.0f });
+        Place(m_Help, { size.X - 420.0f, PanelHeight - 28.0f });
 
         m_Title.GetComponent<TextComponent>().Text = words.Title;
         m_Text.GetComponent<TextComponent>().Text = words.Text;

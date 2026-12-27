@@ -6,6 +6,7 @@
 #include <vector>
 
 #include <Thane.h>
+#include <pause_menu.h>
 #include <places.h>
 #include <save_files.h>
 #include <sounds.h>
@@ -42,7 +43,8 @@ namespace Demo {
                      public Thane::TriggeredListener<Str::PauseShow>,
                      public Thane::TriggeredListener<Str::SkipStep>,
                      public Thane::TriggeredListener<Str::ShowShapes>,
-                     public Thane::TriggeredListener<Str::HideLabels> {
+                     public Thane::TriggeredListener<Str::HideLabels>,
+                     public Thane::TriggeredListener<Str::OpenMenu> {
     public:
         Director() : Layer("Demo") {}
 
@@ -57,6 +59,7 @@ namespace Demo {
         void OnEvent(const Thane::Triggered<Str::SkipStep>& action) override;
         void OnEvent(const Thane::Triggered<Str::ShowShapes>& action) override;
         void OnEvent(const Thane::Triggered<Str::HideLabels>& action) override;
+        void OnEvent(const Thane::Triggered<Str::OpenMenu>& action) override;
 
     private:
         struct Label {
@@ -83,6 +86,7 @@ namespace Demo {
         void Say(const Words& words, float seconds);
         void Do(const Words& words, float seconds, const std::function<void()>& begin);
         void Walk(const Words& words, const Thane::Vec2f& target, float seconds = 0.0f);
+        void HitBarrel(const Words& words, int left);
         void Travel(const Words& words, const std::string& scene);
         void Prove(const Words& words, const std::string& proof, const std::function<bool()>& isTrue);
         void Check(const Words& words, float seconds, const std::string& proof, const std::function<bool()>& isTrue);

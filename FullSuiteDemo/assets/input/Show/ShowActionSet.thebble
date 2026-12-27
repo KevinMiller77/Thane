@@ -9,7 +9,7 @@ Data:
     - Name: StartWalking
       Inputs:
         - Key.Tab
-        - Pad.Start
+        - Pad.East
     - Name: PauseShow
       Inputs:
         - Key.Space

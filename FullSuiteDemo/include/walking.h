@@ -30,7 +30,10 @@ namespace Demo {
     };
 
     void RegisterWalking();
+    void AddBody(Thane::Entity person);
+    void RemoveBody(Thane::Entity person);
     void StartWalking(Thane::Entity hero);
 
+    bool IsActing(Thane::Entity person);
     void Act(Thane::Entity person, const std::string& action);
 }

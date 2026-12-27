@@ -126,11 +126,8 @@ namespace Demo {
         });
 
         SaveAndLoad(Titles::Joins, "a friend who joined");
-        Walk({ Titles::Barrel, "The hero also wants the barrel." }, { 11.5f, 3.6f });
-        Do({ Titles::Barrel, "Two hits. The barrel has 1 of 3 left.", "barrel.GetComponent<Hits>().Left = 1;" }, 4.0f, [] {
-            Act(FindPersistent(Str::Hero), Str::Attack);
-            FindPersistent(Str::Barrel).GetComponent<Hits>().Left = 1;
-        });
+        Walk({ Titles::Barrel, "The hero also wants the barrel." }, { 11.5f, 4.9f });
+        HitBarrel({ Titles::Barrel, "Two hits with the wrench. The barrel has 1 of 3 left.", "void OnOverlapBegin( const Contact2D& contact ) override;" }, 1);
         Do({ Titles::Barrel, "The hero picks it up.", "barrel.SetParent( hero );" }, 2.5f, [] { PutInto(FindPersistent(Str::Barrel), FindPersistent(Str::Hero), CarriedPlace); });
         SaveAndLoad(Titles::Barrel, "a hit barrel in the hand");
         Travel({ Titles::Barrel, "To the cave, with the friend and the barrel." }, Str::Cave);

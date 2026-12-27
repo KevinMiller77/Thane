@@ -10,5 +10,8 @@ ActionSets:
 Collision:
   Tags:
     - Oil
+    - Attack
   Block:
     - [Oil, Body]
+  Overlap:
+    - [Attack, Solid]

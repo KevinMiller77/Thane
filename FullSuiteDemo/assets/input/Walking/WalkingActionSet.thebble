@@ -34,3 +34,7 @@ Data:
       Inputs:
         - Key.F2
         - Pad.North
+    - Name: OpenMenu
+      Inputs:
+        - Key.Escape
+        - Pad.Start

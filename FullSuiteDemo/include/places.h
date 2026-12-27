@@ -3,6 +3,7 @@
 #include <string>
 
 #include <Thane.h>
+#include <hitting.h>
 
 namespace Demo {
     Str( Workshop   );
@@ -28,12 +29,6 @@ namespace Demo {
     inline const Thane::Vec2f InChestPlace = { 0.0f, 0.7f };
     inline const Thane::Vec2f WestDoor = { 1.7f, 6.0f };
     inline const Thane::Vec2f EastDoor = { 18.3f, 6.0f };
-
-    struct Hits {
-        int Left = 3;
-
-        Fields( Left );
-    };
 
     Thane::Entity FindByName(const std::string& name);
     Thane::Entity FindPersistent(const std::string& name);
