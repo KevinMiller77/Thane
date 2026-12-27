@@ -9,9 +9,9 @@
 
 #include <Core/Ref.h>
 #include <Dialogue/Dialogue.h>
+#include <Dialogue/DialogueStep.h>
 #include <Dialogue/Talk.h>
 #include <Scene/OwnedFunction.h>
-#include <Storage/Conditions.h>
 
 namespace Thane {
     struct TalkOwner {
@@ -23,6 +23,9 @@ namespace Thane {
 
     struct TalkFrame {
         const std::vector<DialogueStep>* Steps = nullptr;
+        const StepOrAnswer* EffectsAfter = nullptr;
+        const Dialogue::Part* Part = nullptr;
+
         size_t Next = 0;
     };
 
@@ -52,6 +55,11 @@ namespace Thane {
         const DialogueStep* FindNextStep();
         void RunNext();
         void Say(const DialogueStep& step);
+
+        void RunEffects(const StepOrAnswer& effects);
+        void Send(const DialogueMessage& message);
+        const std::string& GetPartName() const;
+
         void End(bool wasStopped);
 
         std::string m_Name;

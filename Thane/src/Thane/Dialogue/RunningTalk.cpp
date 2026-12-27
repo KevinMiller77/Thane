@@ -5,7 +5,6 @@
 #include <utility>
 
 #include <Dialogue/Dialogues.h>
-#include <Dialogue/DialogueStep.h>
 #include <Events/Events.h>
 #include <Storage/KnownVariables.h>
 #include <Utils/Logging.h>
@@ -13,12 +12,14 @@
 #include "DialogueWords.h"
 
 namespace Thane {
+    static const std::vector<DialogueStep> s_NoSteps;
+
     // With its own copy of the parts, because a change of the dialogue counts for the next talk
     RunningTalk::RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options)
         : m_Name(dialogue.GetCodeNameOrID()), m_Parts(dialogue.GetParts()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(options.OnDone) {
         const auto start = std::find_if(m_Parts.begin(), m_Parts.end(), [](const Dialogue::Part& part) { return part.Name == Str::Start; });
         if (start != m_Parts.end())
-            m_Frames.push_back({ &start->Steps.GetAll() });
+            m_Frames.push_back({ .Steps = &start->Steps.GetAll(), .Part = &*start });
     }
 
     bool RunningTalk::IsOwnerThere() const {
@@ -42,7 +43,7 @@ namespace Thane {
     }
 
     void RunningTalk::ForgetEntitiesOf(const Scene& scene) {
-        std::erase_if(m_Speakers,[&](const auto& speaker) { return speaker.second.GetScene() == &scene; });
+        std::erase_if(m_Speakers, [&](const auto& speaker) { return speaker.second.GetScene() == &scene; });
         if (m_Line.SpeakerEntity.GetScene() == &scene)
             m_Line.SpeakerEntity = {};
     }
@@ -83,11 +84,18 @@ namespace Thane {
         return conditions.AreTrue(findValue) && IsRunning();
     }
 
-    // Goes into Then or Else on its way. Null at the end of the talk
+    static bool HasEffects(const StepOrAnswer& words) {
+        return !words.Set.empty() || !words.Add.empty() || words.Send;
+    }
+
+    // Goes into Then or Else on its way. Null at the end of the talk, or if effects come first
     const DialogueStep* RunningTalk::FindNextStep() {
         while (IsRunning() && !m_Frames.empty()) {
             TalkFrame& frame = m_Frames.back();
             if (frame.Next == frame.Steps->size()) {
+                if (frame.EffectsAfter)
+                    return nullptr;
+
                 m_Frames.pop_back();
                 continue;
             }
@@ -96,7 +104,7 @@ namespace Thane {
             const bool isTrue = IsTrue(step.If);
             const std::vector<DialogueStep>& inside = isTrue ? step.Then : step.Else;
             if (!inside.empty())
-                m_Frames.push_back({ &inside });
+                m_Frames.push_back({ .Steps = &inside, .EffectsAfter = isTrue && HasEffects(step) ? &step : nullptr });
             else if (isTrue)
                 return &step;
         }
@@ -109,10 +117,48 @@ namespace Thane {
         if (!IsRunning())
             return;
 
-        if (!step || step->Ends)
+        const bool isAtEffects = !step && !m_Frames.empty();
+        if (isAtEffects) {
+            const StepOrAnswer& effects = *m_Frames.back().EffectsAfter;
+            m_Frames.pop_back();
+            RunEffects(effects);
+        } else if (!step || step->Ends) {
             End(false);
-        else if (step->Say)
+        } else if (step->Say) {
             Say(*step);
+        } else {
+            RunEffects(*step);
+        }
+    }
+
+    // Each one is heard at once, and who hears it can stop the talk. Then the rest doesn't happen
+    void RunningTalk::RunEffects(const StepOrAnswer& effects) {
+        for (const VariableEffect& effect : effects.Set) {
+            if (IsRunning())
+                KnownVariables::SetValue(effect.Name, m_Owner.SceneName, effect.Value);
+        }
+
+        for (const VariableEffect& effect : effects.Add) {
+            if (IsRunning())
+                KnownVariables::AddToValue(effect.Name, m_Owner.SceneName, effect.Value);
+        }
+
+        if (effects.Send && IsRunning())
+            Send(*effects.Send);
+    }
+
+    void RunningTalk::Send(const DialogueMessage& message) {
+        const DialogueSent sent(Talk(shared_from_this()), message.Name, message.Values);
+        Events::Send(sent);
+
+        static std::set<std::pair<std::string, std::string>> s_Reported;
+        if (!sent.WasAskedFor() && s_Reported.insert({ m_Name, message.Name }).second)
+            LOG_WRN("[Dialogue] %s sends %s in the part %s, and nobody asks for it with Is(\"%s\")\n", m_Name.c_str(), message.Name.c_str(), GetPartName().c_str(), message.Name.c_str());
+    }
+
+    const std::string& RunningTalk::GetPartName() const {
+        const auto frame = std::find_if(m_Frames.rbegin(), m_Frames.rend(), [](const TalkFrame& other) { return other.Part != nullptr; });
+        return frame->Part->Name;
     }
 
     void RunningTalk::Say(const DialogueStep& step) {
@@ -120,6 +166,9 @@ namespace Thane {
         const bool hasEntity = speaker != m_Speakers.end() && speaker->second.IsValid();
 
         m_Line = { *step.Say, step.By, hasEntity ? speaker->second : Entity(), step.Notes };
+        if (HasEffects(step))
+            m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = &step });
+
         m_IsWaiting = true;
         m_HasSaid = true;
         Events::Send(DialogueSaid { Talk(shared_from_this()), m_Line });

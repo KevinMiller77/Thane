@@ -7,6 +7,7 @@
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
 #include <Scene/Entity.h>
+#include <Storage/Variables.h>
 #include <Text/Text.h>
 
 namespace Thane {
@@ -54,6 +55,23 @@ namespace Thane {
     struct DialogueSaid {
         Thane::Talk Talk;
         TalkLine Line;
+    };
+
+    class DialogueSent {
+    public:
+        bool Is(const std::string& name) const;
+
+        Thane::Talk Talk;
+        Variables Values;
+
+    THANE_INTERNAL:
+        DialogueSent(const Thane::Talk& talk, const std::string& name, const Variables& values) : Talk(talk), Values(values), m_Name(name) {}
+
+        bool WasAskedFor() const { return m_WasAskedFor; }
+
+    private:
+        std::string m_Name;
+        mutable bool m_WasAskedFor = false;
     };
 
     struct DialogueEnded {

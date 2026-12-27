@@ -2,12 +2,16 @@
 
 #include <string>
 
+#include <yaml-cpp/yaml.h>
+
 #include <Thane.h>
+#include <Dialogue/DialogueReader.h>
 #include <Utils/FileIO.h>
 
 #include "error_log.h"
 #include "talk_box.h"
 #include "temp_folder.h"
+#include "warning_log.h"
 
 using namespace Thane;
 
@@ -63,6 +67,9 @@ namespace {
     }
 
     DialogueSteps Say(const char* words) { return DialogueSteps().Say(words); }
+
+    // For effects on a line, which code can't make
+    DialogueSteps Read(const char* steps) { return DialogueSteps(ReadSteps(YAML::Load(steps))); }
 }
 
 TEST_SUITE("Talk steps") {
@@ -87,6 +94,88 @@ TEST_SUITE("Talk steps") {
 
         Storage::GetForScene(Str::Cave, Lifetime::Playthrough).GetValues().Set("Lever", true);
         CHECK(RunThrough(steps) == "start Open Hm end ");
+    }
+
+    TEST_CASE("Effects happen after the line, in their order, and after what is in Then") {
+        Game game;
+        TalkBox box;
+        Talk talk;
+        const Listener sent = Events::Listen<DialogueSent>([&](const DialogueSent& message) {
+            CHECK(message.Talk == talk);
+            if (message.Is("OpenShop"))
+                box.Heard += "shop" + std::to_string(message.Values.Get("Page", 0)) + " ";
+        });
+        const Listener changed = Events::Listen<VariableChanged>([&](const VariableChanged& change) { box.Heard += change.Name + " "; });
+
+        const WarningLog warnings;
+        talk = StartTalk(Read(R"(
+- { Say: Hi, Add: { Gold: -20 }, Send: OpenShop, Values: { Page: 2 }, Set: { Job: Done, Lever: true } }
+- { If: { Job: Done }, Then: [{ Say: Inside }], Add: { Gold: 5 } }
+- { Set: { Glod: 1, Gold: many } }
+- { If: { Job: Open }, Then: [{ Say: Never }], Else: [{ Say: Bye }], Add: { Gold: 100 } }
+- { Say: Last }
+)"));
+        RunTalkFrame();
+        CHECK(box.Heard == "start Hi ");
+        CHECK(talk.NextLine());
+        CHECK(box.Heard == "start Hi ");
+        RunTalkFrame();
+        CHECK(box.Heard == "start Hi Job Lever Gold shop2 Inside ");
+        CHECK(Game::GetValues().Get(Str::Gold, 0) == -20);
+
+        CHECK(talk.NextLine());
+        RunTalkFrame();
+        CHECK(box.Heard == "start Hi Job Lever Gold shop2 Inside Gold Bye ");
+        CHECK(talk.NextLine());
+        RunTalkFrame();
+        CHECK(box.Heard == "start Hi Job Lever Gold shop2 Inside Gold Bye Last ");
+        CHECK(Game::GetValues().Get(Str::Gold, 0) == -15);
+        CHECK(Storage::GetForScene(Str::Cave, Lifetime::Playthrough).GetValues().Get("Lever", false));
+        CHECK(warnings.Warnings.empty());
+    }
+
+    TEST_CASE("Who hears a change in the middle of a step can stop the talk or start another one, but not go on") {
+        Game game;
+        TalkBox box;
+        Talk talk;
+        bool stops = false;
+        const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged& change) {
+            box.Heard += change.Name + " ";
+            CHECK_FALSE(talk.NextLine());
+            StartTalk(Say("Other"));
+            if (stops)
+                talk.Stop();
+        });
+
+        const DialogueSteps steps = DialogueSteps().Set(Str::Gold, 1).Set("Job", "Done").Say("Hi");
+        talk = StartTalk(steps);
+        RunTalkFrame();
+        CHECK(box.Heard == "start Gold Job Hi ");
+        talk.Stop();
+        Storage::Reset(Lifetime::Playthrough);
+
+        Dialogues::Shutdown();
+        box.Heard.clear();
+        stops = true;
+        talk = StartTalk(Read("- { Say: Hi, Set: { Gold: 1, Job: Done }, Send: Never }\n- { Say: Never }"));
+        RunTalkFrame();
+        CHECK(talk.NextLine());
+        RunTalkFrame();
+        CHECK(box.Heard == "start Hi Gold stopped ");
+        CHECK(Game::GetValues().Get("Job", "Open") == "Open");
+        RunTalkFrame();
+        CHECK(box.Heard == "start Hi Gold stopped start Other ");
+    }
+
+    TEST_CASE("Nobody asks for a message, and that is one warning with the dialogue and the part") {
+        Game game;
+        const Listener other = Events::Listen<DialogueSent>([](const DialogueSent& sent) { CHECK_FALSE(sent.Is("OpenShop")); });
+        const WarningLog log;
+        for (int i = 0; i < 2; i++)
+            CHECK(RunThrough(DialogueSteps().Send("OpenShp")) == "start end ");
+
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("Smith sends OpenShp in the part Start, and nobody asks for it with Is(\"OpenShp\")") != std::string::npos);
     }
 
     TEST_CASE("A question is asked when a step needs it, with the talk, and can stop it") {
