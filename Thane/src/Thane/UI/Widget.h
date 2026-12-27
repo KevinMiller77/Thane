@@ -85,6 +85,7 @@ namespace Thane {
         Vec2f MeasureChild(const Widget& child, const Vec2f& room) const;
         void PlaceChild(Widget& child, const AABB2D& box);
 
+        Vec2f GetPadding() const { return Padding ? *Padding : m_Look.Padding.value_or(Vec2f()); }
         static float GetSmallest(const Widget& widget, int axis) { return axis == X ? widget.MinWidth : widget.MinHeight; }
         static float GetLargest(const Widget& widget, int axis) { return axis == X ? widget.MaxWidth : widget.MaxHeight; }
 
@@ -164,7 +165,6 @@ namespace Thane {
         void TellGivenSizes(const Widget& child) const;
         void WarnNoRoomToFill(Widget& child, int axis) const;
 
-        Vec2f GetPadding() const { return Padding ? *Padding : m_Look.Padding.value_or(Vec2f()); }
         Vec2f GetRoomInside(const Vec2f& room) const;
         AABB2D GetBoxInside(const AABB2D& box) const;
         AABB2D GetDrawnBoxInside(const AABB2D& drawnBox, float realPixelsPerUIPixel) const;

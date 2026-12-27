@@ -107,6 +107,7 @@
 
 #include <UI/Column.h>
 #include <UI/Grid.h>
+#include <UI/Label.h>
 #include <UI/Live.h>
 #include <UI/Look.h>
 #include <UI/Panel.h>
