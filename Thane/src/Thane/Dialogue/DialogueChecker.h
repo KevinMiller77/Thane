@@ -40,7 +40,7 @@ namespace Thane {
         void CheckNames(const StepOrAnswer& checked);
         void CheckNameIsFree(const StepOrAnswer& checked);
         void CheckVariables(const StepOrAnswer& checked);
-        void CheckEffects(const std::vector<VariableEffect>& effects, bool isAdded);
+        void CheckEffects(const std::vector<VariableEffect>& effects, const Conditions::KnownNames& known, const char* cant);
         void CheckTarget(const DialogueTarget& target, int line);
         const OtherDialogue* FindOther(const GUID& id);
 
@@ -51,8 +51,7 @@ namespace Thane {
         std::map<GUID, OtherDialogue> m_OthersByID;
         std::set<std::string> m_NamesThatRemember;
 
-        std::optional<Conditions::KnownNames> m_KnownVariables;
-        bool m_HasAskedForVariables = false;
+        std::optional<std::optional<Conditions::KnownNames>> m_KnownVariables;
 
         std::vector<FileMistake> m_Mistakes;
         std::vector<FileMistake> m_WrongNames;

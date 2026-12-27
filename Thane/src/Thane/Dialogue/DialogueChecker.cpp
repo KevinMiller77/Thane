@@ -244,39 +244,41 @@ namespace Thane {
             Report(m_WrongNames, { line, LogStr::NoPart + target.Part + (other ? LogStr::InDialogue + other->Path : "") + LogStr::TalkEnds + SuggestClosest(target.Part, names) });
     }
 
-    void DialogueChecker::CheckEffects(const std::vector<VariableEffect>& effects, bool isAdded) {
+    void DialogueChecker::CheckEffects(const std::vector<VariableEffect>& effects, const Conditions::KnownNames& known, const char* cant) {
         for (const VariableEffect& effect : effects) {
-            const auto known = m_KnownVariables->find(effect.Name);
+            const auto found = known.find(effect.Name);
 
             std::string problem;
-            if (known == m_KnownVariables->end())
-                problem = Conditions::DescribeUnknown(effect.Name, *m_KnownVariables);
+            if (found == known.end())
+                problem = Conditions::DescribeUnknown(effect.Name, known);
             else if (Dialogues::IsQuestion(effect.Name))
                 problem = effect.Name + LogStr::IsQuestion;
-            else if (known->second && !KnownVariables::ConvertToKind(effect.Value, *known->second))
-                problem = effect.Name + LogStr::Is + Variables::DescribeKind(*known->second) + (isAdded ? LogStr::CantAdd : LogStr::CantSet) + Variables::DescribeKind(effect.Value);
+            else if (found->second && !KnownVariables::ConvertToKind(effect.Value, *found->second))
+                problem = effect.Name + LogStr::Is + Variables::DescribeKind(*found->second) + cant + Variables::DescribeKind(effect.Value);
 
             if (!problem.empty())
                 Report(m_WrongNames, { effect.Line, problem });
         }
     }
 
-    // The names are only asked for when a step uses one, because this can load every data table
+    // The names are only asked for when a step uses one, because this can load every data table. There are none if a table has mistakes
     void DialogueChecker::CheckVariables(const StepOrAnswer& checked) {
         const bool usesVariables = FindWord(checked, Str::If) || !checked.Set.empty() || !checked.Add.empty();
         if (!usesVariables)
             return;
 
-        if (!std::exchange(m_HasAskedForVariables, true))
-            m_KnownVariables = Dialogues::GetKnownNames();
         if (!m_KnownVariables)
+            m_KnownVariables.emplace(Dialogues::GetKnownNames());
+
+        const std::optional<Conditions::KnownNames>& known = *m_KnownVariables;
+        if (!known)
             return;
 
-        for (const FileMistake& mistake : checked.If.FindMistakes(*m_KnownVariables))
+        for (const FileMistake& mistake : checked.If.FindMistakes(*known))
             Report(m_WrongNames, mistake);
 
-        CheckEffects(checked.Set, false);
-        CheckEffects(checked.Add, true);
+        CheckEffects(checked.Set, *known, LogStr::CantSet);
+        CheckEffects(checked.Add, *known, LogStr::CantAdd);
     }
 
     // A wrong name leaves nothing out
