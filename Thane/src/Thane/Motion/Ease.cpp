@@ -2,16 +2,61 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
+#include <iterator>
+#include <system_error>
+#include <utility>
 
+#include <Core/ThaneCommon.h>
 #include <Math/Math.h>
+#include <Storage/FieldsYAML.h>
 #include <Utils/Logging.h>
+#include <Utils/StringOps.h>
 
 namespace Thane {
+    LogStr( StepsBegin, "Steps(" );
+    LogStr( StepsEnd,   ")" );
+    LogStr( NameTaken,  "the name is taken" );
+    LogStr( NoFunction, "it has no function" );
+
     static constexpr float s_BackOvershoot = 1.70158f;
     static constexpr float s_BackOvershootBothWays = 1.525f;
     static constexpr float s_ElasticPeriod = 0.3f;
     static constexpr float s_ElasticPeriodBothWays = 0.45f;
+
+    struct RegisteredEase {
+        std::string Name;
+        OwnedFunction<float(float)> Function;
+        bool IsReported = false;
+    };
+
+    static std::vector<RegisteredEase>& GetRegistered() {
+        static std::vector<RegisteredEase> s_Registered;
+        return s_Registered;
+    }
+
+    // One without a function that can be called is Linear, and only holds its name
+    static int FindOrAddRegistered(const std::string& name) {
+        std::vector<RegisteredEase>& all = GetRegistered();
+        const auto found = std::find_if(all.begin(), all.end(), [&](const RegisteredEase& ease) { return ease.Name == name; });
+        if (found != all.end())
+            return (int)(found - all.begin());
+
+        all.push_back({ name });
+        return (int)all.size() - 1;
+    }
+
+    static float ApplyRegistered(int number, float part) {
+        RegisteredEase& ease = GetRegistered()[number];
+        if (ease.Function)
+            return ease.Function(part);
+
+        if (!std::exchange(ease.IsReported, true))
+            LOG_ERR("[Motion] The easing %s is Linear now, because the script that gave its function is gone. Register it once, where the game starts\n", ease.Name.c_str());
+
+        return part;
+    }
 
     static float GetOutBounce(float part) {
         constexpr float height = 7.5625f, width = 2.75f;
@@ -39,6 +84,20 @@ namespace Thane {
         return { Shape::Steps, Way::None, std::max(count, 1) };
     }
 
+    // A name is free again when its function is gone. What has it already then uses the new one
+    Ease Ease::Register(const std::string& name, const OwnedFunction<float(float)>& function) {
+        const std::optional<Ease> known = Find(name);
+        if (known || !function) {
+            LOG_ERR("[Motion] The easing %s can't be registered, because %s\n", name.c_str(), known ? LogStr::NameTaken : LogStr::NoFunction);
+            return known.value_or(Linear);
+        }
+
+        const int number = FindOrAddRegistered(name);
+        GetRegistered()[number] = { name, function };
+
+        return { Shape::Registered, Way::None, number };
+    }
+
     // Exact at both ends, whatever the formula rounds to
     float Ease::Apply(float part) const {
         if (part <= 0.0f || part >= 1.0f)
@@ -46,6 +105,8 @@ namespace Thane {
 
         if (m_Shape == Shape::Steps)
             return std::floor(part * (float)m_Number) / (float)m_Number;
+        if (m_Shape == Shape::Registered)
+            return ApplyRegistered(m_Number, part);
 
         const bool isSecondHalf = m_Way == Way::InOut && part >= 0.5f;
         if (m_Way == Way::Out || isSecondHalf)
@@ -68,5 +129,70 @@ namespace Thane {
             case Shape::Bounce:  return 1.0f - GetOutBounce(1.0f - part);
             default:             return part;
         }
+    }
+
+    std::string Ease::GetName() const {
+        if (m_Shape == Shape::Registered)
+            return GetRegistered()[m_Number].Name;
+        if (m_Shape == Shape::Steps)
+            return LogStr::StepsBegin + std::to_string(m_Number) + LogStr::StepsEnd;
+
+        const std::string shape = GetEnumNames<Shape>().at(m_Shape);
+        return m_Way == Way::None ? shape : GetEnumNames<Way>().at(m_Way) + shape;
+    }
+
+    std::vector<Ease> Ease::GetNamed() {
+        std::vector<Ease> named = { Linear };
+        for (Shape shape : { Shape::Sine, Shape::Quad, Shape::Cubic, Shape::Quart, Shape::Expo, Shape::Back, Shape::Elastic, Shape::Bounce }) {
+            for (Way way : { Way::In, Way::Out, Way::InOut })
+                named.push_back({ shape, way });
+        }
+
+        for (size_t i = 0; i < GetRegistered().size(); i++) {
+            if (GetRegistered()[i].Function)
+                named.push_back({ Shape::Registered, Way::None, (int)i });
+        }
+
+        return named;
+    }
+
+    std::optional<Ease> Ease::Find(const std::string& name) {
+        int count = 0;
+        const bool hasCount = name.starts_with(LogStr::StepsBegin) && std::from_chars(name.data() + std::size(LogStr::StepsBegin) - 1, name.data() + name.size(), count).ec == std::errc();
+        if (hasCount && Ease(Shape::Steps, Way::None, count).GetName() == name)
+            return Steps(count);
+
+        for (const Ease& ease : GetNamed()) {
+            if (ease.GetName() == name)
+                return ease;
+        }
+
+        return std::nullopt;
+    }
+
+    void Ease::Save(YAML::Node& data) const {
+        data = SaveValue(GetName());
+    }
+
+    // A name that nobody knows is kept, or saving would lose what was meant
+    void Ease::Load(const YAML::Node& data) {
+        std::string name;
+        LoadValue(data, name);
+
+        const std::optional<Ease> found = Find(name);
+        if (found) {
+            *this = *found;
+            return;
+        }
+
+        const int number = FindOrAddRegistered(name);
+        GetRegistered()[number].IsReported = true;
+        *this = Ease(Shape::Registered, Way::None, number);
+
+        std::vector<std::string> names;
+        for (const Ease& ease : GetNamed())
+            names.push_back(ease.GetName());
+
+        LOG_ERR("[Motion] There is no easing %s, so it is Linear%s\n", name.c_str(), SuggestClosest(name, names).c_str());
     }
 }

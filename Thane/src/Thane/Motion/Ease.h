@@ -1,6 +1,15 @@
 #pragma once
 
+#include <optional>
+#include <string>
+#include <vector>
+
 #include <Core/ThaneInternal.h>
+#include <Scene/OwnedFunction.h>
+
+namespace YAML {
+    class Node;
+}
 
 namespace Thane {
     class Ease {
@@ -18,20 +27,28 @@ namespace Thane {
         static const Ease InBounce, OutBounce, InOutBounce;
 
         static Ease Steps(int count);
+        static Ease Register(const std::string& name, const OwnedFunction<float(float)>& function);
 
         constexpr Ease() = default;
 
         bool operator==(const Ease& other) const = default;
 
+        void Save(YAML::Node& data) const;
+        void Load(const YAML::Node& data);
+
     THANE_INTERNAL:
         float Apply(float part) const;
 
     private:
-        enum class Shape { Linear, Sine, Quad, Cubic, Quart, Expo, Back, Elastic, Bounce, Steps };
+        enum class Shape { Linear, Sine, Quad, Cubic, Quart, Expo, Back, Elastic, Bounce, Steps, Registered };
         enum class Way { None, In, Out, InOut };
 
         constexpr Ease(Shape shape, Way way, int number = 0) : m_Shape(shape), m_Way(way), m_Number(number) {}
 
+        static std::vector<Ease> GetNamed();
+        static std::optional<Ease> Find(const std::string& name);
+
+        std::string GetName() const;
         float ApplyIn(float part) const;
 
         Shape m_Shape = Shape::Linear;
