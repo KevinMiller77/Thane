@@ -2,6 +2,8 @@
 
 #include <Thane.h>
 
+#include "warning_log.h"
+
 using namespace Thane;
 
 namespace {
@@ -20,6 +22,13 @@ namespace {
 
             Vec3f camera = Camera.GetComponent<TransformComponent>().Translation;
             return { camera.X, camera.Y };
+        }
+
+        Entity AddMap(const Vec2f& corner, uint32_t width, uint32_t height) {
+            Entity ground = World->CreateEntity("Ground");
+            ground.GetComponent<TransformComponent>().Translation = { corner.X, corner.Y, 0.0f };
+            ground.AddComponent<TileMapComponent>(AssetRef<TileMap>(CreateRef<TileMap>(CreateRef<TileSet>(Ref<TextureAsset>(), 16, 16), width, height, 1.0f)));
+            return ground;
         }
     };
 }
@@ -68,6 +77,67 @@ TEST_SUITE("Camera follow") {
         CHECK(stage.MoveHero({ -15.0f, 5.0f }) == Vec2f(-12.0f, 3.0f));
         CHECK(stage.MoveHero({ -11.0f, 5.0f }) == Vec2f(-11.0f, 3.0f));
         CHECK(stage.MoveHero({ -11.0f, 5.0f }, { 24.0f, 13.5f }) == Vec2f(-8.0f, 3.0f));
+    }
+
+    TEST_CASE("The view stays on the map when asked to, wherever the map is") {
+        Stage stage;
+        Entity ground = stage.AddMap({ -20.0f, 10.0f }, 40, 20);
+        CHECK(stage.MoveHero({ -30.0f, 0.0f }) == Vec2f(-30.0f, 0.0f));
+
+        stage.Follow.StaysOnMap = true;
+        CHECK(stage.MoveHero({ -30.0f, 0.0f }) == Vec2f(-12.0f, 0.0f));
+        CHECK(stage.MoveHero({ 30.0f, 20.0f }) == Vec2f(12.0f, 5.5f));
+
+        ground.GetComponent<TransformComponent>().Translation.X = 0.0f;
+        ground.GetComponent<TransformComponent>().Scale = { 2.0f, 2.0f, 1.0f };
+        CHECK(stage.MoveHero({ -30.0f, 0.0f }) == Vec2f(8.0f, 0.0f));
+        CHECK(stage.MoveHero({ 90.0f, 0.0f }) == Vec2f(72.0f, 0.0f));
+    }
+
+    TEST_CASE("The view stays on a map that is turned") {
+        Stage stage;
+        stage.Follow.StaysOnMap = true;
+        stage.AddMap({ 0.0f, 0.0f }, 40, 20).GetComponent<TransformComponent>().Rotation.Z = MATH_PI * 0.5f;
+
+        Vec2f low = stage.MoveHero({ -90.0f, -90.0f }), high = stage.MoveHero({ 90.0f, 90.0f });
+        CHECK(low.X == doctest::Approx(8.0f));
+        CHECK(low.Y == doctest::Approx(4.5f));
+        CHECK(high.X == doctest::Approx(12.0f));
+        CHECK(high.Y == doctest::Approx(35.5f));
+    }
+
+    TEST_CASE("Several maps count as one, except those on the screen") {
+        Stage stage;
+        stage.Follow.StaysOnMap = true;
+        stage.AddMap({ -20.0f, 10.0f }, 20, 20);
+        stage.AddMap({ 0.0f, 10.0f }, 30, 20);
+
+        Entity menu = stage.World->CreateEntity("Menu");
+        menu.AddComponent<ScreenOverlayComponent>();
+        stage.AddMap({ -500.0f, 500.0f }, 1000, 1000).SetParent(menu);
+
+        CHECK(stage.MoveHero({ -30.0f, 0.0f }) == Vec2f(-12.0f, 0.0f));
+        CHECK(stage.MoveHero({ 40.0f, 0.0f }) == Vec2f(22.0f, 0.0f));
+    }
+
+    TEST_CASE("Bounds count before the map") {
+        Stage stage;
+        stage.Follow.StaysOnMap = true;
+        stage.Follow.Bounds = AABB2D { { -100.0f, -100.0f }, { 100.0f, 100.0f } };
+        stage.AddMap({ -20.0f, 10.0f }, 40, 20);
+
+        CHECK(stage.MoveHero({ -30.0f, 0.0f }) == Vec2f(-30.0f, 0.0f));
+    }
+
+    TEST_CASE("Without a map it follows freely, and says so once") {
+        Stage stage;
+        stage.Follow.StaysOnMap = true;
+
+        WarningLog log;
+        CHECK(stage.MoveHero({ -30.0f, 0.0f }) == Vec2f(-30.0f, 0.0f));
+        stage.MoveHero({ -31.0f, 0.0f });
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("Camera should stay on the map") != std::string::npos);
     }
 
     TEST_CASE("It jumps instead of gliding") {

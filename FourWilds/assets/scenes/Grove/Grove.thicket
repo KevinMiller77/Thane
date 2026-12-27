@@ -22,6 +22,9 @@ Data:
           TileMap: 797018ca-31d8-4891-8d09-c771aafe569e
         TileMapCollider:
           Enabled: true
+          EdgeTag: Solid
+          EdgeInsetLeftBottom: [0.4, 0]
+          EdgeInsetRightTop: [0.4, 1.4]
     - Name: Pine
       Id: 2e0b21d8-2489-4150-96db-99dc25280dd6
       Components:

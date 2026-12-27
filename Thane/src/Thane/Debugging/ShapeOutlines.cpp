@@ -4,6 +4,7 @@
 #include <iterator>
 
 #include <Graphics/Renderer2D.h>
+#include <Physics/TileMapEdge.h>
 
 namespace Thane {
     static constexpr float s_SwitchedOffAlpha = 0.25f;
@@ -71,6 +72,14 @@ namespace Thane {
                 for (const Collider2D& collider : map.GetTileSet()->GetColliders((uint32_t)tile))
                     DrawOutline(collider, world, [&](const Vec2f& pixel) { return map.GetPixelFromCorner(x, y, pixel); });
             }
+        }
+    }
+
+    void ShapeOutlines::DrawMapEdge(const TileMap& map, const TileMapColliderComponent& component, const TransformComponent& world) {
+        for (const CollisionShape2D& wall : GetEdgeWalls(map, component)) {
+            Collider2D collider = { wall, component.EdgeTag };
+            collider.Enabled = component.Enabled;
+            DrawOutline(collider, world, [](const Vec2f& point) { return point; });
         }
     }
 }

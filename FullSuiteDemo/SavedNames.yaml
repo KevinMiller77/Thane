@@ -22,3 +22,6 @@ Thane.SpriteColliderComponent:
   - Enabled
 Thane.TileMapColliderComponent:
   - Enabled
+  - EdgeTag
+  - EdgeInsetLeftBottom
+  - EdgeInsetRightTop

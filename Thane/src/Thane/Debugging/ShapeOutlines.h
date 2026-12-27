@@ -13,5 +13,6 @@ namespace Thane {
         static void DrawSprite(const Sprite& sprite, const TransformComponent& world, bool flipX, bool flipY);
         static void DrawCollider(const ColliderComponent2D& component, const TransformComponent& world);
         static void DrawTiles(const TileMap& map, const TileMapLayer& layer, const TransformComponent& world);
+        static void DrawMapEdge(const TileMap& map, const TileMapColliderComponent& component, const TransformComponent& world);
     };
 }

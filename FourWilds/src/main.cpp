@@ -11,32 +11,9 @@ using namespace Thane;
 
 Str( Player );
 Str( Camera );
-Str( Edge   );
 
 Str( SwayMaterial );
 Str( Time         );
-
-static AABB2D GetMapBounds(Scene& scene) {
-    Entity map(*scene.GetView<TileMapComponent>().begin(), &scene);
-    Vec3f corner = map.GetWorldTransform().Translation;
-
-    return map.GetComponent<TileMapComponent>().Map.Get()->GetBounds().GetMoved({ corner.X, corner.Y });
-}
-
-static void AddMapEdge(Scene& scene, const AABB2D& bounds) {
-    constexpr float PlayerHalfWidth = 0.4f;
-    constexpr float PlayerHeight = 1.4f;
-    constexpr float Thickness = 1.0f;
-
-    AABB2D inside = { bounds.Min + Vec2f(PlayerHalfWidth, 0.0f), bounds.Max - Vec2f(PlayerHalfWidth, PlayerHeight) };
-    Vec2f start = inside.Min - Vec2f(Thickness), size = inside.Max - inside.Min + Vec2f(Thickness * 2.0f);
-
-    auto& edge = scene.CreateEntity(Str::Edge).AddComponent<ColliderComponent2D>();
-    edge.Add({ CollisionShape2D::Box(start, { Thickness, size.Y }), CollisionTags::Solid });
-    edge.Add({ CollisionShape2D::Box({ inside.Max.X, start.Y }, { Thickness, size.Y }), CollisionTags::Solid });
-    edge.Add({ CollisionShape2D::Box(start, { size.X, Thickness }), CollisionTags::Solid });
-    edge.Add({ CollisionShape2D::Box({ start.X, inside.Max.Y }, { size.X, Thickness }), CollisionTags::Solid });
-}
 
 static void SaveGame() {
     Saves::Write(Application::Get()->GetProject().StartSave);
@@ -65,9 +42,7 @@ public:
         if (!player)
             player = entered.Scene.CreateEntity<Player::EPlayer>(Str::Player);
 
-        AABB2D bounds = GetMapBounds(entered.Scene);
-        entered.Scene.CreateEntity<FollowCamera::ECamera>(Str::Camera, player, bounds);
-        AddMapEdge(entered.Scene, bounds);
+        entered.Scene.CreateEntity<FollowCamera::ECamera>(Str::Camera, player);
 
         SaveGame();
     }

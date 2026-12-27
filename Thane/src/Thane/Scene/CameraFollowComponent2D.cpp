@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include <Scene/Components.h>
+#include <Scene/Scene.h>
 #include <Utils/Logging.h>
 
 namespace Thane {
@@ -16,6 +17,29 @@ namespace Thane {
             return (min + max) * 0.5f;
 
         return std::clamp(middle, min + viewLength * 0.5f, max - viewLength * 0.5f);
+    }
+
+    static Vec2f KeepInBounds(const Vec2f& middle, const Vec2f& viewSize, const std::optional<AABB2D>& bounds) {
+        if (!bounds)
+            return middle;
+
+        return { KeepViewInside(middle.X, viewSize.X, bounds->Min.X, bounds->Max.X), KeepViewInside(middle.Y, viewSize.Y, bounds->Min.Y, bounds->Max.Y) };
+    }
+
+    // Around all maps of the scene, except those on the screen overlay
+    static std::optional<AABB2D> FindMapBounds(Scene& scene) {
+        std::optional<AABB2D> bounds;
+        for (entt::entity handle : scene.GetView<TileMapComponent>()) {
+            Entity entity(handle, &scene);
+            const Ref<TileMap>& map = entity.GetComponent<TileMapComponent>().Map.Get();
+            if (!map || entity.GetRoot().HasComponent<ScreenOverlayComponent>())
+                continue;
+
+            AABB2D placed = entity.GetDrawnTransform().GetPlacedBounds(map->GetBounds());
+            bounds = bounds ? bounds->GetUnion(placed) : placed;
+        }
+
+        return bounds;
     }
 
     // DeadZone is how far the target may be from the middle. Smoothing is the seconds in which half of the way is made up.
@@ -41,13 +65,14 @@ namespace Thane {
         m_LastTarget = Target;
         m_LastTargetPosition = target;
 
+        std::optional<AABB2D> bounds = FindBounds(camera);
         Vec2f goal = target;
         if (!jumps)
             goal = position + Vec2f(GetPastDeadZone(target.X - position.X, DeadZone.X), GetPastDeadZone(target.Y - position.Y, DeadZone.Y));
-        goal = KeepInBounds(goal, viewSize);
+        goal = KeepInBounds(goal, viewSize, bounds);
 
         float madeUp = jumps || Smoothing <= 0.0f ? 1.0f : 1.0f - std::pow(0.5f, ts / Smoothing);
-        position = KeepInBounds(position + (goal - position) * madeUp, viewSize);
+        position = KeepInBounds(position + (goal - position) * madeUp, viewSize, bounds);
 
         translation.X = position.X;
         translation.Y = position.Y;
@@ -61,10 +86,15 @@ namespace Thane {
         return std::abs(moved.X) > viewSize.X * JumpDistance || std::abs(moved.Y) > viewSize.Y * JumpDistance;
     }
 
-    Vec2f CameraFollowComponent2D::KeepInBounds(const Vec2f& middle, const Vec2f& viewSize) const {
-        if (!Bounds)
-            return middle;
+    std::optional<AABB2D> CameraFollowComponent2D::FindBounds(Entity camera) {
+        if (Bounds || !StaysOnMap)
+            return Bounds;
 
-        return { KeepViewInside(middle.X, viewSize.X, Bounds->Min.X, Bounds->Max.X), KeepViewInside(middle.Y, viewSize.Y, Bounds->Min.Y, Bounds->Max.Y) };
+        std::optional<AABB2D> bounds = FindMapBounds(*camera.GetScene());
+        if (!bounds && !m_HasReportedMap)
+            LOG_WRN("[Camera] %s should stay on the map, but %s has none\n", camera.GetName().c_str(), camera.GetScene()->GetName().c_str());
+        m_HasReportedMap = !bounds;
+
+        return bounds;
     }
 }

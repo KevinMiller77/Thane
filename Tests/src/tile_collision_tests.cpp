@@ -2,6 +2,8 @@
 
 #include <Thane.h>
 
+#include "error_log.h"
+
 using namespace Thane;
 
 namespace {
@@ -41,9 +43,11 @@ namespace {
             Ground.AddComponent<TileMapColliderComponent>();
         }
 
-        bool IsSolid(float x, float y) {
-            return !Area->GetPhysics().Overlap(CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.01f), { x, y }, { CollisionTags::Solid }).empty();
+        std::vector<Hit2D> FindAt(float x, float y, const char* tag) {
+            return Area->GetPhysics().Overlap(CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.01f), { x, y }, { tag });
         }
+
+        bool IsSolid(float x, float y) { return !FindAt(x, y, CollisionTags::Solid).empty(); }
     };
 }
 
@@ -101,6 +105,81 @@ TEST_SUITE("Tile collision") {
         scene->CreateEntity("NoSprite").AddComponent<SpriteColliderComponent>();
 
         CHECK(scene->GetPhysics().GetShapesNear({ { -100.0f, -100.0f }, { 100.0f, 100.0f } }).empty());
+    }
+
+    TEST_CASE("The edge of the map is only solid with a tag") {
+        Room room;
+        CHECK_FALSE(room.IsSolid(-0.5f, 5.0f));
+
+        auto& collider = room.Ground.GetComponent<TileMapColliderComponent>();
+        collider.EdgeTag = CollisionTags::Solid;
+        for (const Vec2f& outside : { Vec2f(-0.05f, 5.0f), Vec2f(10.05f, 5.0f), Vec2f(5.0f, -0.05f), Vec2f(5.0f, 10.05f), Vec2f(-0.05f, -0.05f), Vec2f(10.05f, 10.05f) })
+            CHECK(room.IsSolid(outside.X, outside.Y));
+        for (const Vec2f& inside : { Vec2f(0.05f, 5.0f), Vec2f(9.95f, 5.0f), Vec2f(5.0f, 0.05f), Vec2f(5.0f, 9.95f) })
+            CHECK_FALSE(room.IsSolid(inside.X, inside.Y));
+
+        collider.Enabled = false;
+        CHECK_FALSE(room.IsSolid(-0.05f, 5.0f));
+    }
+
+    TEST_CASE("The edge of the map has the tag the game chose, and a name") {
+        Room room;
+        room.Ground.GetComponent<TileMapColliderComponent>().EdgeTag = CollisionTags::Trigger;
+
+        CHECK_FALSE(room.IsSolid(-0.05f, 5.0f));
+        REQUIRE(room.FindAt(-0.05f, 5.0f, CollisionTags::Trigger).size() == 1);
+        CHECK(room.FindAt(-0.05f, 5.0f, CollisionTags::Trigger)[0].Collider == "Edge");
+    }
+
+    TEST_CASE("There is no free strip behind an edge with a large inset") {
+        Room room;
+        auto& collider = room.Ground.GetComponent<TileMapColliderComponent>();
+        collider.EdgeTag = CollisionTags::Solid;
+        collider.EdgeInsetLeftBottom = { 3.0f, 3.0f };
+        collider.EdgeInsetRightTop = { 3.0f, 3.0f };
+
+        for (const Vec2f& behind : { Vec2f(0.05f, 5.0f), Vec2f(9.95f, 5.0f), Vec2f(5.0f, 0.05f), Vec2f(5.0f, 9.95f), Vec2f(-0.95f, 5.0f) })
+            CHECK(room.IsSolid(behind.X, behind.Y));
+    }
+
+    TEST_CASE("Insets move the edge of the map inwards, each side by its own") {
+        Room room;
+        auto& collider = room.Ground.GetComponent<TileMapColliderComponent>();
+        collider.EdgeTag = CollisionTags::Solid;
+        CHECK_FALSE(room.IsSolid(0.5f, 5.0f));
+
+        collider.EdgeInsetLeftBottom = { 1.0f, 2.0f };
+        collider.EdgeInsetRightTop = { 3.0f, 4.0f };
+        for (const Vec2f& outside : { Vec2f(0.95f, 4.0f), Vec2f(7.05f, 4.0f), Vec2f(4.0f, 1.95f), Vec2f(4.0f, 6.05f) })
+            CHECK(room.IsSolid(outside.X, outside.Y));
+        for (const Vec2f& inside : { Vec2f(1.05f, 4.0f), Vec2f(6.95f, 4.0f), Vec2f(4.0f, 2.05f), Vec2f(4.0f, 5.95f) })
+            CHECK_FALSE(room.IsSolid(inside.X, inside.Y));
+    }
+
+    TEST_CASE("Insets that leave no room are an error, and there is no edge") {
+        Room room;
+        auto& collider = room.Ground.GetComponent<TileMapColliderComponent>();
+        collider.EdgeTag = CollisionTags::Solid;
+        collider.EdgeInsetLeftBottom = { 10.0f, 0.0f };
+
+        ErrorLog log;
+        CHECK_FALSE(room.IsSolid(-0.05f, 5.0f));
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("The edge insets of Ground leave no room on its map") != std::string::npos);
+    }
+
+    TEST_CASE("A fast mover stays on the map") {
+        Room room;
+        room.Ground.GetComponent<TileMapColliderComponent>().EdgeTag = CollisionTags::Solid;
+
+        Entity hero = room.Area->CreateEntity("Hero");
+        hero.GetComponent<TransformComponent>().Translation = { 5.0f, 5.0f, 0.0f };
+        hero.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.5f), CollisionTags::Body });
+        hero.AddComponent<MoverComponent2D>().Velocity = { 50.0f / Step, 0.0f };
+
+        room.Area->OnPlay();
+        room.Area->OnFixedUpdateRuntime(Step);
+        CHECK(hero.GetComponent<TransformComponent>().Translation.X == doctest::Approx(9.5f).epsilon(0.01));
     }
 
     TEST_CASE("A ray stops at the first wall tile") {

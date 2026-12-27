@@ -5,9 +5,12 @@
 #include <set>
 
 #include <Physics/CollisionTags.h>
+#include <Physics/TileMapEdge.h>
 #include <Utils/Logging.h>
 
 namespace Thane {
+    Str( Edge );
+
     static constexpr uint32_t s_SuspiciousTeleports = 60;
 
     static bool IsSamePlace(const TransformComponent& first, const TransformComponent& second) {
@@ -165,8 +168,10 @@ namespace Thane {
             source.FlipY = shown.FlipY;
         }
 
-        if (entity.HasComponent<TileMapColliderComponent>() && entity.GetComponent<TileMapColliderComponent>().Enabled && entity.HasComponent<TileMapComponent>())
+        if (entity.HasComponent<TileMapColliderComponent>() && entity.GetComponent<TileMapColliderComponent>().Enabled && entity.HasComponent<TileMapComponent>()) {
             source.Map = entity.GetComponent<TileMapComponent>().Map.Get();
+            source.MapCollider = entity.GetComponent<TileMapColliderComponent>();
+        }
 
         return source;
     }
@@ -195,6 +200,9 @@ namespace Thane {
 
         if (source.Map && source.Map->GetTileSet())
             AddTiles(collider, shapes);
+
+        if (source.Map && !source.MapCollider.EdgeTag.empty())
+            AddMapEdge(collider, shapes);
 
         RemoveShapes(collider);
         for (const PlacedShape2D& shape : shapes) {
@@ -237,6 +245,29 @@ namespace Thane {
             shape->Place(collider.World);
             shapes.push_back(*shape);
         }
+    }
+
+    void PlacedShapes2D::AddMapEdge(const PlacedCollider& collider, std::vector<PlacedShape2D>& shapes) {
+        const TileMapColliderComponent& settings = collider.Source.MapCollider;
+        std::vector<CollisionShape2D> walls = GetEdgeWalls(*collider.Source.Map, settings);
+        if (walls.empty()) {
+            LOG_ERR("[Physics] The edge insets of %s leave no room on its map, so it has no edge\n", collider.Part.GetName().c_str());
+            return;
+        }
+
+        std::optional<PlacedShape2D> shape = FindOrCreate(collider, Str::Edge, settings.EdgeTag, shapes);
+        if (!shape)
+            return;
+
+        shape->Tiles = nullptr;
+        shape->LocalPieces.clear();
+        for (const CollisionShape2D& wall : walls) {
+            for (const ConvexShape2D& piece : ConvexShape2D::Split(wall))
+                shape->LocalPieces.push_back(piece);
+        }
+
+        shape->Place(collider.World);
+        shapes.push_back(*shape);
     }
 
     std::optional<PlacedShape2D> PlacedShapes2D::FindOrCreate(const PlacedCollider& collider, const std::string& name, const std::string& tag, const std::vector<PlacedShape2D>& taken) {

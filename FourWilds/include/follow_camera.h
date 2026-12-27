@@ -8,6 +8,6 @@ namespace FollowCamera {
         static constexpr float Smoothing = 0.08f;
 
         ECamera() = default;
-        ECamera(Thane::Entity entity, Thane::Entity target, const Thane::AABB2D& bounds);
+        ECamera(Thane::Entity entity, Thane::Entity target);
     };
 }

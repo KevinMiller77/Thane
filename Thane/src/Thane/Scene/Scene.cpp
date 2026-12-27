@@ -457,6 +457,13 @@ namespace Thane {
 		auto colliders = m_Registry.view<ColliderComponent2D>();
 		for (auto entity : colliders)
 			ShapeOutlines::DrawCollider(colliders.get<ColliderComponent2D>(entity), Entity{ entity, this }.GetDrawnTransform());
+
+		auto maps = m_Registry.view<TileMapColliderComponent, TileMapComponent>();
+		for (auto entity : maps)
+		{
+			if (const Ref<TileMap>& map = maps.get<TileMapComponent>(entity).Map.Get())
+				ShapeOutlines::DrawMapEdge(*map, maps.get<TileMapColliderComponent>(entity), Entity{ entity, this }.GetDrawnTransform());
+		}
 	}
 
 	void Scene::EndScene() {
@@ -853,11 +860,7 @@ namespace Thane {
 		auto view = scene.GetView<T>();
 		return std::any_of(view.begin(), view.end(), [&scene](entt::entity handle)
 		{
-			Entity root(handle, &scene);
-			while (Entity parent = root.GetParent())
-				root = parent;
-
-			return !root.HasComponent<ScreenOverlayComponent>();
+			return !Entity(handle, &scene).GetRoot().HasComponent<ScreenOverlayComponent>();
 		});
 	}
 

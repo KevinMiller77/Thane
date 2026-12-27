@@ -1,4 +1,5 @@
 #pragma once
+#include <Math/AABB2D.h>
 #include <Math/Math.h>
 
 #include <Asset/AssetRef.h>
@@ -70,6 +71,8 @@ namespace Thane{
 
 		// The matrix to draw a child with, given the one this was drawn with
 		Mat4f GetChildSpace(const Mat4f& space, const TransformComponent& child) const;
+
+		AABB2D GetPlacedBounds(const AABB2D& local) const;
 	};
 
 	struct SpriteRendererComponent

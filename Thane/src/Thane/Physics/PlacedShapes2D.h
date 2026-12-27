@@ -40,10 +40,9 @@ namespace Thane {
             bool FlipY = false;
 
             Ref<TileMap> Map;
+            TileMapColliderComponent MapCollider;
 
-            bool operator==(const ShapeSource& other) const {
-                return ColliderVersion == other.ColliderVersion && Picture == other.Picture && FlipX == other.FlipX && FlipY == other.FlipY && Map == other.Map;
-            }
+            bool operator==(const ShapeSource& other) const = default;
         };
 
         struct PlacedCollider {
@@ -68,6 +67,7 @@ namespace Thane {
         void ReadShapes(Entity entity, PlacedCollider& collider);
         void AddShape(const PlacedCollider& collider, const Collider2D& added, std::vector<PlacedShape2D>& shapes);
         void AddTiles(const PlacedCollider& collider, std::vector<PlacedShape2D>& shapes);
+        void AddMapEdge(const PlacedCollider& collider, std::vector<PlacedShape2D>& shapes);
         std::optional<PlacedShape2D> FindOrCreate(const PlacedCollider& collider, const std::string& name, const std::string& tag, const std::vector<PlacedShape2D>& taken);
 
         static ShapeSource GetSource(Entity entity);

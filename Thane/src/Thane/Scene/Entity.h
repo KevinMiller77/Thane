@@ -47,6 +47,7 @@ namespace Thane{
 		void SetParent(Entity parent);
 		void ClearParent();
 		Entity GetParent() const;
+		Entity GetRoot() const;
 
 		// With every parent's transform applied
 		TransformComponent GetWorldTransform() const;

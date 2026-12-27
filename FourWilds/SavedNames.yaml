@@ -3,6 +3,8 @@
 Exit.Goal:
   - Scene
   - EntryPoint
+Player.MovementInfo:
+  []
 Thane.EntryPointComponent:
   - IsDefault
 Thane.MeshComponent:
@@ -13,3 +15,6 @@ Thane.SpriteColliderComponent:
   - Enabled
 Thane.TileMapColliderComponent:
   - Enabled
+  - EdgeTag
+  - EdgeInsetLeftBottom
+  - EdgeInsetRightTop

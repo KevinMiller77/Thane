@@ -20,10 +20,6 @@ namespace Thane {
         return placed;
     }
 
-    static AABB2D GetPlaced(const AABB2D& local, const TransformComponent& world) {
-        return GetPlaced(ConvexShape2D { { local.Min, { local.Max.X, local.Min.Y }, local.Max, { local.Min.X, local.Max.Y } } }, world).GetBounds();
-    }
-
     static std::optional<AABB2D> GetLocal(const AABB2D& area, const TransformComponent& world) {
         Quat rotation(world.Rotation);
         Vec3f right = rotation.Rotate({ world.Scale.X, 0.0f, 0.0f });
@@ -46,7 +42,7 @@ namespace Thane {
     void PlacedShape2D::Place(const TransformComponent& world) {
         World = world;
         if (Tiles) {
-            Bounds = GetPlaced(Tiles->GetBounds(), world);
+            Bounds = world.GetPlacedBounds(Tiles->GetBounds());
             return;
         }
 

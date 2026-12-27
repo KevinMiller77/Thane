@@ -15,6 +15,7 @@ namespace Thane {
         Vec2f DeadZone;
         float Smoothing = 0.0f;
         std::optional<AABB2D> Bounds;
+        bool StaysOnMap = false;
         float JumpDistance = 0.5f;
 
         CameraFollowComponent2D() = default;
@@ -26,10 +27,11 @@ namespace Thane {
 
     private:
         bool HasTeleported(const Vec2f& target, const Vec2f& viewSize) const;
-        Vec2f KeepInBounds(const Vec2f& middle, const Vec2f& viewSize) const;
+        std::optional<AABB2D> FindBounds(Entity camera);
 
         bool m_IsJumping = true;
         bool m_HasReportedParent = false;
+        bool m_HasReportedMap = false;
 
         Entity m_LastTarget;
         Vec2f m_LastTargetPosition;

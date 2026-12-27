@@ -51,6 +51,7 @@ namespace Thane {
     Str( DeadZone         );
     Str( Smoothing        );
     Str( Bounds           );
+    Str( StaysOnMap       );
     Str( JumpDistance     );
     Str( Min              );
     Str( Max              );
@@ -230,6 +231,7 @@ namespace Thane {
         data[Str::DeadZone] = follow.DeadZone;
         data[Str::Smoothing] = follow.Smoothing;
         data[Str::JumpDistance] = follow.JumpDistance;
+        data[Str::StaysOnMap] = follow.StaysOnMap;
 
         if (follow.Bounds) {
             data[Str::Bounds][Str::Min] = follow.Bounds->Min;
@@ -246,6 +248,7 @@ namespace Thane {
         Read(data, Str::DeadZone, follow.DeadZone);
         Read(data, Str::Smoothing, follow.Smoothing);
         Read(data, Str::JumpDistance, follow.JumpDistance);
+        Read(data, Str::StaysOnMap, follow.StaysOnMap);
 
         if (const YAML::Node bounds = data[Str::Bounds])
             follow.Bounds = AABB2D { bounds[Str::Min].as<Vec2f>(), bounds[Str::Max].as<Vec2f>() };

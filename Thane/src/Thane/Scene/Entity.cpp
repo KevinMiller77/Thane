@@ -6,6 +6,7 @@
 #include <Utils/UsedNames.h>
 
 #include <algorithm>
+#include <optional>
 
 namespace Thane{
 	static constexpr char s_DefaultName[] = "Entity";
@@ -17,6 +18,20 @@ namespace Thane{
 			return space * GetTransformation();
 
 		return space * Mat4f::translation(Translation) * Quat(Rotation).AsMat4f();
+	}
+
+	AABB2D TransformComponent::GetPlacedBounds(const AABB2D& local) const
+	{
+		Quat rotation(Rotation);
+		std::optional<AABB2D> bounds;
+		for (const Vec2f& corner : { local.Min, Vec2f(local.Max.X, local.Min.Y), local.Max, Vec2f(local.Min.X, local.Max.Y) })
+		{
+			Vec3f placed = Translation + rotation.Rotate({ corner.X * Scale.X, corner.Y * Scale.Y, 0.0f });
+			AABB2D point = { { placed.X, placed.Y }, { placed.X, placed.Y } };
+			bounds = bounds ? bounds->GetUnion(point) : point;
+		}
+
+		return *bounds;
 	}
 
 	using GetLocal = TransformComponent (*)(Entity);
@@ -151,6 +166,15 @@ namespace Thane{
 
 		Entity parent = GetComponent<ParentComponent>().Parent;
 		return parent.IsValid() ? parent : Entity();
+	}
+
+	Entity Entity::GetRoot() const
+	{
+		Entity root = *this;
+		while (Entity parent = root.GetParent())
+			root = parent;
+
+		return root;
 	}
 
 }

@@ -80,6 +80,17 @@ TEST_SUITE("SceneSerializer") {
         CHECK_FALSE(Same(copy, tree).GetComponent<TileMapColliderComponent>().Enabled);
     }
 
+    TEST_CASE("A map keeps its solid edge") {
+        Ref<Scene> scene = NewScene();
+        Entity ground = scene->CreateEntity("Ground");
+        auto& collider = ground.AddComponent<TileMapColliderComponent>();
+        collider.EdgeTag = CollisionTags::Solid;
+        collider.EdgeInsetLeftBottom = { 0.5f, 0.0f };
+        collider.EdgeInsetRightTop = { 0.5f, 1.5f };
+
+        CHECK(Same(SaveAndLoad(scene), ground).GetComponent<TileMapColliderComponent>() == collider);
+    }
+
     TEST_CASE("Broken entities and effects are left out, and the rest of the scene loads") {
         NewScene();
         Ref<Scene> scene = SceneSerializer::Deserialize(YAML::Load("{PostEffects: [[1]], Entities: [5, {Name: Tree, Components: {Transform: 3}, Children: [7]}]}"));
@@ -258,6 +269,7 @@ TEST_SUITE("SceneSerializer") {
         follow.DeadZone = { 1.0f, 0.5f };
         follow.Smoothing = 0.2f;
         follow.JumpDistance = 2.0f;
+        follow.StaysOnMap = true;
         follow.Bounds = AABB2D { { -4.0f, -3.0f }, { 4.0f, 3.0f } };
 
         Ref<Scene> loaded = SaveAndLoad(scene);
@@ -266,6 +278,7 @@ TEST_SUITE("SceneSerializer") {
         CHECK(same.DeadZone == Vec2f(1.0f, 0.5f));
         CHECK(same.Smoothing == 0.2f);
         CHECK(same.JumpDistance == 2.0f);
+        CHECK(same.StaysOnMap);
         REQUIRE(same.Bounds);
         CHECK(same.Bounds->Min == Vec2f(-4.0f, -3.0f));
         CHECK(same.Bounds->Max == Vec2f(4.0f, 3.0f));
