@@ -94,6 +94,10 @@ namespace Thane {
         return Listener(channel, id, true);
     }
 
+    bool Events::HasListeners(const EventChannel& channel) {
+        return !channel.Listeners.empty();
+    }
+
     // While someone hears it, the script that sent it doesn't run. A script that hears it says so itself
     void Events::Send(EventChannel& channel, const void* event) {
         if (!IsMainThread(channel) || s_IsCircle)

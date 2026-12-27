@@ -154,7 +154,7 @@ TEST_SUITE("Talk answers") {
         };
 
         const std::vector<Answer> yes = { Answer("Yes") };
-        CHECK(hear(DialogueSteps().Then(Say("Well?")).Answers(yes)) == "start Well? ?Yes stopped ");
+        CHECK(hear(DialogueSteps().Then(Say("Well?")).If("Yes", true).Answers(yes)) == "start Well? ?Yes stopped ");
         CHECK(hear(Say("Well?").Then(DialogueSteps().Answers(yes)).If("Yes", true)) == "start Well? stopped ");
         CHECK(hear(Say("Well?").Say("Skipped").If("No", true).Answers(yes)) == "start Well? stopped ");
         CHECK(hear(Say("Well?").Set("Gold", 1).Answers(yes)) == "start Well? stopped ");

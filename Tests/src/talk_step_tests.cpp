@@ -184,7 +184,7 @@ TEST_SUITE("Talk steps") {
         CHECK(RunThrough(Say("A").Visit(Str::Shop).Say("B"), Say("S")) == "start A S B end ");
 
         const Ref<Dialogue> dialogue = CreateRef<Dialogue>();
-        dialogue->AddPart("Start").Then(DialogueSteps().Visit("One").Say("Inside")).Say("Last");
+        dialogue->AddPart("Start").Then(DialogueSteps().Visit("One").Say("Inside")).If("Job", "Open").Say("Last");
         dialogue->AddPart("One").Say("One").JumpTo("Two").Say("Never");
         dialogue->AddPart("Two").Visit("Three").Say("Two");
         dialogue->AddPart("Three").Say("Three");
@@ -245,8 +245,9 @@ TEST_SUITE("Talk steps") {
         {
             const ErrorLog log;
             CHECK(RunThrough(Say("A").JumpTo("Shpo").Say("Never")) == "start A end ");
-            REQUIRE(log.Errors.size() == 1);
-            CHECK(log.Errors[0].find("Smith has no part Shpo, so the talk ends in the part Start") != std::string::npos);
+            REQUIRE(log.Errors.size() == 2);
+            CHECK(log.Errors[0].find("Smith, made in code: the part Start, step 2 (JumpTo): there is no part Shpo, so the talk ends there. Did you mean Shop?") != std::string::npos);
+            CHECK(log.Errors[1].find("Smith has no part Shpo, so the talk ends in the part Start") != std::string::npos);
         }
 
         const ErrorLog log;
@@ -290,6 +291,94 @@ TEST_SUITE("Talk steps") {
         while (talk.NextLine())
             RunTalkFrame();
         CHECK(box.Heard == "start Rain Rain end ");
+    }
+
+    TEST_CASE("Lines, answers and reasons show variables and what the game answers") {
+        Game game;
+        Dialogues::AddQuestion("LapsLeft", [](const Talk&) { return 3; });
+        Game::GetValues().Set(Str::Gold, 5);
+        const std::vector<Answer> answers = { Answer("Buy for {Gold}"), Answer("Race").If("LapsLeft", 0).Reason("({LapsLeft} left)") };
+
+        const ErrorLog log;
+        TalkBox box;
+        Talk talk = StartTalk(Say("{Gold:1} coins, {Job}").Answers(answers).Say("{Lever} and {Glod}"));
+        RunTalkFrame();
+        CHECK(box.Heard == "start 5.0 coins, Open ?Buy for 5 -Race(3 left) ");
+        CHECK(log.Errors.empty());
+
+        CHECK(talk.Pick(0));
+        RunTalkFrame();
+        CHECK(talk.GetLine().Words.Get() == "{Lever} and {Glod}");
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("Smith: Lever is true or false, and can't be shown in words") != std::string::npos);
+        CHECK(log.Errors[1].find("{Glod} in \"{Lever} and {Glod}\" is no value, action or input. Did you mean {Gold}?") != std::string::npos);
+    }
+
+    TEST_CASE("When a question in a line stops the talk, the line isn't said and no name is missing") {
+        Game game;
+        TalkBox box;
+        int asked = 0;
+        Dialogues::AddQuestion("StopsIt", [](const Talk& talk) {
+            talk.Stop();
+            return 1;
+        });
+        Dialogues::AddQuestion("Counts", [&](const Talk&) { return ++asked; });
+
+        const ErrorLog log;
+        StartTalk(Say("{StopsIt} and {Counts}").Answers({ Answer("In").If("Counts", 1) }));
+        RunTalkFrame();
+        StartTalk(DialogueSteps().Answers({ Answer("In {StopsIt}"), Answer("Out").If("Counts", 1).Reason("{Gold}") }));
+        RunTalkFrame();
+        CHECK(box.Heard == "start stopped start stopped ");
+        CHECK(asked == 0);
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("One made in code is checked when it starts, and each mistake is told once") {
+        Game game;
+        const Ref<Dialogue> dialogue = CreateRef<Dialogue>();
+        dialogue->SetCodeName("Radio");
+        dialogue->AddPart("Start").Say("Hi").If("Gld", Compare::NotEqual, 3).Set(Str::Gold, "many").Then(Say("Never")).Add("Job", "Done")
+            .Answers({ Answer("Never") }).If("Job", "Open").Else(Say("Never")).Say("Last");
+
+        const ErrorLog log;
+        for (int i = 0; i < 2; i++) {
+            TalkBox box;
+            const Talk talk = Scenes::GetCurrent()->StartDialogue(dialogue);
+            do RunTalkFrame();
+            while (talk.NextLine());
+            CHECK(box.Heard == "start Last end ");
+        }
+
+        const std::string expected[] = {
+            "Radio, made in code: the part Start, step 3 (Then): a step is left out, because Then needs If",
+            "the part Start, step 4 (Add): a step is left out, because Job can only be added to with a number",
+            "the part Start, step 5 (Answers, If, Else): a step is left out, because Answers can't stand in one step with Else",
+            "the part Start, step 1 (Say, If): Gld isn't a known variable. Did you mean Gold?",
+            "the part Start, step 2 (Set): Gold is a whole number, and can't be set to a text"
+        };
+        REQUIRE(log.Errors.size() >= std::size(expected));
+        for (size_t i = 0; i < std::size(expected); i++)
+            CHECK(log.Errors[i].find(expected[i]) != std::string::npos);
+    }
+
+    TEST_CASE("What a running talk can't do yet is a warning, and so is a line that nobody hears") {
+        Game game;
+        const WarningLog log;
+        {
+            TalkBox box;
+            StartTalk(Say("Hi").Answers({ Answer("In") }).Seconds(5.0f));
+            RunTalkFrame();
+            StartTalk(DialogueSteps().Then(Say("Ho")).If("Job", "Open").Once(Once::Run).Name("Ho"));
+            RunTalkFrame();
+        }
+
+        StartTalk(Say("Hi"));
+        RunTalkFrame();
+        REQUIRE(log.Warnings.size() == 3);
+        CHECK(log.Warnings[0].find("Smith uses Seconds, which does nothing in a running talk yet") != std::string::npos);
+        CHECK(log.Warnings[1].find("Smith uses Once, which does nothing in a running talk yet") != std::string::npos);
+        CHECK(log.Warnings[2].find("Smith waits at a line, but nothing hears DialogueSaid") != std::string::npos);
     }
 
     TEST_CASE("A question is asked when a step needs it, with the talk, and can stop it") {

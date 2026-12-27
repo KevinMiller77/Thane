@@ -65,6 +65,8 @@ namespace Thane {
 
         std::optional<Variables::Value> FindValue(const std::string& name);
         bool IsTrue(const Conditions& conditions);
+        TextValue ShowValue(const std::string& name, const Variables::Value& value) const;
+        Text FillIn(const Text& words);
 
         const DialogueStep* PeekNextStep();
         const DialogueStep* FindNextStep();
@@ -73,6 +75,8 @@ namespace Thane {
         bool OfferAnswers(const DialogueStep& step);
         void OfferAnswersAfterLine();
         void WaitForGame();
+        void WarnNotYet(const DialogueStep& step) const;
+        void WarnNotYet(bool isUsed, const char* word) const;
 
         void RunEffects(const StepOrAnswer& effects, EffectsToRun which = EffectsToRun::All);
         void ChangeAndSend(const StepOrAnswer& effects);
@@ -86,6 +90,7 @@ namespace Thane {
 
         std::string m_Name;
         std::map<GUID, TalkDialogue> m_Dialogues;
+        std::optional<std::vector<std::string>> m_KnownNames;
         std::map<std::string, std::string> m_Notes;
 
         TalkOwner m_Owner;

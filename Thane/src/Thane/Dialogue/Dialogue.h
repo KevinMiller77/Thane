@@ -33,6 +33,7 @@ namespace Thane {
         };
 
         const std::deque<Part>& GetParts() const { return m_Parts; }
+        std::deque<Part> CopyPartsForTalk() const;
         const std::map<std::string, std::string>& GetNotes() const { return m_Notes; }
         const AssetRef<DataTable>& GetSpeakers() const { return m_Speakers; }
         bool RemembersLines() const { return m_RemembersLines; }
@@ -50,6 +51,7 @@ namespace Thane {
         std::map<std::string, std::string> m_Notes;
         AssetRef<DataTable> m_Speakers;
         bool m_RemembersLines = false;
+        bool m_HasPartsFromCode = false;
 
         FileMistakes m_Mistakes { *this };
     };

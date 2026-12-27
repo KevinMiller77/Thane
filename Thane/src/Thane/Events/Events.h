@@ -34,6 +34,9 @@ namespace Thane {
     THANE_INTERNAL:
         static constexpr int MaxDepth = 32;
 
+        template<typename T>
+        static bool IsHeard() { return HasListeners(*GetChannel<T>()); }
+
     private:
         using OnAnyEvent = std::function<void(const void*)>;
 
@@ -46,6 +49,7 @@ namespace Thane {
         static Ref<EventChannel> CreateChannel(const std::type_info& type);
         static Listener Listen(const Ref<EventChannel>& channel, const OnAnyEvent& onEvent);
         static void Send(EventChannel& channel, const void* event);
+        static bool HasListeners(const EventChannel& channel);
 
         friend struct EventChannel;
     };

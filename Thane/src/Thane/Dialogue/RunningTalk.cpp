@@ -19,7 +19,7 @@ namespace Thane {
     // With its own copy of the parts, because a change of the dialogue counts for the next talk
     RunningTalk::RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options)
         : m_Name(dialogue.GetCodeNameOrID()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(options.OnDone) {
-        const TalkDialogue& own = m_Dialogues[dialogue.GetID()] = { m_Name, dialogue.GetParts() };
+        const TalkDialogue& own = m_Dialogues[dialogue.GetID()] = { m_Name, dialogue.CopyPartsForTalk() };
         if (const Dialogue::Part* start = own.FindPart(Str::Start))
             m_Frames.push_back({ .Steps = &start->Steps.GetAll(), .From = &own, .Part = start });
     }
@@ -98,6 +98,41 @@ namespace Thane {
         return conditions.AreTrue(findValue) && IsRunning();
     }
 
+    // Only numbers and words can be read. Of another kind the player sees the name, as if there was no value
+    TextValue RunningTalk::ShowValue(const std::string& name, const Variables::Value& value) const {
+        return std::visit([&](const auto& held) {
+            using Kind = std::decay_t<decltype(held)>;
+            if constexpr (std::is_same_v<Kind, int> || std::is_same_v<Kind, float> || std::is_same_v<Kind, std::string>) {
+                return TextValue(held);
+            } else {
+                static std::set<std::pair<std::string, std::string>> s_Reported;
+                if (s_Reported.insert({ m_Name, name }).second)
+                    LOG_ERR("[Dialogue] %s: %s is %s, and can't be shown in words\n", m_Name.c_str(), name.c_str(), Variables::DescribeKind(value));
+
+                return TextValue("{" + name + "}");
+            }
+        }, value);
+    }
+
+    // Variables and what the game answers. A question can stop the talk, and then nobody reads the rest
+    Text RunningTalk::FillIn(const Text& words) {
+        if (!m_KnownNames) {
+            m_KnownNames.emplace();
+            for (const auto& [name, value] : Dialogues::GetKnownNames().value_or(Conditions::KnownNames()))
+                m_KnownNames->push_back(name);
+        }
+
+        const auto findValue = [this](const std::string& name) -> std::optional<TextValue> {
+            if (!IsRunning())
+                return TextValue("");
+
+            const std::optional<Variables::Value> value = FindValue(name);
+            return value ? std::optional(ShowValue(name, *value)) : std::nullopt;
+        };
+
+        return words.WithValues(findValue, *m_KnownNames);
+    }
+
     static bool HasEffects(const StepOrAnswer& words) {
         return !words.Set.empty() || !words.Add.empty() || words.Send || words.JumpTo || words.Visit;
     }
@@ -123,6 +158,9 @@ namespace Thane {
             m_Frames.back().Next++;
 
             const bool isTrue = IsTrue(step->If);
+            if (isTrue)
+                WarnNotYet(*step);
+
             const std::vector<DialogueStep>& inside = isTrue ? step->Then : step->Else;
             if (!inside.empty())
                 m_Frames.push_back({ .Steps = &inside, .EffectsAfter = isTrue && HasEffects(*step) ? step : nullptr });
@@ -155,6 +193,18 @@ namespace Thane {
         }
     }
 
+    void RunningTalk::WarnNotYet(const DialogueStep& step) const {
+        WarnNotYet(step.Once.has_value(), Str::Once);
+        WarnNotYet(step.Seconds.has_value(), Str::Seconds);
+        WarnNotYet(!step.OneOf.empty(), Str::OneOf);
+    }
+
+    void RunningTalk::WarnNotYet(bool isUsed, const char* word) const {
+        static std::set<std::pair<std::string, std::string>> s_Reported;
+        if (isUsed && s_Reported.insert({ m_Name, word }).second)
+            LOG_WRN("[Dialogue] %s uses %s, which does nothing in a running talk yet\n", m_Name.c_str(), word);
+    }
+
     // Each one is heard at once, and who hears it can stop the talk. Then the rest doesn't happen
     void RunningTalk::RunEffects(const StepOrAnswer& effects, EffectsToRun which) {
         if (which != EffectsToRun::OnlyWay)
@@ -184,6 +234,8 @@ namespace Thane {
     }
 
     void RunningTalk::Send(const DialogueMessage& message) {
+        WarnNotYet(message.Waits, Str::Waits);
+
         const DialogueSent sent(Talk(shared_from_this()), message.Name, message.Values);
         Events::Send(sent);
 
@@ -205,7 +257,7 @@ namespace Thane {
             return known->second;
 
         const Ref<Dialogue> loaded = AssetManager::Load<Dialogue>(id);
-        return m_Dialogues[id] = { loaded->CouldNotBeLoaded() ? id.ToString() : loaded->GetCodeNameOrID(), loaded->GetParts() };
+        return m_Dialogues[id] = { loaded->CouldNotBeLoaded() ? id.ToString() : loaded->GetCodeNameOrID(), loaded->CopyPartsForTalk() };
     }
 
     // JumpTo leaves the part that runs, but not the one that visits it
@@ -232,7 +284,7 @@ namespace Thane {
         const auto speaker = m_Speakers.find(step.By);
         const bool hasEntity = speaker != m_Speakers.end() && speaker->second.IsValid();
 
-        m_Line = { *step.Say, step.By, hasEntity ? speaker->second : Entity(), step.Notes };
+        m_Line = { FillIn(*step.Say), step.By, hasEntity ? speaker->second : Entity(), step.Notes };
         if (HasEffects(step))
             m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = &step });
         else
@@ -243,6 +295,9 @@ namespace Thane {
     }
 
     void RunningTalk::WaitForGame() {
+        if (!Events::IsHeard<DialogueSaid>())
+            LOG_WRN("[Dialogue] %s waits at a line, but nothing hears DialogueSaid, so nobody sees it or goes on\n", m_Name.c_str());
+
         m_IsWaiting = true;
         m_HasSaid = true;
         Events::Send(DialogueSaid { Talk(shared_from_this()), m_Line, m_Answers });
@@ -254,14 +309,16 @@ namespace Thane {
         m_OfferedAnswers.clear();
         m_Answers.clear();
         for (const DialogueAnswer& answer : step.Answers) {
-            const bool canBePicked = IsTrue(answer.If);
             if (!IsRunning())
                 break;
+
+            const bool canBePicked = IsTrue(answer.If);
             if (!canBePicked && !answer.Reason)
                 continue;
 
             m_OfferedAnswers.push_back(&answer);
-            m_Answers.push_back({ answer.Say, canBePicked, canBePicked ? Text() : *answer.Reason, answer.Notes });
+            m_Answers.push_back({ FillIn(answer.Say), canBePicked, canBePicked ? Text() : FillIn(*answer.Reason), answer.Notes });
+            WarnNotYet(answer.Once.has_value(), Str::Once);
         }
 
         const bool canPickOne = IsRunning() && std::any_of(m_Answers.begin(), m_Answers.end(), [](const TalkAnswer& answer) { return answer.CanBePicked; });
@@ -278,7 +335,11 @@ namespace Thane {
                 return;
 
             m_Frames.back().Next++;
-            if (IsTrue(next->If) && OfferAnswers(*next))
+            if (!IsTrue(next->If))
+                continue;
+
+            WarnNotYet(*next);
+            if (OfferAnswers(*next))
                 return;
         }
     }

@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <map>
+#include <set>
 
 #include <yaml-cpp/yaml.h>
 
 #include <Asset/AssetRefYAML.h>
+#include <Utils/Logging.h>
 #include <Utils/TextYAML.h>
 
 #include "DialogueChecker.h"
@@ -20,13 +22,44 @@ namespace Thane {
     LogStr( NoPartName,     "a part needs a name" );
     LogStr( WrongSpeakers,  "Speakers needs the ID of a data table" );
     LogStr( WrongRemembers, "RemembersLines is true or false" );
+    LogStr( MadeInCode,     ", made in code: " );
 
     // Goes on with the part if it is there already. What it gave before stays valid
     DialogueSteps& Dialogue::AddPart(const std::string& name) {
         MarkDirty();
+        m_HasPartsFromCode = true;
 
         const auto known = std::find_if(m_Parts.begin(), m_Parts.end(), [&](const Part& part) { return part.Name == name; });
         return known != m_Parts.end() ? known->Steps : m_Parts.emplace_back(Part { name, {} }).Steps;
+    }
+
+    // The load has checked what stands in the file, but nothing has checked what is made in code. Each mistake is told once
+    std::deque<Dialogue::Part> Dialogue::CopyPartsForTalk() const {
+        std::deque<Part> parts = m_Parts;
+        if (!m_HasPartsFromCode)
+            return parts;
+
+        std::vector<std::string> names;
+        for (const Part& part : parts)
+            names.push_back(part.Name);
+
+        DialogueChecker checker(names);
+        for (Part& part : parts) {
+            std::vector<DialogueStep> steps = part.Steps.GetAll();
+            checker.LeaveOutMistakes(part.Name, steps);
+            part.Steps = DialogueSteps(steps);
+        }
+
+        static std::set<std::string> s_Reported;
+        for (const std::vector<FileMistake>* mistakes : { &checker.GetMistakes(), &checker.GetWrongNames() }) {
+            for (const FileMistake& mistake : *mistakes) {
+                const std::string problem = GetCodeNameOrID() + LogStr::MadeInCode + mistake.Problem;
+                if (mistake.Line == 0 && s_Reported.insert(problem).second)
+                    LOG_ERR("[Dialogue] %s\n", problem.c_str());
+            }
+        }
+
+        return parts;
     }
 
     void Dialogue::SetNotes(const std::map<std::string, std::string>& notes) {
