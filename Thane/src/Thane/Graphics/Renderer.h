@@ -4,6 +4,7 @@
 
 #include <Core/ThaneCommon.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Math/math.h>
 
 #include "Camera.h"
@@ -37,6 +38,11 @@ namespace Thane{
         static Ref<ShaderLibrary> GetShaderLibrary() { return s_ShaderLibrary; }
 
         static RendererAPI::API GetAPI() { return RendererAPI::GetAPI(); }
+
+    THANE_INTERNAL:
+        static void SetSceneTime(double seconds);
+        static void AddAppTime(float seconds);
+        static void BindTimes(const Ref<Shader>& shader);
 
     private:
         static Ref<ShaderLibrary> s_ShaderLibrary;

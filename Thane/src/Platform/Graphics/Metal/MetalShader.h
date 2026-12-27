@@ -39,6 +39,7 @@ namespace Thane{
         virtual void Unbind() override;
         virtual void Reload(bool forceReload = false) override;
 		virtual void AddShaderReloadedCallback(const ShaderReloadedCallback& callback) override;
+        virtual bool HasUniformBuffer(const std::string& name) const override { return m_Buffers.count(name) > 0; }
         virtual void SetUniformBuffer(const std::string& name, const void* data, uint32_t size) override;
         
         virtual void SetUniform(const std::string name, const int& value) override;

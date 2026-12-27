@@ -9,8 +9,12 @@
 
 namespace Thane{
     Ref<ShaderLibrary> Renderer::s_ShaderLibrary = nullptr;
+
     struct RendererData
 	{
+		double m_SceneSeconds = 0.0;
+		double m_AppSeconds = 0.0;
+
 		Ref<RenderPass> m_ActiveRenderPass;
 		std::map<std::pair<Shader*, bool>, Ref<Pipeline>> m_MeshPipelines;
 	};
@@ -49,8 +53,31 @@ namespace Thane{
     void Renderer::Shutdown()
 	{
         Renderer2D::Shutdown();
-		s_Data.m_MeshPipelines.clear();
+		s_Data = {};
 		s_ShaderLibrary = nullptr;
+	}
+
+	void Renderer::SetSceneTime(double seconds)
+	{
+		s_Data.m_SceneSeconds = seconds;
+	}
+
+	void Renderer::AddAppTime(float seconds)
+	{
+		s_Data.m_AppSeconds += seconds;
+	}
+
+	static void SetSecondsIfDeclared(const Ref<Shader>& shader, const char* name, double seconds)
+	{
+		float value = (float)seconds;
+		if (shader->HasUniformBuffer(name))
+			shader->SetUniformBuffer(name, &value, sizeof(value));
+	}
+
+	void Renderer::BindTimes(const Ref<Shader>& shader)
+	{
+		SetSecondsIfDeclared(shader, ShaderUniforms::SceneTime, s_Data.m_SceneSeconds);
+		SetSecondsIfDeclared(shader, ShaderUniforms::AppTime, s_Data.m_AppSeconds);
 	}
 
 	void Renderer::SubmitMesh(Ref<Mesh> mesh, const Mat4f& transform, Ref<MaterialInstance> overrideMaterial, int entityID)
@@ -81,6 +108,7 @@ namespace Thane{
 			bool depthTest = material->GetFlag(MaterialFlag::DepthTest);
 			GetMeshPipeline(shader, mesh->m_VertexBufferLayout, depthTest)->Bind();
 			material->Bind();
+			BindTimes(shader);
 
 			if (false && mesh->m_IsAnimated)
 			{

@@ -26,6 +26,8 @@ namespace Thane {
         inline constexpr char Camera[]         = "Camera";
         inline constexpr char Transform[]      = "Transform";
         inline constexpr char Entity[]         = "Entity";
+        inline constexpr char SceneTime[]      = "SceneTime";
+        inline constexpr char AppTime[]        = "AppTime";
 
         inline constexpr char AlbedoTexture[]  = "u_AlbedoTexture";
         inline constexpr char BoneTransforms[] = "u_BoneTransforms";

@@ -26,7 +26,6 @@ struct VertexOutput
 
 struct SwayMaterial
 {
-    float Time;
     float Strength;
     float Speed;
 };
@@ -63,7 +62,7 @@ float4x4 toTranslationMatrix(float3 translation) {
                     0,              0,              0,              1);
 }
 
-vertex VertexOutput vertexMain(VertexInput input [[stage_in]], constant float4x4& Camera [[buffer(1)]], constant SwayMaterial& Material [[buffer(2)]]) {
+vertex VertexOutput vertexMain(VertexInput input [[stage_in]], constant float4x4& Camera [[buffer(1)]], constant SwayMaterial& Material [[buffer(2)]], constant float& SceneTime [[buffer(3)]]) {
     VertexOutput Output = {0};
 
     Output.Color = input.Color;
@@ -85,7 +84,7 @@ vertex VertexOutput vertexMain(VertexInput input [[stage_in]], constant float4x4
 
     // Only the top edge moves; each sprite gets its own phase from its position
     float top = input.QuadIndexPos.y + 0.5;
-    world.x += sin(Material.Time * Material.Speed + input.Translation.x * 1.7) * Material.Strength * top;
+    world.x += sin(SceneTime * Material.Speed + input.Translation.x * 1.7) * Material.Strength * top;
 
     Output.Position = world * Camera;
 

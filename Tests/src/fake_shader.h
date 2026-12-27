@@ -2,6 +2,7 @@
 
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include <Graphics/Material.h>
 #include <Graphics/Shader.h>
@@ -23,7 +24,14 @@ public:
     void Reload(bool forceReload) override {}
 
     void AddShaderReloadedCallback(const ShaderReloadedCallback& callback) override {}
-    void SetUniformBuffer(const std::string& name, const void* data, uint32_t size) override {}
+    bool HasUniformBuffer(const std::string& name) const override { return m_UniformBuffers.count(name) > 0; }
+    void SetUniformBuffer(const std::string& name, const void* data, uint32_t size) override {
+        const float* values = static_cast<const float*>(data);
+        m_UniformBuffers.at(name).assign(values, values + size / sizeof(float));
+    }
+
+    void AddUniformBuffer(const std::string& name) { m_UniformBuffers[name] = {}; }
+    const std::vector<float>& GetUniformBuffer(const std::string& name) const { return m_UniformBuffers.at(name); }
 
     void SetUniform(const std::string name, const int& value) override {}
     void SetUniform(const std::string name, int* values, int count) override {}
@@ -42,6 +50,7 @@ public:
 
 private:
     std::string m_Name = "Fake";
+    std::unordered_map<std::string, std::vector<float>> m_UniformBuffers;
 
     std::unordered_map<std::string, Thane::ShaderBuffer> m_Buffers;
     std::unordered_map<std::string, Thane::ShaderResourceDeclaration> m_Textures;

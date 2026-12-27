@@ -18,9 +18,13 @@ layout (binding = 0) uniform Camera
 
 layout (std140, binding = 4) uniform Material
 {
-	float Time;
 	float Strength;
 	float Speed;
+};
+
+layout (std140, binding = 5) uniform SceneTime
+{
+	float u_SceneTime;
 };
 
 struct VertexOutput
@@ -75,7 +79,7 @@ void main()
 
     // Only the top edge moves; each sprite gets its own phase from its position
     float top = a_QuadIndexPos.y + 0.5;
-    world.x += sin(Time * Speed + a_Translation.x * 1.7) * Strength * top;
+    world.x += sin(u_SceneTime * Speed + a_Translation.x * 1.7) * Strength * top;
 
     gl_Position = world * u_ViewProjection;
 }

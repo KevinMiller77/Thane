@@ -158,6 +158,7 @@ namespace Thane{
 		using ShaderReloadedCallback = std::function<void()>;
 		
 		virtual void AddShaderReloadedCallback(const ShaderReloadedCallback& callback) = 0;
+        virtual bool HasUniformBuffer(const std::string& name) const = 0;
         virtual void SetUniformBuffer(const std::string& name, const void* data, uint32_t size) = 0;
         
         virtual void SetUniform(const std::string name, const int& value) = 0;

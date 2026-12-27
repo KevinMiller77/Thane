@@ -2,11 +2,18 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include <Core/ThaneCommon.h>
 #include <Graphics/Material.h>
+#include <Graphics/Renderer.h>
 
 #include "fake_shader.h"
 
 using namespace Thane;
+
+namespace {
+    Str( SceneTime );
+    Str( AppTime   );
+}
 
 static Ref<FakeShader> WindShader() {
     Ref<FakeShader> shader = CreateRef<FakeShader>();
@@ -16,6 +23,35 @@ static Ref<FakeShader> WindShader() {
     shader->AddValue("Color", ShaderUniformType::Vec4, 16);
 
     return shader;
+}
+
+TEST_SUITE("Shader time") {
+    TEST_CASE("A shader gets the times it declares, each by its own name") {
+        Ref<FakeShader> both = CreateRef<FakeShader>(), onlyApp = CreateRef<FakeShader>();
+        both->AddUniformBuffer(Str::SceneTime);
+        both->AddUniformBuffer(Str::AppTime);
+        onlyApp->AddUniformBuffer(Str::AppTime);
+
+        Renderer::SetSceneTime(3.0);
+        Renderer::BindTimes(both);
+        float before = both->GetUniformBuffer(Str::AppTime)[0];
+        CHECK(both->GetUniformBuffer(Str::SceneTime) == std::vector { 3.0f });
+
+        Renderer::AddAppTime(0.5f);
+        Renderer::SetSceneTime(0.0);
+        Renderer::BindTimes(both);
+        Renderer::BindTimes(onlyApp);
+        CHECK(both->GetUniformBuffer(Str::SceneTime) == std::vector { 0.0f });
+        CHECK(both->GetUniformBuffer(Str::AppTime) == std::vector { before + 0.5f });
+        CHECK(onlyApp->GetUniformBuffer(Str::AppTime) == std::vector { before + 0.5f });
+    }
+
+    TEST_CASE("Any other shader is left alone") {
+        Ref<FakeShader> shader = CreateRef<FakeShader>();
+        Renderer::BindTimes(shader);
+        CHECK_FALSE(shader->HasUniformBuffer(Str::SceneTime));
+        CHECK_FALSE(shader->HasUniformBuffer(Str::AppTime));
+    }
 }
 
 TEST_SUITE("Material") {

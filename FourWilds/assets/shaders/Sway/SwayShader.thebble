@@ -10,14 +10,12 @@ Data:
     Parameters:
       Speed: Float
       Strength: Float
-      Time: Float
     Textures:
       - u_Textures
   .metal:
-    CodeHash: d64e2f282335a0bf75677abde7662330fdffff6296e7b37cc79b3a03fe59d92c
+    CodeHash: ed79fea116f648e702a795c290512d3304dec9d211bcbe722d523cfca8ccc728
     Parameters:
       Speed: Float
       Strength: Float
-      Time: Float
     Textures:
       - u_Textures

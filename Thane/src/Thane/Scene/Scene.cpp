@@ -755,6 +755,7 @@ namespace Thane {
 			return;
 		}
 
+		m_SecondsPlayed += ts;
 		MatchWindowSize();
 
 		const Application* app = Application::Get();
@@ -796,6 +797,8 @@ namespace Thane {
 		MatchWindowSize();
 		m_Registry.view<CameraComponent>().each([this](auto entity, auto& camera) { FitToViewport(camera); });
 		PlaceMainCamera();
+
+		Renderer::SetSceneTime(m_SecondsPlayed);
 
 		PreparePostPasses();
 		bool drawsPostEffects = !m_PostEffects.empty() && m_PostPasses[0];

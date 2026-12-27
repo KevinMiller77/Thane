@@ -414,6 +414,7 @@ namespace Thane {
                     {
                         THN_PROFILE_SCOPE("Update");
                         Renderer2D::BeginFrame();
+                        Renderer::AddAppTime(ts);
                         OnFixedUpdate(ts);
                         OnUpdate(ts);
                         DrawAll();

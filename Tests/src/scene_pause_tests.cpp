@@ -95,6 +95,20 @@ TEST_SUITE("Scene pause") {
         CHECK(game.GetBallX() > x);
     }
 
+    TEST_CASE("The time of a scene stands still too") {
+        PausedScene game;
+        game.Scene.OnPlay();
+        CHECK(game.Scene.GetSecondsPlayed() == 0.0f);
+
+        game.RunFrame();
+        game.RunFrame();
+        CHECK(game.Scene.GetSecondsPlayed() == doctest::Approx(s_Frame * 2.0f));
+
+        game.Scene.SetPaused(true);
+        game.RunFrame();
+        CHECK(game.Scene.GetSecondsPlayed() == doctest::Approx(s_Frame * 2.0f));
+    }
+
     TEST_CASE("A script added in a pause starts after it") {
         PausedScene game;
         game.Scene.OnPlay();

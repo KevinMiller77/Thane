@@ -12,9 +12,6 @@ using namespace Thane;
 Str( Player );
 Str( Camera );
 
-Str( SwayMaterial );
-Str( Time         );
-
 static void SaveGame() {
     Saves::Write(Application::Get()->GetProject().StartSave);
 }
@@ -28,10 +25,6 @@ static void StartOver() {
 class GameLayer : public Layer, public EventListener<SceneEntered>, public TriggeredListener<Str::Pause> {
 public:
     GameLayer() : Layer("GameLayer") {}
-
-    void OnAttach() override {
-        m_Sway = AssetManager::Load<Material>(Str::SwayMaterial);
-    }
 
     void OnDetach() override {
         SaveGame();
@@ -51,14 +44,6 @@ public:
         AppStates::Push(CreateRef<Pause::Paused>());
     }
 
-    void OnUpdate(float ts) override {
-        if (Scenes::IsPaused())
-            return;
-
-        m_Time += ts;
-        m_Sway->Set(Str::Time, m_Time);
-    }
-
     void OnPlatformEvent(Event& event) override {
         EventDispatcher(event).Dispatch<KeyPressedEvent>([](KeyPressedEvent& key) {
             if (key.GetKeyCode() == (int)KeyCode::F1 && key.GetRepeatCount() == 0)
@@ -70,10 +55,6 @@ public:
             return false;
         });
     }
-
-private:
-    Ref<Material> m_Sway;
-    float m_Time = 0.0f;
 };
 
 static ApplicationSpecification GameSpec() {

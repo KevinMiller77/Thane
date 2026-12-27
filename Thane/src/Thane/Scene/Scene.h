@@ -57,6 +57,7 @@ namespace Thane{
 
         void SetPaused(bool isPaused);
         bool IsPaused() const { return m_IsPaused; }
+        double GetSecondsPlayed() const { return m_SecondsPlayed; }
 
         void OnFixedUpdateRuntime(float dt);
         void OnUpdateRuntime(float ts);
@@ -157,6 +158,7 @@ namespace Thane{
 
         bool m_Playing = false;
         bool m_IsPaused = false;
+        double m_SecondsPlayed = 0.0;
         bool m_HasNewScripts = false;
         uint64_t m_LastStartOrder = 0;
         ScriptsByStart m_ScriptsWithUpdate;

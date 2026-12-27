@@ -233,8 +233,10 @@ namespace Thane{
 		}
 
 		// A material shader may have reused the camera's slot
-		if (shader->GetShaderBuffers().count(ShaderUniforms::Camera))
+		if (shader->HasUniformBuffer(ShaderUniforms::Camera))
 			shader->SetUniformBuffer(ShaderUniforms::Camera, s_2DData.viewProj.elements, sizeof(Vec4f) * 4);
+
+		Renderer::BindTimes(shader);
 
 		if (s_2DData.CurrentMaterial)
 			s_2DData.CurrentMaterial->Bind();
