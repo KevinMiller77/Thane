@@ -82,6 +82,29 @@ TEST_SUITE("Entity") {
         CHECK_FALSE(child.GetParent());
     }
 
+    TEST_CASE("A child is put to a place in the world, whatever its parents do") {
+        Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
+        Entity parent = scene->CreateEntity(), child = scene->CreateEntity();
+        child.SetParent(parent);
+
+        TransformComponent& around = parent.GetComponent<TransformComponent>();
+        around.Translation = { 10.0f, 0.0f, 0.0f };
+        around.Rotation.Z = MATH_PI * 0.5f;
+        around.Scale = { 2.0f, 2.0f, 1.0f };
+
+        for (bool inheritsScale : { true, false }) {
+            child.GetComponent<TransformComponent>().InheritScale = inheritsScale;
+            child.SetWorldTranslation({ 10.0f, 4.0f, 1.0f });
+            CHECK(Vec3f::Magnitude(child.GetWorldTransform().Translation - Vec3f(10.0f, 4.0f, 1.0f)) < 0.0001f);
+            CHECK(child.GetComponent<TransformComponent>().Translation.X == doctest::Approx(inheritsScale ? 2.0f : 4.0f));
+        }
+
+        around.Scale.Z = 0.0f;
+        child.GetComponent<TransformComponent>().InheritScale = true;
+        child.SetWorldTranslation({ 10.0f, 2.0f, 5.0f });
+        CHECK(Vec3f::Magnitude(child.GetComponent<TransformComponent>().Translation - Vec3f(1.0f, 0.0f, 1.0f)) < 0.0001f);
+    }
+
     TEST_CASE("A child can shrink to nothing, and it can be mirrored") {
         Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
         Entity hero = scene->CreateEntity("Hero");

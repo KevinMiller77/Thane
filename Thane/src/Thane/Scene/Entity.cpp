@@ -64,6 +64,23 @@ namespace Thane{
 		return world;
 	}
 
+	// Along an axis in which the parent has no size, it stays where it is
+	static Vec3f GetPlaceSeenFromParent(Entity entity, const Vec3f& placeInWorld)
+	{
+		Entity parent = entity.GetParent();
+		if (!parent)
+			return placeInWorld;
+
+		const TransformComponent& around = parent.GetComponent<TransformComponent>();
+		Vec3f place = Quat(around.Rotation).Conjugate().Rotate(GetPlaceSeenFromParent(parent, placeInWorld) - around.Translation);
+
+		const TransformComponent& own = entity.GetComponent<TransformComponent>();
+		for (int i = 0; i < 3 && own.InheritScale; i++)
+			place[i] = around.Scale[i] != 0.0f ? place[i] / around.Scale[i] : own.Translation[i];
+
+		return place;
+	}
+
     Entity::Entity(entt::entity handle, Thane::Scene* scene)
 		: EntityHandle(handle), ParentScene(scene) {}
 
@@ -157,6 +174,11 @@ namespace Thane{
 	TransformComponent Entity::GetDrawnTransform() const
 	{
 		return GetInWorld(*this, &GetDrawn);
+	}
+
+	void Entity::SetWorldTranslation(const Vec3f& place) const
+	{
+		GetComponent<TransformComponent>().Translation = GetPlaceSeenFromParent(*this, place);
 	}
 
 	Entity Entity::GetParent() const

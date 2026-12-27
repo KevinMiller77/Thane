@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Core/PlatformInfo.h>
+#include <Core/ThaneInternal.h>
 #include <entt/entt.hpp>
 #include <string>
 #include "Scene.h"
@@ -98,6 +99,10 @@ namespace Thane{
 		{
 			return !(*this == other);
 		}
+
+	THANE_INTERNAL:
+		void SetWorldTranslation(const Vec3f& place) const;
+
 	private:
 		UsedNames& GetSiblingNames() const;
 		void TakeFreeName(const std::string& wanted);
