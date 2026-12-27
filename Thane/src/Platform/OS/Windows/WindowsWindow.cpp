@@ -128,6 +128,10 @@ namespace Thane{
                     KeyPressedEvent event((int)*key, s_KeyRepeats);
                     winRef->data.EventCallback(event);
                 }
+
+                const bool isAltF4 = msg == WM_SYSKEYDOWN && wParam == VK_F4;
+                if (isAltF4)
+                    return DefWindowProc(hWnd, msg, wParam, lParam);
                 break;
             } 
             case WM_SYSKEYUP:
