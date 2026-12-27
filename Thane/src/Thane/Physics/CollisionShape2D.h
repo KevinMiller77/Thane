@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include <Math/Math.h>
@@ -31,5 +32,8 @@ namespace YAML {
     struct convert<Thane::CollisionShape2D> {
         static Node encode(const Thane::CollisionShape2D& shape);
         static bool decode(const Node& node, Thane::CollisionShape2D& shape);
+
+        static std::vector<std::string> GetFieldNames();
+        static bool ReadShapeWithoutCheck(const Node& node, Thane::CollisionShape2D& shape);
     };
 }

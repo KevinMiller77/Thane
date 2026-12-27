@@ -10,6 +10,7 @@
 #include <Asset/AssetTypes.h>
 #include <Asset/BinaryAssetFile.h>
 #include <Core/ThaneCommon.h>
+#include <Storage/FieldsYAML.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 #include <Utils/TextYAML.h>
@@ -280,6 +281,7 @@ namespace Thane {
 
             asset->m_FilePath = path;
 
+            OtherFileScope scope;
             if (!asset->Deserialize(root[Str::Data], header->TypeVersion) ||
                 !asset->DeserializeChunks(std::move(chunks), header->TypeVersion)) {
                 LogError(path, "has data that isn't a valid " + header->Type);

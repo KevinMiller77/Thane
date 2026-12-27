@@ -99,6 +99,7 @@ namespace Thane {
             return;
 
         try {
+            OtherFileScope scope;
             part.Load(part.Object.get(), data->second);
         } catch (const YAML::Exception& error) {
             LOG_ERR("[Storage] The part %s is broken, so it starts empty: %s\n", part.Name.c_str(), error.what());

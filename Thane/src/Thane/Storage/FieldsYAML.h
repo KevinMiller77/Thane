@@ -4,10 +4,12 @@
 #include <array>
 #include <concepts>
 #include <exception>
+#include <map>
 #include <string>
 #include <string_view>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 #include <yaml-cpp/yaml.h>
 
@@ -99,7 +101,33 @@ namespace Thane {
         std::string m_Outer;
     };
 
+    inline bool s_ReportsUnknownFields = false;
+
+    class ReportUnknownFieldsScope {
+    public:
+        ReportUnknownFieldsScope() : m_Outer(std::exchange(s_ReportsUnknownFields, true)) {}
+        ~ReportUnknownFieldsScope() { s_ReportsUnknownFields = m_Outer; }
+
+    private:
+        bool m_Outer;
+    };
+
+    class OtherFileScope {
+    public:
+        OtherFileScope() : m_OuterField(std::exchange(s_LoadedField, {})), m_OuterReports(std::exchange(s_ReportsUnknownFields, false)) {}
+
+        ~OtherFileScope() {
+            s_LoadedField = m_OuterField;
+            s_ReportsUnknownFields = m_OuterReports;
+        }
+
+    private:
+        std::string m_OuterField;
+        bool m_OuterReports;
+    };
+
     void WarnAboutUnknownValue(const YAML::Node& saved, std::string_view type);
+    void ReportUnknownFields(const YAML::Node& saved, std::string_view type, const std::vector<std::string>& names, const std::map<std::string, std::string>& renamed);
 
     template<typename T>
     YAML::Node SaveEnum(T value) {
@@ -258,6 +286,9 @@ namespace Thane {
         } else if constexpr (HasFields<T>) {
             if (!saved.IsMap())
                 throw YAML::TypedBadConversion<T>(saved.Mark());
+
+            if (s_ReportsUnknownFields)
+                ReportUnknownFields(saved, GetCompilerTypeName<T>(), GetSavedNames<T>(), s_RenamedFields<T>);
 
             VisitSavedFields(value, [&](std::string_view name, auto& field) {
                 const YAML::Node data = FindSavedField<T>(saved, std::string(name));

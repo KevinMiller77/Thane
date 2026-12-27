@@ -6,6 +6,7 @@
 
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
+#include <Storage/FieldsYAML.h>
 #include <Utils/EnumNames.h>
 
 namespace Thane {
@@ -90,6 +91,17 @@ namespace YAML {
     }
 
     bool convert<CollisionShape2D>::decode(const Node& node, CollisionShape2D& shape) {
+        if (s_ReportsUnknownFields)
+            ReportUnknownFields(node, GetCompilerTypeName<CollisionShape2D>(), GetFieldNames(), {});
+
+        return ReadShapeWithoutCheck(node, shape);
+    }
+
+    std::vector<std::string> convert<CollisionShape2D>::GetFieldNames() {
+        return { Str::Type, Str::Points, Str::Radius };
+    }
+
+    bool convert<CollisionShape2D>::ReadShapeWithoutCheck(const Node& node, CollisionShape2D& shape) {
         shape.Points = node[Str::Points].as<std::vector<Vec2f>>();
         shape.Radius = node[Str::Radius].as<float>(0.0f);
 

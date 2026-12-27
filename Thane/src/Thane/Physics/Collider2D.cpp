@@ -3,6 +3,7 @@
 #include <yaml-cpp/yaml.h>
 
 #include <Core/ThaneCommon.h>
+#include <Storage/FieldsYAML.h>
 #include <Utils/Logging.h>
 #include <Utils/TextYAML.h>
 #include <Utils/UsedNames.h>
@@ -47,11 +48,17 @@ namespace YAML {
     }
 
     bool convert<Collider2D>::decode(const Node& node, Collider2D& collider) {
+        if (s_ReportsUnknownFields) {
+            std::vector<std::string> names = convert<CollisionShape2D>::GetFieldNames();
+            names.insert(names.end(), { Str::Name, Str::Tag, Str::Enabled });
+            ReportUnknownFields(node, GetCompilerTypeName<Collider2D>(), names, {});
+        }
+
         collider.Name = ReadText(node[Str::Name]);
         collider.Tag = ReadText(node[Str::Tag]);
         collider.Enabled = node[Str::Enabled].as<bool>(true);
 
-        return convert<CollisionShape2D>::decode(node, collider.Shape);
+        return convert<CollisionShape2D>::ReadShapeWithoutCheck(node, collider.Shape);
     }
 
     Node convert<std::vector<Collider2D>>::encode(const std::vector<Collider2D>& colliders) {
