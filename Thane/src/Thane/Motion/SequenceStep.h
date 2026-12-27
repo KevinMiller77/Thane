@@ -38,4 +38,23 @@ namespace Thane {
         OwnedFunction<void()> m_Function;
         bool m_IsDone = false;
     };
+
+    class WaitStep : public SequenceStep {
+    public:
+        static constexpr char Name[] = "Wait";
+
+        explicit WaitStep(float seconds) : m_Seconds(seconds), m_SecondsLeft(seconds) {}
+
+        const char* GetName() const override { return Name; }
+
+        void Begin(bool isFrameOver) override { m_SecondsLeft = m_Seconds; }
+        void Advance(double seconds, bool isFrameOver) override { m_SecondsLeft -= seconds; }
+
+        bool IsDone() const override { return m_SecondsLeft <= 0.0; }
+        double GetSecondsLeft() const override { return m_SecondsLeft; }
+
+    private:
+        float m_Seconds;
+        double m_SecondsLeft;
+    };
 }

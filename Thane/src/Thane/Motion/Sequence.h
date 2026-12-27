@@ -20,6 +20,7 @@ namespace Thane {
         Sequence() = default;
 
         Sequence& Do(const std::function<void()>& function);
+        Sequence& Wait(float seconds);
 
         int GetStep() const;
 

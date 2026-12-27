@@ -1,5 +1,8 @@
 #include "Sequence.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <Scene/RunningScript.h>
 #include <Utils/Logging.h>
 
@@ -47,6 +50,22 @@ namespace Thane {
         if (const OwnedFunction<void()> owned = Own(function, DoStep::Name))
             m_Sequence->Add(CreateRef<DoStep>(owned));
 
+        return *this;
+    }
+
+    Sequence& Sequence::Wait(float seconds) {
+        if (!CanAdd(WaitStep::Name))
+            return *this;
+
+        if (!std::isfinite(seconds)) {
+            LOG_ERR("[Motion] Wait is given %.2f seconds, so the sequence goes on without it\n", seconds);
+            return *this;
+        }
+
+        if (seconds < 0.0f)
+            LOG_ERR("[Motion] Wait is given %.2f seconds. A time can't be negative, so it is taken as 0\n", seconds);
+
+        m_Sequence->Add(CreateRef<WaitStep>(std::max(seconds, 0.0f)));
         return *this;
     }
 }
