@@ -1,6 +1,9 @@
 #include "KnownVariables.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <limits>
 #include <set>
 
 #include <Events/Events.h>
@@ -21,6 +24,7 @@ namespace Thane {
     static std::set<std::string> s_ReportedNames;
     static std::set<std::string> s_NamesAwayFromHome;
     static std::set<std::string> s_OldNames;
+    static std::set<std::string> s_NamesWithoutScene;
 
     // A game without such a table is no mistake
     bool KnownVariables::HasList() {
@@ -81,20 +85,51 @@ namespace Thane {
         return usual;
     }
 
+    // Without a scene it is that of the active one. Null if there is none
+    Variables* KnownVariables::FindHome(const KnownVariable& variable, const std::string& scene) {
+        if (variable.Home.Reach == Reach::EveryScene)
+            return &Storage::Get(variable.Home.Lifetime).GetValues();
+
+        const std::string& sceneName = scene.empty() ? Scenes::GetCurrentName() : scene;
+        return sceneName.empty() ? nullptr : &Storage::GetForScene(sceneName, variable.Home.Lifetime).GetValues();
+    }
+
     // Nothing if it isn't listed or has no default. Without a scene it is that of the active one
     std::optional<Variables::Value> KnownVariables::GetValue(const std::string& name, const std::string& scene) {
         const KnownVariable* variable = Find(name);
         if (!variable || !variable->Default)
             return std::nullopt;
 
-        if (variable->Home.Reach == Reach::EveryScene)
-            return GetUsableValue(name, *variable->Default, Storage::Get(variable->Home.Lifetime).GetValues().FindValue(name));
+        const Variables* home = FindHome(*variable, scene);
+        return home ? GetUsableValue(name, *variable->Default, home->FindValue(name)) : variable->Default;
+    }
 
-        const std::string& sceneName = scene.empty() ? Scenes::GetCurrentName() : scene;
-        if (sceneName.empty())
-            return variable->Default;
+    // Does nothing if it isn't listed, or if the value has another kind. Who loaded the file has reported that
+    void KnownVariables::SetValue(const std::string& name, const std::string& scene, const Variables::Value& value) {
+        const KnownVariable* variable = Find(name);
+        const std::optional<Variables::Value> converted = variable && variable->Default ? ConvertToKind(value, *variable->Default) : std::nullopt;
+        if (!converted)
+            return;
 
-        return GetUsableValue(name, *variable->Default, Storage::GetForScene(sceneName, variable->Home.Lifetime).GetValues().FindValue(name));
+        if (Variables* home = FindHome(*variable, scene))
+            home->Set(name, *converted);
+        else if (s_NamesWithoutScene.insert(name).second)
+            LOG_WRN("[Storage] %s belongs to a scene, but none is active, so it isn't set\n", name.c_str());
+    }
+
+    // A whole number stops at the largest one there is, or it would start again below zero
+    void KnownVariables::AddToValue(const std::string& name, const std::string& scene, const Variables::Value& amount) {
+        const std::optional<Variables::Value> value = GetValue(name, scene);
+        const std::optional<Variables::Value> converted = value ? ConvertToKind(amount, *value) : std::nullopt;
+        if (!converted)
+            return;
+
+        if (const int* whole = std::get_if<int>(&*value)) {
+            const int64_t sum = (int64_t)*whole + std::get<int>(*converted);
+            SetValue(name, scene, (int)std::clamp<int64_t>(sum, (std::numeric_limits<int>::min)(), (std::numeric_limits<int>::max)()));
+        } else if (const float* number = std::get_if<float>(&*value)) {
+            SetValue(name, scene, *number + std::get<float>(*converted));
+        }
     }
 
     static std::string DescribeHome(const StorageHome& home) {
@@ -201,5 +236,6 @@ namespace Thane {
         s_ReportedNames.clear();
         s_NamesAwayFromHome.clear();
         s_OldNames.clear();
+        s_NamesWithoutScene.clear();
     }
 }

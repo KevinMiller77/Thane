@@ -106,6 +106,44 @@ TEST_SUITE("KnownVariable") {
         Scenes::Shutdown();
     }
 
+    TEST_CASE("A file sets one and adds to it in its home, and does nothing with a wrong name or kind") {
+        Project project("    Gold: { Default: 3 }\n    BestLap: { Default: 0.5, Home: { Lifetime: Profile } }\n    Lever: { Default: false, Home: { Reach: ThisScene } }\n    Job: { Default: Open }\n    Broken: {}\n");
+        KnownVariables::GetDefaults();
+        const ErrorLog log;
+
+        KnownVariables::AddToValue(Str::Gold, "", -20);
+        CHECK(Read(Str::Gold) == Variables::Value(-17));
+        KnownVariables::SetValue(Str::Gold, "", 5.0f);
+        CHECK(Read(Str::Gold) == Variables::Value(5));
+        KnownVariables::AddToValue(Str::Gold, "", 2147483647);
+        CHECK(Read(Str::Gold) == Variables::Value(2147483647));
+        KnownVariables::SetValue(Str::Gold, "", -2147483647);
+        KnownVariables::AddToValue(Str::Gold, "", -20);
+        CHECK(Read(Str::Gold) == Variables::Value(-2147483647 - 1));
+
+        KnownVariables::AddToValue("BestLap", "", 1);
+        CHECK(Storage::Get(Lifetime::Profile).GetValues().Get("BestLap", 0.0f) == 1.5f);
+        KnownVariables::SetValue("Lever", Str::Cave, true);
+        CHECK(Read("Lever", Str::Cave) == Variables::Value(true));
+        CHECK(Read("Lever", Str::Lake) == Variables::Value(false));
+
+        const WarningLog warnings;
+        for (int i = 0; i < 2; i++)
+            KnownVariables::SetValue("Lever", "", true);
+        REQUIRE(warnings.Warnings.size() == 1);
+        CHECK(warnings.Warnings[0].find("Lever belongs to a scene, but none is active, so it isn't set") != std::string::npos);
+        CHECK_FALSE(Storage::Get(Lifetime::Playthrough).GetValues().Has("Lever"));
+
+        KnownVariables::SetValue("Job", "", 5);
+        KnownVariables::AddToValue("Job", "", 5);
+        KnownVariables::AddToValue("Broken", "", 5);
+        KnownVariables::SetValue("Silver", "", 5);
+        CHECK(Read("Job") == Variables::Value(std::string("Open")));
+        CHECK_FALSE(Storage::Get(Lifetime::Playthrough).GetValues().Has("Silver"));
+        CHECK_FALSE(Storage::Get(Lifetime::Playthrough).GetValues().Has("Broken"));
+        CHECK(log.Errors.empty());
+    }
+
     TEST_CASE("A stored value of another kind is one error, and gives the default. A whole number is a number too") {
         Project project("    Gold: { Default: 3 }\n    BestLap: { Default: 0.0 }\n");
         ErrorLog log;

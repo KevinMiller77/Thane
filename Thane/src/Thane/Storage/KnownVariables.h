@@ -13,6 +13,9 @@ namespace Thane {
         static bool IsListed(const std::string& name) { return Find(name) != nullptr; }
         static std::map<std::string, std::optional<Variables::Value>> GetDefaults();
         static std::optional<Variables::Value> GetValue(const std::string& name, const std::string& scene);
+        static void SetValue(const std::string& name, const std::string& scene, const Variables::Value& value);
+        static void AddToValue(const std::string& name, const std::string& scene, const Variables::Value& amount);
+
         static void OnChange(const StorageHome& home, const std::string& name, const Variables::Value* before, const Variables::Value* now);
 
         static void SendChangesAfter(const std::function<void()>& replace);
@@ -27,6 +30,7 @@ namespace Thane {
 
         static bool HasList();
         static const KnownVariable* Find(const std::string& name);
+        static Variables* FindHome(const KnownVariable& variable, const std::string& scene);
         static ChangedValues GetChangedValues();
         static Variables::Value GetUsableValue(const std::string& name, const Variables::Value& usual, const Variables::Value* value);
     };
