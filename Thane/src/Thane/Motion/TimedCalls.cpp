@@ -23,8 +23,8 @@ namespace Thane {
         };
     }
 
-    TimedCall::TimedCall(float seconds, const OwnedFunction<void()>& function, const Ref<ScriptOwner>& owner)
-        : TimedTask(owner), m_Seconds(seconds), m_SecondsLeft(seconds), m_Function(function) {}
+    TimedCall::TimedCall(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options, const Ref<ScriptOwner>& owner)
+        : TimedTask(owner), m_Seconds(seconds), m_Function(function), m_Options(options), m_SecondsLeft(seconds) {}
 
     float TimedCall::GetProgress() const {
         return m_Seconds > 0.0f ? 1.0f - GetSecondsLeft() / m_Seconds : 1.0f;
@@ -34,7 +34,7 @@ namespace Thane {
         return std::max((float)m_SecondsLeft, 0.0f);
     }
 
-    // When in this frame it is due, from 0 to 1
+    // When in this frame it is due, from 0 to 1. Scenes and the app have frames of different lengths, and this fits both
     double TimedCall::GetPartOfFrame(float frameSeconds) const {
         return frameSeconds > 0.0f ? 1.0 + m_SecondsLeft / frameSeconds : 0.0;
     }
@@ -53,7 +53,7 @@ namespace Thane {
         return false;
     }
 
-    TimeHandle TimedCalls::After(float seconds, const OwnedFunction<void()>& function, const Ref<ScriptOwner>& owner) {
+    TimeHandle TimedCalls::After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options, const Ref<ScriptOwner>& owner) {
         if (!CanCall(function, Str::After))
             return {};
 
@@ -65,7 +65,7 @@ namespace Thane {
         if (seconds < 0.0f)
             LOG_ERR("[Motion] After is given %.2f seconds. A time can't be negative, so it is taken as 0\n", seconds);
 
-        m_Calls.push_back(CreateRef<TimedCall>(std::max(seconds, 0.0f), function, owner));
+        m_Calls.push_back(CreateRef<TimedCall>(std::max(seconds, 0.0f), function, options, owner));
         return TimeHandle(m_Calls.back());
     }
 
@@ -93,15 +93,19 @@ namespace Thane {
     }
 
     // What the functions start isn't looked at before the next frame
-    void TimedCalls::Update(float seconds) {
+    void TimedCalls::Run(std::optional<float> seconds, float appSeconds) {
         RemoveEnded();
 
         std::priority_queue<DueCall, std::vector<DueCall>, std::greater<>> due;
         for (size_t i = 0; i < m_Calls.size(); i++) {
             const Ref<TimedCall>& call = m_Calls[i];
-            call->AddTime(seconds);
+            const std::optional<float> frameSeconds = call->UsesAppTime() ? appSeconds : seconds;
+            if (!frameSeconds)
+                continue;
+
+            call->AddTime(*frameSeconds);
             if (call->IsDue())
-                due.push({ call->GetPartOfFrame(seconds), i, call });
+                due.push({ call->GetPartOfFrame(*frameSeconds), i, call });
         }
 
         while (!due.empty()) {

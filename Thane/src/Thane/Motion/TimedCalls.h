@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <vector>
 
 #include <Core/Ref.h>
@@ -10,13 +11,18 @@
 #include "TimedTask.h"
 
 namespace Thane {
+    struct AfterOptions {
+        bool UsesAppTime = false;
+    };
+
     class TimedCall : public TimedTask {
     THANE_INTERNAL:
-        TimedCall(float seconds, const OwnedFunction<void()>& function, const Ref<ScriptOwner>& owner);
+        TimedCall(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options, const Ref<ScriptOwner>& owner);
 
         float GetProgress() const override;
         float GetSecondsLeft() const override;
 
+        bool UsesAppTime() const { return m_Options.UsesAppTime; }
         bool IsDue() const { return m_SecondsLeft <= 0.0; }
         double GetPartOfFrame(float frameSeconds) const;
 
@@ -28,8 +34,10 @@ namespace Thane {
 
     private:
         float m_Seconds;
-        double m_SecondsLeft;
         OwnedFunction<void()> m_Function;
+        AfterOptions m_Options;
+
+        double m_SecondsLeft;
     };
 
     class TimedCalls {
@@ -41,12 +49,14 @@ namespace Thane {
         TimedCalls& operator=(const TimedCalls&) = delete;
 
     THANE_INTERNAL:
-        TimeHandle After(float seconds, const OwnedFunction<void()>& function, const Ref<ScriptOwner>& owner = nullptr);
+        TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         void StopAll();
 
-        void Update(float seconds);
+        void Update(float seconds, float appSeconds) { Run(seconds, appSeconds); }
+        void UpdateInPause(float appSeconds) { Run(std::nullopt, appSeconds); }
 
     private:
+        void Run(std::optional<float> seconds, float appSeconds);
         void RemoveEnded();
 
         std::vector<Ref<TimedCall>> m_Calls;

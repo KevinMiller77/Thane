@@ -19,7 +19,7 @@ namespace {
 
         std::string RunFrame(float seconds) {
             Heard.clear();
-            Calls.Update(seconds);
+            Calls.Update(seconds, seconds);
 
             return Heard;
         }
@@ -128,10 +128,29 @@ TEST_SUITE("Timed calls") {
         clock.Calls.After(3600.0f, clock.Note('a'));
         constexpr int frames = 3600 * 60;
         for (int i = 0; i < frames - 1; i++)
-            clock.Calls.Update(1.0f / 60.0f);
+            clock.RunFrame(1.0f / 60.0f);
 
         CHECK(clock.Heard.empty());
         CHECK(clock.RunFrame(1.0f / 60.0f) == "a");
+    }
+
+    TEST_CASE("With the app's time it goes on in slow motion and in a pause") {
+        Clock clock;
+        clock.Calls.After(0.5f, clock.Note('s'));
+        clock.Calls.After(1.0f, clock.Note('a'), { .UsesAppTime = true });
+        clock.Calls.After(0.0f, clock.Note('0'));
+
+        SUBCASE("Slow, the order is that of the frame") {
+            clock.Calls.Update(0.5f, 2.0f);
+            CHECK(clock.Heard == "0as");
+        }
+
+        SUBCASE("Paused, the others stand still, also one after 0 seconds") {
+            clock.Calls.UpdateInPause(2.0f);
+            CHECK(clock.Heard == "a");
+            clock.Calls.Update(0.5f, 0.5f);
+            CHECK(clock.Heard == "a0s");
+        }
     }
 
     TEST_CASE("A negative time is an error and taken as 0, and one that isn't a number or has no function is refused") {
