@@ -70,6 +70,12 @@ namespace Thane {
         MarkDirty();
     }
 
+    // By has to be a row of it, as with Speakers in a file
+    void Dialogue::SetSpeakers(const Ref<DataTable>& table) {
+        m_Speakers = table;
+        MarkDirty();
+    }
+
     void Dialogue::SetRemembersLines(bool remembersLines) {
         m_RemembersLines = remembersLines;
         MarkDirty();

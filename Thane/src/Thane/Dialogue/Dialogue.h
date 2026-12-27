@@ -21,6 +21,7 @@ namespace Thane {
 
         DialogueSteps& AddPart(const std::string& name);
         void SetNotes(const std::map<std::string, std::string>& notes);
+        void SetSpeakers(const Ref<DataTable>& table);
         void SetRemembersLines(bool remembersLines);
 
         void Serialize(YAML::Node& data) const override;

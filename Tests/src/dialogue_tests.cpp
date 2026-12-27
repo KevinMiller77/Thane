@@ -239,6 +239,16 @@ TEST_SUITE("Dialogue") {
         REQUIRE(log.Errors.size() == 3);
         CHECK(log.Errors[2].find("the part More, step 2 (Say, By): Enginer isn't a row in the table of the speakers. Did you mean Engineer?") != std::string::npos);
 
+        const Ref<Dialogue> made = CreateRef<Dialogue>();
+        made->SetCodeName("Made");
+        made->SetSpeakers(AssetManager::Load<DataTable>("Cast"));
+        made->AddPart("Start").Say("Enginer", "Box, box.");
+        made->CopyPartsForTalk();
+        REQUIRE(log.Errors.size() == 4);
+        CHECK(log.Errors[3].find("Made, made in code: the part Start, step 1 (Say, By): Enginer isn't a row") != std::string::npos);
+        REQUIRE(AssetManager::Save(made, "Made.thebble"));
+        CHECK(AssetFile::Load<Dialogue>(folder / "assets/Made.thebble")->GetSpeakers().GetID().ToString() == castID);
+
         for (const std::string& id : { missingID, textsID }) {
             const LoadedDialogue noTable("  Speakers: " + id + lines);
             CheckOnly(noTable.Log, id == textsID ? "Texts.thebble" : missingID);
@@ -379,7 +389,7 @@ TEST_SUITE("Dialogue") {
         DialogueSteps& start = made->AddPart("Start");
         made->AddPart("Shop").Send("OpenShop", { { "Page", 2 } }).Step().SendAndWait("WalkOver").Step().End();
         start.Say("Engineer", "Box, box.").Once(Once::Run).Seconds(2.5f)
-            .Answers({ Answer("I come in.").Set("PitStop", true).Set("Job", "Done").Then(DialogueSteps().Say("Good.")), Answer("I stay out.").If("Laps", Compare::Less, 3).If("Rain", false).If("Laps", Compare::Greater, 0).Reason("No tires left."),
+            .Answers({ Answer("I come in.").Set("PitStop", true).Set("Job", "Done").Then(DialogueSteps().Say("Good.")), Answer("I stay out.").If("Laps", Compare::Less, 3).If("Rain", false).If("Laps", Compare::Greater, 0).OrIf("Job", "Done").If("Gold", Compare::NotEqual, 0).Reason("No tires left."),
                        Answer("Pay.").Name("Pay").Once(Once::ThisTalk).Notes({ { "Icon", "Coin" } }).Add("Gold", -5).Add("Gold", -5).Send("Paid", { { "Sum", 10 } }).JumpTo("Shop", madeID), Answer("Wait.").SendAndWait("Sit").Visit("Shop") })
             .Then(DialogueSteps().Say("Rich!")).Else(DialogueSteps().Say("Poor.")).If("Job", "Done")
             .OneOf({ DialogueSteps().Say("A"), DialogueSteps().Say("B").Step().JumpTo("Shop") }, PickOrder::Next).Name("Hints")
@@ -393,7 +403,7 @@ TEST_SUITE("Dialogue") {
       - { By: Engineer, Say: "Box, box.", Once: Run, Seconds: 2.5 }
       - Answers:
           - { Say: I come in., Set: { PitStop: true, Job: Done }, Then: [{ Say: Good. }] }
-          - { Say: I stay out., If: { Laps: ["< 3", "> 0"], Rain: false }, Reason: No tires left. }
+          - { Say: I stay out., If: [{ Laps: ["< 3", "> 0"], Rain: false }, { Job: Done, Gold: "!= 0" }], Reason: No tires left. }
           - { Name: Pay, Once: ThisTalk, Say: Pay., Add: { Gold: -10 }, Send: Paid, Values: { Sum: 10 }, JumpTo: { Dialogue: )" + madeID.ToString() + R"(, Part: Shop }, Notes: { Icon: Coin } }
           - { Say: Wait., Send: Sit, Waits: true, Visit: Shop }
       - { If: { Job: Done }, Then: [{ Say: Rich! }], Else: [{ Say: Poor. }] }

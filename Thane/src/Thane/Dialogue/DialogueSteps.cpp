@@ -34,6 +34,18 @@ namespace Thane {
     }
 
     template<typename T>
+    T& StepWords<T>::OrIf(const std::string& name, const Variables::Value& value) {
+        return OrIf(name, Compare::Equal, value);
+    }
+
+    // One of a list in a file. What follows it with If belongs to this one
+    template<typename T>
+    T& StepWords<T>::OrIf(const std::string& name, Compare op, const Variables::Value& value) {
+        UseAgain(GetThis().GetLast(), Str::If).If.AddOr(name, op, value);
+        return GetThis();
+    }
+
+    template<typename T>
     T& StepWords<T>::Once(Thane::Once once) {
         Use(GetThis().GetLast(), Str::Once).Once = once;
         return GetThis();

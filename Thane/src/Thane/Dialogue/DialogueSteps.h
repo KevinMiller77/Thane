@@ -21,6 +21,8 @@ namespace Thane {
     public:
         T& If(const std::string& name, const Variables::Value& value);
         T& If(const std::string& name, Compare op, const Variables::Value& value);
+        T& OrIf(const std::string& name, const Variables::Value& value);
+        T& OrIf(const std::string& name, Compare op, const Variables::Value& value);
         T& Once(Thane::Once once);
         T& Name(const std::string& name);
         T& Notes(const std::map<std::string, std::string>& notes);

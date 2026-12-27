@@ -67,13 +67,17 @@ namespace Thane {
         return m_OneOf.empty() || std::any_of(m_OneOf.begin(), m_OneOf.end(), [](const AllOf& all) { return all.empty(); });
     }
 
-    // It has to be true too, beside each of those that are there
+    // It has to be true too, beside those since the last AddOr
     void Conditions::Add(const std::string& name, Compare op, const Variables::Value& value) {
         if (m_OneOf.empty())
             m_OneOf.emplace_back();
 
-        for (AllOf& all : m_OneOf)
-            all.push_back({ name, op, value });
+        m_OneOf.back().push_back({ name, op, value });
+    }
+
+    // It is enough if this one is true, or what was there before
+    void Conditions::AddOr(const std::string& name, Compare op, const Variables::Value& value) {
+        m_OneOf.push_back({ { name, op, value } });
     }
 
     // Empty if a file can keep all of them. Add takes what Load refuses

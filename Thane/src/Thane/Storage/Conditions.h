@@ -33,6 +33,7 @@ namespace Thane {
         std::string DescribeWrongKind(const std::string& name, const Variables::Value& value) const;
 
         void Add(const std::string& name, Compare op, const Variables::Value& value);
+        void AddOr(const std::string& name, Compare op, const Variables::Value& value);
         std::string FindSaveProblem() const;
 
         void Save(YAML::Node& data) const;
