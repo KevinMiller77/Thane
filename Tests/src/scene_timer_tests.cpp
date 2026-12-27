@@ -49,6 +49,8 @@ namespace {
         }
     };
 
+    struct Going {};
+
     class PauseMenu : public AppState {
     public:
         PauseMenu() { PausesBelow = true; }
@@ -221,6 +223,43 @@ TEST_SUITE("Scene timers") {
         CHECK_FALSE(ofScene.IsRunning());
         CHECK_FALSE(ofApp.IsRunning());
         CHECK(Game::RunFrame(5.0f).empty());
+    }
+
+    TEST_CASE("While the scene is left it is an error to start something, and once it was left all of it waits for the next OnPlay") {
+        Game game;
+        Scene& scene = Game::GetScene();
+        Entity hero = Game::AddHero(), ship = scene.CreateEntity("Ship");
+        const Ref<Dialogue> smith = CreateRef<Dialogue>();
+        smith->SetCodeName("Smith");
+        smith->AddPart("Start").Say("Hi");
+        Game::RunFrame(0.0f);
+
+        const auto startAll = [&] {
+            return std::vector<bool> {
+                scene.After(0.5f, Note('a')).IsRunning(), scene.Every(0.5f, Note('e'), { .Times = 1 }).IsRunning(), scene.Animate([](float) {}, { .Seconds = 0.5f, .OnDone = Note('v') }).IsRunning(),
+                scene.StartSequence().Wait(0.5f).Do(Note('q')).IsRunning(), scene.StartDialogue(smith).IsRunning(), scene.MoveTo(ship, { 1.0f, 0.0f, 0.0f }, { .Speed = 1.0f }).IsRunning()
+            };
+        };
+
+        std::vector<bool> whileLeft;
+        const Listener hears = Events::Listen<Going>([&](const Going&) { whileLeft = startAll(); });
+        hero.GetScript<Hero>()->OnEnd = [] { Events::Send(Going()); };
+        {
+            const ErrorLog log;
+            scene.OnStop();
+            CHECK(whileLeft == std::vector<bool>(6, false));
+            REQUIRE(log.Errors.size() == 6);
+            CHECK(log.Errors[0].find("After is called while the scene") != std::string::npos);
+            CHECK(log.Errors[4].find("StartDialogue is called while the scene") != std::string::npos);
+        }
+
+        CHECK(startAll() == std::vector<bool>(6, true));
+        hero.RemoveComponent<NativeScriptComponent>();
+        scene.OnPlay();
+        Game::RunFrame(0.0f);
+        CHECK(Game::RunFrame(0.75f) == "aevq");
+        CHECK(ship.GetComponent<TransformComponent>().Translation.X > 0.0f);
+        Dialogues::Shutdown();
     }
 
     TEST_CASE("One whose function comes from a script isn't called when the script is gone") {

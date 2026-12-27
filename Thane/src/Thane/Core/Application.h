@@ -10,7 +10,7 @@
 #include <Core/Ref.h>
 #include <Core/FramePacer.h>
 #include <Dialogue/Talk.h>
-#include <Motion/TimedCalls.h>
+#include <Motion/TaskOwner.h>
 #include <Utils/Timer.h>
 #include <Utils/Logging.h>
 #include <ImGui/ImGuiLayer.h>
@@ -30,7 +30,7 @@ namespace Thane{
         uint32 MaxFixedSteps = 5;
     };
 
-    class Application
+    class Application : public TaskOwner
     {
         
     private:
@@ -107,31 +107,14 @@ namespace Thane{
 
         bool IsRunning() { return running; }
 
-        TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {});
-        TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {});
-        TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options);
-
-        template<typename Component, typename T>
-        TimeHandle AnimateValue(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const AnimateValueOptions<std::type_identity_t<T>>& options)
-        {
-            return m_TimedCalls.AnimateValue(entity, field, to, options);
-        }
-
-        TimeHandle MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);
-        TimeHandle MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options);
-        TimeHandle Follow(const Entity& entity, const Entity& target, const FollowOptions& options);
-
-        Sequence StartSequence(const SequenceOptions& options = {});
-
-        Talk StartDialogue(const std::string& name, const TalkOptions& options = {});
-        Talk StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options = {});
-
     THANE_INTERNAL:
         static void UpdateScreens(float ts, const Vec2f& windowInPoints, float realPixelsPerPoint);
     private:
         static Application* curEngine;
 
         TimedCalls m_TimedCalls;
+
+        void RunAsOwner(TaskKind kind, const char* call, const std::function<void(TimedCalls& calls, const SequenceOwner& owner)>& start) override;
 
         void ProcessEvent(Event& e);
         void ReleaseInput();

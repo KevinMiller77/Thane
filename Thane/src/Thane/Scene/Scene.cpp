@@ -56,7 +56,7 @@ namespace Thane {
 
     Scene::~Scene()
     {
-		if (m_Playing)
+		if (IsPlaying())
 			Scene::OnStop();
 		else
 			EndTalks();
@@ -187,8 +187,7 @@ namespace Thane {
 
 	void Scene::OnPlay()
 	{
-		m_Playing = true;
-		m_IsLeft = false;
+		m_Stage = Stage::Playing;
 		m_HasNewScripts = true;
 		m_Physics->Reset();
 		if (m_Remembered)
@@ -221,8 +220,7 @@ namespace Thane {
 	void Scene::OnStop()
 	{
 		m_Screens.CancelPresses();
-		m_Playing = false;
-		m_IsLeft = true;
+		m_Stage = Stage::Stopping;
 
 		auto scripted = m_Registry.view<NativeScriptComponent>();
 		for (entt::entity entity : std::vector<entt::entity>(scripted.begin(), scripted.end()))
@@ -247,6 +245,7 @@ namespace Thane {
 		m_Screens.Clear();
 
 		EndTalks();
+		m_Stage = Stage::Stopped;
 	}
 
 	// Those of a state or the app go on, but without the entities of this scene
@@ -254,19 +253,6 @@ namespace Thane {
 	{
 		Dialogues::NoteOwnerGone(this);
 		Dialogues::ForgetEntitiesOf(*this);
-	}
-
-	Talk Scene::StartDialogue(const std::string& name) { return StartDialogue(name, TalkOptions()); }
-	Talk Scene::StartDialogue(const Ref<Dialogue>& dialogue) { return StartDialogue(dialogue, TalkOptions()); }
-
-	Talk Scene::StartDialogue(const std::string& name, const TalkOptions& options)
-	{
-		return Dialogues::Start(name, { this, nullptr, m_Name, &m_SecondsPlayed }, options);
-	}
-
-	Talk Scene::StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options)
-	{
-		return Dialogues::Start(dialogue, { this, nullptr, m_Name, &m_SecondsPlayed }, options);
 	}
 
 	// Gives back those that came along
@@ -300,7 +286,7 @@ namespace Thane {
 	// Bind only notes which script an entity gets. This makes the ones that don't exist yet and calls their OnCreate.
 	void Scene::StartNewScripts()
 	{
-		if (!m_Playing)
+		if (!IsPlaying())
 			return;
 
 		if (m_Remembered)
@@ -485,7 +471,7 @@ namespace Thane {
 
 	void Scene::StartNewSounds()
 	{
-		if (!m_Playing)
+		if (!IsPlaying())
 			return;
 
 		m_Registry.view<SoundPlayerComponent>().each([this](auto entity, auto& sound)
@@ -880,41 +866,18 @@ namespace Thane {
 		return m_Speeds.Add(speed, options);
 	}
 
-	// Ends with the scene, and also with the script that gives the function. While the whole scene is left, nobody would see it
-	TimeHandle Scene::After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options)
+	// Ends with the scene, and also with the script that gives a function. While the scene is left it would end at once. That is an error, but not for a script that goes with it
+	void Scene::RunAsOwner(TaskKind kind, const char* call, const std::function<void(TimedCalls& calls, const SequenceOwner& owner)>& start)
 	{
-		return IsGivenWhileLeaving(function) ? TimeHandle() : m_TimedCalls.After(seconds, function, options);
+		if (m_Stage != Stage::Stopping)
+			start(m_TimedCalls, SequenceOwner { .SceneSpeeds = &m_Speeds, .OfTalks = GetTalkOwner() });
+		else if (RunningScript::GetOwners().AreAllThere())
+			LOG_ERR("[Scene] %s is called while the scene %s is left. It would end with the scene at once, so nothing happens\n", call, m_Name.c_str());
 	}
 
-	TimeHandle Scene::Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options)
+	TalkOwner Scene::GetTalkOwner() const
 	{
-		return IsGivenWhileLeaving(function) ? TimeHandle() : m_TimedCalls.Every(seconds, function, options);
-	}
-
-	TimeHandle Scene::Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options)
-	{
-		return IsGivenWhileLeaving(function) ? TimeHandle() : m_TimedCalls.Animate(function, options);
-	}
-
-	TimeHandle Scene::MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options)
-	{
-		return m_IsLeft ? TimeHandle() : m_TimedCalls.MoveAlong(entity, path, options);
-	}
-
-	TimeHandle Scene::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options)
-	{
-		return m_IsLeft ? TimeHandle() : m_TimedCalls.MoveTo(entity, place, options);
-	}
-
-	TimeHandle Scene::Follow(const Entity& entity, const Entity& target, const FollowOptions& options)
-	{
-		return m_IsLeft ? TimeHandle() : m_TimedCalls.Follow(entity, target, options);
-	}
-
-	Sequence Scene::StartSequence(const SequenceOptions& options)
-	{
-		const bool isGivenWhileLeaving = m_IsLeft && !RunningScript::GetOwners().AreAllThere();
-		return isGivenWhileLeaving ? Sequence() : m_TimedCalls.StartSequence(options, SequenceOwner { .SceneSpeeds = &m_Speeds });
+		return { .Object = this, .SceneName = m_Name, .SecondsPlayed = &m_SecondsPlayed };
 	}
 
 	void Scene::BeginSpeeds(bool countsSteps)
@@ -998,7 +961,7 @@ namespace Thane {
 
 		// Entities made in this step hear their first events
 		StartNewScripts();
-		if (!m_Playing)
+		if (!IsPlaying())
 			return;
 
 		m_EntityMoves->BeginStep(dt);

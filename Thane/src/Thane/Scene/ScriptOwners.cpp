@@ -54,7 +54,7 @@ namespace Thane {
         const auto lastCalled = m_Owners.begin() + m_CalledCount;
         const auto called = std::find_if(m_Owners.begin(), lastCalled, IsOwnerThere);
         const auto gone = std::find_if_not(m_Owners.begin(), m_Owners.end(), IsOwnerThere);
-        if (called == lastCalled || gone == m_Owners.end() || !(*called)->ParentScene->m_Playing)
+        if (called == lastCalled || gone == m_Owners.end() || !(*called)->ParentScene->IsPlaying())
             return;
 
         std::vector<Ref<ScriptOwner>>& warnedAbout = (*gone)->WarnedAbout;

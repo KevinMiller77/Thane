@@ -12,18 +12,11 @@
 #include <Dialogue/DialogueMemory.h>
 #include <Dialogue/DialogueStep.h>
 #include <Dialogue/Talk.h>
+#include <Dialogue/TalkOwner.h>
 #include <Dialogue/TalkPlaceFields.h>
 #include <Scene/OwnedFunction.h>
 
 namespace Thane {
-    struct TalkOwner {
-        const void* Object = nullptr;
-        Ref<ScriptOwner> Script;
-
-        std::string SceneName;
-        const double* SecondsPlayed = nullptr;
-    };
-
     struct TalkDialogue {
         std::string Name;
         std::deque<Dialogue::Part> Parts;

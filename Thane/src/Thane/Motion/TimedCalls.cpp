@@ -11,16 +11,13 @@
 
 #include "EntityMoves.h"
 #include "FieldAnimation.h"
+#include "MotionCalls.h"
 #include "FollowMove.h"
 #include "PathMove.h"
 #include "SequenceTask.h"
 #include "StraightMove.h"
 
 namespace Thane {
-    Str( After   );
-    Str( Every   );
-    Str( Animate );
-
     namespace {
         struct DueTask {
             double PartOfFrame;
@@ -104,7 +101,7 @@ namespace Thane {
     }
 
     TimeHandle TimedCalls::After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options, const Ref<ScriptOwner>& owner) {
-        if (!CanCall(function, Str::After))
+        if (!CanCall(function, MotionCalls::After))
             return {};
 
         if (!std::isfinite(seconds)) {
@@ -120,7 +117,7 @@ namespace Thane {
     }
 
     TimeHandle TimedCalls::Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options, const Ref<ScriptOwner>& owner) {
-        if (!CanCall(function, Str::Every))
+        if (!CanCall(function, MotionCalls::Every))
             return {};
 
         if (!std::isfinite(seconds) || seconds < ListedTask::ShortestSeconds) {
@@ -137,10 +134,10 @@ namespace Thane {
     }
 
     TimeHandle TimedCalls::Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options, const Ref<ScriptOwner>& owner) {
-        if (!CanCall(function, Str::Animate))
+        if (!CanCall(function, MotionCalls::Animate))
             return {};
 
-        const std::optional<AnimateOptions> checked = ValueAnimation::CheckOptions(options, Str::Animate);
+        const std::optional<AnimateOptions> checked = ValueAnimation::CheckOptions(options, MotionCalls::Animate);
         return checked ? Add(CreateRef<AnimatedFunction>(function, *checked, owner)) : TimeHandle();
     }
 

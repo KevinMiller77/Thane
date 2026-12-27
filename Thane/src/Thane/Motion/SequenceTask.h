@@ -5,6 +5,7 @@
 #include <vector>
 
 #include <Core/Ref.h>
+#include <Dialogue/TalkOwner.h>
 #include <Scene/ScriptOwners.h>
 
 #include "ListedTask.h"
@@ -17,6 +18,7 @@ namespace Thane {
         Ref<ScriptOwner> Script;
         std::optional<ScriptOwners> OfFunctions;
         SpeedChanges* SceneSpeeds = nullptr;
+        TalkOwner OfTalks;
     };
 
     class SequenceTask : public ListedTask {

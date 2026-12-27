@@ -8,9 +8,8 @@
 #include <Actions/Actions.h>
 #include <Dialogue/Talk.h>
 #include <Events/Events.h>
-#include <Motion/MotionCalls.h>
 #include <Motion/SpeedChanges.h>
-#include <Motion/TimedCalls.h>
+#include <Motion/TaskOwner.h>
 #include <Physics/Contact2D.h>
 #include <Utils/MethodTraits.h>
 
@@ -20,7 +19,7 @@
 namespace Thane {
 	class Screen;
 
-	class NativeScript
+	class NativeScript : protected TaskOwner
 	{
 	public:
 		virtual ~NativeScript();
@@ -85,25 +84,6 @@ namespace Thane {
 
 		TimeHandle ChangeSpeed(float speed, const SpeedOptions& options = {});
 
-		TimeHandle After(float seconds, const std::function<void()>& function, const AfterOptions& options = {});
-		TimeHandle Every(float seconds, const std::function<void()>& function, const EveryOptions& options = {});
-		TimeHandle Animate(const std::function<void(float)>& function, const AnimateOptions& options);
-
-		template<typename Component, typename T>
-		TimeHandle AnimateValue(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const AnimateValueOptions<std::type_identity_t<T>>& options)
-		{
-			return StartOwn(MotionCalls::AnimateValue, [&](TimedCalls& calls) { return calls.AnimateValue(entity, field, to, options, GetAsOwner()); });
-		}
-
-		TimeHandle MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);
-		TimeHandle MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options);
-		TimeHandle Follow(const Entity& entity, const Entity& target, const FollowOptions& options);
-
-		Sequence StartSequence(const SequenceOptions& options = {});
-
-		Talk StartDialogue(const std::string& name, const TalkOptions& options = {});
-		Talk StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options = {});
-
 		Screen& AddScreen(const std::string& name = {});
 
 	private:
@@ -142,7 +122,7 @@ namespace Thane {
 		void RunSafely(const std::function<void()>& run);
 
 		Scene* GetSceneToStartIn(const char* call, const char* advice) const;
-		TimeHandle StartOwn(const char* call, const std::function<TimeHandle(TimedCalls&)>& start);
+		void RunAsOwner(TaskKind kind, const char* call, const std::function<void(TimedCalls& calls, const SequenceOwner& owner)>& start) override;
 		void WarnAboutTooManyTimers();
 
 		Entity AttachedEntity;

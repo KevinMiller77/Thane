@@ -20,26 +20,24 @@
 #include <Motion/EntitySpeeds.h>
 #include <Motion/FieldAnimations.h>
 #include <Motion/SpeedChanges.h>
-#include <Motion/TimedCalls.h>
+#include <Motion/TaskOwner.h>
 #include <UI/ScreenList.h>
 #include <Utils/UsedNames.h>
 
 
 namespace Thane{
-    class Dialogue;
     class Entity;
     class EntityMoves;
     class Material;
     class PhysicsWorld2D;
     class NativeScript;
     class RememberedEntities;
-    class Talk;
     struct CameraComponent;
     struct SoundPlayerComponent;
-    struct TalkOptions;
+    struct TalkOwner;
 
     
-    class Scene
+    class Scene : public TaskOwner
     {
     public:
         static constexpr char DefaultName[] = "Scene";
@@ -75,28 +73,7 @@ namespace Thane{
         TimeHandle ChangeSpeed(float speed, const SpeedOptions& options = {});
         float GetSpeed() const { return m_Speeds.GetSpeed(); }
 
-        TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {});
-        TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {});
-        TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options);
-
-        template<typename Component, typename T>
-        TimeHandle AnimateValue(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const AnimateValueOptions<std::type_identity_t<T>>& options)
-        {
-            return m_IsLeft ? TimeHandle() : m_TimedCalls.AnimateValue(entity, field, to, options);
-        }
-
-        TimeHandle MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);
-        TimeHandle MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options);
-        TimeHandle Follow(const Entity& entity, const Entity& target, const FollowOptions& options);
-
-        Sequence StartSequence(const SequenceOptions& options = {});
-
         Screen& AddScreen(const std::string& name = {}) { return m_Screens.Add(name); }
-
-        Talk StartDialogue(const std::string& name);
-        Talk StartDialogue(const std::string& name, const TalkOptions& options);
-        Talk StartDialogue(const Ref<Dialogue>& dialogue);
-        Talk StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options);
 
         void OnFixedUpdateRuntime(float dt);
         void OnUpdateRuntime(float appSeconds);
@@ -140,6 +117,8 @@ namespace Thane{
     private:
         using ScriptsByStart = std::map<uint64_t, NativeScript*>;
 
+        enum class Stage { Built, Playing, Stopping, Stopped };
+
         enum class QueuedKind { Sprite, TileLayer, Text };
 
         struct QueuedDraw {
@@ -153,8 +132,11 @@ namespace Thane{
             int TileLayer;
         };
 
-        template<typename Signature>
-        bool IsGivenWhileLeaving(const OwnedFunction<Signature>& function) const { return m_IsLeft && !function; }
+        bool IsPlaying() const { return m_Stage == Stage::Playing; }
+        bool IsLeft() const { return m_Stage == Stage::Stopping || m_Stage == Stage::Stopped; }
+
+        void RunAsOwner(TaskKind kind, const char* call, const std::function<void(TimedCalls& calls, const SequenceOwner& owner)>& start) override;
+        TalkOwner GetTalkOwner() const;
 
         void AddFrame(float ts, float step, uint32 maxSteps);
         void BeginSpeeds(bool countsSteps);
@@ -219,8 +201,7 @@ namespace Thane{
         Scope<PhysicsWorld2D> m_Physics;
         Scope<RememberedEntities> m_Remembered;
 
-        bool m_Playing = false;
-        bool m_IsLeft = false;
+        Stage m_Stage = Stage::Built;
         bool m_IsPaused = false;
         double m_SecondsPlayed = 0.0;
         FixedSteps m_Steps;

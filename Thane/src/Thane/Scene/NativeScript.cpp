@@ -3,8 +3,6 @@
 #include <algorithm>
 
 #include <Core/ThaneCommon.h>
-#include <Dialogue/Dialogues.h>
-#include <Dialogue/RunningTalk.h>
 #include <Motion/SequenceTask.h>
 #include <UI/Screen.h>
 #include <Utils/Logging.h>
@@ -13,12 +11,7 @@
 #include "Scene.h"
 
 namespace Thane {
-    Str( ChangeSpeed   );
-    Str( After         );
-    Str( Every         );
-    Str( Animate       );
-    Str( StartSequence );
-    Str( StartDialogue );
+    Str( ChangeSpeed );
 
     LogStr( On,       " on " );
     LogStr( AskScene, "Use GetScene()->ChangeSpeed( ... )" );
@@ -72,7 +65,7 @@ namespace Thane {
         if (!m_IsRemoved)
             return scene;
 
-        if (!scene->m_IsLeft)
+        if (!scene->IsLeft())
             LOG_ERR("[Scripts] %s calls %s when it is already removed. It would end with the script at once, so nothing happens. %s\n", GetFullName().c_str(), call, advice);
 
         return nullptr;
@@ -85,68 +78,18 @@ namespace Thane {
     }
 
     // The script's own, also when another one has called it. Ends with the script
-    TimeHandle NativeScript::StartOwn(const char* call, const std::function<TimeHandle(TimedCalls&)>& start) {
+    void NativeScript::RunAsOwner(TaskKind kind, const char* call, const std::function<void(TimedCalls& calls, const SequenceOwner& owner)>& start) {
         Scene* scene = GetSceneToStartIn(call, LogStr::AskOther);
         if (!scene)
-            return {};
+            return;
 
         const RunningScript onlyThis(this);
-
-        return start(scene->m_TimedCalls);
-    }
-
-    TimeHandle NativeScript::After(float seconds, const std::function<void()>& function, const AfterOptions& options) {
-        return StartOwn(Str::After, [&](TimedCalls& calls) {
+        if (kind == TaskKind::Timer)
             WarnAboutTooManyTimers();
-            return calls.After(seconds, function, options, GetAsOwner());
-        });
-    }
 
-    TimeHandle NativeScript::Every(float seconds, const std::function<void()>& function, const EveryOptions& options) {
-        return StartOwn(Str::Every, [&](TimedCalls& calls) {
-            WarnAboutTooManyTimers();
-            return calls.Every(seconds, function, options, GetAsOwner());
-        });
-    }
-
-    TimeHandle NativeScript::Animate(const std::function<void(float)>& function, const AnimateOptions& options) {
-        return StartOwn(Str::Animate, [&](TimedCalls& calls) { return calls.Animate(function, options, GetAsOwner()); });
-    }
-
-    TimeHandle NativeScript::MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options) {
-        return StartOwn(MotionCalls::MoveAlong, [&](TimedCalls& calls) { return calls.MoveAlong(entity, path, options, GetAsOwner()); });
-    }
-
-    TimeHandle NativeScript::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options) {
-        return StartOwn(MotionCalls::MoveTo, [&](TimedCalls& calls) { return calls.MoveTo(entity, place, options, GetAsOwner()); });
-    }
-
-    TimeHandle NativeScript::Follow(const Entity& entity, const Entity& target, const FollowOptions& options) {
-        return StartOwn(MotionCalls::Follow, [&](TimedCalls& calls) { return calls.Follow(entity, target, options, GetAsOwner()); });
-    }
-
-    // The functions of its steps belong to this script too, although they are given later
-    Sequence NativeScript::StartSequence(const SequenceOptions& options) {
-        Sequence sequence;
-        StartOwn(Str::StartSequence, [&](TimedCalls& calls) {
-            return sequence = calls.StartSequence(options, SequenceOwner { GetAsOwner(), RunningScript::GetOwners(), &GetScene()->m_Speeds });
-        });
-
-        return sequence;
-    }
-
-    Talk NativeScript::StartDialogue(const std::string& name, const TalkOptions& options) {
-        Scene* scene = GetSceneToStartIn(Str::StartDialogue, LogStr::AskOther);
-        const RunningScript onlyThis(this);
-
-        return scene ? Dialogues::Start(name, { scene, GetAsOwner(), scene->GetName(), &scene->m_SecondsPlayed }, options) : Talk();
-    }
-
-    Talk NativeScript::StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options) {
-        Scene* scene = GetSceneToStartIn(Str::StartDialogue, LogStr::AskOther);
-        const RunningScript onlyThis(this);
-
-        return scene ? Dialogues::Start(dialogue, { scene, GetAsOwner(), scene->GetName(), &scene->m_SecondsPlayed }, options) : Talk();
+        TalkOwner ofTalks = scene->GetTalkOwner();
+        ofTalks.Script = GetAsOwner();
+        start(scene->m_TimedCalls, SequenceOwner { GetAsOwner(), RunningScript::GetOwners(), &scene->m_Speeds, ofTalks });
     }
 
     // Counting looks at all of the scene, so it waits until there can be too many
@@ -171,7 +114,7 @@ namespace Thane {
             LOG_ERR("[Scripts] %s calls AddScreen in its constructor, where it has no scene yet, so the screen isn't shown. Use OnCreate\n", RunningScript::FindUnreadyScript().c_str());
         else if (!m_IsRemoved)
             return scene->m_Screens.Add(name, this);
-        else if (scene->m_Playing)
+        else if (scene->IsPlaying())
             LOG_ERR("[Scripts] %s calls AddScreen when it is already removed. The screen would go with the script at once, so it isn't shown. Use GetScene()->AddScreen( ... )\n", GetFullName().c_str());
 
         if (!m_ScreenNotShown)

@@ -21,10 +21,10 @@
 #include <Debugging/FrameCapture.h>
 #include <Debugging/Instrumentor.h>
 #include <Dialogue/Dialogues.h>
-#include <Dialogue/RunningTalk.h>
 #include <Graphics/Font.h>
 #include <Graphics/Renderer.h>
 #include <Motion/Ease.h>
+#include <Motion/SequenceTask.h>
 #include <Scene/ComponentTypes.h>
 #include <Scene/Scenes.h>
 #include <Storage/SavedNames.h>
@@ -207,51 +207,10 @@ namespace Thane {
         });
     }
 
-    // Until the app closes, and also until the script that gives the function is gone
-    TimeHandle Application::After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options)
+    // Until the app closes, and also until the script that gives a function is gone
+    void Application::RunAsOwner(TaskKind kind, const char* call, const std::function<void(TimedCalls& calls, const SequenceOwner& owner)>& start)
     {
-        return m_TimedCalls.After(seconds, function, options);
-    }
-
-    TimeHandle Application::Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options)
-    {
-        return m_TimedCalls.Every(seconds, function, options);
-    }
-
-    TimeHandle Application::Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options)
-    {
-        return m_TimedCalls.Animate(function, options);
-    }
-
-    TimeHandle Application::MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options)
-    {
-        return m_TimedCalls.MoveAlong(entity, path, options);
-    }
-
-    TimeHandle Application::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options)
-    {
-        return m_TimedCalls.MoveTo(entity, place, options);
-    }
-
-    TimeHandle Application::Follow(const Entity& entity, const Entity& target, const FollowOptions& options)
-    {
-        return m_TimedCalls.Follow(entity, target, options);
-    }
-
-    Sequence Application::StartSequence(const SequenceOptions& options)
-    {
-        return m_TimedCalls.StartSequence(options);
-    }
-
-    // Until the app closes
-    Talk Application::StartDialogue(const std::string& name, const TalkOptions& options)
-    {
-        return Dialogues::Start(name, { this }, options);
-    }
-
-    Talk Application::StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options)
-    {
-        return Dialogues::Start(dialogue, { this }, options);
+        start(m_TimedCalls, SequenceOwner { .OfTalks = { .Object = this } });
     }
 
     float Application::GetFixedAlpha() const
