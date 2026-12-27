@@ -2,6 +2,8 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
+
 #include <Thane.h>
 
 struct Block : Thane::Widget {
@@ -11,6 +13,14 @@ struct Block : Thane::Widget {
 
 protected:
     Thane::Vec2f GetContentSize(const Thane::Vec2f&) const override { return Content; }
+};
+
+struct Wrapped : Thane::Widget {
+protected:
+    Thane::Vec2f GetContentSize(const Thane::Vec2f& room) const override {
+        const float width = std::min(room.X, 120.0f);
+        return { width, 120.0f / width * 10.0f };
+    }
 };
 
 inline void CheckBox(const Thane::Widget& widget, float left, float bottom, float width, float height) {

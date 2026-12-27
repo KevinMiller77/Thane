@@ -164,13 +164,27 @@ namespace Thane {
         if (m_HasGivenSize[X] && m_HasGivenSize[Y])
             return size;
 
-        const Vec2f content = GetContentSize(size);
+        const Vec2f usable = size;
+        const Vec2f content = GetContentSize(usable);
         for (int axis : { X, Y }) {
             if (!m_HasGivenSize[axis])
                 size[axis] = LimitSize(axis, content[axis]);
         }
 
+        const bool isWidthNew = MinWidth > 0.0f || size.X > usable.X;
+        if (!m_HasGivenSize[X] && !m_HasGivenSize[Y] && isWidthNew)
+            size.Y = FindHeightFor(size.X, usable.Y);
+
         return size;
+    }
+
+    // A smallest width is room to fill, as in PlaceChild. Without one, the content only gets a wider room
+    float Widget::FindHeightFor(float width, float room) const {
+        m_HasGivenSize[X] = MinWidth > 0.0f;
+        const float height = GetContentSize({ width, room }).Y;
+        m_HasGivenSize[X] = false;
+
+        return LimitSize(Y, height);
     }
 
     Vec2f Widget::GetContentSize(const Vec2f& room) const {

@@ -143,6 +143,7 @@ namespace Thane {
         void TellGivenSizes(const Widget& child) const;
         void WarnNoRoomToFill(Widget& child, int axis) const;
         Vec2f FindSize(const Vec2f& room) const;
+        float FindHeightFor(float width, float room) const;
         float LimitSize(int axis, float size) const;
 
         std::string m_Name;

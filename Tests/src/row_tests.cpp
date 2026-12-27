@@ -190,6 +190,76 @@ TEST_SUITE("Row and Column") {
         CheckBox(rest, 0.0f, 0.0f, 10.0f, 100.0f);
     }
 
+    TEST_CASE("The height comes from the width that the ones before leave") {
+        WideRow row;
+        row.Line.Width = 100.0f;
+        row.Line.Add<Block>(Vec2f(40.0f, 10.0f));
+        Wrapped& wrapped = row.Line.Add<Wrapped>();
+
+        row.LayOut();
+        CheckBox(row.Line, 0.0f, 480.0f, 100.0f, 20.0f);
+        CheckBox(wrapped, 40.0f, 480.0f, 60.0f, 20.0f);
+    }
+
+    TEST_CASE("The height comes from the width that the smallest width of the row gives") {
+        WideRow row;
+        row.Line.Width = Size::Content();
+        row.Line.MinWidth = 320.0f;
+        Wrapped& narrow = row.Line.Add<Wrapped>();
+        narrow.Width = Size::Fill();
+        Wrapped& wide = row.Line.Add<Wrapped>();
+        wide.Width = Size::Fill(3.0f);
+
+        WarningLog log;
+        row.LayOut();
+        CheckBox(row.Line, 0.0f, 485.0f, 320.0f, 15.0f);
+        CheckBox(narrow, 0.0f, 485.0f, 80.0f, 15.0f);
+        CheckBox(wide, 80.0f, 490.0f, 240.0f, 10.0f);
+        CHECK(log.Warnings.empty());
+    }
+
+    TEST_CASE("The height comes from the width of a child that is wider than the room") {
+        Screen screen;
+        Panel& panel = screen.Add<Panel>();
+        panel.Width = 100.0f;
+        Column& column = panel.Add<Column>();
+        column.Add<Block>(Vec2f(320.0f, 10.0f));
+        Wrapped& wrapped = column.Add<Wrapped>();
+
+        screen.LayOut(s_Window);
+        CheckBox(column, 0.0f, 480.0f, 320.0f, 20.0f);
+        CheckBox(wrapped, 0.0f, 480.0f, 120.0f, 10.0f);
+    }
+
+    TEST_CASE("A child that is wider than the room gives those with Fill no room") {
+        Screen screen;
+        Panel& panel = screen.Add<Panel>();
+        panel.Width = 100.0f;
+        Column& column = panel.Add<Column>();
+        column.Add<Block>(Vec2f(320.0f, 10.0f));
+        Row& row = column.Add<Row>();
+        row.Width = Size::Fill();
+        row.Add<Wrapped>().Width = Size::Fill();
+        row.Add<Wrapped>().Width = Size::Fill(3.0f);
+
+        WarningLog log;
+        screen.LayOut(s_Window);
+        CheckBox(column, 0.0f, 480.0f, 320.0f, 20.0f);
+        CheckBox(row, 0.0f, 480.0f, 240.0f, 10.0f);
+        CHECK(log.Warnings.size() == 1);
+    }
+
+    TEST_CASE("A smallest width leaves a height of its own alone") {
+        WideRow row;
+        row.Line.Width = Size::Content();
+        row.Line.MinWidth = 200.0f;
+        row.Line.Height = 50.0f;
+        row.Line.Add<Block>(Vec2f(20.0f, 10.0f));
+
+        row.LayOut();
+        CheckBox(row.Line, 0.0f, 450.0f, 200.0f, 50.0f);
+    }
+
     TEST_CASE("Without any room left, those that fill are gone or at their smallest") {
         WideRow row;
         row.Line.Add<Block>(Vec2f(1200.0f, 10.0f));

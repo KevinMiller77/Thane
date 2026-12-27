@@ -7,14 +7,6 @@ using namespace Thane;
 
 namespace {
     const Vec2f s_Window = { 1000.0f, 500.0f };
-
-    class Wrapped : public Widget {
-    protected:
-        Vec2f GetContentSize(const Vec2f& room) const override {
-            const float width = std::min(room.X, 120.0f);
-            return { width, 120.0f / width * 10.0f };
-        }
-    };
 }
 
 TEST_SUITE("Panel") {
