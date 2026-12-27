@@ -191,11 +191,7 @@ namespace Thane {
 
         AppSteps::Run(ts, m_Spec.FixedStep, m_Spec.MaxFixedSteps, [this](float dt)
         {
-            for (Ref<Layer> layer : EngLayerStack)
-            {
-                layer->OnFixedUpdate(dt);
-            }
-
+            EngLayerStack.RunFixedUpdate(dt);
             OnAppFixedUpdate(dt);
         });
     }
@@ -215,11 +211,7 @@ namespace Thane {
 
         {
             THN_PROFILE_SCOPE("Layer updates");
-            for (Ref<Layer> layer : EngLayerStack)
-            {
-                layer->OnUpdate(ts);
-            }
-
+            EngLayerStack.RunUpdate(ts);
         }
 
         {

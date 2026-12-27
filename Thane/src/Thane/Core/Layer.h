@@ -1,7 +1,11 @@
 #pragma once
+#include <functional>
 #include <string>
+
 #include <Core/Input.h>
+#include <Core/ThaneInternal.h>
 #include <Events/Event.h>
+#include <Motion/TimedCalls.h>
 
 namespace Thane {
 
@@ -20,8 +24,26 @@ namespace Thane {
 
 		const std::string& GetName() const { return name; }
 		void SetName(const std::string& newName) { name = newName; }
+
+	THANE_INTERNAL:
+		void RunAttach();
+		void RunDetach();
+		void RunFixedUpdate(float dt);
+		void RunUpdate(float ts);
+		void RunUpdateInPause(float ts);
+
 	protected:
+		TimeHandle After(float seconds, const std::function<void()>& function, const AfterOptions& options = {});
+		TimeHandle Every(float seconds, const std::function<void()>& function, const EveryOptions& options = {});
+
 		std::string name;
+
+	private:
+		bool IsOnOrReport(const char* call) const;
+
+		TimedCalls m_TimedCalls;
+		bool m_IsOn = false;
+		bool m_WasOn = false;
 	};
 
 }

@@ -18,6 +18,7 @@ namespace {
     template<typename T> concept OpensDataTable   = requires(T& table) { table.GetRows(); } || requires(T& table) { table.GetRowType(); };
     template<typename T> concept OpensTables      = requires { T::Forget(); } || requires { T::HasRowsOf(std::string()); };
     template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires(T& values) { values.FindValue(std::string()); };
+    template<typename T> concept OpensLayer       = requires(T& layer) { layer.RunUpdate(0.0f); };
 
     static_assert(!OpensActions<Actions>);
     static_assert(!OpensAppStates<AppStates>);
@@ -33,4 +34,5 @@ namespace {
     static_assert(!OpensDataTable<DataTable>);
     static_assert(!OpensTables<Tables>);
     static_assert(!OpensVariables<Variables>);
+    static_assert(!OpensLayer<Layer>);
 }

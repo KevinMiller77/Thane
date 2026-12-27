@@ -34,6 +34,7 @@ namespace Thane {
         const RunningScript* m_Before = nullptr;
 
         friend class Events;
+        friend class Layer;
         friend class LayerStack;
         friend class NativeScript;
         friend class Scene;

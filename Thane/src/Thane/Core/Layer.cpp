@@ -1,0 +1,62 @@
+#include "Layer.h"
+
+#include <Core/ThaneCommon.h>
+#include <Scene/RunningScript.h>
+#include <Utils/Logging.h>
+
+namespace Thane {
+    Str( After );
+    Str( Every );
+
+    void Layer::RunAttach() {
+        m_IsOn = true;
+        OnAttach();
+    }
+
+    void Layer::RunDetach() {
+        m_IsOn = false;
+        m_WasOn = true;
+        m_TimedCalls.StopAll();
+        OnDetach();
+    }
+
+    // Another layer can have popped this one in the same frame
+    void Layer::RunFixedUpdate(float dt) {
+        if (m_IsOn)
+            OnFixedUpdate(dt);
+    }
+
+    // A timer can pop its own layer, and then there is nothing left to update
+    void Layer::RunUpdate(float ts) {
+        m_TimedCalls.Update(ts, ts);
+        if (m_IsOn)
+            OnUpdate(ts);
+    }
+
+    void Layer::RunUpdateInPause(float ts) {
+        m_TimedCalls.UpdateInPause(ts);
+    }
+
+    bool Layer::IsOnOrReport(const char* call) const {
+        if (m_IsOn)
+            return true;
+
+        if (m_WasOn)
+            LOG_ERR("[App] %s calls %s when it is already popped. It would end at once, so nothing happens\n", name.c_str(), call);
+        else
+            LOG_ERR("[App] %s calls %s before it is on, such as in its constructor, so nothing happens. Use OnAttach\n", name.c_str(), call);
+
+        return false;
+    }
+
+    // The layer's own, also when a script has called it. Ends when the layer is popped
+    TimeHandle Layer::After(float seconds, const std::function<void()>& function, const AfterOptions& options) {
+        const RunningScript noScript(nullptr);
+        return IsOnOrReport(Str::After) ? m_TimedCalls.After(seconds, function, options) : TimeHandle();
+    }
+
+    TimeHandle Layer::Every(float seconds, const std::function<void()>& function, const EveryOptions& options) {
+        const RunningScript noScript(nullptr);
+        return IsOnOrReport(Str::Every) ? m_TimedCalls.Every(seconds, function, options) : TimeHandle();
+    }
+}

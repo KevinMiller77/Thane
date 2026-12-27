@@ -19,7 +19,7 @@ namespace Thane {
     void LayerStack::Attach(Layer& layer) const
     {
         RunningScript noScript(nullptr);
-        layer.OnAttach();
+        layer.RunAttach();
     }
 
     LayerStack::~LayerStack()
@@ -34,6 +34,19 @@ namespace Thane {
 
         while (!layers.empty())
             PopOverlay(layers.back());
+    }
+
+    // Over a copy, because a layer can push and pop in it, also itself
+    void LayerStack::RunFixedUpdate(float dt) const
+    {
+        for (const Ref<Layer>& layer : std::vector<Ref<Layer>>(layers))
+            layer->RunFixedUpdate(dt);
+    }
+
+    void LayerStack::RunUpdate(float ts) const
+    {
+        for (const Ref<Layer>& layer : std::vector<Ref<Layer>>(layers))
+            layer->RunUpdate(ts);
     }
 
     void LayerStack::PushLayer(Ref<Layer> layer)
@@ -58,7 +71,7 @@ namespace Thane {
         auto it = std::find(layers.begin(), layers.begin() + layerInsertIndex, layer);
         if (it != layers.begin() + layerInsertIndex)
         {
-            layer->OnDetach();
+            layer->RunDetach();
             layers.erase(it);
             layerInsertIndex--;
         }
@@ -69,7 +82,7 @@ namespace Thane {
         auto it = std::find(layers.begin() + layerInsertIndex, layers.end(), overlay);
         if (it != layers.end())
         {
-            overlay->OnDetach();
+            overlay->RunDetach();
             layers.erase(it);
         }
     }

@@ -48,7 +48,7 @@ namespace Thane {
         MakeStateNameUnique(*state);
         s_AppStates.FromBottom.push_back(state);
         Actions::AddGroup(state.get(), state->Blocks, state->ActionSets);
-        state->OnAttach();
+        state->RunAttach();
     }
 
     static void RemoveState(const AppState* state, const std::string& name) {
@@ -59,7 +59,7 @@ namespace Thane {
         }
 
         Ref<AppState> removed = s_AppStates.FromBottom[index];
-        removed->OnDetach();
+        removed->RunDetach();
         Actions::RemoveGroup(state);
         s_AppStates.FromBottom.erase(s_AppStates.FromBottom.begin() + index);
     }
@@ -71,11 +71,11 @@ namespace Thane {
             return;
         }
 
-        from->OnDetach();
+        from->RunDetach();
         MakeStateNameUnique(*to);
         s_AppStates.FromBottom[index] = to;
         Actions::ReplaceGroup(from.get(), to.get(), to->Blocks, to->ActionSets);
-        to->OnAttach();
+        to->RunAttach();
     }
 
     static void RemoveAllStates() {
@@ -138,12 +138,19 @@ namespace Thane {
 
     void AppStates::OnFixedUpdate(float dt) {
         for (const Ref<AppState>& state : GetStatesFrom(&AppState::PausesBelow))
-            state->OnFixedUpdate(dt);
+            state->RunFixedUpdate(dt);
     }
 
+    // Those below a pause stand still, but for their timers with the app's time
     void AppStates::OnUpdate(float ts) {
-        for (const Ref<AppState>& state : GetStatesFrom(&AppState::PausesBelow))
-            state->OnUpdate(ts);
+        const std::vector<Ref<AppState>> states = s_AppStates.FromBottom;
+        const size_t pausedCount = states.size() - GetStatesFrom(&AppState::PausesBelow).size();
+        for (size_t i = 0; i < states.size(); i++) {
+            if (i < pausedCount)
+                states[i]->RunUpdateInPause(ts);
+            else
+                states[i]->RunUpdate(ts);
+        }
     }
 
     void AppStates::OnEvent(Event& event) {

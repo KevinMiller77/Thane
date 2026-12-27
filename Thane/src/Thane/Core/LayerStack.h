@@ -20,6 +20,9 @@ namespace Thane{
         // Detaches every layer, then every overlay, each from the top down
         void Clear();
 
+        void RunFixedUpdate(float dt) const;
+        void RunUpdate(float ts) const;
+
         std::vector<Ref<Layer>>::iterator begin() { return layers.begin(); }
         std::vector<Ref<Layer>>::iterator end() { return layers.end(); }
         std::vector<Ref<Layer>>::reverse_iterator rbegin() { return layers.rbegin(); }
