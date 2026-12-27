@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
 
+#include <cmath>
+
 #include <Actions/Actions.h>
 #include <Asset/AssetTypes.h>
 #include <Graphics/TextLayout.h>
@@ -141,6 +143,28 @@ TEST_SUITE("Prompts in text") {
         CHECK(glyphs[0].Glyph == sign.Letters->GetOwnGlyph(U'Ö'));
         CHECK(glyphs[5].Glyph == sign.Letters->GetOwnGlyph(U'n'));
         CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("Between Chinese letters, a key wraps like one of them, and a name in braces stays whole") {
+        Sign sign;
+        sign.Letters = Font::GetDefault();
+        Ref<ActionSet> doors = CreateRef<ActionSet>();
+        doors->Add({ "中文没" });
+        Actions::Push(doors);
+        Actions::Update(0.0f);
+
+        float letter = LayoutText("文", *sign.Letters, sign.Params).Bounds.GetSize().X;
+        auto countLines = [&](const std::string& text) { return std::round((LayoutText(text, *sign.Letters, sign.Params).Bounds.GetSize().Y - 1.0f) / sign.Letters->GetLineHeight()) + 1.0f; };
+
+        sign.Params.MaxWidth = letter * 2.5f;
+        CHECK(countLines("文{中文没}") == 2);
+        CHECK(countLines("文中文没") == 2);
+        CHECK(countLines("{中文没}") == 1);
+
+        sign.Params.MaxWidth = letter + 1.1f;
+        CHECK(sign.Place("文{Key.E}文").at(0).Center.X == doctest::Approx(letter + 0.5f));
+        CHECK(countLines("文{Key.E}文") == 2);
+        CHECK(sign.Place("文{Key.E}。").at(0).Center.X == doctest::Approx(0.5f));
     }
 
     TEST_CASE("The keys of one action stay on one line") {

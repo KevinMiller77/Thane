@@ -72,7 +72,7 @@ namespace Thane {
 
     static bool IsPlainSpace(const TextChar& letter)
     {
-        return letter.Letter == ' ' && letter.PromptNumber == 0;
+        return IsSpace(letter.Letter) && letter.PromptNumber == 0;
     }
 
     // A text that is asked again with exactly the size it got must fit, also when that size was rounded on the way.
@@ -81,14 +81,19 @@ namespace Thane {
         return limit > 0.0f && size > limit * (1.0f + s_RoundingTolerance);
     }
 
+    static bool AreInOnePrompt(const TextChar& left, const TextChar& right)
+    {
+        return left.PromptNumber > 0 && left.PromptNumber == right.PromptNumber;
+    }
+
     // Spaces at the end of a line belong to no line, or they would make it wider and push a centered one aside.
     static std::vector<TextLine> BreakLines(const std::vector<TextChar>& chars, const TextParams& params)
     {
-        std::vector<TextLine> lines;
+        struct Break { TextLine LineBefore; size_t Next; };
 
+        std::vector<TextLine> lines;
         TextLine line = { 0, 0, 0.0f };
-        TextLine lineAtSpace = line;
-        size_t lastSpace = SIZE_MAX;
+        std::optional<Break> lastBreak;
 
         float x = 0.0f;
         const Glyph* previous = nullptr;
@@ -98,19 +103,22 @@ namespace Thane {
             if (letter == '\n') {
                 lines.push_back(line);
                 line = { i + 1, i + 1, 0.0f };
-                lastSpace = SIZE_MAX;
+                lastBreak.reset();
                 x = 0.0f;
                 previous = nullptr;
                 continue;
             }
 
+            if (i > line.Begin && !AreInOnePrompt(chars[i - 1], chars[i]) && CanLineEndBetween(chars[i - 1].Letter, letter))
+                lastBreak = { line, i };
+
             float advance = Advance(previous, chars[i], params);
 
-            if (IsAboveLimit(x + advance, params.MaxWidth) && lastSpace != SIZE_MAX && letter != ' ') {
-                lines.push_back(lineAtSpace);
-                line = { lastSpace + 1, lastSpace + 1, 0.0f };
-                i = lastSpace;
-                lastSpace = SIZE_MAX;
+            if (IsAboveLimit(x + advance, params.MaxWidth) && lastBreak && !IsSpace(letter)) {
+                lines.push_back(lastBreak->LineBefore);
+                line = { lastBreak->Next, lastBreak->Next, 0.0f };
+                i = lastBreak->Next - 1;
+                lastBreak.reset();
                 x = 0.0f;
                 previous = nullptr;
                 continue;
@@ -120,8 +128,7 @@ namespace Thane {
             previous = chars[i].Glyph;
 
             if (IsPlainSpace(chars[i])) {
-                lastSpace = i;
-                lineAtSpace = line;
+                lastBreak = { line, i + 1 };
             } else {
                 line.End = i + 1;
                 line.Width = x;
@@ -232,7 +239,7 @@ namespace Thane {
             return true;
 
         const TextChar& last = chars[index - 1];
-        bool isInsidePrompt = index < line.End && last.PromptNumber > 0 && last.PromptNumber == chars[index].PromptNumber;
+        bool isInsidePrompt = index < line.End && AreInOnePrompt(last, chars[index]);
         bool isBeforeMark = index < line.End && IsCombiningMark(chars[index].Letter);
 
         return !isInsidePrompt && !isBeforeMark && !IsPlainSpace(last);

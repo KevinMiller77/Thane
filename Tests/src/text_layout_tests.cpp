@@ -1,5 +1,8 @@
 #include <doctest/doctest.h>
 
+#include <functional>
+#include <map>
+
 #include <Asset/AssetTypes.h>
 #include <Core/EngineAssets.h>
 #include <Graphics/TextLayout.h>
@@ -338,6 +341,85 @@ TEST_SUITE("Text layout with a real font") {
 
         REQUIRE(log.Errors.size() == 1);
         CHECK(log.Errors[0].find("Gr\\xf6\\xdfe é") != std::string::npos);
+    }
+
+    struct NarrowPage : PageWithLetters {
+        NarrowPage(float widthInBoxes) : BoxWidth(Lay("語").Bounds.GetSize().X) { Params.MaxWidth = BoxWidth * widthInBoxes; }
+
+        std::vector<size_t> CountLetters(const std::string& text) const {
+            std::map<float, size_t, std::greater<float>> lines;
+            for (const PlacedGlyph& glyph : Lay(text).Glyphs)
+                lines[glyph.Pen.Y]++;
+
+            std::vector<size_t> counts;
+            for (const auto& [height, count] : lines)
+                counts.push_back(count);
+
+            return counts;
+        }
+
+        float BoxWidth;
+    };
+
+    using Lines = std::vector<size_t>;
+
+    TEST_CASE("A line breaks between any two Chinese, Japanese or Korean letters") {
+        NarrowPage page(3.5f);
+        CHECK(page.CountLetters("中文没有空格") == Lines { 3, 3 });
+        CHECK(page.CountLetters("ひらがなカタカナ") == Lines { 3, 3, 2 });
+        CHECK(page.CountLetters("한국어도됩니다") == Lines { 3, 3, 1 });
+        CHECK(page.CountLetters("中文\n没有空格") == Lines { 2, 3, 1 });
+        CHECK(page.Lay("中文没有空格").Bounds.GetSize().X == doctest::Approx(page.BoxWidth * 3.0f));
+    }
+
+    TEST_CASE("Spaces and other languages between those letters keep their rules") {
+        NarrowPage page(3.5f);
+        CHECK(page.CountLetters("中文 没有") == Lines { 2, 2 });
+        CHECK(page.CountLetters("中文没 有") == Lines { 3, 1 });
+
+        page.Params.MaxWidth = page.BoxWidth + page.Measure("words");
+        CHECK(page.CountLetters("中words文") == Lines { 6, 1 });
+        CHECK(page.CountLetters("中文words") == Lines { 2, 5 });
+    }
+
+    TEST_CASE("No line starts with a closing mark or ends with an open bracket") {
+        NarrowPage page(3.5f);
+        CHECK(page.CountLetters("中文没。有") == Lines { 2, 3 });
+        CHECK(page.CountLetters("中文「没有」") == Lines { 2, 2, 2 });
+        CHECK(page.CountLetters("中文没！？") == Lines { 2, 3 });
+        CHECK(page.CountLetters("中文没\ufe00。") == Lines { 2, 2 });
+    }
+
+    TEST_CASE("Korean breaks at a space, and inside a word that is too long for the line") {
+        CHECK(NarrowPage(3.5f).CountLetters("한국어 도") == Lines { 3, 1 });
+        CHECK(NarrowPage(3.9f).CountLetters("한국 어도") == Lines { 4, 1 });
+    }
+
+    TEST_CASE("A wide space at the end of a line isn't part of any line") {
+        NarrowPage page(3.5f);
+        page.Params.Align = TextAlign::Right;
+        CHECK(page.CountLetters("中文没\u3000有") == Lines { 3, 1 });
+        CHECK(page.Lay("中文\u3000").Bounds.GetSize().X == doctest::Approx(page.BoxWidth * 2.0f));
+    }
+
+    TEST_CASE("The last line fills up before its dots, and a text shrinks by its lines") {
+        NarrowPage page(3.0f);
+        page.Params.MaxWidth += page.Measure("...");
+        page.Params.MaxLines = 2;
+        page.Params.Overflow = TextOverflow::Dots;
+        size_t lettersInALine = (size_t)(page.Params.MaxWidth / page.BoxWidth);
+        CHECK(page.CountLetters("中文没有空格中文没有空格") == Lines { lettersInALine, 6 });
+
+        page.Params.Overflow = TextOverflow::Shrink;
+        TextLayout shrunk = page.Lay("中文没有空格中文没有空格");
+        CHECK(shrunk.Glyphs.size() == 12);
+        CHECK(shrunk.LetterSize < 1.0f);
+        CHECK(page.CountLetters("中文没有空格中文没有空格") == Lines { 6, 6 });
+    }
+
+    TEST_CASE("A mark that has no place to go stays, and a letter wider than the line has a line of its own") {
+        CHECK(NarrowPage(1.5f).CountLetters("中。。文") == Lines { 3, 1 });
+        CHECK(NarrowPage(0.5f).CountLetters("中文没") == Lines { 1, 1, 1 });
     }
 
     TEST_CASE("A broken word is reported once, whatever number stands beside it") {

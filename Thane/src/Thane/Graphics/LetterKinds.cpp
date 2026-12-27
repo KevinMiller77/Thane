@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <span>
+#include <string_view>
 
 namespace Thane {
     struct LetterRange {
@@ -51,5 +52,48 @@ namespace Thane {
         constexpr LetterRange All[] = { Accents, Cyrillic, AccentsExtended, AccentsMore, AroundSymbols, ChineseTones, JapaneseVoicing, Halves };
 
         return IsInAny(letter, All);
+    }
+
+    // Also the wide one of Chinese and Japanese, but not those that hold two words together.
+    bool IsSpace(char32_t letter) {
+        constexpr char32_t WideSpace = 0x3000;
+        return letter == ' ' || letter == WideSpace;
+    }
+
+    bool IsChineseJapaneseOrKorean(char32_t letter) {
+        constexpr LetterRange KoreanParts           = { 0x1100, 0x11ff };
+        constexpr LetterRange ChineseRadicals       = { 0x2e80, 0x2fdf };
+        constexpr LetterRange MarksAndJapanese      = { 0x2ff0, 0x33ff };
+        constexpr LetterRange RareChinese           = { 0x3400, 0x4dbf };
+        constexpr LetterRange Chinese               = { 0x4e00, 0x9fff };
+        constexpr LetterRange OldKoreanParts        = { 0xa960, 0xa97f };
+        constexpr LetterRange Korean                = { 0xac00, 0xd7ff };
+        constexpr LetterRange ChineseForOldEncoding = { 0xf900, 0xfaff };
+        constexpr LetterRange UprightAndSmallMarks  = { 0xfe30, 0xfe6f };
+        constexpr LetterRange HalfAndFullWidth      = { 0xff00, 0xffef };
+        constexpr LetterRange RarestChinese         = { 0x20000, 0x3ffff };
+
+        constexpr LetterRange All[] = {
+            KoreanParts, ChineseRadicals, MarksAndJapanese, RareChinese, Chinese, OldKoreanParts, Korean,
+            ChineseForOldEncoding, UprightAndSmallMarks, HalfAndFullWidth, RarestChinese
+        };
+
+        return IsInAny(letter, All);
+    }
+
+    // Where there is no space. Beside a Chinese, Japanese or Korean letter a line can end, but marks stay with the letter they belong to. A straight quote doesn't say which one that is.
+    bool CanLineEndBetween(char32_t left, char32_t right) {
+        if (!IsChineseJapaneseOrKorean(left) && !IsChineseJapaneseOrKorean(right))
+            return false;
+
+        constexpr std::u32string_view NeverFirst    = U"、。，．！？：；・）］｝｠」』】〉》〕〗〙〛〞〟々〻ゝゞヽヾ％｡､｣･ﾞﾟ’”»›…‥,.!?:;)]}%";
+        constexpr std::u32string_view NeverLast     = U"（［｛｟「『【〈《〔〖〘〚〝｢‘“«‹([{";
+        constexpr std::u32string_view StraightQuote = U"\"'";
+
+        auto isOneOf = [](char32_t letter, std::u32string_view letters) { return letters.find(letter) != std::u32string_view::npos; };
+        if (isOneOf(left, StraightQuote) || isOneOf(right, StraightQuote))
+            return false;
+
+        return !isOneOf(right, NeverFirst) && !IsCombiningMark(right) && !isOneOf(left, NeverLast);
     }
 }
