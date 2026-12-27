@@ -43,14 +43,16 @@ namespace Thane {
 
     static bool TakesKeys(const Screen& screen) { return screen.TakesFocus && screen.IsOpen() && screen.IsShown.Get(); }
 
-    // From the front, the first one on which keys can do anything
+    static bool AnswersKeys(Screen& screen) { return screen.GetFocus().Get() || screen.OnBack; }
+
+    // From the front, the first one that is there for keys, also while its buttons are all off or hidden for a moment
     static Ref<Screen> FindActive(const ScreenList& screens) {
         for (const Ref<Screen>& screen : screens.GetFromFront()) {
             if (!TakesKeys(*screen))
                 continue;
 
             screen->GetFocus().Refresh();
-            if (screen->GetFocus().Get() || screen->OnBack)
+            if (AnswersKeys(*screen) || ScreenFocus::HasAnyInside(*screen))
                 return screen;
         }
 
@@ -162,7 +164,8 @@ namespace Thane {
         const std::vector<Ref<Screen>> screens = one.Screens->GetFromFront();
         const bool canBeUsed = std::any_of(screens.begin(), screens.end(), [](const Ref<Screen>& screen) { return TakesKeys(*screen); });
 
-        return canBeUsed && !FindActive(*one.Screens);
+        const Ref<Screen> active = FindActive(*one.Screens);
+        return canBeUsed && !(active && AnswersKeys(*active));
     }
 
     // Once for each name, and only after a while, because a menu can fade in or show its buttons once something is loaded

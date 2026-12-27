@@ -242,6 +242,46 @@ TEST_SUITE("Which menu has the keys") {
         CHECK(backs == 1);
     }
 
+    TEST_CASE("A question keeps the keys while its buttons are all off or hidden, and what never has any hands them on") {
+        PlayedMenu game;
+        const Ref<MenuPage> page = game.Push();
+        int backs = 0, clicks = 0;
+        Screen& menu = AddMenu(*page, "Menu");
+        menu.OnBack = [&] { backs++; };
+        menu.Get<Button>("High").OnClick = [&] { clicks++; };
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        CHECK(game.HasHighlight(menu, "High"));
+
+        Screen& front = page->AddScreen("Front");
+        Panel& buttons = front.Add<Panel>();
+        buttons.Width = buttons.Height = Size::Fill();
+        Button& yes = buttons.Add<Button>("Yes");
+        yes.SetName("Yes");
+        bool keepsKeys = true;
+        SUBCASE("Off") { yes.IsEnabled = false; }
+        SUBCASE("Hidden") { yes.IsShown = false; }
+        SUBCASE("All of it hidden") { buttons.IsShown = false; }
+        SUBCASE("Not to be seen yet") { front.Opacity = 0.0f; }
+        SUBCASE("Without any") {
+            yes.Remove();
+            keepsKeys = false;
+        }
+        game.RunFrame(2);
+        CHECK(game.HasHighlight(menu, "High") == !keepsKeys);
+        game.PressKey(KeyCode::Escape);
+        game.PressKey(KeyCode::Enter);
+        CHECK(backs == (keepsKeys ? 0 : 1));
+        CHECK(clicks == (keepsKeys ? 0 : 1));
+        if (!keepsKeys)
+            return;
+
+        yes.IsEnabled = yes.IsShown = buttons.IsShown = true;
+        front.Opacity = 1.0f;
+        game.RunFrame(2);
+        CHECK(game.HasHighlight(front, "Yes"));
+    }
+
     TEST_CASE("After one menu was used by keys, the next one opens as the mouse left it, if that was used last") {
         PlayedMenu game;
         const Ref<MenuPage> first = game.Push();

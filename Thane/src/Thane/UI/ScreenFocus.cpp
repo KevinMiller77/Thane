@@ -77,6 +77,13 @@ namespace Thane {
         return widget.CanFocus() && (widget.IsUsable() || (widget.CanFocusWhenOff && widget.m_Screen));
     }
 
+    // Whether a key could do something there at some time, also while all of them are off or hidden
+    bool ScreenFocus::HasAnyInside(const Widget& widget) {
+        return std::any_of(widget.m_Children.begin(), widget.m_Children.end(), [](const Scope<Widget>& child) {
+            return !child->m_IsRemoved && (child->CanFocus() || HasAnyInside(*child));
+        });
+    }
+
     // What is inside of one that can have the focus belongs to it, such as the arrows of a Choice
     void ScreenFocus::ListIn(Widget& widget, bool isOn, std::vector<Widget*>& found) {
         const bool isSeen = widget.IsShown.Get() && widget.Opacity > 0.0f && widget.m_PlacedIn > 0;

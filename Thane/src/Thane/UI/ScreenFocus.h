@@ -27,6 +27,7 @@ namespace Thane {
         static bool WasMouseLast() { return s_WasMouseLast; }
 
         static bool CanHave(const Widget& widget);
+        static bool HasAnyInside(const Widget& widget);
         static Widget& FindOutermost(Widget& widget);
 
         void SetActive(bool isActive);
