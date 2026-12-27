@@ -60,12 +60,12 @@ namespace Thane {
     void Screen::UpdateLooks() {
         std::vector<Ref<UIStyle>> styles;
         std::vector<uint64_t> revisions;
-        for (const AssetRef<UIStyle>& style : { Style, UISettings::GetCurrent().Style }) {
-            if (!style.Get() || style.Get()->CouldNotBeLoaded())
+        for (const Ref<UIStyle>& style : { Style.Get(), UISettings::FindCurrentStyle() }) {
+            if (!style || style->CouldNotBeLoaded())
                 continue;
 
-            styles.push_back(style.Get());
-            revisions.push_back(style.Get()->GetRevision());
+            styles.push_back(style);
+            revisions.push_back(style->GetRevision());
         }
 
         if (revisions != m_StyleRevisions) {

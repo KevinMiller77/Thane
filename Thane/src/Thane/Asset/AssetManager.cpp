@@ -64,6 +64,7 @@ namespace Thane {
         std::unordered_map<GUID, ReadFile> FilesToReadAgain;
 
         std::unordered_map<GUID, size_t> HashesSavedByCode;
+        std::unordered_map<GUID, uint32_t> SaveCounts;
         std::unordered_set<GUID> BeingSaved;
         std::map<std::string, std::string> OwnersByPart;
         bool KeepsShippedFiles = false;
@@ -409,6 +410,7 @@ namespace Thane {
 
         s_Data.Loaded[asset->GetID()] = asset;
         s_Data.HashesSavedByCode[asset->GetID()] = HashContent(*content);
+        s_Data.SaveCounts[asset->GetID()]++;
 
         return true;
     }
@@ -749,6 +751,12 @@ namespace Thane {
 
     bool AssetManager::HasFile(const Asset& asset) {
         return s_Data.Registry.Find(asset.GetID()) && s_Data.BeingSaved.count(asset.GetID()) == 0;
+    }
+
+    // Since the project was opened. Who couldn't load an asset sees by it that there is another one now
+    uint32_t AssetManager::CountSaves(const GUID& id) {
+        auto count = s_Data.SaveCounts.find(id);
+        return count != s_Data.SaveCounts.end() ? count->second : 0;
     }
 
     bool AssetManager::Copy(const std::string& from, const std::string& to) {

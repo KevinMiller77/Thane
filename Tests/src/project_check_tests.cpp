@@ -218,6 +218,25 @@ TEST_SUITE("ProjectCheck") {
         CHECK(camp.Check() == 1);
     }
 
+    TEST_CASE("The style of the UI has to be a style of the project") {
+        Camp camp;
+        camp.Settings.UI.Style = AssetRef<UIStyle>::WithoutLoading(Thane::GUID::FromString(s_TreeID));
+        CHECK(camp.Check() == 1);
+
+        for (const char* looks : { "{}", "", "{ Button: { TextSize: 3 }, Label: }" }) {
+            camp.Add("Dark.thebble", "UIStyle", s_TreeID, std::string("  Looks: ") + looks + "\n");
+            CHECK(camp.Check() == 0);
+        }
+
+        for (const char* looks : { "[Button]", "5", "{ Button: 5, Label: { TextSize: 3 } }" }) {
+            camp.Add("Dark.thebble", "UIStyle", s_TreeID, std::string("  Looks: ") + looks + "\n");
+            CHECK(camp.Check() == 1);
+        }
+
+        camp.Add("Dark.thebble", "ActionSet", s_TreeID, "  Actions: []\n");
+        CHECK(camp.Check() == 1);
+    }
+
     TEST_CASE("Action sets have to exist, know their inputs and agree on the kind of an action") {
         Camp camp;
         camp.Settings.ActionSets = { Thane::GUID::FromString(s_TreeID) };

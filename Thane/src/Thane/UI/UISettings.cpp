@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include <Asset/AssetManager.h>
 #include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
 
@@ -16,7 +17,17 @@ namespace Thane {
 
     static constexpr float s_WholeStepTolerance = 0.0001f;
 
+    struct StyleProblem {
+        GUID ID;
+        bool HasFile = false;
+        uint32_t Saves = 0;
+
+        bool operator==(const StyleProblem& other) const = default;
+    };
+
     static UISettings s_Current;
+    static Ref<UIStyle> s_LoadedStyle;
+    static StyleProblem s_StyleProblem;
     static bool s_HasLoggedSmallWindow = false;
 
     static float FitDesignSize(const UISettings& settings, const Vec2f& window) {
@@ -81,6 +92,11 @@ namespace Thane {
         if (settings.DesignSize != s_Current.DesignSize || settings.Fit != s_Current.Fit || settings.WholeSteps != s_Current.WholeSteps)
             s_HasLoggedSmallWindow = false;
 
+        if (settings.Style.GetID() != s_Current.Style.GetID()) {
+            s_LoadedStyle = nullptr;
+            s_StyleProblem = {};
+        }
+
         s_Current = settings;
 
         return true;
@@ -88,5 +104,25 @@ namespace Thane {
 
     const UISettings& UISettings::GetCurrent() {
         return s_Current;
+    }
+
+    // Asked for again each time, because a game can make its style, or save another one, after the project was loaded
+    Ref<UIStyle> UISettings::FindCurrentStyle() {
+        const GUID& id = s_Current.Style.GetID();
+        const Ref<UIStyle>& fromCode = s_Current.Style.Get();
+        const StyleProblem found = { id, AssetManager::Exists<UIStyle>(id), AssetManager::CountSaves(id) };
+
+        const bool isOnlyInCode = fromCode && !found.HasFile;
+        if (isOnlyInCode || found == s_StyleProblem)
+            return fromCode;
+
+        const Ref<UIStyle> loaded = AssetManager::Load<UIStyle>(id);
+        if (loaded->CouldNotBeLoaded()) {
+            s_StyleProblem = found;
+            return fromCode;
+        }
+
+        s_LoadedStyle = loaded;
+        return loaded;
     }
 }

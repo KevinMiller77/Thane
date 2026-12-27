@@ -2,6 +2,7 @@
 
 #include <Asset/AssetManager.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Utils/GUID.h>
 
 namespace Thane {
@@ -14,6 +15,13 @@ namespace Thane {
 
         const GUID& GetID() const { return m_SavedID.IsValid() || !m_Asset ? m_SavedID : m_Asset->GetID(); }
         const Ref<T>& Get() const { return m_Asset; }
+
+    THANE_INTERNAL:
+        static AssetRef WithoutLoading(const GUID& id) {
+            AssetRef ref;
+            ref.m_SavedID = id;
+            return ref;
+        }
 
     private:
         GUID m_SavedID;

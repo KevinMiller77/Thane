@@ -28,6 +28,7 @@
 #include <Tables/DataTable.h>
 #include <Text/Text.h>
 #include <Text/TextTable.h>
+#include <UI/UIStyle.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
@@ -58,6 +59,8 @@ namespace Thane {
     Str( Border   );
     Str( Middle   );
 
+    Str( Looks );
+
     LogStr( TileSetNeeds, "a TileSize above zero, and no Margin, Spacing or Tile below zero" );
     LogStr( SpriteNeeds,  "PixelsPerUnit above zero, a Region with a size, and no side of the Border below zero" );
 
@@ -69,6 +72,7 @@ namespace Thane {
     LogStr( ProjectSet,     "A set in the project's ActionSets" );
     LogStr( ProjectPrompts, "A set in the project's Prompts" );
     LogStr( ProjectFont,    "A font in the project's FallbackFonts" );
+    LogStr( ProjectUIStyle, "The Style of the project's UI" );
 
     static constexpr const char* s_ShaderExtensions[] = { ShaderExtensions::Metal, ShaderExtensions::OpenGL };
 
@@ -347,6 +351,20 @@ namespace Thane {
         CheckBorder(asset, data[Str::Border], shownSize);
     }
 
+    // Only its form. Loading it would load its sprites too, from a project that isn't open
+    static void CheckUIStyle(const AssetEntry& asset, const YAML::Node& data) {
+        const YAML::Node looks = data.IsMap() ? data[Str::Looks] : YAML::Node();
+        if (looks && !looks.IsNull() && !looks.IsMap()) {
+            LOG_ERR("[Check] The Looks of %s have to be names with a look after each, so the game can't use the style\n", asset.Path.c_str());
+            return;
+        }
+
+        for (const auto& look : looks) {
+            if (!look.second.IsNull() && !look.second.IsMap())
+                LOG_ERR("[Check] A look of %s isn't used, because it isn't a list of fields (line %d)\n", asset.Path.c_str(), look.second.Mark().line + 1);
+        }
+    }
+
     static size_t CountDefaultEntryPoints(const YAML::Node& entities) {
         size_t count = 0;
         VisitComponents(entities, Str::EntryPoint, [&](const YAML::Node& entryPoint) {
@@ -397,6 +415,9 @@ namespace Thane {
 
         if (asset.Header.Type == TextTable::TypeName)
             AssetFile::Load<TextTable>(folder / std::filesystem::u8path(asset.Path));
+
+        if (asset.Header.Type == UIStyle::TypeName)
+            CheckUIStyle(asset, data);
     }
 
     static void CheckProjectLink(const char* what, const GUID& id, const char* type, const AssetRegistry& registry) {
@@ -509,6 +530,8 @@ namespace Thane {
         CheckProjectLink(LogStr::ProjectPrompts, project.Input.KeyboardPrompts, PromptSet::TypeName, registry);
         for (const auto& [kind, set] : project.Input.GamepadPrompts)
             CheckProjectLink(LogStr::ProjectPrompts, set, PromptSet::TypeName, registry);
+
+        CheckProjectLink(LogStr::ProjectUIStyle, project.UI.Style.GetID(), UIStyle::TypeName, registry);
 
         for (const GUID& font : project.FallbackFonts)
             CheckFallbackFont(font, folder, registry);

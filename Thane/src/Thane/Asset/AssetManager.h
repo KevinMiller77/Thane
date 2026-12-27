@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -46,6 +47,7 @@ namespace Thane {
         static void KeepShippedFiles();
         static void ReadChangedFiles();
         static bool HasFile(const Asset& asset);
+        static uint32_t CountSaves(const GUID& id);
 
     private:
         static Ref<Asset> LoadByName(const std::string& type, const std::string& codeName);

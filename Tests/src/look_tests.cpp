@@ -1,8 +1,10 @@
 #include <doctest/doctest.h>
 
 #include <Thane.h>
+#include <Utils/FileIO.h>
 
 #include "error_log.h"
+#include "temp_folder.h"
 #include "widget_box.h"
 
 using namespace Thane;
@@ -126,6 +128,71 @@ TEST_SUITE("Looks") {
         game->SetLook("Tag", look);
         ui.RunFrame();
         CHECK(ui.First.GetBackColor() == s_Green);
+    }
+
+    TEST_CASE("The style of the project is found by its ID, also when the game makes it in code after the project was loaded") {
+        TempFolder folder;
+        ProjectSettings project;
+        project.Folder = folder.Path();
+        project.RawFolder = "raw";
+        project.UI.Style = AssetRef<UIStyle>::WithoutLoading(Thane::GUID::FromName(UIStyle::TypeName, "Game"));
+        REQUIRE(project.Save(folder / "Game.thane"));
+
+        Styled ui;
+        const ProjectSettings loaded = ProjectSettings::Load(folder / "Game.thane").value();
+        REQUIRE(UISettings::Use(loaded.UI));
+        REQUIRE(AssetManager::Open(loaded.Folder, loaded.RawFolder));
+
+        ErrorLog errors;
+        ui.RunFrame();
+        ui.RunFrame();
+        CHECK(ui.First.GetBackColor() == Vec4f());
+        CHECK(errors.Errors.size() == 1);
+
+        REQUIRE(AssetManager::Save(MakeStyle("Tag", s_Red), "Game.thebble"));
+        ui.RunFrame();
+        CHECK(ui.First.GetBackColor() == s_Red);
+
+        UISettings::Use({});
+        REQUIRE(UISettings::Use(loaded.UI));
+        REQUIRE(AssetManager::Open(loaded.Folder, loaded.RawFolder));
+        ui.RunFrame();
+        CHECK(ui.First.GetBackColor() == s_Red);
+
+        REQUIRE(AssetManager::Save(MakeStyle("Tag", s_Green), "Game.thebble"));
+        ui.RunFrame();
+        CHECK(ui.First.GetBackColor() == s_Green);
+        CHECK(errors.Errors.size() == 1);
+
+        AssetManager::Open(folder / "missing", "raw");
+    }
+
+    TEST_CASE("A style that can't be read is one error, and the engine's is used until a good one is saved") {
+        TempFolder folder;
+        Ref<UIStyle> style = MakeStyle("Tag", s_Red);
+        REQUIRE(AssetManager::Open(folder.Path(), "raw"));
+        REQUIRE(AssetManager::Save(style, "Game.thebble"));
+        const Thane::GUID id = style->GetID();
+        style = nullptr;
+        REQUIRE(SaveFile(folder / "assets/Game.thebble", "Thebble: 1\nType: UIStyle\nId: " + id.ToString() + "\nCodeName: Game\nTypeVersion: 1\nData:\n  Looks: [Tag]\n"));
+
+        Styled ui;
+        UISettings settings;
+        settings.Style = AssetRef<UIStyle>::WithoutLoading(id);
+        REQUIRE(UISettings::Use(settings));
+
+        ErrorLog errors;
+        for (int frame = 0; frame < 3; frame++)
+            ui.RunFrame();
+        CHECK(errors.Errors.size() == 1);
+        CHECK(ui.First.GetBackColor() == Vec4f());
+
+        REQUIRE(AssetManager::Save(MakeStyle("Tag", s_Green), "Game.thebble"));
+        ui.RunFrame();
+        CHECK(ui.First.GetBackColor() == s_Green);
+        CHECK(errors.Errors.size() == 1);
+
+        AssetManager::Open(folder / "missing", "raw");
     }
 
     TEST_CASE("A name nobody knows is one error with the closest, and the look of the type stays") {

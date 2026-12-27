@@ -4,6 +4,8 @@
 #include <vector>
 
 #include <Asset/AssetRef.h>
+#include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Math/Math.h>
 
 #include "UIStyle.h"
@@ -27,5 +29,8 @@ namespace Thane {
 
         static bool Use(const UISettings& settings);
         static const UISettings& GetCurrent();
+
+    THANE_INTERNAL:
+        static Ref<UIStyle> FindCurrentStyle();
     };
 }

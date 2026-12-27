@@ -363,6 +363,7 @@ TEST_SUITE("ProjectSettings") {
         camp.UI.WholeSteps = true;
         camp.UI.Scale = 1.5f;
         camp.UI.TextScale = 2.0f;
+        camp.UI.Style = CreateRef<UIStyle>();
         REQUIRE(camp.Save(folder / s_File));
 
         std::string text;
@@ -371,6 +372,7 @@ TEST_SUITE("ProjectSettings") {
         CHECK(text.find("Scale") == std::string::npos);
 
         UISettings loaded = ProjectSettings::Load(folder / s_File).value().UI;
+        CHECK(loaded.Style.GetID() == camp.UI.Style.Get()->GetID());
         CHECK(loaded.DesignSize == Vec2i(640, 360));
         CHECK(loaded.Fit == UIFit::Both);
         CHECK(loaded.WholeSteps);
@@ -402,7 +404,8 @@ TEST_SUITE("ProjectSettings") {
             { "  DesignSize: [640, 0]\n", "DesignSize must be above 0" },
             { "  Fit: Heigth\n", "Did you mean Height" },
             { "  Fit: [Width]\n", "one name" },
-            { "  WholeSteps: 2.5\n", "WholeSteps must be true or false" }
+            { "  WholeSteps: 2.5\n", "WholeSteps must be true or false" },
+            { "  Style: Dark\n", "this isn't an ID" }
         };
 
         for (const auto& [text, named] : mistakes) {

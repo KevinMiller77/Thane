@@ -69,6 +69,7 @@ namespace Thane {
     Str( DesignSize  );
     Str( Fit         );
     Str( WholeSteps  );
+    Str( Style       );
     Str( Scale       );
     Str( TextScale   );
 
@@ -352,6 +353,9 @@ namespace Thane {
         if (settings.WholeSteps)
             saved[Str::WholeSteps] = true;
 
+        if (settings.Style.GetID().IsValid())
+            saved[Str::Style] = settings.Style.GetID().ToString();
+
         return saved;
     }
 
@@ -383,7 +387,7 @@ namespace Thane {
                 throw YAML::RepresentationException(saved[key].Mark(), key + std::string(LogStr::PlayersChoice));
         }
 
-        CheckKeysAreKnown(saved, { Str::DesignSize, Str::Fit, Str::WholeSteps });
+        CheckKeysAreKnown(saved, { Str::DesignSize, Str::Fit, Str::WholeSteps, Str::Style });
 
         UISettings settings;
         if (saved[Str::DesignSize])
@@ -394,6 +398,8 @@ namespace Thane {
 
         if (saved[Str::WholeSteps])
             settings.WholeSteps = LoadBool(saved, Str::WholeSteps);
+
+        settings.Style = AssetRef<UIStyle>::WithoutLoading(ReadID(saved[Str::Style]));
 
         std::vector<std::string> problems = settings.FindProblems();
         if (!problems.empty())
