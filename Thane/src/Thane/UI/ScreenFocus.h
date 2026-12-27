@@ -72,14 +72,17 @@ namespace Thane {
         static ScrollArea* FindAreaAround(const Widget& widget);
         static bool IsSeen(const Widget& widget, const Widget* from = nullptr);
         static bool ScrollFirstIn(Widget& widget, const Vec2f& stick, float seconds);
+        static std::vector<Vec2f> ListScrolled(const Widget& widget);
         bool Show();
+        std::vector<Widget*> FindReachable(const std::vector<Widget*>& all) const;
         void GoThatWay(Side side);
+        void Enter(Widget* found, const std::vector<Widget*>& all);
 
         Widget* FindTabs(const std::vector<Widget*>& all) const;
         Widget* FindInOrder(bool isForward, const std::vector<Widget*>& all) const;
 
         const Widget* FindHighlighted() const;
-        bool ShowsAlready();
+        bool ShowsAlready(bool onlyGoesOn);
         void Give(Widget* widget);
 
         inline static bool s_IsByKeys = false;
@@ -92,6 +95,7 @@ namespace Thane {
         Widget* m_Pressed = nullptr;
         Widget* m_Moved = nullptr;
         std::optional<Side> m_CameBy;
+        std::vector<Vec2f> m_ScrolledByKeys;
 
         bool m_HadOne = false;
         bool m_IsUnseen = false;

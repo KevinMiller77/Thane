@@ -55,6 +55,16 @@ namespace {
         Column& Inside = Area.Add<Column>();
         Button& Back = All.Add<Button>();
     };
+
+    struct LongTextMenu : LongMenu {
+        LongTextMenu() : LongMenu(0) {
+            Inside.Add<Block>(Vec2f(200.0f, 360.0f));
+            Area.WheelStep = 60.0f;
+            RunFrame();
+        }
+
+        Button& Read = AddButton(Inside, "Read");
+    };
 }
 
 TEST_SUITE("Scrolling by keys") {
@@ -177,5 +187,73 @@ TEST_SUITE("Scrolling by keys") {
         game.RunFrame(60);
         CHECK(game.GetScrolled() == 380.0f);
         CHECK(game.GetFocused() == "Back");
+    }
+
+    TEST_CASE("The right stick at the end of where the focus is leaves the others alone") {
+        LongMenu game(4);
+        Scroll& beside = game.Menu.Add<Scroll>();
+        beside.Place = Place::TopRight;
+        beside.Width = beside.Height = 100.0f;
+        beside.Add<Block>(Vec2f(100.0f, 500.0f));
+        game.RunFrame();
+        game.PressKey(KeyCode::Down);
+        game.MoveGamepad(GamepadCode::RightStick, { 0.0f, -1.0f });
+        game.RunFrame(60);
+        CHECK(game.GetScrolled() == 80.0f);
+        CHECK(beside.GetScrolled().Y == 0.0f);
+    }
+
+    TEST_CASE("Keys get past a text that is longer than the view, there and back") {
+        LongTextMenu game;
+        CHECK(game.PressAndFind(KeyCode::Down) == "Read");
+        for (float scrolled : { 60.0f, 120.0f, 180.0f, 240.0f, 290.0f }) {
+            CHECK(game.PressAndFind(KeyCode::Down) == "Read");
+            CHECK(game.GetScrolled() == scrolled);
+        }
+        CHECK(game.PressAndFind(KeyCode::Down) == "Back");
+        CHECK(game.PressAndFind(KeyCode::Up) == "Read");
+        CHECK(game.GetScrolled() == 0.0f);
+    }
+
+    TEST_CASE("In the middle of a long text a key back scrolls back, one that presses only shows the focus, and so does each after the wheel") {
+        LongTextMenu game;
+        int clicks = 0;
+        game.Read.OnClick = [&] { clicks++; };
+        for (int i = 0; i < 5; i++)
+            game.PressKey(KeyCode::Down);
+        CHECK(game.GetScrolled() == 240.0f);
+
+        SUBCASE("Back") {
+            game.PressKey(KeyCode::Up);
+            CHECK(game.GetScrolled() == 180.0f);
+        }
+        SUBCASE("Accept") {
+            game.PressKey(KeyCode::Enter);
+            CHECK(game.GetScrolled() == 0.0f);
+            CHECK(clicks == 0);
+        }
+        SUBCASE("The wheel") {
+            game.Area.ScrollBy({ 0.0f, 10.0f });
+            game.PressKey(KeyCode::Down);
+            CHECK(game.GetScrolled() == 0.0f);
+        }
+        CHECK(game.GetFocused() == "Read");
+    }
+
+    TEST_CASE("In a scroll inside another one, what is cut off there isn't reached") {
+        LongMenu game(0);
+        game.Area.Height = 300.0f;
+        game.Inside.Gap = 60.0f;
+        game.AddButton(game.Inside, "Above");
+        Scroll& inner = game.Inside.Add<Scroll>();
+        inner.Height = 100.0f;
+        Column& items = inner.Add<Column>();
+        for (int i = 0; i < 6; i++)
+            game.AddButton(items, "Item" + std::to_string(i));
+        game.RunFrame();
+        inner.ScrollBy({ 0.0f, 100.0f });
+        game.RunFrame();
+        CHECK(game.PressAndFind(KeyCode::Down) == "Above");
+        CHECK(game.PressAndFind(KeyCode::Down) == "Item2");
     }
 }
