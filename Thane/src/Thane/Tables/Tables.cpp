@@ -1,5 +1,6 @@
 #include "Tables.h"
 
+#include <algorithm>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -7,8 +8,10 @@
 #include <Asset/AssetManager.h>
 #include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
+#include <Utils/StringOps.h>
 
 namespace Thane {
+    LogStr( NotRead,     " couldn't be read" );
     LogStr( EndlessLoop, " asks for a row of its own type while it is made, which would never end. Ask in its Load or later" );
 
     struct FoundTable {
@@ -19,9 +22,11 @@ namespace Thane {
 
     struct TablesData {
         std::vector<FoundTable> Tables;
+        std::vector<std::string> PathsNotRead;
         bool IsLoaded = false;
 
         std::unordered_map<std::type_index, Ref<void>> RowsByType;
+        std::set<std::pair<std::string, std::string>> ReportedIDs;
     };
 
     static TablesData s_Data;
@@ -38,7 +43,29 @@ namespace Thane {
 
             if (const Ref<DataTable> table = std::dynamic_pointer_cast<DataTable>(AssetManager::Load(entry)))
                 s_Data.Tables.push_back({ entry.Path, table->GetRowType(), table->GetRows() });
+            else
+                s_Data.PathsNotRead.push_back(entry.Path);
         }
+    }
+
+    static bool HasTableOf(const std::string& type) {
+        return std::any_of(s_Data.Tables.begin(), s_Data.Tables.end(), [&](const FoundTable& found) { return found.RowType == type; });
+    }
+
+    // A table that couldn't be read is a better guess than another type
+    static void ReportUnknownType(const std::string& type) {
+        std::vector<std::string> types;
+        for (const FoundTable& found : s_Data.Tables) {
+            if (!found.RowType.empty())
+                types.push_back(found.RowType);
+        }
+
+        std::string paths;
+        for (const std::string& path : s_Data.PathsNotRead)
+            paths += (paths.empty() ? ". " : ", ") + path;
+
+        const std::string hint = paths.empty() ? SuggestClosest(type, types) : paths + LogStr::NotRead;
+        LOG_ERR("[Tables] No data table has rows of the type %s%s\n", type.c_str(), hint.c_str());
     }
 
     // Throws, because a row that needs itself can't be given to anybody
@@ -61,6 +88,8 @@ namespace Thane {
     // In the order of the files, and those by path
     std::vector<Tables::FoundRow> Tables::FindRows(const std::string& type) {
         LoadTablesOnce();
+        if (!HasTableOf(type))
+            ReportUnknownType(type);
 
         std::vector<FoundRow> rows;
         std::map<std::string, std::string> pathsByID;
@@ -84,6 +113,7 @@ namespace Thane {
     bool Tables::LoadRow(const FoundRow& row, const std::function<void()>& load) {
         OtherFileScope otherFile;
         LoadedFieldScope place(row.Path, row.ID);
+        ReportUnknownFieldsScope unknownFields;
         SkipBrokenFieldsScope brokenFields;
 
         try {
@@ -93,6 +123,23 @@ namespace Thane {
             ReportBrokenValue(error);
             return false;
         }
+    }
+
+    // Each ID once, because a game may ask in every frame
+    void Tables::ReportUnknownID(const std::string& type, const std::string& id) {
+        if (!HasTableOf(type) || !s_Data.ReportedIDs.insert({ type, id }).second)
+            return;
+
+        std::vector<std::string> ids;
+        for (const FoundTable& found : s_Data.Tables) {
+            if (found.RowType != type)
+                continue;
+
+            for (const SavedRow& row : found.Rows)
+                ids.push_back(row.ID);
+        }
+
+        LOG_ERR("[Tables] No %s has the ID \"%s\"%s\n", type.c_str(), id.c_str(), SuggestClosest(id, ids).c_str());
     }
 
     void Tables::Forget() {

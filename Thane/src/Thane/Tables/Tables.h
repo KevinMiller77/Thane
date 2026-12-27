@@ -30,7 +30,11 @@ namespace Thane {
         static const T& Get(const std::string& id) {
             const LoadedRows<T>& loaded = GetLoaded<T>();
             const auto found = loaded.IndicesByID.find(id);
-            return found != loaded.IndicesByID.end() ? loaded.Rows[found->second].second : loaded.Defaults;
+            if (found != loaded.IndicesByID.end())
+                return loaded.Rows[found->second].second;
+
+            ReportUnknownID(GetTypeName<T>(), id);
+            return loaded.Defaults;
         }
 
         template<typename T>
@@ -61,6 +65,7 @@ namespace Thane {
         static Ref<void>& GetSlot(const std::type_index& type);
         static std::vector<FoundRow> FindRows(const std::string& type);
         static bool LoadRow(const FoundRow& row, const std::function<void()>& load);
+        static void ReportUnknownID(const std::string& type, const std::string& id);
 
         template<typename T>
         static const LoadedRows<T>& GetLoaded() {

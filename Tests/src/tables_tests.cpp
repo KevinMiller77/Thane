@@ -134,6 +134,88 @@ TEST_SUITE("Tables") {
         CheckOnly(log, "Soft is in a/Tires.thebble and again in b/More.thebble. The first one is used");
     }
 
+    TEST_CASE("An unknown ID is one error with the closest one, and has the defaults") {
+        for (const std::string& id : { "Sofd", "SOFT", "soft" }) {
+            Project project;
+            project.Write("Tires.thebble", s_TireRows + "    Slot: {}\n    Soft: { Laps: 1 }\n");
+            project.Open();
+
+            ErrorLog log;
+            CHECK(Tables::Get<Kart::Tire>(id).Laps == 20);
+            CHECK(Tables::Get<Kart::Tire>(id).Laps == 20);
+            CheckOnly(log, "No Kart.Tire has the ID \"" + id + "\". Did you mean Soft?");
+        }
+    }
+
+    TEST_CASE("A type without a table is one error with the closest one") {
+        Project project;
+        project.Write("Tires.thebble", "  Row: Kart::Tire\n  Rows: { Soft: {} }\n");
+        project.Write("Tracks.thebble", "  Row: Kart.Track\n");
+        project.Open();
+
+        ErrorLog log;
+        CHECK(Tables::GetAll<Kart::Track>().empty());
+        CHECK(log.Errors.empty());
+
+        CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 20);
+        CHECK_FALSE(Tables::Exists<Kart::Tire>("Soft"));
+        CHECK(Tables::GetAll<Kart::Tire>().empty());
+        CheckOnly(log, "No data table has rows of the type Kart.Tire. Did you mean Kart::Tire?");
+    }
+
+    TEST_CASE("A mistake in a field names the table, the row and the field, and the others are right") {
+        Project project;
+        project.Write("Tires.thebble", s_TireRows + "    Soft: { Grp: 2, Laps: many, Loss: { Limit: x, PerLap: 0.5 }, For: Wett, Grip: 1.5 }\n    Hard: { Laps: 40 }\n");
+        project.Open();
+
+        ErrorLog log;
+        const Kart::Tire& soft = Tables::Get<Kart::Tire>("Soft");
+        CHECK(soft.Grip == 1.5f);
+        CHECK(soft.Laps == 20);
+        CHECK(soft.Loss.Limit == 9);
+        CHECK(soft.Loss.PerLap == 0.5f);
+        CHECK(Tables::Get<Kart::Tire>("Hard").Laps == 40);
+
+        REQUIRE(log.Errors.size() == 4);
+        CHECK(log.Errors[0].find("Tires.thebble.Soft has no field \"Grp\" (line 8). Did you mean Grip?") != std::string::npos);
+        CHECK(log.Errors[1].find("Tires.thebble.Soft.Laps can't be read (line 8), so it keeps its usual value") != std::string::npos);
+        CHECK(log.Errors[2].find("Tires.thebble.Soft.For: Kart::Surface has no value \"Wett\"") != std::string::npos);
+        CHECK(log.Errors[3].find("Tires.thebble.Soft.Loss.Limit can't be read (line 8)") != std::string::npos);
+    }
+
+    TEST_CASE("A broken file costs only its own rows") {
+        Project project;
+        project.Write("Broken.thebble", s_TireRows + "    - Soft\n");
+        project.Write("Tires.thebble", s_TireRows + "    Soft: { Laps: 1 }\n");
+        project.Open();
+
+        ErrorLog log;
+        CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 1);
+        CheckOnly(log, "Rows must be a map");
+    }
+
+    TEST_CASE("If the only table of a type can't be read, the error names that file and no other type") {
+        Project project;
+        project.Write("Tires.thebble", s_TireRows + "    - Soft\n");
+        project.Write("Tracks.thebble", "  Row: Kart.Track\n");
+        project.Open();
+
+        ErrorLog log;
+        CHECK(Tables::GetAll<Kart::Tire>().empty());
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[1].find("No data table has rows of the type Kart.Tire. Tires.thebble couldn't be read\n") != std::string::npos);
+    }
+
+    TEST_CASE("A link that is no ID is named like every wrong value, and the others are right") {
+        Project project;
+        project.Write("Tires.thebble", s_TireRows + "    Soft: { Icon: tree, Laps: 5 }\n");
+        project.Open();
+
+        ErrorLog log;
+        CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 5);
+        CheckOnly(log, "Tires.thebble.Soft.Icon can't be read (line 8), so it keeps its usual value: tree is no ID of a Sprite");
+    }
+
     TEST_CASE("Another project has its own rows, also of a type that was unknown") {
         Project first, second;
         first.Write("Tires.thebble", s_TireRows + "    Soft: { Laps: 1 }\n");
