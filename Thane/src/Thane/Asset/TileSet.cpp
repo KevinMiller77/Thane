@@ -65,16 +65,32 @@ namespace Thane {
         m_Grid->Tiles.reserve(m_Grid->Columns * m_Grid->Rows);
 
         for (uint32_t row = 0; row < m_Grid->Rows; row++) {
-            uint32_t top = texture->GetHeight() - m_Margin - row * (m_TileHeight + m_Spacing);
-            uint32_t bottom = top - m_TileHeight;
-
             for (uint32_t column = 0; column < m_Grid->Columns; column++) {
-                uint32_t left = m_Margin + column * (m_TileWidth + m_Spacing);
-                m_Grid->Tiles.push_back(texture->GetSubTexture(left, bottom, m_TileWidth, m_TileHeight));
+                Recti region = GetRegion(column, row);
+                m_Grid->Tiles.push_back(texture->GetSubTexture(region.Left, region.Bottom, region.Width, region.Height));
             }
         }
 
         return *m_Grid;
+    }
+
+    Recti TileSet::GetRegion(uint32_t column, uint32_t row) const {
+        uint32_t left = m_Margin + column * (m_TileWidth + m_Spacing);
+        uint32_t top = m_Texture.Get()->GetTexture()->GetHeight() - m_Margin - row * (m_TileHeight + m_Spacing);
+
+        return { (int)left, (int)(top - m_TileHeight), (int)m_TileWidth, (int)m_TileHeight };
+    }
+
+    Ref<Sprite> TileSet::CreateSprite(uint32_t tile) const {
+        if (tile >= GetTileCount())
+            return nullptr;
+
+        Ref<Sprite> sprite = Sprite::Create(m_Texture.Get(), GetRegion(tile % GetColumns(), tile / GetColumns()));
+        sprite->SetPixelsPerUnit((float)m_TileWidth);
+        for (const Collider2D& collider : GetColliders(tile))
+            sprite->AddCollider(collider);
+
+        return sprite;
     }
 
     const Ref<Texture2D>& TileSet::GetTile(uint32_t index) const {

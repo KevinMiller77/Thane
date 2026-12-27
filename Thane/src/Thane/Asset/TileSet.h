@@ -8,9 +8,11 @@
 
 #include <Asset/Asset.h>
 #include <Asset/AssetRef.h>
+#include <Asset/Sprite.h>
 #include <Asset/TextureAsset.h>
 #include <Core/Ref.h>
 #include <Graphics/Texture.h>
+#include <Math/Rect.h>
 #include <Physics/Collider2D.h>
 
 namespace Thane {
@@ -39,6 +41,7 @@ namespace Thane {
         uint32_t Index(uint32_t column, uint32_t row) const { return row * GetColumns() + column; }
         const Ref<Texture2D>& GetTile(uint32_t index) const;
         const Ref<Texture2D>& GetTile(uint32_t column, uint32_t row) const { return GetTile(Index(column, row)); }
+        Ref<Sprite> CreateSprite(uint32_t tile) const;
 
         void AddCollider(uint32_t tile, const Collider2D& collider);
         void ClearColliders(uint32_t tile);
@@ -64,6 +67,7 @@ namespace Thane {
         };
 
         const TileGrid& GetGrid() const;
+        Recti GetRegion(uint32_t column, uint32_t row) const;
 
         AssetRef<TextureAsset> m_Texture;
 

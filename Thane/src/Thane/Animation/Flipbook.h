@@ -48,7 +48,6 @@ namespace Thane {
         void AddCollider(uint32_t frame, const Collider2D& collider);
         void AddColliderToAll(const Collider2D& collider);
 
-        // For its pictures. A frame made from a Sprite keeps its own
         void SetPivot(const Vec2f& pivot);
         void SetPixelsPerUnit(float pixels);
 
@@ -75,8 +74,11 @@ namespace Thane {
         void AddFrame(FlipbookFrame frame, uint32_t holdTicks);
 
         void WarnAboutShapes(const std::vector<FlipbookFrame>& imported) const;
+        void ReportPlainTextures(const std::string& frames) const;
 
         Ref<Sprite> CreatePictureSprite(const FlipbookFrame& frame) const;
+        Ref<Sprite> CreateTileSprite(const FlipbookFrame& frame) const;
+        Ref<Sprite> FindOrCreateSprite(const FlipbookFrame& frame) const;
         std::vector<Collider2D> GetShownColliders(const FlipbookFrame& frame, const Thane::Sprite& sprite) const;
 
         std::optional<Vec2f> m_Pivot;

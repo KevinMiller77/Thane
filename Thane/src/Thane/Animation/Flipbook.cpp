@@ -138,6 +138,13 @@ namespace Thane {
         FlipbookFrame frame;
         frame.Texture = texture;
         AddFrame(std::move(frame), holdTicks);
+
+        if (!m_CollidersOfAll.empty())
+            ReportPlainTextures(std::to_string(m_Frames.size() - 1));
+    }
+
+    void Flipbook::ReportPlainTextures(const std::string& frames) const {
+        LOG_ERR("[Flipbook] %s can't have shapes on these frames, because they are plain textures: %s. Make them from a Sprite\n", GetCodeNameOrID().c_str(), frames.c_str());
     }
 
     void Flipbook::SetHoldTicks(uint32_t frame, uint32_t holdTicks) {
@@ -151,23 +158,38 @@ namespace Thane {
             return;
         }
 
+        if (m_Frames[frame].Texture) {
+            ReportPlainTextures(std::to_string(frame));
+            return;
+        }
+
         Collider2D::AddTo(m_Frames[frame].Colliders, collider, GetCodeNameOrID() + LogStr::Comma + LogStr::Frame + std::to_string(frame));
         m_ShownFrames.clear();
         MarkDirty();
     }
 
     void Flipbook::AddColliderToAll(const Collider2D& collider) {
+        std::string plain;
+        for (size_t i = 0; i < m_Frames.size(); i++) {
+            if (m_Frames[i].Texture)
+                AddToList(plain, std::to_string(i));
+        }
+        if (!plain.empty())
+            ReportPlainTextures(plain);
+
         Collider2D::AddTo(m_CollidersOfAll, collider, GetCodeNameOrID());
         m_ShownFrames.clear();
         MarkDirty();
     }
 
+    // For its pictures and tiles. A frame made from a Sprite keeps its own
     void Flipbook::SetPivot(const Vec2f& pivot) {
         m_Pivot = pivot;
         m_ShownFrames.clear();
         MarkDirty();
     }
 
+    // For its pictures. A frame made from a Sprite keeps its own, and a tile is always one unit wide
     void Flipbook::SetPixelsPerUnit(float pixels) {
         m_PixelsPerUnit = pixels;
         m_ShownFrames.clear();
@@ -204,7 +226,25 @@ namespace Thane {
     }
 
     static uint32_t GetSourceVersion(const FlipbookFrame& frame) {
+        if (frame.Tiles.Get())
+            return frame.Tiles.Get()->GetVersion();
+
         return frame.Sprite.Get() ? frame.Sprite.Get()->GetVersion() : 0;
+    }
+
+    Ref<Sprite> Flipbook::CreateTileSprite(const FlipbookFrame& frame) const {
+        Ref<Sprite> sprite = frame.Tiles.Get()->CreateSprite(frame.Tile);
+        if (sprite && m_Pivot)
+            sprite->SetPivot(*m_Pivot);
+
+        return sprite;
+    }
+
+    Ref<Sprite> Flipbook::FindOrCreateSprite(const FlipbookFrame& frame) const {
+        if (!frame.Picture.File.empty())
+            return CreatePictureSprite(frame);
+
+        return frame.Tiles.Get() ? CreateTileSprite(frame) : frame.Sprite.Get();
     }
 
     // With the shapes of this flipbook on it, so whoever asks a Sprite for its shapes finds them.
@@ -216,7 +256,7 @@ namespace Thane {
         if (shown.Sprite && shown.SourceVersion == GetSourceVersion(frame))
             return shown.Sprite;
 
-        shown.Sprite = frame.Picture.File.empty() ? frame.Sprite.Get() : CreatePictureSprite(frame);
+        shown.Sprite = FindOrCreateSprite(frame);
         shown.SourceVersion = GetSourceVersion(frame);
 
         bool hasOwnShapes = !frame.Colliders.empty() || !m_CollidersOfAll.empty();

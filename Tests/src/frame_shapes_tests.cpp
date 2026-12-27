@@ -1,0 +1,176 @@
+#include <doctest/doctest.h>
+
+#include <Thane.h>
+
+#include "black_texture.h"
+
+using namespace Thane;
+
+namespace {
+    Str( Blade );
+    Str( Door  );
+    Str( Move  );
+
+    constexpr float Step = 1.0f / 60.0f;
+    constexpr float FrameTime = 0.1f;
+
+    const CollisionShape2D RightOfPicture = CollisionShape2D::Box({ 32.0f, 0.0f }, { 32.0f, 32.0f });
+
+    using Heard = std::vector<std::string>;
+
+    Heard s_Heard;
+
+    class TouchListener : public NativeScript {
+    protected:
+        void OnOverlapBegin(const Contact2D& contact) override { s_Heard.push_back((contact.AlreadyInside ? "appeared " : "begin ") + contact.OtherCollider); }
+        void OnOverlapEnd(const Contact2D& contact) override { s_Heard.push_back("end " + contact.OtherCollider); }
+    };
+
+    void AddPicture(Flipbook& book, const Ref<TileSet>& tiles) {
+        if (tiles)
+            book.AddFrame(tiles, 0);
+        else
+            book.AddFrame(Sprite::Create(nullptr, Recti { 0, 0, 32, 32 }));
+    }
+
+    Ref<Flipbook> BookWithBlade(uint32_t frames, const std::vector<uint32_t>& framesWithBlade, const Ref<TileSet>& tiles = nullptr) {
+        Ref<Flipbook> book = CreateRef<Flipbook>();
+        for (uint32_t i = 0; i < frames; i++)
+            AddPicture(*book, tiles);
+        for (uint32_t frame : framesWithBlade)
+            book->AddCollider(frame, { RightOfPicture, CollisionTags::Trigger, Str::Blade });
+
+        return book;
+    }
+
+    Ref<AnimSequence> Sequence(const Ref<Flipbook>& book, bool loops = false) {
+        Ref<AnimSequence> sequence = CreateRef<AnimSequence>();
+        sequence->SetFlipbook(book);
+        sequence->SetFramesPerSecond(1.0f / FrameTime);
+        sequence->SetLooping(loops);
+
+        return sequence;
+    }
+
+    struct Arena {
+        Ref<Scene> Area = CreateRef<Scene>(RenderPassSpecification());
+        Entity Monster = Area->CreateEntity("Monster");
+
+        Arena() {
+            Monster.GetComponent<TransformComponent>().Translation = { 1.0f, 0.0f, 0.0f };
+            Monster.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.25f), CollisionTags::Body });
+            Monster.AddComponent<MoverComponent2D>();
+            Monster.AddComponent<NativeScriptComponent>().Bind<TouchListener>();
+
+            Area->OnPlay();
+        }
+
+        Entity Add(const Ref<AnimSequence>& sequence, const Vec2f& position = {}) {
+            Ref<AnimSet> moves = CreateRef<AnimSet>();
+            moves->AddSequence(Str::Move, sequence);
+            Ref<AnimStateMachine> machine = CreateRef<AnimStateMachine>(moves);
+            machine->AddState(Str::Move, Str::Move);
+
+            Entity entity = Area->CreateEntity("Animated");
+            entity.GetComponent<TransformComponent>().Translation = { position.X, position.Y, 0.0f };
+            entity.AddComponent<SpriteRendererComponent>();
+            entity.AddComponent<SpriteAnimatorComponent>(machine);
+            entity.AddComponent<SpriteColliderComponent>();
+
+            return entity;
+        }
+
+        Heard StepAndHear() {
+            s_Heard.clear();
+            Area->OnFixedUpdateRuntime(Step);
+
+            return s_Heard;
+        }
+
+        void UpdateAnimatorsWithoutTextures(float ts) {
+            for (auto entity : Area->GetView<SpriteAnimatorComponent>())
+                Entity(entity, Area.get()).GetComponent<SpriteAnimatorComponent>().Animator->Update(ts);
+        }
+
+        Heard ShowNextFrame() {
+            UpdateAnimatorsWithoutTextures(FrameTime);
+
+            return StepAndHear();
+        }
+
+        float GetMonsterX() { return Monster.GetComponent<TransformComponent>().Translation.X; }
+    };
+}
+
+TEST_SUITE("Shapes on frames") {
+    TEST_CASE("A shape is there while its frames are shown, and one swing hits once") {
+        Ref<TileSet> tiles;
+        SUBCASE("Sprites") {}
+#ifdef THN_PLATFORM_MACOS
+        SUBCASE("Tiles") { tiles = CreateRef<TileSet>(BlackTexture(), 32, 32); }
+#endif
+
+        Arena arena;
+        Ref<Flipbook> book = BookWithBlade(5, { 1 }, tiles);
+        book->AddCollider(2, { CollisionShape2D::Box({ 36.0f, 4.0f }, { 24.0f, 24.0f }), CollisionTags::Trigger, Str::Blade });
+        arena.Add(Sequence(book));
+
+        CHECK(arena.StepAndHear() == Heard());
+        CHECK(arena.ShowNextFrame() == Heard { "appeared Blade" });
+        CHECK(arena.StepAndHear() == Heard());
+        CHECK(arena.ShowNextFrame() == Heard());
+        CHECK(arena.ShowNextFrame() == Heard { "end Blade" });
+        CHECK(arena.ShowNextFrame() == Heard());
+    }
+
+    TEST_CASE("The shape stays while the animation stands still at its end") {
+        Arena arena;
+        arena.Add(Sequence(BookWithBlade(2, { 1 })));
+
+        CHECK(arena.ShowNextFrame() == Heard { "appeared Blade" });
+        for (int i = 0; i < 5; i++)
+            CHECK(arena.ShowNextFrame() == Heard());
+    }
+
+    TEST_CASE("Each direction has the shapes of its own flipbook, flipped as it is drawn") {
+        Arena arena;
+        Ref<AnimSequence> sequence = CreateRef<AnimSequence>(4);
+        sequence->SetDirection(Direction::East, BookWithBlade(1, { 0 }));
+        sequence->SetDirection(Direction::West, BookWithBlade(1, { 0 }), true);
+        sequence->SetDirection(Direction::North, BookWithBlade(1, {}));
+        Entity hero = arena.Add(sequence);
+        AnimInstance& animator = *hero.GetComponent<SpriteAnimatorComponent>().Animator;
+
+        animator.SetFacingAngle(Direction::East);
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+        animator.SetFacingAngle(Direction::West);
+        CHECK(arena.StepAndHear() == Heard { "end Blade" });
+        CHECK(arena.Area->GetPhysics().Overlap(CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.1f), { -1.0f, 0.0f }, {}).size() == 1);
+
+        animator.SetFacingAngle(Direction::East);
+        CHECK(arena.StepAndHear() == Heard { "begin Blade" });
+        animator.SetFacingAngle(Direction::North);
+        CHECK(arena.StepAndHear() == Heard { "end Blade" });
+    }
+
+    TEST_CASE("Everybody who uses the flipbook has its shapes") {
+        Arena arena;
+        Ref<AnimSequence> swing = Sequence(BookWithBlade(2, { 1 }));
+        arena.Add(swing);
+        arena.Add(swing, { 0.1f, 0.0f });
+
+        CHECK(arena.ShowNextFrame() == Heard { "appeared Blade", "appeared Blade" });
+    }
+
+    TEST_CASE("A solid shape that appears inside a mover pushes it out") {
+        Arena arena;
+        Ref<Flipbook> closing = BookWithBlade(2, {});
+        closing->AddCollider(1, { CollisionShape2D::Box({ 0.0f, 0.0f }, { 36.0f, 32.0f }), CollisionTags::Solid, Str::Door });
+        arena.Add(Sequence(closing), { 0.3f, 0.0f });
+
+        arena.StepAndHear();
+        CHECK(arena.GetMonsterX() == doctest::Approx(1.0f));
+        arena.ShowNextFrame();
+        CHECK(arena.GetMonsterX() == doctest::Approx(1.175f).epsilon(0.02));
+    }
+}
