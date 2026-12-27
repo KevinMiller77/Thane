@@ -49,10 +49,14 @@ namespace Thane {
         const std::filesystem::path& GetFilePath() const { return m_FilePath; }
 
         bool IsDirty() const { return m_Dirty; }
-        void MarkDirty() { m_Dirty = true; }
+        void MarkDirty() {
+            m_Dirty = true;
+            m_Version++;
+        }
 
     THANE_INTERNAL:
         void SetID(const GUID& id);
+        uint32_t GetVersion() const { return m_Version; }
 
         void MarkAsNotLoaded() { m_CouldNotBeLoaded = true; }
         bool CouldNotBeLoaded() const { return m_CouldNotBeLoaded; }
@@ -65,6 +69,7 @@ namespace Thane {
         std::string m_SourcePath;
         std::filesystem::path m_FilePath;
         bool m_Dirty = true;
+        uint32_t m_Version = 0;
         bool m_CouldNotBeLoaded = false;
 
         friend class AssetFile;

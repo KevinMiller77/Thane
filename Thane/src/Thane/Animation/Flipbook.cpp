@@ -26,6 +26,43 @@ namespace Thane {
     Str( Tile          );
 
     Str( HoldTicks     );
+    Str( Colliders     );
+
+    LogStr( Frame, "frame " );
+    LogStr( Comma, ", " );
+
+    static bool HasOtherSize(const FlipbookPicture& first, const FlipbookPicture& second) {
+        if (first.File == second.File)
+            return false;
+
+        Image before = Image::Decode(first.File), after = Image::Decode(second.File);
+        return before.Width != after.Width || before.Height != after.Height;
+    }
+
+    static void AddToList(std::string& list, const std::string& name) {
+        list += (list.empty() ? "" : LogStr::Comma) + name;
+    }
+
+    void Flipbook::WarnAboutShapes(const std::vector<FlipbookFrame>& imported) const {
+        std::string gone, resized;
+        for (size_t i = 0; i < m_Frames.size(); i++) {
+            const FlipbookFrame& old = m_Frames[i];
+            auto found = std::find_if(imported.begin(), imported.end(), [&](const FlipbookFrame& frame) { return frame.Picture.Name == old.Picture.Name; });
+
+            bool isGone = found == imported.end();
+            if (isGone && !old.Colliders.empty())
+                AddToList(gone, old.Picture.Name.empty() ? LogStr::Frame + std::to_string(i) : old.Picture.Name);
+
+            bool hasShapes = !old.Colliders.empty() || !m_CollidersOfAll.empty();
+            if (!isGone && hasShapes && HasOtherSize(old.Picture, found->Picture))
+                AddToList(resized, old.Picture.Name);
+        }
+
+        if (!gone.empty())
+            LOG_WRN("[Flipbook] %s was imported again without %s, so the shapes drawn there are gone\n", GetCodeNameOrID().c_str(), gone.c_str());
+        if (!resized.empty())
+            LOG_WRN("[Flipbook] %s was imported again with another size of %s. The shapes there are where they were\n", GetCodeNameOrID().c_str(), resized.c_str());
+    }
 
     bool Flipbook::Import(const std::filesystem::path& folder) {
         std::vector<std::filesystem::path> paths;
@@ -54,8 +91,11 @@ namespace Thane {
             }
 
             for (const FlipbookFrame& old : m_Frames) {
-                if (old.Picture.Name == frame.Picture.Name)
-                    frame.HoldTicks = old.HoldTicks;
+                if (old.Picture.Name != frame.Picture.Name)
+                    continue;
+
+                frame.HoldTicks = old.HoldTicks;
+                frame.Colliders = old.Colliders;
             }
 
             frames.push_back(std::move(frame));
@@ -67,7 +107,9 @@ namespace Thane {
         if (isSame)
             return true;
 
+        WarnAboutShapes(frames);
         m_Frames = std::move(frames);
+        m_ShownFrames.clear();
         MarkDirty();
 
         return true;
@@ -103,52 +145,94 @@ namespace Thane {
         MarkDirty();
     }
 
+    void Flipbook::AddCollider(uint32_t frame, const Collider2D& collider) {
+        if (frame >= m_Frames.size()) {
+            LOG_ERR("[Flipbook] %s has %zu frames, counted from 0, so frame %u can't get the shape %s\n", GetCodeNameOrID().c_str(), m_Frames.size(), frame, collider.Name.c_str());
+            return;
+        }
+
+        Collider2D::AddTo(m_Frames[frame].Colliders, collider, GetCodeNameOrID() + LogStr::Comma + LogStr::Frame + std::to_string(frame));
+        m_ShownFrames.clear();
+        MarkDirty();
+    }
+
+    void Flipbook::AddColliderToAll(const Collider2D& collider) {
+        Collider2D::AddTo(m_CollidersOfAll, collider, GetCodeNameOrID());
+        m_ShownFrames.clear();
+        MarkDirty();
+    }
+
     void Flipbook::SetPivot(const Vec2f& pivot) {
         m_Pivot = pivot;
-        ResetPictureSprites();
+        m_ShownFrames.clear();
         MarkDirty();
     }
 
     void Flipbook::SetPixelsPerUnit(float pixels) {
         m_PixelsPerUnit = pixels;
-        ResetPictureSprites();
+        m_ShownFrames.clear();
         MarkDirty();
     }
 
-    void Flipbook::ResetPictureSprites() {
-        for (FlipbookFrame& frame : m_Frames)
-            frame.PictureSprite = nullptr;
+    Ref<Sprite> Flipbook::CreatePictureSprite(const FlipbookFrame& frame) const {
+        Ref<TextureAsset> picture = CreateRef<TextureAsset>();
+        picture->SetFile(frame.Picture.File);
+
+        Ref<Sprite> sprite = Sprite::Create(picture);
+        sprite->SetPixelsPerUnit(m_PixelsPerUnit);
+        if (m_Pivot)
+            sprite->SetPivot(*m_Pivot);
+
+        return sprite;
     }
 
-    const Ref<Sprite>& Flipbook::GetSprite(uint32_t index) const {
-        FlipbookFrame& frame = m_Frames[index];
-        if (frame.Picture.File.empty())
-            return frame.Sprite.Get();
-
-        if (!frame.PictureSprite) {
-            Ref<TextureAsset> picture = CreateRef<TextureAsset>();
-            picture->SetFile(frame.Picture.File);
-
-            frame.PictureSprite = Sprite::Create(picture);
-            frame.PictureSprite->SetPixelsPerUnit(m_PixelsPerUnit);
-            if (m_Pivot)
-                frame.PictureSprite->SetPivot(*m_Pivot);
+    static void AddMissing(std::vector<Collider2D>& colliders, const std::vector<Collider2D>& added) {
+        for (const Collider2D& collider : added) {
+            bool isThere = std::any_of(colliders.begin(), colliders.end(), [&](const Collider2D& other) { return other.Name == collider.Name && other.Tag == collider.Tag; });
+            if (!isThere)
+                colliders.push_back(collider);
         }
+    }
 
-        return frame.PictureSprite;
+    // One for each name and tag: the frame's own before the Sprite's, and that before the one for all
+    std::vector<Collider2D> Flipbook::GetShownColliders(const FlipbookFrame& frame, const Sprite& sprite) const {
+        std::vector<Collider2D> shown = frame.Colliders;
+        AddMissing(shown, sprite.GetColliders());
+        AddMissing(shown, m_CollidersOfAll);
+
+        return shown;
+    }
+
+    static uint32_t GetSourceVersion(const FlipbookFrame& frame) {
+        return frame.Sprite.Get() ? frame.Sprite.Get()->GetVersion() : 0;
+    }
+
+    // With the shapes of this flipbook on it, so whoever asks a Sprite for its shapes finds them.
+    const Ref<Sprite>& Flipbook::GetSprite(uint32_t index) const {
+        const FlipbookFrame& frame = m_Frames[index];
+        m_ShownFrames.resize(m_Frames.size());
+
+        ShownFrame& shown = m_ShownFrames[index];
+        if (shown.Sprite && shown.SourceVersion == GetSourceVersion(frame))
+            return shown.Sprite;
+
+        shown.Sprite = frame.Picture.File.empty() ? frame.Sprite.Get() : CreatePictureSprite(frame);
+        shown.SourceVersion = GetSourceVersion(frame);
+
+        bool hasOwnShapes = !frame.Colliders.empty() || !m_CollidersOfAll.empty();
+        if (shown.Sprite && hasOwnShapes)
+            shown.Sprite = shown.Sprite->CopyWithColliders(GetShownColliders(frame, *shown.Sprite));
+
+        return shown.Sprite;
     }
 
     const Ref<Texture2D>& Flipbook::GetTexture(uint32_t index) const {
-        FlipbookFrame& frame = m_Frames[index];
-        if (frame.Texture)
-            return frame.Texture;
-
         if (const Ref<Sprite>& sprite = GetSprite(index))
-            frame.Texture = sprite->GetTexture();
-        else if (frame.Tiles.Get())
-            frame.Texture = frame.Tiles.Get()->GetTile(frame.Tile);
+            return sprite->GetTexture();
 
-        return frame.Texture;
+        const FlipbookFrame& frame = m_Frames[index];
+
+        return frame.Tiles.Get() ? frame.Tiles.Get()->GetTile(frame.Tile) : frame.Texture;
     }
 
     uint32_t Flipbook::GetTickCount() const {
@@ -178,6 +262,9 @@ namespace Thane {
             data[Str::Pivot] = *m_Pivot;
         data[Str::PixelsPerUnit] = m_PixelsPerUnit;
 
+        if (!m_CollidersOfAll.empty())
+            data[Str::Colliders] = m_CollidersOfAll;
+
         for (const FlipbookFrame& frame : m_Frames) {
             YAML::Node saved;
 
@@ -195,6 +282,8 @@ namespace Thane {
 
             if (frame.HoldTicks != 1)
                 saved[Str::HoldTicks] = frame.HoldTicks;
+            if (!frame.Colliders.empty())
+                saved[Str::Colliders] = frame.Colliders;
 
             data[Str::Frames].push_back(saved);
         }
@@ -208,11 +297,17 @@ namespace Thane {
         if (data[Str::Pivot])
             m_Pivot = data[Str::Pivot].as<Vec2f>();
 
+        if (data[Str::Colliders])
+            m_CollidersOfAll = data[Str::Colliders].as<std::vector<Collider2D>>();
+
         for (const YAML::Node& saved : data[Str::Frames]) {
             FlipbookFrame frame;
             frame.HoldTicks = saved[Str::HoldTicks].as<uint32_t>(1);
             if (frame.HoldTicks == 0)
                 return false;
+
+            if (saved[Str::Colliders])
+                frame.Colliders = saved[Str::Colliders].as<std::vector<Collider2D>>();
 
             if (saved[Str::Sprite]) {
                 frame.Sprite = saved[Str::Sprite].as<AssetRef<Sprite>>();

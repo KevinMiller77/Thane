@@ -91,6 +91,20 @@ namespace Thane {
         MarkDirty();
     }
 
+    Ref<Sprite> Sprite::CopyWithColliders(const std::vector<Collider2D>& colliders) const {
+        Ref<Sprite> copy = CreateRef<Sprite>();
+        copy->SetCodeName(GetCodeName());
+
+        copy->m_Texture = m_Texture;
+        copy->m_Region = m_Region;
+        copy->m_Pivot = m_Pivot;
+        copy->m_PixelsPerUnit = m_PixelsPerUnit;
+        copy->m_Border = m_Border;
+        copy->m_Colliders = colliders;
+
+        return copy;
+    }
+
     const Ref<Texture2D>& Sprite::GetTexture() const {
         if (m_RegionTexture)
             return m_RegionTexture;

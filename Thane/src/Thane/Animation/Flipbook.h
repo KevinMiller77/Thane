@@ -24,10 +24,11 @@ namespace Thane {
         AssetRef<TileSet> Tiles;
         uint32_t Tile = 0;
 
-        Ref<Thane::Sprite> PictureSprite;
         Ref<Texture2D> Texture;
 
         uint32_t HoldTicks = 1;
+
+        std::vector<Collider2D> Colliders;
     };
 
     class Flipbook : public ImportedAsset {
@@ -43,6 +44,9 @@ namespace Thane {
         void AddFrame(const Ref<Texture2D>& texture, uint32_t holdTicks = 1);
 
         void SetHoldTicks(uint32_t frame, uint32_t holdTicks);
+
+        void AddCollider(uint32_t frame, const Collider2D& collider);
+        void AddColliderToAll(const Collider2D& collider);
 
         // For its pictures. A frame made from a Sprite keeps its own
         void SetPivot(const Vec2f& pivot);
@@ -63,12 +67,24 @@ namespace Thane {
         bool DeserializeChunks(std::vector<BinaryAssetChunk> chunks, uint32_t version) override;
 
     private:
+        struct ShownFrame {
+            Ref<Thane::Sprite> Sprite;
+            uint32_t SourceVersion = 0;
+        };
+
         void AddFrame(FlipbookFrame frame, uint32_t holdTicks);
-        void ResetPictureSprites();
+
+        void WarnAboutShapes(const std::vector<FlipbookFrame>& imported) const;
+
+        Ref<Sprite> CreatePictureSprite(const FlipbookFrame& frame) const;
+        std::vector<Collider2D> GetShownColliders(const FlipbookFrame& frame, const Thane::Sprite& sprite) const;
 
         std::optional<Vec2f> m_Pivot;
         float m_PixelsPerUnit = Sprite::DefaultPixelsPerUnit;
 
-        mutable std::vector<FlipbookFrame> m_Frames;
+        std::vector<Collider2D> m_CollidersOfAll;
+
+        std::vector<FlipbookFrame> m_Frames;
+        mutable std::vector<ShownFrame> m_ShownFrames;
     };
 }

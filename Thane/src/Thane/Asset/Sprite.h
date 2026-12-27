@@ -49,6 +49,7 @@ namespace Thane {
         void AddCollider(const Collider2D& collider);
         void ClearColliders();
         const std::vector<Collider2D>& GetColliders() const { return m_Colliders; }
+        Ref<Sprite> CopyWithColliders(const std::vector<Collider2D>& colliders) const;
 
         const Ref<Texture2D>& GetTexture() const;
 
