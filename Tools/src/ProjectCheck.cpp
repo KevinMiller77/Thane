@@ -11,16 +11,20 @@
 #include <Asset/AssetManager.h>
 #include <Asset/AssetRegistry.h>
 #include <Asset/ShaderAsset.h>
+#include <Asset/Sprite.h>
 #include <Asset/TextureAsset.h>
 #include <Asset/TileSet.h>
 #include <Core/ThaneCommon.h>
+#include <Graphics/Image.h>
 #include <Graphics/Material.h>
 #include <Graphics/TextLayout.h>
 #include <Prompts/InputPrompts.h>
 #include <Prompts/PromptSet.h>
 #include <Scene/SceneAsset.h>
+#include <Storage/FieldsYAML.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
+#include <Utils/StringOps.h>
 
 namespace Thane {
     Str( Id       );
@@ -40,6 +44,13 @@ namespace Thane {
     Str( Texture  );
     Str( CellSize );
     Str( Cells    );
+
+    Str( Enlarged );
+    Str( Border   );
+    Str( Middle   );
+
+    LogStr( TileSetNeeds, "a TileSize above zero, and no Margin, Spacing or Tile below zero" );
+    LogStr( SpriteNeeds,  "PixelsPerUnit above zero, a Region with a size, and no side of the Border below zero" );
 
     LogStr( ProjectIcon,    "The project's icon" );
     LogStr( ProjectScene,   "The project's start scene" );
@@ -62,6 +73,8 @@ namespace Thane {
         uint32_t m_Sink = 0;
         size_t m_Count = 0;
     };
+
+    using PictureSizes = std::map<GUID, Vec2f>;
 
     static void FindLinks(const YAML::Node& node, std::set<GUID>& links) {
         if (node.IsScalar()) {
@@ -177,7 +190,36 @@ namespace Thane {
         }
     }
 
-    // The tile set is read without its texture, because following a link needs an open project
+    // Following a link needs an open project, so the link to the texture is left out. What is no link stays, and is refused.
+    static bool ReadWithoutTexture(Asset& read, const AssetEntry& asset, const YAML::Node& data, const char* needs) {
+        if (asset.Header.TypeVersion > read.GetTypeVersion()) {
+            LOG_ERR("[Check] %s holds a newer version of %s\n", asset.Path.c_str(), read.GetTypeName());
+            return false;
+        }
+
+        if (!data.IsMap() && !data.IsNull()) {
+            LOG_ERR("[Check] %s can't be read: its Data has no fields\n", asset.Path.c_str());
+            return false;
+        }
+
+        YAML::Node withoutLink;
+        for (const auto& entry : data) {
+            bool isLink = entry.first.Scalar() == Str::Texture && (entry.second.IsScalar() || entry.second.IsNull());
+            withoutLink[entry.first] = isLink ? YAML::Node(YAML::Null) : entry.second;
+        }
+
+        try {
+            if (read.Deserialize(withoutLink, asset.Header.TypeVersion))
+                return true;
+
+            LOG_ERR("[Check] %s needs %s\n", asset.Path.c_str(), needs);
+        } catch (const YAML::Exception& error) {
+            LOG_ERR("[Check] %s can't be read: %s\n", asset.Path.c_str(), error.what());
+        }
+
+        return false;
+    }
+
     static void CheckTileSet(const AssetEntry& asset, const YAML::Node& data, const std::filesystem::path& folder, const AssetRegistry& registry) {
         if (!LoadSheet(data, folder, registry)) {
             LOG_ERR("[Check] %s needs a Texture\n", asset.Path.c_str());
@@ -185,24 +227,76 @@ namespace Thane {
         }
 
         TileSet tileSet;
-        if (asset.Header.TypeVersion > tileSet.GetTypeVersion()) {
-            LOG_ERR("[Check] %s holds a newer version of %s\n", asset.Path.c_str(), TileSet::TypeName);
+        ReadWithoutTexture(tileSet, asset, data, LogStr::TileSetNeeds);
+    }
+
+    template<typename T>
+    static bool CheckEnumWord(const AssetEntry& asset, const char* field, const YAML::Node& saved) {
+        const EnumNames<T>& names = GetEnumNames<T>();
+
+        T value {};
+        int number = 0;
+        if (!saved || FindByName(names, saved.Scalar(), value) || (YAML::convert<int>::decode(saved, number) && names.contains((T)number)))
+            return true;
+
+        std::vector<std::string> words;
+        for (const auto& [known, word] : names)
+            words.push_back(word);
+
+        LOG_ERR("[Check] %s: %s can't be %s. Did you mean %s?\n", asset.Path.c_str(), field, saved.Scalar().c_str(), FindClosest(saved.Scalar(), words).c_str());
+        return false;
+    }
+
+    static void CheckTexture(const AssetEntry& asset, const YAML::Node& data, const std::filesystem::path& folder, PictureSizes& pictureSizes) {
+        Ref<TextureAsset> texture = AssetFile::Load<TextureAsset>(folder / std::filesystem::u8path(asset.Path));
+        if (!texture)
             return;
+
+        CheckEnumWord<Enlarged>(asset, Str::Enlarged, data[Str::Enlarged]);
+
+        Image picture = Image::Decode(texture->GetFile());
+        if (picture.Loaded)
+            pictureSizes[asset.Header.ID] = Vec2f((float)picture.Width, (float)picture.Height);
+        else
+            LOG_WRN("[Check] The problem above is in %s\n", asset.Path.c_str());
+    }
+
+    static void CheckBorder(const AssetEntry& asset, const YAML::Node& data, const std::optional<Vec2f>& shownSize) {
+        if (!data || !CheckEnumWord<BorderMiddle>(asset, Str::Middle, data[Str::Middle]))
+            return;
+
+        SpriteBorder border;
+        LoadValue(data, border);
+
+        if (shownSize && !border.LeavesMiddle(*shownSize))
+            LOG_ERR("[Check] The Border of %s leaves nothing of its picture in the middle. The picture is %.0f x %.0f\n", asset.Path.c_str(), shownSize->X, shownSize->Y);
+    }
+
+    static void CheckSprite(const AssetEntry& asset, const YAML::Node& data, const AssetRegistry& registry, const PictureSizes& pictureSizes) {
+        Sprite sprite;
+        if (!ReadWithoutTexture(sprite, asset, data, LogStr::SpriteNeeds))
+            return;
+
+        const YAML::Node link = data[Str::Texture];
+        const GUID textureID = GUID::FromString(link.Scalar());
+        const AssetEntry* texture = registry.Find(textureID);
+        bool isMissing = textureID.IsValid() && !texture;
+        bool isTexture = texture && texture->Header.Type == TextureAsset::TypeName;
+        if (!link.IsNull() && !isMissing && !isTexture)
+            LOG_ERR("[Check] %s: Texture has to be the ID of a %s, and %s isn't one\n", asset.Path.c_str(), TextureAsset::TypeName, link.Scalar().c_str());
+
+        std::optional<Vec2f> shownSize;
+        if (auto found = pictureSizes.find(textureID); found != pictureSizes.end())
+            shownSize = found->second;
+
+        if (const std::optional<Recti>& region = sprite.GetRegion()) {
+            if (shownSize && !Sprite::IsRegionInside(*region, *shownSize))
+                LOG_ERR("[Check] The Region of %s is outside its picture, which is %.0f x %.0f\n", asset.Path.c_str(), shownSize->X, shownSize->Y);
+
+            shownSize = Vec2f((float)region->Width, (float)region->Height);
         }
 
-        YAML::Node withoutLink;
-        for (const auto& entry : data) {
-            if (entry.first.Scalar() != Str::Texture)
-                withoutLink[entry.first] = entry.second;
-        }
-        withoutLink[Str::Texture] = YAML::Null;
-
-        try {
-            if (!tileSet.Deserialize(withoutLink, asset.Header.TypeVersion))
-                LOG_ERR("[Check] %s needs a TileSize above zero, and no Margin, Spacing or Tile below zero\n", asset.Path.c_str());
-        } catch (const YAML::Exception& error) {
-            LOG_ERR("[Check] %s can't be read: %s\n", asset.Path.c_str(), error.what());
-        }
+        CheckBorder(asset, data[Str::Border], shownSize);
     }
 
     static size_t CountDefaultEntryPoints(const YAML::Node& entities) {
@@ -223,7 +317,7 @@ namespace Thane {
         return count;
     }
 
-    static void CheckAsset(const AssetEntry& asset, const std::filesystem::path& folder, const AssetRegistry& registry, const CollisionTags& collision) {
+    static void CheckAsset(const AssetEntry& asset, const std::filesystem::path& folder, const AssetRegistry& registry, const CollisionTags& collision, PictureSizes& pictureSizes) {
         YAML::Node data;
         if (!AssetFile::ReadData(folder / std::filesystem::u8path(asset.Path), data))
             return;
@@ -252,6 +346,12 @@ namespace Thane {
 
         if (asset.Header.Type == TileSet::TypeName)
             CheckTileSet(asset, data, folder, registry);
+
+        if (asset.Header.Type == TextureAsset::TypeName)
+            CheckTexture(asset, data, folder, pictureSizes);
+
+        if (asset.Header.Type == Sprite::TypeName)
+            CheckSprite(asset, data, registry, pictureSizes);
     }
 
     static void CheckProjectLink(const char* what, const GUID& id, const char* type, const AssetRegistry& registry) {
@@ -331,8 +431,12 @@ namespace Thane {
         for (const auto& [kind, set] : project.Input.GamepadPrompts)
             CheckProjectLink(LogStr::ProjectPrompts, set, PromptSet::TypeName, registry);
 
-        for (const AssetEntry& asset : registry.GetAll())
-            CheckAsset(asset, folder, registry, project.Collision);
+        std::vector<AssetEntry> texturesFirst = registry.GetAll();
+        std::stable_partition(texturesFirst.begin(), texturesFirst.end(), [](const AssetEntry& asset) { return asset.Header.Type == TextureAsset::TypeName; });
+
+        PictureSizes pictureSizes;
+        for (const AssetEntry& asset : texturesFirst)
+            CheckAsset(asset, folder, registry, project.Collision, pictureSizes);
 
         std::vector<std::string> actions = CheckActionSets(folder, registry);
         CheckTextPrompts(folder, registry, actions);

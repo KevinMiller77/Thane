@@ -1,13 +1,18 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
+
 #include <Asset/AssetFile.h>
 #include <Asset/AssetTypes.h>
+#include <Asset/BinaryAssetFile.h>
 #include <Asset/TextureAsset.h>
 #include <ProjectCheck.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 
+#include "error_log.h"
 #include "temp_folder.h"
+#include "warning_log.h"
 
 using namespace Thane;
 
@@ -16,6 +21,17 @@ namespace {
     constexpr char s_ShaderID[]  = "22222222-2222-4222-8222-222222222222";
     constexpr char s_MissingID[] = "33333333-3333-4333-8333-333333333333";
     constexpr char s_SceneID[]   = "44444444-4444-4444-8444-444444444444";
+
+    constexpr char s_PlainSprite[] = "  PixelsPerUnit: 32\n  Texture: ~\n";
+
+    std::string MakePicture(int size) {
+        const std::string side = std::to_string(size);
+        return "P6 " + side + " " + side + " 255\n" + std::string(size * size * 3, '\x7f');
+    }
+
+    bool ContainsText(const std::vector<std::string>& lines, const std::string& text) {
+        return std::any_of(lines.begin(), lines.end(), [&](const std::string& line) { return line.find(text) != std::string::npos; });
+    }
 
     struct Camp {
         Camp() {
@@ -26,8 +42,17 @@ namespace {
             Settings.RawFolder = "raw";
         }
 
+        static std::string MakeText(const std::string& name, const std::string& type, const std::string& id, const std::string& data, int version = 1) {
+            return "Thebble: 1\nType: " + type + "\nId: " + id + "\nCodeName: " + name + "\nTypeVersion: " + std::to_string(version) + "\nData:\n" + data;
+        }
+
         void Add(const std::string& name, const std::string& type, const std::string& id, const std::string& data, int version = 1) {
-            REQUIRE(SaveFile(Folder / ("assets/" + name), "Thebble: 1\nType: " + type + "\nId: " + id + "\nCodeName: " + name + "\nTypeVersion: " + std::to_string(version) + "\nData:\n" + data));
+            REQUIRE(SaveFile(Folder / ("assets/" + name), MakeText(name, type, id, data, version)));
+        }
+
+        void AddTexture(const std::string& data, const std::string& picture) {
+            const std::string text = MakeText("Icons.thebble", "Texture", s_TreeID, data);
+            REQUIRE(SaveFile(Folder / "assets/Icons.thebble", BinaryAssetFile::Write(text, { { "File", { picture.begin(), picture.end() } } })));
         }
 
         void AddStartScene() {
@@ -40,9 +65,9 @@ namespace {
             Add("Sway.thebble", "Material", s_TreeID, std::string("  Shader: ") + s_ShaderID + "\n" + values);
         }
 
-        std::string AddSheet() {
+        std::string AddSheet(int size = 2) {
             TextureAsset sheet;
-            REQUIRE(SaveFile(Folder / "keys.ppm", "P6 2 2 255\n" + std::string(2 * 2 * 3, '\x7f')));
+            REQUIRE(SaveFile(Folder / "keys.ppm", MakePicture(size)));
             REQUIRE(sheet.Import(Folder / "keys.ppm"));
             REQUIRE(AssetFile::Save(sheet, Folder / "assets/Sheet.thebble"));
 
@@ -64,6 +89,20 @@ namespace {
             return warnings;
         }
 
+        bool HasError(const std::string& text) const {
+            ErrorLog log;
+            Check();
+
+            return ContainsText(log.Errors, text);
+        }
+
+        bool HasWarning(const std::string& text) const {
+            WarningLog log;
+            Check();
+
+            return ContainsText(log.Warnings, text);
+        }
+
         TempFolder Folder;
         ProjectSettings Settings;
     };
@@ -78,7 +117,7 @@ TEST_SUITE("ProjectCheck") {
 
     TEST_CASE("A link to a missing asset is a problem") {
         Camp camp;
-        camp.Add("Tree.thebble", "Sprite", s_TreeID, std::string("  Texture: ") + s_MissingID + "\n");
+        camp.Add("Tree.thebble", "Sprite", s_TreeID, std::string("  PixelsPerUnit: 32\n  Texture: ") + s_MissingID + "\n");
         CHECK(camp.Check() == 1);
     }
 
@@ -90,7 +129,7 @@ TEST_SUITE("ProjectCheck") {
 
     TEST_CASE("Copies, repeated names, loose files and broken files are problems") {
         Camp camp;
-        camp.Add("Tree.thebble", "Sprite", s_TreeID, "  {}\n");
+        camp.Add("Tree.thebble", "Sprite", s_TreeID, s_PlainSprite);
         CHECK(camp.Check() == 0);
 
         std::filesystem::copy_file(camp.Folder / "assets/Tree.thebble", camp.Folder / "assets/Tree copy.thebble");
@@ -111,7 +150,7 @@ TEST_SUITE("ProjectCheck") {
         camp.Settings.StartScene = Thane::GUID::FromString(s_MissingID);
         CHECK(camp.Check() == 2);
 
-        camp.Add("Tree.thebble", "Sprite", s_TreeID, "  {}\n");
+        camp.Add("Tree.thebble", "Sprite", s_TreeID, s_PlainSprite);
         CHECK(camp.Check() == 2);
     }
 
@@ -129,7 +168,7 @@ TEST_SUITE("ProjectCheck") {
 
     TEST_CASE("The collision tags of shapes have to be in the project") {
         Camp camp;
-        camp.Add("Pond.thebble", "Sprite", s_TreeID, "  Colliders:\n    - {Type: Circle, Tag: Water, Points: [[1, 1]], Radius: 1}\n    - {Type: Circle, Tag: Solid, Points: [[1, 1]], Radius: 1}\n");
+        camp.Add("Pond.thebble", "Sprite", s_TreeID, std::string(s_PlainSprite) + "  Colliders:\n    - {Type: Circle, Tag: Water, Points: [[1, 1]], Radius: 1}\n    - {Type: Circle, Tag: Solid, Points: [[1, 1]], Radius: 1}\n");
         CHECK(camp.Check() == 1);
 
         camp.Settings.Collision.AddTag("Water");
@@ -223,7 +262,7 @@ TEST_SUITE("ProjectCheck") {
         camp.Settings.Input.GamepadPrompts.clear();
         CHECK(camp.Check() == 1);
 
-        camp.Add("Keys.thebble", "Sprite", s_TreeID, "  {}\n");
+        camp.Add("Keys.thebble", "Sprite", s_TreeID, s_PlainSprite);
         CHECK(camp.Check() == 1);
     }
 
@@ -283,9 +322,116 @@ TEST_SUITE("ProjectCheck") {
         CHECK(camp.Check() == 0);
     }
 
+    TEST_CASE("A sprite the game can't read is a problem") {
+        Camp camp;
+        for (const char* data : { "  words\n", "  {}\n", "  Texture: ~\n", "  PixelsPerUnit: 32\n", "  PixelsPerUnit: 32\n  Texture: [1]\n", "  PixelsPerUnit: 0\n  Texture: ~\n", "  PixelsPerUnit: many\n  Texture: ~\n" }) {
+            CAPTURE(data);
+            camp.Add("Frame.thebble", "Sprite", s_TreeID, data);
+            CHECK(camp.Check() == 1);
+        }
+
+        for (const char* data : { "  Region: [0, 0, -8, 8]\n", "  Border: {Bottom: -7}\n", "  Border: wide\n" }) {
+            CAPTURE(data);
+            camp.Add("Frame.thebble", "Sprite", s_TreeID, std::string(s_PlainSprite) + data);
+            CHECK(camp.Check() == 1);
+        }
+
+        camp.Add("Frame.thebble", "Sprite", s_TreeID, s_PlainSprite, 99);
+        CHECK(camp.Check() == 1);
+    }
+
+    TEST_CASE("The texture of a sprite has to be a texture") {
+        Camp camp;
+        camp.Add("Tree.thebble", "Sprite", s_ShaderID, s_PlainSprite);
+        for (const char* texture : { "tree", "''", s_ShaderID }) {
+            CAPTURE(texture);
+            camp.Add("Frame.thebble", "Sprite", s_TreeID, std::string("  PixelsPerUnit: 32\n  Texture: ") + texture + "\n");
+            CHECK(camp.Check() == 1);
+        }
+    }
+
+    TEST_CASE("A broken collider is one problem, and its file is named") {
+        Camp camp;
+        camp.Add("Frame.thebble", "Sprite", s_TreeID, std::string(s_PlainSprite) + "  Colliders: [{Type: Circle, Tag: Solid, Points: [[1, 1]], Radius: 0}]\n");
+        CHECK(camp.Check() == 1);
+        CHECK(camp.HasError("Frame.thebble can't be read"));
+    }
+
+    TEST_CASE("The region of a sprite has to be inside its picture") {
+        Camp camp;
+        const std::string sheet = "  PixelsPerUnit: 32\n  Texture: " + camp.AddSheet(8) + "\n";
+        auto countWith = [&](const std::string& region) {
+            camp.Add("Frame.thebble", "Sprite", s_TreeID, sheet + "  Region: " + region + "\n");
+            return camp.Check();
+        };
+
+        CHECK(countWith("[0, 0, 8, 8]") == 0);
+        CHECK(countWith("[4, 6, 4, 2]") == 0);
+        for (const char* region : { "[5, 0, 4, 8]", "[0, 7, 8, 2]", "[-1, 0, 4, 4]", "[0, -1, 4, 4]", "[2147483647, 0, 8, 8]" }) {
+            CAPTURE(region);
+            CHECK(countWith(region) == 1);
+        }
+
+        CHECK(camp.HasError("8 x 8"));
+    }
+
+    TEST_CASE("The border of a sprite has to leave something in the middle") {
+        Camp camp;
+        std::string sheet = "  PixelsPerUnit: 32\n  Texture: " + camp.AddSheet() + "\n";
+        auto countWith = [&](const std::string& data) {
+            camp.Add("Frame.thebble", "Sprite", s_TreeID, sheet + data);
+            return camp.Check();
+        };
+
+        CHECK(countWith("  Border: {Left: 1}\n") == 0);
+        CHECK(countWith("  Border: {Left: 1, Right: 1}\n") == 1);
+        CHECK(camp.HasError("The picture is 2 x 2"));
+
+        sheet = "  PixelsPerUnit: 32\n  Texture: " + camp.AddSheet(16) + "\n  Region: [0, 0, 8, 8]\n";
+        CHECK(countWith("  Border: {Left: 3, Right: 4, Middle: Repeat}\n") == 0);
+        CHECK(countWith("  Border: {Bottom: 4, Top: 4}\n") == 1);
+        CHECK(camp.HasError("The picture is 8 x 8"));
+
+        CHECK(countWith("  Border: {Left: 3, Middle: 1}\n") == 0);
+        CHECK(countWith("  Border: {Left: 3, Middle: 7}\n") == 1);
+        CHECK(countWith("  Border: {Left: 3, Middle: Repaet}\n") == 1);
+        CHECK(camp.HasError("Did you mean Repeat?"));
+    }
+
+    TEST_CASE("A texture can be sharp or smooth, and nothing else") {
+        Camp camp;
+        auto countWith = [&](const std::string& data) {
+            camp.AddTexture(data, MakePicture(2));
+            return camp.Check();
+        };
+
+        CHECK(countWith("  {}\n") == 0);
+        CHECK(countWith("  Enlarged: Sharp\n") == 0);
+        CHECK(countWith("  Enlarged: Smooth\n") == 0);
+        CHECK(countWith("  Enlarged: 1\n") == 0);
+        CHECK(countWith("  Enlarged: 7\n") == 1);
+        CHECK(countWith("  Enlarged: [Smooth]\n") == 1);
+        CHECK(countWith("  words\n") == 1);
+
+        CHECK(countWith("  Enlarged: Smoth\n") == 1);
+        CHECK(camp.HasError("Did you mean Smooth?"));
+    }
+
+    TEST_CASE("A texture without a picture is one problem, also when a sprite shows it") {
+        Camp camp;
+        camp.Add("Frame.thebble", "Sprite", s_ShaderID, std::string("  PixelsPerUnit: 32\n  Texture: ") + s_TreeID + "\n  Region: [0, 0, 8, 8]\n  Border: {Left: 3}\n");
+
+        camp.Add("Icons.thebble", "Texture", s_TreeID, "  {}\n");
+        CHECK(camp.Check() == 1);
+
+        camp.AddTexture("  {}\n", "just words");
+        CHECK(camp.Check() == 1);
+        CHECK(camp.HasWarning("above is in Icons.thebble"));
+    }
+
     TEST_CASE("A tileset needs a texture") {
         Camp camp;
-        camp.Add("Tree.thebble", "Sprite", s_ShaderID, "  {}\n");
+        camp.Add("Tree.thebble", "Sprite", s_ShaderID, s_PlainSprite);
 
         const std::string sprite = std::string("  Texture: ") + s_ShaderID + "\n";
         for (const std::string& texture : { std::string("  words\n"), std::string("  TileSize: [32, 32]\n"), std::string("  Texture: ~\n"), std::string("  Texture: [1]\n"), std::string("  Texture: tree\n"), sprite }) {

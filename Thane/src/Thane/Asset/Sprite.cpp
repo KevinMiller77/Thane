@@ -16,16 +16,12 @@ namespace Thane {
     Str( Border        );
     Str( Colliders     );
 
-    static bool FitsInTexture(const Recti& region, const Ref<Texture2D>& texture) {
-        return region.Left >= 0 && region.Bottom >= 0 && region.Left + region.Width <= (int)texture->GetWidth() && region.Bottom + region.Height <= (int)texture->GetHeight();
-    }
-
     static bool HasNegativeSide(const SpriteBorder& border) {
         return border.Left < 0 || border.Right < 0 || border.Bottom < 0 || border.Top < 0;
     }
 
-    static bool LeavesMiddle(const SpriteBorder& border, const Vec2f& pixelSize) {
-        return border.Left < pixelSize.X - border.Right && border.Bottom < pixelSize.Y - border.Top;
+    bool SpriteBorder::LeavesMiddle(const Vec2f& pictureSize) const {
+        return Left < pictureSize.X - Right && Bottom < pictureSize.Y - Top;
     }
 
     Ref<Sprite> Sprite::Create(const Ref<TextureAsset>& texture, const std::optional<Recti>& region) {
@@ -41,6 +37,10 @@ namespace Thane {
         m_RegionTexture = nullptr;
         m_FittingBorder.reset();
         MarkDirty();
+    }
+
+    bool Sprite::IsRegionInside(const Recti& region, const Vec2f& pictureSize) {
+        return region.Left >= 0 && region.Bottom >= 0 && region.Width <= pictureSize.X - region.Left && region.Height <= pictureSize.Y - region.Bottom;
     }
 
     void Sprite::SetPivot(const Vec2f& pivot) {
@@ -77,7 +77,7 @@ namespace Thane {
             return m_Border;
 
         m_FittingBorder = m_Border;
-        if (!LeavesMiddle(m_Border, GetPixelSize())) {
+        if (!m_Border.LeavesMiddle(GetPixelSize())) {
             LOG_ERR("[Sprite] The border of %s leaves nothing of its picture in the middle, so it isn't used\n", GetCodeNameOrID().c_str());
             m_FittingBorder = SpriteBorder();
         }
@@ -102,7 +102,8 @@ namespace Thane {
         Ref<TextureAsset> asset = m_Texture.Get() ? m_Texture.Get() : CreateRef<TextureAsset>();
         m_RegionTexture = asset->GetTexture();
 
-        if (m_Region && FitsInTexture(*m_Region, m_RegionTexture))
+        const Vec2f pictureSize((float)m_RegionTexture->GetWidth(), (float)m_RegionTexture->GetHeight());
+        if (m_Region && IsRegionInside(*m_Region, pictureSize))
             m_RegionTexture = m_RegionTexture->GetSubTexture(m_Region->Left, m_Region->Bottom, m_Region->Width, m_Region->Height);
         else if (m_Region)
             LOG_ERR("[Sprite] %s shows a region outside its texture\n", GetCodeNameOrID().c_str());
