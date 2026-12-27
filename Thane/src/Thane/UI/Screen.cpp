@@ -82,10 +82,7 @@ namespace Thane {
     // Inside a scene of Renderer2D whose unit is a UI pixel
     void Screen::Draw(float realPixelsPerUIPixel) {
         THN_PROFILE_FUNCTION();
-        const bool isLaidOut = m_PlacedIn > 0;
-        if (IsShown.Get() && isLaidOut)
-            Widget::Draw(1.0f, realPixelsPerUIPixel);
-
+        Widget::Draw(1.0f, realPixelsPerUIPixel);
         Renderer2D::SetOpacity(1.0f);
     }
 

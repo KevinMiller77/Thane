@@ -80,7 +80,7 @@ namespace Thane {
         Widget* FindAtOtherEnd(Side side, const std::vector<Widget*>& all, const Widget* outermost = nullptr) const;
 
         static ScrollArea* FindAreaAround(const Widget& widget);
-        static bool IsSeen(const Widget& widget, const Widget* from = nullptr);
+        static bool IsInView(const Widget& widget, const Widget* from = nullptr);
         static bool ScrollFirstIn(Widget& widget, const Vec2f& stick, float seconds);
         static std::vector<Vec2f> ListScrolled(const Widget& widget);
         bool Show();

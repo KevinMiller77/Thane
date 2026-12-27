@@ -205,6 +205,8 @@ namespace Thane {
         void UpdateNewValues();
         std::vector<std::string> ListLookNames() const;
         bool IsUsable() const;
+        bool IsSeen() const;
+        std::vector<Widget*> GetSeenChildren() const;
         LookState FindLookState() const;
         LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const;
         void UpdateLook(const std::vector<Ref<UIStyle>>& styles);

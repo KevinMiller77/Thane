@@ -192,6 +192,12 @@ namespace Thane {
         return true;
     }
 
+    // For drawing, the mouse and keys alike. One that was added or shown after the last layout has no place yet. Whether the one around it is seen, that one says
+    bool Widget::IsSeen() const {
+        const bool isPlaced = m_PlacedIn > 0 && (!m_Parent || m_PlacedIn == m_Parent->m_PlacedIn);
+        return isPlaced && !m_IsRemoved && IsShown.Get() && Opacity > 0.0f;
+    }
+
     // Who is off turns off all that is in it. What can't have the focus itself is a part of the widget around it, and has its states
     Widget::LookState Widget::FindLookState() const {
         const LookState around = m_Parent ? m_Parent->m_LookState : LookState();
@@ -336,12 +342,12 @@ namespace Thane {
             Renderer2D::DrawQuad(middle, { size.X, size.Y, 1.0f }, Vec3f(), color);
     }
 
-    // Behind first, then the widget itself, then what is in it. OnDraw can add or show others, and those have no place before the next layout
+    // Behind first, then the widget itself, then what is in it. OnDraw can add, show or remove others
     void Widget::Draw(float parentOpacity, float realPixelsPerUIPixel) {
-        const float opacity = parentOpacity * std::clamp(Opacity, 0.0f, 1.0f);
-        if (opacity <= 0.0f)
+        if (!IsSeen())
             return;
 
+        const float opacity = parentOpacity * std::min(Opacity, 1.0f);
         m_RealPixelsPerUIPixel = realPixelsPerUIPixel;
         const AABB2D box = MoveToRealPixels(m_Box);
         Renderer2D::SetOpacity(opacity);
@@ -350,10 +356,7 @@ namespace Thane {
         Renderer2D::DrawWaitingLines();
 
         const AABB2D* cut = nullptr;
-        for (Widget* child : GetShownChildren()) {
-            if (child->m_PlacedIn != m_PlacedIn || child->m_IsRemoved)
-                continue;
-
+        for (Widget* child : GetSeenChildren()) {
             if (const AABB2D* wanted = FindCut(*child); wanted != cut) {
                 if (cut)
                     Renderer2D::PopClip();
@@ -383,6 +386,13 @@ namespace Thane {
         std::erase_if(shown, [](const Widget* child) { return !child->IsShown.Get(); });
 
         return shown;
+    }
+
+    std::vector<Widget*> Widget::GetSeenChildren() const {
+        std::vector<Widget*> seen = GetChildren();
+        std::erase_if(seen, [](const Widget* child) { return !child->IsSeen(); });
+
+        return seen;
     }
 
     // Without room to fill, a child is as big as its content

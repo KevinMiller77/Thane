@@ -9,14 +9,13 @@
 namespace Thane {
     // From the front to the first one that takes the mouse, and then those around that one. True if there is one
     bool ScreenMouse::AddUnder(Widget& widget, const Vec2f& place, std::vector<Widget*>& under) {
-        const bool isSeen = widget.IsShown.Get() && widget.Opacity > 0.0f && widget.m_PlacedIn > 0;
-        if (!isSeen)
+        if (!widget.IsSeen())
             return false;
 
-        const std::vector<Widget*> children = widget.GetShownChildren();
+        const std::vector<Widget*> children = widget.GetSeenChildren();
         const bool isTakenInside = std::any_of(children.rbegin(), children.rend(), [&](Widget* child) {
             const AABB2D* cut = widget.FindCut(*child);
-            return child->m_PlacedIn == widget.m_PlacedIn && (!cut || cut->Contains(place)) && AddUnder(*child, place, under);
+            return (!cut || cut->Contains(place)) && AddUnder(*child, place, under);
         });
         if (!isTakenInside && !widget.m_Box.Contains(place))
             return false;

@@ -43,8 +43,7 @@ namespace Thane {
 
     // What is inside of one that can have the focus belongs to it, such as the arrows of a Choice. A list has only made what is seen, so if none of that can have it, the list itself stands for the others
     void ScreenFocus::ListIn(Widget& widget, bool isOn, std::vector<Widget*>& found) {
-        const bool isSeen = widget.IsShown.Get() && widget.Opacity > 0.0f && widget.m_PlacedIn > 0;
-        if (!isSeen)
+        if (!widget.IsSeen())
             return;
 
         isOn &= widget.IsEnabled.Get();
@@ -55,10 +54,8 @@ namespace Thane {
         }
 
         const size_t before = found.size();
-        for (Widget* child : widget.GetShownChildren()) {
-            if (child->m_PlacedIn == widget.m_PlacedIn)
-                ListIn(*child, isOn, found);
-        }
+        for (Widget* child : widget.GetSeenChildren())
+            ListIn(*child, isOn, found);
 
         const ScrollArea* area = dynamic_cast<const ScrollArea*>(&widget);
         if (area && isOn && found.size() == before && area->CountItems() > 0)
@@ -71,8 +68,7 @@ namespace Thane {
             return false;
 
         for (const Widget* around = &widget; around; around = around->m_Parent) {
-            const bool isSeen = around->IsShown.Get() && around->Opacity > 0.0f && around->m_PlacedIn == widget.m_PlacedIn && around->m_PlacedIn > 0;
-            if (!isSeen || (around != &widget && around->CanFocus()))
+            if (!around->IsSeen() || (around != &widget && around->CanFocus()))
                 return false;
         }
 
@@ -159,7 +155,7 @@ namespace Thane {
     }
 
     // At least a part of it. An area that is around the other one too is left out, because there it can scroll to it
-    bool ScreenFocus::IsSeen(const Widget& widget, const Widget* from) {
+    bool ScreenFocus::IsInView(const Widget& widget, const Widget* from) {
         const bool hasSize = widget.m_Box.GetSize().X > 0.0f && widget.m_Box.GetSize().Y > 0.0f;
         AABB2D seen = widget.m_Box;
         for (const ScrollArea* area = FindAreaAround(widget); area; area = FindAreaAround(*area)) {
@@ -175,7 +171,7 @@ namespace Thane {
         std::vector<Widget*> reachable;
         std::vector<ScrollArea*> areas;
         for (Widget* widget : all) {
-            if (IsSeen(*widget, m_Focused)) {
+            if (IsInView(*widget, m_Focused)) {
                 reachable.push_back(widget);
                 continue;
             }
@@ -450,7 +446,7 @@ namespace Thane {
             return false;
 
         const bool canGoOn = onlyGoesOn && IsScrolledByKeys();
-        if (highlighted == m_Focused && !m_IsUnseen && m_IsActive && (canGoOn || IsSeen(*m_Focused)))
+        if (highlighted == m_Focused && !m_IsUnseen && m_IsActive && (canGoOn || IsInView(*m_Focused)))
             return true;
 
         Show();
@@ -480,7 +476,7 @@ namespace Thane {
         if (isChanged && m_CameBy == side)
             return;
 
-        if (IsSeen(widget) && widget.IsUsable() && widget.OnMove(side)) {
+        if (IsInView(widget) && widget.IsUsable() && widget.OnMove(side)) {
             m_Moved = widget.m_Screen ? &widget : nullptr;
             return;
         }
