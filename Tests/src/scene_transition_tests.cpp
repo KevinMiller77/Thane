@@ -298,6 +298,32 @@ TEST_SUITE("Scene transition") {
         CHECK(Scenes::GetCurrentName() == Str::House);
     }
 
+    TEST_CASE("A fade covers evenly, or with its easing, and in both cases nothing at the start and all at the end") {
+        FadeTransition fade;
+        fade.Color = { 0.25f, 0.5f, 0.75f, 0.5f };
+        CHECK(fade.GetColor(0.5f) == Vec4f(0.25f, 0.5f, 0.75f, 0.25f));
+
+        fade.Ease = Ease::InQuad;
+        CHECK(fade.GetColor(0.5f) == Vec4f(0.25f, 0.5f, 0.75f, 0.125f));
+
+        for (const Ease& ease : { Ease::Linear, Ease::InQuad, Ease::OutBack, Ease::InElastic, Ease::Steps(4) }) {
+            fade.Ease = ease;
+            CHECK(fade.GetColor(0.0f).W == 0.0f);
+            CHECK(fade.GetColor(1.0f).W == 0.5f);
+        }
+    }
+
+    TEST_CASE("A fade with an easing that goes too far covers no more than all, and never less than nothing") {
+        FadeTransition fade;
+        fade.Ease = Ease::OutBack;
+        CHECK(Ease::OutBack.Apply(0.5f) > 1.0f);
+        CHECK(fade.GetColor(0.5f).W == 1.0f);
+
+        fade.Ease = Ease::InBack;
+        CHECK(Ease::InBack.Apply(0.5f) < 0.0f);
+        CHECK(fade.GetColor(0.5f).W == 0.0f);
+    }
+
     TEST_CASE("Closing the app in the middle ends it") {
         Game game;
         Game::HoldKey(KeyCode::D);
