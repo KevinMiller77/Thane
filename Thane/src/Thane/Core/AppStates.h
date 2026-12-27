@@ -47,6 +47,14 @@ namespace Thane {
         static void LayOutScreens(const Vec2f& windowInRealPixels, float realPixelsPerPoint);
         static void Draw();
 
+        struct DrawnInOrder {
+            Ref<AppState> State;
+            const ClosingScreens* Pictures = nullptr;
+        };
+
+        static std::vector<DrawnInOrder> ListDrawnFromBottom();
+        static std::vector<const ClosingScreens*> FindPicturesAt(size_t place);
+
         static void ApplyChanges();
         static void Shutdown();
 

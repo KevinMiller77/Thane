@@ -112,6 +112,19 @@ TEST_SUITE("Closing of a screen") {
         CHECK(ui.List.GetClosing().Get()[0].Drawn.Opacity == 0.25f);
     }
 
+    TEST_CASE("Opened again, the old picture goes, but not those of other screens") {
+        Closing ui;
+        ui.AddPage("Shop");
+        ui.AddPage("");
+        ui.RunFrame(0.0f);
+        ui.List.CloseAll();
+        CHECK(ui.GetClosing() == Names { "Map", "Shop", "" });
+
+        ui.AddPage("Map");
+        ui.AddPage("");
+        CHECK(ui.GetClosing() == Names { "Shop", "" });
+    }
+
     TEST_CASE("In a pause the picture stands still, and with UsesAppTime it goes on") {
         Closing ui;
         SUBCASE("Of the scene") { ui.Map.UsesAppTime = false; }
@@ -198,6 +211,23 @@ TEST_SUITE("Closing of a screen") {
             CAPTURE(places[i]);
             CHECK(halfway.GetColor(places[i], 4).X == doctest::Approx(wanted[i]).epsilon(0.02f));
         }
+    }
+
+    TEST_CASE("Set only when it closes, there is no picture, and that is an error") {
+        if (!DrawnPicture::CanDraw())
+            return;
+
+        ErrorLog log;
+        ScreenList list;
+        Screen& map = list.Add("Map");
+        list.Update(0.0f, 0.0f, false);
+        list.LayOut({ 1920.0f, 1080.0f });
+        DrawnPicture picture(8, 8, [&] { map.Draw(1.0f); });
+        map.Closing.Seconds = 1.0f;
+        map.Close();
+        CHECK(list.GetClosing().Get().empty());
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Closing of Map was set after") != std::string::npos);
     }
 #endif
 }

@@ -34,7 +34,8 @@ namespace Thane {
         void Forget(const std::string& name, const NativeScript* script);
         void Update(float seconds, float appSeconds, bool standsStill);
 
-        std::vector<ClosingScreen>& Get() { return m_Screens; }
+        void Draw(const Vec2f& sizeInUIPixels, float realPixelsPerUIPixel) const;
+
         const std::vector<ClosingScreen>& Get() const { return m_Screens; }
 
     private:

@@ -123,6 +123,24 @@ TEST_SUITE("Screens of a scene") {
         CHECK(Game::GetNames().empty());
     }
 
+    TEST_CASE("The last picture of a script's screen outlives the script, but not the scene") {
+        Game game;
+        Entity car = Game::Add<Dashboard>();
+        Game::RunFrame();
+        car.GetScript<Dashboard>()->AddScreen("Fuel").Closing.Seconds = 1.0f;
+        Game::RunFrame();
+
+        Scene& scene = Game::GetScene();
+        scene.RemoveEntity(car);
+        Game::RunFrame();
+        CHECK(Game::GetNames().empty());
+        REQUIRE(scene.GetScreens().GetClosing().Get().size() == 1);
+        CHECK(scene.GetScreens().GetClosing().Get()[0].Name == "Fuel");
+
+        scene.OnStop();
+        CHECK(scene.GetScreens().GetClosing().Get().empty());
+    }
+
     TEST_CASE("One of a script goes at once with the script or its entity, and a new script adds its own") {
         Game game;
         Entity car = Game::Add<AddsOnCreate>();

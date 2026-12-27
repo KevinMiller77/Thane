@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 #include <Graphics/Renderer2D.h>
 
@@ -23,6 +24,17 @@ namespace Thane {
             return;
 
         std::erase_if(m_Screens, [&](const ClosingScreen& screen) { return screen.Name == name && screen.Script == script; });
+    }
+
+    // Of a list that is gone, so there are no open ones between them
+    void ClosingScreens::Draw(const Vec2f& sizeInUIPixels, float realPixelsPerUIPixel) const {
+        std::vector<ClosingScreen> fromBack = m_Screens;
+        std::sort(fromBack.begin(), fromBack.end(), [](const ClosingScreen& below, const ClosingScreen& above) { return std::tie(below.Layer, below.Order) < std::tie(above.Layer, above.Order); });
+
+        Renderer2D::DrawOnScreen(sizeInUIPixels, [&] {
+            for (const ClosingScreen& screen : fromBack)
+                screen.Draw(realPixelsPerUIPixel);
+        });
     }
 
     void ClosingScreens::Update(float seconds, float appSeconds, bool standsStill) {

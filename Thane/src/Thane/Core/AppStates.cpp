@@ -4,6 +4,7 @@
 #include <functional>
 #include <optional>
 #include <set>
+#include <typeindex>
 #include <utility>
 
 #include <Actions/Actions.h>
@@ -11,8 +12,10 @@
 #include <Events/MouseEvent.h>
 #include <Graphics/Renderer2D.h>
 #include <Scene/Scenes.h>
+#include <UI/ClosingScreens.h>
 #include <UI/Highlight.h>
 #include <UI/Screen.h>
+#include <UI/UISettings.h>
 #include <Utils/Logging.h>
 #include <Utils/UsedNames.h>
 
@@ -25,9 +28,19 @@ namespace Thane {
 
     static constexpr int s_MaxChangesInFrame = 32;
 
+    struct GoneState {
+        size_t Place;
+        std::type_index Type;
+        std::string Name;
+        ClosingScreens Closing;
+    };
+
     struct AppStatesState {
         std::vector<Ref<AppState>> FromBottom;
         std::deque<std::function<void()>> Changes;
+
+        std::vector<GoneState> Gone;
+        Vec2f WindowInRealPixels;
 
         std::optional<Vec2f> MouseInPoints;
         std::set<MouseCode> HeldButtons;
@@ -47,10 +60,37 @@ namespace Thane {
 
     static void MakeStateNameUnique(AppState& state) {
         UsedNames used;
-        for (const Ref<AppState>& other : s_AppStates.FromBottom)
-            used.Add(other->GetName());
+        for (const Ref<AppState>& other : s_AppStates.FromBottom) {
+            if (other.get() != &state)
+                used.Add(other->GetName());
+        }
 
         state.SetName(used.FindFree(state.GetName(), Str::AppState));
+    }
+
+    // Not in the state, because that isn't kept for them. They lie below the state that has its place now
+    static void KeepPictures(AppState& state, size_t place) {
+        ScreenList& screens = state.GetScreens();
+        screens.CloseAll();
+        if (!screens.GetClosing().Get().empty()) {
+            const auto isAbove = [&](const GoneState& gone) { return gone.Place > place; };
+            const auto next = std::find_if(s_AppStates.Gone.begin(), s_AppStates.Gone.end(), isAbove);
+            s_AppStates.Gone.insert(next, { place, typeid(state), state.GetName(), std::move(screens.GetClosing()) });
+        }
+
+        screens.Clear();
+    }
+
+    // When the same state is opened again, the new one takes the place of the old picture
+    static void ForgetPictures(const AppState& state) {
+        std::erase_if(s_AppStates.Gone, [&](const GoneState& gone) { return gone.Type == typeid(state) && gone.Name == state.GetName(); });
+    }
+
+    static void MoveDownPicturesAbove(size_t place) {
+        for (GoneState& gone : s_AppStates.Gone) {
+            if (gone.Place > place)
+                gone.Place--;
+        }
     }
 
     static void AddState(const Ref<AppState>& state) {
@@ -60,6 +100,7 @@ namespace Thane {
         }
 
         MakeStateNameUnique(*state);
+        ForgetPictures(*state);
         s_AppStates.FromBottom.push_back(state);
         Actions::AddGroup(state.get(), state->Blocks, state->ActionSets);
         state->RunAttach();
@@ -77,7 +118,8 @@ namespace Thane {
         removed->RunDetach();
         Actions::RemoveGroup(state);
         s_AppStates.FromBottom.erase(s_AppStates.FromBottom.begin() + index);
-        removed->GetScreens().Clear();
+        KeepPictures(*removed, index);
+        MoveDownPicturesAbove(index);
         ScreenKeys::Forget(state);
     }
 
@@ -90,10 +132,11 @@ namespace Thane {
 
         from->GetScreens().CancelPresses();
         from->RunDetach();
-        MakeStateNameUnique(*to);
         s_AppStates.FromBottom[index] = to;
+        MakeStateNameUnique(*to);
         Actions::ReplaceGroup(from.get(), to.get(), to->Blocks, to->ActionSets);
-        from->GetScreens().Clear();
+        KeepPictures(*from, index);
+        ForgetPictures(*to);
         ScreenKeys::Forget(from.get());
         to->RunAttach();
     }
@@ -293,6 +336,21 @@ namespace Thane {
             state->OnImGuiRender();
     }
 
+    // What a state hides goes at once, the scene's too. Else it would wait there and show up when that state goes
+    static void DropHiddenPictures() {
+        if (!AppStates::HidesScene())
+            return;
+
+        const std::vector<Ref<AppState>>& states = s_AppStates.FromBottom;
+        const size_t hidden = states.size() - GetStatesFrom(&AppState::HidesBelow).size();
+        for (size_t i = 0; i < hidden; i++)
+            states[i]->GetScreens().GetClosing() = {};
+        std::erase_if(s_AppStates.Gone, [&](const GoneState& gone) { return gone.Place <= hidden; });
+
+        if (Scene* scene = Scenes::GetCurrent())
+            scene->GetScreens().GetClosing() = {};
+    }
+
     void AppStates::UpdateScreens(float ts) {
         ScreenKeys::Scroll(ts);
         ScreenKeys::WarnWithoutWayOut(ts);
@@ -300,20 +358,65 @@ namespace Thane {
         const size_t paused = states.size() - GetStatesFrom(&AppState::PausesBelow).size();
         for (size_t i = 0; i < states.size(); i++)
             states[i]->GetScreens().Update(ts, ts, i < paused);
+
+        for (GoneState& gone : s_AppStates.Gone)
+            gone.Closing.Update(ts, ts, false);
+        std::erase_if(s_AppStates.Gone, [](const GoneState& gone) { return gone.Closing.Get().empty(); });
+        DropHiddenPictures();
     }
 
     void AppStates::LayOutScreens(const Vec2f& windowInRealPixels, float realPixelsPerPoint) {
         s_AppStates.RealPixelsPerPoint = realPixelsPerPoint;
+        s_AppStates.WindowInRealPixels = windowInRealPixels;
         for (const Ref<AppState>& state : s_AppStates.FromBottom)
             state->GetScreens().LayOut(windowInRealPixels);
 
         ScreenKeys::Refresh();
     }
 
+    // Those below the state at this place, or above all states
+    std::vector<const ClosingScreens*> AppStates::FindPicturesAt(size_t place) {
+        std::vector<const ClosingScreens*> pictures;
+        for (const GoneState& gone : s_AppStates.Gone) {
+            if (gone.Place == place)
+                pictures.push_back(&gone.Closing);
+        }
+
+        return pictures;
+    }
+
+    // Each state that is seen, and the pictures of those that went where they were. What a state hides, it hides of them too
+    std::vector<AppStates::DrawnInOrder> AppStates::ListDrawnFromBottom() {
+        std::vector<DrawnInOrder> drawn;
+        const auto addPicturesAt = [&](size_t place) {
+            for (const ClosingScreens* pictures : FindPicturesAt(place))
+                drawn.push_back({ nullptr, pictures });
+        };
+
+        const std::vector<Ref<AppState>> shown = GetStatesFrom(&AppState::HidesBelow);
+        const size_t hidden = s_AppStates.FromBottom.size() - shown.size();
+        if (!HidesScene())
+            addPicturesAt(0);
+
+        for (size_t i = 0; i < shown.size(); i++) {
+            drawn.push_back({ shown[i] });
+            addPicturesAt(hidden + i + 1);
+        }
+
+        return drawn;
+    }
+
+    // Pictures are as large as the screens of a state are now, also after the window has changed
     void AppStates::Draw() {
-        for (const Ref<AppState>& state : GetStatesFrom(&AppState::HidesBelow)) {
-            Renderer2D::DrawOnScreen([&](const Vec2f& screenSize) { state->OnDraw(screenSize); });
-            state->GetScreens().Draw();
+        const float realPixelsPerUIPixel = UISettings::GetCurrent().GetRealPixelsPerUIPixel(s_AppStates.WindowInRealPixels);
+        for (const DrawnInOrder& one : ListDrawnFromBottom()) {
+            if (one.Pictures) {
+                one.Pictures->Draw(s_AppStates.WindowInRealPixels * (1.0f / realPixelsPerUIPixel), realPixelsPerUIPixel);
+                continue;
+            }
+
+            Renderer2D::DrawOnScreen([&](const Vec2f& screenSize) { one.State->OnDraw(screenSize); });
+            one.State->GetScreens().Draw();
         }
     }
 
