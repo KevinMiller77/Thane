@@ -166,34 +166,34 @@ namespace Thane {
     }
 
     // An edge between two real pixels would be blurred. What is thinner than one of them still gets one, or it would be gone in a small window
-    static AABB2D MoveToRealPixels(const AABB2D& box, float realPixelsPerUIPixel) {
+    AABB2D Widget::MoveToRealPixels(const AABB2D& box) const {
         AABB2D moved;
-        for (int axis : { 0, 1 }) {
-            const float start = std::round(box.Min[axis] * realPixelsPerUIPixel);
-            const float end = std::round(box.Max[axis] * realPixelsPerUIPixel);
+        for (int axis : { X, Y }) {
+            const float start = std::round(box.Min[axis] * m_RealPixelsPerUIPixel);
+            const float end = std::round(box.Max[axis] * m_RealPixelsPerUIPixel);
             const float thinnest = box.Max[axis] > box.Min[axis] ? 1.0f : 0.0f;
 
-            moved.Min[axis] = start / realPixelsPerUIPixel;
-            moved.Max[axis] = std::max(end, start + thinnest) / realPixelsPerUIPixel;
+            moved.Min[axis] = start / m_RealPixelsPerUIPixel;
+            moved.Max[axis] = std::max(end, start + thinnest) / m_RealPixelsPerUIPixel;
         }
 
         return moved;
     }
 
     // The padding is as many whole real pixels on one side as on the other, or a frame would be uneven
-    AABB2D Widget::GetDrawnBoxInside(const AABB2D& drawnBox, float realPixelsPerUIPixel) const {
+    AABB2D Widget::GetDrawnBoxInside(const AABB2D& drawnBox) const {
         const Vec2f padding = GetPadding(), size = m_Box.GetSize();
 
         AABB2D inside;
         for (int axis : { X, Y }) {
-            const float drawnSize = std::round((drawnBox.Max[axis] - drawnBox.Min[axis]) * realPixelsPerUIPixel);
-            const float drawnPadding = std::max(std::round(padding[axis] * realPixelsPerUIPixel), padding[axis] > 0.0f ? 1.0f : 0.0f);
+            const float drawnSize = std::round((drawnBox.Max[axis] - drawnBox.Min[axis]) * m_RealPixelsPerUIPixel);
+            const float drawnPadding = std::max(std::round(padding[axis] * m_RealPixelsPerUIPixel), padding[axis] > 0.0f ? 1.0f : 0.0f);
             const float thinnest = size[axis] > padding[axis] * 2.0f ? 1.0f : 0.0f;
 
             const float insideSize = std::max(drawnSize - drawnPadding * 2.0f, thinnest);
-            const float start = drawnBox.Min[axis] + std::floor((drawnSize - insideSize) * 0.5f) / realPixelsPerUIPixel;
+            const float start = drawnBox.Min[axis] + std::floor((drawnSize - insideSize) * 0.5f) / m_RealPixelsPerUIPixel;
             inside.Min[axis] = start;
-            inside.Max[axis] = start + insideSize / realPixelsPerUIPixel;
+            inside.Max[axis] = start + insideSize / m_RealPixelsPerUIPixel;
         }
 
         return inside;
@@ -218,10 +218,11 @@ namespace Thane {
         if (opacity <= 0.0f)
             return;
 
-        const AABB2D box = MoveToRealPixels(m_Box, realPixelsPerUIPixel);
+        m_RealPixelsPerUIPixel = realPixelsPerUIPixel;
+        const AABB2D box = MoveToRealPixels(m_Box);
         Renderer2D::SetOpacity(opacity);
         DrawPaint(Back.GetOver(m_Look.Back), box);
-        OnDraw(GetDrawnBoxInside(box, realPixelsPerUIPixel));
+        OnDraw(GetDrawnBoxInside(box));
         Renderer2D::DrawWaitingLines();
 
         for (Widget* child : GetShownChildren()) {
@@ -274,9 +275,12 @@ namespace Thane {
         return PlaceInBox(box, GetRoomInside(box.GetSize()), Place::Center);
     }
 
-    // With its padding, which GetContentSize never sees
+    // At least as big as its look says, and with its padding, which GetContentSize never sees
     Vec2f Widget::MeasureContent(const Vec2f& room) const {
-        return GetContentSize(GetRoomInside(room)) + GetPadding() * 2.0f;
+        const Vec2f content = GetContentSize(GetRoomInside(room));
+        const Vec2f smallest = m_Look.Size.value_or(Vec2f());
+
+        return Vec2f(std::max(content.X, smallest.X), std::max(content.Y, smallest.Y)) + GetPadding() * 2.0f;
     }
 
     Vec2f Widget::FindSize(const Vec2f& room) const {

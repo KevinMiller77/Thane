@@ -5,6 +5,16 @@ CodeName: Plain
 TypeVersion: 1
 Data:
   Looks:
+    Bar:
+      Back:
+        Color: [0, 0, 0, 0.6]
+      Fill:
+        Color: [1, 1, 1, 1]
+      Padding: [3, 3]
+      Size: [240, 18]
+      Disabled:
+        Fill:
+          Color: [1, 1, 1, 0.4]
     Label:
       TextSize: 32
       TextColor: [1, 1, 1, 1]

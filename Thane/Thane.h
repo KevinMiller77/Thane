@@ -105,6 +105,7 @@
 #include <Prompts/InputPrompts.h>
 #include <Prompts/PromptSet.h>
 
+#include <UI/Bar.h>
 #include <UI/Column.h>
 #include <UI/Grid.h>
 #include <UI/Label.h>

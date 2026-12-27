@@ -93,6 +93,7 @@ namespace Thane {
         const LookPart& GetLook() const { return m_Look; }
         uint64_t GetFrame() const;
         static void DrawPaint(const Paint& paint, const AABB2D& box, const std::optional<AABB2D>& shown = std::nullopt);
+        AABB2D MoveToRealPixels(const AABB2D& box) const;
 
         template<typename T>
         static consteval std::string_view GetWidgetTypeName() {
@@ -168,7 +169,7 @@ namespace Thane {
 
         Vec2f GetRoomInside(const Vec2f& room) const;
         AABB2D GetBoxInside(const AABB2D& box) const;
-        AABB2D GetDrawnBoxInside(const AABB2D& drawnBox, float realPixelsPerUIPixel) const;
+        AABB2D GetDrawnBoxInside(const AABB2D& drawnBox) const;
         Vec2f MeasureContent(const Vec2f& room) const;
         Vec2f FindSize(const Vec2f& room) const;
         float FindHeightFor(float width, float room) const;
@@ -192,6 +193,7 @@ namespace Thane {
         std::array<bool, 2> m_HasWarnedAboutFill = { false, false };
         AABB2D m_Box;
         uint64_t m_PlacedIn = 0;
+        float m_RealPixelsPerUIPixel = 1.0f;
 
         friend class Screen;
     };
