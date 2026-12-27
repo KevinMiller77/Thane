@@ -30,15 +30,18 @@ namespace Thane {
         bool IsPressed(const Widget& widget) const { return m_Pressed == &widget; }
 
         void Move(Side side);
+        void EndMove();
+        void GoToPage(bool isForward);
         void Press();
         void Release() { m_Pressed = nullptr; }
+        void LetGo();
 
         void Forget(const Widget& widget);
 
     private:
         static void ListIn(Widget& widget, bool isOn, std::vector<Widget*>& found);
         static bool IsListed(const Widget& widget);
-        static bool IsInside(const Widget& widget, const Widget& parent);
+        static std::vector<Widget*> FindInside(const Widget& parent, const std::vector<Widget*>& all);
 
         std::vector<Widget*> ListAll() const;
         Widget* FindFirst(const std::vector<Widget*>& all) const;
@@ -50,9 +53,13 @@ namespace Thane {
         Widget* FindAtOtherEnd(Side side, const std::vector<Widget*>& all) const;
         Widget* FindNext(Side side) const;
 
+        Widget* FindTabs(const std::vector<Widget*>& all) const;
+        Widget* FindInOrder(bool isForward, const std::vector<Widget*>& all) const;
+
         const Widget* FindHighlighted() const;
         bool IsUnseen() const;
         bool ShowsAlready();
+        void Give(Widget* widget);
 
         inline static bool s_IsByKeys = false;
 
@@ -61,6 +68,7 @@ namespace Thane {
 
         Widget* m_Focused = nullptr;
         Widget* m_Pressed = nullptr;
+        Widget* m_Moved = nullptr;
 
         bool m_HadOne = false;
         bool m_IsReplaced = false;

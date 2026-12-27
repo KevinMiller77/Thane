@@ -137,13 +137,13 @@ namespace Thane {
 
     void ScreenList::CancelPresses() {
         for (const Ref<Screen>& screen : GetFromFront())
-            screen->GetMouse().CancelPresses();
+            screen->LetGo();
     }
 
     void ScreenList::CancelPressesOf(const NativeScript& script) {
         for (const Ref<Screen>& screen : GetFromFront()) {
             if (screen->m_Script == &script)
-                screen->GetMouse().CancelPresses();
+                screen->LetGo();
         }
     }
 

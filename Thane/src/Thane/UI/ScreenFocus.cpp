@@ -2,11 +2,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <tuple>
 #include <utility>
 
+#include "Choice.h"
 #include "Screen.h"
 
 namespace Thane {
@@ -159,12 +161,17 @@ namespace Thane {
         return FindNearestThatWay(from, side, all);
     }
 
-    bool ScreenFocus::IsInside(const Widget& widget, const Widget& parent) {
-        const Widget* around = widget.m_Parent;
-        while (around && around != &parent)
-            around = around->m_Parent;
+    std::vector<Widget*> ScreenFocus::FindInside(const Widget& parent, const std::vector<Widget*>& all) {
+        std::vector<Widget*> inside;
+        std::copy_if(all.begin(), all.end(), std::back_inserter(inside), [&](const Widget* widget) {
+            const Widget* around = widget->m_Parent;
+            while (around && around != &parent)
+                around = around->m_Parent;
 
-        return around != nullptr;
+            return around != nullptr;
+        });
+
+        return inside;
     }
 
     // From the other end, as if the focus stood before all that is in the parent. If that leads back to where it is, a parent further out may have more
@@ -173,15 +180,10 @@ namespace Thane {
             if (!parent->GoesAround)
                 continue;
 
-            std::vector<Widget*> inside;
+            const std::vector<Widget*> inside = FindInside(*parent, all);
             AABB2D box = m_Focused->m_Box;
-            for (Widget* widget : all) {
-                if (!IsInside(*widget, *parent))
-                    continue;
-
-                inside.push_back(widget);
+            for (const Widget* widget : inside)
                 box = box.GetUnion(widget->m_Box);
-            }
 
             Widget* found = FindStraightAhead(MoveBefore(m_Focused->m_Box, box, side), side, inside);
             if (found && found != m_Focused)
@@ -204,6 +206,37 @@ namespace Thane {
         return around ? around : FindNearestThatWay(m_Focused->m_Box, side, all);
     }
 
+    // Those that have the focus, or else the first on the screen
+    Widget* ScreenFocus::FindTabs(const std::vector<Widget*>& all) const {
+        const auto isTabs = [](Widget* widget) {
+            const Choice* choice = dynamic_cast<const Choice*>(widget);
+            return choice && choice->AsTabs && widget->IsUsable();
+        };
+        if (isTabs(m_Focused))
+            return m_Focused;
+
+        const auto first = std::find_if(all.begin(), all.end(), isTabs);
+        return first != all.end() ? *first : nullptr;
+    }
+
+    // In the order in which they were added
+    Widget* ScreenFocus::FindInOrder(bool isForward, const std::vector<Widget*>& all) const {
+        const auto place = std::find(all.begin(), all.end(), m_Focused);
+        const bool isAtEnd = place == (isForward ? all.end() - 1 : all.begin());
+        if (!isAtEnd)
+            return isForward ? *(place + 1) : *(place - 1);
+
+        for (const Widget* parent = m_Focused->m_Parent; parent; parent = parent->m_Parent) {
+            if (!parent->GoesAround)
+                continue;
+
+            const std::vector<Widget*> inside = FindInside(*parent, all);
+            return isForward ? inside.front() : inside.back();
+        }
+
+        return nullptr;
+    }
+
     // After each layout and before each key, because the one that had the focus can be gone, hidden or off by then
     void ScreenFocus::Refresh() {
         if (!m_Focused || !IsListed(*m_Focused)) {
@@ -220,6 +253,8 @@ namespace Thane {
         }
         if (m_Pressed != m_Focused)
             Release();
+        if (m_Moved != m_Focused)
+            EndMove();
     }
 
     // The mouse points at the arrow of a Choice, but the whole of it has the focus
@@ -244,7 +279,13 @@ namespace Thane {
     void ScreenFocus::SetActive(bool isActive) {
         m_IsActive = isActive;
         if (!isActive)
-            Release();
+            LetGo();
+    }
+
+    // Also before the screen goes, while its widgets can still tell the game
+    void ScreenFocus::LetGo() {
+        Release();
+        EndMove();
     }
 
     // There is only one highlight, so on all other screens nothing has it
@@ -281,16 +322,47 @@ namespace Thane {
         return false;
     }
 
+    void ScreenFocus::Give(Widget* widget) {
+        if (!widget || widget == m_Focused)
+            return;
+
+        Remember(*widget);
+        widget->PlayLookSound(&Look::Focused);
+    }
+
+    // The widget is asked first, because a slider changes by it
     void ScreenFocus::Move(Side side) {
         if (!ShowsAlready())
             return;
 
-        Widget* next = FindNext(side);
-        if (!next || next == m_Focused)
+        Widget& widget = *m_Focused;
+        if (widget.IsUsable() && widget.OnMove(side)) {
+            m_Moved = widget.m_Screen ? &widget : nullptr;
+            return;
+        }
+
+        EndMove();
+        if (m_Focused)
+            Give(FindNext(side));
+    }
+
+    // When the key is let go, for a slider that says so once at the end
+    void ScreenFocus::EndMove() {
+        if (Widget* moved = std::exchange(m_Moved, nullptr))
+            moved->OnDragEnd();
+    }
+
+    // The next page of the tabs, wherever the focus is, or without tabs the next widget
+    void ScreenFocus::GoToPage(bool isForward) {
+        const bool wasShown = ShowsAlready();
+        if (!m_Focused || m_Screen.GetMouse().HoldsMouse())
             return;
 
-        Remember(*next);
-        next->PlayLookSound(&Look::Focused);
+        const std::vector<Widget*> all = ListAll();
+        if (Widget* tabs = FindTabs(all))
+            tabs->OnMove(isForward ? Side::Right : Side::Left);
+        else if (wasShown)
+            Give(FindInOrder(isForward, all));
     }
 
     // At once and not when it is let go, as with keys everywhere
@@ -314,5 +386,7 @@ namespace Thane {
             m_Focused = nullptr;
         if (m_Pressed == &widget)
             m_Pressed = nullptr;
+        if (m_Moved == &widget)
+            m_Moved = nullptr;
     }
 }

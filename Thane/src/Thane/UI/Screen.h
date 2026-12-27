@@ -53,6 +53,7 @@ namespace Thane {
         bool IsOpen() const { return m_Screen != nullptr; }
         ScreenMouse& GetMouse() { return m_Mouse; }
         ScreenFocus& GetFocus() { return m_Focus; }
+        void LetGo();
 
         void Update(float seconds);
         void UpdateNew() { UpdateNewValues(); }

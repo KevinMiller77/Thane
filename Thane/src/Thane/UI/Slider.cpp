@@ -6,6 +6,8 @@
 #include "Bar.h"
 
 namespace Thane {
+    static constexpr float s_NearlyAStep = 0.001f;
+
     namespace {
         class SliderKnob : public Widget {};
 
@@ -81,7 +83,7 @@ namespace Thane {
         return { content.X, std::max(content.Y, bar ? bar->FindKnobHeight() : 0.0f) };
     }
 
-    // While it is dragged, the player's hand counts and not the function. A value that the game has set itself stays
+    // While it is dragged or a key is held, the player's hand counts and not the function. A value that the game has set itself stays
     void Slider::UpdateParts() {
         RowWithText::UpdateParts();
         if (m_ValueByHand && Value.HasFunction())
@@ -120,6 +122,23 @@ namespace Thane {
 
         m_Grab->StillAt.reset();
         ChangeByHand(FindValue(bar->FindPartAt(place.X + m_Grab->KnobFromMouse)));
+
+        return true;
+    }
+
+    // Counted from Min, so from between two steps it goes to one of them
+    bool Slider::OnMove(Side side) {
+        const float range = Max - Min;
+        const float step = Step > 0.0f ? std::copysign(Step, range) : range * KeyStep;
+        if (side == Side::Top || side == Side::Bottom || range == 0.0f || step == 0.0f)
+            return false;
+
+        if (!m_ValueByHand)
+            m_ValueByHand = Value.Get();
+
+        const float steps = FindFilledPart(Value.Get()) * range / step;
+        const float next = side == Side::Right ? std::floor(steps + s_NearlyAStep) + 1.0f : std::ceil(steps - s_NearlyAStep) - 1.0f;
+        ChangeByHand(std::clamp(Min + next * step, std::min(Min, Max), std::max(Min, Max)));
 
         return true;
     }

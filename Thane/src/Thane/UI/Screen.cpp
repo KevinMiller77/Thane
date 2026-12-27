@@ -28,9 +28,14 @@ namespace Thane {
         DeleteRemoved();
     }
 
+    void Screen::LetGo() {
+        m_Mouse.CancelPresses();
+        m_Focus.LetGo();
+    }
+
     // What is held is let go first, while its widgets can still tell the game
     void Screen::Close() {
-        m_Mouse.CancelPresses();
+        LetGo();
         LeaveScreen();
     }
 

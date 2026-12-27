@@ -103,6 +103,21 @@ namespace Thane {
         OnChange(option);
     }
 
+    // Also at its ends, or one press too many would leave it
+    bool Choice::OnMove(Side side) {
+        const bool isSideways = side == Side::Left || side == Side::Right;
+        if (!isSideways || Options.empty())
+            return false;
+
+        const size_t chosen = GetChosen();
+        if (side == Side::Right)
+            Choose(chosen + 1);
+        else if (chosen > 0)
+            Choose(chosen - 1);
+
+        return true;
+    }
+
     void Choice::MakeArrows(Widget& parts) {
         parts.Add<ChoiceArrow>("<", [this] { return GetChosen() > 0; }, [this] { Choose(GetChosen() - 1); }).Style = s_LeftArrow;
         parts.Add<ChoiceValue>(Options, [this] { return GetChosen(); });

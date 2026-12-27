@@ -22,6 +22,7 @@ namespace Thane {
 
     protected:
         void UpdateParts() override;
+        bool OnMove(Side side) override;
         std::string_view GetEngineTypeName() const override { return GetWidgetTypeName<Choice>(); }
 
     private:
