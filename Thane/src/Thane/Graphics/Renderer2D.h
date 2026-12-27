@@ -140,7 +140,7 @@ namespace Thane{
 		// Position is the first baseline's left end
 		static void DrawString(const std::string& text, const Ref<Font>& font, const Vec3f& position, float size, const Vec4f& color = Vec4f(1.0f), int entityID = -1);
 		static void DrawString(const std::string& text, const Ref<Font>& font, const Vec3f& position, const TextParams& params, int entityID = -1, const Vec3f& rotation = Vec3f(0.0f));
-		static void DrawString(const TextLayout& layout, const Vec3f& position, int entityID = -1, const Vec3f& rotation = Vec3f(0.0f));
+		static void DrawString(const TextLayout& layout, const Vec3f& position, int entityID = -1, const Vec3f& rotation = Vec3f(0.0f), size_t shownLetters = AllLetters);
 
 		// Stats
 		static void ResetStats();

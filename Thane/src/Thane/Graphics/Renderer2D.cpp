@@ -370,7 +370,7 @@ namespace Thane{
 			DrawString(LayoutText(text, *font, params), position, entityID, rotation);
 	}
 
-	void Renderer2D::DrawString(const TextLayout& layout, const Vec3f& position, int entityID, const Vec3f& rotation)
+	void Renderer2D::DrawString(const TextLayout& layout, const Vec3f& position, int entityID, const Vec3f& rotation, size_t shownLetters)
 	{
 		if (!s_2DData.TextMaterial)
 			s_2DData.TextMaterial = Material::Create(Shader::Create(EngineAssets::Path(ShaderPaths::Text)));
@@ -384,7 +384,7 @@ namespace Thane{
 		{
 			const Glyph& glyph = *placed.Glyph;
 			Ref<Texture2D> picture = Font::GetPicture(glyph);
-			if (!picture)
+			if (!picture || placed.Letter >= shownLetters)
 				continue;
 
 			Vec3f center = position + turn.Rotate({
@@ -403,7 +403,7 @@ namespace Thane{
 		{
 			Ref<Texture2D> picture = InputPrompts::GetPicture(prompt.Input);
 			Vec3f center = position + turn.Rotate({ prompt.Center.X, prompt.Center.Y, 0.0f });
-			if (picture)
+			if (picture && prompt.Letter < shownLetters)
 				DrawQuad(center, { prompt.Size.X, prompt.Size.Y, 1.0f }, rotation, picture, 1.0f, prompt.Color, false, false, entityID);
 		}
 	}

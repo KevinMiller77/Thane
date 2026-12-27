@@ -2,11 +2,15 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <locale>
 #include <optional>
 #include <set>
+#include <sstream>
+#include <utility>
 #include <vector>
 
 #include <Graphics/LetterKinds.h>
@@ -21,6 +25,9 @@ namespace Thane {
         constexpr char BoldEnd[]  = "/b";
         constexpr char Color[]    = "color=";
         constexpr char ColorEnd[] = "/color";
+        constexpr char Wait[]     = "wait=";
+        constexpr char Speed[]    = "speed=";
+        constexpr char SpeedEnd[] = "/speed";
     }
 
     namespace {
@@ -34,6 +41,9 @@ namespace Thane {
             uint32_t PromptNumber = 0;
             float WidthPerHeight = 1.0f;
 
+            float Speed = 1.0f;
+            float Wait = 0.0f;
+
             const Thane::Glyph* Glyph = nullptr;
         };
 
@@ -42,6 +52,8 @@ namespace Thane {
             size_t Begin;
             size_t End;
             float Width;
+
+            size_t NextBegin = 0;
         };
     }
 
@@ -136,6 +148,9 @@ namespace Thane {
         }
 
         lines.push_back(line);
+        for (size_t i = 0; i < lines.size(); i++)
+            lines[i].NextBegin = i + 1 < lines.size() ? lines[i + 1].Begin : chars.size();
+
         return lines;
     }
 
@@ -281,6 +296,7 @@ namespace Thane {
             const TextChar& styled = chars[std::max(keptEnd, line.Begin + 1) - 1];
             dot.Color = styled.Color;
             dot.Bold = styled.Bold;
+            dot.Speed = styled.Speed;
         }
 
         std::vector<TextChar> shortened(chars.begin() + line.Begin, chars.begin() + keptEnd);
@@ -289,7 +305,7 @@ namespace Thane {
         size_t begin = chars.size();
         chars.insert(chars.end(), shortened.begin(), shortened.end());
 
-        return { begin, chars.size(), keptWidth + MeasureDots(dotCount, dot, lastKept, params) };
+        return { begin, chars.size(), keptWidth + MeasureDots(dotCount, dot, lastKept, params), chars.size() };
     }
 
     static std::vector<TextLine> BreakLinesWithDots(std::vector<TextChar>& chars, const Font& font, const TextParams& params)
@@ -413,14 +429,42 @@ namespace Thane {
         return true;
     }
 
-    static std::vector<TextChar> ParseRichText(const std::string& text, const TextParams& params)
+    // The point is a dot on every computer, whatever its language
+    static std::optional<float> ParseTagNumber(const std::string& tag, const char* name)
+    {
+        if (tag.rfind(name, 0) != 0)
+            return std::nullopt;
+
+        std::istringstream words(tag.substr(std::strlen(name)));
+        words.imbue(std::locale::classic());
+
+        float number = 0.0f;
+        const bool isNumber = (words >> number) && words.peek() == std::istringstream::traits_type::eof();
+        return isNumber && std::isfinite(number) ? std::optional(number) : std::nullopt;
+    }
+
+    // How the letters come when they are typed out one by one
+    static void AddTyping(std::vector<TextChar>& chars, size_t first, float speed, float& wait)
+    {
+        for (size_t i = first; i < chars.size(); i++) {
+            chars[i].Speed = speed;
+            chars[i].Wait = std::exchange(wait, 0.0f);
+        }
+    }
+
+    static std::vector<TextChar> ParseRichText(const std::string& text, const TextParams& params, float& waitAtEnd)
     {
         std::vector<TextChar> chars;
         std::vector<Vec4f> colors = { params.Color };
+        std::vector<float> speeds = { 1.0f };
         int bold = 0;
         uint32_t promptCount = 0;
+        size_t typedCount = 0;
 
         for (size_t i = 0; i < text.size(); i++) {
+            AddTyping(chars, typedCount, speeds.back(), waitAtEnd);
+            typedCount = chars.size();
+
             bool isSpecial = text[i] == '[' || text[i] == '{';
             if (isSpecial && i + 1 < text.size() && text[i + 1] == text[i]) {
                 AddLetter(text, i, { '\0', colors.back(), bold > 0 }, chars);
@@ -444,6 +488,9 @@ namespace Thane {
                     std::string tag = text.substr(i + 1, close - i - 1);
                     Vec4f color;
 
+                    const std::optional<float> wait = ParseTagNumber(tag, TextTags::Wait);
+                    const std::optional<float> speed = ParseTagNumber(tag, TextTags::Speed);
+
                     bool known = true;
                     if (tag == TextTags::Bold)
                         bold++;
@@ -453,6 +500,12 @@ namespace Thane {
                         colors.pop_back();
                     else if (tag.rfind(TextTags::Color, 0) == 0 && ParseColor(tag.substr(std::strlen(TextTags::Color)), color))
                         colors.push_back(color);
+                    else if (wait && *wait >= 0.0f)
+                        waitAtEnd += *wait;
+                    else if (speed && *speed > 0.0f)
+                        speeds.push_back(*speed);
+                    else if (tag == TextTags::SpeedEnd && speeds.size() > 1)
+                        speeds.pop_back();
                     else
                         known = false;
 
@@ -466,6 +519,7 @@ namespace Thane {
             i += AddLetter(text, i, { '\0', colors.back(), bold > 0 }, chars) - 1;
         }
 
+        AddTyping(chars, typedCount, speeds.back(), waitAtEnd);
         return chars;
     }
 
@@ -478,6 +532,15 @@ namespace Thane {
         }
 
         return 0.0f;
+    }
+
+    // A line break takes no time, and an accent comes with its letter
+    static void AddTypedLetter(const TextChar& letter, TextLayout& layout)
+    {
+        layout.WaitAtEnd += letter.Wait;
+        const bool isPart = letter.Letter == '\n' || (IsCombiningMark(letter.Letter) && !layout.Letters.empty());
+        if (!isPart)
+            layout.Letters.push_back({ letter.Prompt ? PictureLetter : letter.Letter, letter.Speed, std::exchange(layout.WaitAtEnd, 0.0f) });
     }
 
     // A letter can come from a fallback font that is replaced while the layout is still drawn
@@ -495,9 +558,12 @@ namespace Thane {
     {
         TextParams params = wanted;
 
+        TextLayout layout;
+        float waitAtEnd = 0.0f;
+
         std::vector<TextChar> chars;
         if (params.RichText) {
-            chars = ParseRichText(text, params);
+            chars = ParseRichText(text, params, waitAtEnd);
         } else {
             chars.reserve(text.size());
             AddWords(text, { '\0', params.Color, false }, chars);
@@ -511,9 +577,10 @@ namespace Thane {
         if (params.Overflow == TextOverflow::Shrink)
             params.Size = FindFittingSize(chars, font, params);
 
+        const size_t end = chars.size();
         std::vector<TextLine> lines = params.Overflow == TextOverflow::Grow ? BreakLines(chars, params) : BreakLinesWithDots(chars, font, params);
+        const bool endsWithDots = !lines.empty() && lines.back().End > end;
 
-        TextLayout layout;
         layout.LetterSize = params.Size;
 
         for (size_t line = 0; line < lines.size(); line++) {
@@ -528,11 +595,14 @@ namespace Thane {
             layout.Bounds = line == 0 ? box : layout.Bounds.GetUnion(box);
 
             for (size_t i = current.Begin; i < current.End; i++) {
+                AddTypedLetter(chars[i], layout);
+                const size_t letter = layout.Letters.empty() ? 0 : layout.Letters.size() - 1;
+
                 if (chars[i].Prompt) {
                     float height = params.PromptSize * params.Size;
                     Vec2f size = { chars[i].WidthPerHeight * height, height };
                     float middleOfLine = y + (font.GetAscent() - 0.5f) * params.Size;
-                    layout.Prompts.push_back({ *chars[i].Prompt, { x + size.X * 0.5f, middleOfLine }, size, chars[i].Color });
+                    layout.Prompts.push_back({ *chars[i].Prompt, { x + size.X * 0.5f, middleOfLine }, size, chars[i].Color, letter });
                     layout.Bounds = layout.Bounds.GetUnion({ layout.Prompts.back().Center - size * 0.5f, layout.Prompts.back().Center + size * 0.5f });
 
                     x += size.X;
@@ -545,14 +615,19 @@ namespace Thane {
                     if (previous)
                         x += Font::GetKerning(*previous, *glyph) * params.Size;
 
-                    layout.Glyphs.push_back({ glyph, { x, y }, chars[i].Color, chars[i].Bold });
+                    layout.Glyphs.push_back({ glyph, { x, y }, chars[i].Color, chars[i].Bold, letter });
                     KeepFont(*glyph->Owner, layout);
                     x += glyph->Advance * params.Size;
                 }
 
                 previous = glyph;
             }
+
+            for (size_t i = current.End; i < current.NextBegin; i++)
+                AddTypedLetter(chars[i], layout);
         }
+
+        layout.WaitAtEnd = endsWithDots ? 0.0f : layout.WaitAtEnd + waitAtEnd;
 
         return layout;
     }
