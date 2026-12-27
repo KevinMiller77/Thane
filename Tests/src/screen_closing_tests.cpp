@@ -229,5 +229,57 @@ TEST_SUITE("Closing of a screen") {
         REQUIRE(log.Errors.size() == 1);
         CHECK(log.Errors[0].find("Closing of Map was set after") != std::string::npos);
     }
+
+    TEST_CASE("Closed while it is laid out but not drawn, as below a state that hides it, nothing of it shows up") {
+        if (!DrawnPicture::CanDraw())
+            return;
+
+        ErrorLog log;
+        Closing ui;
+        SUBCASE("With a motion from the start") { ui.Map.Closing.Seconds = 1.0f; }
+        SUBCASE("With one it gets while it is hidden") { ui.Map.Closing.Seconds = 0.0f; }
+
+        DrawnPicture seen(8, 8, [&] { ui.List.DrawFromBack(); });
+        ui.RunFrame(0.0f);
+        ui.Map.Closing.Seconds = 1.0f;
+        ui.Map.Close();
+        CHECK(ui.GetClosing().empty());
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("The picture lies between the screens it was between") {
+        if (!DrawnPicture::CanDraw())
+            return;
+
+        const Vec4f red = { 1.0f, 0.0f, 0.0f, 1.0f }, green = { 0.0f, 1.0f, 0.0f, 1.0f }, blue = { 0.0f, 0.0f, 1.0f, 1.0f };
+        ScreenList list;
+        const auto add = [&](const std::string& name, int layer, const Vec4f& color) -> Screen& {
+            Screen& screen = list.Add(name);
+            screen.Layer = layer;
+            screen.Back.Color = color;
+            return screen;
+        };
+
+        SUBCASE("By their order") {
+            add("Low", 0, red);
+            add("Gone", 0, green).Closing.Seconds = 1.0f;
+            add("High", 0, blue).Offset = { 8.0f, 0.0f };
+        }
+        SUBCASE("By their layers") {
+            add("High", 2, blue).Offset = { 8.0f, 0.0f };
+            add("Gone", 1, green).Closing.Seconds = 1.0f;
+            add("Low", 0, red);
+        }
+
+        list.Update(0.0f, 0.0f, false);
+        list.LayOut({ 1920.0f, 1080.0f });
+        DrawnPicture before(16, 8, [&] { list.DrawFromBack(); });
+        list.GetFromBack()[1]->Close();
+        REQUIRE(list.GetClosing().Get().size() == 1);
+
+        DrawnPicture after(16, 8, [&] { list.DrawFromBack(); });
+        CHECK(after.GetColor(2, 4) == green);
+        CHECK(after.GetColor(13, 4) == blue);
+    }
 #endif
 }

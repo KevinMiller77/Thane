@@ -7,6 +7,10 @@
 
 #include "app_frame.h"
 
+#ifdef THN_PLATFORM_MACOS
+#include "drawn_picture.h"
+#endif
+
 using namespace Thane;
 
 namespace {
@@ -184,4 +188,69 @@ TEST_SUITE("Closing of a state") {
 
         CHECK(Game::FindPicturesAt(0).empty());
     }
+
+    TEST_CASE("A picture that is hidden while it fades is gone, and doesn't show up when what hid it goes") {
+        Scenes::Use({ { Str::Shop, [](Scene&) {} } }, Scenes::GetID(Str::Shop));
+        Scenes::Start();
+        Game game;
+        const Ref<Menu> low = Game::Push<Menu>("Low"), menu = Game::Push<Menu>("Main");
+        ScreenList& ofScene = Scenes::GetCurrent()->GetScreens();
+        ofScene.Add("Hud").Closing.Seconds = 1.0f;
+        Game::RunFrame();
+
+        const Ref<Dialog> settings = CreateRef<Dialog>("Settings");
+        settings->HidesBelow = settings->PausesBelow = true;
+        menu->GetScreens().CloseAll();
+        ofScene.CloseAll();
+        AppStates::Pop(low);
+        AppStates::Push(settings);
+        AppStates::ApplyChanges();
+        REQUIRE(menu->GetScreens().GetClosing().Get().size() == 1);
+        REQUIRE(ofScene.GetClosing().Get().size() == 1);
+        REQUIRE(Game::FindPicturesAt(0) == Names { "Low" });
+
+        Game::RunFrame(0.0f);
+        SUBCASE("Use") {
+            AppStates::Use({ CreateRef<Dialog>("Game") });
+            AppStates::ApplyChanges();
+            CHECK(Game::FindPicturesAt(0) == Names { "Settings" });
+        }
+        SUBCASE("Pop") {
+            Game::Pop(settings);
+            CHECK(menu->GetScreens().GetClosing().Get().empty());
+            CHECK(Game::FindPicturesAt(0).empty());
+            CHECK(Game::FindPicturesAt(1) == Names { "Settings" });
+        }
+
+        CHECK(ofScene.GetClosing().Get().empty());
+        Scenes::Shutdown();
+    }
+
+#ifdef THN_PLATFORM_MACOS
+    TEST_CASE("A state that another one hid leaves no picture, or it would flash up below that one") {
+        if (!DrawnPicture::CanDraw())
+            return;
+
+        Game game;
+        const auto draw = [] {
+            DrawnPicture picture(8, 8, [] {
+                for (const AppStates::DrawnInOrder& one : AppStates::ListDrawnFromBottom())
+                    one.State->GetScreens().DrawFromBack();
+            });
+        };
+
+        Game::Push<Menu>("Main");
+        draw();
+        const Ref<Menu> settings = CreateRef<Menu>("Settings");
+        settings->HidesBelow = true;
+        AppStates::Push(settings);
+        Game::RunFrame();
+        Game::RunFrame();
+        draw();
+
+        AppStates::Use({ CreateRef<Dialog>("Game") });
+        AppStates::ApplyChanges();
+        CHECK(Game::FindPicturesAt(0) == Names { "Settings" });
+    }
+#endif
 }
