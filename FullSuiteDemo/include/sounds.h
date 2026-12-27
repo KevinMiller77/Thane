@@ -32,6 +32,7 @@ namespace Demo {
     };
 
     void RegisterSounds();
+    float GetBalancedGain(const std::string& name);
     void SetSilent(bool isSilent);
 
     void PlaySound(const std::string& name, float gain = 1.0f);

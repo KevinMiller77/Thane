@@ -31,8 +31,6 @@ namespace Demo {
         std::string FarSound;
     };
 
-    static constexpr float MusicGain = 0.35f;
-    static constexpr float AirGain = 0.8f;
     static constexpr float AirFadeSeconds = 0.5f;
     static constexpr float FriendGain = 0.4f;
     static constexpr float EffortChance = 0.35f;
@@ -74,7 +72,7 @@ namespace Demo {
         if (s_IsSilent)
             LOG_INF("[Demo] Sound: %s\n", name.c_str());
 
-        Ref<SoundPlayer> player = SoundPlayer::Create(AssetManager::Load<Sound>(name), false, loop, s_IsSilent ? 0.0f : gain);
+        Ref<SoundPlayer> player = SoundPlayer::Create(AssetManager::Load<Sound>(name), false, loop, s_IsSilent ? 0.0f : gain * GetBalancedGain(name));
         player->Play();
 
         return player;
@@ -110,7 +108,7 @@ namespace Demo {
 
     void RoomSounds::OnUpdate(float ts) {
         if (!m_Music)
-            m_Music = StartSound(Str::WorkshopTheme, MusicGain, true);
+            m_Music = StartSound(Str::WorkshopTheme, 1.0f, true);
 
         const bool isSwitching = Scenes::IsSwitching();
         if (isSwitching && !m_WasSwitching)
@@ -124,7 +122,7 @@ namespace Demo {
 
         const float change = ts / AirFadeSeconds;
         m_AirLevel = std::clamp(m_AirLevel + (isSwitching ? -change : change), 0.0f, 1.0f);
-        m_Air->SetGain(s_IsSilent ? 0.0f : m_AirLevel * AirGain);
+        m_Air->SetGain(s_IsSilent ? 0.0f : m_AirLevel * GetBalancedGain(Airs.at(m_Room).Loop));
 
         m_NextFarSound -= ts;
         if (m_NextFarSound < 0.0f && !isSwitching) {

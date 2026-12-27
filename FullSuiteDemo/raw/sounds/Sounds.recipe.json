@@ -10,7 +10,8 @@
       "WrenchSwing2.wav": "d4e8def4-9dac-4d1b-87fa-d29e4f0359f6",
       "WrenchSwing3.wav": "db52d228-fcea-4012-83af-c9d3e97bc35c"
     },
-    "takes": 3
+    "takes": 3,
+    "loud": -19
   },
   "ChestLidLifts": {
     "folder": "Chest",
@@ -20,7 +21,8 @@
     "made": 1,
     "locked": {
       "ChestLidLifts.wav": "51d52e08-4bc6-487d-aacd-252b9ab0a82b"
-    }
+    },
+    "loud": -22
   },
   "ChestLidStops": {
     "folder": "Chest",
@@ -30,7 +32,8 @@
     "made": 1,
     "locked": {
       "ChestLidStops.wav": "ac2d8da7-15bf-458b-903e-050730f0f6be"
-    }
+    },
+    "loud": -20
   },
   "RoomChange": {
     "folder": "Room",
@@ -42,7 +45,8 @@
     "made": 4,
     "locked": {
       "RoomChange.wav": "3f341b29-5a9d-49c7-be80-0bf82f04a11f"
-    }
+    },
+    "loud": -27
   },
   "ShowYes": {
     "folder": "Show",
@@ -52,7 +56,8 @@
     "made": 2,
     "locked": {
       "ShowYes.wav": "075a74b2-ccbd-4910-8005-eef88e5adc88"
-    }
+    },
+    "loud": -23
   },
   "HeroEffort": {
     "folder": "Hero",
@@ -62,7 +67,8 @@
     "made": 1,
     "locked": {
       "HeroEffort.wav": "5fb6d458-2069-4142-ba4a-6f06786de032"
-    }
+    },
+    "loud": -21
   },
   "BoilerRoom": {
     "folder": "Ambience",
@@ -73,7 +79,8 @@
     "made": 3,
     "locked": {
       "BoilerRoom.wav": "3e162b26-6d17-40a4-8126-018f9e3fd9fe"
-    }
+    },
+    "loud": -36
   },
   "WorkshopTheme": {
     "folder": "Music",
@@ -85,7 +92,8 @@
     "made": 4,
     "locked": {
       "WorkshopTheme.ogg": "051f1f74-ada0-4a23-bb48-dd999d4546bd"
-    }
+    },
+    "loud": -30
   },
   "FootstepMetal": {
     "folder": "Footsteps/Metal",
@@ -100,7 +108,8 @@
       "FootstepMetal2.wav": "f5713c17-ebf6-4e93-b8ab-8e133b1fa47c",
       "FootstepMetal3.wav": "8de28e90-5027-4baa-b780-6a29a542497f",
       "FootstepMetal4.wav": "3699b953-d064-4c13-bfce-13e23b536775"
-    }
+    },
+    "loud": -27
   },
   "FootstepWood": {
     "folder": "Footsteps/Wood",
@@ -115,7 +124,8 @@
       "FootstepWood2.wav": "2c3c1703-3a09-4e67-bf92-a31583b78dd4",
       "FootstepWood3.wav": "a2d75d50-973e-4ee8-8439-150d7f88a502",
       "FootstepWood4.wav": "6ed4271f-5156-4a3f-92fd-b469bebcf623"
-    }
+    },
+    "loud": -27
   },
   "ChestLidShuts": {
     "folder": "Chest",
@@ -125,7 +135,8 @@
     "made": 1,
     "locked": {
       "ChestLidShuts.wav": "c669ff17-d6a2-45c0-8f97-5d9554b35348"
-    }
+    },
+    "loud": -20
   },
   "GateDoorsPart": {
     "folder": "Gate",
@@ -135,7 +146,8 @@
     "made": 1,
     "locked": {
       "GateDoorsPart.wav": "89062f1b-615a-48ea-b52b-1e8a67f818af"
-    }
+    },
+    "loud": -19
   },
   "GateDoorsStop": {
     "folder": "Gate",
@@ -145,7 +157,8 @@
     "made": 1,
     "locked": {
       "GateDoorsStop.wav": "ce7483ad-b748-4232-a080-639cd1aeb64f"
-    }
+    },
+    "loud": -18
   },
   "GateDoorsMeet": {
     "folder": "Gate",
@@ -155,7 +168,8 @@
     "made": 1,
     "locked": {
       "GateDoorsMeet.wav": "a5f47295-14d4-47a3-b01c-af71994479a8"
-    }
+    },
+    "loud": -18
   },
   "KeyPickUp": {
     "folder": "Key",
@@ -166,7 +180,8 @@
     "made": 1,
     "locked": {
       "KeyPickUp.wav": "5af571d0-2420-4923-8856-7f91edbe3ee4"
-    }
+    },
+    "loud": -23
   },
   "KeyPutDown": {
     "folder": "Key",
@@ -177,7 +192,8 @@
     "made": 1,
     "locked": {
       "KeyPutDown.wav": "45f637a5-b14b-4c69-a6e7-707c9b2791c6"
-    }
+    },
+    "loud": -24
   },
   "BottlePickUp": {
     "folder": "Bottle",
@@ -188,7 +204,8 @@
     "made": 1,
     "locked": {
       "BottlePickUp.wav": "b94fa306-ba6c-4d4a-828e-a1ecb7039d64"
-    }
+    },
+    "loud": -23
   },
   "BottlePutDown": {
     "folder": "Bottle",
@@ -199,7 +216,8 @@
     "made": 1,
     "locked": {
       "BottlePutDown.wav": "f8980293-78d0-4f65-afa8-439748349793"
-    }
+    },
+    "loud": -24
   },
   "BarrelPickUp": {
     "folder": "Barrel",
@@ -210,7 +228,8 @@
     "made": 1,
     "locked": {
       "BarrelPickUp.wav": "8d39a4fd-d3a8-4fe1-9d19-c09764a7e30c"
-    }
+    },
+    "loud": -21
   },
   "BarrelPutDown": {
     "folder": "Barrel",
@@ -221,7 +240,8 @@
     "made": 1,
     "locked": {
       "BarrelPutDown.wav": "6dd10361-eac0-4014-9945-f8d76349be79"
-    }
+    },
+    "loud": -20
   },
   "WorkshopRoom": {
     "folder": "Ambience",
@@ -233,7 +253,8 @@
     "note": "Kevin, 2026-12-26: usable, but only turned way down, the cranking gears are obnoxious. Saved at a quarter of its first loudness. If made again: no gears in the prompt.",
     "locked": {
       "WorkshopRoom.wav": "dbe160bc-7056-423e-b34a-abbbafbb3f48"
-    }
+    },
+    "loud": -42
   },
   "CaveRoom": {
     "folder": "Ambience",
@@ -245,7 +266,8 @@
     "note": "Kevin, 2026-12-26: usable for now, but a high-pitched buzzing comes out of it. Make it again some time.",
     "locked": {
       "CaveRoom.wav": "a1ef4ccb-74a6-4fdf-add6-2c3347c9a004"
-    }
+    },
+    "loud": -37
   },
   "SteamPuff": {
     "folder": "Ambience/SteamPuff",
@@ -259,7 +281,8 @@
       "SteamPuff1.wav": "06c0a574-5e3e-4c01-8c55-d9267314f28f",
       "SteamPuff2.wav": "68b21d01-c602-4d80-b496-2cf9c64830b4",
       "SteamPuff3.wav": "c3b4ed89-1f78-4fbd-bed8-5ce278f418c5"
-    }
+    },
+    "loud": -33
   },
   "FarClank": {
     "folder": "Ambience/FarClank",
@@ -273,7 +296,8 @@
       "FarClank1.wav": "8f0b9fca-d6e1-4c99-90df-255d9badf973",
       "FarClank2.wav": "9a1b9aa3-9fee-40c1-9c21-34f6bbc13b3b",
       "FarClank3.wav": "510d2686-9399-4783-bfe6-ca520eee1f41"
-    }
+    },
+    "loud": -33
   },
   "WaterDrip": {
     "folder": "Ambience/WaterDrip",
@@ -287,7 +311,8 @@
       "WaterDrip1.wav": "3dd90bcf-57cd-490b-afc9-9d1932b2e14c",
       "WaterDrip2.wav": "5a15aa2b-9651-4da1-a31f-6f0be1134343",
       "WaterDrip3.wav": "5448578d-c5dd-48af-8aa3-b7b355701f3f"
-    }
+    },
+    "loud": -32
   },
   "ShowNo": {
     "folder": "Show",
@@ -298,7 +323,8 @@
     "made": 1,
     "locked": {
       "ShowNo.wav": "2fecff28-1288-41c7-a690-cdb9a5c614ea"
-    }
+    },
+    "loud": -22
   },
   "ShowClick": {
     "folder": "Show",
@@ -309,6 +335,7 @@
     "made": 1,
     "locked": {
       "ShowClick.wav": "3c293024-13de-43b3-abe7-7e5ece4b1d48"
-    }
+    },
+    "loud": -27
   }
 }
