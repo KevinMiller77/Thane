@@ -286,17 +286,14 @@ namespace Thane {
             return false;
         }
 
-        if (!StaysInFolder(assetFolder)) {
-            LOG_ERR("[Asset] The asset folder has to be inside the project, and \"%s\" isn't\n", assetFolder.u8string().c_str());
+        std::string problem = FindFolderProblem(root, rawFolder, assetFolder);
+        if (!problem.empty()) {
+            LOG_ERR("[Asset] %s\n", problem.c_str());
             return false;
         }
 
         std::filesystem::path folder = (root / assetFolder).lexically_normal();
         std::filesystem::path raw = (root / rawFolder).lexically_normal();
-        if (IsInFolder(raw, folder)) {
-            LOG_ERR("[Asset] The raw folder can't be inside the asset folder %s\n", folder.u8string().c_str());
-            return false;
-        }
 
         std::filesystem::create_directories(folder, error);
         if (error) {
@@ -323,6 +320,17 @@ namespace Thane {
         s_Data.Registry.SaveIndex();
 
         return true;
+    }
+
+    std::string AssetManager::FindFolderProblem(const std::filesystem::path& project, const std::filesystem::path& rawFolder, const std::filesystem::path& assetFolder) {
+        if (!StaysInFolder(assetFolder))
+            return "The asset folder has to be a folder inside the project, without .. and without names that start with a dot, and \"" + assetFolder.u8string() + "\" isn't";
+
+        std::filesystem::path folder = (project / assetFolder).lexically_normal();
+        if (IsInFolder((project / rawFolder).lexically_normal(), folder))
+            return "The raw folder can't be inside the asset folder " + folder.u8string();
+
+        return "";
     }
 
     const std::filesystem::path& AssetManager::GetAssetFolder() {

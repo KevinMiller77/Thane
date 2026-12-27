@@ -35,6 +35,7 @@ namespace Thane {
         { ".wav", Sound::TypeName },
         { ".mp3", Sound::TypeName },
         { ".flac", Sound::TypeName },
+        { ".ogg", Sound::TypeName },
 
         { ".obj", Mesh::TypeName },
 

@@ -8,9 +8,11 @@
 
 #include <Actions/ActionSet.h>
 #include <Asset/AssetFile.h>
+#include <Asset/AssetManager.h>
 #include <Asset/AssetRegistry.h>
 #include <Asset/ShaderAsset.h>
 #include <Asset/TextureAsset.h>
+#include <Asset/TileSet.h>
 #include <Core/ThaneCommon.h>
 #include <Graphics/Material.h>
 #include <Graphics/TextLayout.h>
@@ -144,7 +146,7 @@ namespace Thane {
     }
 
     static Ref<TextureAsset> LoadSheet(const YAML::Node& data, const std::filesystem::path& folder, const AssetRegistry& registry) {
-        if (!data[Str::Texture] || !data[Str::Texture].IsScalar())
+        if (!data.IsMap() || !data[Str::Texture] || !data[Str::Texture].IsScalar())
             return nullptr;
 
         const AssetEntry* entry = registry.Find(GUID::FromString(data[Str::Texture].Scalar()));
@@ -153,9 +155,9 @@ namespace Thane {
     }
 
     static void CheckPromptSet(const AssetEntry& asset, const YAML::Node& data, const std::filesystem::path& folder, const AssetRegistry& registry) {
-        int cellSize = data[Str::CellSize].as<int>(0);
+        int cellSize = data.IsMap() ? data[Str::CellSize].as<int>(0) : 0;
         Ref<TextureAsset> sheet = LoadSheet(data, folder, registry);
-        if (cellSize <= 0 || !sheet || !data[Str::Cells].IsMap()) {
+        if (cellSize <= 0 || !sheet || !data[Str::Cells] || !data[Str::Cells].IsMap()) {
             LOG_ERR("[Check] %s needs a Texture, a CellSize above zero, and Cells like Key.E: [4, 0]\n", asset.Path.c_str());
             return;
         }
@@ -172,6 +174,34 @@ namespace Thane {
                 set->SetCell(input, *place);
             if (!place || !set->GetRegion(input))
                 LOG_ERR("[Check] %s: %s needs a column and a row inside the sheet, like [4, 0], or [4, 0, 2] for a wide key\n", asset.Path.c_str(), name.c_str());
+        }
+    }
+
+    // The tile set is read without its texture, because following a link needs an open project
+    static void CheckTileSet(const AssetEntry& asset, const YAML::Node& data, const std::filesystem::path& folder, const AssetRegistry& registry) {
+        if (!LoadSheet(data, folder, registry)) {
+            LOG_ERR("[Check] %s needs a Texture\n", asset.Path.c_str());
+            return;
+        }
+
+        TileSet tileSet;
+        if (asset.Header.TypeVersion > tileSet.GetTypeVersion()) {
+            LOG_ERR("[Check] %s holds a newer version of %s\n", asset.Path.c_str(), TileSet::TypeName);
+            return;
+        }
+
+        YAML::Node withoutLink;
+        for (const auto& entry : data) {
+            if (entry.first.Scalar() != Str::Texture)
+                withoutLink[entry.first] = entry.second;
+        }
+        withoutLink[Str::Texture] = YAML::Null;
+
+        try {
+            if (!tileSet.Deserialize(withoutLink, asset.Header.TypeVersion))
+                LOG_ERR("[Check] %s needs a TileSize above zero, and no Margin, Spacing or Tile below zero\n", asset.Path.c_str());
+        } catch (const YAML::Exception& error) {
+            LOG_ERR("[Check] %s can't be read: %s\n", asset.Path.c_str(), error.what());
         }
     }
 
@@ -219,6 +249,9 @@ namespace Thane {
 
         if (asset.Header.Type == PromptSet::TypeName)
             CheckPromptSet(asset, data, folder, registry);
+
+        if (asset.Header.Type == TileSet::TypeName)
+            CheckTileSet(asset, data, folder, registry);
     }
 
     static void CheckProjectLink(const char* what, const GUID& id, const char* type, const AssetRegistry& registry) {
@@ -272,6 +305,12 @@ namespace Thane {
 
     size_t CountProblems(const ProjectSettings& project) {
         ErrorCounter errors;
+
+        std::string problem = AssetManager::FindFolderProblem(project.Folder, project.RawFolder, project.AssetFolder);
+        if (!problem.empty()) {
+            LOG_ERR("[Check] %s\n", problem.c_str());
+            return errors.Get();
+        }
 
         AssetRegistry registry;
 

@@ -5,6 +5,7 @@
 #include <Asset/AssetManager.h>
 #include <Asset/AssetTypes.h>
 #include <Asset/TextureAsset.h>
+#include <Audio/Sound.h>
 #include <Commands.h>
 #include <Core/EngineAssets.h>
 #include <Core/ProjectSettings.h>
@@ -90,6 +91,13 @@ TEST_SUITE("Commands") {
 
         fs::remove_all(camp.Folder / ".thane");
         CHECK(Commands::Reimport("art/Tree", ""));
+    }
+
+    TEST_CASE("An .ogg is imported as a sound") {
+        Camp camp;
+        fs::copy_file(fs::u8path(THANE_TEST_ASSET_DIR) / "Click.ogg", camp.Folder / "raw/Click.ogg");
+        REQUIRE(Commands::Import("raw/Click.ogg", ""));
+        CHECK(AssetManager::Exists<Sound>("Click"));
     }
 
     TEST_CASE("Files Thane can't import are refused") {

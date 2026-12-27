@@ -26,8 +26,8 @@ namespace {
             Settings.RawFolder = "raw";
         }
 
-        void Add(const std::string& name, const std::string& type, const std::string& id, const std::string& data) {
-            REQUIRE(SaveFile(Folder / ("assets/" + name), "Thebble: 1\nType: " + type + "\nId: " + id + "\nCodeName: " + name + "\nTypeVersion: 1\nData:\n" + data));
+        void Add(const std::string& name, const std::string& type, const std::string& id, const std::string& data, int version = 1) {
+            REQUIRE(SaveFile(Folder / ("assets/" + name), "Thebble: 1\nType: " + type + "\nId: " + id + "\nCodeName: " + name + "\nTypeVersion: " + std::to_string(version) + "\nData:\n" + data));
         }
 
         void AddStartScene() {
@@ -40,13 +40,17 @@ namespace {
             Add("Sway.thebble", "Material", s_TreeID, std::string("  Shader: ") + s_ShaderID + "\n" + values);
         }
 
-        void AddKeys(const std::string& cellSize, const std::string& cells) {
+        std::string AddSheet() {
             TextureAsset sheet;
             REQUIRE(SaveFile(Folder / "keys.ppm", "P6 2 2 255\n" + std::string(2 * 2 * 3, '\x7f')));
             REQUIRE(sheet.Import(Folder / "keys.ppm"));
             REQUIRE(AssetFile::Save(sheet, Folder / "assets/Sheet.thebble"));
 
-            Add("Keys.thebble", "PromptSet", s_TreeID, "  Texture: " + sheet.GetID().ToString() + "\n  CellSize: " + cellSize + "\n  Cells: " + cells + "\n");
+            return sheet.GetID().ToString();
+        }
+
+        void AddKeys(const std::string& cellSize, const std::string& cells) {
+            Add("Keys.thebble", "PromptSet", s_TreeID, "  Texture: " + AddSheet() + "\n  CellSize: " + cellSize + "\n  Cells: " + cells + "\n");
         }
 
         size_t Check() const { return CountProblems(Settings); }
@@ -237,8 +241,58 @@ TEST_SUITE("ProjectCheck") {
         camp.AddKeys("0", "{Key.E: [0, 0]}");
         CHECK(camp.Check() == 1);
 
-        camp.Add("Keys.thebble", "PromptSet", s_TreeID, "  CellSize: 1\n  Cells: {Key.E: [0, 0]}\n");
+        for (const char* data : { "  CellSize: 1\n  Cells: {Key.E: [0, 0]}\n", "  words\n" }) {
+            CAPTURE(data);
+            camp.Add("Keys.thebble", "PromptSet", s_TreeID, data);
+            CHECK(camp.Check() == 1);
+        }
+
+        camp.Add("Keys.thebble", "PromptSet", s_TreeID, "  Texture: " + camp.AddSheet() + "\n  CellSize: 1\n");
         CHECK(camp.Check() == 1);
+    }
+
+    TEST_CASE("The asset folder has to be inside the project") {
+        Camp camp;
+        for (const char* folder : { "../assets", "", "/assets", ".assets" }) {
+            CAPTURE(folder);
+            camp.Settings.AssetFolder = folder;
+            CHECK(camp.Check() == 1);
+        }
+    }
+
+    TEST_CASE("The raw folder can't be inside the asset folder") {
+        Camp camp;
+        camp.Settings.RawFolder = "assets/raw";
+        CHECK(camp.Check() == 1);
+    }
+
+    TEST_CASE("A tileset the game can't read is a problem") {
+        Camp camp;
+        const std::string texture = "  Texture: " + camp.AddSheet() + "\n";
+        for (const char* data : { "", "  TileSize: [0, 32]\n", "  TileSize: big\n", "  TileSize: [32, 32]\n  Tiles: [{Tags: [Water]}]\n", "  TileSize: [32, 32]\n  Tiles: [{Tile: -1}]\n" }) {
+            CAPTURE(data);
+            camp.Add("Meadow.thebble", "TileSet", s_TreeID, texture + data);
+            CHECK(camp.Check() == 1);
+        }
+
+        const std::string tiles = "  TileSize: [32, 32]\n  Tiles: [{Tile: 3, Tags: [Water]}]\n";
+        camp.Add("Meadow.thebble", "TileSet", s_TreeID, texture + tiles, 99);
+        CHECK(camp.Check() == 1);
+
+        camp.Add("Meadow.thebble", "TileSet", s_TreeID, texture + tiles);
+        CHECK(camp.Check() == 0);
+    }
+
+    TEST_CASE("A tileset needs a texture") {
+        Camp camp;
+        camp.Add("Tree.thebble", "Sprite", s_ShaderID, "  {}\n");
+
+        const std::string sprite = std::string("  Texture: ") + s_ShaderID + "\n";
+        for (const std::string& texture : { std::string("  words\n"), std::string("  TileSize: [32, 32]\n"), std::string("  Texture: ~\n"), std::string("  Texture: [1]\n"), std::string("  Texture: tree\n"), sprite }) {
+            CAPTURE(texture);
+            camp.Add("Meadow.thebble", "TileSet", s_TreeID, texture);
+            CHECK(camp.Check() == 1);
+        }
     }
 
     TEST_CASE("An action no gamepad can reach is a warning and not a problem") {

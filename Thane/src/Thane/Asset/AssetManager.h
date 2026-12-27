@@ -16,6 +16,8 @@ namespace Thane {
     public:
         static bool Open(const std::filesystem::path& project, const std::filesystem::path& rawFolder, const std::filesystem::path& assetFolder = "assets");
 
+        static std::string FindFolderProblem(const std::filesystem::path& project, const std::filesystem::path& rawFolder, const std::filesystem::path& assetFolder);
+
         static const std::filesystem::path& GetAssetFolder();
         static const std::filesystem::path& GetRawFolder();
 

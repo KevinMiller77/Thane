@@ -59,6 +59,7 @@ project "FullSuiteDemo"
     externalincludedirs { "FullSuiteDemo/include" }
 
 local TemplateDir = 'THANE_TEMPLATE_DIR="' .. path.getabsolute("Tools/templates/game") .. '"'
+local TestAssetDir = 'THANE_TEST_ASSET_DIR="' .. path.getabsolute("Tests/assets") .. '"'
 
 project "Thane"
     kind "ConsoleApp"
@@ -84,7 +85,7 @@ project "Tests"
     objdir ("bin-int/" .. outputdir .. "/%{prj.name}")
     location ("build")
 
-    defines { "THN_ENGINE", TemplateDir }
+    defines { "THN_ENGINE", TemplateDir, TestAssetDir }
 
     files { "Tests/src/**.cpp", "Tools/src/**.cpp" }
     removefiles { "Tools/src/main.cpp" }
