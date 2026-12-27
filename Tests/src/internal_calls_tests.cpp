@@ -15,7 +15,7 @@ namespace {
     template<typename T> concept OpensFont         = requires { T::UseFallbacks(std::vector<Thane::GUID>()); } || requires { T::UseSettings(0, 0); };
     template<typename T> concept OpensScreen      = requires(T& screen) { screen.Update(); };
     template<typename T> concept OpensLanguages   = requires { T::Use(std::vector<Language>(), std::string()); };
-    template<typename T> concept OpensDataTable   = requires(T& table) { table.GetRows(); } || requires(T& table) { table.GetRowType(); };
+    template<typename T> concept OpensDataTable   = requires(T& table) { table.GetRows(); } || requires(T& table) { table.GetRowType(); } || requires(T& table) { table.HasMistakes(); };
     template<typename T> concept OpensTables      = requires { T::Forget(); } || requires { T::HasRowsOf(std::string()); };
     template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires(T& values) { values.FindValue(std::string()); };
     template<typename T> concept OpensLayer       = requires(T& layer) { layer.RunUpdate(0.0f); };

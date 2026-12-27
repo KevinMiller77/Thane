@@ -46,6 +46,7 @@ namespace Thane {
     THANE_INTERNAL:
         const std::string& GetRowType() const { return m_RowType; }
         const std::vector<SavedRow>& GetRows() const { return m_Rows; }
+        bool HasMistakes() const { return !m_Mistakes.DescribeSaveProblem().empty(); }
 
     private:
         std::string FindSaveProblem() const override;

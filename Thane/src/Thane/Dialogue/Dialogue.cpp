@@ -5,6 +5,7 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include <Asset/AssetRefYAML.h>
 #include <Utils/TextYAML.h>
 
 #include "DialogueChecker.h"
@@ -13,9 +14,11 @@
 #include "DialogueWriter.h"
 
 namespace Thane {
-    LogStr( NoData,  "the Data of a dialogue must be a map with Parts in it" );
-    LogStr( NoParts, "Parts must be a map from names to their steps" );
-    LogStr( NoStart, "there is no part Start, and a dialogue begins with it" );
+    LogStr( NoData,         "the Data of a dialogue must be a map with Parts in it" );
+    LogStr( NoParts,        "Parts must be a map from names to their steps" );
+    LogStr( NoStart,        "there is no part Start, and a dialogue begins with it" );
+    LogStr( WrongSpeakers,  "Speakers needs the ID of a data table" );
+    LogStr( WrongRemembers, "RemembersLines is true or false" );
 
     std::string Dialogue::FindSaveProblem() const {
         return m_Mistakes.DescribeSaveProblem();
@@ -40,6 +43,10 @@ namespace Thane {
     }
 
     void Dialogue::Serialize(YAML::Node& data) const {
+        if (m_Speakers.GetID().IsValid())
+            data[Str::Speakers] = m_Speakers;
+        if (m_RemembersLines)
+            data[Str::RemembersLines] = true;
         if (!m_Notes.empty())
             data[Str::Notes] = m_Notes;
 
@@ -60,6 +67,33 @@ namespace Thane {
         }
     }
 
+    void Dialogue::LoadSpeakers(const YAML::Node& data) {
+        const YAML::Node speakers = FindFirstWithValue(data, Str::Speakers);
+        if (GUID::FromString(ReadText(speakers)).IsValid())
+            m_Speakers = speakers.as<AssetRef<DataTable>>();
+        else if (!IsMissing(speakers))
+            m_Mistakes.Log(speakers, LogStr::WrongSpeakers);
+
+        for (const auto& entry : data) {
+            const bool isEmpty = ReadText(entry.first) == Str::Speakers && IsMissing(speakers);
+            if (isEmpty)
+                m_Mistakes.Log(entry.first, LogStr::WrongSpeakers);
+        }
+    }
+
+    // Nothing if any name may speak. Also if the table has mistakes, because a row that was left out would be a false error here
+    std::optional<std::vector<std::string>> Dialogue::FindSpeakerNames() const {
+        const Ref<DataTable> table = m_Speakers.Get();
+        if (!table || table->CouldNotBeLoaded() || table->HasMistakes())
+            return std::nullopt;
+
+        std::vector<std::string> names;
+        for (const SavedRow& row : table->GetRows())
+            names.push_back(row.ID);
+
+        return names;
+    }
+
     // One that isn't a list doesn't hide another one with the same name below it
     void Dialogue::LoadParts(const YAML::Node& parts) {
         std::vector<std::string> names;
@@ -67,6 +101,9 @@ namespace Thane {
             names.push_back(ReadText(entry.first));
 
         DialogueChecker checker(names);
+        if (const std::optional<std::vector<std::string>> speakers = FindSpeakerNames())
+            checker.AllowOnlySpeakers(*speakers);
+
         std::map<std::string, int> linesByName;
         for (const auto& entry : parts) {
             const std::string name = ReadText(entry.first);
@@ -101,12 +138,18 @@ namespace Thane {
         if (!IsMissing(parts) && !parts.IsMap())
             throw YAML::RepresentationException(parts.Mark(), LogStr::NoParts);
 
-        const bool isMisspelled = m_Mistakes.LogWrongKeys(data, { Str::Notes, Str::Parts }) && IsMissing(parts);
+        const bool isMisspelled = m_Mistakes.LogWrongKeys(data, { Str::Speakers, Str::RemembersLines, Str::Notes, Str::Parts }) && IsMissing(parts);
         const bool hasStart = std::any_of(parts.begin(), parts.end(), [](const auto& entry) { return ReadText(entry.first) == Str::Start; });
         if (!hasStart && !isMisspelled)
             m_Mistakes.LogButKeep({ GetLineInFile(IsMissing(parts) ? data : parts), LogStr::NoStart });
 
+        const YAML::Node remembers = FindFirstWithValue(data, Str::RemembersLines);
+        const bool isTrueOrFalse = remembers.IsScalar() && YAML::convert<bool>::decode(remembers, m_RemembersLines);
+        if (!IsMissing(remembers) && !isTrueOrFalse)
+            m_Mistakes.Log(remembers, LogStr::WrongRemembers);
+
         LoadNotes(data);
+        LoadSpeakers(data);
         LoadParts(parts);
 
         return true;

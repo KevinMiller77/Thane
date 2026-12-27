@@ -36,6 +36,7 @@ namespace Thane {
     LogStr( InDialogue,       " in the dialogue " );
     LogStr( NoDialogue,       "there is no dialogue with the ID " );
     LogStr( TalkEnds,         ", so the talk ends there" );
+    LogStr( NoSpeaker,        " isn't a row in the table of the speakers" );
     LogStr( SharedName,       " is already the Name of another one that remembers something, and they would share it" );
 
     static const UsedWord* FindWord(const StepOrAnswer& checked, const std::string& word) {
@@ -220,6 +221,10 @@ namespace Thane {
     }
 
     void DialogueChecker::CheckInside(DialogueStep& step) {
+        const bool isUnknown = m_Speakers && !step.By.empty() && std::find(m_Speakers->begin(), m_Speakers->end(), step.By) == m_Speakers->end();
+        if (isUnknown)
+            m_WrongNames.push_back({ GetLineOfWord(step, Str::By), step.By + LogStr::NoSpeaker + SuggestClosest(step.By, *m_Speakers) });
+
         KeepRightOnes(step.Answers, LogStr::AnswerLeftOut);
         LeaveOutMistakes(step.Then);
         LeaveOutMistakes(step.Else);

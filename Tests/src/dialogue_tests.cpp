@@ -168,6 +168,44 @@ TEST_SUITE("Dialogue") {
         CHECK(errors[0].find("there is no dialogue with the ID " + otherID) != std::string::npos);
     }
 
+    TEST_CASE("Who speaks has to be a row, if there is a table of the speakers") {
+        TempFolder folder;
+        AssetTypes::RegisterEngineTypes();
+        const std::string castID = "7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23", missingID = "11111111-3b54-4a86-9e0d-5c1b8a7f6e23", textsID = "22222222-3b54-4a86-9e0d-5c1b8a7f6e23";
+        const std::string lines = "\n  RemembersLines: true\n  Parts:\n    Start:\n      - { By: Smith, Say: Hi }\n      - Say: Hi\n        By: Smth\n      - { Say: Nobody. }\n";
+        const auto saveCast = [&](const std::string& rows) {
+            REQUIRE(SaveFile(folder / "assets/Cast.thebble", "Thebble: 1\nType: DataTable\nId: " + castID + "\nTypeVersion: 1\nCodeName: Cast\nData:\n  Row: Speaker\n  Rows: " + rows + "\n"));
+            REQUIRE(AssetManager::Open(folder.Path(), "raw"));
+        };
+        REQUIRE(SaveFile(folder / "assets/Texts.thebble", "Thebble: 1\nType: TextTable\nId: " + textsID + "\nTypeVersion: 1\nData:\n  Texts: {}\n"));
+        REQUIRE(SaveFile(folder / "assets/Smith.thebble", s_Header + "  Speakers: " + castID + lines));
+        saveCast("{ Smith: {}, Engineer: {} }");
+
+        const ErrorLog log;
+        const Ref<Dialogue> dialogue = AssetManager::Load<Dialogue>("Smith");
+        CheckOnly(log, "line 13: Smth isn't a row in the table of the speakers. Did you mean Smith?");
+        CHECK(dialogue->GetParts()[0].Steps.size() == 3);
+        CHECK(dialogue->RemembersLines());
+
+        REQUIRE(AssetFile::Save(*dialogue, folder / "assets/Smith.thebble"));
+        CHECK(AssetFile::Load<Dialogue>(folder / "assets/Smith.thebble")->GetSpeakers().GetID().ToString() == castID);
+        CHECK(log.Errors.size() == 2);
+
+        for (const std::string& id : { missingID, textsID }) {
+            const LoadedDialogue noTable("  Speakers: " + id + lines);
+            CheckOnly(noTable.Log, id == textsID ? "Texts.thebble" : missingID);
+            CHECK(noTable.Loaded->GetSpeakers().GetID().ToString() == id);
+        }
+
+        saveCast("{ Smith: , Engineer: {} }");
+        CheckOnly(LoadedDialogue("  Speakers: " + castID + lines).Log, "Smith needs its fields");
+        AssetManager::Open(folder / "missing", "raw");
+
+        CheckOnly(LoadedDialogue("  Speakers: Cast" + lines).Log, "line 7: Speakers needs the ID of a data table");
+        CheckOnly(LoadedDialogue("  Speakers:" + lines).Log, "line 7: Speakers needs the ID of a data table");
+        CheckOnly(LoadedDialogue("  RemembersLines: maybe\n  Parts: { Start: [] }\n").Log, "line 7: RemembersLines is true or false");
+    }
+
     TEST_CASE("Without parts that can be read there is no dialogue") {
         for (const char* data : { "  [a]\n", "  Parts: [a]\n", "  Parts:\n    Start:\n      - { Say: Wolves again: two of them }\n", "  Parts:\n    Start:\n      - { Say: Who are you? }\n" }) {
             CAPTURE(data);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -13,6 +14,8 @@ namespace Thane {
     class DialogueChecker {
     public:
         explicit DialogueChecker(const std::vector<std::string>& partNames) : m_PartNames(partNames) {}
+
+        void AllowOnlySpeakers(const std::vector<std::string>& names) { m_Speakers = names; }
 
         void LeaveOutMistakes(std::vector<DialogueStep>& steps);
 
@@ -36,6 +39,7 @@ namespace Thane {
         const OtherDialogue* FindOther(const GUID& id);
 
         std::vector<std::string> m_PartNames;
+        std::optional<std::vector<std::string>> m_Speakers;
         std::map<GUID, OtherDialogue> m_OthersByID;
         std::set<std::string> m_NamesThatRemember;
 

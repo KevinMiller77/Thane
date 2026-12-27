@@ -10,8 +10,10 @@ namespace Thane {
         inline constexpr char NoSeconds[] = "Seconds needs a number above 0";
     }
 
-    Str( Parts    );
-    Str( Start    );
+    Str( Parts          );
+    Str( Start          );
+    Str( Speakers       );
+    Str( RemembersLines );
 
     Str( Name     );
     Str( If       );
