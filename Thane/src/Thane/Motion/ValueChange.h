@@ -18,6 +18,9 @@ namespace Thane {
     struct AnimateOptions {
         RequiredSeconds Seconds;
         Thane::Ease Ease;
+        float Delay = 0.0f;
+        int Times = 1;
+        bool GoesBack = false;
         std::function<void()> OnDone;
         bool UsesAppTime = false;
     };
@@ -31,7 +34,7 @@ namespace Thane {
         float GetProgress() const override;
         float GetSecondsLeft() const override;
 
-        bool IsDue() const override { return !m_HasRunThisFrame; }
+        bool IsDue() const override { return !m_HasRunThisFrame && m_SecondsPassed >= 0.0; }
         double GetPartOfFrame(float frameSeconds) const override;
         void RunWhenDue() override;
         void LetGoOfFunctions() override { m_OnDone = OwnedFunction<void()>(); }
@@ -43,11 +46,20 @@ namespace Thane {
         void RunToEnd() override;
 
     private:
+        bool HasEnd() const { return m_Times != Forever; }
+        double GetSecondsOfAll() const { return (double)m_Seconds * m_Times; }
+
+        float GetPart() const;
+        float GetPartOfTime(double time, float part) const;
+
         float m_Seconds;
+        float m_Delay;
         Ease m_Ease;
+        int m_Times;
+        bool m_GoesBack;
         OwnedFunction<void()> m_OnDone;
 
-        double m_SecondsPassed = 0.0;
+        double m_SecondsPassed;
         bool m_HasRunThisFrame = false;
     };
 

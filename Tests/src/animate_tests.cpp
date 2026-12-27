@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <cmath>
 #include <limits>
 #include <string>
 #include <vector>
@@ -33,7 +34,7 @@ namespace {
     using Values = std::vector<float>;
 
     template<typename Options>
-    concept CanLeaveOutSeconds = requires { Options { .UsesAppTime = true }; };
+    concept CanLeaveOutSeconds = requires { Options { .Delay = 1.0f }; };
 }
 
 TEST_SUITE("Animate") {
@@ -63,9 +64,54 @@ TEST_SUITE("Animate") {
         CHECK(stage.RunFrame(0.5f) == Values { 1.0f });
     }
 
-    TEST_CASE("Finished it has the last value and OnDone now, and stopped it has neither") {
+    TEST_CASE("With a delay it isn't called before, and the rest of that frame counts") {
         Stage stage;
-        TimeHandle change = stage.Animate({ .Seconds = 1.0f });
+        const TimeHandle change = stage.Animate({ .Seconds = 1.0f, .Delay = 1.0f });
+        CHECK(stage.RunFrame(0.5f).empty());
+        CHECK(change.GetProgress() == 0.25f);
+        CHECK(change.GetSecondsLeft() == 1.5f);
+        CHECK(stage.RunFrame(0.75f) == Values { 0.25f });
+        CHECK(stage.RunFrame(0.75f) == Values { 1.0f });
+    }
+
+    TEST_CASE("Several times it starts again, or goes back every second time, each time with the easing") {
+        Stage stage;
+
+        SUBCASE("Again") {
+            stage.Animate({ .Seconds = 1.0f, .Ease = Ease::InQuad, .Times = 2 });
+            CHECK(stage.RunFrame(0.5f) == Values { 0.25f });
+            CHECK(stage.RunFrame(1.0f) == Values { 0.25f });
+            CHECK(stage.RunFrame(1.0f) == Values { 1.0f });
+        }
+
+        SUBCASE("There and back") {
+            stage.Animate({ .Seconds = 1.0f, .Ease = Ease::InQuad, .Times = 2, .GoesBack = true });
+            CHECK(stage.RunFrame(0.5f) == Values { 0.25f });
+            CHECK(stage.RunFrame(1.0f) == Values { 0.75f });
+            CHECK(stage.RunFrame(1.0f) == Values { 0.0f });
+        }
+
+        CHECK(stage.Done == 1);
+    }
+
+    TEST_CASE("Forever it goes on, and finished it stays where it is") {
+        Stage stage;
+        TimeHandle change = stage.Animate({ .Seconds = 1.0f, .Times = Forever, .GoesBack = true });
+        CHECK(stage.RunFrame(100.25f) == Values { 0.25f });
+        CHECK(stage.RunFrame(1.0f) == Values { 0.75f });
+        CHECK(change.GetProgress() == 0.25f);
+        CHECK(std::isinf(change.GetSecondsLeft()));
+
+        stage.Parts.clear();
+        change.Finish();
+        CHECK(stage.Parts.empty());
+        CHECK(stage.Done == 1);
+        CHECK_FALSE(change.IsRunning());
+    }
+
+    TEST_CASE("Finished it has the last value and OnDone now, also in its delay, and stopped it has neither") {
+        Stage stage;
+        TimeHandle change = stage.Animate({ .Seconds = 1.0f, .Delay = 1.0f });
 
         SUBCASE("Finished") {
             change.Finish();
@@ -182,7 +228,14 @@ TEST_SUITE("Animate") {
             CHECK(stage.RunFrame(0.0f) == Values { 1.0f });
         }
 
+        SUBCASE("A negative delay is taken as 0") {
+            stage.Animate({ .Seconds = 1.0f, .Delay = -1.0f });
+            CHECK(stage.RunFrame(0.25f) == Values { 0.25f });
+        }
+
         SUBCASE("Not a number") { CHECK_FALSE(stage.Animate({ .Seconds = std::numeric_limits<float>::quiet_NaN() }).IsRunning()); }
+        SUBCASE("Never") { CHECK_FALSE(stage.Animate({ .Seconds = 1.0f, .Times = 0 }).IsRunning()); }
+        SUBCASE("0 seconds forever") { CHECK_FALSE(stage.Animate({ .Seconds = 0.0f, .Times = Forever }).IsRunning()); }
         SUBCASE("No function") { CHECK_FALSE(stage.Calls.Animate(nullptr, { .Seconds = 1.0f }).IsRunning()); }
 
         CHECK(errors.Errors.size() == 1);

@@ -2,11 +2,15 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 #include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
 
 namespace Thane {
+    Str( Seconds );
+    Str( Delay   );
+
     static bool CheckTime(float& seconds, const char* option, const char* name) {
         if (!std::isfinite(seconds)) {
             LOG_ERR("[Motion] %s of %s is %.2f, so nothing is started\n", option, name, seconds);
@@ -22,7 +26,7 @@ namespace Thane {
 
     // Gives them back as they are used, or nothing if they can't be
     std::optional<AnimateOptions> ValueChange::CheckOptions(AnimateOptions options, const char* name) {
-        if (!CheckTime(options.Seconds.Value, "Seconds", name))
+        if (!CheckTime(options.Seconds.Value, Str::Seconds, name) || !CheckTime(options.Delay, Str::Delay, name))
             return std::nullopt;
 
         if (options.OnDone && !OwnedFunction<void()>(options.OnDone)) {
@@ -30,23 +34,42 @@ namespace Thane {
             return std::nullopt;
         }
 
+        if (options.Times < 1) {
+            LOG_ERR("[Motion] Times of %s is %d, so nothing is started. It has to be 1 or more\n", name, options.Times);
+            return std::nullopt;
+        }
+
+        if (options.Times == Forever && options.Seconds.Value == 0.0f) {
+            LOG_ERR("[Motion] %s is given 0 seconds and goes on forever, so nothing is started. It needs a time above 0\n", name);
+            return std::nullopt;
+        }
+
         return options;
     }
 
     ValueChange::ValueChange(const AnimateOptions& options, const Ref<ScriptOwner>& owner)
-        : ListedTask(options.UsesAppTime, owner), m_Seconds(options.Seconds.Value), m_Ease(options.Ease), m_OnDone(options.OnDone) {}
+        : ListedTask(options.UsesAppTime, owner), m_Seconds(options.Seconds.Value), m_Delay(options.Delay), m_Ease(options.Ease), m_Times(options.Times),
+          m_GoesBack(options.GoesBack), m_OnDone(options.OnDone), m_SecondsPassed(-(double)options.Delay) {}
 
+    // Of all of it, with the delay. One without an end gives that of the time it is in
     float ValueChange::GetProgress() const {
-        return m_Seconds > 0.0f ? (float)std::min(m_SecondsPassed / m_Seconds, 1.0) : 1.0f;
+        if (!HasEnd())
+            return m_SecondsPassed > 0.0 ? (float)(std::fmod(m_SecondsPassed, (double)m_Seconds) / m_Seconds) : 0.0f;
+
+        const double all = m_Delay + GetSecondsOfAll();
+        return all > 0.0 ? (float)std::min((m_Delay + m_SecondsPassed) / all, 1.0) : 1.0f;
     }
 
     float ValueChange::GetSecondsLeft() const {
-        return (float)std::max(m_Seconds - m_SecondsPassed, 0.0);
+        return HasEnd() ? (float)std::max(GetSecondsOfAll() - m_SecondsPassed, 0.0) : std::numeric_limits<float>::infinity();
     }
 
     // It ends when its time is over, so what OnDone starts is in order with the timers. Before that it shows where it is at the end of the frame
     double ValueChange::GetPartOfFrame(float frameSeconds) const {
-        return frameSeconds > 0.0f ? std::min(1.0 + (m_Seconds - m_SecondsPassed) / frameSeconds, 1.0) : 0.0;
+        if (frameSeconds <= 0.0f)
+            return 0.0;
+
+        return HasEnd() ? std::min(1.0 + (GetSecondsOfAll() - m_SecondsPassed) / frameSeconds, 1.0) : 1.0;
     }
 
     void ValueChange::AddTime(float seconds) {
@@ -56,19 +79,36 @@ namespace Thane {
 
     void ValueChange::RunWhenDue() {
         m_HasRunThisFrame = true;
-        if (m_SecondsPassed >= m_Seconds)
+        if (HasEnd() && m_SecondsPassed >= GetSecondsOfAll())
             Finish();
         else
-            Show(m_Ease.Apply(GetProgress()));
+            Show(GetPart());
     }
 
+    // One without an end has no last value, so it stays where it is
     void ValueChange::RunToEnd() {
-        m_SecondsPassed = m_Seconds;
-        Show(1.0f);
+        if (HasEnd()) {
+            m_SecondsPassed = GetSecondsOfAll();
+            Show(GetPartOfTime(m_Times - 1, 1.0f));
+        }
+
         if (IsRunning())
             m_OnDone();
 
         LetGoOfFunctions();
+    }
+
+    float ValueChange::GetPart() const {
+        const double time = std::floor(m_SecondsPassed / m_Seconds);
+        return GetPartOfTime(time, (float)(m_SecondsPassed / m_Seconds - time));
+    }
+
+    // Each time eases for itself, also on the way back
+    float ValueChange::GetPartOfTime(double time, float part) const {
+        const bool isOnWayBack = m_GoesBack && std::fmod(time, 2.0) == 1.0;
+        const float eased = m_Ease.Apply(part);
+
+        return isOnWayBack ? 1.0f - eased : eased;
     }
 
     // Showing it says who is gone, and ends it
