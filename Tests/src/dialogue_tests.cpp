@@ -322,6 +322,37 @@ TEST_SUITE("Dialogue") {
         Dialogues::Forget();
     }
 
+    TEST_CASE("The question of a state ends with it, and another one can add it again") {
+        class Race : public AppState {
+        public:
+            void Ask() {
+                AddQuestion("LapsLeft", [this](const Talk&) { return 3; });
+            }
+
+            void OnAttach() override { Ask(); }
+        };
+
+        const ErrorLog log;
+        for (int i = 0; i < 2; i++) {
+            const Ref<Race> race = CreateRef<Race>();
+            AppStates::Push(race);
+            AppStates::ApplyChanges();
+            CHECK(Dialogues::IsQuestion("LapsLeft"));
+
+            race->Close();
+            AppStates::ApplyChanges();
+            CHECK_FALSE(Dialogues::IsQuestion("LapsLeft"));
+            CHECK(log.Errors.empty());
+        }
+
+        CreateRef<Race>()->Ask();
+        CheckOnly(log, "calls AddQuestion before it is on");
+        CHECK_FALSE(Dialogues::IsQuestion("LapsLeft"));
+
+        AppStates::Shutdown();
+        Dialogues::Forget();
+    }
+
     TEST_CASE("Without parts that can be read there is no dialogue") {
         for (const char* data : { "  [a]\n", "  Parts: [a]\n", "  Parts:\n    Start:\n      - { Say: Wolves again: two of them }\n", "  Parts:\n    Start:\n      - { Say: Who are you? }\n" }) {
             CAPTURE(data);

@@ -7,8 +7,10 @@
 #include <Events/Event.h>
 #include <Motion/MotionCalls.h>
 #include <Motion/TimedCalls.h>
+#include <Storage/Variables.h>
 
 namespace Thane {
+	class Talk;
 
 	class Layer
 	{
@@ -50,6 +52,8 @@ namespace Thane {
 		TimeHandle Follow(const Entity& entity, const Entity& target, const FollowOptions& options);
 
 		Sequence StartSequence(const SequenceOptions& options = {});
+
+		void AddQuestion(const std::string& name, const std::function<Variables::Value(const Talk& talk)>& question);
 
 		std::string name;
 

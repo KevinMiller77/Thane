@@ -16,6 +16,9 @@ namespace Thane {
         static void AddQuestion(const std::string& name, const OwnedFunction<Variables::Value(const Talk& talk)>& question);
 
     THANE_INTERNAL:
+        static void AddQuestionOf(const void* layer, const std::string& name, const OwnedFunction<Variables::Value(const Talk& talk)>& question);
+        static void ForgetQuestionsOf(const void* layer);
+
         static bool IsQuestion(const std::string& name);
         static std::optional<std::map<std::string, std::optional<Variables::Value>>> GetKnownNames();
 

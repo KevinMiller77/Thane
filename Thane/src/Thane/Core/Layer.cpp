@@ -1,6 +1,7 @@
 #include "Layer.h"
 
 #include <Core/ThaneCommon.h>
+#include <Dialogue/Dialogues.h>
 #include <Motion/SequenceTask.h>
 #include <Scene/RunningScript.h>
 #include <Utils/Logging.h>
@@ -10,6 +11,7 @@ namespace Thane {
     Str( Every         );
     Str( Animate       );
     Str( StartSequence );
+    Str( AddQuestion   );
 
     void Layer::RunAttach() {
         m_IsOn = true;
@@ -20,6 +22,7 @@ namespace Thane {
         m_IsOn = false;
         m_WasOn = true;
         m_TimedCalls.StopAll();
+        Dialogues::ForgetQuestionsOf(this);
         OnDetach();
     }
 
@@ -92,5 +95,12 @@ namespace Thane {
         StartOwn(Str::StartSequence, [&](TimedCalls& calls) { return sequence = calls.StartSequence(options, SequenceOwner { .OfFunctions = ScriptOwners() }); });
 
         return sequence;
+    }
+
+    // As Dialogues::AddQuestion, but it ends when the layer is popped
+    void Layer::AddQuestion(const std::string& name, const std::function<Variables::Value(const Talk& talk)>& question) {
+        const RunningScript noScript(nullptr);
+        if (IsOnOrReport(Str::AddQuestion))
+            Dialogues::AddQuestionOf(this, name, question);
     }
 }
