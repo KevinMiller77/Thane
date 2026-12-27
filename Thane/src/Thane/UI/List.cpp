@@ -211,7 +211,7 @@ namespace Thane {
         TellFocus();
     }
 
-    // Each gets a new row, because the game may have set something on the old one. Who has the focus or is pressed stays that
+    // Each gets a new row, because the game may have set something on the old one
     void List::MakeAgain() {
         m_ItemWidth = 0.0f;
         for (ListItem* old : GetItems()) {
@@ -222,7 +222,7 @@ namespace Thane {
             ListItem& item = Add<ListItem>(*this, old->Index);
             item.m_Box = old->m_Box;
             item.m_PlacedIn = old->m_PlacedIn;
-            m_Screen->GetFocus().HandOver(*old, item);
+            item.TakeLinks(*old);
             m_Screen->GetMouse().HandOver(*old, item);
 
             old->Remove();

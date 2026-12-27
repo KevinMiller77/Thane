@@ -6,6 +6,7 @@
 #include <Math/AABB2D.h>
 
 #include "Side.h"
+#include "WidgetLink.h"
 
 namespace Thane {
     class Screen;
@@ -54,12 +55,9 @@ namespace Thane {
         void Release() { m_Pressed = nullptr; }
         void LetGo();
 
-        void HandOver(Widget& from, Widget& to);
-        void Forget(const Widget& widget);
-
     private:
         struct ListAllOff {
-            const Widget* List = nullptr;
+            WidgetLink List;
             size_t Count = 0;
 
             bool operator==(const ListAllOff& other) const = default;
@@ -102,9 +100,9 @@ namespace Thane {
         Screen& m_Screen;
         bool m_IsActive = false;
 
-        Widget* m_Focused = nullptr;
-        Widget* m_Pressed = nullptr;
-        Widget* m_Moved = nullptr;
+        WidgetLink m_Focused;
+        WidgetLink m_Pressed;
+        WidgetLink m_Moved;
         std::optional<Side> m_CameBy;
         std::vector<Vec2f> m_ScrolledByKeys;
         std::vector<ListAllOff> m_AllOff;

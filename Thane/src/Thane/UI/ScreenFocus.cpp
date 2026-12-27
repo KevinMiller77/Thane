@@ -78,8 +78,8 @@ namespace Thane {
     std::vector<Widget*> ScreenFocus::ListAll() const {
         std::vector<Widget*> all;
         ListIn(m_Screen, true, all);
-        std::erase_if(all, [&](const Widget* widget) {
-            const ScrollArea* list = dynamic_cast<const ScrollArea*>(widget);
+        std::erase_if(all, [&](Widget* widget) {
+            ScrollArea* list = dynamic_cast<ScrollArea*>(widget);
             return list && std::find(m_AllOff.begin(), m_AllOff.end(), ListAllOff { list, list->CountItems() }) != m_AllOff.end();
         });
 
@@ -417,7 +417,7 @@ namespace Thane {
     }
 
     const Widget* ScreenFocus::FindHighlighted() const {
-        Widget* pointed = s_IsByKeys ? m_Focused : m_Screen.GetMouse().GetPointed();
+        Widget* pointed = s_IsByKeys ? m_Focused.Get() : m_Screen.GetMouse().GetPointed();
         return pointed ? &FindOutermost(*pointed) : nullptr;
     }
 
@@ -454,8 +454,9 @@ namespace Thane {
         return false;
     }
 
+    // The game may have closed the screen or removed the widget while it was asked for items on the way
     void ScreenFocus::Give(Widget* widget) {
-        if (!widget || widget == m_Focused)
+        if (!widget || !widget->m_Screen || widget == m_Focused)
             return;
 
         Remember(*widget);
@@ -524,25 +525,5 @@ namespace Thane {
 
         m_Pressed = &widget;
         widget.OnPress();
-    }
-
-    // To the one that takes its place, before it is removed
-    void ScreenFocus::HandOver(Widget& from, Widget& to) {
-        for (Widget** widget : { &m_Focused, &m_Pressed, &m_Moved }) {
-            if (*widget == &from)
-                *widget = &to;
-        }
-    }
-
-    // Before it is deleted. Its place is kept, and the nearest to that comes next
-    void ScreenFocus::Forget(const Widget& widget) {
-        if (m_Focused == &widget)
-            m_Focused = nullptr;
-        if (m_Pressed == &widget)
-            m_Pressed = nullptr;
-        if (m_Moved == &widget)
-            m_Moved = nullptr;
-
-        std::erase_if(m_AllOff, [&](const ListAllOff& list) { return list.List == &widget; });
     }
 }

@@ -28,6 +28,7 @@
 
 namespace Thane {
     class Screen;
+    struct LinkedWidget;
 
     class Widget {
     public:
@@ -199,6 +200,8 @@ namespace Thane {
         void JoinScreen(Screen& screen);
         void LeaveScreen();
         void DeleteRemoved();
+        void EmptyLinks();
+        void TakeLinks(Widget& from);
 
         void AskForParts();
         void UpdateValues(float seconds);
@@ -231,6 +234,7 @@ namespace Thane {
         Screen* m_Screen = nullptr;
         std::vector<Scope<Widget>> m_Children;
         bool m_IsRemoved = false;
+        Ref<LinkedWidget> m_Linked;
 
         std::map<Side, std::string> m_Next;
 
@@ -255,5 +259,6 @@ namespace Thane {
         friend class Screen;
         friend class ScreenFocus;
         friend class ScreenMouse;
+        friend class WidgetLink;
     };
 }

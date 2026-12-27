@@ -274,6 +274,24 @@ TEST_SUITE("List by keys") {
         CHECK(game.Focused.back() == 8);
     }
 
+    TEST_CASE("The game may close the screen while Tab asks a list for its last item") {
+        SavesMenu game;
+        game.Total = 8;
+        game.PressKey(KeyCode::Down, 9);
+        REQUIRE(game.IsBackFocused());
+
+        game.Total = 1000;
+        const auto showItem = game.Saves.ShowItem;
+        game.Saves.ShowItem = [&, showItem](Row& row, size_t index) {
+            showItem(row, index);
+            if (index == 999)
+                game.Menu.Close();
+        };
+        const Ref<Screen> menu = game.Page->GetScreens().GetFromBack().front();
+        game.PressGamepad(GamepadCode::LeftShoulder);
+        CHECK_FALSE(menu->IsOpen());
+    }
+
     TEST_CASE("Scrolled far away, the one with the focus is kept, and keys go on from there") {
         SavesMenu game;
         game.PressKey(KeyCode::Down, 4);

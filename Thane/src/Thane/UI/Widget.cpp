@@ -10,6 +10,7 @@
 
 #include "Screen.h"
 #include "UISounds.h"
+#include "WidgetLink.h"
 
 namespace Thane {
     Str( Width   );
@@ -18,6 +19,7 @@ namespace Thane {
 
     // Emptied first, because the destructor of a child may still use this list
     Widget::~Widget() {
+        EmptyLinks();
         const std::vector<Scope<Widget>> deleted = std::move(m_Children);
     }
 
@@ -75,11 +77,23 @@ namespace Thane {
 
         m_Screen->m_UsedNames.Remove(m_Name);
         m_Screen->m_Mouse.Forget(*this);
-        m_Screen->m_Focus.Forget(*this);
+        EmptyLinks();
         m_Screen = nullptr;
 
         for (const Scope<Widget>& child : m_Children)
             child->LeaveScreen();
+    }
+
+    void Widget::EmptyLinks() {
+        if (const Ref<LinkedWidget> linked = std::exchange(m_Linked, nullptr))
+            linked->Here = nullptr;
+    }
+
+    // For the one that takes the place of another. Who has the focus or is pressed stays that
+    void Widget::TakeLinks(Widget& from) {
+        m_Linked = std::exchange(from.m_Linked, nullptr);
+        if (m_Linked)
+            m_Linked->Here = this;
     }
 
     // The list is whole again before a destructor runs, because that may use it or add to it
