@@ -12,6 +12,9 @@ namespace Thane {
         std::string Code;
         std::string Name;
 
+        std::string DecimalPoint = ".";
+        std::string Thousands = "";
+
         bool operator==(const Language& other) const = default;
     };
 

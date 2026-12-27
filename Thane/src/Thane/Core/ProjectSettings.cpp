@@ -99,7 +99,7 @@ namespace Thane {
     LogStr( NotTwoNumbers, " must be two whole numbers" );
     LogStr( NotAList,      " must be a list of IDs" );
     LogStr( NotLanguages,  " must be a list, such as - { Code: en, Name: English }" );
-    LogStr( NotYet,        " can't be set yet" );
+    LogStr( NoSign,        " has nothing behind it. A comma needs quotes, such as \",\"" );
     LogStr( EmptyID,       " has an empty ID, which isn't saved" );
     LogStr( PlayersChoice, " is the player's, so the game sets it in code and not in the project" );
     LogStr( Missing,       " is missing" );
@@ -410,10 +410,26 @@ namespace Thane {
             entry[Str::Code] = language.Code;
             entry[Str::Name] = language.Name;
 
+            if (language.DecimalPoint != Language().DecimalPoint)
+                entry[Str::DecimalPoint] = language.DecimalPoint;
+            if (language.Thousands != Language().Thousands)
+                entry[Str::Thousands] = language.Thousands;
+
             saved.push_back(entry);
         }
 
         return saved;
+    }
+
+    // Without quotes, YAML takes a comma for the end of the entry
+    static std::string LoadSign(const YAML::Node& language, const char* key, const std::string& usual) {
+        const YAML::Node saved = language[key];
+        if (!saved)
+            return usual;
+        if (saved.IsNull())
+            throw YAML::RepresentationException(language.Mark(), key + std::string(LogStr::NoSign));
+
+        return ReadTextOrThrow(saved);
     }
 
     static std::vector<Language> LoadLanguages(const YAML::Node& saved) {
@@ -427,13 +443,12 @@ namespace Thane {
             if (!entry.IsMap())
                 throw YAML::RepresentationException(entry.Mark(), std::string(Str::Languages) + LogStr::NotLanguages);
 
-            for (const char* key : { Str::DecimalPoint, Str::Thousands }) {
-                if (entry[key])
-                    throw YAML::RepresentationException(entry[key].Mark(), key + std::string(LogStr::NotYet));
-            }
+            CheckKeysAreKnown(entry, { Str::Code, Str::Name, Str::DecimalPoint, Str::Thousands });
 
-            CheckKeysAreKnown(entry, { Str::Code, Str::Name });
-            languages.push_back({ ReadTextOrThrow(entry[Str::Code]), ReadTextOrThrow(entry[Str::Name]) });
+            Language language { ReadTextOrThrow(entry[Str::Code]), ReadTextOrThrow(entry[Str::Name]) };
+            language.DecimalPoint = LoadSign(entry, Str::DecimalPoint, language.DecimalPoint);
+            language.Thousands = LoadSign(entry, Str::Thousands, language.Thousands);
+            languages.push_back(language);
 
             const std::vector<std::string> problems = Languages::FindProblems(languages);
             if (!problems.empty())

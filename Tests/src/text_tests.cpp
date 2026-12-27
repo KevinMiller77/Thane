@@ -89,6 +89,32 @@ TEST_SUITE("Text") {
             CHECK(Text("{Lap}", { { Str::Lap, number } }).Get() == shown);
     }
 
+    TEST_CASE("Numbers have the signs of the language, and words with digits stay as they are") {
+        REQUIRE(Languages::Use({ { "en", "English" }, { "de", "Deutsch", ",", "." }, { "sv", "Svenska", ",", " " } }, "en"));
+        const Text whole("{Lap}", { { Str::Lap, 12000 } });
+        const Text half("{Lap:1}", { { Str::Lap, -1234567.25 } });
+        CHECK(whole.Get() == "12000");
+        CHECK(half.Get() == "-1234567.3");
+
+        Languages::Set("sv");
+        CHECK(half.Get() == "-1 234 567,3");
+
+        Languages::Set("de");
+        CHECK(whole.GetRichText() == "12.000");
+        CHECK(half.Get() == "-1.234.567,3");
+
+        const double endless = std::numeric_limits<double>::infinity();
+        const std::pair<TextValue, std::string> numbers[] = {
+            { 0, "0" }, { 999, "999" }, { -999, "-999" }, { 1000, "1.000" }, { -100000, "-100.000" }, { 0.5, "0,5" }, { 999.9999, "1.000" },
+            { std::numeric_limits<int64_t>::min(), "-9.223.372.036.854.775.808" }, { -endless, "-inf" }, { "1234.5", "1234.5" }
+        };
+        for (const auto& [number, shown] : numbers)
+            CHECK(Text("{Lap}", { { Str::Lap, number } }).Get() == shown);
+
+        CHECK(YAML::Dump(SaveValue(half)).find("-1234567.25") != std::string::npos);
+        Languages::Use({}, "");
+    }
+
     TEST_CASE("Not a number and without end are words, and equal to themselves") {
         const double noNumber = std::numeric_limits<double>::quiet_NaN(), endless = std::numeric_limits<double>::infinity();
         const std::pair<double, std::string> numbers[] = { { noNumber, "nan" }, { -noNumber, "nan" }, { endless, "inf" }, { -endless, "-inf" } };

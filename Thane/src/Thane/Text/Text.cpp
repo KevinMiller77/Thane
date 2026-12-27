@@ -1,5 +1,6 @@
 #include "Text.h"
 
+#include <algorithm>
 #include <charconv>
 #include <cmath>
 #include <cstdio>
@@ -19,6 +20,7 @@
 #include <Utils/StringOps.h>
 #include <Utils/TextYAML.h>
 
+#include "Languages.h"
 #include "TextTables.h"
 
 namespace Thane {
@@ -42,6 +44,7 @@ namespace Thane {
     static constexpr int s_AsManyAsNeeded = -1;
     static constexpr int s_MostDigits = 3;
     static constexpr char s_SignsOfZero[] = "-0.";
+    static constexpr int s_DigitsBetweenThousands = 3;
 
     static constexpr double s_AllAreWholeFrom = 9007199254740992.0;
     static constexpr double s_TooBigForWhole = 9223372036854775808.0;
@@ -80,6 +83,23 @@ namespace Thane {
 
     static std::string WriteWholeNumber(int64_t number, int digits) {
         return std::to_string(number) + (digits > 0 ? "." + std::string(digits, '0') : "");
+    }
+
+    // Not a number and without end are words, so they stay as they are
+    static std::string UseSignsOfLanguage(const std::string& number) {
+        const bool hasDigits = number.find_first_of(s_InEachNumber) != std::string::npos;
+        if (!hasDigits)
+            return number;
+
+        const Language& language = Languages::GetCurrent();
+        const size_t point = std::min(number.find('.'), number.size());
+        std::string shown = number.substr(0, point);
+
+        const int firstDigit = number[0] == '-' ? 1 : 0;
+        for (int i = (int)point - s_DigitsBetweenThousands; i > firstDigit; i -= s_DigitsBetweenThousands)
+            shown.insert(i, language.Thousands);
+
+        return point < number.size() ? shown + language.DecimalPoint + number.substr(point + 1) : shown;
     }
 
     // Doubled signs are shown once by a rich text, and never start a tag or a picture
@@ -159,9 +179,9 @@ namespace Thane {
 
     std::string TextValue::Get(int digits) const {
         if (const int64_t* number = std::get_if<int64_t>(&m_Value))
-            return WriteWholeNumber(*number, digits);
+            return UseSignsOfLanguage(WriteWholeNumber(*number, digits));
         if (const double* number = std::get_if<double>(&m_Value))
-            return WriteNumber(*number, digits);
+            return UseSignsOfLanguage(WriteNumber(*number, digits));
         if (const std::string* word = std::get_if<std::string>(&m_Value))
             return *word;
 

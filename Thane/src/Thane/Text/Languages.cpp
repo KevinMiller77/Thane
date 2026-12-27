@@ -22,6 +22,8 @@ namespace Thane {
     LogStr( WrongCode, " isn't the code of a language. It has only letters, digits and -, such as pt-BR" );
     LogStr( NoName,    " needs a Name, for the menu where the player chooses" );
     LogStr( Twice,     " is there twice" );
+    LogStr( NoPoint,   " needs a DecimalPoint, such as \",\", or none for the usual one" );
+    LogStr( SameSigns, " has the same sign as DecimalPoint and as Thousands, so 1.500 could be two numbers" );
 
     static constexpr char s_InEachCode[] = "abcdefghijklmnopqrstuvwxyz0123456789-";
 
@@ -108,6 +110,10 @@ namespace Thane {
                 problems.push_back(language.Code + LogStr::Twice);
             else if (language.Name.empty())
                 problems.push_back(language.Code + LogStr::NoName);
+            else if (language.DecimalPoint.empty())
+                problems.push_back(language.Code + LogStr::NoPoint);
+            else if (language.DecimalPoint == language.Thousands)
+                problems.push_back(language.Code + LogStr::SameSigns);
         }
 
         return problems;

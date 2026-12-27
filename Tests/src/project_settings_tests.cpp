@@ -443,6 +443,21 @@ TEST_SUITE("ProjectSettings") {
         CHECK(ProjectSettings::Load(folder / s_File).value().Languages.empty());
     }
 
+    TEST_CASE("A language has its own signs in numbers, and only those that are unusual are written") {
+        TempFolder folder;
+        ProjectSettings camp;
+        camp.Name = Str::Camp;
+        camp.RawFolder = s_Raw;
+        camp.Languages = { { "en", "English" }, { "de", "Deutsch", ",", "." }, { "fr", "Français", ",", " " } };
+        REQUIRE(camp.Save(folder / s_File));
+        CHECK(ProjectSettings::Load(folder / s_File).value().Languages == camp.Languages);
+
+        std::string text;
+        REQUIRE(LoadFile(folder / s_File, text));
+        CHECK(text.find("- {Code: en, Name: English}") != std::string::npos);
+        CHECK(text.find("- {Code: de, Name: Deutsch, DecimalPoint: \",\", Thousands: .}") != std::string::npos);
+    }
+
     TEST_CASE("Mistakes in the languages are refused, and the error names the line") {
         TempFolder folder;
         const std::string start = "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\nLanguages:";
@@ -455,8 +470,10 @@ TEST_SUITE("ProjectSettings") {
             { "\n  - { Name: English }", "a language needs a Code, such as en or pt-BR (line 6)" },
             { "\n  - { Code: [en], Name: English }", "this must be one name (line 6)" },
             { "\n  - { Cod: en, Name: English }", "Cod isn't known here. Did you mean Code (line 6)" },
-            { "\n  - { Code: de, Name: Deutsch, DecimalPoint: \",\" }", "DecimalPoint can't be set yet (line 6)" },
-            { "\n  - { Code: de, Name: Deutsch, Thousands: . }", "Thousands can't be set yet (line 6)" },
+            { "\n  - { Code: de, Name: Deutsch, DecimalPoint: , }", "DecimalPoint has nothing behind it. A comma needs quotes, such as \",\" (line 6)" },
+            { "\n  - { Code: de, Name: Deutsch, DecimalPoint: \"\" }", "de needs a DecimalPoint, such as \",\", or none for the usual one (line 6)" },
+            { "\n  - { Code: de, Name: Deutsch, Thousands: . }", "de has the same sign as DecimalPoint and as Thousands, so 1.500 could be two numbers (line 6)" },
+            { "\n  - { Code: de, Name: Deutsch, Thousand: . }", "Thousand isn't known here. Did you mean Thousands (line 6)" },
             { "\n  - { Code: en, Name: English }\n  - { Code: en, Name: Again }", "en is there twice (line 7)" }
         };
         for (const auto& [languages, problem] : mistakes) {
