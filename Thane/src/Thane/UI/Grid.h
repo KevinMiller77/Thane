@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <unordered_set>
 #include <vector>
 
 #include "Panel.h"
@@ -15,7 +16,7 @@ namespace Thane {
     protected:
         Vec2f GetContentSize(const Vec2f& room) const override;
         void PlaceChildren(const AABB2D& box) override;
-        bool HasRoomToFill(int axis) const override;
+        bool HasRoomToFill(const Widget& child, int axis) const override;
         std::string_view GetEngineTypeName() const override { return GetWidgetTypeName<Grid>(); }
 
     private:
@@ -28,6 +29,9 @@ namespace Thane {
         Cells FindCells(const std::vector<Widget*>& children, const Vec2f& room, bool isWidthKnown) const;
         float GetGaps(size_t count) const { return count > 1 ? Gap * (float)(count - 1) : 0.0f; }
         size_t CountColumns(size_t children, float width) const;
+        bool FillsRow(const std::vector<Widget*>& children, size_t index, size_t columns) const;
         std::vector<float> FindRowHeights(const std::vector<Widget*>& children, const Cells& cells, float height) const;
+
+        std::unordered_set<const Widget*> m_FillingRow;
     };
 }

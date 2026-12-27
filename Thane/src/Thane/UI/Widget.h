@@ -97,6 +97,7 @@ namespace Thane {
 
         virtual Size GetWantedSize(int axis) const { return axis == X ? Width : Height; }
         virtual bool HasRoomToFill(int axis) const { return m_HasGivenSize[axis]; }
+        virtual bool HasRoomToFill(const Widget& child, int axis) const { return HasRoomToFill(axis); }
 
         std::vector<Widget*> GetChildren() const;
         std::vector<Widget*> GetShownChildren() const;
@@ -266,6 +267,7 @@ namespace Thane {
         uint64_t m_PlacedSince = 0;
         float m_RealPixelsPerUIPixel = 1.0f;
 
+        friend class Grid;
         friend class HeldKey;
         friend class Label;
         friend class List;

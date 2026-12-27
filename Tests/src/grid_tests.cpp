@@ -173,6 +173,76 @@ TEST_SUITE("Grid") {
         CHECK(log.Warnings.size() == 1);
     }
 
+    TEST_CASE("With Height = Fill a cell is as high as its row, which the other cells make") {
+        WarningLog log;
+        GridOfBlocks grid(5);
+        grid.Cells.Columns = 2;
+        grid.Cells.Gap = 5.0f;
+        for (int i : { 0, 3 })
+            grid.Blocks[i]->Height = Size::Fill();
+        grid.Blocks[0]->Content = { 20.0f, 90.0f };
+        grid.Blocks[1]->Content = { 20.0f, 30.0f };
+        grid.Blocks[3]->MinHeight = 25.0f;
+
+        grid.LayOut();
+        CheckBox(*grid.Blocks[0], 0.0f, 470.0f, 20.0f, 30.0f);
+        CheckBox(*grid.Blocks[1], 25.0f, 470.0f, 20.0f, 30.0f);
+        CheckBox(*grid.Blocks[2], 0.0f, 455.0f, 20.0f, 10.0f);
+        CheckBox(*grid.Blocks[3], 25.0f, 440.0f, 20.0f, 25.0f);
+        CheckBox(grid.Cells, 0.0f, 425.0f, 45.0f, 75.0f);
+
+        grid.Blocks[0]->MaxHeight = 20.0f;
+        grid.Blocks[0]->Place = Place::BottomLeft;
+        grid.LayOut();
+        CheckBox(*grid.Blocks[0], 0.0f, 470.0f, 20.0f, 20.0f);
+        CHECK(log.Warnings.empty());
+
+        grid.Blocks[4]->Height = Size::Fill();
+        grid.LayOut();
+        CheckBox(*grid.Blocks[4], 0.0f, 425.0f, 20.0f, 10.0f);
+        CHECK(log.Warnings.size() == 1);
+    }
+
+    TEST_CASE("A widget of a game that says itself that it wants to fill has the height of its row too, also with CellWidth") {
+        struct FillingBlock : Block {
+            using Block::Block;
+            Size GetWantedSize(int axis) const override { return axis == Y ? Size::Fill() : Block::GetWantedSize(axis); }
+        };
+
+        WarningLog log;
+        GridOfBlocks grid(3);
+        SUBCASE("Columns") { grid.Cells.Columns = 2; }
+        SUBCASE("CellWidth") {
+            grid.Cells.CellWidth = 20.0f;
+            grid.Cells.Width = 45.0f;
+        }
+        Block& filling = grid.Cells.Add<FillingBlock>(Vec2f(20.0f, 5.0f));
+        grid.Blocks[2]->Content = { 20.0f, 30.0f };
+
+        for (int i = 0; i < 2; i++) {
+            grid.LayOut();
+            CheckBox(filling, 20.0f, 460.0f, 20.0f, 30.0f);
+        }
+        CHECK(log.Warnings.empty());
+    }
+
+    TEST_CASE("What is in a cell that fills its row can fill it too") {
+        WarningLog log;
+        Screen screen;
+        Grid& grid = screen.Add<Grid>();
+        grid.Columns = 2;
+        grid.Add<Block>(Vec2f(20.0f, 60.0f));
+        Column& card = grid.Add<Column>();
+        card.Height = Size::Fill();
+        card.Add<Block>(Vec2f(20.0f, 10.0f));
+        card.Add<Space>();
+        Block& price = card.Add<Block>(Vec2f(20.0f, 10.0f));
+
+        screen.LayOut(s_Window);
+        CheckBox(price, 20.0f, 440.0f, 20.0f, 10.0f);
+        CHECK(log.Warnings.empty());
+    }
+
     TEST_CASE("Hidden ones leave no cell empty, no columns count as one, and an empty grid is as big as its padding") {
         GridOfBlocks grid(3);
         grid.Cells.Columns = 0;

@@ -8,8 +8,24 @@
 namespace Thane {
     static constexpr float s_FitTolerance = 0.001f;
 
-    bool Grid::HasRoomToFill(int axis) const {
-        return Panel::HasRoomToFill(axis) || (axis == X && CellWidth > 0.0f);
+    // While the grid is only measured, the height of a row isn't known yet, so there is nothing to fill. Once it has its place, there is
+    bool Grid::HasRoomToFill(const Widget& child, int axis) const {
+        if (Panel::HasRoomToFill(axis))
+            return true;
+        if (axis == X)
+            return CellWidth > 0.0f;
+
+        const bool hasItsPlace = m_Parent && m_PlacedIn == m_Parent->m_PlacedIn;
+        return hasItsPlace && m_FillingRow.contains(&child);
+    }
+
+    // In a grid without a height of its own, where the other cells make the height of the row. If all of them want to fill, there is none
+    bool Grid::FillsRow(const std::vector<Widget*>& children, size_t index, size_t columns) const {
+        const auto fills = [](const Widget* child) { return child->GetWantedSize(Y).Kind == SizeKind::Fill; };
+        const auto row = children.begin() + (index - index % columns);
+        const auto end = children.begin() + std::min(index - index % columns + columns, children.size());
+
+        return !Panel::HasRoomToFill(Y) && fills(children[index]) && !std::all_of(row, end, fills);
     }
 
     size_t Grid::CountColumns(size_t children, float width) const {
@@ -28,6 +44,11 @@ namespace Thane {
         for (size_t i = 0; i < children.size(); i++) {
             const Widget& child = *children[i];
             RoomShare& row = rows[i / cells.Columns];
+
+            if (FillsRow(children, i, cells.Columns)) {
+                row.Smallest = std::max(row.Smallest, GetSmallest(child, Y));
+                continue;
+            }
 
             const Size wanted = GetUsableSize(child, Y);
             if (wanted.Kind == SizeKind::Fill) {
@@ -84,6 +105,13 @@ namespace Thane {
 
     void Grid::PlaceChildren(const AABB2D& box) {
         const std::vector<Widget*> children = GetShownChildren();
+        const size_t columns = CountColumns(children.size(), box.GetSize().X);
+        m_FillingRow.clear();
+        for (size_t i = 0; i < children.size(); i++) {
+            if (FillsRow(children, i, columns))
+                m_FillingRow.insert(children[i]);
+        }
+
         const Cells cells = FindCells(children, box.GetSize(), true);
 
         float top = box.Max.Y;

@@ -467,7 +467,7 @@ namespace Thane {
     // Without room to fill, a child is as big as its content
     Size Widget::GetUsableSize(const Widget& child, int axis) const {
         const Size wanted = child.GetWantedSize(axis);
-        return wanted.Kind == SizeKind::Fill && !HasRoomToFill(axis) ? Size::Content() : wanted;
+        return wanted.Kind == SizeKind::Fill && !HasRoomToFill(child, axis) ? Size::Content() : wanted;
     }
 
     void Widget::TellGivenSizes(const Widget& child) const {
@@ -573,7 +573,7 @@ namespace Thane {
 
     // Only the outermost one is named, because with room for that one the ones in it have room too
     void Widget::WarnNoRoomToFill(Widget& child, int axis) const {
-        const bool hasRoom = HasRoomToFill(axis) || child.GetWantedSize(axis).Kind != SizeKind::Fill;
+        const bool hasRoom = child.GetWantedSize(axis).Kind != SizeKind::Fill || HasRoomToFill(child, axis);
         if (hasRoom || GetWantedSize(axis).Kind == SizeKind::Fill || child.m_HasWarnedAboutFill[axis])
             return;
 
