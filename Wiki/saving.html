@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('saving.html','
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2saving"></a></p>
 <p>A scene can be saved as an asset, a <span class="tt">.thicket</span> file in the asset folder. The file is YAML, so you can read it and compare versions.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md209"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md214"></a>
 Save</h1>
 <div class="fragment"><div class="line">Ref&lt;SceneAsset&gt; level = CreateRef&lt;SceneAsset&gt;();</div>
 <div class="line">level-&gt;SetCodeName(<span class="stringliteral">&quot;Level 1&quot;</span>);</div>
@@ -128,13 +128,13 @@ Save</h1>
 <li><span class="tt">SetCodeName</span> gives it the name you load it by.</li>
 <li><span class="tt">AssetManager::Save</span> writes it. The path is inside the asset folder, and ends in <span class="tt">.thicket</span>.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md210"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md215"></a>
 Load</h1>
 <p>A scene file is a scene like the ones you build with a function. Go to it by its code name, the way you go to any scene, see <a class="el" href="switching_scenes.html" title="Switching scenes">Switching scenes</a>.</p>
 <p>To load one by hand, such as in a tool:</p>
 <div class="fragment"><div class="line">Ref&lt;Scene&gt; loaded = AssetManager::Load&lt;SceneAsset&gt;(<span class="stringliteral">&quot;Level 1&quot;</span>)-&gt;CreateScene();</div>
 </div><!-- fragment --><p><span class="tt">CreateScene</span> makes a new scene with the saved entities. Entities keep their IDs, so <span class="tt">FindEntity</span> works across saves.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md211"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md216"></a>
 Your own scripts and components</h1>
 <p>A file can't hold C++ code, so scripts are saved by name. Register each script, and each component you want saved, before you bind or add it. One call does them all, best at the start of your application's constructor:</p>
 <div class="fragment"><div class="line"><a class="code hl_function" href="group__world__types.html#gad0bfb69498774ede22a9a508c326d774">RegisterTypes&lt;Spin, Coins, Lantern&gt;</a>();</div>
@@ -174,7 +174,7 @@ Your own scripts and components</h1>
 <td class="markdownTableBodyNone"><span class="tt">The script Spin on Wheel isn't registered, so it doesn't run</span>  </td><td class="markdownTableBodyNone">The file names a script this program doesn't register  </td></tr>
 </table>
 <p>A component the program doesn't know is kept as it was in the file, so saving again doesn't lose it.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md212"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md217"></a>
 What a file holds</h1>
 <p>Every engine component is saved: transforms, names and children, sprites, text, cameras, sounds, models, tile maps, animators, colliders and movers.</p>
 <p>Components point at assets by GUID. An asset you made in code and never saved, such as a <span class="tt">Sprite</span> from <span class="tt">Sprite::Create</span>, can't be found when the scene loads. Save those assets first, as on <a class="el" href="files.html" title="Projects and assets">Projects and assets</a>.</p>

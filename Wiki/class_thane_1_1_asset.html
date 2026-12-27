@@ -118,12 +118,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Overview</h2>
 <div class="textblock"><p>Something a game loads by name: a picture, a sprite, a sound, a scene. </p>
 <p>Every asset has a GUID that never changes and a code name that code asks for. Assets made by Thane live in <span class="tt">.thebble</span> files in the asset folder. See <a class="el" href="files.html" title="Projects and assets">Projects and assets</a>.</p>
-<dl class="section user"><dt>In short</dt><dd><div class="fragment"><div class="line"><span class="keywordflow">if</span> (!<a class="code hl_function" href="class_thane_1_1_asset_manager.html#aa78a7694fcdcabeec469e17f05529260">AssetManager::Exists&lt;Sprite&gt;</a>(<span class="stringliteral">&quot;Tree&quot;</span>)) {</div>
-<div class="line">    Ref&lt;Sprite&gt; tree = <a class="code hl_function" href="class_thane_1_1_sprite.html#a84d08a08575fa5394e55e325284eac55">Sprite::Create</a>(AssetManager::Load&lt;TextureAsset&gt;(<span class="stringliteral">&quot;Tiles&quot;</span>), Recti{ 64, 96, 32, 32 });</div>
-<div class="line">    tree-&gt;SetPivot({ 16.0f, 0.0f });</div>
-<div class="line">    tree-&gt;SetCodeName(<span class="stringliteral">&quot;Tree&quot;</span>);</div>
-<div class="line">    <a class="code hl_function" href="class_thane_1_1_asset_manager.html#a9d64d19580aa9d39858fbca2032fa00d">AssetManager::Save</a>(tree, <span class="stringliteral">&quot;sprites/Tree.thebble&quot;</span>);</div>
-<div class="line">}</div>
+<dl class="section user"><dt>In short</dt><dd><div class="fragment"><div class="line">Ref&lt;Sprite&gt; tree = <a class="code hl_function" href="class_thane_1_1_sprite.html#a84d08a08575fa5394e55e325284eac55">Sprite::Create</a>(AssetManager::Load&lt;TextureAsset&gt;(<span class="stringliteral">&quot;Tiles&quot;</span>), Recti{ 64, 96, 32, 32 });</div>
+<div class="line">tree-&gt;SetPivot({ 16.0f, 0.0f });</div>
+<div class="line"><a class="code hl_function" href="class_thane_1_1_asset_manager.html#a9d64d19580aa9d39858fbca2032fa00d">AssetManager::Save</a>(tree, <span class="stringliteral">&quot;sprites/Tree.thebble&quot;</span>);</div>
 </div><!-- fragment --> </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Functions</h2>
 <a id="aa5e75bfc05c78299daa5cb3e2fbe97d2" name="aa5e75bfc05c78299daa5cb3e2fbe97d2"></a>
@@ -223,6 +220,34 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 </div><div class="memdoc">
 
 <p>The code name, or the ID as text if there's none. Logs use it. </p>
+
+</div>
+</div>
+<a id="af6824e567a063a5cdcd97c7f0cb6d44a" name="af6824e567a063a5cdcd97c7f0cb6d44a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af6824e567a063a5cdcd97c7f0cb6d44a">&#9670;&#160;</a></span>GetSourcePath()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::string &amp; Thane::Asset::GetSourcePath </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the file in the raw folder this asset was imported from. </p>
+<dl class="section return"><dt>Returns</dt><dd>The path inside the raw folder, or an empty string if it wasn't imported from there. It's also empty for a shader. </dd></dl>
 
 </div>
 </div>

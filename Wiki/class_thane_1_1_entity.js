@@ -12,6 +12,7 @@ var class_thane_1_1_entity =
     [ "SetParent", "class_thane_1_1_entity.html#a3b3c4e13e369aec8137a8a2fa75482fe", null ],
     [ "ClearParent", "class_thane_1_1_entity.html#ac997d296dd1273fb0dac286fca81d6f4", null ],
     [ "GetParent", "class_thane_1_1_entity.html#aa1a246fac0eab230fd1a4a55aabf27fb", null ],
+    [ "GetRoot", "class_thane_1_1_entity.html#aa3ab676dbbfefd6ac8272e7c19959972", null ],
     [ "GetWorldTransform", "class_thane_1_1_entity.html#ab6ce85cba8894327719cf58667b02ef0", null ],
     [ "GetDrawnTransform", "class_thane_1_1_entity.html#aad70656ea5fe0e53efae48b5c6beaeef", null ],
     [ "AddComponent", "class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd", null ],

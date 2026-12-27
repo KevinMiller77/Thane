@@ -42,11 +42,16 @@ var core_ideas =
       [ "The project", "files.html#autotoc_md99", null ],
       [ "Raw files and assets", "files.html#autotoc_md100", null ],
       [ "Code names", "files.html#autotoc_md101", null ],
-      [ "Handles", "files.html#autotoc_md102", null ],
-      [ "Loading", "files.html#autotoc_md103", null ],
-      [ "Assets you make in code", "files.html#autotoc_md104", null ],
-      [ "Who holds an asset", "files.html#autotoc_md105", null ],
-      [ "The engine's files", "files.html#autotoc_md106", null ],
-      [ "What can be imported", "files.html#autotoc_md107", null ]
+      [ "Handles", "files.html#autotoc_md102", [
+        [ "Pictures without a handle", "files.html#autotoc_md103", null ]
+      ] ],
+      [ "Loading", "files.html#autotoc_md104", null ],
+      [ "Assets you make in code", "files.html#autotoc_md105", [
+        [ "An asset with parts", "files.html#autotoc_md106", null ],
+        [ "An asset without a file", "files.html#autotoc_md107", null ]
+      ] ],
+      [ "Who holds an asset", "files.html#autotoc_md108", null ],
+      [ "The engine's files", "files.html#autotoc_md109", null ],
+      [ "What can be imported", "files.html#autotoc_md110", null ]
     ] ]
 ];

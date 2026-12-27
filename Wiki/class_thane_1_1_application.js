@@ -3,7 +3,6 @@ var class_thane_1_1_application =
     [ "Application", "class_thane_1_1_application.html#a03463053e60f170ba31013ddb99a8569", null ],
     [ "Application", "class_thane_1_1_application.html#aae311d46b6e8643d1a8a71dbe28bdf34", null ],
     [ "Application", "class_thane_1_1_application.html#a45649ed538d41b706c3ced7c803b3120", null ],
-    [ "GetImGuiLayer", "class_thane_1_1_application.html#af2be5f4ea6243e58736356fb1bdd2120", null ],
     [ "GetWindow", "class_thane_1_1_application.html#af3f6d971ddf6156e7422e16b9cdfcc6f", null ],
     [ "GetProject", "class_thane_1_1_application.html#a7557e0a5e02a8d95a8bcf98135ec3065", null ],
     [ "Run", "class_thane_1_1_application.html#a93d62472c90c5122c9f449891ebb59ee", null ],

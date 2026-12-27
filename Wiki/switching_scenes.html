@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('switching_scen
 <div class="caption">
 A house in a field, with its door</div></div>
     <p>This page uses a small game with two scenes, a field and a house. Its full code is in <span class="tt">examples/rooms/main.cpp</span>, and the parts are quoted below.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md179"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md183"></a>
 Name the scenes</h1>
 <p>A scene is a function that fills it, or a <span class="tt">.thicket</span> file. List the functions with <span class="tt">Scenes::Use</span>, as on <a class="el" href="first_sprite.html" title="Your first sprite">Your first sprite</a>.</p>
 <div class="fragment"><div class="line"><a class="code hl_function" href="class_thane_1_1_scenes.html#a16d069072c0c638bff11452ce08db672">Scenes::Use</a>({ { Str::Town, BuildTown }, { Str::House, BuildHouse }, { Str::Beach, BuildBeach } }, <a class="code hl_function" href="class_thane_1_1_scenes.html#a9a154dc473631ccb7858e47ac99b34de">Scenes::GetID</a>(Str::Town));</div>
@@ -152,7 +152,7 @@ Name the scenes</h1>
 <div class="line">    }</div>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">RegisterTypes</span> tells the engine the names of the game's own scripts, components and entity classes, so it can store them and make them again. A later page covers it. <span class="tt">Hero</span>, <span class="tt">HeroMovement</span>, <span class="tt">Exit</span>, <span class="tt">Leave</span>, <span class="tt">Lid</span> and <span class="tt">OpenChest</span> are those of the rooms game, quoted below and on later pages. <span class="tt">PushLayer</span> adds <span class="tt">GameLayer</span>, the game's layer, quoted further down. <span class="tt">SetTransition</span> with a <span class="tt">FadeTransition</span> fades the screen between scenes, as explained further down this page.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md180"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md184"></a>
 Go to another scene</h1>
 <div class="fragment"><div class="line"><a class="code hl_function" href="class_thane_1_1_scenes.html#ae43bdb001c68e2ecc149ff4cf4693f26">Scenes::Switch</a>(Str::House);</div>
 </div><!-- fragment --><p><span class="tt">Switch</span> takes the name of a scene. It returns <span class="tt">false</span>, and logs the closest name, if there is no such scene.</p>
@@ -188,7 +188,7 @@ Go to another scene</h1>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">EntryLog</span> is a listener of both. <span class="tt">leaving.Scene</span> is the scene that goes, <span class="tt">entered.Scene</span> the one that came, and <span class="tt">GetName</span> gives its name. <span class="tt">entered.Entry</span> says how it was entered, explained below.</p>
 <p>Don't keep an <span class="tt">Entity</span> or a <span class="tt">Scene*</span> from the old scene. They point at nothing after the switch, and using one crashes. Find what you need again in <span class="tt">SceneEntered</span>. <span class="tt">Scenes::GetCurrent</span> returns the current scene, and <span class="tt">Scenes::GetCurrentName</span> its name.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md181"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md185"></a>
 Where the player arrives</h1>
 <p>A house has a front door and a back door, and the player should arrive at the one they came through. Each spot is an <b>entry point</b>: an entity with an <span class="tt">EntryPointComponent</span>. Its name is the entity's name, and its place is the entity's place:</p>
 <div class="fragment"><div class="line"><span class="keyword">static</span> <span class="keywordtype">void</span> BuildHouse(<a class="code hl_class" href="class_thane_1_1_scene.html">Scene</a>&amp; scene) {</div>
@@ -236,7 +236,7 @@ Where the player arrives</h1>
 <li><span class="tt">Paused</span> is the pause menu, and <span class="tt">AppStates::Push</span> opens it. The next page covers both.</li>
 <li>F5 calls <span class="tt">StartOver</span>, at the end of this page, and <span class="tt">AppStates::Use({})</span> closes any menu. <span class="tt">GetRepeatCount</span> is 0 for the first press, so holding F5 down doesn't start over again and again.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md182"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md186"></a>
 How a scene was entered</h1>
 <p><span class="tt">Scenes::GetEntry()</span> tells you for the whole visit, and <span class="tt">SceneEntered</span> carries the same as <span class="tt">Entry</span>:</p>
 <table class="markdownTable">
@@ -260,7 +260,7 @@ How a scene was entered</h1>
 <div class="line">    }</div>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">Values</span> is a <span class="tt">Variables</span>, which holds values by name. <span class="tt">Get</span> takes the name and a fallback, which it returns when the name isn't there. Its type decides the type you get, here <span class="tt">float</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md183"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md187"></a>
 Doors</h1>
 <p>A door is a trigger shape, from <a class="el" href="collision.html" title="Collision">Collision</a>, with a script that switches when the player steps in:</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>Exit {</div>
@@ -293,7 +293,7 @@ Doors</h1>
 <div class="line">    door.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_native_script_component.html">NativeScriptComponent</a>&gt;().Bind&lt;Leave&gt;();</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>The door is a brown rectangle. <span class="tt">Vec4f</span> holds four floats, here red, green, blue and alpha, each from 0 to 1.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md184"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md188"></a>
 Fade between scenes</h1>
 <p>A <b>transition</b> hides the switch. Set one for every switch:</p>
 <div class="fragment"><div class="line"><a class="code hl_function" href="class_thane_1_1_scenes.html#aab6440efe648028296c48183a318db01">Scenes::SetTransition</a>(CreateRef&lt;FadeTransition&gt;());</div>
@@ -329,11 +329,11 @@ Fade between scenes</h1>
 <div class="line">    }</div>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">Curtain</span> is a transition that lowers a dark red curtain. <span class="tt">Draw</span> gets <span class="tt">covered</span>, which goes from 0 to 1 while the screen is covered, and back to 0 while it's uncovered. <span class="tt">screenSize</span> is the window in points, from the bottom left. <span class="tt">Renderer2D::DrawQuad</span> draws a rectangle there: its middle, its size, its rotation and its color.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md185"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md189"></a>
 Start again</h1>
 <div class="fragment"><div class="line"><a class="code hl_function" href="class_thane_1_1_scenes.html#ac834cf3e82c4c9c34c9cb2b7fe9c00cd">Scenes::Reload</a>();</div>
 </div><!-- fragment --><p><span class="tt">Reload</span> enters the current scene again, with the same entry point and values. <span class="tt">StartOver</span> goes back to the first scene with a new game, and forgets what the old game kept. Both take a transition, like a switch.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md186"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md190"></a>
 When something is off</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">

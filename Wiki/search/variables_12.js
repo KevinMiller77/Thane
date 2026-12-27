@@ -19,5 +19,6 @@ var searchData=
   ['speed_16',['Speed',['../struct_thane_1_1_contact2_d.html#adc706c00d4c83b23fc7ba73783347870',1,'Thane::Contact2D']]],
   ['sprite_17',['Sprite',['../struct_thane_1_1_flipbook_frame.html#a1d0392612e3f9ebd7d3cf3d64a97a926',1,'Thane::FlipbookFrame::Sprite'],['../struct_thane_1_1_sprite_renderer_component.html#aa2e1206af1e1ca7dd0fc5568be2fe1b7',1,'Thane::SpriteRendererComponent::Sprite']]],
   ['startsave_18',['StartSave',['../struct_thane_1_1_project_settings.html#ab8860e45fed52014b6b592bf9ff7c285',1,'Thane::ProjectSettings']]],
-  ['startscene_19',['StartScene',['../struct_thane_1_1_project_settings.html#a08566e101afbe13d4725b1df8ee06303',1,'Thane::ProjectSettings']]]
+  ['startscene_19',['StartScene',['../struct_thane_1_1_project_settings.html#a08566e101afbe13d4725b1df8ee06303',1,'Thane::ProjectSettings']]],
+  ['staysonmap_20',['StaysOnMap',['../class_thane_1_1_camera_follow_component2_d.html#a0041d28f35e401553769599bf85ef15e',1,'Thane::CameraFollowComponent2D']]]
 ];

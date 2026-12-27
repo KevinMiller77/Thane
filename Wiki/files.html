@@ -173,35 +173,59 @@ Handles</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Is missing  </td><td class="markdownTableBodyNone">Doesn't exist  </td><td class="markdownTableBodyNone">An error naming both  </td></tr>
 </table>
-<p>The new thebble goes in the folder matching the source's folder in <span class="tt">raw</span>. <span class="tt">player/walk/south</span> becomes <span class="tt">assets/player/walk/Walk South.thebble</span>.</p>
+<p>The new thebble goes in the folder matching the source's folder in <span class="tt">raw</span>. <span class="tt">player/walk/south</span> becomes <span class="tt">assets/player/walk/WalkSouth.thebble</span>: the code name, without its spaces.</p>
 <p>Handles must be declared at namespace scope, as in <span class="tt">Art</span>. A handle made inside a function is too late for the import at start.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md103"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md103"></a>
+Pictures without a handle</h2>
+<p>A thebble remembers which file in <span class="tt">raw</span> it was imported from. When that file has changed, the asset is imported again at the next start, also without a handle. So once a picture is imported, by a handle or by <span class="tt">thane import</span>, the handle can go. A file from outside <span class="tt">raw</span>, such as a download, isn't watched, and a shader always needs its handle.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md104"></a>
 Loading</h1>
 <p><span class="tt">Load</span> on a handle returns the asset. You can also load by code name or GUID without a handle:</p>
 <div class="fragment"><div class="line">Ref&lt;Sprite&gt; tree = AssetManager::Load&lt;Sprite&gt;(<span class="stringliteral">&quot;Tree&quot;</span>);</div>
 </div><!-- fragment --><p><span class="tt">AssetManager::Load</span> never returns <span class="tt">nullptr</span>. When nothing has that code name, it prints an error with the closest name, and returns an empty asset that draws or plays nothing:</p>
 <div class="fragment"><div class="line">Ref&lt;Sprite&gt; bush = AssetManager::Load&lt;Sprite&gt;(<span class="stringliteral">&quot;Bush&quot;</span>);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md104"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md105"></a>
 Assets you make in code</h1>
-<p>Some assets have no source file: a <span class="tt">Sprite</span> cut from a picture, a <span class="tt">TileMap</span>, an animation. Make them in code, and use them straight away, as the tutorial did. To keep one as a file, give it a code name with <span class="tt">SetCodeName</span> and save it:</p>
-<div class="fragment"><div class="line"><span class="keywordflow">if</span> (!<a class="code hl_function" href="class_thane_1_1_asset_manager.html#aa78a7694fcdcabeec469e17f05529260">AssetManager::Exists&lt;Sprite&gt;</a>(<span class="stringliteral">&quot;Tree&quot;</span>)) {</div>
-<div class="line">    Ref&lt;Sprite&gt; tree = <a class="code hl_function" href="class_thane_1_1_sprite.html#a84d08a08575fa5394e55e325284eac55">Sprite::Create</a>(AssetManager::Load&lt;TextureAsset&gt;(<span class="stringliteral">&quot;Tiles&quot;</span>), Recti{ 64, 96, 32, 32 });</div>
-<div class="line">    tree-&gt;SetPivot({ 16.0f, 0.0f });</div>
-<div class="line">    tree-&gt;SetCodeName(<span class="stringliteral">&quot;Tree&quot;</span>);</div>
-<div class="line">    <a class="code hl_function" href="class_thane_1_1_asset_manager.html#a9d64d19580aa9d39858fbca2032fa00d">AssetManager::Save</a>(tree, <span class="stringliteral">&quot;sprites/Tree.thebble&quot;</span>);</div>
-<div class="line">}</div>
-</div><!-- fragment --><p>The path is inside the asset folder, and the extension must be <span class="tt">.thebble</span>. <span class="tt">Save</span> won't write over a file that holds a different asset, which is why this only makes the tree once. Saving the same asset again updates its file.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md105"></a>
+<p>Some assets have no source file: a <span class="tt">Sprite</span> cut from a picture, a <span class="tt">TileMap</span>, an animation. Make them in code, and use them straight away, as the tutorial did. To keep one as a file, give it to <span class="tt">AssetManager::Save</span>:</p>
+<div class="fragment"><div class="line">Ref&lt;Sprite&gt; tree = <a class="code hl_function" href="class_thane_1_1_sprite.html#a84d08a08575fa5394e55e325284eac55">Sprite::Create</a>(AssetManager::Load&lt;TextureAsset&gt;(<span class="stringliteral">&quot;Tiles&quot;</span>), Recti{ 64, 96, 32, 32 });</div>
+<div class="line">tree-&gt;SetPivot({ 16.0f, 0.0f });</div>
+<div class="line"><a class="code hl_function" href="class_thane_1_1_asset_manager.html#a9d64d19580aa9d39858fbca2032fa00d">AssetManager::Save</a>(tree, <span class="stringliteral">&quot;sprites/Tree.thebble&quot;</span>);</div>
+</div><!-- fragment --><p>Now it's a file like any other. The rest of the game loads it by its code name, which is the file's name, here <span class="tt">Tree</span>. <span class="tt">SetCodeName</span> gives it another one.</p>
+<p>This code can run at every start, such as in your application's constructor. The asset keeps its GUID, and the file is written only when something is different:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">You want to  </th><th class="markdownTableHeadNone">Do this  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Change the asset  </td><td class="markdownTableBodyNone">Change the code and start a Debug build once  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Stop making it in code  </td><td class="markdownTableBodyNone">Delete the code. The file stays, and <span class="tt">Load</span> still finds it  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Edit the file by hand  </td><td class="markdownTableBodyNone">Delete the code first, or the next start writes over your edit  </td></tr>
+</table>
+<p>Keep the file in version control. A Release build doesn't write assets: it uses the file you shipped, and an error says so when there is none.</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md106"></a>
+An asset with parts</h2>
+<p>An <span class="tt">AnimSet</span> holds sequences, and each of them is an asset too. <span class="tt">Save</span> saves the parts that have no file yet, beside the asset:</p>
+<div class="fragment"><div class="line">Ref&lt;AnimSet&gt; moves = CreateRef&lt;AnimSet&gt;();</div>
+<div class="line">moves-&gt;AddSequence(<span class="stringliteral">&quot;Idle&quot;</span>)-&gt;SetFramesPerSecond(5.0f);</div>
+<div class="line">moves-&gt;AddSequence(<span class="stringliteral">&quot;Walk&quot;</span>)-&gt;SetFramesPerSecond(10.0f);</div>
+<div class="line"><a class="code hl_function" href="class_thane_1_1_asset_manager.html#a9d64d19580aa9d39858fbca2032fa00d">AssetManager::Save</a>(moves, <span class="stringliteral">&quot;animations/SlimeMoves.thebble&quot;</span>);</div>
+</div><!-- fragment --><p>This writes <span class="tt">SlimeMoves.thebble</span>, <span class="tt">SlimeMovesIdle.thebble</span> and <span class="tt">SlimeMovesWalk.thebble</span>. To choose the name or folder of a part yourself, save it before the asset that uses it.</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md107"></a>
+An asset without a file</h2>
+<p>An asset you never save lives in memory only. That's right for something short-lived, such as a material for one enemy that glows when it's hit. But a scene file and a saved game store only an asset's GUID, and without a file nothing has that GUID after loading. So the link is left out, the rest is saved, and an error names the entity and the asset.</p>
+<p>To avoid the error, save the asset, or leave the component out of the save with <span class="tt">PersistentComponent::Forget</span> and let a script set it up when it starts.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md108"></a>
 Who holds an asset</h1>
 <p><span class="tt">Load</span> returns a <span class="tt">Ref</span>. While any <span class="tt">Ref</span> to an asset exists, loading it again returns the same object. So a change to a loaded asset, such as <span class="tt">SetPivot</span>, shows up everywhere it's used. When the last <span class="tt">Ref</span> goes away, the asset leaves memory, and the next <span class="tt">Load</span> reads it again.</p>
 <p>Components point at assets with an <span class="tt">AssetRef</span>. It holds the <span class="tt">Ref</span>, and the GUID it saves with the scene. You can set one from a <span class="tt">Ref</span>, as <span class="tt">Sprite = Sprite::Create(...)</span> did.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md106"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md109"></a>
 The engine's files</h1>
 <p>Thane comes with a few shaders and a font. <span class="tt">EngineAssets::Path</span> finds them:</p>
 <div class="fragment"><div class="line">std::string font = <a class="code hl_function" href="class_thane_1_1_engine_assets.html#a630b5aa66e6d021bceaae4cf398ca99e">EngineAssets::Path</a>(<span class="stringliteral">&quot;fonts/Roboto-Medium.ttf&quot;</span>);</div>
 </div><!-- fragment --><p>A handle can use the full path it returns as its source, as the game from <span class="tt">thane new</span> does for its font.</p>
 <p>It looks for a folder called <span class="tt">ThaneAssets</span> beside the game, then for the engine's own <span class="tt">assets</span> folder. To give your game to someone else, copy the engine's <span class="tt">Thane/assets</span> folder next to your program and name it <span class="tt">ThaneAssets</span>. On macOS it can also go in the app's <span class="tt">Resources</span> folder.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md107"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md110"></a>
 What can be imported</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">

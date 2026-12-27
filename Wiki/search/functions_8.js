@@ -33,12 +33,11 @@ var searchData=
   ['ispair_30',['IsPair',['../struct_thane_1_1_action_input.html#a7bde0c8df942aa3c9d02e9760bdea276',1,'Thane::ActionInput']]],
   ['ispaused_31',['IsPaused',['../class_thane_1_1_scene.html#ab6ac4e35c76de13ff5a47fa5d061d4cd',1,'Thane::Scene']]],
   ['isplaying_32',['IsPlaying',['../class_thane_1_1_sound_player.html#a925b084ae53790bdb4f691f62da4fcb2',1,'Thane::SoundPlayer']]],
-  ['isreadable_33',['IsReadable',['../class_thane_1_1_storage.html#a2a3aec891b1c3d4cbf68926e3132e693',1,'Thane::Storage']]],
-  ['isrunning_34',['IsRunning',['../class_thane_1_1_application.html#a40461c61ed98eee36aac8ac9dab578e4',1,'Thane::Application']]],
-  ['isscripted_35',['IsScripted',['../class_thane_1_1_input.html#ac78c2ec59b97d66967f3d0fb946a0465',1,'Thane::Input']]],
-  ['issingle_36',['IsSingle',['../struct_thane_1_1_action_input.html#a56e20dcf20650f8f8efe5a15f84d87ce',1,'Thane::ActionInput']]],
-  ['isswitching_37',['IsSwitching',['../class_thane_1_1_scenes.html#aed3a1887c8153cf1a7740d32acbe2142',1,'Thane::Scenes']]],
-  ['isvalid_38',['IsValid',['../struct_thane_1_1_dead_zone.html#a774734dd65eccd008f922bafed03b7fc',1,'Thane::DeadZone::IsValid()'],['../struct_thane_1_1_press_point.html#abf7a67e1bed6fbc2dd7ca2c427883c91',1,'Thane::PressPoint::IsValid()'],['../class_thane_1_1_texture2_d.html#ac31375e895ecf4ff5ab31d45782f8483',1,'Thane::Texture2D::IsValid()'],['../struct_thane_1_1_collision_shape2_d.html#a37e78f769d1d574350a7854b570b7d03',1,'Thane::CollisionShape2D::IsValid()'],['../class_thane_1_1_entity.html#a68e142199b285ace467cd90a9034bda8',1,'Thane::Entity::IsValid()'],['../class_thane_1_1_g_u_i_d.html#a3c5f4f4d26b7e4369abfea453a51910b',1,'Thane::GUID::IsValid()']]],
-  ['isvsync_39',['IsVSync',['../class_thane_1_1_window.html#af83453a49e61f9249d8dd8fb61c15891',1,'Thane::Window']]],
-  ['iswindowed_40',['IsWindowed',['../class_thane_1_1_window.html#a839a7bce2a2cde1ea8386e0b13cf2071',1,'Thane::Window']]]
+  ['isrunning_33',['IsRunning',['../class_thane_1_1_application.html#a40461c61ed98eee36aac8ac9dab578e4',1,'Thane::Application']]],
+  ['isscripted_34',['IsScripted',['../class_thane_1_1_input.html#ac78c2ec59b97d66967f3d0fb946a0465',1,'Thane::Input']]],
+  ['issingle_35',['IsSingle',['../struct_thane_1_1_action_input.html#a56e20dcf20650f8f8efe5a15f84d87ce',1,'Thane::ActionInput']]],
+  ['isswitching_36',['IsSwitching',['../class_thane_1_1_scenes.html#aed3a1887c8153cf1a7740d32acbe2142',1,'Thane::Scenes']]],
+  ['isvalid_37',['IsValid',['../struct_thane_1_1_dead_zone.html#a774734dd65eccd008f922bafed03b7fc',1,'Thane::DeadZone::IsValid()'],['../struct_thane_1_1_press_point.html#abf7a67e1bed6fbc2dd7ca2c427883c91',1,'Thane::PressPoint::IsValid()'],['../class_thane_1_1_texture2_d.html#ac31375e895ecf4ff5ab31d45782f8483',1,'Thane::Texture2D::IsValid()'],['../struct_thane_1_1_collision_shape2_d.html#a37e78f769d1d574350a7854b570b7d03',1,'Thane::CollisionShape2D::IsValid()'],['../class_thane_1_1_entity.html#a68e142199b285ace467cd90a9034bda8',1,'Thane::Entity::IsValid()'],['../class_thane_1_1_g_u_i_d.html#a3c5f4f4d26b7e4369abfea453a51910b',1,'Thane::GUID::IsValid()']]],
+  ['isvsync_38',['IsVSync',['../class_thane_1_1_window.html#af83453a49e61f9249d8dd8fb61c15891',1,'Thane::Window']]],
+  ['iswindowed_39',['IsWindowed',['../class_thane_1_1_window.html#a839a7bce2a2cde1ea8386e0b13cf2071',1,'Thane::Window']]]
 ];

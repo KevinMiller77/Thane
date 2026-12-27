@@ -6,6 +6,5 @@ var searchData=
   ['hasdefaultname_3',['HasDefaultName',['../class_thane_1_1_entity.html#a7b003ef421bc4d809401b18db6b356c0',1,'Thane::Entity']]],
   ['hasendedat_4',['HasEndedAt',['../class_thane_1_1_anim_sequence.html#ab5a51f34d39aa6c5cc061536f1d2e3c0',1,'Thane::AnimSequence']]],
   ['hastag_5',['HasTag',['../class_thane_1_1_tile_set.html#a7cce97286c9f700cd9897f32053afc2e',1,'Thane::TileSet']]],
-  ['hidesscene_6',['HidesScene',['../class_thane_1_1_app_states.html#ac1529a9894a818b012af94134c53f588',1,'Thane::AppStates']]],
-  ['hold_7',['Hold',['../struct_thane_1_1_action_when.html#a4d02a9381af342e165fc10799b6cf99d',1,'Thane::ActionWhen']]]
+  ['hold_6',['Hold',['../struct_thane_1_1_action_when.html#a4d02a9381af342e165fc10799b6cf99d',1,'Thane::ActionWhen']]]
 ];

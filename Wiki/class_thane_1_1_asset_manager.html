@@ -401,7 +401,10 @@ template&lt;typename T&gt; </div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>False if the path is outside the folder, has the wrong ending, or holds a different asset. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>False if nothing was saved. The log says why.</dd></dl>
+<p>An asset without a code name is called like the file. If the file holds an asset of the same type and code name, <span class="tt">asset</span> takes its GUID, and the file is written only when something is different. Parts without a file are saved beside it, named after the asset.</p>
+<p>It refuses a path outside the folder or with the wrong ending, a file that holds a different asset or one that was imported, and an asset that uses something that couldn't be loaded.</p>
+<p>A Release build writes nothing. <span class="tt">asset</span> gets the GUID of the file you shipped. </p>
 
 </div>
 </div>

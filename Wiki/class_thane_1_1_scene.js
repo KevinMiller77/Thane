@@ -14,6 +14,7 @@ var class_thane_1_1_scene =
     [ "OnPlay", "class_thane_1_1_scene.html#a44c9595db185c379018cc6b13bc681bc", null ],
     [ "SetPaused", "class_thane_1_1_scene.html#aa99ff303020e9e20bf0ce26495769b6d", null ],
     [ "IsPaused", "class_thane_1_1_scene.html#ab6ac4e35c76de13ff5a47fa5d061d4cd", null ],
+    [ "GetSecondsPlayed", "class_thane_1_1_scene.html#a2c753282e7d9e9470981b938ecd04958", null ],
     [ "OnFixedUpdateRuntime", "class_thane_1_1_scene.html#a09f887bc7f60091dbce4afe2b90801a7", null ],
     [ "OnUpdateRuntime", "class_thane_1_1_scene.html#af39d3063a1e1d03be14f62e2aed81d40", null ],
     [ "OnDrawRuntime", "class_thane_1_1_scene.html#a8cd5bbc8386be060f75cc94e15d9150f", null ],

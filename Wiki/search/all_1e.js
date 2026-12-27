@@ -3,9 +3,9 @@ var searchData=
   ['value_0',['Value',['../class_thane_1_1_variables.html#a87f55f14ae34a268d15f555533cacf0b',1,'Thane::Variables']]],
   ['values_1',['Values',['../struct_thane_1_1_switch_options.html#a7e25ef11f72eded4039f58d2f81ea39c',1,'Thane::SwitchOptions::Values'],['../struct_thane_1_1_scene_entry.html#ae1e1a3beeef2d581f21b6fd37a3529c0',1,'Thane::SceneEntry::Values']]],
   ['values_2',['Registering, renames and kept values',['../group__world__types.html',1,'']]],
-  ['values_20that_20belong_20to_20no_20entity_3',['Values that belong to no entity',['../keeping_things.html#autotoc_md218',1,'']]],
+  ['values_20that_20belong_20to_20no_20entity_3',['Values that belong to no entity',['../keeping_things.html#autotoc_md223',1,'']]],
   ['variables_4',['Variables',['../class_thane_1_1_variables.html',1,'Thane::Variables'],['../class_thane_1_1_variables.html#a871c08ea9ea43ece0947d6cb3115bf0e',1,'Thane::Variables::Variables()']]],
-  ['vary_20a_20sound_5',['Vary a sound',['../audio.html#autotoc_md163',1,'']]],
+  ['vary_20a_20sound_5',['Vary a sound',['../audio.html#autotoc_md166',1,'']]],
   ['vec2_6',['Vec2',['../struct_thane_1_1_vec2.html',1,'Thane::Vec2&lt; T &gt;'],['../struct_thane_1_1_vec2.html#a15fa61996666383b8b1db75726694add',1,'Thane::Vec2::Vec2()'],['../struct_thane_1_1_vec2.html#a4693dc1d8d898bea01000c0e7f4c671b',1,'Thane::Vec2::Vec2(T x, T y)'],['../struct_thane_1_1_vec2.html#a81a67a54de401e5e67200ee02d409d12',1,'Thane::Vec2::Vec2(T all)']]],
   ['vec2_3c_20float_20_3e_7',['Vec2&lt; float &gt;',['../struct_thane_1_1_vec2.html',1,'Thane']]],
   ['vec2_3c_20int_20_3e_8',['Vec2&lt; int &gt;',['../struct_thane_1_1_vec2.html',1,'Thane']]],
@@ -22,9 +22,9 @@ var searchData=
   ['vec4_3c_20vec2f_20_3e_19',['Vec4&lt; Vec2f &gt;',['../struct_thane_1_1_vec4.html',1,'Thane']]],
   ['vec4_3c_20vec3f_20_3e_20',['Vec4&lt; Vec3f &gt;',['../struct_thane_1_1_vec4.html',1,'Thane']]],
   ['velocity_21',['Velocity',['../struct_thane_1_1_mover_component2_d.html#a91887702920606db4b58b580769897ba',1,'Thane::MoverComponent2D']]],
-  ['version_20of_20your_20game_22',['A new version of your game',['../save_files.html#autotoc_md226',1,'']]],
+  ['version_20of_20your_20game_22',['A new version of your game',['../save_files.html#autotoc_md231',1,'']]],
   ['vfs_23',['VFS',['../class_thane_1_1_v_f_s.html',1,'Thane']]],
-  ['view_20games_24',['Side-view games',['../roadmap.html#autotoc_md268',1,'']]],
+  ['view_20games_24',['Side-view games',['../roadmap.html#autotoc_md274',1,'']]],
   ['visible_25',['Visible',['../struct_thane_1_1_tile_map_layer.html#a19947968e3d8e45d1046a46f2dbae527',1,'Thane::TileMapLayer']]],
-  ['voice_26',['One sound, one voice',['../audio.html#autotoc_md164',1,'']]]
+  ['voice_26',['One sound, one voice',['../audio.html#autotoc_md167',1,'']]]
 ];

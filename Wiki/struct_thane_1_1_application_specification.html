@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 <div class="textblock"><p>Settings for the application that aren't about the window. </p>
 <dl class="section user"><dt>In short</dt><dd><div class="fragment"><div class="line"><span class="keyword">static</span> <a class="code hl_class" href="struct_thane_1_1_application_specification.html">ApplicationSpecification</a> GameSettings() {</div>
 <div class="line">    <a class="code hl_class" href="struct_thane_1_1_application_specification.html">ApplicationSpecification</a> spec;</div>
-<div class="line">    spec.<a class="code hl_variable" href="#a7d3b8a1787ab463458fddd812c119dcc">ImGui</a> = <span class="keyword">false</span>;</div>
+<div class="line">    spec.<a class="code hl_variable" href="#a7d3b8a1787ab463458fddd812c119dcc">ImGui</a> = <span class="keyword">true</span>;</div>
 <div class="line">    spec.<a class="code hl_variable" href="#ad4c91cf89540b53b868e2478cad3525c">FixedStep</a> = 1.0f / 50.0f;</div>
 <div class="line">    <span class="keywordflow">return</span> spec;</div>
 <div class="line">}</div>
@@ -132,12 +132,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">bool Thane::ApplicationSpecification::ImGui = true</td>
+          <td class="memname">bool Thane::ApplicationSpecification::ImGui = false</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Whether the ImGui debug interface is available. On by default. </p>
+<p>Whether the ImGui debug interface is available. Off by default. </p>
 <p>With it off, <span class="tt">OnImGuiRender</span> is never called and starting up is a little quicker. </p>
 
 </div>

@@ -135,28 +135,28 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('thane_command.
 </table>
 <p>Every command exits with 0 when it worked, so scripts and build servers can use them. Only <span class="tt">input</span> opens a window. Run <span class="tt">thane</span> alone to see the list.</p>
 <p>You don't need the command to make a game. Code can do everything it does.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md108"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md111"></a>
 new</h1>
 <div class="fragment"><div class="line">thane new &quot;Lost Lake&quot;</div>
 </div><!-- fragment --><p>Makes the game's folder, with the files listed on <a class="el" href="install.html" title="Install and build">Install and build</a>. The folder, the C++ project, the binary and the project file use only the name's letters and digits, here <span class="tt">LostLake</span>. The window's title keeps the name as you typed it. A folder that's already there is left alone.</p>
 <p>It runs <span class="tt">git init</span>, then adds Thane as a submodule. Without git or a network, it prints the three git commands to run later. When it's done, it prints the commands that build and run the game.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md109"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md112"></a>
 import</h1>
 <div class="fragment"><div class="line">thane import raw/hero.png</div>
 <div class="line">thane import raw/hero.png characters/Hero</div>
 </div><!-- fragment --><p>Makes an asset from a file in <span class="tt">raw</span>, without starting the game. The second form says where the asset goes, as a path inside the asset folder without the extension. Without it, the asset is named after the file and put in the matching folder.</p>
 <p>The code name is the asset's file name, here <span class="tt">hero</span> or <span class="tt">Hero</span>. Shaders can't be imported this way, because compiling them needs a graphics card. Use a handle for those.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md110"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md113"></a>
 reimport</h1>
 <div class="fragment"><div class="line">thane reimport hero</div>
 <div class="line">thane reimport hero raw/hero-v2.png</div>
 </div><!-- fragment --><p>Reads the source again. Everything that uses the asset keeps working, because its GUID stays. <span class="tt">&lt;asset&gt;</span> is the asset's path inside the asset folder, without the extension, and it must match the file's name exactly, capitals too.</p>
 <p>Each computer remembers where its imports came from. On another computer, or after the asset was made by a handle, name the source file as the second argument.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md111"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md114"></a>
 copy</h1>
 <div class="fragment"><div class="line">thane copy hero Villain</div>
 </div><!-- fragment --><p>Copies an asset and gives the copy a new GUID and code name, here <span class="tt">Villain</span>. Copying a thebble in Finder or Explorer makes two assets with one GUID, which Thane can't tell apart. Run <span class="tt">copy</span> on such a file, and it becomes an asset of its own.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md112"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md115"></a>
 check</h1>
 <div class="fragment"><div class="line">thane check</div>
 </div><!-- fragment --><p>Reads every asset without loading it, and lists:</p>
@@ -168,7 +168,7 @@ check</h1>
 <li>materials that don't fit their shader.</li>
 </ul>
 <p>It prints how many problems there are, and fails if there are any. It writes nothing, so it's safe to run before each commit.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md113"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md116"></a>
 input</h1>
 <div class="fragment"><div class="line">thane input</div>
 </div><!-- fragment --><p>Opens a window that tests your keyboard, mouse and gamepads. Pick a device, and the window says what to press, one step at a time: each key, button, stick and trigger, each rule of an action, and what happens when a gamepad is unplugged. It shows the device, and what Thane hears from it, and moves on when it hears the right thing.</p>

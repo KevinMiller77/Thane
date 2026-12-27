@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sprites.html',
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2sprites"></a></p>
 <p><span class="tt">SpriteRendererComponent</span> draws a <span class="tt">Sprite</span>: a picture, or part of one, with a size and a pivot.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md114"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md117"></a>
 Change how a sprite looks</h1>
 <div class="fragment"><div class="line"><span class="keyword">auto</span>&amp; sprite = tree.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_sprite_renderer_component.html">SpriteRendererComponent</a>&gt;();</div>
 <div class="line">sprite.<a class="code hl_variable" href="struct_thane_1_1_sprite_renderer_component.html#aa2e1206af1e1ca7dd0fc5568be2fe1b7">Sprite</a> = <a class="code hl_function" href="class_thane_1_1_sprite.html#a84d08a08575fa5394e55e325284eac55">Sprite::Create</a>(Art::Player.Load());</div>
@@ -136,7 +136,7 @@ Change how a sprite looks</h1>
 <td class="markdownTableBodyNone"><span class="tt">Hidden</span>  </td><td class="markdownTableBodyNone">Doesn't draw the sprite or the entity's children  </td></tr>
 </table>
 <p>Pictures are enlarged without smoothing, which keeps pixel art crisp.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md115"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md118"></a>
 Use part of a picture</h1>
 <p>Many sprites can come from one sheet. Give <span class="tt">Sprite::Create</span> a region of the picture:</p>
 <div class="fragment"><div class="line">Ref&lt;Sprite&gt; barrel = <a class="code hl_function" href="class_thane_1_1_sprite.html#a84d08a08575fa5394e55e325284eac55">Sprite::Create</a>(Art::Tiles.Load(), Recti{ 160, 64, 32, 32 });</div>
@@ -148,13 +148,13 @@ Use part of a picture</h1>
 <li><span class="tt">SetPixelsPerUnit</span> sets the size. At 16, this 32 pixel barrel is 2 units wide and tall. The default is 32.</li>
 </ul>
 <p>A sprite is an asset, so you can save it with a code name and load it anywhere. See <a class="el" href="files.html" title="Projects and assets">Projects and assets</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md116"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md119"></a>
 A tile as a texture</h1>
 <p>A tile set cuts a picture into equal tiles. Any tile can be a sprite renderer's <span class="tt">Texture</span>, drawn one unit wide and tall:</p>
 <div class="fragment"><div class="line">Ref&lt;TileSet&gt; tiles = CreateRef&lt;TileSet&gt;(Art::Tiles.Load(), 32, 32);</div>
 <div class="line">sprite.Texture = tiles-&gt;GetTile(2, 4);</div>
 </div><!-- fragment --><p><span class="tt">GetTile</span> takes the column and the row, counted from 0 at the top left.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md117"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md120"></a>
 Decide what is in front</h1>
 <p>Every sprite has a layer and a place within it:</p>
 <div class="fragment"><div class="line">sprite.SortLayer = 1;</div>
