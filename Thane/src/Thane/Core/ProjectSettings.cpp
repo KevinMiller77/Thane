@@ -72,6 +72,7 @@ namespace Thane {
     Str( Style       );
     Str( Scale       );
     Str( TextScale   );
+    Str( SoundVolume );
 
     static constexpr const char* s_ProjectKeys[] = {
         Str::Project,      Str::Name,
@@ -97,6 +98,7 @@ namespace Thane {
     LogStr( BrokenAnswer,  "this pair of collision tags already has another answer" );
     LogStr( UnknownWord,   " isn't known here. Did you mean " );
     LogStr( NotTrueFalse,  " must be true or false" );
+    LogStr( NotANumber,    " must be a number" );
     LogStr( NotTwoNumbers, " must be two whole numbers" );
     LogStr( NotAList,      " must be a list of IDs" );
     LogStr( NotLanguages,  " must be a list, such as - { Code: en, Name: English }" );
@@ -356,6 +358,9 @@ namespace Thane {
         if (settings.Style.GetID().IsValid())
             saved[Str::Style] = settings.Style.GetID().ToString();
 
+        if (settings.SoundVolume != usual.SoundVolume)
+            saved[Str::SoundVolume] = settings.SoundVolume;
+
         return saved;
     }
 
@@ -387,7 +392,7 @@ namespace Thane {
                 throw YAML::RepresentationException(saved[key].Mark(), key + std::string(LogStr::PlayersChoice));
         }
 
-        CheckKeysAreKnown(saved, { Str::DesignSize, Str::Fit, Str::WholeSteps, Str::Style });
+        CheckKeysAreKnown(saved, { Str::DesignSize, Str::Fit, Str::WholeSteps, Str::Style, Str::SoundVolume });
 
         UISettings settings;
         if (saved[Str::DesignSize])
@@ -400,6 +405,8 @@ namespace Thane {
             settings.WholeSteps = LoadBool(saved, Str::WholeSteps);
 
         settings.Style = AssetRef<UIStyle>::WithoutLoading(ReadID(saved[Str::Style]));
+        if (saved[Str::SoundVolume] && !YAML::convert<float>::decode(saved[Str::SoundVolume], settings.SoundVolume))
+            throw YAML::RepresentationException(saved[Str::SoundVolume].Mark(), std::string(Str::SoundVolume) + LogStr::NotANumber);
 
         std::vector<std::string> problems = settings.FindProblems();
         if (!problems.empty())

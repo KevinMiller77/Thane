@@ -18,7 +18,9 @@ namespace {
         ~SoundsOfLooks() { UISounds::Stop(); }
 
         Sounds TakePlaying() {
-            const Sounds playing = UISounds::GetPlaying();
+            Sounds playing;
+            for (const Ref<SoundPlayer>& player : UISounds::GetPlaying())
+                playing.push_back(player->GetSound().Get());
             UISounds::Stop();
             return playing;
         }
@@ -249,6 +251,27 @@ TEST_SUITE("Sounds of widgets") {
         CHECK(page.TakePlaying() == Sounds{ page.Click });
         page.Press();
         CHECK(page.TakePlaying() == Sounds{ page.Click });
+    }
+
+    TEST_CASE("SoundVolume counts for all of them, also for one that is playing") {
+        PageWithSounds page;
+        Look look;
+        look.Pressed.Sound = page.Click;
+        page.Styles->SetLook("Button", look);
+        page.RunFrame();
+
+        UISettings settings;
+        settings.SoundVolume = 0.5f;
+        REQUIRE(UISettings::Use(settings));
+        page.PointAt(page.Start);
+        page.Press();
+        REQUIRE(UISounds::GetPlaying().size() == 1);
+        CHECK(UISounds::GetPlaying()[0]->GetGain() == 0.5f);
+
+        settings.SoundVolume = 0.0f;
+        REQUIRE(UISettings::Use(settings));
+        CHECK(UISounds::GetPlaying()[0]->GetGain() == 0.0f);
+        UISettings::Use({});
     }
 
     TEST_CASE("It plays on after its click has closed the screen") {

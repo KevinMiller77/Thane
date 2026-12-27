@@ -364,6 +364,7 @@ TEST_SUITE("ProjectSettings") {
         camp.UI.Scale = 1.5f;
         camp.UI.TextScale = 2.0f;
         camp.UI.Style = CreateRef<UIStyle>();
+        camp.UI.SoundVolume = 0.25f;
         REQUIRE(camp.Save(folder / s_File));
 
         std::string text;
@@ -376,6 +377,7 @@ TEST_SUITE("ProjectSettings") {
         CHECK(loaded.DesignSize == Vec2i(640, 360));
         CHECK(loaded.Fit == UIFit::Both);
         CHECK(loaded.WholeSteps);
+        CHECK(loaded.SoundVolume == 0.25f);
         CHECK(loaded.Scale == 1.0f);
         CHECK(loaded.TextScale == 1.0f);
     }
@@ -405,7 +407,9 @@ TEST_SUITE("ProjectSettings") {
             { "  Fit: Heigth\n", "Did you mean Height" },
             { "  Fit: [Width]\n", "one name" },
             { "  WholeSteps: 2.5\n", "WholeSteps must be true or false" },
-            { "  Style: Dark\n", "this isn't an ID" }
+            { "  Style: Dark\n", "this isn't an ID" },
+            { "  SoundVolume: loud\n", "SoundVolume must be a number" },
+            { "  SoundVolume: -1\n", "SoundVolume must be 0 or a number above it" }
         };
 
         for (const auto& [text, named] : mistakes) {

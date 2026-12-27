@@ -19,6 +19,7 @@ namespace Thane {
         bool WholeSteps = false;
 
         AssetRef<UIStyle> Style;
+        float SoundVolume = 1.0f;
 
         float Scale = 1.0f;
         float TextScale = 1.0f;

@@ -7,13 +7,17 @@
 #include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
 
-namespace Thane {
-    Str( DesignSize );
-    Str( Scale      );
-    Str( TextScale  );
+#include "UISounds.h"
 
-    LogStr( NotASize,  " must be above 0 in both directions" );
-    LogStr( NotAScale, " must be a number above 0" );
+namespace Thane {
+    Str( DesignSize  );
+    Str( Scale       );
+    Str( TextScale   );
+    Str( SoundVolume );
+
+    LogStr( NotASize,   " must be above 0 in both directions" );
+    LogStr( NotAScale,  " must be a number above 0" );
+    LogStr( NotAVolume, " must be 0 or a number above it" );
 
     static constexpr float s_WholeStepTolerance = 0.0001f;
 
@@ -78,6 +82,9 @@ namespace Thane {
         if (!std::isfinite(TextScale) || TextScale <= 0.0f)
             problems.push_back(std::string(Str::TextScale) + LogStr::NotAScale);
 
+        if (!std::isfinite(SoundVolume) || SoundVolume < 0.0f)
+            problems.push_back(std::string(Str::SoundVolume) + LogStr::NotAVolume);
+
         return problems;
     }
 
@@ -98,6 +105,7 @@ namespace Thane {
         }
 
         s_Current = settings;
+        UISounds::MatchVolume();
 
         return true;
     }

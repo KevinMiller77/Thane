@@ -148,6 +148,12 @@ TEST_SUITE("UISettings") {
             CHECK(wrong.FindProblems() == std::vector<std::string> { "TextScale must be a number above 0" });
         }
 
+        for (float number : { 0.0f, -0.1f, std::numeric_limits<float>::quiet_NaN() }) {
+            UISettings loud;
+            loud.SoundVolume = number;
+            CHECK(loud.FindProblems().empty() == (number == 0.0f));
+        }
+
         ErrorLog log;
         CHECK_FALSE(UISettings::Use(wrong));
         REQUIRE(log.Errors.size() == 1);

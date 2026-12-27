@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include <Audio/AudioCore.h>
+#include "UISettings.h"
 
 namespace Thane {
     static std::vector<Ref<SoundPlayer>> s_Playing;
@@ -19,6 +19,7 @@ namespace Thane {
             return;
 
         s_Playing.push_back(SoundPlayer::Create(sound));
+        s_Playing.back()->SetGain(UISettings::GetCurrent().SoundVolume);
         s_Playing.back()->Play();
     }
 
@@ -30,13 +31,15 @@ namespace Thane {
             s_LastForFocus = s_Playing.back();
     }
 
-    std::vector<Ref<Sound>> UISounds::GetPlaying() {
+    const std::vector<Ref<SoundPlayer>>& UISounds::GetPlaying() {
         ForgetOver();
-        std::vector<Ref<Sound>> sounds;
-        for (const Ref<SoundPlayer>& player : s_Playing)
-            sounds.push_back(player->GetSound().Get());
+        return s_Playing;
+    }
 
-        return sounds;
+    // Also those that are playing, so a player who moves a slider for it hears what it does
+    void UISounds::MatchVolume() {
+        for (const Ref<SoundPlayer>& player : s_Playing)
+            player->SetGain(UISettings::GetCurrent().SoundVolume);
     }
 
     void UISounds::Stop() {
