@@ -48,6 +48,7 @@ namespace Thane {
     THANE_INTERNAL:
         static bool HasRowsOf(const std::string& type);
         static bool HaveMistakes();
+        static size_t CountRenames(const std::string& type, const std::string& id);
 
         static void ReadAgain();
         static void ForgetOldRows();

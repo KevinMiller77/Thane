@@ -38,6 +38,14 @@ namespace Thane {
             m_Watcher.Call(name, &before.mapped(), nullptr);
     }
 
+    std::vector<std::string> Variables::GetNames() const {
+        std::vector<std::string> names;
+        for (const auto& [name, value] : m_Values)
+            names.push_back(name);
+
+        return names;
+    }
+
     const Variables::Value* Variables::Find(const std::string& name) const {
         auto value = m_Values.find(name);
         return value != m_Values.end() ? &value->second : nullptr;

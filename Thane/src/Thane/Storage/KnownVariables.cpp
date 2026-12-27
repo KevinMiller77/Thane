@@ -1,5 +1,6 @@
 #include "KnownVariables.h"
 
+#include <algorithm>
 #include <cmath>
 #include <set>
 
@@ -145,6 +146,27 @@ namespace Thane {
         const bool isSame = GetUsableValue(name, *variable->Default, before) == GetUsableValue(name, *variable->Default, now);
         if (!isSame && !s_IsReplacing)
             Events::Send(VariableChanged { name });
+    }
+
+    // Of a save that was made before one got another name. If several of its names have a value, the newest name counts
+    void KnownVariables::UseNewNames(Variables& loaded) {
+        if (loaded.IsEmpty() || !HasList())
+            return;
+
+        std::vector<std::string> names = loaded.GetNames();
+        std::stable_sort(names.begin(), names.end(), [](const std::string& one, const std::string& other) {
+            return Tables::CountRenames(GetRowTypeName<KnownVariable>(), one) < Tables::CountRenames(GetRowTypeName<KnownVariable>(), other);
+        });
+
+        for (const std::string& name : names) {
+            const std::string* newName = Tables::FindCurrentID<KnownVariable>(name);
+            if (!newName || *newName == name)
+                continue;
+
+            if (!loaded.Has(*newName))
+                loaded.Set(*newName, *loaded.FindValue(name));
+            loaded.Remove(name);
+        }
     }
 
     // Such as those of a save that was made before the home of one was changed

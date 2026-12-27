@@ -19,6 +19,7 @@ namespace Thane {
         static void OnChange(const StorageHome& home, const std::string& name, const Variables::Value* before, const Variables::Value* now);
 
         static void SendChangesAfter(const std::function<void()>& replace);
+        static void UseNewNames(Variables& loaded);
         static void WarnAboutLoaded(const StorageHome& home, const Variables& values);
 
         static void Forget();

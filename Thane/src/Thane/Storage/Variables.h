@@ -8,6 +8,7 @@
 #include <type_traits>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include <Core/ThaneInternal.h>
 #include <Math/Math.h>
@@ -64,6 +65,7 @@ namespace Thane {
         static float GetNumber(const Value& value);
         static std::optional<Value> AddUp(const Value& one, const Value& other);
         const Value* FindValue(const std::string& name) const;
+        std::vector<std::string> GetNames() const;
 
     private:
         struct Watcher {

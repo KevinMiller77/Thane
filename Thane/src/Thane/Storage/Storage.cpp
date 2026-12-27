@@ -264,6 +264,7 @@ namespace Thane {
     void Storage::LoadAll(const YAML::Node& saved) {
         Clear();
         Variables values = Variables::Load(saved[Str::Values]);
+        KnownVariables::UseNewNames(values);
         m_Values = values;
         KnownVariables::WarnAboutLoaded(m_Home, m_Values);
 

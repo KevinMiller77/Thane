@@ -150,6 +150,23 @@ namespace Thane {
         return "";
     }
 
+    // How often an ID was given another one since, until the one that a row has
+    size_t Tables::CountRenames(const std::string& type, const std::string& id) {
+        LoadTablesOnce();
+
+        std::map<std::string, std::string> newIDs;
+        for (const FoundTable& found : s_Data.Tables) {
+            if (found.RowType == type)
+                newIDs.insert(found.NewIDsByOldID.begin(), found.NewIDsByOldID.end());
+        }
+
+        size_t count = 0;
+        for (auto renamed = newIDs.find(id); renamed != newIDs.end() && count < newIDs.size(); renamed = newIDs.find(renamed->second))
+            count++;
+
+        return count;
+    }
+
     static std::string FindNewestID(const std::map<std::string, std::string>& newIDs, const std::unordered_map<std::string, size_t>& indicesByID, const std::string& id) {
         return indicesByID.contains(id) ? id : FollowRenames(newIDs, indicesByID, id);
     }

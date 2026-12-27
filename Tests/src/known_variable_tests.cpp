@@ -377,6 +377,38 @@ TEST_SUITE("KnownVariable") {
         CHECK(log.Warnings[0].find("The value Gold is called Coins now. Use the new name") != std::string::npos);
     }
 
+    TEST_CASE("In an older save, a value with an old name has the new one, in the storage of each scene too") {
+        Project project("    Coins: { Default: 3 }\n    Lever: { Default: false, Home: { Reach: ThisScene } }\n  Renamed: { Gold: Coins, Handle: Lever }\n");
+        Storage& storage = Storage::Get(Lifetime::Playthrough);
+        Storage& cave = Storage::GetForScene(Str::Cave, Lifetime::Playthrough);
+        const WarningLog log;
+        std::string heard;
+        const Listener listener = Events::Listen<VariableChanged>([&](const VariableChanged& change) { heard += change.Name + " "; });
+
+        REQUIRE(storage.Load(YAML::Load("Values: { Gold: 7, Silver: 2 }")));
+        CHECK(Read("Coins") == Variables::Value(7));
+        CHECK(storage.GetValues().Get("Silver", 0) == 2);
+        CHECK_FALSE(storage.GetValues().Has(Str::Gold));
+        CHECK_FALSE(storage.Save()["Values"][Str::Gold]);
+        REQUIRE(cave.Load(YAML::Load("Values: { Handle: true }")));
+        CHECK(Read("Lever", Str::Cave) == Variables::Value(true));
+        CHECK(heard == "Coins Lever ");
+
+        REQUIRE(storage.Load(YAML::Load("Values: { Gold: 7, Coins: 9 }")));
+        CHECK(Read("Coins") == Variables::Value(9));
+        CHECK_FALSE(storage.GetValues().Has(Str::Gold));
+        CHECK(log.Warnings.empty());
+    }
+
+    TEST_CASE("Of two old names in one save, the one that was given last counts") {
+        Project project("    Coins: { Default: 3 }\n  Renamed: { Gold: Money, Money: Coins }\n");
+        Storage& storage = Storage::Get(Lifetime::Playthrough);
+        REQUIRE(storage.Load(YAML::Load("Values: { Gold: 7, Money: 8 }")));
+        CHECK(Read("Coins") == Variables::Value(8));
+        REQUIRE(storage.Load(YAML::Load("Values: { Gold: 7 }")));
+        CHECK(Read("Coins") == Variables::Value(7));
+    }
+
     TEST_CASE("Another kind than the listed one is one error when it is set, also in another project") {
         for (int i = 0; i < 2; i++) {
             Project project("    Gold: { Default: 0 }\n");
