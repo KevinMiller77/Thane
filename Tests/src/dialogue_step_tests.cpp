@@ -148,7 +148,7 @@ TEST_SUITE("DialogueStep") {
     }
 
     TEST_CASE("What only a step can have belongs into the Then of an answer") {
-        CheckMistake("- Answers:\n    - Say: Bye\n      End: true\n", 3, "an answer is left out, because End can't stand on an answer. Put it into its Then");
+        CheckMistake("- Answers:\n    - Say: Bye\n      Seconds: 2\n", 3, "an answer is left out, because Seconds can't stand on an answer. Put it into its Then");
         CheckMistake("- Answers:\n    - Say: Bye\n      By: Smith\n", 3, "an answer is left out, because By can't stand on an answer. Put it into its Then");
         CHECK(ReadList("- Answers: [{ Say: Bye, Then: [{ End: true }] }]").Mistakes.empty());
     }
@@ -274,7 +274,7 @@ TEST_SUITE("DialogueStep") {
         for (const char* step : { "{By: Smith, Say: Come in., Notes: {Code: 007, Mood: Angry}}","{Say: {ID: Welcome, Text: Come in.}}", "{Say: \"\"}", "{Say: \"~\"}", "{Say: \"!Go\"}", "{Say: \"{Gold}: a, b\"}", "{By: \"Null\", Say: Hi}",
                                   "{Say: \"Team #1\"}", "{Say: \"[a\"}", "{Say: \"One\\nTwo: 2\"}", "{Say: \"Who?\"}",
                                   "{Set: {PitStop: true, Job: Done, Code: !<tag:yaml.org,2002:str> 12, Lap: 2.0, Place: [1, 2]}}", "{Say: Hi, Add: {Gold: -20}}", "{Send: OpenShop, Values: {Page: 2}, Waits: true}",
-                                  "{Say: Hi, JumpTo: Shop}", "{Visit: {Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat}}", "{End: true}",
+                                  "{Say: Hi, JumpTo: Shop}", "{Visit: {Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat}}", "{End: true}", "{Say: Bye, Set: {PitStop: true}, End: true}", "{Answers: [{Say: Bye, End: true}, {Say: Hm, Visit: Shop, End: true}]}",
                                   "{Answers: [{Say: I come in., Set: {PitStop: true}, Then: [{By: Engineer, Say: Good.}, {End: true}]}, {Say: I stay out.}], JumpTo: Shop}",
                                   "{Name: Hint, If: {Gold: \">= 20\", PitStop: false}, Once: Playthrough, Set: {Hinted: true}}", "{By: Smith, Say: Hi, Seconds: 2.5}", "{Say: Hi, Seconds: 0.1}", "{Say: {ID: Laps, Values: {Lap: 3, Track: {ID: Oval}}}}", "{If: [{Gold: 3}, {IsFriend: true}], Then: [{Say: Hi}], Else: [{Say: Ho}]}",
                                   "{Answers: [{If: {Gold: 20}, Once: ThisTalk, Say: Fix it., Reason: You need 20 coins.}], Seconds: 5}" })
@@ -317,7 +317,7 @@ TEST_SUITE("DialogueStep") {
         CheckIsLeftOut("{ JumpTo: { Dialogue: Smith, Part: Shop } }", "JumpTo needs the name of a part, or { Dialogue: <its ID>, Part: Shop }");
         CheckIsLeftOut("{ Visit: { Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23 } }", "Visit needs the name of a part");
         CheckIsLeftOut("{ JumpTo: Start, Visit: Start }", "nothing comes back from JumpTo");
-        CheckIsLeftOut("{ Say: Bye, End: true }", "End needs a step of its own");
+        CheckIsLeftOut("{ Say: Bye, JumpTo: Start, End: true }", "nothing comes back from JumpTo, so what comes after it can't stand beside it: End");
         CheckIsLeftOut("{ End: false }", "End can't be false");
         CheckIsLeftOut("{ End: maybe }", "End is true or false");
     }

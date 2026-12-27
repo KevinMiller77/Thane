@@ -52,6 +52,7 @@ namespace Thane {
         std::optional<DialogueMessage> Send;
         std::optional<DialogueTarget> JumpTo;
         std::optional<DialogueTarget> Visit;
+        bool Ends = false;
 
         std::map<std::string, std::string> Notes;
     };
@@ -77,7 +78,5 @@ namespace Thane {
 
         std::vector<std::vector<DialogueStep>> OneOf;
         PickOrder Pick = PickOrder::Random;
-
-        bool Ends = false;
     };
 }

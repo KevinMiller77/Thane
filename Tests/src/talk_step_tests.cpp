@@ -226,6 +226,38 @@ TEST_SUITE("Talk steps") {
         CHECK(box.Heard == "start  ?In Gold bell Gold bell  ?In ");
     }
 
+    TEST_CASE("End stands on a line or an answer too, and is the last that happens there") {
+        Game game;
+        TalkBox box;
+        const Listener sent = Events::Listen<DialogueSent>([&](const DialogueSent& message) { box.Heard += message.Is("Bell") ? "bell " : ""; });
+        const DialogueSteps steps = Read(R"(
+- { Say: Rich, If: { Gold: ">= 20" }, End: true }
+- Answers:
+    - { Say: Bye, If: { Job: Done }, End: true, Then: [{ Say: Farewell }], Visit: Shop, Send: Bell }
+    - { Say: Hm, If: { Job: Open } }
+- { Then: [{ Say: Go }], If: { Job: Open }, End: true }
+- Say: Never
+)");
+        const auto run = [&] {
+            box.Heard.clear();
+            const Talk talk = StartTalk(steps, Read("- { Say: Inside, End: true }\n- Say: Never\n"));
+            do RunTalkFrame();
+            while (talk.Pick(0) || talk.NextLine());
+            return box.Heard;
+        };
+
+        CHECK(run() == "start  ?Hm Go end ");
+        Game::GetValues().Set("Job", "Done");
+        CHECK(run() == "start  ?Bye bell Farewell Inside end ");
+        Game::GetValues().Set(Str::Gold, 20);
+        CHECK(run() == "start Rich end ");
+
+        box.Heard.clear();
+        CHECK(StartTalk(steps).Skip());
+        RunTalkFrame();
+        CHECK(box.Heard == "start end ");
+    }
+
     TEST_CASE("Only the steps of one frame count as a circle") {
         Game game;
         DialogueSteps steps;

@@ -12,10 +12,10 @@
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_SharedWords = { Str::Name, Str::If, Str::Once, Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::JumpTo, Str::Visit, Str::Notes };
+    static const std::vector<std::string> s_SharedWords = { Str::Name, Str::If, Str::Once, Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::JumpTo, Str::Visit, Str::End, Str::Notes };
     static const std::vector<std::string> s_InStep = { Str::Say, Str::Then };
     static const std::vector<std::string> s_InAnswer = { Str::Say, Str::Reason, Str::Then };
-    static const std::vector<std::string> s_OnlyInStep = { Str::By, Str::Answers, Str::Seconds, Str::Else, Str::OneOf, Str::Pick, Str::End };
+    static const std::vector<std::string> s_OnlyInStep = { Str::By, Str::Answers, Str::Seconds, Str::Else, Str::OneOf, Str::Pick };
 
     static const std::vector<std::string> s_TextWords = { Str::ID, Str::Text, Str::Values };
     static const std::vector<std::string> s_TargetWords = { Str::Dialogue, Str::Part };
@@ -243,6 +243,11 @@ namespace Thane {
             read.JumpTo = ReadTarget(saved[Str::JumpTo], Str::JumpTo);
         if (saved[Str::Visit])
             read.Visit = ReadTarget(saved[Str::Visit], Str::Visit);
+
+        read.Ends = saved[Str::End] && ReadBool(saved[Str::End], Str::End);
+        if (saved[Str::End] && !read.Ends)
+            throw MakeMistake(saved[Str::End], LogStr::NotFalse);
+
         if (saved[Str::Notes])
             read.Notes = ReadNotes(saved[Str::Notes]);
     }
@@ -301,10 +306,6 @@ namespace Thane {
             step.Pick = ReadChoice<PickOrder>(saved[Str::Pick], Str::Pick);
         if (saved[Str::OneOf])
             step.OneOf = ReadOneOf(saved[Str::OneOf]);
-
-        step.Ends = saved[Str::End] && ReadBool(saved[Str::End], Str::End);
-        if (saved[Str::End] && !step.Ends)
-            throw MakeMistake(saved[Str::End], LogStr::NotFalse);
     }
 
     // One that can't be read keeps its mistake, so that DialogueChecker finds all of them in their order

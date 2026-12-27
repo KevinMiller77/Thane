@@ -25,14 +25,17 @@ namespace Thane {
         return { .Kind = TalkFrameKind::Part, .Steps = &part.Steps.GetAll(), .From = &from, .Part = &part };
     }
 
-    // Set, Add and Send in this order, and then JumpTo or Visit. The most that can be left is what stands there
+    // Set, Add and Send in this order, then JumpTo or Visit, and at last End. The most that can be left is what stands there
     EffectsLeft FindLeft(const StepOrAnswer& effects, EffectsLeft most) {
         if (most >= EffectsLeft::All && (!effects.Set.empty() || !effects.Add.empty()))
             return EffectsLeft::All;
         if (most >= EffectsLeft::Send && effects.Send)
             return EffectsLeft::Send;
 
-        return most >= EffectsLeft::JumpOrVisit && (effects.JumpTo || effects.Visit) ? EffectsLeft::JumpOrVisit : EffectsLeft::None;
+        if (most >= EffectsLeft::JumpOrVisit && (effects.JumpTo || effects.Visit))
+            return EffectsLeft::JumpOrVisit;
+
+        return most >= EffectsLeft::End && effects.Ends ? EffectsLeft::End : EffectsLeft::None;
     }
 
     // With its own copy of the parts, because a change of the dialogue counts for the next talk
@@ -311,7 +314,7 @@ namespace Thane {
         if (step && step->Say)
             return Say(*step);
 
-        if (!step || step->Ends) {
+        if (!step) {
             End(false);
         } else if (step->Answers.empty()) {
             m_Frames.push_back(MakeEffectsFrame(*step));
@@ -334,6 +337,8 @@ namespace Thane {
 
         if (next == EffectsLeft::All)
             ChangeVariables(effects);
+        else if (next == EffectsLeft::End)
+            End(false);
         else
             GoTo(effects.JumpTo ? *effects.JumpTo : *effects.Visit, !effects.JumpTo);
 

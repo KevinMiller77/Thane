@@ -7,7 +7,7 @@
 namespace Thane {
     enum class TalkFrameKind { Part, Then, Else, List, Answer, Effects };
 
-    enum class EffectsLeft { None, JumpOrVisit, Send, All };
+    enum class EffectsLeft { None, End, JumpOrVisit, Send, All };
 
     struct TalkPlaceLevel {
         TalkFrameKind Kind = TalkFrameKind::Part;

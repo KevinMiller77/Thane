@@ -56,6 +56,8 @@ namespace Thane {
             saved[Str::JumpTo] = WriteTarget(*written.JumpTo);
         if (written.Visit)
             saved[Str::Visit] = WriteTarget(*written.Visit);
+        if (written.Ends)
+            saved[Str::End] = true;
 
         if (!written.Notes.empty())
             saved[Str::Notes] = written.Notes;
@@ -105,8 +107,6 @@ namespace Thane {
             saved[Str::OneOf].push_back(steps.size() == 1 ? WriteStep(steps[0]) : WriteSteps(steps));
 
         WriteShared(saved, step);
-        if (step.Ends)
-            saved[Str::End] = true;
 
         return saved;
     }

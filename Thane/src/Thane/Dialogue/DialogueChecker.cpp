@@ -35,8 +35,7 @@ namespace Thane {
     LogStr( NoWord,           " needs a word" );
     LogStr( Needs,            " needs " );
     LogStr( OnlyNumbers,      " can only be added to with a number" );
-    LogStr( AfterJump,        "nothing comes back from JumpTo, so Visit can't stand beside it" );
-    LogStr( EndAlone,         "End needs a step of its own, after this one" );
+    LogStr( AfterJump,        "nothing comes back from JumpTo, so what comes after it can't stand beside it: " );
     LogStr( NotBeside,        " can't stand in one step with " );
     LogStr( NoCondition,      "If needs a condition, such as { Gold: 3 }, and also each map in a list of them" );
     LogStr( NoName,           "Once needs a Name beside it, because there are no words to know it by" );
@@ -133,8 +132,9 @@ namespace Thane {
         if (const std::string problem = FindProblemOfCode(checked); !problem.empty())
             return FileMistake { checked.Line, problem };
 
-        if (checked.JumpTo && checked.Visit)
-            return FileMistake { GetLineOfWord(checked, Str::Visit), LogStr::AfterJump };
+        const char* afterJump = checked.Visit ? Str::Visit : checked.Ends ? Str::End : nullptr;
+        if (checked.JumpTo && afterJump)
+            return FileMistake { GetLineOfWord(checked, afterJump), LogStr::AfterJump + std::string(afterJump) };
 
         return std::nullopt;
     }
@@ -156,11 +156,9 @@ namespace Thane {
         if (step.Mistake)
             return step.Mistake;
 
-        const size_t actions = std::count_if(s_WordsThatDoSomething.begin(), s_WordsThatDoSomething.end(), [&](const std::string& word) { return FindWord(step, word); });
-        if (actions == 0)
+        const bool doesNothing = std::none_of(s_WordsThatDoSomething.begin(), s_WordsThatDoSomething.end(), [&](const std::string& word) { return FindWord(step, word); });
+        if (doesNothing)
             return FileMistake { step.Line, step.Line > 0 ? LogStr::DoesNothing : LogStr::NothingInCode };
-        if (step.Ends && actions > 1)
-            return FileMistake { GetLineOfWord(step, Str::End), LogStr::EndAlone };
         if (const std::optional<FileMistake> mistake = FindSharedMistake(step, step.Say && *step.Say != Text()))
             return mistake;
         if (const std::optional<FileMistake> mistake = FindNeededWord(step, Str::Then, Str::If))
