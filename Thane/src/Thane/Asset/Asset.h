@@ -63,6 +63,7 @@ namespace Thane {
 
     private:
         virtual std::string FindSaveProblem() const { return ""; }
+        virtual bool HasSameOrder(const YAML::Node& data, const YAML::Node& other) const { return true; }
 
         GUID m_ID = GUID::Generate();
         std::string m_CodeName;

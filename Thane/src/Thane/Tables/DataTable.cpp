@@ -1,8 +1,10 @@
 #include "DataTable.h"
 
+#include <algorithm>
 #include <map>
 
 #include <Core/ThaneCommon.h>
+#include <Utils/Logging.h>
 #include <Utils/TextYAML.h>
 
 namespace Thane {
@@ -13,6 +15,7 @@ namespace Thane {
     LogStr( NoRows,    "Rows must be a map from IDs to their fields" );
     LogStr( NoRowType, "a data table needs a Row, the name of the struct that its rows are" );
     LogStr( NoFields,  " needs its fields, such as { Price: 5 }, or {} if all have their defaults" );
+    LogStr( NoMap,     " is a row that its own Save doesn't write as a map of fields" );
 
     // A file is written without the quotes of "3", which would make a number of a text
     static void KeepAsText(YAML::Node saved) {
@@ -35,13 +38,28 @@ namespace Thane {
     }
 
     std::string DataTable::FindSaveProblem() const {
+        for (const SavedRow& row : m_Rows) {
+            const YAML::Node fields = row.GetFields();
+            if (!IsMissing(fields) && !fields.IsMap())
+                return row.ID + LogStr::NoMap;
+        }
+
         return m_Mistakes.DescribeSaveProblem();
+    }
+
+    // GetAll gives the rows in the order of the file
+    bool DataTable::HasSameOrder(const YAML::Node& data, const YAML::Node& other) const {
+        const YAML::Node rows = data[Str::Rows], otherRows = other[Str::Rows];
+        return std::equal(rows.begin(), rows.end(), otherRows.begin(), otherRows.end(), [](const auto& row, const auto& otherRow) {
+            return row.first.Scalar() == otherRow.first.Scalar();
+        });
     }
 
     void DataTable::Serialize(YAML::Node& data) const {
         YAML::Node rows(YAML::NodeType::Map);
         for (const SavedRow& row : m_Rows) {
-            YAML::Node fields = YAML::Clone(row.GetFields());
+            const YAML::Node given = row.GetFields();
+            YAML::Node fields = IsMissing(given) ? YAML::Node(YAML::NodeType::Map) : YAML::Clone(given);
             KeepAsText(fields);
             rows.force_insert(row.ID, fields);
         }
@@ -108,5 +126,28 @@ namespace Thane {
         LoadRows(rows);
 
         return true;
+    }
+
+    void DataTable::SetRow(const std::string& type, const SavedRow& row) {
+        const std::string name = GetFilePath().empty() ? GetCodeNameOrID() : GetFilePath().u8string();
+
+        if (row.ID.empty()) {
+            LOG_ERR("[Tables] A row of %s needs an ID\n", name.c_str());
+            return;
+        }
+
+        if (!m_RowType.empty() && m_RowType != type) {
+            LOG_ERR("[Tables] The rows of %s are of the type %s, so %s of the type %s can't be one\n", name.c_str(), m_RowType.c_str(), row.ID.c_str(), type.c_str());
+            return;
+        }
+
+        m_RowType = type;
+        const auto known = std::find_if(m_Rows.begin(), m_Rows.end(), [&](const SavedRow& other) { return other.ID == row.ID; });
+        if (known != m_Rows.end())
+            *known = row;
+        else
+            m_Rows.push_back(row);
+
+        MarkDirty();
     }
 }

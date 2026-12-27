@@ -178,7 +178,8 @@ namespace Thane {
         });
     }
 
-    static bool IsSameAsFile(const AssetContent& content, const std::filesystem::path& path) {
+    template<typename HasSameOrder>
+    static bool IsSameAsFile(const AssetContent& content, const std::filesystem::path& path, const HasSameOrder& hasSameOrder) {
         std::vector<BinaryAssetChunk> saved;
         std::optional<std::string> text = ReadThebble(path, &saved);
         bool hasSameChunks = text && std::equal(content.Chunks.begin(), content.Chunks.end(), saved.begin(), saved.end(), [](const BinaryAssetChunk& one, const BinaryAssetChunk& other) {
@@ -188,7 +189,8 @@ namespace Thane {
             return false;
 
         try {
-            return IsSameData(YAML::Load(content.Text), YAML::Load(*text));
+            const YAML::Node root = YAML::Load(content.Text), savedRoot = YAML::Load(*text);
+            return IsSameData(root, savedRoot) && hasSameOrder(root[Str::Data], savedRoot[Str::Data]);
         } catch (const YAML::Exception& error) {
             LogError(path, error.what());
             return false;
@@ -247,7 +249,7 @@ namespace Thane {
         asset.m_FilePath = path;
 
         std::error_code error;
-        bool isUnchanged = std::filesystem::exists(path, error) && IsSameAsFile(content, path);
+        bool isUnchanged = std::filesystem::exists(path, error) && IsSameAsFile(content, path, [&](const YAML::Node& data, const YAML::Node& other) { return asset.HasSameOrder(data, other); });
         if (!isUnchanged && !WriteThebble(path, content))
             return AssetSaveResult::Failed;
 

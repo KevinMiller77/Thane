@@ -11,6 +11,44 @@
 
 using namespace Thane;
 
+namespace Shop {
+    Str( Worth );
+
+    struct Tire {
+        Text Name;
+        float Grip = 1.0f;
+        int Laps = 20;
+        std::string Label;
+    };
+
+    struct Medal {
+        AssetRef<Sprite> Icon;
+    };
+
+    struct Cup {
+        int Races = 4;
+    };
+
+    struct Coin {
+        int Worth = 1;
+
+        void Save(YAML::Node& data) const {
+            if (Worth < 0)
+                data = Worth;
+            else if (Worth != 1)
+                data[Str::Worth] = Worth;
+        }
+
+        void Load(const YAML::Node& data) {
+            if (data[Str::Worth])
+                Worth = data[Str::Worth].as<int>();
+        }
+    };
+
+    static_assert(IsRowType<Tire> && IsRowType<Coin>);
+    static_assert(!IsRowType<int> && !IsRowType<std::string> && !IsRowType<Vec2f> && !IsRowType<std::vector<Tire>>);
+}
+
 namespace {
     const std::string s_Tires = "Row: Shop.Tire\nRows:\n";
 
@@ -38,6 +76,12 @@ namespace {
         return text;
     }
 
+    std::string Write(const DataTable& table) {
+        YAML::Node data;
+        table.Serialize(data);
+        return YAML::Dump(data);
+    }
+
     void CheckMistake(const std::string& data, const std::string& expected, size_t rowCount) {
         CAPTURE(data);
         TableFile file;
@@ -58,6 +102,119 @@ namespace {
 }
 
 TEST_SUITE("DataTable") {
+    TEST_CASE("Rows made in code are in the file, in the order they were set") {
+        TableFile file;
+        ErrorLog log;
+        const Ref<DataTable> table = CreateRef<DataTable>();
+        table->Set("Soft", Shop::Tire { .Name = "Soft one", .Grip = 1.5f });
+        table->Set("Hard", Shop::Tire { .Laps = 40, .Label = "3" });
+        table->Set("null", Shop::Tire {});
+        table->Set("Soft", Shop::Tire { .Name = "Softer", .Grip = 2.0f });
+        REQUIRE(AssetFile::Save(*table, file.Path));
+        CHECK_FALSE(table->IsDirty());
+
+        const Ref<DataTable> loaded = AssetFile::Load<DataTable>(file.Path);
+        REQUIRE(loaded);
+        CHECK(loaded->GetRowType() == "Shop.Tire");
+        REQUIRE(loaded->GetRows().size() == 3);
+        CHECK(loaded->GetRows()[0].ID == "Soft");
+        CHECK(loaded->GetRows()[1].ID == "Hard");
+        CHECK(loaded->GetRows()[2].ID == "null");
+
+        Shop::Tire soft;
+        LoadValue(loaded->GetRows()[0].GetFields(), soft);
+        CHECK(soft.Name == "Softer");
+        CHECK(soft.Grip == 2.0f);
+        CHECK(Write(*loaded) == Write(*table));
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("AssetManager saves a table from code, and an asset that only a row links to") {
+        AssetTypes::RegisterEngineTypes();
+        TempFolder folder;
+        REQUIRE(AssetManager::Open(folder.Path(), "raw"));
+
+        ErrorLog log;
+        const Ref<DataTable> table = CreateRef<DataTable>();
+        table->Set("Gold", Shop::Medal { .Icon = CreateRef<Sprite>() });
+        CHECK(AssetManager::Save(table, "Medals.thebble"));
+        CHECK(AssetManager::GetAll().size() == 2);
+
+        REQUIRE(AssetManager::Open(folder.Path(), "raw"));
+        const Ref<DataTable> loaded = AssetManager::Load<DataTable>("Medals");
+        REQUIRE(loaded->GetRows().size() == 1);
+        Shop::Medal gold;
+        LoadValue(loaded->GetRows()[0].GetFields(), gold);
+        CHECK(gold.Icon.Get());
+        CHECK(log.Errors.empty());
+
+        AssetManager::Open(folder / "missing", "raw");
+    }
+
+    TEST_CASE("AssetManager writes the file again if the order of the rows is another, and leaves it alone if nothing is") {
+        TableFile file;
+        std::filesystem::create_directories(file.Folder / "assets");
+        const std::filesystem::path path = file.Folder / "assets/Tires.thebble";
+
+        const auto saveRows = [&](const std::vector<std::string>& ids) {
+            REQUIRE(AssetManager::Open(file.Folder.Path(), "raw"));
+            const Ref<DataTable> table = CreateRef<DataTable>();
+            for (const std::string& id : ids)
+                table->Set(id, Shop::Tire { .Name = id });
+
+            CHECK(AssetManager::Save(table, "Tires.thebble"));
+        };
+
+        saveRows({ "Soft", "Hard" });
+        const std::string written = ReadFile(path) + "# By hand\n";
+        REQUIRE(SaveFile(path, written));
+        saveRows({ "Soft", "Hard" });
+        CHECK(ReadFile(path) == written);
+
+        saveRows({ "Hard", "Soft" });
+        const std::string saved = ReadFile(path);
+        CHECK(saved.find("Hard:") < saved.find("Soft:"));
+
+        AssetManager::Open(file.Folder / "missing", "raw");
+    }
+
+    TEST_CASE("Set changes one row of a file, and the others stay with their order and unknown fields") {
+        TableFile file;
+        ErrorLog log;
+        const Ref<DataTable> table = file.Load(s_Tires + "  Soft: { Grp: 2 }\n  Hard: { Old: 1 }\n  Rain: { Laps: many }");
+        table->Set("Hard", Shop::Tire { .Laps = 40 });
+        table->Set("Snow", Shop::Tire {});
+        CHECK(table->IsDirty());
+        REQUIRE(AssetFile::Save(*table, file.Path));
+
+        const Ref<DataTable> loaded = AssetFile::Load<DataTable>(file.Path);
+        REQUIRE(loaded->GetRows().size() == 4);
+        CHECK(loaded->GetRows()[0].ID == "Soft");
+        CHECK(loaded->GetRows()[0].GetFields()["Grp"].as<int>() == 2);
+        CHECK(loaded->GetRows()[1].ID == "Hard");
+        CHECK(loaded->GetRows()[1].GetFields()["Laps"].as<int>() == 40);
+        CHECK_FALSE(loaded->GetRows()[1].GetFields()["Old"]);
+        CHECK(loaded->GetRows()[2].GetFields()["Laps"].as<std::string>() == "many");
+        CHECK(loaded->GetRows()[3].ID == "Snow");
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("A row whose own Save writes nothing has no fields, and one that writes a word isn't saved") {
+        TableFile file;
+        ErrorLog log;
+        const Ref<DataTable> table = CreateRef<DataTable>();
+        table->Set("Penny", Shop::Coin {});
+        table->Set("Pound", Shop::Coin { 100 });
+        REQUIRE(AssetFile::Save(*table, file.Path));
+        CHECK(AssetFile::Load<DataTable>(file.Path)->GetRows().size() == 2);
+        CHECK(log.Errors.empty());
+
+        table->Set("Debt", Shop::Coin { -5 });
+        CHECK_FALSE(AssetFile::Save(*table, file.Path));
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Debt is a row that its own Save doesn't write as a map of fields") != std::string::npos);
+    }
+
     TEST_CASE("What a file has stays when it is saved, also what the struct doesn't know") {
         TableFile file;
         ErrorLog log;
@@ -135,5 +292,23 @@ TEST_SUITE("DataTable") {
             REQUIRE(log.Errors.size() == 1);
             CHECK(log.Errors[0].find("must be a map") != std::string::npos);
         }
+    }
+
+    TEST_CASE("A row of another type or without an ID isn't set") {
+        ErrorLog log;
+        DataTable table;
+        table.SetCodeName("Tires");
+        table.Set("Soft", Shop::Tire {});
+        table.Set("Gold", Shop::Cup {});
+        table.Set("", Shop::Tire {});
+        CHECK(table.GetRows().size() == 1);
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("The rows of Tires are of the type Shop.Tire, so Gold of the type Shop.Cup can't be one") != std::string::npos);
+        CHECK(log.Errors[1].find("A row of Tires needs an ID") != std::string::npos);
+
+        TableFile file;
+        file.Load(s_Tires)->Set("Gold", Shop::Cup {});
+        REQUIRE(log.Errors.size() == 3);
+        CHECK(log.Errors[2].find("Tires.thebble are of the type Shop.Tire") != std::string::npos);
     }
 }
