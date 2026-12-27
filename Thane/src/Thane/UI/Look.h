@@ -7,6 +7,7 @@
 #include <Asset/Sprite.h>
 #include <Audio/Sound.h>
 #include <Math/Math.h>
+#include <Motion/Ease.h>
 #include <Utils/Fields.h>
 
 namespace Thane {
@@ -48,7 +49,8 @@ namespace Thane {
         LookPart Chosen;
 
         std::optional<float> ChangeSeconds;
+        std::optional<Thane::Ease> Ease;
 
-        Fields( Back, Fill, Padding, Size, Font, TextSize, TextColor, Sound, Focused, Pressed, Disabled, Chosen, ChangeSeconds );
+        Fields( Back, Fill, Padding, Size, Font, TextSize, TextColor, Sound, Focused, Pressed, Disabled, Chosen, ChangeSeconds, Ease );
     };
 }

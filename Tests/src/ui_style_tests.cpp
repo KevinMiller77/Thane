@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -100,6 +101,7 @@ TEST_SUITE("UIStyle") {
         button.Padding = { 24.0f, 12.0f };
         button.Disabled.TextColor = s_Blue;
         button.ChangeSeconds = 0.2f;
+        button.Ease = Ease::OutQuad;
         style.SetLook("Button", button);
         style.SetLook("Button.Danger", MakeLook(s_Green));
         REQUIRE(AssetFile::Save(style, folder / "Dark.thebble"));
@@ -118,6 +120,7 @@ TEST_SUITE("UIStyle") {
         CHECK(look.Padding == Vec2f(24.0f, 12.0f));
         CHECK(look.Disabled.TextColor == s_Blue);
         CHECK(look.ChangeSeconds == 0.2f);
+        CHECK(look.Ease == Ease::OutQuad);
         CHECK_FALSE(look.TextSize);
     }
 
@@ -144,11 +147,37 @@ TEST_SUITE("UIStyle") {
         CHECK(errors.Errors.size() == 2);
     }
 
+    TEST_CASE("The time of a look and its ease can come from different names, and a time that is none is an error") {
+        Look button, danger;
+        button.ChangeSeconds = 0.5f;
+        button.Ease = Ease::InQuad;
+        danger.Ease = Ease::OutBack;
+        const Ref<UIStyle> style = CreateRef<UIStyle>();
+        style->SetLook("Button", button);
+        style->SetLook("Button.Danger", danger);
+
+        const LookTiming timing = UIStyle::FindTiming({ style }, { "Button.Danger", "Button" });
+        CHECK(timing.Seconds == 0.5f);
+        CHECK(timing.Ease == Ease::OutBack);
+        CHECK_FALSE(UIStyle::FindTiming({ style }, { "Label" }).Seconds);
+
+        for (float seconds : { -1.0f, std::numeric_limits<float>::infinity(), std::numeric_limits<float>::quiet_NaN() }) {
+            CAPTURE(seconds);
+            ErrorLog log;
+            button.ChangeSeconds = seconds;
+            style->SetLook("Button", button);
+            REQUIRE(log.Errors.size() == 1);
+            CHECK(log.Errors[0].find("ChangeSeconds of the look Button") != std::string::npos);
+            CHECK(UIStyle::FindTiming({ style }, { "Button" }).Seconds == 0.0f);
+        }
+    }
+
     TEST_CASE("Every field of a look is saved, loaded and combined") {
         Look full;
         static_cast<LookPart&>(full) = MakeFullPart();
         full.Focused = full.Pressed = full.Disabled = full.Chosen = MakeFullPart();
         full.ChangeSeconds = 0.5f;
+        full.Ease = Ease::InSine;
 
         const YAML::Node saved = SaveValue(full);
         CheckIsFull(saved);

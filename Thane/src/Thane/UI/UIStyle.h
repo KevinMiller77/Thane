@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -12,6 +13,13 @@
 #include "Look.h"
 
 namespace Thane {
+    struct LookTiming {
+        std::optional<float> Seconds;
+        std::optional<Thane::Ease> Ease;
+
+        void TakeMissingFrom(const LookTiming& weaker);
+    };
+
     class UIStyle : public Asset {
     public:
         static constexpr const char* TypeName = "UIStyle";
@@ -29,6 +37,7 @@ namespace Thane {
         bool Deserialize(const YAML::Node& data, uint32_t version) override;
 
     THANE_INTERNAL:
+        static LookTiming FindTiming(const std::vector<Ref<UIStyle>>& styles, const std::vector<std::string>& names);
         static const Ref<UIStyle>& GetEngineStyle();
         static LookPart CombineWithEngineStyle(const std::vector<Ref<UIStyle>>& styles, const std::vector<std::string>& names, const std::vector<LookPart Look::*>& states);
 

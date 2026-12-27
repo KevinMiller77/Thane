@@ -1,6 +1,7 @@
 #include "UIStyle.h"
 
 #include <algorithm>
+#include <cmath>
 #include <filesystem>
 
 #include <yaml-cpp/yaml.h>
@@ -27,13 +28,24 @@ namespace Thane {
         LOG_ERR("[UI] A look of %s has no name%s, so it isn't used. Name it after a widget, such as Button or Button.Danger\n", style.c_str(), line.c_str());
     }
 
+    static Look CorrectChangeSeconds(Look look, const std::string& name, const std::string& style) {
+        const bool canBeUsed = !look.ChangeSeconds || (std::isfinite(*look.ChangeSeconds) && *look.ChangeSeconds >= 0.0f);
+        if (canBeUsed)
+            return look;
+
+        LOG_ERR("[UI] ChangeSeconds of the look %s of %s is %.2f, which is no time, so it changes at once\n", name.c_str(), style.c_str(), *look.ChangeSeconds);
+        look.ChangeSeconds = 0.0f;
+
+        return look;
+    }
+
     void UIStyle::SetLook(const std::string& name, const Look& look) {
         if (name.empty()) {
             ReportNameless(GetCodeNameOrID());
             return;
         }
 
-        m_Looks[name] = look;
+        m_Looks[name] = CorrectChangeSeconds(look, name, GetCodeNameOrID());
         m_Revision = MakeRevision();
         MarkDirty();
     }
@@ -142,6 +154,26 @@ namespace Thane {
         return combined;
     }
 
+    void LookTiming::TakeMissingFrom(const LookTiming& weaker) {
+        if (!Seconds)
+            Seconds = weaker.Seconds;
+        if (!Ease)
+            Ease = weaker.Ease;
+    }
+
+    // Each for itself, so Button.Danger can have another ease in the time of Button
+    LookTiming UIStyle::FindTiming(const std::vector<Ref<UIStyle>>& styles, const std::vector<std::string>& names) {
+        LookTiming timing;
+        for (const std::string& name : names) {
+            for (const Ref<UIStyle>& style : styles) {
+                if (auto found = style->m_Looks.find(name); found != style->m_Looks.end())
+                    timing.TakeMissingFrom({ found->second.ChangeSeconds, found->second.Ease });
+            }
+        }
+
+        return timing;
+    }
+
     static YAML::Node LeaveOutUnset(const YAML::Node& saved) {
         if (!saved.IsMap())
             return saved;
@@ -203,7 +235,7 @@ namespace Thane {
             if (!saved.IsNull())
                 LoadValue(LeaveOutUnset(saved), look);
 
-            m_Looks[name] = look;
+            m_Looks[name] = CorrectChangeSeconds(look, name, file);
         } catch (const YAML::Exception& error) {
             const bool hasLine = error.mark.line > 0;
             LOG_ERR("[UI] The look %s of %s can't be read, so it isn't used. %s%s\n", name.c_str(), file.c_str(), error.msg.c_str(), writeLine(hasLine ? error.mark : savedName.Mark()).c_str());
