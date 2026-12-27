@@ -363,6 +363,36 @@ TEST_SUITE("Label") {
         }
     }
 
+    TEST_CASE("When its text table is read again, it has the new words, and one that is typed goes on") {
+        TextProject project("    Continue: { en: Continue, de: Weiter }\n");
+        Page page;
+        Words& words = page.Add(TextID("Continue"));
+        Words& typed = page.Add(TextID("Continue"));
+        typed.Typewriter = { .LettersPerSecond = 10.0f };
+        page.DrawFrame(words);
+        page.Window.Update(0.35f);
+        CHECK(words.Read() == "Continue");
+
+        const std::filesystem::path file = project.Folder / "assets/texts/Menu.thebble";
+        std::string table;
+        REQUIRE(LoadFile(file, table));
+        table.replace(table.find("en: Continue"), 12, "en: Go on");
+        REQUIRE(SaveFile(file, table));
+        AssetManager::ReadChangedFiles();
+
+        page.DrawFrame(words);
+        CHECK(words.Read() == "Go on");
+        CHECK(typed.Read() == "Go on");
+        const int made = words.Made;
+        page.DrawFrame(words);
+        CHECK(words.Made == made);
+
+        std::u32string rest;
+        typed.OnLetter = [&](char32_t letter) { rest += letter; };
+        page.Window.Update(1.0f);
+        CHECK(rest == U"on");
+    }
+
     TEST_CASE("Other fallback fonts, or another file in one, are other letters") {
         TextProject project("");
         const auto fontFile = [](const std::string& name) {

@@ -108,6 +108,7 @@ namespace Thane {
         mutable std::optional<Thane::Text> m_KeptText;
         mutable bool m_IsKeptRich = false;
         mutable std::string m_KeptLanguage;
+        mutable uint64_t m_TablesRevision = 0;
         mutable std::string m_Words;
         mutable std::vector<std::string> m_PromptNames;
         mutable std::vector<Prompt> m_Prompts;

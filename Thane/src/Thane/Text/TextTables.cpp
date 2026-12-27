@@ -35,6 +35,7 @@ namespace Thane {
     };
 
     static TextTablesData s_Data;
+    static uint64_t s_Revision = 0;
 
     static TextInAllLanguages MakeWithoutWords(const std::string& path, const std::string& count = "") {
         const size_t languageCount = Languages::GetAll().size();
@@ -173,5 +174,11 @@ namespace Thane {
 
     void TextTables::Forget() {
         s_Data = {};
+        s_Revision++;
+    }
+
+    // Another number each time the tables are read again. Who keeps words asks for them again then
+    uint64_t TextTables::GetRevision() {
+        return s_Revision;
     }
 }

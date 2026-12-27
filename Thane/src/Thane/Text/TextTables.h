@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -24,5 +25,6 @@ namespace Thane {
         static WordsInAllLanguages GetWordsInAllLanguages(const std::string& id);
 
         static void Forget();
+        static uint64_t GetRevision();
     };
 }

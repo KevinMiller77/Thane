@@ -7,6 +7,7 @@
 #include <Graphics/Renderer2D.h>
 #include <Prompts/InputPrompts.h>
 #include <Text/Languages.h>
+#include <Text/TextTables.h>
 
 #include "UISettings.h"
 
@@ -151,7 +152,8 @@ namespace Thane {
     // Two texts with one ID are equal in every language. A name that wasn't known has a doubled brace, and may be known by now
     void Label::UpdateWords() const {
         const std::string& language = Languages::GetCurrent().Code;
-        const bool isSameText = m_KeptText == Text.Get() && m_IsKeptRich == RichText && m_KeptLanguage == language;
+        const uint64_t tablesRevision = TextTables::GetRevision();
+        const bool isSameText = m_KeptText == Text.Get() && m_IsKeptRich == RichText && m_KeptLanguage == language && m_TablesRevision == tablesRevision;
         const bool canHaveNewNames = RichText && m_Words.find(s_DoubledBrace) != std::string::npos;
         if (isSameText && !canHaveNewNames)
             return;
@@ -163,6 +165,7 @@ namespace Thane {
         m_KeptText = Text.Get();
         m_IsKeptRich = RichText;
         m_KeptLanguage = language;
+        m_TablesRevision = tablesRevision;
         m_Words = std::move(words);
         m_Kept.clear();
 
