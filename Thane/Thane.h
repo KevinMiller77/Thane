@@ -35,6 +35,7 @@
 #include <Core/EngineAssets.h>
 
 #include <Debugging/Instrumentor.h>
+#include <Debugging/PathOutlines.h>
 #include <Debugging/ShapeOutlines.h>
 
 #include <Events/Event.h>

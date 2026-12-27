@@ -10,6 +10,7 @@
 #include <Core/Application.h>
 #include <Core/AppSteps.h>
 #include <Debugging/Instrumentor.h>
+#include <Debugging/PathOutlines.h>
 #include <Debugging/ShapeOutlines.h>
 #include <Events/EventListener.h>
 #include <Graphics/Renderer.h>
@@ -538,6 +539,11 @@ namespace Thane {
 
 		if (ShapeOutlines::IsEnabled() && !screenOverlay)
 			DrawColliderOutlines();
+		if (PathOutlines::IsEnabled() && !screenOverlay)
+		{
+			for (const Path& path : PathOutlines::GetPaths(*this))
+				PathOutlines::Draw(path);
+		}
 	}
 
 	void Scene::DrawColliderOutlines()

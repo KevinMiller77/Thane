@@ -32,6 +32,7 @@ namespace Thane {
         static bool AreNumbers(const std::vector<Vec3f>& points);
 
         void PlaceFrom(const Path& local, const TransformComponent& world);
+        const std::vector<Vec3f>& GetLine() const { return m_Line; }
 
     private:
         struct Spot {
