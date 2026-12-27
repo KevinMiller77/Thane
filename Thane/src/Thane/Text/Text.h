@@ -52,6 +52,7 @@ namespace Thane {
         std::string Get(int digits) const;
         std::string GetRichText(int digits) const;
         std::optional<std::string> WriteIfNumber(int digits) const;
+        bool HasOnlyOtherNumbers(const TextValue& other) const;
 
         YAML::Node Save() const;
         static TextValue Load(const YAML::Node& saved);
@@ -88,6 +89,7 @@ namespace Thane {
 
     THANE_INTERNAL:
         const std::string& GetIDOrWords() const { return m_ID.empty() ? m_Words : m_ID; }
+        bool HasOnlyOtherNumbers(const Text& other) const;
 
         using FindValue = std::function<std::optional<TextValue>(const std::string& name)>;
         Text WithValues(const FindValue& findValue, const std::vector<std::string>& knownNames) const;

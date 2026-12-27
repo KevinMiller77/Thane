@@ -280,4 +280,12 @@ TEST_SUITE("Text") {
         shown.Update();
         CHECK(shown.Get().Get() == "Lap 2");
     }
+
+    TEST_CASE("It knows whether another one only has other numbers in it") {
+        const auto say = [](const Text& line) { return Text("Smith: {Line}", { { "Line", line } }); };
+        CHECK_FALSE(say("Hello").HasOnlyOtherNumbers(say("Bye")));
+        CHECK(say(Text("{N}", { { "N", 1 } })).HasOnlyOtherNumbers(say(Text("{N}", { { "N", 2.5f } }))));
+        CHECK_FALSE(Text("{N}", { { "N", 1 } }).HasOnlyOtherNumbers(Text("{N}", { { "N", "one" } })));
+        CHECK_FALSE(Text("{N}", { { "N", 1 } }).HasOnlyOtherNumbers(Text("{N}")));
+    }
 }

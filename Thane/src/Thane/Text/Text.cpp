@@ -181,6 +181,23 @@ namespace Thane {
         return m_Value == other.m_Value;
     }
 
+    bool TextValue::HasOnlyOtherNumbers(const TextValue& other) const {
+        const Ref<Text>* text = std::get_if<Ref<Text>>(&m_Value);
+        const Ref<Text>* otherText = std::get_if<Ref<Text>>(&other.m_Value);
+        if (text && otherText)
+            return (*text)->HasOnlyOtherNumbers(**otherText);
+
+        const auto isNumber = [](const Value& value) { return std::holds_alternative<int64_t>(value) || std::holds_alternative<double>(value); };
+        return *this == other || (isNumber(m_Value) && isNumber(other.m_Value));
+    }
+
+    // Such as a time that counts on, so whoever shows it can go on too. Also true if nothing is different
+    bool Text::HasOnlyOtherNumbers(const Text& other) const {
+        return m_ID == other.m_ID && m_Words == other.m_Words && std::equal(m_Values.begin(), m_Values.end(), other.m_Values.begin(), other.m_Values.end(), [](const auto& one, const auto& another) {
+            return one.first == another.first && one.second.HasOnlyOtherNumbers(another.second);
+        });
+    }
+
     // With a point in every language
     std::optional<std::string> TextValue::WriteIfNumber(int digits) const {
         if (const int64_t* number = std::get_if<int64_t>(&m_Value))
