@@ -286,10 +286,13 @@ TEST_SUITE("Screen") {
         int deleted = 0;
         Screen screen;
         Tracked& tracked = screen.Add<Tracked>(deleted);
-        screen.Add<Gauge>().Angle = [&] { tracked.Remove(); return 1.0f; };
+        Gauge& gauge = screen.Add<Gauge>();
+        gauge.Angle = [&] { tracked.Remove(); return 1.0f; };
 
         screen.Update();
         CHECK(deleted == 0);
+
+        gauge.Angle = 1.0f;
         screen.Update();
         CHECK(deleted == 1);
     }
