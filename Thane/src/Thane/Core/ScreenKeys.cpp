@@ -27,6 +27,7 @@ namespace Thane {
 
     struct ScreenKeysState {
         std::optional<const AppState*> Owner;
+        bool CanGoBack = false;
         Ref<ActionSet> Set;
         Listener Actions;
 
@@ -128,24 +129,28 @@ namespace Thane {
     }
 
     // For a state its own sets lie over the set UI, so what the game says there wins. In the scene the set lies over what drives the car
-    static void TurnOnFor(const std::optional<const AppState*>& owner) {
+    static void TurnOnFor(const std::optional<const AppState*>& owner, bool canGoBack) {
         if (s_ScreenKeys.Owner)
             Actions::RemoveFromGroup(*s_ScreenKeys.Owner, s_ScreenKeys.Set);
 
+        const bool isNewOwner = s_ScreenKeys.Owner != owner;
         s_ScreenKeys.Owner = owner;
+        s_ScreenKeys.CanGoBack = canGoBack;
         if (!owner)
             return;
 
         const bool isScene = *owner == nullptr;
-        s_ScreenKeys.Set = UIActions::FindSet();
+        s_ScreenKeys.Set = canGoBack ? UIActions::FindSet() : UIActions::FindSetWithoutBack();
         s_ScreenKeys.RepeatDelay = FindRepeatDelay(*s_ScreenKeys.Set);
         s_ScreenKeys.Side = {};
         Actions::AddToGroup(*owner, s_ScreenKeys.Set, isScene);
 
         if (!s_ScreenKeys.Actions.IsListening())
             s_ScreenKeys.Actions = Events::Listen<ActionEvent>(OnAction);
-        if (Actions::GetDevice() == InputDevice::Gamepad)
+        if (isNewOwner && Actions::GetDevice() == InputDevice::Gamepad)
             ScreenFocus::UseKeys();
+        else if (isNewOwner && ScreenFocus::WasMouseLast())
+            ScreenFocus::UseMouse();
     }
 
     // One with action sets of its own can have a way out in them
@@ -188,8 +193,9 @@ namespace Thane {
         }
 
         const std::optional<const AppState*> owner = focused ? std::optional(focused->Owner) : std::nullopt;
-        if (owner != s_ScreenKeys.Owner)
-            TurnOnFor(owner);
+        const bool canGoBack = focused && focused->Active->OnBack;
+        if (owner != s_ScreenKeys.Owner || canGoBack != s_ScreenKeys.CanGoBack)
+            TurnOnFor(owner, canGoBack);
     }
 
     // Its action sets go with it, and another state may get the same address

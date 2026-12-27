@@ -176,6 +176,96 @@ TEST_SUITE("Which menu has the keys") {
         CHECK(clicks == 1);
     }
 
+    TEST_CASE("A set of the state that blocks everything takes from the menu only what it uses itself") {
+        PlayedMenu game;
+        const Ref<MenuPage> page = CreateRef<MenuPage>();
+        page->ActionSets = { MakeSet("Buy", KeyCode::Enter) };
+        page->ActionSets[0]->SetBlocks(ActionBlocks::Everything);
+        AppStates::Push(page);
+        AppStates::ApplyChanges();
+        Screen& shop = AddMenu(*page, "Shop");
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        game.PressKey(KeyCode::Down);
+        CHECK(game.HasHighlight(shop, "Low"));
+        game.HoldKey(KeyCode::Enter);
+        CHECK(Actions::IsHeld("Buy"));
+    }
+
+    TEST_CASE("Without an OnBack, Escape and East stay with the game") {
+        PlayedMenu game;
+        const Ref<ActionSet> pause = MakeSet("Pause", KeyCode::Escape);
+        pause->Add({ "Roll", { GamepadCode::East } });
+        Actions::Push(pause);
+        Screen& tools = Scenes::GetCurrent()->AddScreen("Tools");
+        MenuPage::AddButton(tools, "High", 100.0f);
+        tools.TakesFocus = true;
+        int backs = 0;
+        game.RunFrame(2);
+
+        for (bool hasBack : { false, true, false }) {
+            tools.OnBack = nullptr;
+            if (hasBack)
+                tools.OnBack = [&] { backs++; };
+            game.RunFrame(2);
+            game.HoldKey(KeyCode::Escape);
+            CHECK(Actions::IsHeld("Pause") == !hasBack);
+            game.LetGoOfKey(KeyCode::Escape);
+            game.MoveGamepad(GamepadCode::East, { 1.0f, 0.0f });
+            CHECK(Actions::IsHeld("Roll") == !hasBack);
+            game.MoveGamepad(GamepadCode::East, { 0.0f, 0.0f });
+        }
+        CHECK(backs == 2);
+    }
+
+    TEST_CASE("Escape on a question without an OnBack reaches the game's own actions, but not the menu behind it") {
+        PlayedMenu game;
+        Actions::Push(MakeSet("Pause", KeyCode::Escape));
+        const Ref<MenuPage> page = CreateRef<MenuPage>();
+        page->Blocks = ActionBlocks::SameInputs;
+        AppStates::Push(page);
+        AppStates::ApplyChanges();
+
+        int backs = 0;
+        AddMenu(*page, "Menu").OnBack = [&] { backs++; };
+        Screen& question = AddMenu(*page, "Question");
+        game.RunFrame(2);
+        game.HoldKey(KeyCode::Escape);
+        CHECK(Actions::IsHeld("Pause"));
+        CHECK(backs == 0);
+        game.LetGoOfKey(KeyCode::Escape);
+
+        question.Close();
+        game.RunFrame(2);
+        game.HoldKey(KeyCode::Escape);
+        CHECK_FALSE(Actions::IsHeld("Pause"));
+        CHECK(backs == 1);
+    }
+
+    TEST_CASE("After one menu was used by keys, the next one opens as the mouse left it, if that was used last") {
+        PlayedMenu game;
+        const Ref<MenuPage> first = game.Push();
+        Screen& menu = AddMenu(*first, "Menu");
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        CHECK(game.HasHighlight(menu, "High"));
+
+        bool usesMouse = false;
+        SUBCASE("Keys") {}
+        SUBCASE("The mouse moves") {
+            game.Send(MouseMovedEvent({ 700.0f, 20.0f }));
+            usesMouse = true;
+        }
+        SUBCASE("The mouse is pressed") {
+            game.Send(MouseButtonPressedEvent(MouseCode::ButtonLeft));
+            game.Send(MouseButtonReleasedEvent(MouseCode::ButtonLeft));
+            usesMouse = true;
+        }
+        Screen& next = AddMenu(*game.Push(), "Next");
+        game.RunFrame(2);
+        CHECK(game.HasHighlight(next, "High") == !usesMouse);
+    }
+
     TEST_CASE("A state out of which nobody gets with a gamepad is named once") {
         PlayedMenu game;
         WarningLog log;

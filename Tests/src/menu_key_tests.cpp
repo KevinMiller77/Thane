@@ -7,6 +7,13 @@
 using namespace Thane;
 
 namespace {
+    class QuarterSecond : public SceneTransition {
+    public:
+        QuarterSecond() { OutSeconds = InSeconds = 0.25f; }
+
+        void Draw(float covered, const Vec2f& screenSize) override {}
+    };
+
     struct TwoButtons : PlayedMenu {
         TwoButtons() {
             Menu.OnBack = [this] { Page->Close(); };
@@ -126,13 +133,18 @@ TEST_SUITE("Keys in menus") {
 
     TEST_CASE("While a transition blocks actions, keys press nothing") {
         TwoButtons game;
+        const Ref<QuarterSecond> transition = CreateRef<QuarterSecond>();
+        transition->BlocksActions = true;
+        Scenes::SetTransition(transition);
         game.PressKey(KeyCode::Down);
-        Actions::Block(&game);
-        game.RunFrame();
+        Scenes::Switch("Town");
+        game.RunFrame(2);
+        CHECK(Scenes::IsTransitionBlocking());
         game.PressKey(KeyCode::Enter);
         CHECK(game.HighClicks == 0);
-        Actions::Unblock(&game);
-        game.RunFrame();
+
+        game.RunFrame(60);
+        CHECK_FALSE(Scenes::IsTransitionBlocking());
         game.PressKey(KeyCode::Enter);
         CHECK(game.HighClicks == 1);
     }

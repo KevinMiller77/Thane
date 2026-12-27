@@ -233,8 +233,10 @@ namespace Thane {
         if (event.GetEventType() == EventType::MouseMoved) {
             const bool isHeld = FindWhoHoldsMouse(AppStates::ListScreensFromTop()) == MouseHeldBy::Screens;
             const Vec2f place = static_cast<MouseMovedEvent&>(event).getPos();
-            if (s_AppStates.MouseInPoints != place)
+            if (s_AppStates.MouseInPoints != place) {
                 ScreenMouse::SetHasMoved(true);
+                ScreenFocus::NoteMouse();
+            }
 
             s_AppStates.MouseInPoints = place;
             if (event.IsHandled() && !isHeld)
@@ -243,6 +245,8 @@ namespace Thane {
                 event.Handle();
         } else if (event.GetEventType() == EventType::MouseGone) {
             s_AppStates.MouseInPoints.reset();
+        } else if (event.GetEventType() == EventType::MouseButtonPressed) {
+            ScreenFocus::NoteMouse();
         } else if (event.GetEventType() == EventType::MouseButtonReleased) {
             s_AppStates.HeldButtons.erase(static_cast<MouseButtonReleasedEvent&>(event).GetButton());
         } else if (event.GetEventType() == EventType::WindowLostFocus && !Input::IsScripted()) {

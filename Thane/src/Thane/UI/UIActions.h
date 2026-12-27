@@ -14,5 +14,6 @@ namespace Thane {
     class UIActions {
     public:
         static Ref<ActionSet> FindSet();
+        static Ref<ActionSet> FindSetWithoutBack();
     };
 }

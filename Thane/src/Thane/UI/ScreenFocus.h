@@ -15,9 +15,16 @@ namespace Thane {
     public:
         explicit ScreenFocus(Screen& screen) : m_Screen(screen) {}
 
-        static void UseKeys() { s_IsByKeys = true; }
+        static void UseKeys() {
+            s_IsByKeys = true;
+            s_WasMouseLast = false;
+        }
+
         static void UseMouse() { s_IsByKeys = false; }
         static bool IsByKeys() { return s_IsByKeys; }
+
+        static void NoteMouse() { s_WasMouseLast = true; }
+        static bool WasMouseLast() { return s_WasMouseLast; }
 
         static bool CanHave(const Widget& widget);
         static Widget& FindOutermost(Widget& widget);
@@ -64,6 +71,7 @@ namespace Thane {
         void Give(Widget* widget);
 
         inline static bool s_IsByKeys = false;
+        inline static bool s_WasMouseLast = false;
 
         Screen& m_Screen;
         bool m_IsActive = false;

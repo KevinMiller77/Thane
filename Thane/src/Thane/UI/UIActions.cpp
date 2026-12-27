@@ -57,4 +57,17 @@ namespace Thane {
 
         return set;
     }
+
+    // While no screen has a way back, its keys are for the game, such as Escape for a pause
+    Ref<ActionSet> UIActions::FindSetWithoutBack() {
+        const Ref<ActionSet> whole = FindSet(), without = CreateRef<ActionSet>();
+        without->SetCodeName(whole->GetCodeName());
+        without->SetBlocks(whole->GetBlocks());
+        for (const Action& action : whole->GetActions()) {
+            if (action.Name != Str::UIBack)
+                without->Add(action);
+        }
+
+        return without;
+    }
 }
