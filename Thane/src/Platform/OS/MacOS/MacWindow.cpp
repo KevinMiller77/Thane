@@ -684,6 +684,10 @@ namespace Thane {
         return screen ? (float)screen->minimumRefreshInterval() : 0.0f;
     }
 
+    float MacWindow::GetRealPixelsPerPoint() const {
+        return (float)m_Window->backingScaleFactor();
+    }
+
     void* MacWindow::GetNativeWindow() {
         return m_Window;
     }

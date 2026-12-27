@@ -75,6 +75,7 @@ namespace Thane{
 		virtual bool IsVSync() const = 0;
 		// Seconds; 0 if unknown
 		virtual float GetRefreshInterval() const { return 0.0f; }
+		virtual float GetRealPixelsPerPoint() const { return 1.0f; }
 
 		virtual void SetIcon(const std::vector<uint8_t>& imageFile) = 0;
 

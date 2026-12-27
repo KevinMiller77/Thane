@@ -85,6 +85,8 @@
 #include <Prompts/InputPrompts.h>
 #include <Prompts/PromptSet.h>
 
+#include <UI/UISettings.h>
+
 #include <Animation/Flipbook.h>
 #include <Animation/AnimSequence.h>
 #include <Animation/AnimSet.h>

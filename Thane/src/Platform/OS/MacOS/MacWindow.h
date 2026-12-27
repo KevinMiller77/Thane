@@ -88,6 +88,7 @@ namespace Thane{
         void SetVSync(bool enabled) override;
         bool IsVSync() const override;
         float GetRefreshInterval() const override;
+        float GetRealPixelsPerPoint() const override;
 
         void* GetNativeWindow() override;
         virtual Ref<GraphicsContext> GetContext() override { return m_Context; }
