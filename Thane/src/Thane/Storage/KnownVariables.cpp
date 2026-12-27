@@ -20,6 +20,7 @@ namespace Thane {
 
     static std::set<std::string> s_ReportedNames;
     static std::set<std::string> s_NamesAwayFromHome;
+    static std::set<std::string> s_OldNames;
 
     // A game without such a table is no mistake
     bool KnownVariables::HasList() {
@@ -38,10 +39,16 @@ namespace Thane {
         return defaults;
     }
 
-    // Null if it isn't listed
+    // Null if it isn't listed. An old name finds it too, but has a value of its own
     const KnownVariable* KnownVariables::Find(const std::string& name) {
-        const bool isListed = HasList() && Tables::Exists<KnownVariable>(name);
-        return isListed ? &Tables::Get<KnownVariable>(name) : nullptr;
+        const std::string* newName = HasList() ? Tables::FindCurrentID<KnownVariable>(name) : nullptr;
+        if (!newName)
+            return nullptr;
+
+        if (*newName != name && s_OldNames.insert(name).second)
+            LOG_WRN("[Storage] The value %s is called %s now. Use the new name, because what is set by the old one isn't found by it\n", name.c_str(), newName->c_str());
+
+        return &Tables::Get<KnownVariable>(name);
     }
 
     // Nothing if it has another kind. Only 5 counts as 5.0, and the other way round
@@ -193,5 +200,6 @@ namespace Thane {
     void KnownVariables::Forget() {
         s_ReportedNames.clear();
         s_NamesAwayFromHome.clear();
+        s_OldNames.clear();
     }
 }

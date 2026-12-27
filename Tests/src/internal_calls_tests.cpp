@@ -16,9 +16,9 @@ namespace {
     template<typename T> concept OpensScreen      = requires(T& screen) { screen.Update(); };
     template<typename T> concept OpensLanguages   = requires { T::Use(std::vector<Language>(), std::string()); };
     template<typename T> concept OpensPluralRules = requires { T::FindForm(std::string(), std::string()); };
-    template<typename T> concept OpensDataTable  = requires(T& table) { table.GetRows(); } || requires(T& table) { table.GetRowType(); } || requires(T& table) { table.HasMistakes(); };
+    template<typename T> concept OpensDataTable  = requires(T& table) { table.GetRows(); } || requires(T& table) { table.GetRowType(); } || requires(T& table) { table.HasMistakes(); } || requires(T& table) { table.GetNewIDsByOldID(); };
     template<typename T> concept OpensDialogues   = requires { T::Forget(); } || requires { T::GetKnownNames(); } || requires { T::IsQuestion(std::string()); };
-    template<typename T> concept OpensTables      = requires { T::Forget(); } || requires { T::HasRowsOf(std::string()); } || requires { T::HaveMistakes(); };
+    template<typename T> concept OpensTables      = requires { T::Forget(); } || requires { T::HasRowsOf(std::string()); } || requires { T::HaveMistakes(); } || requires { T::template FindCurrentID<KnownVariable>(std::string()); };
     template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires(T& values) { values.FindValue(std::string()); };
     template<typename T> concept OpensLayer       = requires(T& layer) { layer.RunUpdate(0.0f); };
 

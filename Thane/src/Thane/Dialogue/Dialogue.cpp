@@ -91,6 +91,8 @@ namespace Thane {
         std::vector<std::string> names;
         for (const SavedRow& row : table->GetRows())
             names.push_back(row.ID);
+        for (const auto& [oldID, newID] : table->GetNewIDsByOldID())
+            names.push_back(oldID);
 
         return names;
     }

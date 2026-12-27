@@ -8,14 +8,17 @@
 #include <Utils/TextYAML.h>
 
 namespace Thane {
-    Str( Row  );
-    Str( Rows );
+    Str( Row     );
+    Str( Rows    );
+    Str( Renamed );
 
     LogStr( NoData,    "the Data of a data table must be a map with Row and Rows in it" );
     LogStr( NoRows,    "Rows must be a map from IDs to their fields" );
     LogStr( NoRowType, "a data table needs a Row, the name of the struct that its rows are" );
     LogStr( NoFields,  " needs its fields, such as { Price: 5 }, or {} if all have their defaults" );
     LogStr( NoMap,     " is a row that its own Save doesn't write as a map of fields" );
+    LogStr( NoRenames, "Renamed must be a map from old IDs to new ones, such as { Soft: C3 }" );
+    LogStr( NoNewID,   " in Renamed needs its new ID behind it" );
 
     // A file is written without the quotes of "3", which would make a number of a text
     static void KeepAsText(YAML::Node saved) {
@@ -67,6 +70,13 @@ namespace Thane {
         if (!m_RowType.empty())
             data[Str::Row] = m_RowType;
         data[Str::Rows] = rows;
+
+        YAML::Node renamed(YAML::NodeType::Map);
+        for (const auto& [oldID, newID] : m_NewIDsByOldID)
+            renamed.force_insert(oldID, newID);
+
+        if (renamed.size() > 0)
+            data[Str::Renamed] = renamed;
     }
 
     void DataTable::LoadRows(const YAML::Node& rows) {
@@ -89,6 +99,35 @@ namespace Thane {
         }
     }
 
+    // Whether there is a row with the new ID is known when all tables are there
+    void DataTable::LoadRenamed(const YAML::Node& data) {
+        const YAML::Node renamed = FindFirstWithValue(data, Str::Renamed);
+        if (IsMissing(renamed))
+            return;
+
+        if (!renamed.IsMap()) {
+            m_Mistakes.Log(renamed, LogStr::NoRenames);
+            return;
+        }
+
+        std::map<std::string, int> linesByID;
+        for (const auto& entry : renamed) {
+            const std::string oldID = ReadText(entry.first), newID = ReadText(entry.second);
+            const auto first = linesByID.find(oldID);
+
+            if (oldID.empty())
+                m_Mistakes.LogNoID(entry.first);
+            else if (first != linesByID.end())
+                m_Mistakes.LogTwice(entry.first, oldID, first->second);
+            else if (newID.empty())
+                m_Mistakes.Log(entry.first, oldID + LogStr::NoNewID);
+            else {
+                linesByID[oldID] = GetLineInFile(entry.first);
+                m_NewIDsByOldID[oldID] = newID;
+            }
+        }
+    }
+
     bool DataTable::Deserialize(const YAML::Node& data, uint32_t version) {
         if (IsMissing(data))
             return true;
@@ -99,7 +138,7 @@ namespace Thane {
         if (!IsMissing(rows) && !rows.IsMap())
             throw YAML::RepresentationException(rows.Mark(), LogStr::NoRows);
 
-        const bool hasUnknownKey = m_Mistakes.LogWrongKeys(data, { Str::Rows, Str::Row });
+        const bool hasUnknownKey = m_Mistakes.LogWrongKeys(data, { Str::Rows, Str::Row, Str::Renamed });
         const YAML::Node rowType = FindFirstWithValue(data, Str::Row);
         const bool needsRowType = !IsMissing(rowType) || rows.size() > 0;
         const bool isMisspelled = !data[Str::Row] && hasUnknownKey;
@@ -109,6 +148,7 @@ namespace Thane {
             m_Mistakes.Log(data, LogStr::NoRowType);
 
         LoadRows(rows);
+        LoadRenamed(data);
 
         return true;
     }

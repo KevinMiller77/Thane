@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <map>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -46,6 +47,7 @@ namespace Thane {
     THANE_INTERNAL:
         const std::string& GetRowType() const { return m_RowType; }
         const std::vector<SavedRow>& GetRows() const { return m_Rows; }
+        const std::map<std::string, std::string>& GetNewIDsByOldID() const { return m_NewIDsByOldID; }
         bool HasMistakes() const { return !m_Mistakes.DescribeSaveProblem().empty(); }
 
     private:
@@ -53,10 +55,12 @@ namespace Thane {
         bool HasSameOrder(const YAML::Node& data, const YAML::Node& other) const override;
 
         void LoadRows(const YAML::Node& rows);
+        void LoadRenamed(const YAML::Node& data);
         void SetRow(const std::string& type, const SavedRow& row);
 
         std::string m_RowType;
         std::vector<SavedRow> m_Rows;
+        std::map<std::string, std::string> m_NewIDsByOldID;
 
         FileMistakes m_Mistakes { *this };
     };

@@ -261,7 +261,25 @@ TEST_SUITE("DataTable") {
         CheckMistake("Row: Shop.Tire\nROWS:\n  Soft: {}", "line 7: ROWS isn't known in a DataTable. Did you mean Rows?", 0);
         CheckMistake("Row: Shop.Tire\nRow: Shop.Cup\nRows:\n  Soft: {}", "line 7: Row is there twice", 1);
         CheckMistake("Row: [Tire]", "a data table needs a Row", 0);
-        CheckMistake("Colour: 3\nRow: Shop.Tire\nRows:\n  Soft: {}", "line 6: Colour isn't known in a DataTable\n", 1);
+        CheckMistake("Colour: 3\nRow: Shop.Tire\nRows:\n  Soft: {}", "line 6: Colour isn't known in a DataTable. Did you mean Renamed?", 1);
+
+        CheckMistake(s_Tires + "  C3: {}\nRenamed: [Soft]", "line 9: Renamed must be a map from old IDs to new ones, such as { Soft: C3 }", 1);
+        CheckMistake(s_Tires + "  C3: {}\nRenamed:\n  Soft:\n  Hard: C3", "line 10: Soft in Renamed needs its new ID behind it", 1);
+        CheckMistake(s_Tires + "  C3: {}\nRenamed:\n  Soft: C3\n  Soft: C4", "line 11: Soft is there twice. The first one is used, in line 10", 1);
+        CheckMistake(s_Tires + "  C3: {}\nRenamd: { Soft: C3 }", "line 9: Renamd isn't known in a DataTable. Did you mean Renamed?", 1);
+    }
+
+    TEST_CASE("The old IDs of rows are saved again") {
+        TableFile file;
+        ErrorLog log;
+        const Ref<DataTable> table = file.Load(s_Tires + "  C3: {}\nRenamed: { Soft: C3, \"3\": C3 }");
+        REQUIRE(table);
+        REQUIRE(AssetFile::Save(*table, file.Path));
+
+        const Ref<DataTable> again = AssetFile::Load<DataTable>(file.Path);
+        REQUIRE(again);
+        CHECK(again->GetNewIDsByOldID() == std::map<std::string, std::string> { { "3", "C3" }, { "Soft", "C3" } });
+        CHECK(log.Errors.empty());
     }
 
     TEST_CASE("Two mistakes are both errors, and a missing Row is one of them") {

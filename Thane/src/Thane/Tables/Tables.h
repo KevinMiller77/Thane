@@ -47,6 +47,13 @@ namespace Thane {
         static bool HaveMistakes();
         static void Forget();
 
+        template<typename T>
+        static const std::string* FindCurrentID(const std::string& id) {
+            const LoadedRows<T>& loaded = GetLoaded<T>();
+            const auto found = loaded.IndicesByID.find(id);
+            return found != loaded.IndicesByID.end() ? &loaded.Rows[found->second].first : nullptr;
+        }
+
     private:
         struct FoundRow {
             std::string ID;
@@ -65,6 +72,7 @@ namespace Thane {
 
         static Ref<void>& GetSlot(const std::type_index& type);
         static std::vector<FoundRow> FindRows(const std::string& type, const std::string& structName);
+        static void AddOldIDs(const std::string& type, std::unordered_map<std::string, size_t>& indicesByID);
         static bool LoadRow(const FoundRow& row, const std::function<void()>& load);
         static void ReportUnknownID(const std::string& type, const std::string& structName, const std::string& id);
 
@@ -100,6 +108,8 @@ namespace Thane {
                 made->IndicesByID[row.ID] = made->Rows.size();
                 made->Rows.emplace_back(row.ID, T {});
             }
+
+            AddOldIDs(GetRowTypeName<T>(), made->IndicesByID);
 
             return made;
         }

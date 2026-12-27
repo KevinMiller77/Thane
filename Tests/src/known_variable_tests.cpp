@@ -327,6 +327,18 @@ TEST_SUITE("KnownVariable") {
         CHECK(log.Warnings[0].find("The value BestLap is in ThisScene Run, but it is listed in EveryScene Profile") != std::string::npos);
     }
 
+    TEST_CASE("An old name is one warning with the new one, and has a value of its own") {
+        Project project("    Coins: { Default: 3 }\n  Renamed: { Gold: Coins }\n");
+        WarningLog log;
+        for (int gold : { 5, 6 })
+            Storage::Get(Lifetime::Playthrough).GetValues().Set(Str::Gold, gold);
+
+        CHECK(Read("Coins") == Variables::Value(3));
+        CHECK(Read(Str::Gold) == Variables::Value(6));
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("The value Gold is called Coins now. Use the new name") != std::string::npos);
+    }
+
     TEST_CASE("Another kind than the listed one is one error when it is set, also in another project") {
         for (int i = 0; i < 2; i++) {
             Project project("    Gold: { Default: 0 }\n");

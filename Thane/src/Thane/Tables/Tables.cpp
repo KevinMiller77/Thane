@@ -19,6 +19,7 @@ namespace Thane {
         std::string Path;
         std::string RowType;
         std::vector<SavedRow> Rows;
+        std::map<std::string, std::string> NewIDsByOldID;
     };
 
     struct TablesData {
@@ -49,7 +50,7 @@ namespace Thane {
             s_Data.HaveMistakes |= !table || table->HasMistakes();
 
             if (table)
-                s_Data.Tables.push_back({ entry.Path, table->GetRowType(), table->GetRows() });
+                s_Data.Tables.push_back({ entry.Path, table->GetRowType(), table->GetRows(), table->GetNewIDsByOldID() });
             else
                 s_Data.PathsNotRead.push_back(entry.Path);
         }
@@ -122,6 +123,68 @@ namespace Thane {
         return rows;
     }
 
+    static std::vector<std::string> GetIDs(const std::string& type) {
+        std::vector<std::string> ids;
+        for (const FoundTable& found : s_Data.Tables) {
+            if (found.RowType != type)
+                continue;
+
+            for (const SavedRow& row : found.Rows)
+                ids.push_back(row.ID);
+        }
+
+        return ids;
+    }
+
+    // An ID can be renamed several times, one after the other. Empty if no row is at the end
+    static std::string FollowRenames(const std::map<std::string, std::string>& newIDs, const std::unordered_map<std::string, size_t>& indicesByID, std::string id) {
+        for (size_t i = 0; i < newIDs.size() && newIDs.contains(id); i++) {
+            id = newIDs.at(id);
+            if (indicesByID.contains(id))
+                return id;
+        }
+
+        return "";
+    }
+
+    static std::string FindNewestID(const std::map<std::string, std::string>& newIDs, const std::unordered_map<std::string, size_t>& indicesByID, const std::string& id) {
+        return indicesByID.contains(id) ? id : FollowRenames(newIDs, indicesByID, id);
+    }
+
+    // So a row is also found by the IDs it had before
+    void Tables::AddOldIDs(const std::string& type, std::unordered_map<std::string, size_t>& indicesByID) {
+        std::map<std::string, std::string> newIDs;
+        std::vector<std::pair<std::string, std::string>> others;
+        for (const FoundTable& found : s_Data.Tables) {
+            if (found.RowType != type)
+                continue;
+
+            for (const auto& [oldID, newID] : found.NewIDsByOldID) {
+                if (!newIDs.insert({ oldID, newID }).second)
+                    others.push_back({ oldID, newID });
+            }
+        }
+
+        for (const auto& [oldID, newID] : others) {
+            const std::string& first = newIDs.at(oldID);
+            if (FindNewestID(newIDs, indicesByID, first) != FindNewestID(newIDs, indicesByID, newID))
+                LOG_ERR("[Tables] The %s %s is renamed to %s in one table and to %s in another. The first one is used\n", type.c_str(), oldID.c_str(), first.c_str(), newID.c_str());
+        }
+
+        std::map<std::string, size_t> indicesByOldID;
+        for (const auto& [oldID, newID] : newIDs) {
+            const std::string id = FollowRenames(newIDs, indicesByID, oldID);
+            if (indicesByID.contains(oldID))
+                LOG_ERR("[Tables] The %s %s is renamed to %s, but a row still has the old ID. That row is used\n", type.c_str(), oldID.c_str(), newID.c_str());
+            else if (id.empty())
+                LOG_ERR("[Tables] The %s %s is renamed to %s, but no row has that ID%s\n", type.c_str(), oldID.c_str(), newID.c_str(), SuggestClosest(newID, GetIDs(type)).c_str());
+            else
+                indicesByOldID[oldID] = indicesByID.at(id);
+        }
+
+        indicesByID.insert(indicesByOldID.begin(), indicesByOldID.end());
+    }
+
     // False if the row can't be used, so not for a broken field
     bool Tables::LoadRow(const FoundRow& row, const std::function<void()>& load) {
         OtherFileScope otherFile;
@@ -147,16 +210,7 @@ namespace Thane {
         if (!isRowType || !s_Data.ReportedIDs.insert({ type, id }).second)
             return;
 
-        std::vector<std::string> ids;
-        for (const FoundTable& found : s_Data.Tables) {
-            if (found.RowType != type)
-                continue;
-
-            for (const SavedRow& row : found.Rows)
-                ids.push_back(row.ID);
-        }
-
-        LOG_ERR("[Tables] No %s has the ID \"%s\"%s\n", type.c_str(), id.c_str(), SuggestClosest(id, ids).c_str());
+        LOG_ERR("[Tables] No %s has the ID \"%s\"%s\n", type.c_str(), id.c_str(), SuggestClosest(id, GetIDs(type)).c_str());
     }
 
     // Only looks for the word, because loading every table can take longer than a frame has

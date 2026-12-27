@@ -174,6 +174,50 @@ TEST_SUITE("Tables") {
         }
     }
 
+    TEST_CASE("A row is also found by the IDs it had before, and it is there once") {
+        Project project;
+        project.Write("a.thebble", s_TireRows + "    C3: { Laps: 3 }\n    Hard: { Laps: 40 }\n  Renamed: { Soft: C4, C4: C3 }\n");
+        project.Write("b.thebble", s_TireRows + "    Rain: { Laps: 7 }\n  Renamed: { Wet: Rain, Slick: Hard }\n");
+        project.Open();
+
+        ErrorLog log;
+        for (const char* id : { "C3", "C4", "Soft" })
+            CHECK(Tables::Get<Kart::Tire>(id).Laps == 3);
+
+        CHECK(Tables::Get<Kart::Tire>("Wet").Laps == 7);
+        CHECK(Tables::Get<Kart::Tire>("Slick").Laps == 40);
+        CHECK(Tables::Exists<Kart::Tire>("Soft"));
+        CHECK(Tables::GetAll<Kart::Tire>().size() == 3);
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("Two tables that rename one ID to different rows are an error, and the first one counts") {
+        Project project;
+        project.Write("a.thebble", s_TireRows + "    C3: { Laps: 3 }\n  Renamed: { Soft: C3, Hard: C3 }\n");
+        project.Write("b.thebble", s_TireRows + "    C4: { Laps: 4 }\n  Renamed: { Soft: C4, Hard: Medium, Medium: C3 }\n");
+        project.Open();
+
+        ErrorLog log;
+        CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 3);
+        CHECK(Tables::Get<Kart::Tire>("Hard").Laps == 3);
+        CheckOnly(log, "The Kart.Tire Soft is renamed to C3 in one table and to C4 in another. The first one is used");
+    }
+
+    TEST_CASE("A new ID that no row has, a circle, and an old ID that a row still has are errors") {
+        Project project;
+        project.Write("Tires.thebble", s_TireRows + "    Soft: { Laps: 1 }\n    Hard: { Laps: 40 }\n  Renamed: { Old: Hrad, A: B, B: A, Soft: Hard }\n");
+        project.Open();
+
+        ErrorLog log;
+        CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 1);
+        CHECK_FALSE(Tables::Exists<Kart::Tire>("Old"));
+        CHECK_FALSE(Tables::Exists<Kart::Tire>("A"));
+        REQUIRE(log.Errors.size() == 4);
+        CHECK(log.Errors[0].find("The Kart.Tire A is renamed to B, but no row has that ID") != std::string::npos);
+        CHECK(log.Errors[2].find("The Kart.Tire Old is renamed to Hrad, but no row has that ID. Did you mean Hard?") != std::string::npos);
+        CHECK(log.Errors[3].find("The Kart.Tire Soft is renamed to Hard, but a row still has the old ID. That row is used") != std::string::npos);
+    }
+
     TEST_CASE("A type without a table is one error with the closest one") {
         Project project;
         project.Write("Tires.thebble", "  Row: Kart::Tire\n  Rows: { Soft: {} }\n");

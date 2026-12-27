@@ -232,6 +232,9 @@ TEST_SUITE("Dialogue") {
             CHECK(noTable.Loaded->GetSpeakers().GetID().ToString() == id);
         }
 
+        saveCast("{ Smith: {}, Engineer: {} }\n  Renamed: { Smth: Smith }");
+        CHECK(LoadedDialogue("  Speakers: " + castID + lines).Log.Errors.empty());
+
         saveCast("{ Smith: , Engineer: {} }");
         CheckOnly(LoadedDialogue("  Speakers: " + castID + lines).Log, "Smith needs its fields");
         AssetManager::Open(folder / "missing", "raw");
