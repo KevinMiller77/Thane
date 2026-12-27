@@ -54,12 +54,16 @@ namespace Thane {
     THANE_INTERNAL:
         void SetID(const GUID& id);
 
+        void MarkAsNotLoaded() { m_CouldNotBeLoaded = true; }
+        bool CouldNotBeLoaded() const { return m_CouldNotBeLoaded; }
+
     private:
         GUID m_ID = GUID::Generate();
         std::string m_CodeName;
         std::string m_SourcePath;
         std::filesystem::path m_FilePath;
         bool m_Dirty = true;
+        bool m_CouldNotBeLoaded = false;
 
         friend class AssetFile;
     };

@@ -1,10 +1,15 @@
 #include "AssetManager.h"
 
 #include <algorithm>
+#include <map>
 #include <optional>
 #include <set>
+#include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
+
+#include <yaml-cpp/yaml.h>
 
 #include <Asset/AssetFile.h>
 #include <Asset/AssetHandle.h>
@@ -14,6 +19,7 @@
 #include <Core/ThaneCommon.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
+#include <Utils/UsedNames.h>
 
 namespace Thane {
     namespace LocalFiles {
@@ -23,6 +29,10 @@ namespace Thane {
         constexpr char GitIgnore[] = ".gitignore";
         constexpr char IgnoreAll[] = "*\n";
     }
+
+    Str( Data );
+
+    static constexpr char s_NotInFileNames[] = "/\\:*?\"<>|";
 
     LogStr( NeededByFile, ", needed by " );
 
@@ -35,6 +45,8 @@ namespace Thane {
         std::vector<std::string> FilesBeingRead;
 
         std::unordered_map<GUID, size_t> HashesSavedByCode;
+        std::unordered_set<GUID> BeingSaved;
+        std::map<std::string, std::string> OwnersByPart;
         bool KeepsShippedFiles = false;
     };
 
@@ -73,6 +85,12 @@ namespace Thane {
         std::weak_ptr<Asset>& loaded = s_Data.Loaded[entry.Header.ID];
         if (Ref<Asset> asset = loaded.lock())
             return asset;
+
+        const std::vector<std::string>& reading = s_Data.FilesBeingRead;
+        if (std::find(reading.begin(), reading.end(), entry.Path) != reading.end()) {
+            LOG_ERR("[Asset] %s links back to itself%s, so that link is left out\n", entry.Path.c_str(), NeededBy().c_str());
+            return nullptr;
+        }
 
         s_Data.FilesBeingRead.push_back(entry.Path);
         Ref<Asset> asset = AssetFile::Load(s_Data.Folder / std::filesystem::u8path(entry.Path));
@@ -193,7 +211,100 @@ namespace Thane {
         return saved != s_Data.HashesSavedByCode.end() && other && other != asset && saved->second != HashContent(content);
     }
 
-    static bool SaveFromCode(const Ref<Asset>& asset, const std::string& path) {
+    static std::optional<std::string> FindFieldWithLink(const YAML::Node& data, const std::string& id, const std::string& field = "") {
+        if (data.IsScalar() && data.Scalar() == id)
+            return field;
+
+        for (const auto& item : data) {
+            std::optional<std::string> found = data.IsMap() ? FindFieldWithLink(item.second, id, item.first.Scalar()) : FindFieldWithLink(item, id, field);
+            if (found)
+                return found;
+        }
+
+        return std::nullopt;
+    }
+
+    static void AddNamesOfSavedLinks(const YAML::Node& data, UsedNames& names) {
+        if (data.IsScalar()) {
+            if (const AssetEntry* linked = s_Data.Registry.Find(GUID::FromString(data.Scalar())))
+                names.Add(linked->Header.CodeName);
+        }
+
+        for (const auto& item : data)
+            AddNamesOfSavedLinks(data.IsMap() ? item.second : item, names);
+    }
+
+    static std::string RemoveCharactersNotForFiles(std::string name) {
+        std::erase_if(name, [](char letter) { return (unsigned char)letter <= ' ' || std::string_view(s_NotInFileNames).find(letter) != std::string_view::npos; });
+        return name;
+    }
+
+    static void ReplaceAll(std::string& text, const std::string& from, const std::string& to) {
+        for (size_t at = text.find(from); at != std::string::npos; at = text.find(from, at + to.size()))
+            text.replace(at, from.size(), to);
+    }
+
+    static bool SaveFromCode(const Ref<Asset>& asset, const std::string& path, bool& isAnyWritten);
+
+    static bool SavePart(const Ref<Asset>& part, const std::string& ownerPath, bool& isAnyWritten) {
+        std::filesystem::path folder = std::filesystem::u8path(ownerPath).parent_path();
+        std::string path = (folder / std::filesystem::u8path(part->GetCodeName() + part->GetExtension())).generic_u8string();
+
+        std::string problem;
+        if (s_Data.BeingSaved.count(part->GetID()) > 0)
+            problem = " that links back to it";
+        else if (part->CouldNotBeLoaded())
+            problem = " that couldn't be loaded";
+        else if (path == ownerPath)
+            problem = " with the same name. Give that one another name";
+        else if (const std::string& owner = s_Data.OwnersByPart.insert({ path, ownerPath }).first->second; owner != ownerPath)
+            problem = " called " + part->GetCodeName() + ", and so does " + owner + ". Give one of them a name of its own";
+
+        if (!problem.empty()) {
+            LOG_ERR("[Asset] Couldn't save %s, because it uses a %s%s\n", ownerPath.c_str(), part->GetTypeName(), problem.c_str());
+            return false;
+        }
+
+        return SaveFromCode(part, path, isAnyWritten);
+    }
+
+    // What an asset links to is saved beside it, such as PlayerMovesIdle for the sequence Idle of PlayerMoves
+    static std::optional<AssetContent> SavePartsAndGetContent(const Asset& owner, const std::string& path, bool& isAnyWritten) {
+        UnsavedLinks links;
+        std::optional<AssetContent> content = AssetFile::GetContent(owner);
+        if (!content || links.GetAssets().empty())
+            return content;
+
+        const YAML::Node data = YAML::Load(content->Text)[Str::Data];
+        UsedNames names;
+        names.Add(owner.GetCodeName());
+        AddNamesOfSavedLinks(data, names);
+        for (const Ref<Asset>& part : links.GetAssets())
+            names.Add(part->GetCodeName());
+
+        for (const Ref<Asset>& part : links.GetAssets()) {
+            GUID ownID = part->GetID();
+            std::string ownName = part->GetCodeName();
+            if (ownName.empty()) {
+                std::string field = FindFieldWithLink(data, ownID.ToString()).value_or(part->GetTypeName());
+                part->SetCodeName(names.FindFree(RemoveCharactersNotForFiles(owner.GetCodeName() + field), part->GetTypeName()));
+                names.Add(part->GetCodeName());
+            }
+
+            if (SavePart(part, path, isAnyWritten)) {
+                ReplaceAll(content->Text, ownID.ToString(), part->GetID().ToString());
+                continue;
+            }
+
+            part->SetCodeName(ownName);
+            if (!s_Data.KeepsShippedFiles)
+                return std::nullopt;
+        }
+
+        return content;
+    }
+
+    static bool SaveWithParts(const Ref<Asset>& asset, const std::string& path, bool& isAnyWritten) {
         if (!TakeSavedID(asset, path))
             return false;
 
@@ -201,7 +312,9 @@ namespace Thane {
         if (!IsFreePlace(entry))
             return false;
 
-        std::optional<AssetContent> content = GetContentWithSavedLinks(*asset, path);
+        s_Data.BeingSaved.insert(entry.Header.ID);
+        std::optional<AssetContent> content = SavePartsAndGetContent(*asset, path, isAnyWritten);
+        s_Data.BeingSaved.erase(entry.Header.ID);
         if (!content)
             return false;
 
@@ -217,7 +330,7 @@ namespace Thane {
 
             if (result == AssetSaveResult::Written) {
                 LOG_INF("[Asset] Saved %s\n", path.c_str());
-                s_Data.Registry.SaveIndex();
+                isAnyWritten = true;
             }
         }
 
@@ -225,6 +338,26 @@ namespace Thane {
         s_Data.HashesSavedByCode[asset->GetID()] = HashContent(*content);
 
         return true;
+    }
+
+    static bool SaveFromCode(const Ref<Asset>& asset, const std::string& path, bool& isAnyWritten) {
+        if (!CanBeSavedAt(*asset, path))
+            return false;
+
+        GUID ownID = asset->GetID();
+        std::string ownName = asset->GetCodeName();
+
+        std::filesystem::path relative = std::filesystem::u8path(path).lexically_normal();
+        if (ownName.empty())
+            asset->SetCodeName(relative.stem().u8string());
+
+        if (SaveWithParts(asset, relative.generic_u8string(), isAnyWritten))
+            return true;
+
+        asset->SetID(ownID);
+        asset->SetCodeName(ownName);
+
+        return false;
     }
 
     static std::optional<FileStamp> GetFileStamp(const std::filesystem::path& file) {
@@ -496,23 +629,16 @@ namespace Thane {
     }
 
     bool AssetManager::Save(const Ref<Asset>& asset, const std::string& path) {
-        if (!CanBeSavedAt(*asset, path))
-            return false;
+        bool isAnyWritten = false;
+        bool isSaved = SaveFromCode(asset, path, isAnyWritten);
+        if (isAnyWritten)
+            s_Data.Registry.SaveIndex();
 
-        GUID ownID = asset->GetID();
-        std::string ownName = asset->GetCodeName();
+        return isSaved;
+    }
 
-        std::filesystem::path relative = std::filesystem::u8path(path).lexically_normal();
-        if (ownName.empty())
-            asset->SetCodeName(relative.stem().u8string());
-
-        if (SaveFromCode(asset, relative.generic_u8string()))
-            return true;
-
-        asset->SetID(ownID);
-        asset->SetCodeName(ownName);
-
-        return false;
+    void AssetManager::MarkAsNotLoaded(Asset& asset) {
+        asset.MarkAsNotLoaded();
     }
 
     void AssetManager::KeepShippedFiles() {
@@ -520,7 +646,7 @@ namespace Thane {
     }
 
     bool AssetManager::HasFile(const Asset& asset) {
-        return s_Data.Registry.Find(asset.GetID()) != nullptr;
+        return s_Data.Registry.Find(asset.GetID()) && s_Data.BeingSaved.count(asset.GetID()) == 0;
     }
 
     bool AssetManager::Copy(const std::string& from, const std::string& to) {

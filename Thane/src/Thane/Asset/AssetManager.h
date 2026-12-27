@@ -51,11 +51,18 @@ namespace Thane {
         static Ref<Asset> LoadByID(const std::string& type, const GUID& id);
         static bool Exists(const std::string& type, const std::string& codeName);
         static bool Exists(const std::string& type, const GUID& id);
+        static void MarkAsNotLoaded(Asset& asset);
 
         template<typename T>
         static Ref<T> OrEmpty(const Ref<Asset>& asset) {
             Ref<T> typed = std::dynamic_pointer_cast<T>(asset);
-            return typed ? typed : CreateRef<T>();
+            if (typed)
+                return typed;
+
+            Ref<T> empty = CreateRef<T>();
+            MarkAsNotLoaded(*empty);
+
+            return empty;
         }
     };
 }
