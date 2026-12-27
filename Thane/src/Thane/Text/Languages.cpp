@@ -27,6 +27,7 @@ namespace Thane {
     LogStr( SameSigns, " has the same sign as DecimalPoint and as Thousands, so 1.500 could be two numbers" );
 
     static constexpr char s_InEachCode[] = "abcdefghijklmnopqrstuvwxyz0123456789-";
+    static constexpr char s_Digits[]     = "0123456789";
 
     struct OtherCodes {
         std::string_view Code;
@@ -82,19 +83,47 @@ namespace Thane {
         return std::nullopt;
     }
 
+    // A region has two letters or three digits. zh-Hant has none, because Hant is how it is written
+    static std::string RemoveRegion(const std::string& code) {
+        const size_t lastPart = code.rfind('-');
+        if (lastPart == std::string::npos)
+            return code;
+
+        const std::string part = code.substr(lastPart + 1);
+        const bool isRegion = part.size() == 2 || (part.size() == 3 && part.find_first_not_of(s_Digits) == std::string::npos);
+
+        return isRegion ? code.substr(0, lastPart) : code;
+    }
+
     // zh-TW looks for zh-Hant-TW, then zh-Hant, then zh. In the project, zh-TW counts as each of the first two
-    static size_t FindStartLanguage(const std::vector<Language>& languages, const std::string& computerLanguage) {
+    static std::optional<size_t> FindSameOrBroader(const std::vector<Language>& languages, const std::string& computerLanguage) {
         if (const std::optional<size_t> exact = FindIndexByCode(languages, computerLanguage))
-            return *exact;
+            return exact;
 
         for (std::string code(FindOtherCodes(ToLowercase(computerLanguage)).InFull); !code.empty(); code = FindBroaderCode(code)) {
             if (const std::optional<size_t> found = FindIndexWhere(languages, [&](const std::string& known) { return FindOtherCodes(known).InFull == code; }))
-                return *found;
+                return found;
             if (const std::optional<size_t> found = FindIndexCountingAs(languages, code))
-                return *found;
+                return found;
         }
 
-        return 0;
+        return std::nullopt;
+    }
+
+    // If there is none, another region counts, so en-GB takes en-US
+    static std::optional<size_t> FindClosestTo(const std::vector<Language>& languages, const std::string& computerLanguage) {
+        if (const std::optional<size_t> found = FindSameOrBroader(languages, computerLanguage))
+            return found;
+
+        std::vector<Language> withoutRegion = languages;
+        for (Language& language : withoutRegion)
+            language.Code = RemoveRegion(std::string(FindOtherCodes(ToLowercase(language.Code)).InFull));
+
+        return FindSameOrBroader(withoutRegion, computerLanguage);
+    }
+
+    static size_t FindStartLanguage(const std::vector<Language>& languages, const std::string& computerLanguage) {
+        return FindClosestTo(languages, computerLanguage).value_or(0);
     }
 
     std::vector<std::string> Languages::FindProblems(const std::vector<Language>& languages) {

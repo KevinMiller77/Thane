@@ -74,6 +74,25 @@ TEST_SUITE("Languages") {
         Languages::Use({}, "");
     }
 
+    TEST_CASE("Another region of the computer's language comes before the main language, but not another way to write it") {
+        const std::pair<const char*, std::pair<std::vector<std::string>, const char*>> starts[] = {
+            { "en-GB", { { "de", "en-US" }, "en-US" } }, { "en-GB", { { "de", "en-US", "en" }, "en" } }, { "en-GB", { { "de", "en-US", "en-GB" }, "en-GB" } },
+            { "en", { { "de", "en-US", "en-AU" }, "en-US" } }, { "es-MX", { { "de", "es-419", "es-ES" }, "es-419" } }, { "es", { { "de", "es-419" }, "es-419" } },
+            { "nb-NO", { { "de", "no-NO" }, "no-NO" } }, { "nn-NO", { { "de", "nb-NO" }, "nb-NO" } }, { "no", { { "de", "nn-NO", "nb-NO" }, "nb-NO" } }, { "sr-Latn-RS", { { "de", "sr-Latn-BA" }, "sr-Latn-BA" } }, { "sr-Latn-RS", { { "de", "sr-Cyrl-RS" }, "de" } },
+            { "zh-TW", { { "de", "zh-CN" }, "de" } }, { "zh-HK", { { "de", "zh-CN", "zh-Hant-TW" }, "zh-Hant-TW" } }, { "fr-CA", { { "de", "en-CA" }, "de" } }
+        };
+        for (const auto& [computer, projectAndStart] : starts) {
+            CAPTURE(computer);
+            std::vector<Language> languages;
+            for (const std::string& code : projectAndStart.first)
+                languages.push_back({ code, code });
+
+            REQUIRE(Languages::Use(languages, computer));
+            CHECK(Languages::GetCurrent().Code == projectAndStart.second);
+        }
+        Languages::Use({}, "");
+    }
+
     TEST_CASE("The name of a locale becomes the code of a language") {
         const std::pair<const char*, const char*> locales[] = {
             { "pt_BR.UTF-8", "pt-BR" }, { "de_DE@euro", "de-DE" }, { "zh_TW", "zh-TW" }, { "fr", "fr" }, { "C.UTF-8", "C" }, { "", "" }
