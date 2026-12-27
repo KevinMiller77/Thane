@@ -67,4 +67,20 @@ namespace Thane {
 
         return found;
     }
+
+    // Those of pictures that an animation has passed come first, so they are left out here
+    std::vector<ConvexShape2D> PlacedShape2D::FindShownPiecesNear(const AABB2D& area) const {
+        std::vector<ConvexShape2D> found = FindPiecesNear(area);
+        found.erase(found.begin(), found.begin() + PassedPieces);
+
+        return found;
+    }
+
+    PlacedShape2D PlacedShape2D::GetEarliest() const {
+        PlacedShape2D earliest = *this;
+        if (PassedPieces > 0)
+            earliest.Pieces.resize(EarliestPieces);
+
+        return earliest;
+    }
 }

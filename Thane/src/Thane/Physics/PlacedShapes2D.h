@@ -67,6 +67,8 @@ namespace Thane {
             std::string Tag;
 
             std::vector<ConvexShape2D> Pieces;
+            size_t EarliestPieces = 0;
+            size_t PassedPieces = 0;
         };
 
         template<typename T>

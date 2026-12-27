@@ -247,17 +247,24 @@ namespace Thane {
             pictures.push_back(source.Shown);
 
         std::vector<SplitShape> shapes;
-        for (const auto& [picture, flipX] : pictures) {
+        for (size_t i = 0; i < pictures.size(); i++) {
+            const auto& [picture, flipX] = pictures[i];
             for (const Collider2D& drawn : picture->GetColliders()) {
                 if (!drawn.Enabled)
                     continue;
 
                 auto shape = std::find_if(shapes.begin(), shapes.end(), [&](const SplitShape& other) { return other.Name == drawn.Name && other.Tag == drawn.Tag; });
-                if (shape == shapes.end())
+                bool isNew = shape == shapes.end();
+                if (isNew)
                     shape = shapes.insert(shape, { drawn.Name, drawn.Tag });
 
                 for (const ConvexShape2D& piece : ConvexShape2D::Split(GetInWorldUnits(drawn, *picture, flipX, source.FlipY).Shape))
                     shape->Pieces.push_back(piece);
+
+                if (isNew)
+                    shape->EarliestPieces = shape->Pieces.size();
+                if (i < source.Passed.size())
+                    shape->PassedPieces = shape->Pieces.size();
             }
         }
 
@@ -298,6 +305,8 @@ namespace Thane {
             return;
 
         shape->LocalPieces = added.Pieces;
+        shape->EarliestPieces = added.EarliestPieces;
+        shape->PassedPieces = added.PassedPieces;
         shape->Place(collider.World);
         shapes.push_back(*shape);
     }

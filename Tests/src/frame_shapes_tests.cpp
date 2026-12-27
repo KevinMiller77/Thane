@@ -25,6 +25,8 @@ namespace {
     protected:
         void OnOverlapBegin(const Contact2D& contact) override { s_Heard.push_back((contact.AlreadyInside ? "appeared " : "begin ") + contact.OtherCollider); }
         void OnOverlapEnd(const Contact2D& contact) override { s_Heard.push_back("end " + contact.OtherCollider); }
+        void OnContactBegin(const Contact2D& contact) override { s_Heard.push_back("blocked by " + contact.OtherCollider); }
+        void OnContactEnd(const Contact2D& contact) override { s_Heard.push_back("free of " + contact.OtherCollider); }
     };
 
     void AddPicture(Flipbook& book, const Ref<TileSet>& tiles) {
@@ -243,6 +245,26 @@ TEST_SUITE("Shapes on frames") {
         CHECK(arena.StepAndHear() == Heard { "end Blade", "end Blade" });
     }
 
+    TEST_CASE("AlreadyInside is only set if the earliest picture touches, as on a fast computer") {
+        for (int updates : { 1, 3 }) {
+            CAPTURE(updates);
+            Arena arena;
+            Ref<Flipbook> book = BookWithBlade(4, { 2 });
+            book->AddCollider(1, { CollisionShape2D::Circle({ 0.0f, 0.0f }, 1.0f), CollisionTags::Trigger, Str::Blade });
+            arena.Add(Sequence(book));
+
+            Heard all;
+            for (int i = 0; i < updates; i++) {
+                arena.UpdateAnimatorsWithoutTextures(3.0f * FrameTime / (float)updates);
+                for (const std::string& heard : arena.StepAndHear())
+                    all.push_back(heard);
+            }
+
+            REQUIRE_FALSE(all.empty());
+            CHECK(all[0] == "begin Blade");
+        }
+    }
+
     TEST_CASE("A swing that a script plays counts from its first frame, in the direction it is shown") {
         Arena arena;
         Entity hero = arena.Add(Sequence(BookWithBlade(1, {}), true));
@@ -381,6 +403,52 @@ TEST_SUITE("Shapes on frames") {
 
         arena.Area->GetPhysics().Reset();
         CHECK(arena.StepAndHear() == Heard());
+    }
+
+    TEST_CASE("A skipped solid shape touches, but only the shown one blocks") {
+        Arena arena;
+        Ref<Flipbook> closing = BookWithBlade(5, {});
+        auto addDoor = [&](uint32_t frame, float left) { closing->AddCollider(frame, { CollisionShape2D::Box({ left, 0.0f }, { 24.0f, 32.0f }), CollisionTags::Solid, Str::Door }); };
+
+        SUBCASE("On one side") {
+            addDoor(1, 20.0f);
+        }
+        SUBCASE("Over the mover, from one side to the other") {
+            addDoor(1, 12.0f);
+            addDoor(2, 36.0f);
+            addDoor(3, 60.0f);
+        }
+        SUBCASE("The last one stays") {
+            addDoor(2, 36.0f);
+            addDoor(4, 20.0f);
+            arena.Add(Sequence(closing));
+            arena.UpdateAnimatorsWithoutTextures(4.0f * FrameTime);
+            CHECK(arena.StepAndHear() == Heard { "blocked by Door" });
+            CHECK(arena.GetMonsterX() == doctest::Approx(1.125f).epsilon(0.02));
+            return;
+        }
+
+        arena.Add(Sequence(closing));
+        arena.UpdateAnimatorsWithoutTextures(4.0f * FrameTime);
+        CHECK(arena.StepAndHear() == Heard { "blocked by Door" });
+        CHECK(arena.GetMonsterX() == 1.0f);
+        CHECK(arena.StepAndHear() == Heard { "free of Door" });
+    }
+
+    TEST_CASE("A skipped shape of a mover doesn't push it out of a wall") {
+        Arena arena;
+        Ref<Flipbook> book = BookWithBlade(3, {});
+        book->AddCollider(1, { RightOfPicture, CollisionTags::Body });
+        Entity hero = arena.Add(Sequence(book), { 0.0f, 5.0f });
+        hero.AddComponent<MoverComponent2D>();
+        hero.AddComponent<NativeScriptComponent>().Bind<TouchListener>();
+        Entity wall = arena.Area->CreateEntity("Wall");
+        wall.GetComponent<TransformComponent>().Translation = { 1.5f, 5.0f, 0.0f };
+        wall.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.3f), CollisionTags::Solid, Str::Door });
+
+        arena.UpdateAnimatorsWithoutTextures(2.0f * FrameTime);
+        CHECK(arena.StepAndHear() == Heard { "blocked by Door" });
+        CHECK(hero.GetComponent<TransformComponent>().Translation.X == 0.0f);
     }
 
     TEST_CASE("A question between two steps doesn't end a touch that goes on") {

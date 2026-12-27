@@ -151,6 +151,7 @@ namespace Thane {
         m_Shapes.Refresh();
 
         TouchMap alreadyInside = FindTouches(m_Shapes.GetArrived());
+        std::erase_if(alreadyInside, [&](const auto& touch) { return !TouchInTheirEarliestPictures(touch.first); });
 
         m_MetOnTheWay.clear();
         m_WalkedInStep = 0.0f;
@@ -298,6 +299,7 @@ namespace Thane {
             m_Shapes.RefreshCollider(part);
     }
 
+    // Without the pictures an animation has passed. Walls in several places at once would push a mover back and forth
     std::vector<BlockingPair2D> PhysicsWorld2D::FindBlockingPairs(const std::vector<uint32_t>& shapes, float reach) const {
         std::vector<BlockingPair2D> pairs;
         for (uint32_t id : shapes) {
@@ -306,8 +308,8 @@ namespace Thane {
                 if (nearby->Owner == shape.Owner || CollisionTags::GetCurrent().GetAnswer(shape.Tag, nearby->Tag) != CollisionAnswer::Block)
                     continue;
 
-                for (const ConvexShape2D& own : shape.FindPiecesNear(nearby->Bounds.GetGrown(reach))) {
-                    for (const ConvexShape2D& wall : nearby->FindPiecesNear(own.GetBounds().GetGrown(reach)))
+                for (const ConvexShape2D& own : shape.FindShownPiecesNear(nearby->Bounds.GetGrown(reach))) {
+                    for (const ConvexShape2D& wall : nearby->FindShownPiecesNear(own.GetBounds().GetGrown(reach)))
                         pairs.push_back({ own, wall });
                 }
             }
@@ -331,6 +333,15 @@ namespace Thane {
         }
 
         return touches;
+    }
+
+    bool PhysicsWorld2D::TouchInTheirEarliestPictures(const ShapePair& pair) const {
+        const PlacedShape2D& first = m_Shapes.Get(pair.first);
+        const PlacedShape2D& second = m_Shapes.Get(pair.second);
+        if (first.PassedPieces == 0 && second.PassedPieces == 0)
+            return true;
+
+        return FindTouch(first.GetEarliest(), second.GetEarliest()).has_value();
     }
 
     std::optional<PhysicsWorld2D::Touch> PhysicsWorld2D::FindTouch(const PlacedShape2D& first, const PlacedShape2D& second) const {

@@ -22,6 +22,9 @@ namespace Thane {
         std::vector<ConvexShape2D> LocalPieces;
         std::vector<ConvexShape2D> Pieces;
 
+        size_t EarliestPieces = 0;
+        size_t PassedPieces = 0;
+
         // Set for a tile map, which has no pieces of its own
         Ref<TileShapes2D> Tiles;
 
@@ -31,5 +34,7 @@ namespace Thane {
         void Place(const TransformComponent& world);
 
         std::vector<ConvexShape2D> FindPiecesNear(const AABB2D& area) const;
+        std::vector<ConvexShape2D> FindShownPiecesNear(const AABB2D& area) const;
+        PlacedShape2D GetEarliest() const;
     };
 }
