@@ -224,6 +224,95 @@ TEST_SUITE("Moves in a sequence") {
         }
     }
 
+    TEST_CASE("A script that removes itself in OnPoint or OnBlocked of its own move doesn't end the sequence. If it wasn't there yet, that is a warning") {
+        struct Leaving {
+            std::function<void(Watch&, Sequence&, Entity, const std::function<void()>&)> AddMove;
+            size_t WarningCount;
+        };
+        const Vec3f middle(0.5f, 0.0f, 0.0f), distant(8.0f, 0.0f, 0.0f);
+        const std::vector<Leaving> cases = {
+            { [&](Watch& watch, Sequence& tour, Entity visitor, const std::function<void()>& leave) {
+                tour.MoveAlong(visitor, Path({ {}, middle }), { .Speed = 4.0f, .OnPoint = [leave](int) { leave(); } });
+            }, 0 },
+            { [&](Watch& watch, Sequence& tour, Entity visitor, const std::function<void()>& leave) {
+                tour.MoveAlong(visitor, Path({ {}, middle, distant }), { .Speed = 4.0f, .OnPoint = [leave](int) { leave(); } });
+            }, 1 },
+            { [&](Watch& watch, Sequence& tour, Entity visitor, const std::function<void()>& leave) {
+                watch.AddWall({ 2.0f, 0.0f, 0.0f }, { 1.0f, 8.0f });
+                tour.MoveTo(visitor, distant, { .Speed = 4.0f, .OnBlocked = leave, .BlockedAfter = Step });
+            }, 1 },
+            { [&](Watch& watch, Sequence& tour, Entity visitor, const std::function<void()>& leave) {
+                Entity ship = watch.Add({}, "Ship");
+                ship.AddComponent<PathComponent>(Path({ {}, distant }));
+                watch.Area->After(4.0f * Step, [&watch, ship] { watch.Area->RemoveEntity(ship); });
+                tour.MoveAlong(visitor, ship.GetComponent<PathComponent>().GetPath(), { .Speed = 4.0f, .OnBlocked = leave });
+            }, 1 }
+        };
+
+        for (size_t i = 0; i < cases.size(); i++) {
+            for (int steps : { 1, 2 }) {
+                for (bool isTogether : { false, true }) {
+                    CAPTURE(i);
+                    CAPTURE(steps);
+                    CAPTURE(isTogether);
+                    Watch watch;
+                    Entity visitor = watch.AddMover({}), guard = watch.Add({});
+                    Sequence tour = watch.Area->StartSequence().Wait(Step);
+                    visitor.AddComponent<NativeScriptComponent>().Bind<Visitor>();
+                    watch.Run(1);
+                    bool hasAdded = false;
+                    visitor.GetScript<Visitor>()->OnEachUpdate = [&] {
+                        if (std::exchange(hasAdded, true))
+                            return;
+
+                        const std::function<void()> leave = [&] { watch.Area->RemoveEntity(visitor); };
+                        if (isTogether)
+                            tour.Together([&](Sequence& all) { cases[i].AddMove(watch, all, visitor, leave); });
+                        else
+                            cases[i].AddMove(watch, tour, visitor, leave);
+                    };
+                    watch.Area->OnUpdateRuntime(0.0f);
+                    tour.MoveTo(guard, { 0.0f, 0.5f, 0.0f }, { .Speed = 4.0f }).Do(watch.Note('a'));
+
+                    WarningLog warnings;
+                    for (int frame = 0; frame < 20; frame++) {
+                        watch.Run(steps);
+                        watch.Area->OnUpdateRuntime(Step * (float)steps);
+                    }
+                    CHECK_FALSE(visitor.IsValid());
+                    CHECK(watch.Heard == "a");
+                    REQUIRE(warnings.Warnings.size() == cases[i].WarningCount);
+                    if (cases[i].WarningCount > 0)
+                        CHECK(warnings.Warnings[0].find("goes on without this step") != std::string::npos);
+                }
+            }
+        }
+    }
+
+    TEST_CASE("When the script goes while the entity that it moves is on its way, the sequence ends with a warning") {
+        Watch watch;
+        Entity guard = watch.Add({}), visitor = watch.Add({});
+        Sequence tour = watch.Area->StartSequence().Wait(Step);
+        visitor.AddComponent<NativeScriptComponent>().Bind<Visitor>();
+        watch.Run(1);
+        bool hasAdded = false;
+        visitor.GetScript<Visitor>()->OnEachUpdate = [&] {
+            if (!std::exchange(hasAdded, true))
+                tour.MoveTo(guard, { 8.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = [] {} });
+        };
+        watch.Area->OnUpdateRuntime(0.0f);
+        watch.RunFrames(4);
+        CHECK(GetPlace(guard).X > 0.0f);
+        CHECK(tour.IsRunning());
+
+        WarningLog warnings;
+        watch.Area->RemoveEntity(visitor);
+        watch.RunFrames(1);
+        CHECK_FALSE(tour.IsRunning());
+        REQUIRE(warnings.Warnings.size() == 1);
+        CHECK(warnings.Warnings[0].find("ends at step 2 of 2") != std::string::npos);
+    }
+
     TEST_CASE("The frame in which it arrives belongs to the move, also in a Together, but one that ends without it doesn't") {
         for (bool isTogether : { false, true }) {
             CAPTURE(isTogether);
