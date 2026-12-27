@@ -196,6 +196,17 @@ namespace Thane {
         });
     }
 
+    // Until the app closes, and also until the script that gives the function is gone
+    TimeHandle Application::After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options)
+    {
+        return m_TimedCalls.After(seconds, function, options);
+    }
+
+    TimeHandle Application::Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options)
+    {
+        return m_TimedCalls.Every(seconds, function, options);
+    }
+
     float Application::GetFixedAlpha() const
     {
         return AppSteps::GetAlpha();
@@ -216,6 +227,7 @@ namespace Thane {
 
         {
             THN_PROFILE_SCOPE("On Game Update");
+            m_TimedCalls.Update(ts, ts);
             OnAppUpdate(ts);
         }
 
@@ -365,6 +377,7 @@ namespace Thane {
         Saves::Shutdown();
         Scenes::Shutdown();
         Storage::Shutdown();
+        m_TimedCalls.StopAll();
         Tables::Forget();
     }
 

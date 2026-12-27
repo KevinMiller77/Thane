@@ -8,6 +8,7 @@
 #include <Core/ThaneCommon.h>
 #include <Core/Ref.h>
 #include <Core/FramePacer.h>
+#include <Motion/TimedCalls.h>
 #include <Utils/Timer.h>
 #include <Utils/Logging.h>
 #include <ImGui/ImGuiLayer.h>
@@ -104,8 +105,13 @@ namespace Thane{
 
         bool IsRunning() { return running; }
 
+        TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {});
+        TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {});
+
     private:
         static Application* curEngine;
+
+        TimedCalls m_TimedCalls;
 
         void ProcessEvent(Event& e);
         void ReleaseInput();
