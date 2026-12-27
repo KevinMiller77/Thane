@@ -4,6 +4,7 @@
 #include <follow_camera.h>
 #include <pause.h>
 #include <player.h>
+#include <player_animations.h>
 #include <title.h>
 
 using namespace Thane;
@@ -62,6 +63,8 @@ public:
         RegisterTypes<Title::Fade>();
         RegisterTypes<Chest::Lid, Exit::Goal, Exit::Leave>();
         RegisterTypes<Player::EPlayer, Player::MovementInfo, Player::Movement, Player::Animation, Player::Footsteps, Player::Attack, Player::Hands>();
+
+        Player::SaveAnimations();
 
         Scenes::SetTransition(CreateRef<FadeTransition>());
 

@@ -1,13 +1,12 @@
 #include <player.h>
 
 #include <chest.h>
+#include <player_animations.h>
 
 using namespace Thane;
 
 Str( PlayerStateMachine );
 Str( Feet               );
-Str( Speed              );
-Str( Step               );
 
 namespace Player {
     void Movement::OnUpdate(float ts) {
