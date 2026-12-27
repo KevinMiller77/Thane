@@ -16,11 +16,8 @@
 #include <Graphics/Renderer.h>
 #include <Graphics/Renderer2D.h>
 #include <Motion/EntityMoves.h>
-#include <Motion/FollowMove.h>
 #include <Motion/PathComponent.h>
-#include <Motion/PathMove.h>
 #include <Motion/SequenceTask.h>
-#include <Motion/StraightMove.h>
 #include <Physics/PhysicsWorld2D.h>
 #include <Scene/Components.h>
 #include <Scene/Entity.h>
@@ -836,17 +833,17 @@ namespace Thane {
 
 	TimeHandle Scene::MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options)
 	{
-		return m_IsLeft ? TimeHandle() : m_TimedCalls.Move(PathMove::Create(entity, path, options));
+		return m_IsLeft ? TimeHandle() : m_TimedCalls.MoveAlong(entity, path, options);
 	}
 
 	TimeHandle Scene::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options)
 	{
-		return m_IsLeft ? TimeHandle() : m_TimedCalls.Move(StraightMove::Create(entity, place, options));
+		return m_IsLeft ? TimeHandle() : m_TimedCalls.MoveTo(entity, place, options);
 	}
 
 	TimeHandle Scene::Follow(const Entity& entity, const Entity& target, const FollowOptions& options)
 	{
-		return m_IsLeft ? TimeHandle() : m_TimedCalls.Move(FollowMove::Create(entity, target, options));
+		return m_IsLeft ? TimeHandle() : m_TimedCalls.Follow(entity, target, options);
 	}
 
 	Sequence Scene::StartSequence(const SequenceOptions& options)

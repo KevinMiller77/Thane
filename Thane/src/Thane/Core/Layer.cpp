@@ -70,6 +70,18 @@ namespace Thane {
         return StartOwn(Str::Animate, [&](TimedCalls& calls) { return calls.Animate(function, options); });
     }
 
+    TimeHandle Layer::MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options) {
+        return StartOwn(MotionCalls::MoveAlong, [&](TimedCalls& calls) { return calls.MoveAlong(entity, path, options); });
+    }
+
+    TimeHandle Layer::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options) {
+        return StartOwn(MotionCalls::MoveTo, [&](TimedCalls& calls) { return calls.MoveTo(entity, place, options); });
+    }
+
+    TimeHandle Layer::Follow(const Entity& entity, const Entity& target, const FollowOptions& options) {
+        return StartOwn(MotionCalls::Follow, [&](TimedCalls& calls) { return calls.Follow(entity, target, options); });
+    }
+
     // The functions of its steps belong to no script either, although they are given later
     Sequence Layer::StartSequence(const SequenceOptions& options) {
         Sequence sequence;

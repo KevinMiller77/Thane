@@ -214,6 +214,21 @@ namespace Thane {
         return m_TimedCalls.Animate(function, options);
     }
 
+    TimeHandle Application::MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options)
+    {
+        return m_TimedCalls.MoveAlong(entity, path, options);
+    }
+
+    TimeHandle Application::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options)
+    {
+        return m_TimedCalls.MoveTo(entity, place, options);
+    }
+
+    TimeHandle Application::Follow(const Entity& entity, const Entity& target, const FollowOptions& options)
+    {
+        return m_TimedCalls.Follow(entity, target, options);
+    }
+
     Sequence Application::StartSequence(const SequenceOptions& options)
     {
         return m_TimedCalls.StartSequence(options);

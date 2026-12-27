@@ -11,7 +11,10 @@
 
 #include "EntityMoves.h"
 #include "FieldChange.h"
+#include "FollowMove.h"
+#include "PathMove.h"
 #include "SequenceTask.h"
+#include "StraightMove.h"
 
 namespace Thane {
     Str( After   );
@@ -151,12 +154,24 @@ namespace Thane {
     }
 
     // The scene of the entity moves it at each step. It is in this list too, so that it ends with who started it
-    TimeHandle TimedCalls::Move(const Ref<EntityMove>& move) {
+    TimeHandle TimedCalls::Start(const Ref<EntityMove>& move) {
         if (!move || !move->CanStart())
             return {};
 
         move->GetEntity().GetScene()->GetEntityMoves().Add(move);
         return Add(move);
+    }
+
+    TimeHandle TimedCalls::MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options, const Ref<ScriptOwner>& owner) {
+        return Start(PathMove::Create(entity, path, options, owner));
+    }
+
+    TimeHandle TimedCalls::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options, const Ref<ScriptOwner>& owner) {
+        return Start(StraightMove::Create(entity, place, options, owner));
+    }
+
+    TimeHandle TimedCalls::Follow(const Entity& entity, const Entity& target, const FollowOptions& options, const Ref<ScriptOwner>& owner) {
+        return Start(FollowMove::Create(entity, target, options, owner));
     }
 
     Sequence TimedCalls::StartSequence(const SequenceOptions& options) {

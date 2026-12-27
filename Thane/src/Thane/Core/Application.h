@@ -115,6 +115,10 @@ namespace Thane{
             return m_TimedCalls.Change(entity, field, to, options);
         }
 
+        TimeHandle MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);
+        TimeHandle MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options);
+        TimeHandle Follow(const Entity& entity, const Entity& target, const FollowOptions& options);
+
         Sequence StartSequence(const SequenceOptions& options = {});
 
     private:

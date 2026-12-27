@@ -18,7 +18,6 @@
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
 #include <Motion/FieldChanges.h>
-#include <Motion/MoveOptions.h>
 #include <Motion/SpeedChanges.h>
 #include <Motion/TimedCalls.h>
 #include <Utils/UsedNames.h>
@@ -30,7 +29,6 @@ namespace Thane{
     class Material;
     class PhysicsWorld2D;
     class NativeScript;
-    class Path;
     class RememberedEntities;
     struct CameraComponent;
     struct SoundPlayerComponent;

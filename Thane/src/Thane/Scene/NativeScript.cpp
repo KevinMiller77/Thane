@@ -107,6 +107,18 @@ namespace Thane {
         return StartOwn(Str::Animate, [&](TimedCalls& calls) { return calls.Animate(function, options, GetAsOwner()); });
     }
 
+    TimeHandle NativeScript::MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options) {
+        return StartOwn(MotionCalls::MoveAlong, [&](TimedCalls& calls) { return calls.MoveAlong(entity, path, options, GetAsOwner()); });
+    }
+
+    TimeHandle NativeScript::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options) {
+        return StartOwn(MotionCalls::MoveTo, [&](TimedCalls& calls) { return calls.MoveTo(entity, place, options, GetAsOwner()); });
+    }
+
+    TimeHandle NativeScript::Follow(const Entity& entity, const Entity& target, const FollowOptions& options) {
+        return StartOwn(MotionCalls::Follow, [&](TimedCalls& calls) { return calls.Follow(entity, target, options, GetAsOwner()); });
+    }
+
     // The functions of its steps belong to this script too, although they are given later
     Sequence NativeScript::StartSequence(const SequenceOptions& options) {
         Sequence sequence;

@@ -6,9 +6,11 @@
 
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
+#include <Math/Math.h>
 #include <Scene/OwnedFunction.h>
 
 #include "ListedTask.h"
+#include "MoveOptions.h"
 #include "Sequence.h"
 #include "TimeHandle.h"
 #include "ValueChange.h"
@@ -17,6 +19,7 @@ namespace Thane {
     class ComponentChange;
     class Entity;
     class EntityMove;
+    class Path;
     struct SequenceOwner;
 
     struct AfterOptions {
@@ -74,7 +77,9 @@ namespace Thane {
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options, const Ref<ScriptOwner>& owner = nullptr);
-        TimeHandle Move(const Ref<EntityMove>& move);
+        TimeHandle MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options, const Ref<ScriptOwner>& owner = nullptr);
+        TimeHandle MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options, const Ref<ScriptOwner>& owner = nullptr);
+        TimeHandle Follow(const Entity& entity, const Entity& target, const FollowOptions& options, const Ref<ScriptOwner>& owner = nullptr);
         Sequence StartSequence(const SequenceOptions& options = {});
         Sequence StartSequence(const SequenceOptions& options, const SequenceOwner& owner);
         void StopAll();
@@ -86,6 +91,7 @@ namespace Thane {
 
     private:
         TimeHandle Start(const Ref<ComponentChange>& change);
+        TimeHandle Start(const Ref<EntityMove>& move);
         TimeHandle Add(const Ref<ListedTask>& task);
 
         void Run(std::optional<float> seconds, float appSeconds);
