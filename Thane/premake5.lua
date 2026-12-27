@@ -18,6 +18,9 @@ filter "system:macosx"
     linkoptions { "-mmacosx-version-min=14.0" }
     makesettings { "CC = /usr/bin/clang", "CXX = /usr/bin/clang++", "AR = /usr/bin/ar" }
 
+filter { "system:macosx", "configurations:Debug" }
+    defines { "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG" }
+
 filter {}
 
 group "Dependencies"
