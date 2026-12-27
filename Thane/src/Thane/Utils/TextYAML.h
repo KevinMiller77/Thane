@@ -16,6 +16,7 @@ namespace Thane {
     namespace YAMLTags {
         inline constexpr char Text[]   = "tag:yaml.org,2002:str";
         inline constexpr char Quoted[] = "!";
+        inline constexpr char Plain[]  = "?";
     }
 
     inline bool IsMarkedAsText(const YAML::Node& saved) {

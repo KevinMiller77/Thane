@@ -34,7 +34,7 @@ namespace Thane{
         return false;
     }
 
-    static size_t EditDistance(const std::string& from, const std::string& to) {
+    size_t GetEditDistance(const std::string& from, const std::string& to) {
         std::vector<size_t> row(to.size() + 1);
         std::iota(row.begin(), row.end(), 0);
 
@@ -57,7 +57,7 @@ namespace Thane{
         size_t closestDistance = SIZE_MAX;
 
         for (const std::string& candidate : names) {
-            size_t distance = EditDistance(name, candidate);
+            size_t distance = GetEditDistance(name, candidate);
             if (distance < closestDistance) {
                 closest = candidate;
                 closestDistance = distance;

@@ -14,6 +14,7 @@
 #include <Graphics/Mesh.h>
 #include <Prompts/PromptSet.h>
 #include <Scene/SceneAsset.h>
+#include <Text/TextTable.h>
 
 namespace Thane {
     void AssetTypes::RegisterEngineTypes() {
@@ -38,5 +39,7 @@ namespace Thane {
 
         Register<ActionSet>();
         Register<PromptSet>();
+
+        Register<TextTable>();
     }
 }

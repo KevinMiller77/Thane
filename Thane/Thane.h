@@ -54,6 +54,7 @@
 
 #include <Text/Languages.h>
 #include <Text/Text.h>
+#include <Text/TextTable.h>
 
 #include <Utils/Timer.h>
 #include <Utils/Logging.h>
