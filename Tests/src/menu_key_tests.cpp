@@ -41,9 +41,9 @@ TEST_SUITE("Keys in menus") {
         CHECK(game.HasHighlight(game.Menu, "Low"));
 
         game.HoldKey(KeyCode::Enter);
-        CHECK(game.Menu.GetFocus().IsPressed(game.Low));
+        CHECK(game.IsPressedByKey(game.Menu, game.Low));
         game.LetGoOfKey(KeyCode::Enter);
-        CHECK_FALSE(game.Menu.GetFocus().IsPressed(game.Low));
+        CHECK_FALSE(game.IsPressedByKey(game.Menu, game.Low));
         CHECK(game.HighClicks == 1);
         CHECK(game.LowClicks == 1);
 

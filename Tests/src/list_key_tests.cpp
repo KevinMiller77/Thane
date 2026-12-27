@@ -165,7 +165,7 @@ TEST_SUITE("List by keys") {
         REQUIRE(game.IsBackFocused());
 
         SUBCASE("Arrows") { game.PressKey(KeyCode::Up); }
-        SUBCASE("Tab backwards") { game.Menu.GetFocus().GoToPage(false); }
+        SUBCASE("Tab backwards") { game.PressGamepad(GamepadCode::LeftShoulder); }
         game.RunFrame();
         CHECK(game.Focused.back() == 4);
         CHECK_FALSE(game.IsBackFocused());
@@ -223,11 +223,13 @@ TEST_SUITE("List by keys") {
         top.Width = 200.0f;
         top.Height = 40.0f;
         game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        game.PressKey(KeyCode::Up);
+        REQUIRE(game.Menu.GetFocus().Get() == &top);
         game.Saves.ScrollBy({ 0.0f, 9000.0f });
         game.RunFrame(2);
-        game.Menu.GetFocus().Remember(top);
-        game.PressKey(KeyCode::Down, 2);
-        CHECK(game.Focused.back() == 0);
+        game.PressKey(KeyCode::Down);
+        CHECK(game.Focused == std::vector<size_t> { 0, 0 });
         CHECK(game.Saves.GetScrolled().Y == 0.0f);
     }
 
@@ -267,9 +269,8 @@ TEST_SUITE("List by keys") {
         game.PressKey(KeyCode::Down);
         game.Asked = 0;
         game.Total = 9;
-        game.Menu.GetFocus().Move(Side::Top);
+        game.HoldKey(KeyCode::Up);
         CHECK(game.Asked == 8);
-        game.RunFrame();
         CHECK(game.Focused.back() == 8);
     }
 

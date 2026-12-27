@@ -5,6 +5,7 @@
 
 #include "app_frame.h"
 #include "clicked_page.h"
+#include "played_page.h"
 #include "silence.h"
 
 using namespace Thane;
@@ -12,14 +13,9 @@ using namespace Thane;
 namespace {
     using Sounds = std::vector<Ref<Sound>>;
 
-    struct PageWithSounds : ClickedPage {
-        PageWithSounds() {
-            Window.Style = Styles;
-            Start.IsEnabled = [this] { return IsOn; };
-            UISounds::Stop();
-        }
-
-        ~PageWithSounds() { UISounds::Stop(); }
+    struct SoundsOfLooks {
+        SoundsOfLooks() { UISounds::Stop(); }
+        ~SoundsOfLooks() { UISounds::Stop(); }
 
         Sounds TakePlaying() {
             const Sounds playing = UISounds::GetPlaying();
@@ -33,8 +29,22 @@ namespace {
         Ref<Sound> Click = MakeSilence(Folder);
         Ref<Sound> Off = MakeSilence(Folder);
         Ref<UIStyle> Styles = CreateRef<UIStyle>();
+    };
+
+    struct PageWithSounds : ClickedPage, SoundsOfLooks {
+        using SoundsOfLooks::Click;
+
+        PageWithSounds() {
+            Window.Style = Styles;
+            Start.IsEnabled = [this] { return IsOn; };
+        }
+
         Button& Start = Window.Add<Button>("Start");
         bool IsOn = true;
+    };
+
+    struct PlayedSounds : PlayedPage, SoundsOfLooks {
+        PlayedSounds() { Window.Style = Styles; }
     };
 
     class Menu : public AppState {
@@ -161,13 +171,12 @@ TEST_SUITE("Sounds of widgets") {
     }
 
     TEST_CASE("A choice changed by a key sounds like a press on its arrow or tab, and is quiet at its ends") {
-        PageWithSounds page;
+        PlayedSounds page;
         Look arrow, tab;
         arrow.Pressed.Sound = page.Click;
         tab.Pressed.Sound = page.Off;
         page.Styles->SetLook("ChoiceArrow", arrow);
         page.Styles->SetLook("ChoiceTab", tab);
-        page.IsOn = false;
 
         Choice& quality = page.Window.Add<Choice>("Quality");
         quality.Options = { "Low", "High" };
@@ -179,44 +188,32 @@ TEST_SUITE("Sounds of widgets") {
             expected = page.Off;
         }
 
-        ScreenFocus& focus = page.Window.GetFocus();
-        focus.SetActive(true);
-        page.RunFrame();
-        focus.Refresh();
-        ScreenFocus::UseKeys();
-        focus.Move(Side::Right);
-        page.RunFrame();
-        focus.NoteShown();
+        page.RunFrame(3);
         page.TakePlaying();
-        for (Side side : { Side::Left, Side::Right }) {
-            focus.Move(side);
-            CHECK(quality.GetChosen() == (side == Side::Right ? 1 : 0));
+        for (KeyCode key : { KeyCode::Left, KeyCode::Right }) {
+            page.PressKey(key);
+            CHECK(quality.GetChosen() == (key == KeyCode::Right ? 1 : 0));
             CHECK(page.TakePlaying() == Sounds{ expected });
-            focus.Move(side);
+            page.PressKey(key);
             CHECK(page.TakePlaying().empty());
         }
-        ScreenFocus::UseMouse();
     }
 
     TEST_CASE("A widget of a game plays the sound of its look too, and nothing once it is gone") {
-        PageWithSounds page;
+        PlayedSounds page;
         Look look;
         look.Pressed.Sound = page.Click;
         page.Styles->SetLook("Dial", look);
         Dial& dial = page.Window.Add<Dial>();
-        page.RunFrame();
-
-        ScreenFocus& focus = page.Window.GetFocus();
-        focus.SetActive(true);
-        focus.Remember(dial);
-        ScreenFocus::UseKeys();
-        focus.Move(Side::Right);
+        dial.SetName("Dial");
+        page.RunFrame(2);
+        page.PressKey(KeyCode::Right);
         CHECK(page.TakePlaying() == Sounds{ page.Click });
 
         dial.GoesOnTurn = true;
-        focus.Move(Side::Right);
+        page.PressKey(KeyCode::Right);
+        CHECK(page.GetFocused() == "");
         CHECK(page.TakePlaying().empty());
-        ScreenFocus::UseMouse();
     }
 
     TEST_CASE("The look in Style comes first, and what it doesn't say is that of the type") {

@@ -240,18 +240,27 @@ TEST_SUITE("Which menu has the keys") {
 
     TEST_CASE("The highlight is there in the first frame of a menu, and only there") {
         PlayedMenu game;
-        Screen& menu = AddMenu(*game.Push(), "Menu");
-        game.RunFrame(2);
-        game.PressKey(KeyCode::Down);
-        const auto isLit = [](Screen& screen) { return !screen.GetFocus().HasOldLook() && PlayedMenu::HasHighlight(screen, "High"); };
-        CHECK(isLit(menu));
+        Look look;
+        look.Padding = Vec2f();
+        look.Focused.Padding = Vec2f(100.0f, 0.0f);
+        const Ref<UIStyle> style = CreateRef<UIStyle>();
+        style->SetLook("Button", look);
+        const auto addButton = [&](Screen& screen) -> Button& {
+            screen.Style = style;
+            return screen.Add<Button>("Start");
+        };
+        const auto isDrawnLit = [](const Button& button) { return button.GetBox().GetSize().X > 200.0f; };
 
-        const Ref<MenuPage> page = game.Push();
-        Screen& question = AddMenu(*page, "Question");
+        const Button& start = addButton(game.Push()->AddScreen("Menu"));
+        game.RunFrame(2);
+        CHECK_FALSE(isDrawnLit(start));
+        game.PressKey(KeyCode::Down);
+        CHECK(isDrawnLit(start));
+
+        const Button& yes = addButton(game.Push()->AddScreen("Question"));
         game.RunFrame();
-        CHECK(isLit(question));
-        CHECK_FALSE(isLit(menu));
-        CHECK_FALSE(menu.GetFocus().HasOldLook());
+        CHECK(isDrawnLit(yes));
+        CHECK_FALSE(isDrawnLit(start));
     }
 
     TEST_CASE("Without an OnBack, Escape and East stay with the game") {

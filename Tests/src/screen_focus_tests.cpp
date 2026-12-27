@@ -5,18 +5,18 @@
 
 #include <Thane.h>
 
-#include "focused_page.h"
+#include "played_page.h"
 
 using namespace Thane;
 
 TEST_SUITE("Focus on a screen") {
     TEST_CASE("The first one has it, or the one that says so") {
-        FocusedPage page;
+        PlayedPage page;
         page.Window.Add<Label>("Title");
         Button& first = page.AddButton("First", 0.0f, 0.0f);
         Button& second = page.AddButton("Second", 0.0f, 100.0f);
         SUBCASE("The first") {
-            page.RunFrame();
+            page.RunFrame(2);
             CHECK(page.GetFocused() == "First");
             CHECK(page.IsHighlighted(first));
             CHECK_FALSE(page.IsHighlighted(second));
@@ -27,33 +27,34 @@ TEST_SUITE("Focus on a screen") {
         }
         SUBCASE("The one that says so") {
             second.StartsFocused = true;
-            page.RunFrame();
+            page.RunFrame(2);
             CHECK(page.GetFocused() == "Second");
         }
         SUBCASE("The one that says so is off") {
             second.StartsFocused = true;
             second.IsEnabled = false;
-            page.RunFrame();
+            page.RunFrame(2);
             CHECK(page.GetFocused() == "First");
         }
     }
 
     TEST_CASE("Without anything to choose nobody has it, and what comes later gets it") {
-        FocusedPage page;
+        PlayedPage page;
         page.Window.Add<Label>("Title");
-        page.RunFrame();
+        page.RunFrame(2);
         CHECK(page.GetFocused() == "");
 
         page.AddButton("Late", 0.0f, 0.0f);
         CHECK(page.GetFocused() == "");
-        page.RunFrame();
+        page.RunFrame(2);
         CHECK(page.GetFocused() == "Late");
     }
 
     TEST_CASE("When the one that has it goes, the nearest gets it") {
-        ThreeButtons page;
+        PlayedButtons page;
         page.Middle.StartsFocused = true;
-        page.Window.GetFocus().Remember(page.Middle);
+        page.PressKey(KeyCode::Up);
+        CHECK(page.GetFocused() == "Middle");
 
         std::function<void()> bringBack = [] {};
         SUBCASE("Removed") { page.Middle.Remove(); }
@@ -67,76 +68,70 @@ TEST_SUITE("Focus on a screen") {
         }
         SUBCASE("Not to be seen") { page.Middle.Opacity = 0.0f; }
 
-        page.Window.GetFocus().Refresh();
-        CHECK(page.GetFocused() == "Low");
         page.RunFrame();
         CHECK(page.GetFocused() == "Low");
-
         bringBack();
-        page.RunFrame();
+        page.RunFrame(2);
         CHECK(page.GetFocused() == "Low");
     }
 
     TEST_CASE("When the whole part around it goes, the nearest outside gets it, and its place is kept while there is none") {
-        FocusedPage page;
+        PlayedPage page;
         Panel& part = page.Window.Add<Panel>();
         part.Width = part.Height = Size::Fill();
         page.AddButton("Far", 800.0f, 0.0f);
         page.AddButton("Near", 300.0f, 0.0f);
         page.AddButton("Inside", 0.0f, 0.0f, &part);
-        page.RunFrame();
+        page.RunFrame(2);
         CHECK(page.GetFocused() == "Inside");
 
         SUBCASE("Off") { part.IsEnabled = false; }
         SUBCASE("Hidden") { part.IsShown = false; }
         SUBCASE("Removed") { part.Remove(); }
-        page.RunFrame();
+        page.RunFrame(2);
         CHECK(page.GetFocused() == "Near");
 
         page.Window.Clear();
-        page.RunFrame();
+        page.RunFrame(2);
         CHECK(page.GetFocused() == "");
         page.AddButton("New far", 800.0f, 0.0f).StartsFocused = true;
         page.AddButton("New near", 250.0f, 0.0f);
-        page.RunFrame();
+        page.RunFrame(2);
         CHECK(page.GetFocused() == "New near");
     }
 
     TEST_CASE("What is off is reached if it says so") {
-        FocusedPage page;
+        PlayedPage page;
         Button& off = page.AddButton("Off", 0.0f, 0.0f);
         off.IsEnabled = false;
         off.CanFocusWhenOff = true;
         page.AddButton("On", 0.0f, 100.0f);
-        page.RunFrame();
+        page.RunFrame(2);
         CHECK(page.GetFocused() == "Off");
     }
 
-    TEST_CASE("Only the active screen shows it, and each remembers its own") {
-        ThreeButtons menu;
-        menu.Window.GetFocus().Remember(menu.High);
-        menu.Window.GetFocus().SetActive(false);
-        menu.RunFrame();
-        CHECK_FALSE(menu.IsHighlighted(menu.High));
+    TEST_CASE("Only the screen with the keys shows it, and each remembers its own") {
+        PlayedButtons page;
+        page.PressKey(KeyCode::Up);
+        page.PressKey(KeyCode::Up);
+        CHECK(page.IsHighlighted(page.High));
 
-        ThreeButtons question;
-        CHECK(question.IsHighlighted(question.Low));
-        question.Window.GetFocus().SetActive(false);
-        menu.Window.GetFocus().SetActive(true);
-        CHECK(menu.IsHighlighted(menu.High));
-        CHECK_FALSE(question.IsHighlighted(question.Low));
+        Screen& question = page.OpenQuestion();
+        CHECK_FALSE(page.IsHighlighted(page.High));
+        CHECK(page.HasHighlight(question, "Yes"));
+
+        question.Close();
+        page.RunFrame(2);
+        CHECK(page.IsHighlighted(page.High));
     }
 
     TEST_CASE("There is one highlight, that of the mouse or that of the keys") {
-        ThreeButtons page;
-        page.PointAt(page.High);
+        PlayedButtons page;
         CHECK(page.IsHighlighted(page.Low));
-        CHECK_FALSE(page.IsHighlighted(page.High));
-
-        ScreenFocus::UseMouse();
+        page.MoveMouse(page.High);
         CHECK_FALSE(page.IsHighlighted(page.Low));
         CHECK(page.IsHighlighted(page.High));
-        page.PointAt(Vec2f(900.0f, 400.0f));
+        page.MoveMouseAway();
         CHECK_FALSE(page.IsHighlighted(page.High));
     }
 }
