@@ -89,6 +89,7 @@ namespace Thane {
 
         TalkOwner ofTalks = scene->GetTalkOwner();
         ofTalks.Script = GetAsOwner();
+        ofTalks.SecondsPlayed = &scene->m_AppSecondsPlayed;
         start(scene->m_TimedCalls, SequenceOwner { GetAsOwner(), RunningScript::GetOwners(), &scene->m_Speeds, ofTalks });
     }
 

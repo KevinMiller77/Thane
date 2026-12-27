@@ -8,6 +8,8 @@
 #include <Core/AppStates.h>
 #include <Dialogue/Dialogues.h>
 #include <Events/Events.h>
+#include <Scene/NativeScript.h>
+#include <Scene/Scene.h>
 #include <Storage/KnownVariables.h>
 #include <Storage/Storage.h>
 #include <Utils/Logging.h>
@@ -85,13 +87,19 @@ namespace Thane {
             m_Line.SpeakerEntity = {};
     }
 
-    // What the owner has played since the last frame, so it is slower or stands still with it. The app has no such count
+    // What the owner has played since the last frame, so it is slower or stands still with it. The app has no such count.
+    // That of a script is the app's time outside of a pause, and its entity can have a speed of its own
     float RunningTalk::TakeSecondsOfOwner(float appSeconds) {
         if (m_UsesAppTime || !m_Owner.SecondsPlayed)
             return appSeconds;
 
         const double before = std::exchange(m_SecondsPlayed, *m_Owner.SecondsPlayed);
-        return (float)(m_SecondsPlayed - before);
+        const float seconds = (float)(m_SecondsPlayed - before);
+        if (!m_Owner.Script || !m_Owner.Script->IsThere())
+            return seconds;
+
+        const NativeScript& script = *m_Owner.Script->Script;
+        return seconds * script.GetScene()->GetEntitySpeeds().Get(script.GetEntity());
     }
 
     // At the end of its time it goes on as if no answer was there, because none was picked

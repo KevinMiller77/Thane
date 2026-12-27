@@ -25,6 +25,7 @@ namespace {
     public:
         Talk Play(const Ref<Dialogue>& dialogue) { return StartDialogue(dialogue); }
         Talk Play(const std::string& name) { return StartDialogue(name); }
+        void PlayInSequence(const Ref<Dialogue>& dialogue) { StartSequence().Talk(dialogue); }
     };
 
     struct Game {
@@ -150,6 +151,51 @@ TEST_SUITE("Talk time") {
         }
 
         AssetManager::Open(folder / "missing", "raw");
+    }
+
+    TEST_CASE("One of a script follows the speed of its entity, as its timers do") {
+        Game game;
+        Entity parent = Scenes::GetCurrent()->CreateEntity("Car");
+        Entity entity = Scenes::GetCurrent()->CreateEntity("Radio");
+        entity.SetParent(parent);
+        entity.AddComponent<NativeScriptComponent>().Bind<Radio>();
+        parent.AddComponent<SpeedComponent>(0.5f);
+        game.RunFrame(0.5f);
+
+        const Talk slow = entity.GetScript<Radio>()->Play(MakeRadio());
+        const Talk ofScene = Scenes::GetCurrent()->StartDialogue(MakeRadio());
+        game.RunFrame(0.5f);
+        game.RunFrame(0.5f);
+        CHECK(slow.GetSecondsLeft() == 0.75f);
+        CHECK(ofScene.GetSecondsLeft() == 0.5f);
+
+        parent.GetComponent<SpeedComponent>().Speed = 0.0f;
+        game.RunFrame(0.5f);
+        CHECK(slow.GetSecondsLeft() == 0.75f);
+
+        parent.GetComponent<SpeedComponent>().Speed = 1.0f;
+        parent.GetComponent<SpeedComponent>().IgnoresSceneSpeed = true;
+        Scenes::GetCurrent()->ChangeSpeed(0.0f);
+        game.RunFrame(0.5f);
+        CHECK(slow.GetSecondsLeft() == 0.25f);
+
+        Game::Push(true);
+        game.RunFrame(0.5f);
+        CHECK(slow.GetSecondsLeft() == 0.25f);
+    }
+
+    TEST_CASE("Also one in a sequence of the script") {
+        Game game;
+        Entity entity = Scenes::GetCurrent()->CreateEntity("Radio");
+        entity.AddComponent<NativeScriptComponent>().Bind<Radio>();
+        entity.AddComponent<SpeedComponent>().IgnoresSceneSpeed = true;
+        game.RunFrame(0.5f);
+
+        entity.GetScript<Radio>()->PlayInSequence(MakeRadio());
+        game.RunFrame(0.5f);
+        Scenes::GetCurrent()->ChangeSpeed(0.0f);
+        CHECK(game.RunFrame(0.5f).empty());
+        CHECK(game.RunFrame(0.5f) == "B ");
     }
 
     TEST_CASE("Answers have their time and not that of the line, and then none is picked") {

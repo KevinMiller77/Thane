@@ -213,6 +213,7 @@ namespace Thane{
         bool m_IsPaused = false;
         std::vector<std::weak_ptr<SoundPlayer>> m_PausedSounds;
         double m_SecondsPlayed = 0.0;
+        double m_AppSecondsPlayed = 0.0;
         FixedSteps m_Steps;
 
         SpeedChanges m_Speeds;

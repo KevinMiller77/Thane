@@ -1045,6 +1045,7 @@ namespace Thane {
 
 		const float ts = appSeconds * m_FrameSpeed;
 		m_SecondsPlayed += ts;
+		m_AppSecondsPlayed += appSeconds;
 		MatchWindowSize();
 
 		m_Physics->BeginFrame(appSeconds * m_EntitySpeeds.GetOfSteps(), GetFixedAlpha());
