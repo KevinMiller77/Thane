@@ -104,6 +104,7 @@ namespace Thane {
         const TalkFrame& GetPartFrame() const;
 
         void BeginAt(const TalkPlace& place);
+        void BeginPartAgain(const TalkPlaceLevel& level, const std::optional<TalkFrame>& frame, const std::vector<TalkFrame>& start);
         std::optional<TalkFrame> FindFrame(const TalkPlaceLevel& level);
 
         void End(bool wasStopped);

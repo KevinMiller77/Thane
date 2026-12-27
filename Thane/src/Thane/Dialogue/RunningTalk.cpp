@@ -666,16 +666,20 @@ namespace Thane {
         return frame;
     }
 
-    // From the lowest level up, so each one finds its step in the one below
+    // From the lowest level up, so each one finds its step in the one below. If one is gone, all above it is gone too
     void RunningTalk::BeginAt(const TalkPlace& place) {
+        if (place.Dialogue != m_Name) {
+            LOG_ERR("[Dialogue] The place is one of %s, so %s begins at its start\n", place.Dialogue.c_str(), m_Name.c_str());
+            return;
+        }
+
         const std::vector<TalkFrame> start = std::exchange(m_Frames, {});
         m_UsedUp = place.UsedUp;
         for (const TalkPlaceLevel& level : place.Levels) {
             std::optional<TalkFrame> frame = FindFrame(level);
             const std::optional<size_t> next = frame ? FindNextNumber(*frame->Steps, level) : std::nullopt;
             if (!next) {
-                m_Frames = start;
-                m_RepeatsStep = false;
+                BeginPartAgain(level, frame, start);
                 return;
             }
 
@@ -689,6 +693,22 @@ namespace Thane {
             m_FramesAtLine = m_Frames;
             m_FramesAtLine.back().Next++;
         }
+    }
+
+    // The step is gone, or its part with it. Then the talk begins at its start
+    void RunningTalk::BeginPartAgain(const TalkPlaceLevel& level, const std::optional<TalkFrame>& frame, const std::vector<TalkFrame>& start) {
+        if (level.Kind == TalkFrameKind::Part && frame)
+            m_Frames.push_back(*frame);
+        while (!m_Frames.empty() && m_Frames.back().Kind != TalkFrameKind::Part)
+            m_Frames.pop_back();
+
+        const bool isPartGone = level.Kind == TalkFrameKind::Part && !frame;
+        if (isPartGone || m_Frames.empty())
+            m_Frames = start;
+
+        m_Frames.back().Next = 0;
+        m_RepeatsStep = false;
+        LOG_WRN("[Dialogue] %s has changed since the place was kept, and the step isn't there any more. The talk goes on at the beginning of the part %s\n", m_Name.c_str(), m_Frames.back().Part->Name.c_str());
     }
 
     void RunningTalk::Stop() {

@@ -11,13 +11,16 @@
 #include <Storage/FieldsYAML.h>
 #include <Utils/FileIO.h>
 
+#include "error_log.h"
 #include "talk_box.h"
 #include "temp_folder.h"
+#include "warning_log.h"
 
 using namespace Thane;
 
 namespace {
     Str( Smith );
+    Str( Shop  );
 
     using Parts = std::map<std::string, std::string>;
 
@@ -189,6 +192,59 @@ TEST_SUITE("Talk place") {
 
         CHECK(game.RunOn(Game::Start(parts, waiting)) == "start walk S end ");
         CHECK(game.RunOn(Game::Start(parts, after)) == "start S end ");
+    }
+
+    TEST_CASE("Steps that are added above don't move it, and of two with the same words it is the right one") {
+        Game game;
+        const Parts parts = { { "Start", "- Say: A\n- { Then: [{ Say: B }, { Say: Hm }, { Say: Hm }, { Say: C }], If: { IsOpen: true } }\n" } };
+        const Parts changed = { { "Start", "- Say: New\n- Send: Bell\n- Say: A\n- { Then: [{ Say: Newer }, { Say: B }, { Say: Hm }, { Say: Newest }, { Say: Hm }, { Say: C }], If: { IsOpen: true } }\n- Say: Last\n" } };
+        CHECK(game.KeepAndRunOn(parts, 2, changed) == "start B Hm Newest Hm C Last end ");
+        CHECK(game.KeepAndRunOn(parts, 3, changed) == "start Hm Newest Hm C Last end ");
+        CHECK(game.KeepAndRunOn(parts, 4, changed) == "start Hm C Last end ");
+    }
+
+    TEST_CASE("Nor do lists and answers that are added above") {
+        Game game;
+        const Parts parts = { { "Start", "- { OneOf: [[{ Say: A }, { Say: B }]] }\n- Answers: [{ Say: In, Then: [{ Say: C }, { Say: D }] }]\n" } };
+        const Parts changed = { { "Start", "- { OneOf: [[{ Say: X }], [{ Say: Y }, { Say: A }, { Say: B }]] }\n- Answers: [{ Say: Out }, { Say: In, Then: [{ Say: Z }, { Say: C }, { Say: D }] }]\n- Say: Last\n" } };
+        CHECK(game.KeepAndRunOn(parts, 1, changed) == "start A B ?Out ?In Last end ");
+        CHECK(game.KeepAndRunOn(parts, 3, changed) == "start C D Last end ");
+    }
+
+    TEST_CASE("A step that is gone is a warning, and it goes on at the beginning of its part, or of the talk") {
+        Game game;
+        const Parts parts = { { "Start", "- { Say: A, Visit: Shop }\n- Say: Last\n" }, { "Shop", "- Say: S\n- { Then: [{ Say: T }], If: { IsOpen: true } }\n" } };
+        const auto runWith = [&](const char* start, const char* shop) {
+            const WarningLog log;
+            Parts changed = { { "Start", start } };
+            if (shop)
+                changed[Str::Shop] = shop;
+
+            const std::string heard = game.KeepAndRunOn(parts, 3, changed);
+            CHECK(log.Warnings.size() == 1);
+            CHECK(log.Warnings[0].find("Smith has changed since the place was kept") != std::string::npos);
+            return heard;
+        };
+
+        CHECK(runWith("- { Say: A, Visit: Shop }\n- Say: Last\n", "- Say: S\n- { Then: [{ Say: U }], If: { IsOpen: true } }\n") == "start S U Last end ");
+        CHECK(runWith("- { Say: A, Visit: Shop }\n- Say: Last\n", "- Say: S\n") == "start S Last end ");
+        CHECK(runWith("- { Say: A }\n- Say: Last\n", nullptr) == "start A Last end ");
+        CHECK(runWith("- { Say: Z }\n- Say: Last\n", "- Say: S\n") == "start Z Last end ");
+    }
+
+    TEST_CASE("One of another dialogue is an error, and an empty one is the start") {
+        Game game;
+        TalkPlace place = Game::Start({ { "Start", "- Say: A\n- Say: B\n" } }).GetPlace();
+        CHECK_FALSE(place.IsEmpty());
+        CHECK(Talk().GetPlace().IsEmpty());
+        CHECK(game.RunOn(Game::Start({ { "Start", "- Say: A\n" } }, TalkPlace())).ends_with("A end "));
+
+        place.Dialogue = "Baker";
+        const ErrorLog log;
+        const Talk talk = Game::Start({ { "Start", "- Say: A\n" } }, place);
+        CHECK(game.RunOn(talk) == "start A end ");
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("The place is one of Baker, so Smith begins at its start") != std::string::npos);
     }
 
     TEST_CASE("In a visit to another dialogue it comes back there, and what ThisTalk has used up is kept for each of them") {
