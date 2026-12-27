@@ -104,12 +104,24 @@ TEST_SUITE("Talk skip") {
         game.RunFrame();
         CHECK(talk.Skip());
         CHECK(game.Box.Heard == "start A ");
-        CHECK(game.RunFrame() == "bell! walk! C ?In ");
+        CHECK(game.RunFrame() == "bell! walk! ");
+        CHECK(game.RunFrame().empty());
+        CHECK(talk.NextLine());
+        CHECK(game.RunFrame() == "C ?In ");
         CHECK(talk.GetSecondsLeft() == 0.0f);
 
         CHECK_FALSE(talk.Skip());
         CHECK(talk.Pick(0));
         CHECK(game.RunFrame() == "Bye ");
+    }
+
+    TEST_CASE("Whoever hears a message in a skipped talk can end its wait at once, and one that nobody asks for doesn't wait") {
+        Game game;
+        const WarningLog log;
+        game.OnWalk = [](const DialogueSent& sent) { CHECK(sent.Talk.NextLine()); };
+        CHECK(game.Start(DialogueSteps().SendAndWait("Wlak").SendAndWait("Walk").Say("A").Send("Bell")).Skip());
+        CHECK(game.RunFrame() == "start walk! ");
+        CHECK(game.RunFrame() == "bell! end ");
     }
 
     TEST_CASE("Whoever hears a line can skip the rest at once") {
@@ -150,6 +162,8 @@ TEST_SUITE("Talk skip") {
         CHECK(talk.Pick(0));
         CHECK(game.RunFrame() == "walk ");
         CHECK(talk.Skip());
+        CHECK(game.RunFrame().empty());
+        CHECK(talk.NextLine());
         CHECK(game.RunFrame() == "end ");
     }
 

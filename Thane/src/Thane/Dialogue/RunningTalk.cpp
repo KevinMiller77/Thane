@@ -412,14 +412,15 @@ namespace Thane {
         }
     }
 
-    // It waits before it sends, so whoever hears it can go on at once. If nobody asks for it, nobody would ever go on
+    // It waits before it sends, so whoever hears it can go on at once. If nobody asks for it, nobody would ever go on.
+    // A skipped talk waits for it too, because a walk or a save can't be left out
     void RunningTalk::Send(const DialogueMessage& message) {
-        m_IsWaiting = message.Waits && !m_IsSkipping;
+        m_IsWaiting = message.Waits;
         const DialogueSent sent(Talk(shared_from_this()), message.Name, message.Values, m_IsSkipping);
         Events::Send(sent);
 
         if (sent.WasAskedFor()) {
-            m_HasWaited = message.Waits && !sent.IsSkipping;
+            m_HasWaited = message.Waits;
             return;
         }
 
@@ -558,12 +559,16 @@ namespace Thane {
         return true;
     }
 
-    // Also before the first line. While answers wait it does nothing, because nobody chooses for the player
+    // Also before the first line. While answers wait it does nothing, because nobody chooses for the player.
+    // While a message waits it goes on once that wait is over
     bool RunningTalk::Skip() {
         if (!IsRunning() || !m_Answers.empty())
             return false;
 
-        StopWaiting();
+        const bool isMessageWaiting = m_IsWaiting && m_FramesAtLine.empty();
+        if (!isMessageWaiting)
+            StopWaiting();
+
         m_IsSkipping = true;
 
         return true;
