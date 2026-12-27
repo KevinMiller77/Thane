@@ -37,7 +37,7 @@ namespace {
     }
 
     void RunFrame(Screen& screen) {
-        screen.Update();
+        screen.Update(0.0f);
         screen.LayOut({ 1000.0f, 500.0f });
     }
 }
@@ -194,7 +194,7 @@ TEST_SUITE("Bar") {
                 bar.Fill.Sprite = MakeFourColors();
                 bar.CropsEmptySpace = cuts;
 
-                screen.Update();
+                screen.Update(0.0f);
                 screen.LayOut({ 8.0f, 4.0f });
                 screen.Draw(1.0f);
             });

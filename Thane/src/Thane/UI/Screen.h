@@ -41,7 +41,7 @@ namespace Thane {
         }
 
     THANE_INTERNAL:
-        void Update();
+        void Update(float seconds);
         void LayOut(const Vec2f& sizeInUIPixels);
         void Draw(float realPixelsPerUIPixel);
 

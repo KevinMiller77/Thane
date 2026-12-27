@@ -112,6 +112,7 @@
 #include <UI/Live.h>
 #include <UI/Look.h>
 #include <UI/Panel.h>
+#include <UI/Picture.h>
 #include <UI/Place.h>
 #include <UI/Row.h>
 #include <UI/Screen.h>

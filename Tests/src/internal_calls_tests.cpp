@@ -13,7 +13,7 @@ namespace {
     template<typename T> concept OpensAssetManager = requires { T::ImportChangedSources(std::string()); } || requires { T::KeepShippedFiles(); } || requires { T::ReadChangedFiles(); };
     template<typename T> concept OpensAsset        = requires(T& asset) { asset.SetID(Thane::GUID()); };
     template<typename T> concept OpensFont         = requires { T::UseFallbacks(std::vector<Thane::GUID>()); } || requires { T::UseSettings(0, 0); };
-    template<typename T> concept OpensScreen      = requires(T& screen) { screen.Update(); };
+    template<typename T> concept OpensScreen      = requires(T& screen) { screen.Update(0.0f); };
     template<typename T> concept OpensLanguages   = requires { T::Use(std::vector<Language>(), std::string()); };
     template<typename T> concept OpensPluralRules = requires { T::FindForm(std::string(), std::string()); };
     template<typename T> concept OpensDataTable  = requires(T& table) { table.GetRows(); } || requires(T& table) { table.GetRowType(); } || requires(T& table) { table.HasMistakes(); } || requires(T& table) { table.GetNewIDsByOldID(); };

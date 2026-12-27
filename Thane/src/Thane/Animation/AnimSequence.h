@@ -21,6 +21,8 @@ namespace Thane {
         static constexpr const char* TypeName = "AnimSequence";
         const char* GetTypeName() const override { return TypeName; }
 
+        static constexpr float UsualFramesPerSecond = 12.0f;
+
         AnimSequence(uint32_t directionCount = 1);
 
         uint32_t GetDirectionCount() const { return (uint32_t)m_Directions.size(); }
@@ -56,7 +58,7 @@ namespace Thane {
         std::vector<DirectionEntry> m_Directions;
         std::vector<AnimNotify> m_Notifies;
 
-        float m_FramesPerSecond = 12.0f;
+        float m_FramesPerSecond = UsualFramesPerSecond;
         bool m_Loop = true;
     };
 }

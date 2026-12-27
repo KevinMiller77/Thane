@@ -39,7 +39,7 @@ namespace {
         }
 
         void RunFrame(float width = 1000.0f) {
-            Window.Update();
+            Window.Update(0.0f);
             Window.LayOut({ width, 500.0f });
         }
 

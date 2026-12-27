@@ -48,7 +48,7 @@ namespace {
         }
 
         void RunFrame() {
-            Window.Update();
+            Window.Update(0.0f);
             Window.LayOut({ 1000.0f, 500.0f });
         }
 
@@ -310,14 +310,14 @@ TEST_SUITE("Looks") {
         Screen screen;
         Tag& tag = screen.Add<Tag>();
         tag.Style = "Label";
-        screen.Update();
+        screen.Update(0.0f);
         screen.LayOut({ 100.0f, 100.0f });
         REQUIRE(tag.GetLook().TextSize);
         REQUIRE(tag.GetLook().TextColor);
         const Vec4f usual = *tag.GetLook().TextColor;
 
         tag.IsEnabled = false;
-        screen.Update();
+        screen.Update(0.0f);
         screen.LayOut({ 100.0f, 100.0f });
         CHECK_FALSE(tag.GetLook().TextColor == usual);
 
@@ -325,7 +325,7 @@ TEST_SUITE("Looks") {
         red.TextColor = s_Red;
         screen.Style = CreateRef<UIStyle>();
         screen.Style.Get()->SetLook("Label", red);
-        screen.Update();
+        screen.Update(0.0f);
         screen.LayOut({ 100.0f, 100.0f });
         CHECK(tag.GetLook().TextColor == s_Red);
         CHECK(tag.GetLook().TextSize);
@@ -336,7 +336,7 @@ TEST_SUITE("Looks") {
         ErrorLog errors;
         Screen screen;
         Tag& tag = screen.Add<Tag>();
-        screen.Update();
+        screen.Update(0.0f);
         screen.LayOut({ 100.0f, 100.0f });
         CHECK_FALSE(tag.GetLook().Back.Color);
         CHECK(errors.Errors.empty());

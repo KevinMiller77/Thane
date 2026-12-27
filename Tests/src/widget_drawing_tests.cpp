@@ -39,7 +39,7 @@ namespace {
     };
 
     std::vector<Drawn> DrawScreen(Screen& screen, float realPixelsPerUIPixel = 1.0f) {
-        screen.Update();
+        screen.Update(0.0f);
         screen.LayOut({ 100.0f, 100.0f });
         screen.Draw(realPixelsPerUIPixel);
 
@@ -199,7 +199,7 @@ TEST_SUITE("Widget drawing") {
         cover.Height = 11.0f;
         cover.Back.Color = Vec4f(0.0f, 1.0f, 0.0f, 1.0f);
 
-        screen.Update();
+        screen.Update(0.0f);
         screen.LayOut({ 40.0f, 20.0f });
         DrawnPicture picture(40, 20, [&] { screen.Draw(1.0f); });
 

@@ -112,7 +112,7 @@ namespace Thane {
     }
 
     // By index, because a function that is asked here may add widgets. It may also remove this one
-    void Widget::UpdateValues() {
+    void Widget::UpdateValues(float seconds) {
         IsShown.Update();
         if (!IsShown.Get() || !m_Screen)
             return;
@@ -126,10 +126,12 @@ namespace Thane {
 
         if (m_UpdateListedValues)
             m_UpdateListedValues(*this);
+        if (m_Screen)
+            OnUpdate(seconds);
 
         for (size_t i = 0; i < m_Children.size() && m_Screen; i++) {
             if (!m_Children[i]->m_IsRemoved)
-                m_Children[i]->UpdateValues();
+                m_Children[i]->UpdateValues(seconds);
         }
     }
 

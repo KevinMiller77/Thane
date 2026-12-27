@@ -28,13 +28,13 @@ namespace Thane {
         DeleteRemoved();
     }
 
-    void Screen::Update() {
+    void Screen::Update(float seconds) {
         THN_PROFILE_FUNCTION();
         DeleteRemoved();
         for (const Scope<Widget>& standIn : m_StandIns)
             standIn->DeleteRemoved();
 
-        UpdateValues();
+        UpdateValues(seconds);
     }
 
     void Screen::LayOut(const Vec2f& sizeInUIPixels) {

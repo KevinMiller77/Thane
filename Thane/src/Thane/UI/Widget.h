@@ -75,6 +75,7 @@ namespace Thane {
 
         virtual Vec2f GetContentSize(const Vec2f& room) const;
         virtual void PlaceChildren(const AABB2D& box);
+        virtual void OnUpdate(float seconds) {}
         virtual void OnDraw(const AABB2D& box) {}
 
         virtual Size GetWantedSize(int axis) const { return axis == X ? Width : Height; }
@@ -159,7 +160,7 @@ namespace Thane {
         void LeaveScreen();
         void DeleteRemoved();
 
-        void UpdateValues();
+        void UpdateValues(float seconds);
         LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, LookPart Look::* state) const;
         void UpdateLook(const std::vector<Ref<UIStyle>>& styles, bool isParentEnabled);
         void Draw(float parentOpacity, float realPixelsPerUIPixel);

@@ -129,7 +129,7 @@ TEST_SUITE("Screen") {
         CHECK(screen.Add<Tracked>(deleted).GetName() == "Tracked");
 
         CHECK(deleted == 0);
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(deleted == 1);
     }
 
@@ -143,7 +143,7 @@ TEST_SUITE("Screen") {
         group.Clear();
         CHECK(group.Add<Tracked>(deleted).GetName() == "Tracked");
 
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(deleted == 2);
     }
 
@@ -152,7 +152,7 @@ TEST_SUITE("Screen") {
         Screen screen;
         screen.Add<Tracked>(deleted);
         screen.Remove();
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(deleted == 0);
 
         Group().Remove();
@@ -196,7 +196,7 @@ TEST_SUITE("Screen") {
             group.Add<LastWish>(group).Remove();
             group.Add<Gauge>();
 
-            screen.Update();
+            screen.Update(0.0f);
             CHECK(group.Add<Gauge>().GetName() == "Gauge1");
         }
     }
@@ -209,7 +209,7 @@ TEST_SUITE("Screen") {
         gauge.Angle = [&] { return speed; };
         named.Angle = [&] { return speed * 2.0f; };
 
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(gauge.Angle.Get() == 40.0f);
         CHECK(named.Angle.Get() == 80.0f);
 
@@ -225,11 +225,11 @@ TEST_SUITE("Screen") {
         group.IsShown = [&] { return isOpen; };
         group.Add<Gauge>().Angle = [&] { return (float)++asked; };
 
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(asked == 0);
 
         isOpen = true;
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(asked == 1);
     }
 
@@ -247,10 +247,10 @@ TEST_SUITE("Screen") {
         };
         group.Add<Gauge>().Angle = [&] { return (float)++asked; };
 
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(asked == 0);
 
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(deleted == 0);
         CHECK(group.Add<Tracked>(deleted).GetName() == "Tracked100");
     }
@@ -272,13 +272,13 @@ TEST_SUITE("Screen") {
             both.First = [&] { both.Remove(); return 1.0f; };
             both.Second = count;
             both.Add<Gauge>().Angle = count;
-            screen.Update();
+            screen.Update(0.0f);
             CHECK(asked == 0);
             return;
         }
 
         group.Add<Gauge>().Angle = count;
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(asked == 0);
     }
 
@@ -289,11 +289,11 @@ TEST_SUITE("Screen") {
         Gauge& gauge = screen.Add<Gauge>();
         gauge.Angle = [&] { tracked.Remove(); return 1.0f; };
 
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(deleted == 0);
 
         gauge.Angle = 1.0f;
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(deleted == 1);
     }
 
@@ -344,7 +344,7 @@ TEST_SUITE("Screen") {
         standIn.Angle = [&] { return (float)++asked; };
         standIn.Add<Tracked>(deleted).Remove();
         standIn.Remove();
-        screen.Update();
+        screen.Update(0.0f);
         CHECK(asked == 0);
         CHECK(deleted == 1);
         CHECK(&screen.Get<Gauge>("Contineu") == &standIn);
