@@ -45,19 +45,18 @@ namespace Thane {
     }
 
     Vec2f RowOrColumn::GetContentSize(const Vec2f& room) const {
-        const std::vector<Vec2f> sizes = FindSizes(GetShownChildren(), GetRoomInside(room));
+        const std::vector<Vec2f> sizes = FindSizes(GetShownChildren(), room);
 
         Vec2f content;
         content[m_Along] = AddLengths(sizes);
         for (const Vec2f& size : sizes)
             content[m_Across] = std::max(content[m_Across], size[m_Across]);
 
-        return content + Padding * 2.0f;
+        return content;
     }
 
     void RowOrColumn::PlaceChildren(const AABB2D& box) {
-        const AABB2D inside = GetBoxInside(box);
-        const Vec2f room = inside.Max - inside.Min;
+        const Vec2f room = box.GetSize();
 
         const std::vector<Widget*> children = GetShownChildren();
         const std::vector<Vec2f> sizes = FindSizes(children, room);
@@ -79,7 +78,7 @@ namespace Thane {
             const Vec2f& size = sizes[i];
             start[m_Across] = (room[m_Across] - size[m_Across]) * (float)Align * 0.5f;
 
-            const Vec2f corner = { inside.Min.X + start.X, inside.Max.Y - start.Y - size.Y };
+            const Vec2f corner = { box.Min.X + start.X, box.Max.Y - start.Y - size.Y };
             PlaceChild(*children[i], { corner, corner + size });
 
             start[m_Along] += size[m_Along] + gap;

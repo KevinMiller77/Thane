@@ -1,5 +1,8 @@
 #include <doctest/doctest.h>
 
+#include <limits>
+#include <vector>
+
 #include "warning_log.h"
 #include "widget_box.h"
 
@@ -7,6 +10,25 @@ using namespace Thane;
 
 namespace {
     const Vec2f s_Window = { 1000.0f, 500.0f };
+
+    constexpr float s_Endless = std::numeric_limits<float>::infinity();
+
+    struct Endless : Widget {
+    protected:
+        Vec2f GetContentSize(const Vec2f&) const override { return MeasureChild(*GetShownChildren().front(), Vec2f(s_Endless)); }
+    };
+
+    struct Asked : Widget {
+        bool MeasuredIn(const Vec2f& room) const { return std::find(Rooms.begin(), Rooms.end(), room) != Rooms.end(); }
+
+        mutable std::vector<Vec2f> Rooms;
+
+    protected:
+        Vec2f GetContentSize(const Vec2f& room) const override {
+            Rooms.push_back(room);
+            return { 30.0f, 40.0f };
+        }
+    };
 }
 
 TEST_SUITE("Panel") {
@@ -78,6 +100,32 @@ TEST_SUITE("Panel") {
         screen.LayOut(s_Window);
         CheckBox(panel, 0.0f, 420.0f, 140.0f, 80.0f);
         CheckBox(empty, 0.0f, 484.0f, 16.0f, 16.0f);
+    }
+
+    TEST_CASE("Every widget can have padding, and its content only gets the room inside") {
+        Screen screen;
+        Block& block = screen.Add<Block>(Vec2f(30.0f, 40.0f));
+        block.Padding = { 5.0f, 10.0f };
+        Wrapped& narrow = screen.Add<Wrapped>();
+        narrow.Width = 80.0f;
+        narrow.Padding = 10.0f;
+
+        screen.LayOut(s_Window);
+        CheckBox(block, 0.0f, 440.0f, 40.0f, 60.0f);
+        CheckBox(narrow, 0.0f, 460.0f, 80.0f, 40.0f);
+    }
+
+    TEST_CASE("A room without an end has none inside the padding either") {
+        Screen screen;
+        Endless& endless = screen.Add<Endless>();
+        Asked& inside = endless.Add<Asked>();
+        for (const Vec2f& padding : { Vec2f(), Vec2f(5.0f, 10.0f) }) {
+            inside.Padding = padding;
+            screen.LayOut(s_Window);
+            CHECK(endless.GetBox().GetSize() == Vec2f(30.0f, 40.0f) + padding * 2.0f);
+        }
+
+        CHECK(inside.MeasuredIn(Vec2f(s_Endless)));
     }
 
     TEST_CASE("The height comes from the width it gets") {

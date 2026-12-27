@@ -33,6 +33,7 @@ namespace Thane {
 
         Thane::Place Place = Thane::Place::TopLeft;
         Vec2f Offset;
+        Vec2f Padding;
 
         Live<bool> IsShown = true;
 
@@ -142,6 +143,10 @@ namespace Thane {
         void UpdateValues();
         void TellGivenSizes(const Widget& child) const;
         void WarnNoRoomToFill(Widget& child, int axis) const;
+
+        Vec2f GetRoomInside(const Vec2f& room) const;
+        AABB2D GetBoxInside(const AABB2D& box) const;
+        Vec2f MeasureContent(const Vec2f& room) const;
         Vec2f FindSize(const Vec2f& room) const;
         float FindHeightFor(float width, float room) const;
         float LimitSize(int axis, float size) const;

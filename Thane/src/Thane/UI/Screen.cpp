@@ -33,7 +33,7 @@ namespace Thane {
     void Screen::LayOut(const Vec2f& sizeInUIPixels) {
         THN_PROFILE_FUNCTION();
         m_Box = AABB2D { Vec2f(), sizeInUIPixels }.GetMoved(Offset);
-        PlaceChildren(m_Box);
+        PlaceChildren(GetBoxInside(m_Box));
     }
 
     Widget* Screen::FindWidget(const Widget& parent, const std::string& name) {

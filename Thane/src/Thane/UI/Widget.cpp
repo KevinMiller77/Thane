@@ -154,6 +154,20 @@ namespace Thane {
         return std::max({ std::min(size, GetLargest(*this, axis)), GetSmallest(*this, axis), 0.0f });
     }
 
+    Vec2f Widget::GetRoomInside(const Vec2f& room) const {
+        const Vec2f inside = room - Padding * 2.0f;
+        return { std::max(inside.X, 0.0f), std::max(inside.Y, 0.0f) };
+    }
+
+    AABB2D Widget::GetBoxInside(const AABB2D& box) const {
+        return PlaceInBox(box, GetRoomInside(box.GetSize()), Place::Center);
+    }
+
+    // With its padding, which GetContentSize never sees
+    Vec2f Widget::MeasureContent(const Vec2f& room) const {
+        return GetContentSize(GetRoomInside(room)) + Padding * 2.0f;
+    }
+
     Vec2f Widget::FindSize(const Vec2f& room) const {
         Vec2f size;
         for (int axis : { X, Y }) {
@@ -165,7 +179,7 @@ namespace Thane {
             return size;
 
         const Vec2f usable = size;
-        const Vec2f content = GetContentSize(usable);
+        const Vec2f content = MeasureContent(usable);
         for (int axis : { X, Y }) {
             if (!m_HasGivenSize[axis])
                 size[axis] = LimitSize(axis, content[axis]);
@@ -181,7 +195,7 @@ namespace Thane {
     // A smallest width is room to fill, as in PlaceChild. Without one, the content only gets a wider room
     float Widget::FindHeightFor(float width, float room) const {
         m_HasGivenSize[X] = MinWidth > 0.0f;
-        const float height = GetContentSize({ width, room }).Y;
+        const float height = MeasureContent({ width, room }).Y;
         m_HasGivenSize[X] = false;
 
         return LimitSize(Y, height);
@@ -211,7 +225,7 @@ namespace Thane {
         }
 
         child.m_Box = box.GetMoved(child.Offset);
-        child.PlaceChildren(child.m_Box);
+        child.PlaceChildren(child.GetBoxInside(child.m_Box));
     }
 
     // Only the outermost one is named, because with room for that one the ones in it have room too

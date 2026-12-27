@@ -69,9 +69,9 @@ namespace Thane {
     Vec2f Grid::GetContentSize(const Vec2f& room) const {
         const std::vector<Widget*> children = GetShownChildren();
         if (children.empty())
-            return Padding * 2.0f;
+            return {};
 
-        const Cells cells = FindCells(children, GetRoomInside(room), Panel::HasRoomToFill(X));
+        const Cells cells = FindCells(children, room, Panel::HasRoomToFill(X));
 
         Vec2f content;
         content.X = cells.Width * (float)cells.Columns + GetGaps(cells.Columns);
@@ -79,22 +79,21 @@ namespace Thane {
         for (float height : cells.RowHeights)
             content.Y += height;
 
-        return content + Padding * 2.0f;
+        return content;
     }
 
     void Grid::PlaceChildren(const AABB2D& box) {
-        const AABB2D inside = GetBoxInside(box);
         const std::vector<Widget*> children = GetShownChildren();
-        const Cells cells = FindCells(children, inside.Max - inside.Min, true);
+        const Cells cells = FindCells(children, box.GetSize(), true);
 
-        float top = inside.Max.Y;
+        float top = box.Max.Y;
         for (size_t i = 0; i < children.size(); i++) {
             const size_t column = i % cells.Columns;
             const float height = cells.RowHeights[i / cells.Columns];
             if (column == 0 && i > 0)
                 top -= cells.RowHeights[i / cells.Columns - 1] + Gap;
 
-            const Vec2f corner = { inside.Min.X + (float)column * (cells.Width + Gap), top - height };
+            const Vec2f corner = { box.Min.X + (float)column * (cells.Width + Gap), top - height };
             const Vec2f cell = { cells.Width, height };
             PlaceChild(*children[i], PlaceInBox({ corner, corner + cell }, MeasureChild(*children[i], cell), children[i]->Place));
         }
