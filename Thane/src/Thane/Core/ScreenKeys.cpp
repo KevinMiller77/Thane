@@ -11,6 +11,7 @@
 #include <Events/Events.h>
 #include <Events/Listener.h>
 #include <UI/HeldKey.h>
+#include <UI/Highlight.h>
 #include <UI/Screen.h>
 #include <UI/UIActions.h>
 #include <Utils/Logging.h>
@@ -124,15 +125,14 @@ namespace Thane {
 
     Screen* ScreenKeys::GetScreen() { return static_cast<Screen*>(s_ScreenKeys.Screen.Get()); }
 
-    // What is held was for the one that had them
+    // What is held was for the one that had them, and nobody has seen a highlight on the new one yet
     void ScreenKeys::SetScreen(Screen* screen) {
         if (screen == GetScreen())
             return;
 
         s_ScreenKeys.Screen = screen;
+        Highlight::MoveTo(nullptr);
         HeldKey::LetGo();
-        if (screen)
-            screen->GetFocus().WaitUntilSeen();
     }
 
     // Put in anew for each screen, because what is held then doesn't count in it before it was let go. For a state its own sets lie over the set UI, so what the game says there wins. In the scene the set lies over what drives the car
@@ -155,9 +155,9 @@ namespace Thane {
         if (!s_ScreenKeys.Actions.IsListening())
             s_ScreenKeys.Actions = Events::Listen<ActionEvent>(OnAction);
         if (isNewOwner && Actions::GetDevice() == InputDevice::Gamepad)
-            ScreenFocus::UseKeys();
-        else if (isNewOwner && ScreenFocus::WasMouseLast())
-            ScreenFocus::UseMouse();
+            Highlight::Use(HighlightedBy::Keys);
+        else if (isNewOwner)
+            Highlight::OpenNextMenu();
     }
 
     // One with action sets of its own can have a way out in them
@@ -218,6 +218,6 @@ namespace Thane {
     void ScreenKeys::Reset() {
         s_ScreenKeys = {};
         HeldKey::LetGo();
-        ScreenFocus::UseMouse();
+        Highlight::Reset();
     }
 }

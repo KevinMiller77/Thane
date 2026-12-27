@@ -11,6 +11,7 @@
 #include "Choice.h"
 #include "FocusWay.h"
 #include "HeldKey.h"
+#include "Highlight.h"
 #include "Screen.h"
 #include "ScrollArea.h"
 
@@ -103,7 +104,7 @@ namespace Thane {
         return wanted != all.end() ? *wanted : all.front();
     }
 
-    Widget* ScreenFocus::FindNearest(const std::vector<Widget*>& all) const { return GetOne(all, FocusWay::FindNearest(m_LastBox, GetBoxes(all))); }
+    Widget* ScreenFocus::FindNearest(const std::vector<Widget*>& all) const { return GetOne(all, FocusWay::FindNearest(m_LastBox.value_or(AABB2D()), GetBoxes(all))); }
 
     // The one from SetNext, if it can have the focus right now
     Widget* ScreenFocus::FindNamed(Side side, const std::vector<Widget*>& all) const {
@@ -269,9 +270,15 @@ namespace Thane {
         return moved != Vec2f();
     }
 
-    // After a layout that began with another focus, such as that of a menu that has just opened
-    bool ScreenFocus::ShowNew() {
-        return s_IsByKeys && HasKeys() && std::exchange(m_IsNew, false) && m_Focused && Show();
+    // After a layout. True if that began with another focus, such as in a menu that has just opened or the one behind it, or if it had to scroll to the new one
+    bool ScreenFocus::NeedsLayout() {
+        const bool isPlaced = m_Focused && m_Focused->m_PlacedIn == m_Screen.m_PlacedIn;
+        if (!isPlaced)
+            return false;
+
+        const bool isLit = IsHighlighted(*m_Focused);
+        const bool isNew = Highlight::IsByKeys() && isLit && Highlight::Get() != m_Focused;
+        return (isNew && Show()) || m_Focused->m_LookState.IsFocused != isLit;
     }
 
     bool ScreenFocus::ScrollFirstIn(Widget& widget, const Vec2f& stick, float seconds) {
@@ -348,7 +355,7 @@ namespace Thane {
 
     Widget* ScreenFocus::FindNew() {
         for (std::vector<Widget*> all = ListAll(); !all.empty(); all = ListAll()) {
-            Widget* found = m_HadOne ? FindNearest(all) : FindFirst(all);
+            Widget* found = m_LastBox ? FindNearest(all) : FindFirst(all);
             ScrollArea* list = dynamic_cast<ScrollArea*>(found);
             if (Widget* item = list ? AskForItem(*list, true) : found)
                 return item;
@@ -361,15 +368,11 @@ namespace Thane {
     void ScreenFocus::Refresh() {
         if (!m_Focused || !IsListed(*m_Focused)) {
             m_Focused = nullptr;
-            m_IsUnseen = true;
             m_Focused = FindNew();
-            m_IsNew = m_Focused != nullptr;
         }
 
-        if (m_Focused) {
-            m_HadOne = true;
+        if (m_Focused)
             m_LastBox = m_Focused->m_Box;
-        }
         if (HasKeys())
             HeldKey::EndUnlessFor(m_Focused);
     }
@@ -388,54 +391,41 @@ namespace Thane {
     // Also the one the mouse points at, so that keys go on from there
     void ScreenFocus::Remember(Widget& widget) {
         m_Focused = &widget;
-        m_HadOne = true;
-        m_IsUnseen = false;
         m_ScrolledByKeys.clear();
         m_LastBox = widget.m_Box;
+        Highlight::MoveTo(&widget);
     }
 
     bool ScreenFocus::HasKeys() const { return ScreenKeys::GetScreen() == &m_Screen; }
 
     // There is only one highlight, so on all other screens nothing has it
     bool ScreenFocus::IsHighlighted(const Widget& widget) const {
-        if (s_IsByKeys)
+        if (Highlight::IsByKeys())
             return m_Focused == &widget && HasKeys();
 
         Widget* pointed = m_Screen.GetMouse().GetPointed();
         return pointed && (pointed == &widget || &FindOutermost(*pointed) == &widget);
     }
 
-    const Widget* ScreenFocus::FindHighlighted() const {
-        Widget* pointed = s_IsByKeys ? m_Focused.Get() : m_Screen.GetMouse().GetPointed();
-        return pointed ? &FindOutermost(*pointed) : nullptr;
+    // When a frame begins, after its keys. The look is still that of the last picture, so a key that was pressed before that was there doesn't count. A button on another screen that was hidden keeps its old look
+    void ScreenFocus::BeginFrame() {
+        if (Highlight::IsByKeys() && HasKeys() && m_Focused && m_Focused->m_LookState.IsFocused)
+            Highlight::MoveTo(m_Focused);
     }
 
-    // The keys went to another screen after the last layout
-    bool ScreenFocus::HasOldLook() const {
-        const bool isPlaced = m_Focused && m_Focused->m_PlacedIn == m_Screen.m_PlacedIn;
-        return isPlaced && m_Focused->m_LookState.IsFocused != IsHighlighted(*m_Focused);
-    }
-
-    // Before the layout of the next frame, so a key that was pressed before the picture was there doesn't count
-    void ScreenFocus::NoteShown() {
-        if (m_Focused && m_Focused->m_LookState.IsFocused)
-            m_IsUnseen = false;
-    }
-
-    // A key only shows where the focus is, unless the player has already seen it there and it wasn't scrolled away since, or a key has just moved it there. What keys have scrolled away themselves lets one go on that only looks for the next. While a button of the mouse is held, keys do nothing
+    // A key acts on what the player sees: the focus has the highlight and is in view. Otherwise it only shows the focus. What keys have scrolled away themselves lets one go on that only looks for the next. While a button of the mouse is held, keys do nothing
     bool ScreenFocus::ShowsAlready(bool onlyGoesOn) {
         if (m_Screen.GetMouse().HoldsMouse())
             return false;
 
-        const Widget* highlighted = FindHighlighted();
         m_AllOff.clear();
-        UseKeys();
+        Highlight::Use(HighlightedBy::Keys);
         Refresh();
         if (!m_Focused)
             return false;
 
         const bool canGoOn = onlyGoesOn && IsScrolledByKeys();
-        if (highlighted == m_Focused && !m_IsUnseen && HasKeys() && (canGoOn || IsInView(*m_Focused)))
+        if (Highlight::Get() == m_Focused && (canGoOn || IsInView(*m_Focused)))
             return true;
 
         Show();

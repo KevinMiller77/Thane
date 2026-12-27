@@ -17,31 +17,18 @@ namespace Thane {
     public:
         explicit ScreenFocus(Screen& screen) : m_Screen(screen) {}
 
-        static void UseKeys() {
-            s_IsByKeys = true;
-            s_WasMouseLast = false;
-        }
-
-        static void UseMouse() { s_IsByKeys = false; }
-        static bool IsByKeys() { return s_IsByKeys; }
-
-        static void NoteMouse() { s_WasMouseLast = true; }
-        static bool WasMouseLast() { return s_WasMouseLast; }
-
         static bool CanHave(const Widget& widget);
         static bool HasAnyInside(const Widget& widget);
         static Widget& FindOutermost(Widget& widget);
 
-        void WaitUntilSeen() { m_IsUnseen = true; }
         void Refresh();
         void Remember(Widget& widget);
         Widget* Get() const { return m_Focused; }
 
         bool IsHighlighted(const Widget& widget) const;
 
-        bool HasOldLook() const;
-        void NoteShown();
-        bool ShowNew();
+        void BeginFrame();
+        bool NeedsLayout();
         void Scroll(const Vec2f& stick, float seconds);
         bool IsScrolledByKeys() const;
         void NoteScrolledByKeys();
@@ -86,22 +73,14 @@ namespace Thane {
         Widget* FindInOrder(bool isForward, const std::vector<Widget*>& all);
 
         bool HasKeys() const;
-        const Widget* FindHighlighted() const;
         bool ShowsAlready(bool onlyGoesOn);
         void Give(Widget* widget);
-
-        inline static bool s_IsByKeys = false;
-        inline static bool s_WasMouseLast = false;
 
         Screen& m_Screen;
 
         WidgetLink m_Focused;
         std::vector<Vec2f> m_ScrolledByKeys;
         std::vector<ListAllOff> m_AllOff;
-
-        bool m_HadOne = false;
-        bool m_IsUnseen = false;
-        bool m_IsNew = false;
-        AABB2D m_LastBox;
+        std::optional<AABB2D> m_LastBox;
     };
 }

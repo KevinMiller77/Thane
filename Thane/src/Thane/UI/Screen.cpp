@@ -52,7 +52,7 @@ namespace Thane {
 
     // What was removed goes also while nothing is asked, or it would pile up
     void Screen::StandStill() {
-        m_Focus.NoteShown();
+        m_Focus.BeginFrame();
         DeleteRemoved();
         for (const Scope<Widget>& standIn : m_StandIns)
             standIn->DeleteRemoved();
@@ -77,8 +77,7 @@ namespace Thane {
 
     // In the same frame, or a menu would be seen for a moment without its focus, and the one behind it with two
     void Screen::ShowNewFocus() {
-        const bool hasScrolled = m_Focus.ShowNew();
-        if (hasScrolled || m_Focus.HasOldLook())
+        if (m_Focus.NeedsLayout())
             LayOut(m_Box.GetSize());
     }
 

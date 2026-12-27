@@ -11,6 +11,7 @@
 #include <Events/MouseEvent.h>
 #include <Graphics/Renderer2D.h>
 #include <Scene/Scenes.h>
+#include <UI/Highlight.h>
 #include <UI/Screen.h>
 #include <Utils/Logging.h>
 #include <Utils/UsedNames.h>
@@ -235,7 +236,7 @@ namespace Thane {
             const Vec2f place = static_cast<MouseMovedEvent&>(event).getPos();
             if (s_AppStates.MouseInPoints != place) {
                 ScreenMouse::SetHasMoved(true);
-                ScreenFocus::NoteMouse();
+                Highlight::HearMouse();
             }
 
             s_AppStates.MouseInPoints = place;
@@ -246,7 +247,7 @@ namespace Thane {
         } else if (event.GetEventType() == EventType::MouseGone) {
             s_AppStates.MouseInPoints.reset();
         } else if (event.GetEventType() == EventType::MouseButtonPressed) {
-            ScreenFocus::NoteMouse();
+            Highlight::HearMouse();
         } else if (event.GetEventType() == EventType::MouseButtonReleased) {
             s_AppStates.HeldButtons.erase(static_cast<MouseButtonReleasedEvent&>(event).GetButton());
         } else if (event.GetEventType() == EventType::WindowLostFocus && !Input::IsScripted()) {

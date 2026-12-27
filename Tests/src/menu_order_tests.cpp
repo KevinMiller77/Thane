@@ -238,6 +238,34 @@ TEST_SUITE("Which menu has the keys") {
         }
     }
 
+    TEST_CASE("A question that was added before the menu takes keys, also if the button that opened it is hidden then") {
+        PlayedMenu game;
+        const Ref<MenuPage> page = game.Push();
+        Screen& question = AddMenu(*page, "Question");
+        question.Layer = 1;
+        question.IsShown = false;
+        int answered = 0;
+        question.Get<Button>("Low").OnClick = [&] { answered++; };
+
+        Screen& menu = page->AddScreen("Menu");
+        Panel& buttons = menu.Add<Panel>();
+        buttons.Width = buttons.Height = Size::Fill();
+        buttons.Add<Button>("Quit").OnClick = [&] {
+            question.IsShown = true;
+            buttons.IsShown = false;
+        };
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        game.PressKey(KeyCode::Enter);
+        game.RunFrame(2);
+        CHECK(game.HasHighlight(question, "High"));
+
+        game.PressKey(KeyCode::Down);
+        CHECK(game.HasHighlight(question, "Low"));
+        game.PressKey(KeyCode::Enter);
+        CHECK(answered == 1);
+    }
+
     TEST_CASE("The highlight is there in the first frame of a menu, and only there") {
         PlayedMenu game;
         Look look;
@@ -371,6 +399,22 @@ TEST_SUITE("Which menu has the keys") {
             game.Send(MouseButtonPressedEvent(MouseCode::ButtonLeft));
             game.Send(MouseButtonReleasedEvent(MouseCode::ButtonLeft));
             usesMouse = true;
+        }
+        SUBCASE("The mouse moves, and then a key of the game is pressed") {
+            game.Send(MouseMovedEvent({ 700.0f, 20.0f }));
+            game.PressKey(KeyCode::W);
+            usesMouse = true;
+        }
+        SUBCASE("The mouse is used in the game after the menu was closed, and then a key") {
+            first->Close();
+            game.RunFrame();
+            game.Send(MouseMovedEvent({ 700.0f, 20.0f }));
+            game.PressKey(KeyCode::Escape);
+            usesMouse = true;
+        }
+        SUBCASE("A gamepad is in use, and the mouse moves a little") {
+            game.PressGamepad(GamepadCode::North);
+            game.Send(MouseMovedEvent({ 700.0f, 20.0f }));
         }
         Screen& next = AddMenu(*game.Push(), "Next");
         game.RunFrame(2);

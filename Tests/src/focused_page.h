@@ -5,16 +5,19 @@
 
 #include <Thane.h>
 #include <Core/ScreenKeys.h>
+#include <UI/Highlight.h>
 
 #include "clicked_page.h"
 
 struct FocusedPage : ClickedPage {
     FocusedPage() {
-        Thane::ScreenFocus::UseKeys();
+        Thane::Highlight::Use(Thane::HighlightedBy::Keys);
         Thane::ScreenKeys::SetScreen(&Window);
     }
 
     ~FocusedPage() { Thane::ScreenKeys::Reset(); }
+
+    void UseMouse() { Thane::Highlight::Reset(); }
 
     void RunFrame() {
         const bool isFirst = !std::exchange(m_HasRun, true);

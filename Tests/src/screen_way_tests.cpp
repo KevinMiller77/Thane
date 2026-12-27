@@ -22,6 +22,8 @@ namespace {
         std::string Go(Side side) {
             Window.GetFocus().Move(side);
             HeldKey::LetGo();
+            RunFrame();
+            RunFrame();
             return GetFocused();
         }
 
@@ -67,7 +69,7 @@ TEST_SUITE("The next one that way") {
 
     TEST_CASE("The first key after the mouse only shows the highlight") {
         FourInGrid page;
-        ScreenFocus::UseMouse();
+        page.UseMouse();
         CHECK(page.Go(Side::Right) == "TopLeft");
         CHECK(page.IsHighlighted(page.TopLeft));
         CHECK(page.Go(Side::Right) == "TopRight");

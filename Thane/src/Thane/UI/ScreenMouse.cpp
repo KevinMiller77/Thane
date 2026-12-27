@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "HeldKey.h"
+#include "Highlight.h"
 #include "Screen.h"
 #include "ScrollArea.h"
 
@@ -94,12 +95,15 @@ namespace Thane {
         Widget* outermost = now ? &ScreenFocus::FindOutermost(*now) : nullptr;
         const bool wasHighlighted = outermost && focus.IsHighlighted(*outermost);
         m_Pointed = now;
-        if (!now)
+        if (now && (s_HasMoved || pressed != m_Pressed.end()))
+            Highlight::Use(HighlightedBy::Mouse);
+        if (Highlight::IsByKeys())
             return;
 
-        if (s_HasMoved || pressed != m_Pressed.end())
-            ScreenFocus::UseMouse();
-        if (ScreenFocus::IsByKeys())
+        const Widget* before = Highlight::Get();
+        if (!now && before && before->m_Screen == &m_Screen)
+            Highlight::MoveTo(nullptr);
+        if (!now)
             return;
 
         focus.Remember(*outermost);
