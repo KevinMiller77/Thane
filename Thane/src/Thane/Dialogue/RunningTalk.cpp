@@ -14,7 +14,9 @@
 #include "DialogueWords.h"
 
 namespace Thane {
-    LogStr( Colon, ": " );
+    LogStr( Colon,          ": " );
+    LogStr( WithoutAnyWait, "without a line or an answer" );
+    LogStr( WhileSkipping,  "while it was skipped, and didn't come to answers or its end" );
 
     static constexpr int s_MostSteps = 10000;
     static const std::vector<DialogueStep> s_NoSteps;
@@ -109,7 +111,7 @@ namespace Thane {
         m_StepsInFrame = 0;
         while (IsRunning() && !m_IsWaiting && !m_HasWaited) {
             if (m_StepsInFrame >= s_MostSteps) {
-                LOG_ERR("[Dialogue] %s ran %d steps without a line or an answer, and is now in the part %s. It goes round in a circle, so the talk ends\n", m_Name.c_str(), m_StepsInFrame, GetPartFrame().Part->Name.c_str());
+                LOG_ERR("[Dialogue] %s ran %d steps %s, and is now in the part %s. It goes round in a circle, so the talk ends\n", m_Name.c_str(), m_StepsInFrame, m_IsSkipping ? LogStr::WhileSkipping : LogStr::WithoutAnyWait, GetPartFrame().Part->Name.c_str());
                 End(false);
                 return;
             }

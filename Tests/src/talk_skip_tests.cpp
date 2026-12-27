@@ -9,6 +9,7 @@
 #include <Dialogue/DialogueReader.h>
 #include <Dialogue/RunningTalk.h>
 
+#include "error_log.h"
 #include "talk_box.h"
 #include "warning_log.h"
 
@@ -151,6 +152,10 @@ TEST_SUITE("Talk skip") {
         const Talk talk = game.Start(Say("A").JumpTo("Start"));
         game.RunFrame();
         CHECK(talk.Skip());
+
+        const ErrorLog log;
         CHECK(game.RunFrame() == "end ");
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("while it was skipped, and didn't come to answers or its end, and is now in the part Start") != std::string::npos);
     }
 }
