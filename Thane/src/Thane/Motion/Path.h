@@ -7,6 +7,7 @@
 
 namespace Thane {
     struct PathOptions {
+        bool IsCurved = false;
         bool IsClosed = false;
     };
 
@@ -16,6 +17,7 @@ namespace Thane {
         explicit Path(const std::vector<Vec3f>& points, const PathOptions& options = {});
 
         const std::vector<Vec3f>& GetPoints() const { return m_Points; }
+        bool IsCurved() const { return m_Options.IsCurved; }
         bool IsClosed() const { return m_Options.IsClosed; }
 
         float GetLength() const;
@@ -34,6 +36,8 @@ namespace Thane {
         bool HasPointsOrReport() const;
         void ReportNumber() const;
         Spot FindSpot(float distance) const;
+
+        Vec3f GetPieceDirection(size_t piece) const;
 
         std::vector<Vec3f> m_Points;
         PathOptions m_Options;

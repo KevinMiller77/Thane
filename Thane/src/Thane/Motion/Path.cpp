@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <utility>
 
@@ -9,6 +10,8 @@
 
 namespace Thane {
     static constexpr float s_SamePlacePart = 0.000001f;
+    static constexpr float s_LargestBendInPiece = MATH_PI / 90.0f;
+    static constexpr uint32_t s_MostHalvings = 10;
 
     static bool IsFinite(const Vec3f& place) {
         return std::isfinite(place.X) && std::isfinite(place.Y) && std::isfinite(place.Z);
@@ -34,6 +37,67 @@ namespace Thane {
         return places;
     }
 
+    struct Curve {
+        Vec3f From;
+        Vec3f Linear;
+        Vec3f Square;
+        Vec3f Cube;
+
+        Vec3f GetOffset(float part) const { return (Linear + (Square + Cube * Vec3f(part)) * Vec3f(part)) * Vec3f(part); }
+        Vec3f GetSlope(float part) const { return Linear + (Square * Vec3f(2.0f) + Cube * Vec3f(3.0f * part)) * Vec3f(part); }
+    };
+
+    // A centripetal Catmull-Rom curve. It makes no loops of its own where a short piece follows a long one
+    static Curve CreateCurve(const Vec3f& before, const Vec3f& from, const Vec3f& to, const Vec3f& after) {
+        float timeBefore = std::sqrt(Vec3f::Magnitude(from - before));
+        float time = std::sqrt(Vec3f::Magnitude(to - from));
+        float timeAfter = std::sqrt(Vec3f::Magnitude(after - to));
+
+        Vec3f along = to - from;
+        Vec3f start = along + ((from - before) * Vec3f(1.0f / timeBefore) - (to - before) * Vec3f(1.0f / (timeBefore + time))) * Vec3f(time);
+        Vec3f end = along + ((after - to) * Vec3f(1.0f / timeAfter) - (after - from) * Vec3f(1.0f / (time + timeAfter))) * Vec3f(time);
+
+        return { from, start, along * Vec3f(3.0f) - start * Vec3f(2.0f) - end, start + end - along * Vec3f(2.0f) };
+    }
+
+    static bool IsBendSmall(const Vec3f& before, const Vec3f& after) {
+        static const float s_SmallestCosine = std::cos(s_LargestBendInPiece);
+
+        return Vec3f::Dot(before, after) >= s_SmallestCosine * Vec3f::Magnitude(before) * Vec3f::Magnitude(after);
+    }
+
+    static void AddPieces(std::vector<Vec3f>& line, const Curve& curve, float start, float end, uint32_t halvings) {
+        float middle = (start + end) * 0.5f;
+        Vec3f firstHalf = curve.GetOffset(middle) - curve.GetOffset(start);
+        Vec3f secondHalf = curve.GetOffset(end) - curve.GetOffset(middle);
+
+        bool isStraight = IsBendSmall(curve.GetSlope(start), firstHalf) && IsBendSmall(firstHalf, secondHalf) && IsBendSmall(secondHalf, curve.GetSlope(end));
+        if (isStraight || halvings == s_MostHalvings) {
+            line.push_back(curve.From + curve.GetOffset(end));
+            return;
+        }
+
+        AddPieces(line, curve, start, middle, halvings + 1);
+        AddPieces(line, curve, middle, end, halvings + 1);
+    }
+
+    static std::vector<Vec3f> GetCurvedLine(const std::vector<Vec3f>& corners, bool isClosed) {
+        std::vector<Vec3f> line = { corners.front() };
+        size_t last = corners.size() - 1;
+        for (size_t i = 0; i < last; i++) {
+            const Vec3f& from = corners[i];
+            const Vec3f& to = corners[i + 1];
+
+            Vec3f before = i > 0 ? corners[i - 1] : isClosed ? corners[last - 1] : from + from - to;
+            Vec3f after = i + 1 < last ? corners[i + 2] : isClosed ? corners[1] : to + to - from;
+
+            AddPieces(line, CreateCurve(before, from, to, after), 0.0f, 1.0f, 0);
+            line.back() = to;
+        }
+
+        return line;
+    }
+
     Path::Path(const std::vector<Vec3f>& points, const PathOptions& options)
         : m_Options(options) {
         if (!std::all_of(points.begin(), points.end(), IsFinite)) {
@@ -45,6 +109,8 @@ namespace Thane {
         m_Line = GetWithoutRepeats(points, options.IsClosed);
         if (m_Options.IsClosed && m_Line.size() > 1)
             m_Line.push_back(m_Line.front());
+        if (m_Options.IsCurved && m_Line.size() > 1)
+            m_Line = GetCurvedLine(m_Line, m_Options.IsClosed);
 
         Measure();
     }
@@ -114,12 +180,31 @@ namespace Thane {
         return spot.Part == 1.0f ? to : from + (to - from) * Vec3f(spot.Part);
     }
 
+    // Halfway between both, but where a curve turns back at once there is no halfway
+    static Vec3f GetDirectionWhereTheyMeet(const Vec3f& own, const Vec3f& neighbor) {
+        return Vec3f::Dot(own, neighbor) > 0.0f ? Vec3f::Normalize(own + neighbor) : own;
+    }
+
     Vec3f Path::GetDirection(float distance) const {
         if (!HasPointsOrReport() || m_Line.size() == 1)
             return {};
 
-        size_t piece = FindSpot(distance).Piece;
+        Spot spot = FindSpot(distance);
+        Vec3f own = GetPieceDirection(spot.Piece);
+        if (!m_Options.IsCurved)
+            return own;
 
+        size_t last = m_Line.size() - 2;
+        size_t before = spot.Piece > 0 ? spot.Piece - 1 : m_Options.IsClosed ? last : 0;
+        size_t after = spot.Piece < last ? spot.Piece + 1 : m_Options.IsClosed ? 0 : last;
+
+        Vec3f start = GetDirectionWhereTheyMeet(own, GetPieceDirection(before));
+        Vec3f end = GetDirectionWhereTheyMeet(own, GetPieceDirection(after));
+
+        return Vec3f::Normalize(start + (end - start) * Vec3f(spot.Part));
+    }
+
+    Vec3f Path::GetPieceDirection(size_t piece) const {
         return Vec3f::Normalize(m_Line[piece + 1] - m_Line[piece]);
     }
 

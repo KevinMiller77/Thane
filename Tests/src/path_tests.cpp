@@ -32,6 +32,73 @@ TEST_SUITE("Path") {
         CheckSame(path.GetDirection(5.0f), { 0.0f, 1.0f, 0.0f });
     }
 
+    TEST_CASE("A curved path goes through every point, without a corner and at an even speed") {
+        const std::vector<Vec3f> points = { A, { 1.0f, 0.0f, 0.0f }, { 1.2f, 0.3f, 0.0f }, { 1.0f, 8.0f, 2.0f }, { 9.0f, 8.0f, 0.0f }, { 9.0f, 7.5f, 0.0f } };
+
+        for (bool isClosed : { false, true }) {
+            CAPTURE(isClosed);
+            Path path(points, { .IsCurved = true, .IsClosed = isClosed });
+            for (const Vec3f& point : points)
+                CheckSame(path.GetPoint(path.GetClosestDistance(point)), point);
+
+            constexpr int Steps = 2000;
+            float step = path.GetLength() / (float)Steps;
+            for (int i = 0; i < Steps; i++) {
+                CAPTURE(i);
+                float distance = step * (float)i;
+                float moved = Vec3f::Magnitude(path.GetPoint(distance + step) - path.GetPoint(distance));
+                REQUIRE(moved == doctest::Approx(step).epsilon(0.01));
+                REQUIRE(Vec3f::Dot(path.GetDirection(distance), path.GetDirection(distance + step)) > 0.95f);
+            }
+        }
+    }
+
+    TEST_CASE("A curved path that is closed has no corner where it starts") {
+        Path path({ { -1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f } }, { .IsCurved = true, .IsClosed = true });
+        CheckSame(path.GetDirection(0.0f), { 0.0f, 1.0f, 0.0f });
+        CheckSame(path.GetDirection(path.GetLength() * 0.5f), { 0.0f, -1.0f, 0.0f });
+
+        constexpr int Steps = 1000;
+        float step = path.GetLength() / (float)Steps;
+        float largestTurn = 0.0f, largestMiss = 0.0f;
+        for (int i = 0; i < Steps; i++) {
+            Vec3f direction = path.GetDirection(step * (float)i);
+            Vec3f moved = path.GetPoint(step * ((float)i + 0.5f)) - path.GetPoint(step * ((float)i - 0.5f));
+            largestTurn = std::fmax(largestTurn, Vec3f::Magnitude(path.GetDirection(step * (float)(i + 1)) - direction));
+            largestMiss = std::fmax(largestMiss, Vec3f::Magnitude(Vec3f::Normalize(moved) - direction));
+        }
+        CHECK(largestTurn < 0.03f);
+        CHECK(largestMiss < 0.03f);
+    }
+
+    TEST_CASE("A curved path without a bend is a straight line") {
+        for (const Path& path : { Path({ A, B }, { .IsCurved = true }), Path({ A, { 1.0f, 0.0f, 0.0f }, B }, { .IsCurved = true }) }) {
+            CHECK(path.GetLength() == doctest::Approx(4.0f));
+            CheckSame(path.GetPoint(3.0f), { 3.0f, 0.0f, 0.0f });
+            CheckSame(path.GetDirection(3.0f), { 1.0f, 0.0f, 0.0f });
+        }
+    }
+
+    TEST_CASE("A curved path can turn back at once") {
+        for (const Path& path : { Path({ A, B, A }, { .IsCurved = true }), Path({ A, B }, { .IsCurved = true, .IsClosed = true }) }) {
+            CHECK(path.GetLength() == doctest::Approx(8.0f));
+            CheckSame(path.GetPoint(4.0f), B);
+            CheckSame(path.GetDirection(3.9f), { 1.0f, 0.0f, 0.0f });
+            CheckSame(path.GetDirection(4.1f), { -1.0f, 0.0f, 0.0f });
+        }
+    }
+
+    TEST_CASE("The size of a curved path doesn't change its form") {
+        const std::vector<Vec3f> points = { A, B, C, { 0.0f, 9.0f, 0.0f } };
+        std::vector<Vec3f> enlarged;
+        for (const Vec3f& point : points)
+            enlarged.push_back(point * Vec3f(1000.0f));
+
+        Path path(points, { .IsCurved = true }), large(enlarged, { .IsCurved = true });
+        CHECK(large.GetLength() == doctest::Approx(path.GetLength() * 1000.0f));
+        CheckSame(large.GetPoint(5000.0f) * Vec3f(0.001f), path.GetPoint(5.0f));
+    }
+
     TEST_CASE("An open path stops exactly at both ends") {
         Path path({ { 0.1f, 0.7f, 0.0f }, { 0.3f, 1.3f, 5.0f } });
         CHECK(path.GetPoint(-1.0f) == path.GetPoints().front());
@@ -77,16 +144,17 @@ TEST_SUITE("Path") {
     }
 
     TEST_CASE("Two equal points in a row are one") {
-        for (bool isClosed : { false, true }) {
-            CAPTURE(isClosed);
-            Path once({ A, B, C }, { .IsClosed = isClosed });
-            Path twice({ A, A, B, B, B, C, C }, { .IsClosed = isClosed });
+        for (const PathOptions& options : { PathOptions { false, false }, PathOptions { false, true }, PathOptions { true, false }, PathOptions { true, true } }) {
+            CAPTURE(options.IsCurved);
+            CAPTURE(options.IsClosed);
+            Path once({ A, B, C }, options);
+            Path twice({ A, A, B, B, B, C, C }, options);
             CHECK(twice.GetLength() == once.GetLength());
             CHECK(twice.GetDirection(4.0f) == once.GetDirection(4.0f));
-        }
 
-        Path backAtStart({ A, B, C, A }, { .IsClosed = true });
-        CHECK(backAtStart.GetLength() == doctest::Approx(12.0f));
+            if (options.IsClosed)
+                CHECK(Path({ A, B, C, A }, options).GetLength() == once.GetLength());
+        }
 
         CheckSame(Path({ A, B, C, C }).GetDirection(7.0f), { 0.0f, 1.0f, 0.0f });
         CHECK(Path({ A, A, B }).GetDirection(0.0f) == Path({ A, B }).GetDirection(0.0f));
@@ -99,9 +167,12 @@ TEST_SUITE("Path") {
         REQUIRE(points.front() != points.back());
 
         std::vector<Vec3f> withoutLast(points.begin(), points.end() - 1);
-        Path path(points, { .IsClosed = true }), expected(withoutLast, { .IsClosed = true });
-        CHECK(path.GetLength() == expected.GetLength());
-        CHECK(path.GetDirection(-0.0000001f) == expected.GetDirection(-0.0000001f));
+        for (bool isCurved : { false, true }) {
+            CAPTURE(isCurved);
+            Path path(points, { .IsCurved = isCurved, .IsClosed = true }), expected(withoutLast, { .IsCurved = isCurved, .IsClosed = true });
+            CHECK(path.GetLength() == expected.GetLength());
+            CHECK(path.GetDirection(-0.0000001f) == expected.GetDirection(-0.0000001f));
+        }
     }
 
     TEST_CASE("One point is a place") {
