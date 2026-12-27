@@ -134,6 +134,83 @@ TEST_SUITE("Moves") {
         CHECK(yard.Done == 0);
     }
 
+    TEST_CASE("Of a move and a Change of the place, the newest counts, and the other one ends without OnDone") {
+        Yard yard;
+        Entity lift = yard.Add({ 0.0f, 0.0f, 0.0f });
+        const auto runFrames = [&](int frames) {
+            for (int i = 0; i < frames; i++) {
+                yard.Run(1);
+                yard.Area->OnUpdateRuntime(Step);
+            }
+        };
+        const auto change = [&](float delay) {
+            return yard.Area->Change(lift, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f, .Delay = delay, .OnDone = yard.CountDone() });
+        };
+        const auto move = [&] { return yard.Area->MoveTo(lift, { 4.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = yard.CountDone() }); };
+
+        SUBCASE("The change comes later") {
+            const TimeHandle first = move();
+            runFrames(4);
+            const TimeHandle second = change(0.0f);
+            CHECK_FALSE(first.IsRunning());
+            runFrames(4);
+            CHECK(IsNear(GetPlace(lift), { 1.0f, 2.0f, 0.0f }));
+            CHECK(second.IsRunning());
+            CHECK(yard.Done == 0);
+            runFrames(8);
+            CHECK(IsNear(GetPlace(lift), { 0.0f, 4.0f, 0.0f }));
+        }
+
+        SUBCASE("The move comes later") {
+            const TimeHandle first = change(0.0f);
+            runFrames(4);
+            const TimeHandle second = move();
+            CHECK_FALSE(first.IsRunning());
+            CHECK(second.IsRunning());
+            runFrames(1);
+            CHECK(Vec3f::Magnitude(GetPlace(lift) - Vec3f(0.0f, 2.0f, 0.0f)) == doctest::Approx(0.5f));
+            CHECK(yard.Done == 0);
+            runFrames(16);
+            CHECK(IsNear(GetPlace(lift), { 4.0f, 0.0f, 0.0f }));
+        }
+
+        SUBCASE("A change with a delay takes over when that is over") {
+            const TimeHandle first = move();
+            change(0.25f);
+            runFrames(1);
+            CHECK(first.IsRunning());
+            runFrames(1);
+            CHECK_FALSE(first.IsRunning());
+            runFrames(8);
+            CHECK(IsNear(GetPlace(lift), { 0.0f, 4.0f, 0.0f }));
+        }
+
+        CHECK(yard.Done == 1);
+    }
+
+    TEST_CASE("A Change of something else goes on beside a move, and so does one that a mover refuses") {
+        Yard yard;
+        Entity walker = yard.AddMover({ 0.0f, 0.0f, 0.0f });
+        const TimeHandle turn = yard.Area->Change(walker, &TransformComponent::Rotation, { 0.0f, 0.0f, 1.0f }, { .Seconds = 9.0f });
+        const TimeHandle walk = yard.Area->MoveTo(walker, { 4.0f, 0.0f, 0.0f }, { .Speed = 4.0f });
+        ErrorLog errors;
+        yard.Area->Change(walker, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f });
+        CHECK(errors.Errors.size() == 1);
+        yard.Run(1);
+        CHECK(turn.IsRunning());
+        CHECK(walk.IsRunning());
+    }
+
+    TEST_CASE("In a sequence, the step that is taken over ends, and the next one comes") {
+        Yard yard;
+        Entity lift = yard.Add({ 0.0f, 0.0f, 0.0f });
+        yard.Area->StartSequence().MoveTo(lift, { 90.0f, 0.0f, 0.0f }, { .Speed = 1.0f }).Do(yard.CountDone());
+        yard.Area->OnUpdateRuntime(0.0f);
+        yard.Area->Change(lift, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f });
+        yard.Area->OnUpdateRuntime(Step);
+        CHECK(yard.Done == 1);
+    }
+
     TEST_CASE("A child goes there in the world, whatever its parents do") {
         Yard yard;
         Entity parent = yard.Add({ 10.0f, 0.0f, 0.0f }), child = yard.Add({ 0.0f, 0.0f, 0.0f });

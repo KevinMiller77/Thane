@@ -18,6 +18,7 @@ namespace Thane {
         EntityMoves& operator=(const EntityMoves&) = delete;
 
         void Add(const Ref<EntityMove>& move);
+        void Stop(const Entity& entity);
         void StopAll();
 
         void BeginStep(float dt);

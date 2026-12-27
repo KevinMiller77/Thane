@@ -13,6 +13,7 @@ namespace Thane {
     class FieldChanges {
     THANE_INTERNAL:
         void TakeOver(ComponentChange& next);
+        void StopMoving(const Entity& entity);
         void Remove(ComponentChange& change);
 
         bool IsMoving(const Entity& entity) const;

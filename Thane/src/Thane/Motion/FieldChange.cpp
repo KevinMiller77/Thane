@@ -6,6 +6,7 @@
 #include <Scene/Components.h>
 #include <Utils/Logging.h>
 
+#include "EntityMoves.h"
 #include "FieldChanges.h"
 
 namespace Thane {
@@ -65,6 +66,9 @@ namespace Thane {
             return false;
 
         changes->TakeOver(*this);
+        if (ChangesTranslation())
+            m_Entity.GetScene()->GetEntityMoves().Stop(m_Entity);
+
         ShowStart();
 
         return true;
@@ -85,6 +89,18 @@ namespace Thane {
         }
 
         changes.push_back(&next);
+    }
+
+    // Something else moves it now
+    void FieldChanges::StopMoving(const Entity& entity) {
+        const auto found = m_ByEntity.find(entity.GetID());
+        if (found == m_ByEntity.end())
+            return;
+
+        for (ComponentChange* change : found->second) {
+            if (change->ChangesTranslation())
+                change->Stop();
+        }
     }
 
     void FieldChanges::Remove(ComponentChange& change) {

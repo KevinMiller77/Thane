@@ -3,16 +3,23 @@
 #include <algorithm>
 #include <utility>
 
-namespace Thane {
-    // An entity has one move. The old one ends without OnDone
-    void EntityMoves::Add(const Ref<EntityMove>& move) {
-        Ref<EntityMove>& ofEntity = m_ByEntity[move->GetEntity().GetID()];
-        if (ofEntity)
-            ofEntity->Stop();
+#include <Scene/Scene.h>
 
-        ofEntity = move;
+namespace Thane {
+    // An entity has one move, or a Change of its place. The old one ends without OnDone
+    void EntityMoves::Add(const Ref<EntityMove>& move) {
+        const Entity& entity = move->GetEntity();
+        Stop(entity);
+        entity.GetScene()->GetFieldChanges()->StopMoving(entity);
+
+        m_ByEntity[entity.GetID()] = move;
         m_Moves.push_back(move);
         move->Begin();
+    }
+
+    void EntityMoves::Stop(const Entity& entity) {
+        if (const Ref<EntityMove> move = Find(entity))
+            move->Stop();
     }
 
     void EntityMoves::StopAll() {

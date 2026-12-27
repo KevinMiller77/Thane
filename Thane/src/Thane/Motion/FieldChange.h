@@ -60,6 +60,7 @@ namespace Thane {
 
         virtual bool HasSameField(const ComponentChange& other) const = 0;
         virtual bool ChangesTransform() const = 0;
+        virtual bool ChangesTranslation() const = 0;
 
         static void ReportThatItCannotTurn();
 
@@ -71,7 +72,6 @@ namespace Thane {
         bool CanShow() const override;
         virtual bool HasComponent() const = 0;
         virtual std::string GetComponentName() const = 0;
-        virtual bool ChangesTranslation() const = 0;
         virtual void ShowStart() = 0;
 
     private:
@@ -96,7 +96,6 @@ namespace Thane {
 
         bool ChangesTransform() const override { return std::is_same_v<Component, TransformComponent>; }
 
-    protected:
         bool ChangesTranslation() const override {
             if constexpr (std::is_same_v<Component, TransformComponent> && std::is_same_v<T, Vec3f>)
                 return m_Field == &Component::Translation;
@@ -104,6 +103,7 @@ namespace Thane {
                 return false;
         }
 
+    protected:
         bool HasComponent() const override { return GetEntity().template HasComponent<Component>(); }
         std::string GetComponentName() const override { return std::string(FindLastName(GetCompilerTypeName<Component>())); }
 
