@@ -32,6 +32,7 @@ namespace Thane {
         const Vec2f& GetScrolledWhenPlaced() const { return m_ScrolledWhenPlaced; }
 
         virtual bool ScrollsAlong(int axis) const = 0;
+        virtual size_t CountItems() const { return 0; }
         virtual Widget* FindInOrder(const Widget* after, bool isForward) { return nullptr; }
 
     protected:

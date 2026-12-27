@@ -56,12 +56,21 @@ namespace Thane {
         void Forget(const Widget& widget);
 
     private:
+        struct ListAllOff {
+            const Widget* List = nullptr;
+            size_t Count = 0;
+
+            bool operator==(const ListAllOff& other) const = default;
+        };
+
         static void ListIn(Widget& widget, bool isOn, std::vector<Widget*>& found);
         static bool IsListed(const Widget& widget);
         static bool IsInside(const Widget& widget, const Widget& parent);
         static std::vector<Widget*> FindInside(const Widget& parent, const std::vector<Widget*>& all);
 
         std::vector<Widget*> ListAll() const;
+        Widget* AskForItem(ScrollArea& list, bool isFromStart);
+        Widget* FindNew();
         Widget* FindFirst(const std::vector<Widget*>& all) const;
         Widget* FindNearest(const std::vector<Widget*>& all) const;
 
@@ -77,11 +86,11 @@ namespace Thane {
         bool Show();
         std::vector<Widget*> FindReachable(const std::vector<Widget*>& all) const;
         void GoThatWay(Side side);
-        void Enter(Widget* found, const std::vector<Widget*>& all);
+        void Enter(Widget* found, const std::vector<Widget*>& all, Side side);
 
         Widget* FindTabs(const std::vector<Widget*>& all) const;
         static Widget* FindEndIn(ScrollArea& area, bool isFirst, Widget* found);
-        Widget* FindInOrder(bool isForward, const std::vector<Widget*>& all) const;
+        Widget* FindInOrder(bool isForward, const std::vector<Widget*>& all);
 
         const Widget* FindHighlighted() const;
         bool ShowsAlready(bool onlyGoesOn);
@@ -98,6 +107,7 @@ namespace Thane {
         Widget* m_Moved = nullptr;
         std::optional<Side> m_CameBy;
         std::vector<Vec2f> m_ScrolledByKeys;
+        std::vector<ListAllOff> m_AllOff;
 
         bool m_HadOne = false;
         bool m_IsUnseen = false;

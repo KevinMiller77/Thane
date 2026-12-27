@@ -25,6 +25,7 @@ namespace Thane {
 
     protected:
         void UpdateParts() override;
+        size_t CountItems() const override { return Count.Get(); }
         Widget* FindInOrder(const Widget* after, bool isForward) override;
         bool ScrollsAlong(int axis) const override { return axis == Y; }
         Vec2f MeasureInside(const Vec2f& view) const override;

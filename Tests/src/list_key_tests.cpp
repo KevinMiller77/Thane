@@ -141,6 +141,82 @@ TEST_SUITE("List by keys") {
         }
     }
 
+    TEST_CASE("Keys get back into a list in which everything in view is off, to the last one that isn't") {
+        SavesMenu game;
+        game.TurnOff(5, 999);
+        game.PressKey(KeyCode::Down, 5);
+        CHECK(game.Focused.back() == 4);
+        game.Saves.WheelStep = 50000.0f;
+        game.PressKey(KeyCode::Down, 2);
+        REQUIRE(game.IsBackFocused());
+
+        SUBCASE("Arrows") { game.PressKey(KeyCode::Up); }
+        SUBCASE("Tab backwards") { game.Menu.GetFocus().GoToPage(false); }
+        game.RunFrame();
+        CHECK(game.Focused.back() == 4);
+        CHECK_FALSE(game.IsBackFocused());
+        CHECK(game.Saves.GetScrolled().Y == 80.0f);
+    }
+
+    TEST_CASE("A menu opens on the first one that isn't off, also if that isn't in view") {
+        SavesMenu game;
+        game.TurnOff(0, 499);
+        Screen& other = game.Page->AddScreen();
+        List& levels = other.Add<List>();
+        levels.Width = levels.Height = 100.0f;
+        levels.Count = 1000;
+        levels.ShowItem = game.Saves.ShowItem;
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        CHECK(levels.GetScrolled().Y == 9920.0f);
+    }
+
+    TEST_CASE("A list in which all are off is passed by, and isn't asked again in each frame") {
+        SavesMenu game;
+        game.TurnOff(0, 999);
+        Button& top = game.Menu.Add<Button>("Top");
+        top.Place = Place::TopLeft;
+        top.Width = 200.0f;
+        top.Height = 50.0f;
+        game.All.Offset = { 0.0f, -100.0f };
+        game.RunFrame(2);
+        for (KeyCode key : { KeyCode::Up, KeyCode::Up, KeyCode::Down })
+            game.PressKey(key);
+        CHECK(game.IsBackFocused());
+        CHECK(game.Asked == 999);
+        game.PressKey(KeyCode::Up);
+        CHECK(game.Menu.GetFocus().Get() == &top);
+        game.PressKey(KeyCode::Down);
+        CHECK(game.IsBackFocused());
+
+        top.IsEnabled = game.Back.IsEnabled = false;
+        game.RunFrame(2);
+        CHECK_FALSE(game.Menu.GetFocus().Get());
+        game.Asked = 0;
+        game.RunFrame(5);
+        CHECK(game.Asked == 0);
+
+        game.Total = 1001;
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Enter);
+        CHECK(game.Chosen == std::vector<size_t> { 1000 });
+    }
+
+    TEST_CASE("When the column around the list goes around, a key leads to the first or the last one of the list") {
+        SavesMenu game;
+        game.All.GoesAround = true;
+        Button& top = game.All.Add<Button>("Below");
+        top.Width = 200.0f;
+        top.Height = 40.0f;
+        game.RunFrame(2);
+        game.Saves.ScrollBy({ 0.0f, 9000.0f });
+        game.RunFrame(2);
+        game.Menu.GetFocus().Remember(top);
+        game.PressKey(KeyCode::Down, 2);
+        CHECK(game.Focused.back() == 0);
+        CHECK(game.Saves.GetScrolled().Y == 0.0f);
+    }
+
     TEST_CASE("Tab goes through all of them, on to what is beside, and from there to the first one") {
         SavesMenu game;
         game.All.GoesAround = true;

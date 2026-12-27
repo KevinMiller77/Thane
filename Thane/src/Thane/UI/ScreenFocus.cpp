@@ -91,7 +91,7 @@ namespace Thane {
         });
     }
 
-    // What is inside of one that can have the focus belongs to it, such as the arrows of a Choice
+    // What is inside of one that can have the focus belongs to it, such as the arrows of a Choice. A list has only made what is seen, so if none of that can have it, the list itself stands for the others
     void ScreenFocus::ListIn(Widget& widget, bool isOn, std::vector<Widget*>& found) {
         const bool isSeen = widget.IsShown.Get() && widget.Opacity > 0.0f && widget.m_PlacedIn > 0;
         if (!isSeen)
@@ -104,10 +104,15 @@ namespace Thane {
             return;
         }
 
+        const size_t before = found.size();
         for (Widget* child : widget.GetShownChildren()) {
             if (child->m_PlacedIn == widget.m_PlacedIn)
                 ListIn(*child, isOn, found);
         }
+
+        const ScrollArea* area = dynamic_cast<const ScrollArea*>(&widget);
+        if (area && isOn && found.size() == before && area->CountItems() > 0)
+            found.push_back(&widget);
     }
 
     // As ListIn, but from the inside out, so a frame in which nothing changes needs no list
@@ -127,8 +132,21 @@ namespace Thane {
     std::vector<Widget*> ScreenFocus::ListAll() const {
         std::vector<Widget*> all;
         ListIn(m_Screen, true, all);
+        std::erase_if(all, [&](const Widget* widget) {
+            const ScrollArea* list = dynamic_cast<const ScrollArea*>(widget);
+            return list && std::find(m_AllOff.begin(), m_AllOff.end(), ListAllOff { list, list->CountItems() }) != m_AllOff.end();
+        });
 
         return all;
+    }
+
+    // Without one it isn't asked again before the next key, unless it has more or fewer items. It asks the game for each one that is off, and that would be every frame
+    Widget* ScreenFocus::AskForItem(ScrollArea& list, bool isFromStart) {
+        Widget* item = list.FindInOrder(nullptr, isFromStart);
+        if (!item)
+            m_AllOff.push_back({ &list, list.CountItems() });
+
+        return item;
     }
 
     Widget* ScreenFocus::FindFirst(const std::vector<Widget*>& all) const {
@@ -283,7 +301,7 @@ namespace Thane {
             Widget* around = ahead ? nullptr : FindAtOtherEnd(side, FindInside(*area, all), area);
             Widget* next = ahead || around ? ahead : FindNearestThatWay(m_Focused->m_Box, side, inside);
             if (next && !IsAheadOfView(m_Focused->m_Box, area->GetView(), side))
-                return Enter(next, all);
+                return Enter(next, all, side);
             if (area->ScrollBy(GetWay(side) * area->WheelStep)) {
                 m_ScrolledByKeys = ListScrolled(*m_Focused);
                 return;
@@ -294,20 +312,32 @@ namespace Thane {
             if (!m_Focused)
                 return;
             if (around && around != m_Focused)
-                return Give(around);
+                return Enter(around, all, side);
         }
 
         if (Widget* ahead = FindStraightAhead(m_Focused->m_Box, side, reachable))
-            return Enter(ahead, all);
+            return Enter(ahead, all, side);
 
         Widget* around = FindAtOtherEnd(side, all);
-        Enter(around ? around : FindNearestThatWay(m_Focused->m_Box, side, reachable), all);
+        ScrollArea* entered = around && !IsSideways(side) ? FindAreaAround(*around) : nullptr;
+        if (entered && !IsInside(*m_Focused, *entered))
+            around = FindEndIn(*entered, side == Side::Bottom, around);
+        if (m_Focused)
+            Enter(around ? around : FindNearestThatWay(m_Focused->m_Box, side, reachable), all, side);
     }
 
-    // An area stands for what is in it, and leads to the nearest of that
-    void ScreenFocus::Enter(Widget* found, const std::vector<Widget*>& all) {
-        const ScrollArea* area = dynamic_cast<const ScrollArea*>(found);
-        Give(area ? FindNearest(FindInside(*area, all)) : found);
+    // An area stands for what is in it, and leads to the nearest of that. A list that stands for its items is asked from the side the key comes from. If all are off, it is as if it weren't there
+    void ScreenFocus::Enter(Widget* found, const std::vector<Widget*>& all, Side side) {
+        const std::vector<Widget*> inside = dynamic_cast<const ScrollArea*>(found) ? FindInside(*found, all) : std::vector<Widget*>();
+        if (!inside.empty())
+            found = FindNearest(inside);
+
+        ScrollArea* list = dynamic_cast<ScrollArea*>(found);
+        Widget* item = list ? AskForItem(*list, side != Side::Top) : found;
+        if (item || !list)
+            Give(item);
+        else if (m_Focused)
+            GoThatWay(side);
     }
 
     // True if something had to scroll for it. The boxes are those of the last layout, so each area tells the next one how far it moves
@@ -368,13 +398,16 @@ namespace Thane {
     }
 
     // In the order in which they were added. The game is asked for items of a list, and may close the screen
-    Widget* ScreenFocus::FindInOrder(bool isForward, const std::vector<Widget*>& all) const {
+    Widget* ScreenFocus::FindInOrder(bool isForward, const std::vector<Widget*>& all) {
         ScrollArea* around = FindAreaAround(*m_Focused);
         Widget* next = around ? around->FindInOrder(m_Focused, isForward) : nullptr;
         if (next || !m_Focused)
             return next;
 
         const auto place = std::find(all.begin(), all.end(), m_Focused);
+        if (place == all.end())
+            return nullptr;
+
         const bool isAtEnd = place == (isForward ? all.end() - 1 : all.begin());
         if (!isAtEnd)
             next = isForward ? *(place + 1) : *(place - 1);
@@ -385,18 +418,32 @@ namespace Thane {
                 next = isForward ? inside.front() : inside.back();
         }
 
+        if (ScrollArea* list = dynamic_cast<ScrollArea*>(next)) {
+            Widget* item = AskForItem(*list, isForward);
+            return item || !m_Focused ? item : FindInOrder(isForward, ListAll());
+        }
+
         ScrollArea* area = next ? FindAreaAround(*next) : nullptr;
         return area && (area != around || isAtEnd) ? FindEndIn(*area, isForward, next) : next;
+    }
+
+    Widget* ScreenFocus::FindNew() {
+        for (std::vector<Widget*> all = ListAll(); !all.empty(); all = ListAll()) {
+            Widget* found = m_HadOne ? FindNearest(all) : FindFirst(all);
+            ScrollArea* list = dynamic_cast<ScrollArea*>(found);
+            if (Widget* item = list ? AskForItem(*list, true) : found)
+                return item;
+        }
+
+        return nullptr;
     }
 
     // After each layout and before each key, because the one that had the focus can be gone, hidden or off by then
     void ScreenFocus::Refresh() {
         if (!m_Focused || !IsListed(*m_Focused)) {
-            const std::vector<Widget*> all = ListAll();
             m_Focused = nullptr;
             m_IsUnseen = true;
-            if (!all.empty())
-                m_Focused = m_HadOne ? FindNearest(all) : FindFirst(all);
+            m_Focused = FindNew();
             m_IsNew = m_Focused != nullptr;
         }
 
@@ -476,6 +523,7 @@ namespace Thane {
             return false;
 
         const Widget* highlighted = FindHighlighted();
+        m_AllOff.clear();
         UseKeys();
         Refresh();
         if (!m_Focused)
@@ -578,5 +626,7 @@ namespace Thane {
             m_Pressed = nullptr;
         if (m_Moved == &widget)
             m_Moved = nullptr;
+
+        std::erase_if(m_AllOff, [&](const ListAllOff& list) { return list.List == &widget; });
     }
 }
