@@ -1,6 +1,7 @@
 #pragma once
 
 #include <concepts>
+#include <optional>
 #include <type_traits>
 #include <utility>
 
@@ -12,6 +13,14 @@ namespace Thane {
     template<typename Value, typename T>
     concept FixedValueOf = std::convertible_to<Value, T> && !std::is_invocable_v<Value&>
                            && (!std::same_as<T, bool> || std::same_as<std::remove_cvref_t<Value>, bool>);
+
+    template<typename T>
+    struct WithoutOptional : std::type_identity<T> {};
+    template<typename T>
+    struct WithoutOptional<std::optional<T>> : std::type_identity<T> {};
+
+    template<typename T>
+    using GivenValue = typename WithoutOptional<T>::type;
 
     template<typename T>
     class Live {
@@ -27,7 +36,7 @@ namespace Thane {
             requires std::is_invocable_r_v<T, Function&>
         Live(Function function) : m_Function(std::move(function)) { LiveFinder::AddMade(this); }
 
-        template<FixedValueOf<T> Value = T>
+        template<FixedValueOf<T> Value = GivenValue<T>>
         Live& operator=(Value&& value) {
             m_Value = std::forward<Value>(value);
             m_Function = nullptr;

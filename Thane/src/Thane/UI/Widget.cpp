@@ -94,14 +94,14 @@ namespace Thane {
             m_Children[i]->DeleteRemoved();
     }
 
-    // IsShown isn't counted, because it is asked for every widget and nobody lists it
+    // Those that every widget has aren't counted, because nobody lists them
     size_t Widget::CountOwnValues(const LiveFinder& finder, const Widget* widget, size_t bytes) {
         const char* start = reinterpret_cast<const char*>(widget);
         const std::vector<const void*>& found = finder.GetFound();
 
         return std::count_if(found.begin(), found.end(), [&](const void* live) {
             const char* place = static_cast<const char*>(live);
-            return place >= start && place < start + bytes && live != &widget->IsShown;
+            return place >= start + sizeof(Widget) && place < start + bytes;
         });
     }
 
@@ -115,6 +115,13 @@ namespace Thane {
         if (!IsShown.Get() || !m_Screen)
             return;
 
+        auto update = [this](auto& value) {
+            if (m_Screen)
+                value.Update();
+        };
+        update(IsEnabled);
+        Back.VisitValues(update);
+
         if (m_UpdateListedValues)
             m_UpdateListedValues(*this);
 
@@ -122,6 +129,33 @@ namespace Thane {
             if (!m_Children[i]->m_IsRemoved)
                 m_Children[i]->UpdateValues();
         }
+    }
+
+    // The one in Style first, then that of its type, then that of the engine's widget it is made from
+    LookPart Widget::FindLook(const std::vector<Ref<UIStyle>>& styles, LookPart Look::* state) const {
+        LookPart look = UIStyle::CombineLooks(styles, Style, std::string(m_TypeName), state);
+        look.TakeMissingFrom(UIStyle::CombineLooks(styles, {}, std::string(GetEngineTypeName()), state));
+
+        return look;
+    }
+
+    // Who is off turns off all that is in it. A look is only put together again when something about it has changed
+    void Widget::UpdateLook(const std::vector<Ref<UIStyle>>& styles, bool isParentEnabled) {
+        const bool isEnabled = isParentEnabled && IsEnabled.Get();
+        const bool isSame = m_StyleChanges == m_Screen->m_StyleChanges && m_LookName == Style && m_IsLookEnabled == isEnabled;
+        if (!isSame) {
+            const bool canBeUnknown = m_StyleChanges != m_Screen->m_StyleChanges || m_LookName != Style;
+            if (canBeUnknown)
+                m_Screen->CheckLookName(*this, styles);
+
+            m_StyleChanges = m_Screen->m_StyleChanges;
+            m_LookName = Style;
+            m_IsLookEnabled = isEnabled;
+            m_Look = FindLook(styles, isEnabled ? nullptr : &Look::Disabled);
+        }
+
+        for (Widget* child : GetShownChildren())
+            child->UpdateLook(styles, isEnabled);
     }
 
     std::vector<Widget*> Widget::GetShownChildren() const {
@@ -155,7 +189,7 @@ namespace Thane {
     }
 
     Vec2f Widget::GetRoomInside(const Vec2f& room) const {
-        const Vec2f inside = room - Padding * 2.0f;
+        const Vec2f inside = room - GetPadding() * 2.0f;
         return { std::max(inside.X, 0.0f), std::max(inside.Y, 0.0f) };
     }
 
@@ -165,7 +199,7 @@ namespace Thane {
 
     // With its padding, which GetContentSize never sees
     Vec2f Widget::MeasureContent(const Vec2f& room) const {
-        return GetContentSize(GetRoomInside(room)) + Padding * 2.0f;
+        return GetContentSize(GetRoomInside(room)) + GetPadding() * 2.0f;
     }
 
     Vec2f Widget::FindSize(const Vec2f& room) const {

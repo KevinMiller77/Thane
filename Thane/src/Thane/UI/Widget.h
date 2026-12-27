@@ -2,7 +2,9 @@
 
 #include <array>
 #include <concepts>
+#include <cstdint>
 #include <limits>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -15,8 +17,10 @@
 #include <Utils/TypeName.h>
 
 #include "Live.h"
+#include "LivePaint.h"
 #include "Place.h"
 #include "Size.h"
+#include "UIStyle.h"
 
 namespace Thane {
     class Screen;
@@ -33,9 +37,13 @@ namespace Thane {
 
         Thane::Place Place = Thane::Place::TopLeft;
         Vec2f Offset;
-        Vec2f Padding;
+
+        std::string Style;
+        LivePaint Back;
+        std::optional<Vec2f> Padding;
 
         Live<bool> IsShown = true;
+        Live<bool> IsEnabled = true;
 
         Widget() = default;
         virtual ~Widget();
@@ -79,8 +87,8 @@ namespace Thane {
         static float GetLargest(const Widget& widget, int axis) { return axis == X ? widget.MaxWidth : widget.MaxHeight; }
 
         const Widget* GetParent() const { return m_Parent; }
+        const LookPart& GetLook() const { return m_Look; }
 
-    private:
         template<typename T>
         static consteval std::string_view GetWidgetTypeName() {
             std::string_view name = GetCompilerTypeName<T>();
@@ -89,6 +97,9 @@ namespace Thane {
             return name.substr(name.rfind(':') + 1);
         }
 
+        virtual std::string_view GetEngineTypeName() const { return {}; }
+
+    private:
         template<typename T, typename... Args>
         static Scope<T> MakeWidget(Args&&... args) {
             LiveFinder finder;
@@ -110,6 +121,8 @@ namespace Thane {
             auto visitOne = [&]<typename Field>(Field& field) {
                 if constexpr (IsLive<Field>)
                     visit(field);
+                else if constexpr (std::same_as<Field, LivePaint>)
+                    field.VisitValues(visit);
             };
 
             if constexpr (FieldAccess::ListsFields<T>() || FieldAccess::OnlyBaseListsFields<T>())
@@ -141,9 +154,13 @@ namespace Thane {
         void DeleteRemoved();
 
         void UpdateValues();
+        LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, LookPart Look::* state) const;
+        void UpdateLook(const std::vector<Ref<UIStyle>>& styles, bool isParentEnabled);
+
         void TellGivenSizes(const Widget& child) const;
         void WarnNoRoomToFill(Widget& child, int axis) const;
 
+        Vec2f GetPadding() const { return Padding ? *Padding : m_Look.Padding.value_or(Vec2f()); }
         Vec2f GetRoomInside(const Vec2f& room) const;
         AABB2D GetBoxInside(const AABB2D& box) const;
         Vec2f MeasureContent(const Vec2f& room) const;
@@ -159,6 +176,11 @@ namespace Thane {
         Screen* m_Screen = nullptr;
         std::vector<Scope<Widget>> m_Children;
         bool m_IsRemoved = false;
+
+        LookPart m_Look;
+        std::string m_LookName;
+        bool m_IsLookEnabled = true;
+        uint64_t m_StyleChanges = 0;
 
         mutable std::array<bool, 2> m_HasGivenSize = { true, true };
         std::array<bool, 2> m_HasWarnedAboutFill = { false, false };

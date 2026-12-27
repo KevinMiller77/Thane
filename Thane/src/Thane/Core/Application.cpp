@@ -159,6 +159,7 @@ namespace Thane {
         AppSteps::Reset();
         Actions::Reset();
         Font::UseFallbacks({});
+        UISettings::Use({});
 
         Audio::Shutdown();
         Renderer::Shutdown();

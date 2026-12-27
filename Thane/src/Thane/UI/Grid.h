@@ -16,6 +16,7 @@ namespace Thane {
         Vec2f GetContentSize(const Vec2f& room) const override;
         void PlaceChildren(const AABB2D& box) override;
         bool HasRoomToFill(int axis) const override;
+        std::string_view GetEngineTypeName() const override { return GetWidgetTypeName<Grid>(); }
 
     private:
         struct Cells {

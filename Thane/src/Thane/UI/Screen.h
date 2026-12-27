@@ -15,6 +15,8 @@
 namespace Thane {
     class Screen : public Panel {
     public:
+        AssetRef<UIStyle> Style;
+
         Screen();
         ~Screen() override;
 
@@ -42,10 +44,20 @@ namespace Thane {
         void Update();
         void LayOut(const Vec2f& sizeInUIPixels);
 
+    protected:
+        std::string_view GetEngineTypeName() const override { return GetWidgetTypeName<Screen>(); }
+
     private:
         static Widget* FindWidget(const Widget& parent, const std::string& name);
         static void ListNames(const Widget& parent, std::vector<std::string>& names);
         void ReportNotFound(const std::string& name, const Widget* found, std::string_view wantedType);
+
+        void UpdateLooks();
+        void CheckLookName(const Widget& widget, const std::vector<Ref<UIStyle>>& styles);
+
+        std::vector<uint64_t> m_StyleRevisions;
+        uint64_t m_StyleChanges = 1;
+        std::set<std::string> m_ReportedLooks;
 
         UsedNames m_UsedNames;
         std::vector<Scope<Widget>> m_StandIns;

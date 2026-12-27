@@ -1,12 +1,18 @@
 #include "Screen.h"
 
+#include <algorithm>
+
 #include <Core/ThaneCommon.h>
 #include <Debugging/Instrumentor.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 
+#include "UISettings.h"
+
 namespace Thane {
     Str( Screen );
+
+    LogStr( DidYouMean, ". Did you mean " );
 
     Screen::Screen() {
         m_TypeName = Str::Screen;
@@ -32,8 +38,46 @@ namespace Thane {
 
     void Screen::LayOut(const Vec2f& sizeInUIPixels) {
         THN_PROFILE_FUNCTION();
+        UpdateLooks();
+
         m_Box = AABB2D { Vec2f(), sizeInUIPixels }.GetMoved(Offset);
         PlaceChildren(GetBoxInside(m_Box));
+    }
+
+    // Its own style lies over the one of the game
+    void Screen::UpdateLooks() {
+        std::vector<Ref<UIStyle>> styles;
+        std::vector<uint64_t> revisions;
+        for (const AssetRef<UIStyle>& style : { Style, UISettings::GetCurrent().Style }) {
+            if (!style.Get() || style.Get()->CouldNotBeLoaded())
+                continue;
+
+            styles.push_back(style.Get());
+            revisions.push_back(style.Get()->GetRevision());
+        }
+
+        if (revisions != m_StyleRevisions) {
+            m_StyleRevisions = revisions;
+            m_StyleChanges++;
+        }
+
+        UpdateLook(styles, true);
+    }
+
+    void Screen::CheckLookName(const Widget& widget, const std::vector<Ref<UIStyle>>& styles) {
+        const std::string& name = widget.Style;
+        const bool isKnown = name.empty() || std::any_of(styles.begin(), styles.end(), [&](const Ref<UIStyle>& style) { return style->GetLooks().contains(name); });
+        if (isKnown || !m_ReportedLooks.insert(name).second)
+            return;
+
+        std::vector<std::string> known;
+        for (const Ref<UIStyle>& style : styles) {
+            for (const auto& [knownName, look] : style->GetLooks())
+                known.push_back(knownName);
+        }
+
+        const std::string hint = known.empty() ? "" : LogStr::DidYouMean + FindClosest(name, known) + "?";
+        LOG_ERR("[UI] %s on %s wants the look %s, which no style has%s\n", widget.GetName().c_str(), m_Name.c_str(), name.c_str(), hint.c_str());
     }
 
     Widget* Screen::FindWidget(const Widget& parent, const std::string& name) {
