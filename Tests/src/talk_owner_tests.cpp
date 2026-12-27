@@ -58,6 +58,18 @@ namespace {
         Talk Greeting;
     };
 
+    class TalkState : public AppState, public EventListener<DialogueSaid> {
+    public:
+        void OnAttach() override { Words = &AddScreen("Talk").Add<Label>(""); }
+
+        void OnEvent(const DialogueSaid& said) override {
+            REQUIRE(Words);
+            Words->Text = said.Line.Words;
+        }
+
+        Label* Words = nullptr;
+    };
+
     class Radio : public Layer {
     public:
         void Play(const TalkOptions& options = {}) { Playing = StartDialogue(MakeHello(), options); }
@@ -318,5 +330,73 @@ TEST_SUITE("Talk owners") {
         CHECK(talk.NextLine());
         RunTalkFrame();
         CHECK(box.Heard == "start Hello start Hello Bye ");
+    }
+
+    TEST_CASE("The state that shows a talk is on before the first line") {
+        Game game;
+        const Ref<TalkState> state = CreateRef<TalkState>();
+        Listener onStarted;
+        Talk talk;
+        SUBCASE("Pushed right before the talk") {
+            AppStates::Push(state);
+            talk = Scenes::GetCurrent()->StartDialogue(MakeHello());
+        }
+        SUBCASE("Pushed when the talk begins") {
+            onStarted = Events::Listen<DialogueStarted>([&](const DialogueStarted&) { AppStates::Push(state); });
+            talk = Scenes::GetCurrent()->StartDialogue(MakeHello());
+        }
+
+        RunTalkFrame();
+        REQUIRE(state->Words);
+        CHECK(talk.IsRunning());
+        CHECK(state->Words->Text.Get().Get() == "");
+
+        RunTalkFrame();
+        CHECK(state->Words->Text.Get().Get() == "Hello");
+    }
+
+    TEST_CASE("A state that is pushed in the middle of a talk is on before the next line") {
+        Game game;
+        const Ref<TalkState> state = CreateRef<TalkState>();
+        const Ref<Dialogue> dialogue = CreateRef<Dialogue>();
+        dialogue->AddPart("Start").Send("ShowBox").Say("Hello");
+        const Listener pushes = Events::Listen<DialogueSent>([&](const DialogueSent& sent) {
+            if (sent.Is("ShowBox"))
+                AppStates::Push(state);
+        });
+
+        Scenes::GetCurrent()->StartDialogue(dialogue);
+        RunTalkFrame();
+        REQUIRE(state->Words);
+        CHECK(state->Words->Text.Get().Get() == "");
+        RunTalkFrame();
+        CHECK(state->Words->Text.Get().Get() == "Hello");
+    }
+
+    TEST_CASE("A state that is pushed again in every frame doesn't hold up a talk") {
+        Game game;
+        TalkBox box;
+        const Ref<AppState> gameOver = CreateRef<AppState>();
+        const Entity trigger = AddScript<Trigger>();
+        RunTalkFrame();
+        trigger.GetScript<Trigger>()->OnEachUpdate = [&] { AppStates::Push(gameOver); };
+        RunTalkFrame();
+
+        Scenes::GetCurrent()->StartDialogue(MakeHello());
+        RunTalkFrame();
+        CHECK(box.Heard == "start Hello ");
+        CHECK(AppStates::GetFromBottom().size() == 1);
+    }
+
+    TEST_CASE("A talk that is stopped when it begins ends in the same frame, also while a state waits") {
+        Game game;
+        TalkBox box;
+        const Listener onStarted = Events::Listen<DialogueStarted>([](const DialogueStarted& started) {
+            AppStates::Push(CreateRef<AppState>());
+            Talk(started.Talk).Stop();
+        });
+        Scenes::GetCurrent()->StartDialogue(MakeHello());
+        RunTalkFrame();
+        CHECK(box.Heard == "start stopped ");
     }
 }

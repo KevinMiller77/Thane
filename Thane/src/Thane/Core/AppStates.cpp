@@ -155,7 +155,12 @@ namespace Thane {
             LOG_ERR("[App] Can't turn a state on or off that is null\n");
     }
 
+    // One that is on is no change, or a game that pushes in every frame would hold up all who wait until none is left
     void AppStates::Push(const Ref<AppState>& state) {
+        const bool staysOn = state && IsStateOn(state.get()) && s_AppStates.Changes.empty();
+        if (staysOn)
+            return;
+
         AddChange(state != nullptr, [=] { AddState(state); });
     }
 
@@ -419,6 +424,8 @@ namespace Thane {
             one.State->GetScreens().Draw();
         }
     }
+
+    bool AppStates::HasWaitingChanges() { return !s_AppStates.Changes.empty(); }
 
     void AppStates::ApplyChanges() {
         for (int count = 0; !s_AppStates.Changes.empty(); count++) {

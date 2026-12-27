@@ -5,6 +5,7 @@
 #include <utility>
 
 #include <Asset/AssetManager.h>
+#include <Core/AppStates.h>
 #include <Dialogue/Dialogues.h>
 #include <Events/Events.h>
 #include <Storage/KnownVariables.h>
@@ -112,11 +113,17 @@ namespace Thane {
         m_Wait = TalkWait::Nothing;
     }
 
-    // Until it waits. A NextLine from a listener counts in the next frame
+    // Until it waits. A NextLine from a listener counts in the next frame.
+    // It begins only when no state waits to come on, and after each step that a state was pushed in, it goes on in the next frame. That state may be the one that shows it
     void RunningTalk::Update(float appSeconds) {
         if (IsRunning() && m_Stage == TalkStage::New) {
+            if (AppStates::HasWaitingChanges())
+                return;
+
             m_Stage = TalkStage::Running;
             Events::Send(DialogueStarted { Talk(shared_from_this()) });
+            if (IsRunning() && AppStates::HasWaitingChanges())
+                return;
         }
         if (IsRunning())
             CountDown(TakeSecondsOfOwner(appSeconds));
@@ -130,7 +137,7 @@ namespace Thane {
                 return;
             }
 
-            hasWaited = RunNextAndTellWait();
+            hasWaited = RunNextAndTellWait() || AppStates::HasWaitingChanges();
         }
 
         if (!HasEnded() && !IsRunning())

@@ -134,6 +134,20 @@ TEST_SUITE("Talk steps") {
         CHECK(warnings.Warnings.empty());
     }
 
+    TEST_CASE("A state that is pushed when a value changes is on before the next line") {
+        Game game;
+        TalkBox box;
+        const Listener pushes = Events::Listen<VariableChanged>([](const VariableChanged&) { AppStates::Push(CreateRef<AppState>()); });
+        StartTalk(DialogueSteps().Set(Str::Gold, 1).Say("Hi"));
+
+        RunTalkFrame();
+        CHECK(box.Heard == "start ");
+        CHECK(AppStates::GetFromBottom().size() == 1);
+        RunTalkFrame();
+        CHECK(box.Heard == "start Hi ");
+        AppStates::Shutdown();
+    }
+
     TEST_CASE("Who hears a change in the middle of a step can stop the talk or start another one, but not go on") {
         Game game;
         TalkBox box;

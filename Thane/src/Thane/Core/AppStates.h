@@ -27,6 +27,7 @@ namespace Thane {
 
     THANE_INTERNAL:
         static bool HidesScene();
+        static bool HasWaitingChanges();
 
         static void StartFrame();
         static void OnFixedUpdate(float dt);
