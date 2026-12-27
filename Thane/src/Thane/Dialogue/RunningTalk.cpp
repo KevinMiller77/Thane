@@ -615,7 +615,9 @@ namespace Thane {
                 if (frame.From->IDIfOther.IsValid())
                     level.OtherDialogue = frame.From->IDIfOther.ToString();
             } else if (frame.Kind == TalkFrameKind::Answer) {
-                level.Answer = GetMark(static_cast<const DialogueAnswer&>(*frame.Effects));
+                const DialogueAnswer* answer = static_cast<const DialogueAnswer*>(frame.Effects);
+                level.Answer = GetMark(*answer);
+                level.Number = (int)std::count_if(answer - frame.Number, answer, [&](const DialogueAnswer& other) { return GetMark(other) == level.Answer; });
             }
 
             if (frame.Next > 0) {
@@ -657,14 +659,25 @@ namespace Thane {
         return found;
     }
 
-    // The one with the same number if it fits, because two can have the same words. Else the first that fits, because the file can have changed
-    template<typename T, typename Fits>
-    static std::optional<int> FindSame(const std::vector<T>& all, int number, const Fits& fits) {
-        if (number >= 0 && number < (int)all.size() && fits(all[number]))
-            return number;
+    // Of those that are the same it is the one with that number, if it has the step. Else the first that has it, because the file can have changed
+    template<typename T, typename IsSame, typename HasStep>
+    static std::optional<int> FindSame(const std::vector<T>& all, int number, const IsSame& isSame, const HasStep& hasStep) {
+        std::optional<int> first;
+        int sameBefore = 0;
+        for (int i = 0; i < (int)all.size(); i++) {
+            if (!isSame(all[i]))
+                continue;
 
-        const auto found = std::find_if(all.begin(), all.end(), fits);
-        return found != all.end() ? std::optional((int)(found - all.begin())) : std::nullopt;
+            const bool isRightNumber = sameBefore++ == number;
+            if (!hasStep(all[i]))
+                continue;
+            if (isRightNumber)
+                return i;
+            if (!first)
+                first = i;
+        }
+
+        return first;
     }
 
     // Inside the step where the level below it is. Nothing if the file has changed, and it is gone
@@ -689,14 +702,15 @@ namespace Thane {
         } else if (level.Kind == TalkFrameKind::Else) {
             frame.Steps = &step.Else;
         } else if (level.Kind == TalkFrameKind::List) {
-            const std::optional<int> list = FindSame(step.OneOf, level.Number, hasStep);
+            const std::optional<int> list = FindSame(step.OneOf, level.Number, [](const std::vector<DialogueStep>&) { return true; }, hasStep);
             if (!list)
                 return std::nullopt;
 
             frame.Number = *list;
             frame.Steps = &step.OneOf[*list];
         } else if (level.Kind == TalkFrameKind::Answer) {
-            const std::optional<int> answer = FindSame(step.Answers, level.Number, [&](const DialogueAnswer& other) { return GetMark(other) == level.Answer && hasStep(other.Then); });
+            const auto isSame = [&](const DialogueAnswer& other) { return GetMark(other) == level.Answer; };
+            const std::optional<int> answer = FindSame(step.Answers, level.Number, isSame, [&](const DialogueAnswer& other) { return hasStep(other.Then); });
             if (!answer)
                 return std::nullopt;
 

@@ -181,6 +181,7 @@ TEST_SUITE("Talk place") {
         const TalkPlace picked = SaveAndLoad(talk.GetPlace());
         talk.Stop();
         CHECK(game.RunOn(Game::Start(parts, picked)) == "start keep Poor Poorer Last end ");
+        CHECK(game.RunOn(Game::Start(changed, picked)) == "start keep Poor Poorer Last end ");
     }
 
     TEST_CASE("Right after NextLine it is still the line, and right after Pick it is the picked answer") {
