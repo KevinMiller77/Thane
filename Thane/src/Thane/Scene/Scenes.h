@@ -57,6 +57,7 @@ namespace Thane {
         static void LayOutScreens(const Vec2f& windowInRealPixels);
         static void Draw();
         static void DrawTransition();
+        static bool IsTransitionBlocking();
 
         static void ApplySwitch();
         static void Shutdown();

@@ -173,6 +173,16 @@ namespace Thane {
         m_HasPendingResize = true;
     }
 
+    // Also before a press. While another app is in front, macOS doesn't tell where the mouse goes, and the next click can come without a move
+    void MacWindow::MoveMouse_Int(NS::Event* event) {
+        const NS::Point location = event->m_MouseLocation();
+        const Vec2f position = Vec2f(location.x, m_Data.height - location.y);
+
+        MouseMovedEvent moved(position);
+        m_Data.EventCallback(moved);
+        s_CurrentMouseLocation = position;
+    }
+
     /* End App Delegate Internal */
     NS::Event* MacWindow::HandleEvent_Int(NS::Event* event) {
         if (event == nullptr) {
@@ -208,6 +218,7 @@ namespace Thane {
                         : buttonNumber == 3 ? MouseCode::ButtonLast : MouseCode::ButtonNext;
                 }
 
+                MoveMouse_Int(event);
                 MouseButtonPressedEvent event(key);
                 m_Data.EventCallback(event);
                 break;
@@ -233,12 +244,7 @@ namespace Thane {
             case (NS::EventTypeLeftMouseDragged):
             case (NS::EventTypeRightMouseDragged):
             case (NS::EventTypeOtherMouseDragged): {
-                NS::Point location = event->m_MouseLocation();
-                Vec2f pos = Vec2f(location.x, m_Data.height - location.y);
-                MouseMovedEvent event(pos);
-                m_Data.EventCallback(event);
-
-                s_CurrentMouseLocation = pos;
+                MoveMouse_Int(event);
                 break;
             }
 
@@ -251,12 +257,7 @@ namespace Thane {
                 break;
             }
             case (NS::EventTypeMouseMoved): {
-                NS::Point location = event->m_MouseLocation();
-                Vec2f pos = Vec2f(location.x, m_Data.height - location.y);
-                MouseMovedEvent event(pos);
-                m_Data.EventCallback(event);
-
-                s_CurrentMouseLocation = pos;
+                MoveMouse_Int(event);
                 break;
             }
 

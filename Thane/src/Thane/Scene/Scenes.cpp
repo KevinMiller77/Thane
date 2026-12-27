@@ -451,6 +451,12 @@ namespace Thane {
             Renderer2D::DrawOnScreen([&](const Vec2f& screenSize) { running.Transition->Draw(running.Covered, screenSize); });
     }
 
+    // So nobody clicks "New game" twice while the picture fades
+    bool Scenes::IsTransitionBlocking() {
+        const RunningTransition& running = s_Scenes.Running;
+        return running.Step != TransitionStep::None && running.Transition->BlocksActions;
+    }
+
     void Scenes::EnterWithoutTransition(const WantedSwitch& wanted, const SceneSource& source) {
         s_Scenes.Running = {};
         Actions::Block(&s_Scenes);
