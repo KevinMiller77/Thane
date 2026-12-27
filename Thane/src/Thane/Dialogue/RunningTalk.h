@@ -31,17 +31,21 @@ namespace Thane {
         const Dialogue::Part* FindPart(const std::string& name) const;
     };
 
-    enum class EffectsToRun { All, WithoutWay, OnlyWay };
+    enum class TalkFrameKind { Part, Then, Else, Answer, Effects };
+
+    enum class EffectsLeft { None, JumpOrVisit, Send, All };
 
     struct TalkFrame {
+        TalkFrameKind Kind = TalkFrameKind::Part;
+
         const std::vector<DialogueStep>* Steps = nullptr;
-        const StepOrAnswer* EffectsAfter = nullptr;
-        EffectsToRun Which = EffectsToRun::All;
+        size_t Next = 0;
+
+        const StepOrAnswer* Effects = nullptr;
+        EffectsLeft Left = EffectsLeft::None;
 
         const TalkDialogue* From = nullptr;
         const Dialogue::Part* Part = nullptr;
-
-        size_t Next = 0;
     };
 
     class RunningTalk : public std::enable_shared_from_this<RunningTalk> {
@@ -51,6 +55,7 @@ namespace Thane {
         void Update(float appSeconds);
         bool NextLine();
         bool Pick(int number);
+        bool Skip();
         void Stop();
         void Forget();
 
@@ -90,8 +95,8 @@ namespace Thane {
         void WarnNotYet(const DialogueStep& step) const;
         void WarnNotYet(bool isUsed, const char* word) const;
 
-        void RunEffects(const StepOrAnswer& effects, EffectsToRun which = EffectsToRun::All);
-        void ChangeAndSend(const StepOrAnswer& effects);
+        void RunEffects();
+        void ChangeVariables(const StepOrAnswer& effects);
         void Send(const DialogueMessage& message);
 
         void GoTo(const DialogueTarget& target, bool comesBack);
@@ -114,6 +119,8 @@ namespace Thane {
         std::optional<float> m_SecondsLeft;
 
         std::vector<TalkFrame> m_Frames;
+        int m_StepsInFrame = 0;
+
         MarksByDialogue m_UsedUp;
         TalkLine m_Line;
 
@@ -123,7 +130,8 @@ namespace Thane {
 
         bool m_HasStarted = false;
         bool m_IsWaiting = false;
-        bool m_HasSaid = false;
+        bool m_HasWaited = false;
+        bool m_IsSkipping = false;
         bool m_HasEnded = false;
         bool m_IsOwnerGone = false;
     };

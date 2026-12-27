@@ -17,6 +17,10 @@ namespace Thane {
     static constexpr int s_MostSteps = 10000;
     static const std::vector<DialogueStep> s_NoSteps;
 
+    static TalkFrame MakePartFrame(const TalkDialogue& from, const Dialogue::Part& part) {
+        return { .Kind = TalkFrameKind::Part, .Steps = &part.Steps.GetAll(), .From = &from, .Part = &part };
+    }
+
     // With its own copy of the parts, because a change of the dialogue counts for the next talk
     RunningTalk::RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options)
         : m_Name(dialogue.GetCodeNameOrID()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(options.OnDone), m_UsesAppTime(options.UsesAppTime) {
@@ -25,7 +29,7 @@ namespace Thane {
 
         const TalkDialogue& own = m_Dialogues[dialogue.GetID()] = { m_Name, dialogue.CopyPartsForTalk(), dialogue.RemembersLines() };
         if (const Dialogue::Part* start = own.FindPart(Str::Start))
-            m_Frames.push_back({ .Steps = &start->Steps.GetAll(), .From = &own, .Part = start });
+            m_Frames.push_back(MakePartFrame(own, *start));
     }
 
     const Dialogue::Part* TalkDialogue::FindPart(const std::string& name) const {
@@ -96,10 +100,11 @@ namespace Thane {
         if (IsRunning())
             CountDown(TakeSecondsOfOwner(appSeconds));
 
-        m_HasSaid = false;
-        for (int steps = 0; IsRunning() && !m_IsWaiting && !m_HasSaid; steps++) {
-            if (steps == s_MostSteps) {
-                LOG_ERR("[Dialogue] %s ran %d steps without a line or an answer, and is now in the part %s. It goes round in a circle, so the talk ends\n", m_Name.c_str(), steps, GetPartFrame().Part->Name.c_str());
+        m_HasWaited = false;
+        m_StepsInFrame = 0;
+        while (IsRunning() && !m_IsWaiting && !m_HasWaited) {
+            if (m_StepsInFrame >= s_MostSteps) {
+                LOG_ERR("[Dialogue] %s ran %d steps without a line or an answer, and is now in the part %s. It goes round in a circle, so the talk ends\n", m_Name.c_str(), m_StepsInFrame, GetPartFrame().Part->Name.c_str());
                 End(false);
                 return;
             }
@@ -194,17 +199,25 @@ namespace Thane {
             AddMark(GetUsedUp(*words.Once), GetPartFrame().From->Name, mark);
     }
 
-    static bool HasEffects(const StepOrAnswer& words) {
-        return !words.Set.empty() || !words.Add.empty() || words.Send || words.JumpTo || words.Visit;
+    // Set, Add and Send in this order, and then JumpTo or Visit. The most that can be left is what stands there
+    static EffectsLeft FindLeft(const StepOrAnswer& effects, EffectsLeft most = EffectsLeft::All) {
+        if (most >= EffectsLeft::All && (!effects.Set.empty() || !effects.Add.empty()))
+            return EffectsLeft::All;
+        if (most >= EffectsLeft::Send && effects.Send)
+            return EffectsLeft::Send;
+
+        return most >= EffectsLeft::JumpOrVisit && (effects.JumpTo || effects.Visit) ? EffectsLeft::JumpOrVisit : EffectsLeft::None;
     }
 
-    // Leaves the lists that are over. Null at the end of the talk, or if effects come first
+    // Leaves the lists that are over. Null at the end of the talk, or if effects come first.
+    // They come after the steps, but an answer changes and tells something before its own steps
     const DialogueStep* RunningTalk::PeekNextStep() {
         while (!m_Frames.empty()) {
             const TalkFrame& frame = m_Frames.back();
-            if (frame.Next < frame.Steps->size())
+            const bool areEffectsFirst = frame.Kind == TalkFrameKind::Answer && frame.Left > EffectsLeft::JumpOrVisit;
+            if (!areEffectsFirst && frame.Next < frame.Steps->size())
                 return &(*frame.Steps)[frame.Next];
-            if (frame.EffectsAfter)
+            if (frame.Left != EffectsLeft::None)
                 return nullptr;
 
             m_Frames.pop_back();
@@ -218,6 +231,7 @@ namespace Thane {
     const DialogueStep* RunningTalk::FindNextStep() {
         while (const DialogueStep* step = IsRunning() ? PeekNextStep() : nullptr) {
             m_Frames.back().Next++;
+            m_StepsInFrame++;
             if (IsUsedUp(*step, GetMark(*step)))
                 continue;
 
@@ -229,12 +243,16 @@ namespace Thane {
 
             const std::vector<DialogueStep>& inside = isTrue ? step->Then : step->Else;
             if (!inside.empty())
-                m_Frames.push_back({ .Steps = &inside, .EffectsAfter = isTrue && HasEffects(*step) ? step : nullptr });
+                m_Frames.push_back({ .Kind = isTrue ? TalkFrameKind::Then : TalkFrameKind::Else, .Steps = &inside, .Effects = step, .Left = isTrue ? FindLeft(*step) : EffectsLeft::None });
             else if (isTrue)
                 return step;
         }
 
         return nullptr;
+    }
+
+    static TalkFrame MakeEffectsFrame(const DialogueStep& step) {
+        return { .Kind = TalkFrameKind::Effects, .Steps = &s_NoSteps, .Effects = &step, .Left = FindLeft(step) };
     }
 
     void RunningTalk::RunNext() {
@@ -244,9 +262,7 @@ namespace Thane {
 
         const bool isAtEffects = !step && !m_Frames.empty();
         if (isAtEffects) {
-            const TalkFrame over = m_Frames.back();
-            m_Frames.pop_back();
-            RunEffects(*over.EffectsAfter, over.Which);
+            RunEffects();
         } else if (!step || step->Ends) {
             End(false);
         } else if (step->Say) {
@@ -255,7 +271,7 @@ namespace Thane {
             if (OfferAnswers(*step))
                 WaitForGame(*step);
         } else {
-            RunEffects(*step);
+            m_Frames.push_back(MakeEffectsFrame(*step));
         }
     }
 
@@ -269,20 +285,22 @@ namespace Thane {
             LOG_WRN("[Dialogue] %s uses %s, which does nothing in a running talk yet\n", m_Name.c_str(), word);
     }
 
-    // Each one is heard at once, and who hears it can stop the talk. Then the rest doesn't happen
-    void RunningTalk::RunEffects(const StepOrAnswer& effects, EffectsToRun which) {
-        if (which != EffectsToRun::OnlyWay)
-            ChangeAndSend(effects);
-        if (which == EffectsToRun::WithoutWay || !IsRunning())
-            return;
+    // Those that come next. They aren't left any more when they begin, because who hears them can stop the talk or wait
+    void RunningTalk::RunEffects() {
+        TalkFrame& frame = m_Frames.back();
+        const StepOrAnswer& effects = *frame.Effects;
+        const EffectsLeft next = std::exchange(frame.Left, FindLeft(effects, (EffectsLeft)((int)frame.Left - 1)));
 
-        if (effects.JumpTo)
-            GoTo(*effects.JumpTo, false);
-        else if (effects.Visit)
-            GoTo(*effects.Visit, true);
+        if (next == EffectsLeft::All)
+            ChangeVariables(effects);
+        else if (next == EffectsLeft::Send)
+            Send(*effects.Send);
+        else
+            GoTo(effects.JumpTo ? *effects.JumpTo : *effects.Visit, !effects.JumpTo);
     }
 
-    void RunningTalk::ChangeAndSend(const StepOrAnswer& effects) {
+    // Each one is heard at once, and who hears it can stop the talk. Then the rest doesn't happen
+    void RunningTalk::ChangeVariables(const StepOrAnswer& effects) {
         for (const VariableEffect& effect : effects.Set) {
             if (IsRunning())
                 KnownVariables::SetValue(effect.Name, m_Owner.SceneName, effect.Value);
@@ -292,19 +310,22 @@ namespace Thane {
             if (IsRunning())
                 KnownVariables::AddToValue(effect.Name, m_Owner.SceneName, effect.Value);
         }
-
-        if (effects.Send && IsRunning())
-            Send(*effects.Send);
     }
 
+    // It waits before it sends, so whoever hears it can go on at once. If nobody asks for it, nobody would ever go on
     void RunningTalk::Send(const DialogueMessage& message) {
-        WarnNotYet(message.Waits, Str::Waits);
-
-        const DialogueSent sent(Talk(shared_from_this()), message.Name, message.Values);
+        m_IsWaiting = message.Waits && !m_IsSkipping;
+        const DialogueSent sent(Talk(shared_from_this()), message.Name, message.Values, m_IsSkipping);
         Events::Send(sent);
 
+        if (sent.WasAskedFor()) {
+            m_HasWaited = message.Waits && !sent.IsSkipping;
+            return;
+        }
+
+        m_IsWaiting = false;
         static std::set<std::pair<std::string, std::string>> s_Reported;
-        if (!sent.WasAskedFor() && s_Reported.insert({ m_Name, message.Name }).second)
+        if (s_Reported.insert({ m_Name, message.Name }).second)
             LOG_WRN("[Dialogue] %s sends %s in the part %s, and nobody asks for it with Is(\"%s\")\n", m_Name.c_str(), message.Name.c_str(), GetPartFrame().Part->Name.c_str(), message.Name.c_str());
     }
 
@@ -341,7 +362,7 @@ namespace Thane {
             m_Frames.pop_back();
         }
 
-        m_Frames.push_back({ .Steps = &part->Steps.GetAll(), .From = &dialogue, .Part = part });
+        m_Frames.push_back(MakePartFrame(dialogue, *part));
     }
 
     void RunningTalk::Say(const DialogueStep& step) {
@@ -355,19 +376,20 @@ namespace Thane {
         const TalkDialogue& dialogue = *GetPartFrame().From;
         const std::string& mark = GetMark(step);
         UseUp(step, mark);
-        if (dialogue.RemembersLines) {
-            MarksByDialogue& saidLines = Storage::Get(Lifetime::Playthrough).GetPart<DialogueMemory>().SaidLines;
-            m_Line.WasSeen = HasMark(saidLines, dialogue.Name, mark);
-            AddMark(saidLines, dialogue.Name, mark);
-        }
-
-        if (HasEffects(step))
-            m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = &step });
+        m_Line.WasSeen = HasMark(Storage::Get(Lifetime::Playthrough).GetPart<DialogueMemory>().SaidLines, dialogue.Name, mark);
+        if (FindLeft(step) != EffectsLeft::None)
+            m_Frames.push_back(MakeEffectsFrame(step));
         else
             OfferAnswersAfterLine();
 
-        if (IsRunning())
-            WaitForGame(step);
+        const bool isShown = !m_IsSkipping || !m_Answers.empty();
+        if (!IsRunning() || !isShown)
+            return;
+
+        if (dialogue.RemembersLines)
+            AddMark(Storage::Get(Lifetime::Playthrough).GetPart<DialogueMemory>().SaidLines, dialogue.Name, mark);
+
+        WaitForGame(step);
     }
 
     // If there are answers, their time counts and not that of the line, because they are what is waited for
@@ -377,7 +399,8 @@ namespace Thane {
 
         m_SecondsLeft = m_Answers.empty() ? step.Seconds : m_AnswersStep->Seconds;
         m_IsWaiting = true;
-        m_HasSaid = true;
+        m_HasWaited = true;
+        m_IsSkipping = false;
         Events::Send(DialogueSaid { Talk(shared_from_this()), m_Line, m_Answers });
     }
 
@@ -435,7 +458,18 @@ namespace Thane {
         return true;
     }
 
-    // The last one that is added runs first: its effects, its steps, its JumpTo or Visit, and then the effects of the step with the answers
+    // Also before the first line. While answers wait it does nothing, because nobody chooses for the player
+    bool RunningTalk::Skip() {
+        if (!IsRunning() || !m_Answers.empty())
+            return false;
+
+        StopWaiting();
+        m_IsSkipping = true;
+
+        return true;
+    }
+
+    // The last one that is added runs first, so what stands beside the answers comes after the picked one
     bool RunningTalk::Pick(int number) {
         if (!IsRunning() || !m_IsWaiting)
             return false;
@@ -451,10 +485,8 @@ namespace Thane {
         UseUp(answer, mark);
         AddMark(Storage::Get(Lifetime::Playthrough).GetPart<DialogueMemory>().PickedAnswers, GetPartFrame().From->Name, mark);
 
-        if (HasEffects(*m_AnswersStep))
-            m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = m_AnswersStep });
-        m_Frames.push_back({ .Steps = &answer.Then, .EffectsAfter = &answer, .Which = EffectsToRun::OnlyWay });
-        m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = &answer, .Which = EffectsToRun::WithoutWay });
+        m_Frames.push_back(MakeEffectsFrame(*m_AnswersStep));
+        m_Frames.push_back({ .Kind = TalkFrameKind::Answer, .Steps = &answer.Then, .Effects = &answer, .Left = FindLeft(answer) });
 
         StopWaiting();
         return true;

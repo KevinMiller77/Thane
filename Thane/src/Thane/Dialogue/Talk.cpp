@@ -21,6 +21,11 @@ namespace Thane {
         return m_Running && m_Running->Pick(number);
     }
 
+    // On to the next answers or the end. What happens on the way counts, but the lines aren't shown
+    bool Talk::Skip() const {
+        return m_Running && m_Running->Skip();
+    }
+
     // Listeners can put something else into this handle
     void Talk::Stop() const {
         if (const Ref<RunningTalk> running = m_Running)

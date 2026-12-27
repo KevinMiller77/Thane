@@ -47,6 +47,7 @@ namespace Thane {
 
         bool NextLine() const;
         bool Pick(int number) const;
+        bool Skip() const;
         void Stop() const;
 
         bool IsRunning() const;
@@ -80,9 +81,10 @@ namespace Thane {
 
         Thane::Talk Talk;
         Variables Values;
+        bool IsSkipping = false;
 
     THANE_INTERNAL:
-        DialogueSent(const Thane::Talk& talk, const std::string& name, const Variables& values) : Talk(talk), Values(values), m_Name(name) {}
+        DialogueSent(const Thane::Talk& talk, const std::string& name, const Variables& values, bool isSkipping) : Talk(talk), Values(values), IsSkipping(isSkipping), m_Name(name) {}
 
         bool WasAskedFor() const { return m_WasAskedFor; }
 
