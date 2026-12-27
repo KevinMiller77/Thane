@@ -14,14 +14,23 @@ namespace Thane {
 
     namespace {
         class ChoiceParts : public Row {
+        public:
+            using Row::GetChildren;
+
         protected:
             std::string_view GetEngineTypeName() const override { return {}; }
         };
 
-        class ChoiceArrow : public Button {
+        class ChoiceButton : public Button {
+        public:
+            using Button::Button;
+            using Button::PlayLookSound;
+        };
+
+        class ChoiceArrow : public ChoiceButton {
         public:
             ChoiceArrow(const std::string& sign, std::function<bool()> canPress, std::function<void()> whenPressed)
-                : Button(sign), m_CanPress(std::move(canPress)), m_WhenPressed(std::move(whenPressed)) {}
+                : ChoiceButton(sign),m_CanPress(std::move(canPress)), m_WhenPressed(std::move(whenPressed)) {}
 
         protected:
             void OnPress() override { m_WhenPressed(); }
@@ -49,10 +58,10 @@ namespace Thane {
             std::function<void()> m_WhenPressed;
         };
 
-        class ChoiceTab : public Button {
+        class ChoiceTab : public ChoiceButton {
         public:
             ChoiceTab(const Thane::Text& text, std::function<bool()> isChosen, std::function<void()> whenPressed)
-                : Button(text), m_IsChosen(std::move(isChosen)), m_WhenPressed(std::move(whenPressed)) {}
+                : ChoiceButton(text),m_IsChosen(std::move(isChosen)), m_WhenPressed(std::move(whenPressed)) {}
 
         protected:
             void OnPress() override { m_WhenPressed(); }
@@ -110,12 +119,24 @@ namespace Thane {
             return false;
 
         const size_t chosen = GetChosen();
-        if (side == Side::Right)
-            Choose(chosen + 1);
-        else if (chosen > 0)
-            Choose(chosen - 1);
+        const bool isRight = side == Side::Right;
+        const bool hasNext = isRight ? chosen + 1 < Options.size() : chosen > 0;
+        if (hasNext && Value.CanChange()) {
+            const size_t next = isRight ? chosen + 1 : chosen - 1;
+            PlayPressOf(next);
+            Choose(next);
+        }
 
         return true;
+    }
+
+    // What the mouse would have pressed for this option: its tab, or the arrow that goes there
+    void Choice::PlayPressOf(size_t option) const {
+        const ChoiceParts* parts = FindPart<ChoiceParts>();
+        const std::vector<Widget*> pressed = parts ? parts->GetChildren() : std::vector<Widget*>();
+        const size_t place = m_ShowsTabs ? option : option > GetChosen() ? 2 : 0;
+        if (place < pressed.size())
+            static_cast<const ChoiceButton*>(pressed[place])->PlayLookSound(&Look::Pressed);
     }
 
     void Choice::MakeArrows(Widget& parts) {

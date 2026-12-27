@@ -27,6 +27,7 @@ namespace Thane {
 
     private:
         void Choose(size_t option);
+        void PlayPressOf(size_t option) const;
         void MakeArrows(Widget& parts);
         void MakeTabs(Widget& parts);
 

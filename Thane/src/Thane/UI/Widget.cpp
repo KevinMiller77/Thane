@@ -204,7 +204,11 @@ namespace Thane {
         return names;
     }
 
+    // Nothing once the widget was removed, for example in its own OnMove
     void Widget::PlayLookSound(LookPart Look::* state) const {
+        if (!m_Screen)
+            return;
+
         const auto play = state == &Look::Focused ? UISounds::PlayForFocus : UISounds::Play;
         play(UIStyle::CombineWithEngineStyle(m_Screen->m_Styles, ListLookNames(), { state }).Sound);
     }

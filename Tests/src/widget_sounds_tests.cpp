@@ -41,6 +41,22 @@ namespace {
     public:
         using AppState::AddScreen;
     };
+
+    class Dial : public Widget {
+    public:
+        bool GoesOnTurn = false;
+
+    protected:
+        bool CanFocus() const override { return true; }
+
+        bool OnMove(Side side) override {
+            if (GoesOnTurn)
+                Remove();
+            PlayLookSound(&Look::Pressed);
+
+            return true;
+        }
+    };
 }
 
 TEST_SUITE("Sounds of widgets") {
@@ -142,6 +158,63 @@ TEST_SUITE("Sounds of widgets") {
         page.MoveMouse(quality.GetBox().Min + Vec2f(5.0f, 5.0f));
         CHECK(page.TakePlaying().empty());
         CHECK_FALSE(page.Window.GetFocus().IsHighlighted(arrow));
+    }
+
+    TEST_CASE("A choice changed by a key sounds like a press on its arrow or tab, and is quiet at its ends") {
+        PageWithSounds page;
+        Look arrow, tab;
+        arrow.Pressed.Sound = page.Click;
+        tab.Pressed.Sound = page.Off;
+        page.Styles->SetLook("ChoiceArrow", arrow);
+        page.Styles->SetLook("ChoiceTab", tab);
+        page.IsOn = false;
+
+        Choice& quality = page.Window.Add<Choice>("Quality");
+        quality.Options = { "Low", "High" };
+        quality.Value = 1;
+        Ref<Sound> expected = page.Click;
+        SUBCASE("With arrows") {}
+        SUBCASE("As tabs") {
+            quality.AsTabs = true;
+            expected = page.Off;
+        }
+
+        ScreenFocus& focus = page.Window.GetFocus();
+        focus.SetActive(true);
+        page.RunFrame();
+        focus.Refresh();
+        ScreenFocus::UseKeys();
+        focus.Move(Side::Right);
+        page.TakePlaying();
+        for (Side side : { Side::Left, Side::Right }) {
+            focus.Move(side);
+            CHECK(quality.GetChosen() == (side == Side::Right ? 1 : 0));
+            CHECK(page.TakePlaying() == Sounds{ expected });
+            focus.Move(side);
+            CHECK(page.TakePlaying().empty());
+        }
+        ScreenFocus::UseMouse();
+    }
+
+    TEST_CASE("A widget of a game plays the sound of its look too, and nothing once it is gone") {
+        PageWithSounds page;
+        Look look;
+        look.Pressed.Sound = page.Click;
+        page.Styles->SetLook("Dial", look);
+        Dial& dial = page.Window.Add<Dial>();
+        page.RunFrame();
+
+        ScreenFocus& focus = page.Window.GetFocus();
+        focus.SetActive(true);
+        focus.Remember(dial);
+        ScreenFocus::UseKeys();
+        focus.Move(Side::Right);
+        CHECK(page.TakePlaying() == Sounds{ page.Click });
+
+        dial.GoesOnTurn = true;
+        focus.Move(Side::Right);
+        CHECK(page.TakePlaying().empty());
+        ScreenFocus::UseMouse();
     }
 
     TEST_CASE("The look in Style comes first, and what it doesn't say is that of the type") {

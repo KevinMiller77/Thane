@@ -109,6 +109,7 @@ namespace Thane {
         uint64_t GetFrame() const;
         static void DrawPaint(const Paint& paint, const AABB2D& box, const std::optional<AABB2D>& shown = std::nullopt);
         AABB2D MoveToRealPixels(const AABB2D& box) const;
+        void PlayLookSound(LookPart Look::* state) const;
 
         template<typename T>
         static consteval std::string_view GetWidgetTypeName() {
@@ -200,7 +201,6 @@ namespace Thane {
         void UpdateNewValues();
         std::vector<std::string> ListLookNames() const;
         bool IsUsable() const;
-        void PlayLookSound(LookPart Look::* state) const;
         LookState FindLookState() const;
         LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const;
         void UpdateLook(const std::vector<Ref<UIStyle>>& styles);
