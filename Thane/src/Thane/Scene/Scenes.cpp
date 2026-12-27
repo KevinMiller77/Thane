@@ -368,6 +368,12 @@ namespace Thane {
             s_Scenes.Current->StoreEntities();
     }
 
+    // Before a storage is loaded. The game doesn't feel it: what was just made still waits for what is loaded
+    void Scenes::StoreKnown() {
+        if (s_Scenes.Current)
+            s_Scenes.Current->StoreKnownEntities();
+    }
+
     void Scenes::Start() {
         ApplySwitch();
 

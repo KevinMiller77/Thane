@@ -153,6 +153,7 @@ namespace Thane{
 
         std::vector<Entity> RememberEntities(const std::string& name);
         void StoreEntities();
+        void StoreKnownEntities();
         void EndTalks();
 
         Entity CreateEntityAt(entt::entity handle, const std::string& name);

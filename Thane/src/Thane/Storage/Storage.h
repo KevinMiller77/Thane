@@ -3,6 +3,7 @@
 #include <compare>
 #include <cstdint>
 #include <map>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -14,11 +15,13 @@
 #include <Storage/FieldsYAML.h>
 #include <Storage/SavedNames.h>
 #include <Storage/Variables.h>
+#include <Utils/GUID.h>
 #include <Utils/TypeName.h>
 
 namespace Thane {
     class StorageSnapshot;
     struct StoredEntities;
+    struct StoredThing;
 
     enum class Reach { ThisScene, EveryScene };
 
@@ -92,13 +95,21 @@ namespace Thane {
             void (*Load)(void* object, const YAML::Node& data) = nullptr;
         };
 
-        explicit Storage(const StorageHome& home);
+        explicit Storage(const StorageHome& home, const std::string& scene = "");
 
-        static bool IsWaitingInAScene(const std::string& id);
+        static Storage& GetForBuilder(const std::string& scene, Lifetime lifetime);
+        static std::set<StoredThing> FindWaiting();
+        static std::set<GUID> FindThoseElsewhere(const std::string& scene);
+        static void TakeOut(const std::set<StoredThing>& things);
 
+        void Clear();
+        void LoadAll(const YAML::Node& saved);
+        void ForgetRemoved(const std::set<StoredThing>& waiting);
+        YAML::Node SaveWith(const std::set<std::string>& waitingElsewhere) const;
         void LoadUnclaimedData(Part& part);
 
         StorageHome m_Home;
+        std::string m_Scene;
 
         Variables m_Values;
         std::map<entt::id_type, Part> m_Parts;

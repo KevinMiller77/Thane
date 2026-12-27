@@ -7,7 +7,6 @@
 #include <Asset/UnsavedLinks.h>
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
-#include <Scene/Components.h>
 #include <Scene/ComponentTypes.h>
 #include <Scene/Scene.h>
 #include <Scene/SceneSerializer.h>
@@ -133,14 +132,22 @@ namespace Thane {
         return {};
     }
 
-    // Unless it is kept for another time, or goes to the next scene and its parent doesn't
+    // Then a reset of this scene doesn't take it away. What the scene builds comes back by itself
+    bool RememberedEntities::IsFromElsewhere(const std::optional<std::string>& builtIn) const {
+        return builtIn && *builtIn != m_SceneName;
+    }
+
+    // Unless it is kept for another time, goes to the next scene and its parent doesn't, or a reset takes only its parent away
     bool RememberedEntities::IsStoredInParent(Entity entity) const {
         const Entity parent = FindKeptParent(entity);
         if (!parent || !IsStoredWhole(parent))
             return false;
 
         const StorageHome home = entity.GetComponent<PersistentComponent>().GetHome(), parentHome = FindHome(parent);
-        return parentHome.Lifetime == home.Lifetime && (home.Reach == Reach::ThisScene || parentHome.Reach == Reach::EveryScene);
+        if (parentHome.Reach == Reach::EveryScene)
+            return parentHome.Lifetime == home.Lifetime;
+
+        return parentHome == home && (IsFromElsewhere(parent.GetComponent<PersistentComponent>().m_BuiltIn) || !IsFromElsewhere(entity.GetComponent<PersistentComponent>().m_BuiltIn));
     }
 
     static bool IsOfEveryScene(Entity entity) {
@@ -222,19 +229,28 @@ namespace Thane {
             GiveLastingID({ *handle, &m_Scene });
     }
 
+    static bool IsInOneOfEveryScene(Entity entity) {
+        const Entity parent = entity.GetParent();
+        return parent && (IsOfEveryScene(parent) || IsInOneOfEveryScene(parent));
+    }
+
+    // What is built inside of one of every scene is built with it, whichever scene does that
     void RememberedEntities::Remember(Entity entity, const std::string& key, bool isAdded) {
         const StorageHome home = entity.GetComponent<PersistentComponent>().GetHome();
         if (!isAdded)
             m_BuiltByKey[key] = entity;
 
         auto& builtIn = entity.GetComponent<PersistentComponent>().m_BuiltIn;
-        const bool joinedLater = !isAdded && !m_IsBuilding, isOfEveryScene = home.Reach == Reach::EveryScene && !joinedLater;
-        if (!isAdded || (isOfEveryScene && m_ReturnedEntities.count(entity) == 0))
+        const bool joinedLater = !isAdded && !m_IsBuilding;
+        const bool isOfEveryScene = !joinedLater && (home.Reach == Reach::EveryScene || (!isAdded && IsInOneOfEveryScene(entity)));
+        if ((!isAdded && !builtIn) || (isOfEveryScene && m_ReturnedEntities.count(entity) == 0))
             builtIn = isOfEveryScene ? "" : m_SceneName;
 
         m_UsedNames.Add(GetKeptName(entity));
         m_BuiltHomes[entity] = home;
-        m_Entities.push_back({ .Entity = entity, .ID = entity.GetComponent<IdentityComponent>().ID, .Key = key, .IsAdded = isAdded, .BuiltIn = builtIn, .BuiltHome = home });
+
+        const uint32_t builderResetCount = builtIn ? Storage::GetForBuilder(*builtIn, home.Lifetime).m_ResetCount : 0;
+        m_Entities.push_back({ .Entity = entity, .ID = entity.GetComponent<IdentityComponent>().ID, .Key = key, .IsAdded = isAdded, .BuiltIn = builtIn, .BuiltHome = home, .BuilderResetCount = builderResetCount });
     }
 
     // Something made during play is gone for good. What the scene builds is there again in a new playthrough
@@ -304,7 +320,88 @@ namespace Thane {
             AddIDs(child, ids);
     }
 
-    std::map<GUID, entt::entity> RememberedEntities::RemoveBuilt(const std::set<GUID>& ids) {
+    bool RememberedEntities::IsGone(const GUID& id) const {
+        return std::any_of(m_ResetCounts.begin(), m_ResetCounts.end(), [&](const auto& home) { return GetStored(home.first).Removed.contains(id.ToString()); });
+    }
+
+    static bool IsPartOfTree(Entity entity, Entity root) {
+        for (Entity parent = entity; parent; parent = parent.GetParent()) {
+            if (parent == root)
+                return true;
+        }
+
+        return false;
+    }
+
+    // What is stored about its place is seen from its parent, so it has to be known before it is taken out of that
+    TransformComponent RememberedEntities::FindStoredPlaceInWorld(Entity entity) const {
+        const ComponentType& type = *ComponentTypes::Find(Str::Transform);
+        const PersistentComponent& rule = entity.GetComponent<PersistentComponent>();
+        const StoredEntities& stored = GetStored(rule.GetHome());
+        const auto changes = stored.Changed.find(rule.Name.empty() ? entity.GetComponent<IdentityComponent>().ID.ToString() : rule.Name);
+        if (IsRemembered(entity) || !IsKept(type, entity) || changes == stored.Changed.end())
+            return entity.GetWorldTransform();
+
+        const TransformComponent asBuilt = entity.GetComponent<TransformComponent>();
+        try {
+            if (const YAML::Node place = changes->second[Str::Components][Str::Transform])
+                type.Load(entity, ApplyChangedFields(SaveComponent(type, entity), place));
+        } catch (const YAML::Exception&) {
+            entity.GetComponent<TransformComponent>() = asBuilt;
+        }
+
+        const TransformComponent inWorld = entity.GetWorldTransform();
+        entity.GetComponent<TransformComponent>() = asBuilt;
+
+        return inWorld;
+    }
+
+    // What it is built in is elsewhere, or came back without it
+    void RememberedEntities::LeaveWhatIsBuiltInside(Entity entity, const std::set<GUID>& replaced) {
+        if (!entity.HasComponent<ChildrenComponent>())
+            return;
+
+        for (Entity child : std::vector<Entity>(entity.GetComponent<ChildrenComponent>().Children)) {
+            const GUID id = child.GetComponent<IdentityComponent>().ID;
+            if (!child.HasComponent<PersistentComponent>())
+                LeaveWhatIsBuiltInside(child, replaced);
+            if (!child.HasComponent<PersistentComponent>() || replaced.contains(id) || IsGone(id))
+                continue;
+
+            m_BuiltEntities.try_emplace(child, BuiltEntity { entity, GetEntityName(child) });
+
+            child.GetComponent<PersistentComponent>().m_BuiltIn = IsInOneOfEveryScene(child) ? "" : m_SceneName;
+
+            m_TakenOut.push_back({ child, entity.GetComponent<IdentityComponent>().ID, FindStoredPlaceInWorld(child) });
+            child.ClearParent();
+        }
+    }
+
+    // Back into its parent if that is here. If not, it stands where it was in the world
+    void RememberedEntities::PlaceWhatWasTakenOut() {
+        for (const TakenOut& taken : std::exchange(m_TakenOut, {})) {
+            Entity entity = taken.Entity, parent = m_Scene.FindEntity(taken.Parent);
+            if (!entity.IsValid() || entity.GetParent())
+                continue;
+
+            if (parent && !IsPartOfTree(parent, entity))
+                entity.SetParent(parent);
+            else
+                entity.GetComponent<TransformComponent>() = taken.InWorld;
+        }
+    }
+
+    // Those that are replaced are in another scene, or came back
+    std::map<GUID, entt::entity> RememberedEntities::RemoveBuilt(const std::set<GUID>& replaced, const std::set<GUID>& gone) {
+        for (const GUID& id : replaced) {
+            auto built = m_ByLastingID.find(id);
+            if (built != m_ByLastingID.end() && m_Scene.m_Registry.valid(built->second))
+                LeaveWhatIsBuiltInside({ built->second, &m_Scene }, replaced);
+        }
+
+        std::set<GUID> ids = replaced;
+        ids.insert(gone.begin(), gone.end());
+
         std::map<GUID, entt::entity> removed;
         for (const GUID& id : ids) {
             auto built = m_ByLastingID.find(id);
@@ -316,15 +413,6 @@ namespace Thane {
             m_Scene.RemoveEntity({ handle, &m_Scene });
 
         return removed;
-    }
-
-    static bool IsPartOfTree(Entity entity, Entity root) {
-        for (Entity parent = entity; parent; parent = parent.GetParent()) {
-            if (parent == root)
-                return true;
-        }
-
-        return false;
     }
 
     static void PutBackIntoParent(Entity entity, Entity parent, const YAML::Node& saved) {
@@ -386,7 +474,7 @@ namespace Thane {
     // One that comes back gets the handle of the one it replaces, so what the scene builds still links to it, such as a camera
     std::vector<Entity> RememberedEntities::RestoreEntities() {
         YAML::Node entities;
-        std::set<GUID> gone, returning;
+        std::set<GUID> replaced = Storage::FindThoseElsewhere(m_SceneName), returning, gone;
         for (auto home = m_ResetCounts.rbegin(); home != m_ResetCounts.rend(); ++home) {
             const StoredEntities& stored = GetStored(home->first);
             for (const YAML::Node& entity : stored.Added) {
@@ -401,10 +489,10 @@ namespace Thane {
         }
 
         GiveLastingIDs();
-        gone.insert(returning.begin(), returning.end());
+        replaced.insert(returning.begin(), returning.end());
 
         std::map<GUID, entt::entity> freeHandles;
-        for (const auto& [id, handle] : RemoveBuilt(gone)) {
+        for (const auto& [id, handle] : RemoveBuilt(replaced, gone)) {
             if (returning.count(id) > 0)
                 freeHandles[id] = m_Scene.m_Registry.create(handle);
         }
@@ -421,6 +509,8 @@ namespace Thane {
 
         PutBackIntoParents();
 
+        PlaceWhatWasTakenOut();
+
         std::vector<Entity> arrived;
         std::copy_if(returned.begin(), returned.end(), std::back_inserter(arrived), [](Entity entity) { return !entity.GetParent() && IsOfEveryScene(entity); });
 
@@ -429,23 +519,24 @@ namespace Thane {
 
     // What the game makes in SceneEntered counts as built. One of every scene that died is wanted again, but not one that waits in another scene
     void RememberedEntities::RestoreBuilt() {
-        std::set<GUID> gone;
+        std::set<GUID> replaced = Storage::FindThoseElsewhere(m_SceneName), gone;
         for (entt::entity returned : m_ReturnedEntities) {
             if (Entity entity(returned, &m_Scene); entity.IsValid())
-                gone.insert(entity.GetComponent<IdentityComponent>().ID);
+                replaced.insert(entity.GetComponent<IdentityComponent>().ID);
         }
 
         for (const auto& [home, resetCount] : m_ResetCounts) {
             for (const std::string& id : GetStored(home).Removed) {
-                if (home.Reach == Reach::ThisScene || Storage::IsWaitingInAScene(id))
+                if (home.Reach == Reach::ThisScene)
                     gone.insert(GUID::FromString(id));
             }
         }
 
         GiveLastingIDs();
-        RemoveBuilt(gone);
+        RemoveBuilt(replaced, gone);
         GiveBackToNew();
         PutBackIntoParents();
+        PlaceWhatWasTakenOut();
     }
 
     void RememberedEntities::EndBuilding() {
@@ -669,29 +760,62 @@ namespace Thane {
         }
     }
 
-    // Only the scene that builds it has to know that it doesn't any more, wherever it is now
+    // It is gone for good. Only the scene that builds it has to know that, unless it was reset since and builds it again
     void RememberedEntities::StoreRemoved(const Remembered& remembered, const StorageHome& home) const {
         if (!remembered.BuiltIn)
             return;
 
-        const bool isBuiltHere = *remembered.BuiltIn == m_SceneName, isBuiltEverywhere = remembered.BuiltIn->empty();
-        if ((isBuiltHere || isBuiltEverywhere) && WasReset({ isBuiltHere ? Reach::ThisScene : Reach::EveryScene, home.Lifetime }))
-            return;
-
-        Storage& storage = isBuiltEverywhere ? Storage::Get(home.Lifetime) : Storage::GetForScene(*remembered.BuiltIn, home.Lifetime);
-        storage.m_Entities->Removed.insert(remembered.ID.ToString());
+        Storage& storage = Storage::GetForBuilder(*remembered.BuiltIn, home.Lifetime);
+        if (storage.m_ResetCount == remembered.BuilderResetCount)
+            storage.m_Entities->Removed.insert(remembered.ID.ToString());
     }
 
-    // What changed, while its scene builds it where it is. Everything else is stored whole, and isn't built again
+    // Where it was built if it is gone, or isn't kept any more
+    StorageHome RememberedEntities::FindLastHome(const Remembered& remembered) const {
+        return IsRemembered(remembered.Entity) ? FindHome(remembered.Entity) : remembered.BuiltHome;
+    }
+
+    // Of a scene that was reset only those from elsewhere are left. If those of every scene were reset too, nobody is
+    bool RememberedEntities::IsTakenAway(const StorageHome& home, const std::optional<std::string>& builtIn) const {
+        return WasReset(home) && (!IsFromElsewhere(builtIn) || WasReset({ Reach::EveryScene, home.Lifetime }));
+    }
+
+    // Such as a coin that was made here, in a box from another scene. It is stored with that, also after a reset
+    bool RememberedEntities::IsInOneThatStays(Entity entity) const {
+        if (!IsRemembered(entity) || !IsStoredInParent(entity))
+            return false;
+
+        const Entity parent = FindKeptParent(entity);
+        return !IsTakenAway(FindHome(parent), parent.GetComponent<PersistentComponent>().m_BuiltIn) || IsInOneThatStays(parent);
+    }
+
+    // Who is stored now, or is gone, isn't in any other storage. What a storage of this scene got by a reset or a load since stays
+    void RememberedEntities::MakeRoomInAdded() const {
+        std::set<StoredThing> things;
+        for (const Remembered& remembered : m_Entities) {
+            if (!IsTakenAway(remembered) || IsInOneThatStays(remembered.Entity))
+                things.insert({ remembered.ID.ToString(), remembered.BuiltIn });
+        }
+
+        for (const auto& [home, resetCount] : m_ResetCounts) {
+            if (!WasReset(home))
+                GetStored(home).Added.clear();
+        }
+
+        Storage::TakeOut(things);
+    }
+
+    // What changed, while its scene builds it where it is. Everything else is stored whole
     void RememberedEntities::StoreEntity(const Remembered& remembered) const {
         if (!remembered.IsAdded)
             ForgetStored(remembered);
 
         const Entity entity = remembered.Entity;
         const bool isRemembered = IsRemembered(entity);
-        const StorageHome home = isRemembered ? FindHome(entity) : remembered.BuiltHome;
-        if (WasReset(home) || (entity.IsValid() && !isRemembered))
+        if (IsTakenAway(remembered) || (entity.IsValid() && !isRemembered))
             return;
+
+        const StorageHome home = FindLastHome(remembered);
 
         if (isRemembered && !IsStoredWhole(entity)) {
             YAML::Node changes = FindChanges(remembered);
@@ -700,10 +824,10 @@ namespace Thane {
             return;
         }
 
-        if (isRemembered && !IsStoredInParent(entity))
-            GetStored(home).Added.push_back(SaveWhole(entity));
-        if (!isRemembered || home.Reach == Reach::ThisScene)
+        if (!isRemembered)
             StoreRemoved(remembered, home);
+        else if (!IsStoredInParent(entity))
+            GetStored(home).Added.push_back(SaveWhole(entity));
     }
 
     // One that got a number, because another one here has its name, has its own name again elsewhere
@@ -718,22 +842,30 @@ namespace Thane {
         }
     }
 
+    // That they are gone was stored. What a storage gets by a reset or a load after that is right without them
+    void RememberedEntities::ForgetGone() {
+        FreeUnusedNames();
+        std::erase_if(m_Entities, [](const Remembered& remembered) { return !remembered.Entity.IsValid(); });
+        m_FirstNew = m_Entities.size();
+    }
+
     void RememberedEntities::Store() {
         if (m_IsBuilding)
             RestoreBuilt();
         else
             GiveBackToNew();
 
+        StoreKnown();
+    }
+
+    void RememberedEntities::StoreKnown() {
         RenameNumbered(&Remembered::Key, &Remembered::NameElsewhere);
 
-        for (const auto& [home, resetCount] : m_ResetCounts) {
-            if (!WasReset(home))
-                GetStored(home).Added.clear();
-        }
-
+        MakeRoomInAdded();
         for (const Remembered& remembered : m_Entities)
             StoreEntity(remembered);
 
         RenameNumbered(&Remembered::NameElsewhere, &Remembered::Key);
+        ForgetGone();
     }
 }

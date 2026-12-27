@@ -279,6 +279,13 @@ namespace Thane {
 			m_Remembered->Store();
 	}
 
+	// One that stops was stored already, and what OnDestroy does comes too late
+	void Scene::StoreKnownEntities()
+	{
+		if (m_Remembered && (m_Stage == Stage::Built || m_Stage == Stage::Playing))
+			m_Remembered->StoreKnown();
+	}
+
 	std::vector<NativeScript*> Scene::GetRunningScripts(Entity entity)
 	{
 		std::vector<NativeScript*> running;

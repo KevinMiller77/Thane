@@ -10,6 +10,7 @@
 #include <entt/entt.hpp>
 #include <yaml-cpp/yaml.h>
 
+#include <Scene/Components.h>
 #include <Scene/Entity.h>
 #include <Storage/Storage.h>
 #include <Utils/GUID.h>
@@ -33,6 +34,7 @@ namespace Thane {
 
         void GiveBackToNew();
         void Store();
+        void StoreKnown();
 
     private:
         using ComponentData = std::map<std::string, YAML::Node>;
@@ -47,6 +49,7 @@ namespace Thane {
 
             std::optional<std::string> BuiltIn;
             StorageHome BuiltHome;
+            uint32_t BuilderResetCount = 0;
 
             bool BecameLater = false;
             std::string BuiltName;
@@ -67,6 +70,12 @@ namespace Thane {
             Thane::Reach Reach;
         };
 
+        struct TakenOut {
+            Thane::Entity Entity;
+            GUID Parent;
+            TransformComponent InWorld;
+        };
+
         void OnAdded(entt::registry& registry, entt::entity entity) { m_HasNew = true; }
 
         bool WasMadeWhilePlaying(Entity entity) const;
@@ -74,6 +83,7 @@ namespace Thane {
         bool WasMovedFromItsParent(Entity entity) const;
         bool IsStoredWhole(Entity entity) const;
         Entity FindKeptParent(Entity entity) const;
+        bool IsFromElsewhere(const std::optional<std::string>& builtIn) const;
         bool IsStoredInParent(Entity entity) const;
 
         GUID FindLastingID(Entity entity);
@@ -87,7 +97,11 @@ namespace Thane {
         Entity FindBuiltDouble(Entity entity, const std::string& key) const;
         void FindNew();
 
-        std::map<GUID, entt::entity> RemoveBuilt(const std::set<GUID>& ids);
+        bool IsGone(const GUID& id) const;
+        TransformComponent FindStoredPlaceInWorld(Entity entity) const;
+        void LeaveWhatIsBuiltInside(Entity entity, const std::set<GUID>& replaced);
+        void PlaceWhatWasTakenOut();
+        std::map<GUID, entt::entity> RemoveBuilt(const std::set<GUID>& replaced, const std::set<GUID>& gone);
         void PutBackIntoParents();
         void RestoreBuilt();
 
@@ -97,10 +111,16 @@ namespace Thane {
 
         const WaitingForParent* FindWaitingForCarrier(Entity entity) const;
         StorageHome FindHome(Entity entity) const;
+        StorageHome FindLastHome(const Remembered& remembered) const;
+        bool IsTakenAway(const StorageHome& home, const std::optional<std::string>& builtIn) const;
+        bool IsTakenAway(const Remembered& remembered) const { return IsTakenAway(FindLastHome(remembered), remembered.BuiltIn); }
+        bool IsInOneThatStays(Entity entity) const;
 
+        void MakeRoomInAdded() const;
         void ForgetStored(const Remembered& remembered) const;
         void StoreRemoved(const Remembered& remembered, const StorageHome& home) const;
         void StoreEntity(const Remembered& remembered) const;
+        void ForgetGone();
         void RenameNumbered(std::string Remembered::* from, std::string Remembered::* to);
 
         static ComponentData SaveComponents(Entity entity);
@@ -122,6 +142,7 @@ namespace Thane {
 
         std::set<entt::entity> m_ReturnedEntities;
         std::vector<WaitingForParent> m_WaitForParents;
+        std::vector<TakenOut> m_TakenOut;
 
         bool m_HasNew = true;
         std::set<entt::entity> m_Seen;

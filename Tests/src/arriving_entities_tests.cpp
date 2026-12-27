@@ -12,6 +12,7 @@
 #include <Scene/RegisterTypes.h>
 #include <Scene/Scenes.h>
 #include <Storage/Storage.h>
+#include <Storage/StorageSnapshot.h>
 #include <Utils/TextYAML.h>
 
 using namespace Thane;
@@ -25,6 +26,7 @@ namespace {
     Str( Den      );
     Str( Cellar   );
     Str( Camp     );
+    Str( Attic    );
 
     Str( Hero     );
     Str( Wolf     );
@@ -32,6 +34,8 @@ namespace {
     Str( Hat      );
     Str( Chest    );
     Str( Dog      );
+    Str( Box      );
+    Str( Gem      );
 
     Str( Health   );
     Str( Follows  );
@@ -101,6 +105,17 @@ namespace {
         chest.AddComponent<PersistentComponent>(Str::Chest);
     }
 
+    void BuildAttic(Scene& scene) {
+        Entity box = scene.CreateEntity(Str::Box), gem = scene.CreateEntity(Str::Gem);
+        for (Entity built : { box, gem })
+            built.AddComponent<PersistentComponent>();
+
+        box.GetComponent<TransformComponent>().Translation.X = 3.0f;
+        box.GetComponent<TransformComponent>().Rotation.Z = MATH_PI;
+        gem.GetComponent<TransformComponent>().Translation.X = 1.0f;
+        gem.SetParent(box);
+    }
+
     void BuildCamp(Scene& scene) {
         AddFamily(scene);
         Entity hero = scene.FindPersistent(Str::Hero), hat = hero.GetComponent<ChildrenComponent>().Children.front();
@@ -119,7 +134,7 @@ namespace {
             ComponentTypes::Register<Follows>(Str::Follows, SaveFollows, LoadFollows);
             RegisterType<EWolf>(Str::Wolf);
 
-            Scenes::Use({ { Str::Town, AddFamily }, { Str::Forest, [](Scene&) {} }, { Str::Clearing, BuildClearing }, { Str::Den, BuildDen }, { Str::Camp, BuildCamp }, { Str::Cellar, BuildCellar } }, Scenes::GetID(Str::Town));
+            Scenes::Use({ { Str::Town, AddFamily }, { Str::Forest, [](Scene&) {} }, { Str::Clearing, BuildClearing }, { Str::Den, BuildDen }, { Str::Camp, BuildCamp }, { Str::Cellar, BuildCellar }, { Str::Attic, BuildAttic } }, Scenes::GetID(Str::Town));
             Scenes::Start();
         }
 
@@ -379,6 +394,356 @@ TEST_SUITE("Arriving entities") {
         }
 
         CHECK(Game::CountEntities() == 4);
+    }
+
+    TEST_CASE("Who waits in a scene is still there after that scene was reset") {
+        for (bool isBuiltThere : { false, true }) {
+            for (bool isResetWhileOn : { false, true }) {
+                CAPTURE(isBuiltThere);
+                CAPTURE(isResetWhileOn);
+                Game game;
+                const char* place = isBuiltThere ? Str::Town : Str::Den;
+                game.GoTo(place);
+                Game::Find(Str::Wolf).GetComponent<PersistentComponent>().Reach = Reach::ThisScene;
+                Game::Find(Str::Wolf).GetComponent<Health>().Now = 7;
+                if (isResetWhileOn)
+                    Storage::GetForScene(place, Lifetime::Playthrough).Reset();
+                game.GoTo(Str::Forest);
+
+                for (int visit = 0; visit < 2; visit++) {
+                    if (!isResetWhileOn)
+                        Storage::GetForScene(place, Lifetime::Playthrough).Reset();
+                    CHECK_FALSE(Game::Find(Str::Wolf));
+                    game.GoTo(place);
+                    REQUIRE(Game::Find(Str::Wolf));
+                    CHECK(Game::GetHealth(Str::Wolf) == 7);
+                    CHECK(Game::Find(Str::Wolf).GetComponent<PersistentComponent>().Reach == Reach::ThisScene);
+                    game.GoTo(Str::Forest);
+                }
+            }
+        }
+    }
+
+    TEST_CASE("A reset of a scene takes what belongs to it, and not who sits in that") {
+        Game game;
+        game.GoTo(Str::Den);
+        Entity bag = Scenes::GetCurrent()->CreateEntity("Bag");
+        bag.AddComponent<PersistentComponent>();
+        bag.GetComponent<TransformComponent>().Translation.X = 4.0f;
+        Game::Find(Str::Owl).GetComponent<PersistentComponent>().Reach = Reach::ThisScene;
+        Game::Find(Str::Owl).GetComponent<TransformComponent>().Translation.X = 1.0f;
+        Game::Find(Str::Owl).SetParent(bag);
+        Game::Find(Str::Chest).GetComponent<Health>().Now = 1;
+
+        for (const char* scene : { Str::Forest, Str::Den, Str::Forest })
+            game.GoTo(scene);
+        Storage::GetForScene(Str::Den, Lifetime::Playthrough).Reset();
+        game.GoTo(Str::Den);
+        CHECK_FALSE(Game::Find("Bag"));
+        CHECK(Game::GetHealth(Str::Chest) == 100);
+        CHECK(Game::GetX(Str::Owl) == 5.0f);
+
+        Storage::Reset(Lifetime::Playthrough);
+        game.GoTo(Str::Town);
+        CHECK_FALSE(Storage::GetForScene(Str::Den, Lifetime::Playthrough).Save()["Added"]);
+        CHECK(Game::CountEntities() == 4);
+    }
+
+    TEST_CASE("Who waits in another scene isn't built a second time, whichever scenes were reset, until they are gone") {
+        for (const Names& reset : { Names { Str::Den }, Names { Str::Den, Str::Cellar }, Names { Str::Cellar, Str::Den } }) {
+            CAPTURE(reset.size());
+            Game game;
+            game.GoTo(Str::Den);
+            const Thane::GUID id = Game::Find(Str::Chest).GetComponent<IdentityComponent>().ID;
+            Game::Find(Str::Chest).GetComponent<Health>().Now = 1;
+            Game::Find(Str::Chest).SetParent(Game::Find(Str::Hero));
+            game.GoTo(Str::Cellar);
+            Scenes::GetCurrent()->FindEntity(id).ClearParent();
+            game.GoTo(Str::Forest);
+
+            for (int day = 0; day < 2; day++) {
+                for (const std::string& scene : reset)
+                    Storage::GetForScene(scene, Lifetime::Playthrough).Reset();
+                game.GoTo(Str::Den);
+                CHECK_FALSE(Game::Find(Str::Chest));
+                game.GoTo(Str::Cellar);
+                REQUIRE(Scenes::GetCurrent()->FindEntity(id));
+                CHECK(Scenes::GetCurrent()->FindEntity(id).GetComponent<Health>().Now == 1);
+            }
+
+            Scenes::GetCurrent()->RemoveEntity(Scenes::GetCurrent()->FindEntity(id));
+            game.GoTo(Str::Den);
+            CHECK_FALSE(Game::Find(Str::Chest));
+            game.GoTo(Str::Forest);
+            Storage::GetForScene(Str::Den, Lifetime::Playthrough).Reset();
+            game.GoTo(Str::Den);
+            CHECK(Game::GetHealth(Str::Chest) == 100);
+        }
+    }
+
+    TEST_CASE("One of every scene that waits isn't built again when only those of every scene are reset") {
+        Game game;
+        game.GoTo(Str::Forest);
+        Game::Find(Str::Wolf).GetComponent<PersistentComponent>().Reach = Reach::ThisScene;
+        game.GoTo(Str::Clearing);
+
+        Storage::Get(Lifetime::Playthrough).Reset();
+        game.GoTo(Str::Town);
+        CHECK(Game::Find(Str::Hero));
+        CHECK_FALSE(Game::Find(Str::Wolf));
+        game.GoTo(Str::Forest);
+        CHECK(Game::Find(Str::Wolf));
+    }
+
+    TEST_CASE("What is loaded for one scene while it is on stays, and who is there now isn't there twice") {
+        Game game;
+        game.GoTo(Str::Den);
+        Entity key = Scenes::GetCurrent()->CreateEntity("Key"), coin = Scenes::GetCurrent()->CreateEntity("Coin");
+        for (Entity made : { key, coin })
+            made.AddComponent<PersistentComponent>();
+        Game::Find(Str::Wolf).GetComponent<PersistentComponent>().Reach = Reach::ThisScene;
+        Game::Find(Str::Chest).GetComponent<Health>().Now = 1;
+        game.GoTo(Str::Forest);
+        const YAML::Node saved = YAML::Clone(Storage::GetForScene(Str::Den, Lifetime::Playthrough).Save());
+
+        game.GoTo(Str::Den);
+        Scenes::GetCurrent()->RemoveEntity(Game::Find("Key"));
+        Game::Find("Coin").SetParent(Game::Find(Str::Hero));
+        Game::Find(Str::Wolf).GetComponent<Health>().Now = 7;
+        Game::Find(Str::Chest).GetComponent<Health>().Now = 50;
+        REQUIRE(Storage::GetForScene(Str::Den, Lifetime::Playthrough).Load(saved));
+
+        for (int visit = 0; visit < 2; visit++) {
+            game.GoTo(Str::Den);
+            CHECK(Game::Find("Key"));
+            CHECK(Game::Find("Coin").GetParent() == Game::Find(Str::Hero));
+            CHECK(Game::GetHealth(Str::Wolf) == 7);
+            CHECK(Game::GetHealth(Str::Chest) == 1);
+            CHECK(Game::CountEntities() == 7);
+        }
+    }
+
+    TEST_CASE("In an older save, one can be inside something that was made there, and stays when that is reset") {
+        Game game;
+        game.GoTo(Str::Den);
+        Entity bag = Scenes::GetCurrent()->CreateEntity("Bag"), pocket = Scenes::GetCurrent()->CreateEntity("Pocket");
+        bag.AddComponent<PersistentComponent>();
+        bag.GetComponent<TransformComponent>().Translation.X = 4.0f;
+        pocket.GetComponent<TransformComponent>().Translation.X = 2.0f;
+        pocket.SetParent(bag);
+        Entity ring = Scenes::GetCurrent()->CreateEntity("Ring");
+        ring.AddComponent<PersistentComponent>();
+        ring.GetComponent<TransformComponent>().Translation.X = 1.0f;
+        ring.SetParent(pocket);
+        game.GoTo(Str::Forest);
+
+        Storage& den = Storage::GetForScene(Str::Den, Lifetime::Playthrough);
+        YAML::Node saved = YAML::Clone(den.Save());
+        YAML::Node inside = saved["Added"][0]["Children"][0]["Children"][0];
+        REQUIRE(ReadText(inside["Name"]) == "Ring");
+        inside["Components"]["Persistent"]["BuiltIn"] = Str::Town;
+        REQUIRE(den.Load(saved));
+
+        den.Reset();
+        game.GoTo(Str::Den);
+        CHECK_FALSE(Game::Find("Bag"));
+        REQUIRE(Game::Find("Ring"));
+        CHECK(Game::GetX("Ring") == 7.0f);
+    }
+
+    TEST_CASE("One that begins to wait while those of every scene are reset is there once") {
+        Game game;
+        game.GoTo(Str::Forest);
+        Game::Find(Str::Wolf).GetComponent<PersistentComponent>().Reach = Reach::ThisScene;
+        Storage::Get(Lifetime::Playthrough).Reset();
+
+        game.GoTo(Str::Town);
+        CHECK(Game::Find(Str::Hero));
+        CHECK_FALSE(Game::Find(Str::Wolf));
+        game.GoTo(Str::Forest);
+        CHECK(Game::GetHealth(Str::Wolf) == 30);
+        CHECK(Game::CountEntities() == 4);
+    }
+
+    TEST_CASE("What is built in the hand of the hero is built with them, so a reset of the scene leaves it where it lies") {
+        Game game;
+        Game::Find(Str::Hat).ClearParent();
+        game.GoTo(Str::Forest);
+        Storage::GetForScene(Str::Town, Lifetime::Playthrough).Reset();
+        for (const char* scene : { Str::Camp, Str::Town }) {
+            game.GoTo(scene);
+            CHECK((bool)Game::Find(Str::Hat) == (scene == Str::Town));
+        }
+
+        Storage::Get(Lifetime::Playthrough).Reset();
+        game.GoTo(Str::Camp);
+        CHECK(Game::Find(Str::Hero));
+        CHECK_FALSE(Game::Find(Str::Hat));
+        game.GoTo(Str::Town);
+        CHECK_FALSE(Game::Find(Str::Hat).GetParent());
+    }
+
+    TEST_CASE("What changed hands in this visit is known when a storage is loaded") {
+        for (const bool isUsedUp : { false, true }) {
+            CAPTURE(isUsedUp);
+            Game game;
+            game.GoTo(Str::Cellar);
+            Entity coin = Scenes::GetCurrent()->CreateEntity("Coin");
+            coin.AddComponent<PersistentComponent>();
+            coin.SetParent(Game::Find(Str::Hero));
+            game.GoTo(Str::Forest);
+            Storage& all = Storage::Get(Lifetime::Playthrough);
+            const YAML::Node saved = YAML::Clone(all.Save());
+
+            game.GoTo(Str::Cellar);
+            Game::Find("Coin").ClearParent();
+            game.GoTo(Str::Forest);
+            game.GoTo(Str::Cellar);
+            if (isUsedUp)
+                Scenes::GetCurrent()->RemoveEntity(Game::Find("Coin"));
+            else
+                Game::Find("Coin").SetParent(Game::Find(Str::Hero));
+
+            REQUIRE(all.Load(saved));
+            for (const char* scene : { Str::Forest, Str::Cellar }) {
+                game.GoTo(scene);
+                CHECK(Game::Find("Coin"));
+            }
+        }
+    }
+
+    TEST_CASE("What was used up elsewhere is built again if its scene was reset after that, in the same visit") {
+        Game game;
+        game.GoTo(Str::Cellar);
+        Game::Find(Str::Chest).SetParent(Game::Find(Str::Hero));
+        game.GoTo(Str::Forest);
+        Scenes::GetCurrent()->RemoveEntity(Game::Find(Str::Chest));
+        Storage::GetForScene(Str::Cellar, Lifetime::Playthrough).Reset();
+
+        game.GoTo(Str::Cellar);
+        CHECK(Game::Find(Str::Chest));
+    }
+
+    TEST_CASE("What is built in a box is there without it, while the box is elsewhere") {
+        Game game;
+        game.GoTo(Str::Attic);
+        Entity box = Game::Find(Str::Box);
+        Game::Find(Str::Gem).ClearParent();
+        box.SetParent(Game::Find(Str::Hero));
+        game.GoTo(Str::Cellar);
+        Game::Find(Str::Box).ClearParent();
+        game.GoTo(Str::Forest);
+        Storage::GetForScene(Str::Attic, Lifetime::Playthrough).Reset();
+
+        for (int visit = 0; visit < 2; visit++) {
+            game.GoTo(Str::Attic);
+            CHECK_FALSE(Game::Find(Str::Box));
+            REQUIRE(Game::Find(Str::Gem));
+            CHECK(Game::GetX(Str::Gem) == doctest::Approx(2.0f));
+            game.GoTo(Str::Cellar);
+            CHECK(Game::Find(Str::Box));
+        }
+    }
+
+    TEST_CASE("What was moved in its box stands there without it too, when an older state is loaded") {
+        Game game;
+        game.GoTo(Str::Attic);
+        Game::Find(Str::Gem).GetComponent<TransformComponent>().Translation.X = 2.0f;
+        game.GoTo(Str::Forest);
+        Storage& attic = Storage::GetForScene(Str::Attic, Lifetime::Playthrough);
+        const YAML::Node saved = YAML::Clone(attic.Save());
+
+        game.GoTo(Str::Attic);
+        Game::Find(Str::Gem).ClearParent();
+        Game::Find(Str::Box).SetParent(Game::Find(Str::Hero));
+        game.GoTo(Str::Cellar);
+        Game::Find(Str::Box).ClearParent();
+        REQUIRE(attic.Load(saved));
+
+        for (int visit = 0; visit < 2; visit++) {
+            game.GoTo(Str::Attic);
+            REQUIRE(Game::Find(Str::Gem));
+            CHECK_FALSE(Game::Find(Str::Gem).GetParent());
+            CHECK(Game::GetX(Str::Gem) == doctest::Approx(1.0f));
+            game.GoTo(Str::Forest);
+        }
+    }
+
+    TEST_CASE("What is built in someone who came back without it is in them again") {
+        Game game;
+        Game::Find(Str::Hat).GetComponent<PersistentComponent>().Lifetime = Lifetime::Run;
+        game.GoTo(Str::Forest);
+        Storage::Reset(Lifetime::Run);
+        game.GoTo(Str::Attic);
+        Game::Find(Str::Hero).GetComponent<TransformComponent>().Translation.X = 50.0f;
+        Game::Find(Str::Gem).ClearParent();
+        Game::Find(Str::Box).SetParent(Game::Find(Str::Hero));
+        game.GoTo(Str::Town);
+        Storage::GetForScene(Str::Attic, Lifetime::Playthrough).Reset();
+
+        for (const char* scene : { Str::Town, Str::Attic, Str::Forest }) {
+            game.GoTo(scene);
+            CHECK(Game::Find(Str::Box).GetParent() == Game::Find(Str::Hero));
+            REQUIRE(Game::Find(Str::Hat));
+            CHECK(Game::Find(Str::Hat).GetParent() == Game::Find(Str::Hero));
+            REQUIRE((bool)Game::Find(Str::Gem) == (scene != Str::Town));
+            if (scene != Str::Town) {
+                CHECK(Game::Find(Str::Gem).GetParent() == Game::Find(Str::Box));
+                CHECK(Game::GetX(Str::Gem) == 1.0f);
+            }
+        }
+    }
+
+    TEST_CASE("What was put into a box from another scene is only in that, when that scene is loaded in the same visit") {
+        Game game;
+        game.GoTo(Str::Attic);
+        Game::Find(Str::Box).SetParent(Game::Find(Str::Hero));
+        game.GoTo(Str::Forest);
+        Storage& forest = Storage::GetForScene(Str::Forest, Lifetime::Playthrough);
+        const YAML::Node saved = YAML::Clone(forest.Save());
+
+        Game::Find(Str::Box).ClearParent();
+        Entity coin = Scenes::GetCurrent()->CreateEntity("Coin");
+        coin.AddComponent<PersistentComponent>();
+        coin.SetParent(Game::Find(Str::Box));
+        REQUIRE(forest.Load(saved));
+
+        for (const char* scene : { Str::Cellar, Str::Forest, Str::Cellar, Str::Forest })
+            game.GoTo(scene);
+        REQUIRE(Game::Find("Coin"));
+        CHECK(Game::Find("Coin").GetParent() == Game::Find(Str::Box));
+        CHECK_FALSE(Game::Find("Coin1"));
+    }
+
+    TEST_CASE("Who is back by a load isn't noted as gone any more") {
+        Game game;
+        game.GoTo(Str::Cellar);
+        Game::Find(Str::Chest).SetParent(Game::Find(Str::Hero));
+        game.GoTo(Str::Forest);
+        Storage& all = Storage::Get(Lifetime::Playthrough);
+        const YAML::Node saved = YAML::Clone(all.Save());
+
+        Scenes::GetCurrent()->RemoveEntity(Game::Find(Str::Chest));
+        game.GoTo(Str::Forest);
+        REQUIRE(all.Load(saved));
+        all.Reset();
+        game.GoTo(Str::Cellar);
+        CHECK(Game::Find(Str::Chest));
+    }
+
+    TEST_CASE("Going back to a snapshot doesn't bring along who waits now") {
+        Game game;
+        game.GoTo(Str::Forest);
+        const StorageSnapshot before = Storage::TakeSnapshot(Lifetime::Playthrough);
+        Game::Find(Str::Wolf).GetComponent<PersistentComponent>().Reach = Reach::ThisScene;
+        Game::Find(Str::Wolf).GetComponent<Health>().Now = 7;
+
+        Storage::Restore(before);
+        for (const char* scene : { Str::Clearing, Str::Forest }) {
+            game.GoTo(scene);
+            CHECK(Game::GetHealth(Str::Wolf) == 30);
+            CHECK(game.Arrived == Names { Str::Hero, Str::Wolf, Str::Owl });
+        }
     }
 
     TEST_CASE("One that waits in another scene isn't made a second time on entry") {
