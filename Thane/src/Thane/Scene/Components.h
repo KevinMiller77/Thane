@@ -236,7 +236,7 @@ namespace Thane{
 			for (Slot& slot : Scripts)
 			{
 				if (T* script = dynamic_cast<T*>(slot.Instance))
-					return { script, slot.Instance };
+					return { script, slot.Instance->GetAsOwner() };
 			}
 
 			return {};

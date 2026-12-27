@@ -321,25 +321,34 @@ namespace Thane {
 
 	void Scene::DestroyScripts(entt::entity entity)
 	{
+		const std::vector<NativeScript*> scripts = GetRunningScripts({ entity, this });
+		m_ScriptDepth++;
+
 		// The slots stay filled until the end, so scripts can still find each other in OnDestroy
-		RunScripts(GetRunningScripts({ entity, this }), [this](NativeScript& script)
+		RunScripts(scripts, [this](NativeScript& script)
 		{
 			m_DestroyedScripts.emplace_back(&script);
 			script.m_IsRemoved = true;
 			script.m_Listeners.clear();
-			if (script.m_AsOwner)
-				script.m_AsOwner->Script = nullptr;
 
 			ListUpdates(script);
 
 			script.OnDestroy();
 		});
 
-		if (!m_Registry.valid(entity) || !m_Registry.has<NativeScriptComponent>(entity))
-			return;
+		for (NativeScript* script : scripts)
+		{
+			if (script->m_AsOwner)
+				script->m_AsOwner->Script = nullptr;
+		}
 
-		for (NativeScriptComponent::Slot& slot : m_Registry.get<NativeScriptComponent>(entity).Scripts)
-			slot.Instance = nullptr;
+		if (m_Registry.valid(entity) && m_Registry.has<NativeScriptComponent>(entity))
+		{
+			for (NativeScriptComponent::Slot& slot : m_Registry.get<NativeScriptComponent>(entity).Scripts)
+				slot.Instance = nullptr;
+		}
+
+		EndScripts();
 	}
 
 	void Scene::OnScriptsAdded(entt::registry& registry, entt::entity entity)

@@ -11,6 +11,8 @@ namespace Thane {
     struct ScriptOwner {
         NativeScript* Script = nullptr;
         Scene* ParentScene = nullptr;
+
+        bool IsThere() const;
     };
 
     class ScriptOwners {

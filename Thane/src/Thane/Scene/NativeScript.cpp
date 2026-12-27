@@ -5,6 +5,18 @@
 #include "Scene.h"
 
 namespace Thane {
+    NativeScript::~NativeScript() {
+        if (m_AsOwner)
+            m_AsOwner->Script = nullptr;
+    }
+
+    const Ref<ScriptOwner>& NativeScript::GetAsOwner() {
+        if (!m_AsOwner)
+            m_AsOwner = CreateRef<ScriptOwner>(ScriptOwner { this, GetScene() });
+
+        return m_AsOwner;
+    }
+
     void NativeScript::SetUpdating(bool updating) {
         m_IsUpdating = updating;
 

@@ -83,6 +83,13 @@ namespace {
         static inline Entity s_Chest;
     };
 
+    class AsksInDestructor : public NativeScript {
+    public:
+        ~AsksInDestructor() override { s_HasFound = GetScript<Lid>() != nullptr; }
+
+        static inline bool s_HasFound = false;
+    };
+
     class OpenedInOnDestroy : public Lid {
     protected:
         void OnDestroy() override { GetEntity().GetScript<Lid>()->Open(); }
@@ -343,6 +350,49 @@ TEST_SUITE("GetScript") {
         CHECK_FALSE(key.GetScript<Lid>());
         CHECK(key.GetScript<Lid>() == nullptr);
         CHECK(key.GetScript<Key>() != nullptr);
+    }
+
+    TEST_CASE("A handle that is kept is null as soon as its script is gone, also while that script still runs") {
+        const std::function<void(Entity)> removes[] = {
+            [](Entity chest) { chest.RemoveComponent<NativeScriptComponent>(); },
+            [](Entity chest) { chest.GetScene()->RemoveEntity(chest); },
+            [](Entity chest) { chest.GetScene()->OnStop(); }
+        };
+
+        for (const auto& remove : removes) {
+            Room room;
+            Entity chest = room.Add<Lid>();
+            const ScriptHandle<Lid> lid = chest.GetScript<Lid>();
+            CHECK(lid);
+
+            lid->Do([&] {
+                remove(chest);
+                CHECK_FALSE(lid);
+                CHECK(Lid::s_Deleted == 0);
+            });
+            CHECK(Lid::s_Deleted == 1);
+            CHECK(lid == nullptr);
+        }
+    }
+
+    TEST_CASE("A handle that is kept still calls its script when the entity got more scripts") {
+        Room room;
+        Entity chest = room.Add<Lid>();
+        const ScriptHandle<Lid> lid = chest.GetScript<Lid>();
+
+        for (int i = 0; i < 50; i++)
+            chest.GetComponent<NativeScriptComponent>().Bind<Key>();
+        room.Area->OnFixedUpdateRuntime(0.1f);
+
+        lid->Open();
+        CHECK(s_Given[0]() == 1);
+    }
+
+    TEST_CASE("A script finds no other in its destructor, because they may be deleted already") {
+        Room room;
+        AsksInDestructor::s_HasFound = true;
+        room.Area->RemoveEntity(room.Add<Lid, AsksInDestructor>());
+        CHECK_FALSE(AsksInDestructor::s_HasFound);
     }
 
     TEST_CASE("Called by a layer, the script still owns what it gives, and the layer what it gives after that") {

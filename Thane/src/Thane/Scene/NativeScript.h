@@ -18,7 +18,7 @@ namespace Thane {
 	class NativeScript
 	{
 	public:
-		virtual ~NativeScript() {}
+		virtual ~NativeScript();
 
 		Entity GetEntity() const { return AttachedEntity; }
 		Scene* GetScene() const { return AttachedEntity.GetScene(); }
@@ -104,6 +104,8 @@ namespace Thane {
 				function();
 		}
 
+		const Ref<ScriptOwner>& GetAsOwner();
+
 		void SetUpdating(bool updating);
 
 		Listener KeepListener(Listener listener);
@@ -126,6 +128,9 @@ namespace Thane {
 		friend class RunningScript;
 		friend class Scene;
 		friend class ScriptTypes;
+
+		friend struct NativeScriptComponent;
+		friend struct ScriptOwner;
 	};
 
 }

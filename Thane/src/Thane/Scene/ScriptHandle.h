@@ -20,13 +20,13 @@ namespace Thane {
         };
 
         ScriptHandle() = default;
-        ScriptHandle(T* script, NativeScript* called) : m_Script(script), m_Called(called) {}
+        ScriptHandle(T* script, const Ref<ScriptOwner>& owner) : m_Script(script), m_Owner(owner) {}
 
-        Call operator->() const { return Call(m_Script, m_Called); }
-        operator T*() const { return m_Script; }
+        Call operator->() const { return Call(*this, m_Owner ? m_Owner->Script : nullptr); }
+        operator T*() const { return m_Owner && m_Owner->Script ? m_Script : nullptr; }
 
     private:
         T* m_Script = nullptr;
-        NativeScript* m_Called = nullptr;
+        Ref<ScriptOwner> m_Owner;
     };
 }

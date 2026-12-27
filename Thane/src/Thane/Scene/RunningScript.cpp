@@ -65,12 +65,8 @@ namespace Thane {
     ScriptOwners RunningScript::GetOwners() {
         ScriptOwners owners;
         for (const RunningScript* running = s_Innermost; running; running = running->m_Around) {
-            if (NativeScript* script = running->m_Script) {
-                if (!script->m_AsOwner)
-                    script->m_AsOwner = CreateRef<ScriptOwner>(ScriptOwner { script->m_IsRemoved ? nullptr : script, running->m_Scene });
-
-                owners.Add(script->m_AsOwner);
-            }
+            if (running->m_Script)
+                owners.Add(running->m_Script->GetAsOwner());
 
             if (running->m_Owners) {
                 for (const Ref<ScriptOwner>& owner : running->m_Owners->GetAll())
