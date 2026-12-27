@@ -17,6 +17,7 @@
 #include <Platform/Graphics/Metal/MetalContext.h>
 #include <Platform/OS/MacOS/MacGamepads.h>
 #include <Platform/OS/MacOS/MacHidGamepads.h>
+#include <Platform/OS/MacOS/MacMouse.h>
 
 namespace Thane{
 
@@ -123,6 +124,7 @@ namespace Thane{
         Ref<GraphicsContext> m_Context;
         Scope<MacGamepads> m_Gamepads;
         Scope<MacHidGamepads> m_HidGamepads;
+        MacMouse m_Mouse;
 
         float m_FrameTime = 0.0f;
 

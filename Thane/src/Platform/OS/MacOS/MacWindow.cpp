@@ -173,6 +173,16 @@ namespace Thane {
         m_HasPendingResize = true;
     }
 
+    static MouseCode FindMouseButton(NS::Integer number) {
+        switch (number) {
+            case 0:  return MouseCode::ButtonLeft;
+            case 1:  return MouseCode::ButtonRight;
+            case 2:  return MouseCode::ButtonMiddle;
+            case 3:  return MouseCode::ButtonLast;
+            default: return MouseCode::ButtonNext;
+        }
+    }
+
     // Also before a press. While another app is in front, macOS doesn't tell where the mouse goes, and the next click can come without a move
     void MacWindow::MoveMouse_Int(NS::Event* event) {
         const NS::Point location = event->m_MouseLocation();
@@ -207,38 +217,24 @@ namespace Thane {
             case (NS::EventTypeRightMouseDown): 
             case (NS::EventTypeLeftMouseDown): 
             case (NS::EventTypeOtherMouseDown): {
-                MouseCode key;
-                if (type == NS::EventTypeRightMouseDown) {
-                    key = MouseCode::ButtonRight;
-                } else if (type == NS::EventTypeLeftMouseDown) {
-                    key = MouseCode::ButtonLeft;
-                } else {
-                    NS::Integer buttonNumber = event->m_ButtonNumber();
-                    key = buttonNumber == 2 ? MouseCode::ButtonMiddle 
-                        : buttonNumber == 3 ? MouseCode::ButtonLast : MouseCode::ButtonNext;
-                }
+                const MouseCode button = FindMouseButton(event->m_ButtonNumber());
+                if (!m_Mouse.Press(button, event->m_EventNumber()))
+                    break;
 
                 MoveMouse_Int(event);
-                MouseButtonPressedEvent event(key);
-                m_Data.EventCallback(event);
+                MouseButtonPressedEvent pressed(button);
+                m_Data.EventCallback(pressed);
                 break;
             }
             case (NS::EventTypeLeftMouseUp):
             case (NS::EventTypeRightMouseUp):
             case (NS::EventTypeOtherMouseUp): {
-                MouseCode key;
-                if (type == NS::EventTypeRightMouseUp) {
-                    key = MouseCode::ButtonRight;
-                } else if (type == NS::EventTypeLeftMouseUp) {
-                    key = MouseCode::ButtonLeft;
-                } else {
-                    NS::Integer buttonNumber = event->m_ButtonNumber();
-                    key = buttonNumber == 2 ? MouseCode::ButtonMiddle
-                        : buttonNumber == 3 ? MouseCode::ButtonLast : MouseCode::ButtonNext;
-                }
+                const MouseCode button = FindMouseButton(event->m_ButtonNumber());
+                if (!m_Mouse.Release(button, event->m_EventNumber()))
+                    break;
 
-                MouseButtonReleasedEvent event(key);
-                m_Data.EventCallback(event);
+                MouseButtonReleasedEvent released(button);
+                m_Data.EventCallback(released);
                 break;
             }
             case (NS::EventTypeLeftMouseDragged):
