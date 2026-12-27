@@ -2,10 +2,12 @@
 
 #include <cmath>
 #include <limits>
+#include <string>
 #include <vector>
 
 #include <Thane.h>
 
+#include "error_log.h"
 #include "yard.h"
 
 using namespace Thane;
@@ -14,6 +16,16 @@ namespace {
     const std::vector<Vec3f> s_Corner = { { 0.0f, 0.0f, 0.0f }, { 2.0f, 0.0f, 0.0f }, { 2.0f, 2.0f, 0.0f } };
     const std::vector<Vec3f> s_Square = { { 0.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } };
     const std::vector<Vec3f> s_Line = { { 0.0f, 0.0f, 0.0f }, { 4.0f, 0.0f, 0.0f } };
+
+    class Ghost : public NativeScript {
+    protected:
+        void OnDestroy() override {
+            GetScene()->MoveAlong(GetScene()->FindEntity("Candle"), Path(s_Line), { .Speed = 1.0f, .OnPoint = [this](int point) { m_Point = point; } });
+        }
+
+    private:
+        int m_Point = 0;
+    };
 }
 
 TEST_SUITE("Moves along a path") {
@@ -54,6 +66,22 @@ TEST_SUITE("Moves along a path") {
         CHECK(IsNear(GetPlace(swings), { 4.0f, 0.0f, 0.0f }));
     }
 
+    TEST_CASE("Beside the path it goes to the start first, at the same speed, and what pushes it off costs time") {
+        Yard yard;
+        Entity walker = yard.AddMover({ 0.0f, -1.0f, 0.0f });
+        yard.Area->MoveAlong(walker, Path(s_Line), { .Speed = 4.0f });
+        yard.Run(1);
+        CHECK(IsNear(GetPlace(walker), { 0.0f, -0.5f, 0.0f }));
+        yard.Run(2);
+        CHECK(IsNear(GetPlace(walker), { 0.5f, 0.0f, 0.0f }));
+
+        walker.GetComponent<TransformComponent>().Translation.Y = 0.75f;
+        yard.Run(1);
+        CHECK(IsNear(GetPlace(walker), { 0.5f, 0.25f, 0.0f }));
+        yard.Run(1);
+        CHECK(IsNear(GetPlace(walker), { 0.75f, 0.0f, 0.0f }));
+    }
+
     TEST_CASE("Who starts beside the end, or beside a path of one point, isn't thrown there") {
         for (bool isPoint : { true, false }) {
             Yard yard;
@@ -65,6 +93,25 @@ TEST_SUITE("Moves along a path") {
             CHECK(IsNear(GetPlace(guard), { 4.0f, 0.0f, 0.0f }));
             CHECK(yard.Done == (isPoint ? 1 : 0));
         }
+    }
+
+    TEST_CASE("Blocked, with Seconds, it comes later and never hurries") {
+        Yard yard;
+        Entity walker = yard.AddMover({}), door = yard.AddWall({ 2.0f, 0.0f, 0.0f }, { 1.0f, 8.0f });
+        yard.Area->MoveAlong(walker, Path(s_Line), { .Seconds = 2.0f, .OnDone = yard.CountDone() });
+        yard.Run(12);
+        yard.Area->RemoveEntity(door);
+
+        float before = GetPlace(walker).X;
+        for (int i = 0; i < 12; i++) {
+            yard.Run(1);
+            CHECK(GetPlace(walker).X - before < 0.2501f);
+            before = GetPlace(walker).X;
+        }
+
+        CHECK(yard.Done == 0);
+        yard.Run(1);
+        CHECK(yard.Done == 1);
     }
 
     TEST_CASE("Forever goes round a closed path, back and forth with GoesBack, and otherwise from the start again") {
@@ -80,5 +127,158 @@ TEST_SUITE("Moves along a path") {
         CHECK(IsNear(GetPlace(lift), { 3.0f, 0.0f, 0.0f }));
         yard.Run(18);
         CHECK(IsNear(GetPlace(racer), { 1.0f, 1.0f, 0.0f }));
+    }
+
+    TEST_CASE("Finish puts it at the end of the last way") {
+        Yard yard;
+        struct Case { std::vector<Vec3f> Points; bool IsClosed; int Times; bool GoesBack; Vec3f End; };
+        for (const Case& one : { Case { s_Corner, false, 1, false, { 2.0f, 2.0f, 0.0f } }, Case { s_Corner, false, 2, true, {} }, Case { s_Corner, false, 3, true, { 2.0f, 2.0f, 0.0f } }, Case { s_Square, true, 2, false, { 0.5f, 0.0f, 0.0f } } }) {
+            yard.Done = 0;
+            Entity piece = yard.Add({});
+            TimeHandle move = yard.Area->MoveAlong(piece, Path(one.Points, { .IsClosed = one.IsClosed }), { .Speed = 2.0f, .Times = one.Times, .GoesBack = one.GoesBack, .StartsAt = 0.5f, .OnDone = yard.CountDone() });
+            yard.Run(3);
+            move.Finish();
+            CHECK(IsNear(GetPlace(piece), one.End));
+            CHECK(yard.Done == 1);
+        }
+    }
+
+    TEST_CASE("Speed and Seconds, neither, or what can't be is an error, and nothing moves") {
+        Yard yard;
+        Entity piece = yard.Add({});
+        ErrorLog errors;
+        const Path path(s_Line);
+        for (const MoveAlongOptions& options : { MoveAlongOptions {}, MoveAlongOptions { .Speed = 1.0f, .Seconds = 1.0f }, MoveAlongOptions { .Speed = -1.0f }, MoveAlongOptions { .Seconds = -1.0f },
+                 MoveAlongOptions { .Speed = 1.0f, .Times = 0 }, MoveAlongOptions { .Speed = 1.0f, .StartsAt = std::numeric_limits<float>::infinity() } })
+            CHECK_FALSE(yard.Area->MoveAlong(piece, path, options).IsRunning());
+
+        CHECK_FALSE(yard.Area->MoveAlong(piece, Path(), { .Speed = 1.0f }).IsRunning());
+        CHECK(errors.Errors.size() == 7);
+    }
+
+    TEST_CASE("TurnsAlong looks along the path, and on the way back the other way") {
+        Yard yard;
+        Entity arrow = yard.Add({});
+        yard.Area->MoveAlong(arrow, Path(s_Corner), { .Speed = 2.0f, .Times = 2, .GoesBack = true, .TurnsAlong = true });
+        yard.Run(12);
+        CHECK(arrow.GetComponent<TransformComponent>().Rotation.Z == doctest::Approx(MATH_PI * 0.5f));
+        yard.Run(8);
+        CHECK(arrow.GetComponent<TransformComponent>().Rotation.Z == doctest::Approx(-MATH_PI * 0.5f));
+    }
+
+    TEST_CASE("A path of one point is a place, and one that takes no time doesn't hang the game") {
+        Yard yard;
+        Entity piece = yard.Add({}), stays = yard.Add({});
+        yard.Area->MoveAlong(piece, Path({ { 1.0f, 0.0f, 0.0f } }), { .Speed = 2.0f, .OnDone = yard.CountDone() });
+        const TimeHandle forever = yard.Area->MoveAlong(stays, Path({ { 1.0f, 0.0f, 0.0f } }), { .Speed = 2.0f, .Times = Forever, .GoesBack = true });
+        yard.Run(5);
+        CHECK(yard.Done == 1);
+        CHECK(IsNear(GetPlace(piece), { 1.0f, 0.0f, 0.0f }));
+        CHECK(IsNear(GetPlace(stays), { 1.0f, 0.0f, 0.0f }));
+        CHECK(forever.IsRunning());
+    }
+
+    TEST_CASE("OnPoint gets the number of each point that is passed, also several in one step, on the way back and round") {
+        Yard yard;
+        std::vector<int> passed;
+        const auto note = [&](int point) { passed.push_back(point); };
+        const auto run = [&](const Path& path, const MoveAlongOptions& options, int steps) {
+            passed.clear();
+            TimeHandle move = yard.Area->MoveAlong(yard.Add({}), path, options);
+            yard.Run(steps);
+            move.Stop();
+
+            return passed;
+        };
+
+        using Points = std::vector<int>;
+        const std::vector<Vec3f> dots = { {}, { 1.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 1.5f, 0.0f, 0.0f }, { 4.0f, 0.0f, 0.0f } };
+        CHECK(run(Path(dots), { .Speed = 16.0f, .OnPoint = note }, 1) == Points { 1, 2 });
+        CHECK(run(Path(dots), { .Speed = 2.0f, .Times = 2, .GoesBack = true, .OnPoint = note }, 40) == Points { 1, 2, 3, 2, 1, 0 });
+        CHECK(run(Path(dots, { .IsCurved = true }), { .Seconds = 1.0f, .Ease = Ease::OutBack, .OnPoint = note }, 10) == Points { 1, 2, 3 });
+        CHECK(run(Path(s_Square, { .IsClosed = true }), { .Speed = 8.0f, .Times = 2, .StartsAt = 2.5f, .OnPoint = note }, 20) == Points { 3, 0, 1, 2, 3, 0, 1, 2 });
+        CHECK(run(Path(s_Square, { .IsClosed = true }), { .Speed = 8.0f, .Times = 2, .GoesBack = true, .OnPoint = note }, 20) == Points { 1, 2, 3, 0, 3, 2, 1, 0 });
+    }
+
+    TEST_CASE("OnPoint comes before OnDone, waits until a blocked one is really there, and can stop it") {
+        Yard yard;
+        Entity walker = yard.AddMover({}), door = yard.AddWall({ 1.5f, 0.0f, 0.0f }, { 1.0f, 8.0f });
+        std::string heard;
+        TimeHandle move = yard.Area->MoveAlong(walker, Path(s_Corner), { .Speed = 4.0f, .OnPoint = [&](int point) { heard += std::to_string(point); }, .OnDone = [&] { heard += 'd'; } });
+        yard.Run(12);
+        CHECK(heard.empty());
+        yard.Area->RemoveEntity(door);
+
+        SUBCASE("It goes on") {
+            yard.Run(12);
+            CHECK(heard == "12d");
+        }
+
+        SUBCASE("Stopped") {
+            move = yard.Area->MoveAlong(walker, Path(s_Corner), { .Speed = 100.0f, .OnPoint = [&](int point) { heard += std::to_string(point); move.Stop(); } });
+            yard.Run(4);
+            CHECK(heard == "1");
+        }
+
+        SUBCASE("Its entity is removed") {
+            yard.Area->MoveAlong(walker, Path(s_Corner), { .Speed = 100.0f, .OnPoint = [&](int point) { heard += std::to_string(point); yard.Area->RemoveEntity(walker); }, .OnDone = [&] { heard += 'd'; } });
+            yard.Run(4);
+            CHECK(heard == "1");
+        }
+    }
+
+    TEST_CASE("Finished on the way its progress is 1, and stopped it stays where it was") {
+        Yard yard;
+        for (bool finishes : { true, false }) {
+            TimeHandle move = yard.Area->MoveAlong(yard.Add({}), Path(s_Line), { .Speed = 2.0f, .Times = 2, .GoesBack = true });
+            yard.Run(8);
+            finishes ? move.Finish() : move.Stop();
+            CHECK(move.GetProgress() == doctest::Approx(finishes ? 1.0f : 0.25f));
+        }
+    }
+
+    TEST_CASE("MoveTo with Seconds to where it stands already doesn't turn it") {
+        Yard yard;
+        Entity arrow = yard.Add({ 1.0f, 0.0f, 0.0f });
+        yard.Area->MoveTo(arrow, { 0.995f, 0.0f, 0.0f }, { .Seconds = 0.5f, .TurnsAlong = true });
+        yard.Run(4);
+        CHECK(arrow.GetComponent<TransformComponent>().Rotation.Z == 0.0f);
+    }
+
+    TEST_CASE("An OnPoint that can't be called any more is an error, and nothing moves") {
+        Yard yard;
+        Entity candle = yard.Add({}, "Candle"), ghost = yard.Add({});
+        ghost.AddComponent<NativeScriptComponent>().Bind<Ghost>();
+        yard.Run(1);
+        ErrorLog errors;
+        yard.Area->RemoveEntity(ghost);
+        yard.Run(1);
+        CHECK(GetPlace(candle) == Vec3f());
+        REQUIRE(errors.Errors.size() == 1);
+        CHECK(errors.Errors[0].find("OnPoint of MoveAlong") != std::string::npos);
+    }
+
+    TEST_CASE("Path::Nearest begins at the closest point") {
+        Yard yard;
+        Entity guard = yard.Add({ 1.5f, 1.0f, 0.0f });
+        yard.Area->MoveAlong(guard, Path(s_Corner), { .Speed = 2.0f, .StartsAt = Path::Nearest, .OnDone = yard.CountDone() });
+        yard.Run(2);
+        CHECK(IsNear(GetPlace(guard), { 2.0f, 1.0f, 0.0f }));
+        yard.Run(4);
+        CHECK(yard.Done == 1);
+    }
+
+    TEST_CASE("MoveTo with Seconds goes from where it is, eased, and Finish knows where it stops") {
+        for (int steps : { 0, 4 }) {
+            Yard yard;
+            Entity piece = yard.Add({ 1.0f, 0.0f, 7.0f });
+            TimeHandle move = yard.Area->MoveTo(piece, { 6.0f, 0.0f, 0.0f }, { .Seconds = 1.0f, .Ease = Ease::InQuad, .StopsAt = 1.0f, .OnDone = yard.CountDone() });
+            yard.Run(steps);
+            CHECK(IsNear(GetPlace(piece), { steps ? 2.0f : 1.0f, 0.0f, 7.0f }));
+
+            move.Finish();
+            CHECK(IsNear(GetPlace(piece), { 5.0f, 0.0f, 7.0f }));
+            CHECK(yard.Done == 1);
+        }
     }
 }

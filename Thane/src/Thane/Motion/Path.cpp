@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <numeric>
 #include <utility>
 
 #include <Scene/Components.h>
@@ -99,23 +100,6 @@ namespace Thane {
         AddPieces(line, curve, middle, end, halvings + 1);
     }
 
-    static std::vector<Vec3f> GetCurvedLine(const std::vector<Vec3f>& corners, bool isClosed) {
-        std::vector<Vec3f> line = { corners.front() };
-        size_t last = corners.size() - 1;
-        for (size_t i = 0; i < last; i++) {
-            const Vec3f& from = corners[i];
-            const Vec3f& to = corners[i + 1];
-
-            Vec3f before = i > 0 ? corners[i - 1] : isClosed ? corners[last - 1] : from + from - to;
-            Vec3f after = i + 1 < last ? corners[i + 2] : isClosed ? corners[1] : to + to - from;
-
-            AddPieces(line, CreateCurve(before, from, to, after), 0.0f, 1.0f, 0);
-            line.back() = to;
-        }
-
-        return line;
-    }
-
     Path::Path(const std::vector<Vec3f>& points, const PathOptions& options)
         : m_Options(options) {
         if (!AreNumbers(points)) {
@@ -125,12 +109,33 @@ namespace Thane {
 
         m_Points = points;
         m_Line = GetWithoutRepeats(points, options.IsClosed);
+        m_PointsOnLine.resize(m_Line.size());
+        std::iota(m_PointsOnLine.begin(), m_PointsOnLine.end(), 0);
+
         if (m_Options.IsClosed && m_Line.size() > 1)
             m_Line.push_back(m_Line.front());
         if (m_Options.IsCurved && m_Line.size() > 1)
-            m_Line = GetCurvedLine(m_Line, m_Options.IsClosed);
+            CurveLine();
 
         Measure();
+    }
+
+    void Path::CurveLine() {
+        const std::vector<Vec3f> corners = std::exchange(m_Line, { m_Line.front() });
+        const bool isClosed = m_Options.IsClosed;
+        size_t last = corners.size() - 1;
+        for (size_t i = 0; i < last; i++) {
+            const Vec3f& from = corners[i];
+            const Vec3f& to = corners[i + 1];
+
+            Vec3f before = i > 0 ? corners[i - 1] : isClosed ? corners[last - 1] : from + from - to;
+            Vec3f after = i + 1 < last ? corners[i + 2] : isClosed ? corners[1] : to + to - from;
+
+            AddPieces(m_Line, CreateCurve(before, from, to, after), 0.0f, 1.0f, 0);
+            m_Line.back() = to;
+            if (i + 1 < m_PointsOnLine.size())
+                m_PointsOnLine[i + 1] = m_Line.size() - 1;
+        }
     }
 
     void Path::Measure() {
@@ -157,6 +162,7 @@ namespace Thane {
         m_Points = local.m_Points;
         m_Options = local.m_Options;
         m_Line = local.m_Line;
+        m_PointsOnLine = local.m_PointsOnLine;
 
         Quat rotation(world.Rotation);
         for (std::vector<Vec3f>* places : { &m_Points, &m_Line }) {
@@ -165,6 +171,15 @@ namespace Thane {
         }
 
         Measure();
+    }
+
+    // Of each point without repeats. Those of a closed path don't have the start a second time
+    std::vector<float> Path::GetPointDistances() const {
+        std::vector<float> distances;
+        for (size_t place : m_PointsOnLine)
+            distances.push_back(m_Distances[place]);
+
+        return distances;
     }
 
     float Path::GetLength() const {

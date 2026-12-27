@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <limits>
 #include <vector>
 
 #include <Core/ThaneInternal.h>
@@ -16,6 +17,8 @@ namespace Thane {
 
     class Path {
     public:
+        static constexpr float Nearest = std::numeric_limits<float>::lowest();
+
         Path() = default;
         explicit Path(const std::vector<Vec3f>& points, const PathOptions& options = {});
 
@@ -33,6 +36,7 @@ namespace Thane {
 
         void PlaceFrom(const Path& local, const TransformComponent& world);
         const std::vector<Vec3f>& GetLine() const { return m_Line; }
+        std::vector<float> GetPointDistances() const;
 
     private:
         struct Spot {
@@ -48,6 +52,7 @@ namespace Thane {
             float Gap = 0.0f;
         };
 
+        void CurveLine();
         void Measure();
 
         bool HasPointsOrReport() const;
@@ -63,6 +68,7 @@ namespace Thane {
         PathOptions m_Options;
 
         std::vector<Vec3f> m_Line;
+        std::vector<size_t> m_PointsOnLine;
         std::vector<float> m_Distances;
         float m_FarthestFromZero = 0.0f;
 
