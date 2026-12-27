@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 #include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
@@ -64,12 +65,16 @@ namespace Thane {
         return HasEnd() ? (float)std::max(GetSecondsOfAll() - m_SecondsPassed, 0.0) : std::numeric_limits<float>::infinity();
     }
 
-    // It ends when its time is over, so what OnDone starts is in order with the timers. Before that it shows where it is at the end of the frame
+    // It begins and ends when it is time, so both are in order with the timers and other changes. In between it shows where it is at the end of the frame
     double ValueChange::GetPartOfFrame(float frameSeconds) const {
         if (frameSeconds <= 0.0f)
             return 0.0;
 
-        return HasEnd() ? std::min(1.0 + (GetSecondsOfAll() - m_SecondsPassed) / frameSeconds, 1.0) : 1.0;
+        if (m_HasBegun && !HasEnd())
+            return 1.0;
+
+        const double due = m_HasBegun ? GetSecondsOfAll() : 0.0;
+        return std::min(1.0 + (due - m_SecondsPassed) / frameSeconds, 1.0);
     }
 
     void ValueChange::AddTime(float seconds) {
@@ -77,7 +82,24 @@ namespace Thane {
         m_HasRunThisFrame = false;
     }
 
+    // One that can't begin ends without OnDone
+    void ValueChange::BeginOnce() {
+        if (!std::exchange(m_HasBegun, true) && !Begin())
+            Stop();
+    }
+
+    void ValueChange::BeginWithoutDelay() {
+        if (m_Delay == 0.0f)
+            BeginOnce();
+    }
+
+    // When it has begun, the list asks again for the rest of the frame
     void ValueChange::RunWhenDue() {
+        if (!m_HasBegun) {
+            BeginOnce();
+            return;
+        }
+
         m_HasRunThisFrame = true;
         if (HasEnd() && m_SecondsPassed >= GetSecondsOfAll())
             Finish();
@@ -89,7 +111,9 @@ namespace Thane {
     void ValueChange::RunToEnd() {
         if (HasEnd()) {
             m_SecondsPassed = GetSecondsOfAll();
-            Show(GetPartOfTime(m_Times - 1, 1.0f));
+            BeginOnce();
+            if (IsRunning())
+                Show(GetPartOfTime(m_Times - 1, 1.0f));
         }
 
         if (IsRunning())

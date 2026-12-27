@@ -9,6 +9,8 @@
 #include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
 
+#include "FieldChange.h"
+
 namespace Thane {
     Str( After   );
     Str( Every   );
@@ -137,6 +139,15 @@ namespace Thane {
 
         const std::optional<AnimateOptions> checked = ValueChange::CheckOptions(options, Str::Animate);
         return checked ? Add(CreateRef<AnimatedFunction>(function, *checked, owner)) : TimeHandle();
+    }
+
+    // Without a delay it begins at once, so what is drawn this frame already has its first value
+    TimeHandle TimedCalls::Start(const Ref<ComponentChange>& change) {
+        if (!change->CanStart())
+            return {};
+
+        change->BeginWithoutDelay();
+        return Add(change);
     }
 
     TimeHandle TimedCalls::Add(const Ref<ListedTask>& task) {

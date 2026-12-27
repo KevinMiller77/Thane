@@ -1,0 +1,111 @@
+#pragma once
+
+#include <cmath>
+#include <concepts>
+#include <memory>
+#include <string>
+#include <type_traits>
+
+#include <Scene/Entity.h>
+#include <Utils/TypeName.h>
+
+#include "MotionCalls.h"
+#include "TimedCalls.h"
+#include "ValueChange.h"
+
+namespace Thane {
+    class FieldChanges;
+
+    template<typename T>
+    concept WholeNumberVector = requires(const T& value) { requires std::is_integral_v<std::remove_cvref_t<decltype(value.X)>>; };
+
+    template<typename T>
+    concept ChangesInParts = !std::is_arithmetic_v<T> && !WholeNumberVector<T> && requires(const T& first, const T& second, float part) {
+        { first + second } -> std::convertible_to<T>;
+        { first - second } -> std::convertible_to<T>;
+        { (first - second) * part } -> std::convertible_to<T>;
+    };
+
+    template<typename T>
+    concept Changeable = std::is_same_v<T, int> || std::is_same_v<T, float> || ChangesInParts<T>;
+
+    class ComponentChange : public ValueChange {
+    public:
+        ComponentChange(const Entity& entity, const AnimateOptions& options, const Ref<ScriptOwner>& owner);
+
+        const Entity& GetEntity() const { return m_Entity; }
+
+        bool CanStart() const;
+        virtual bool HasSameField(const ComponentChange& other) const = 0;
+
+        void LetGoOfFunctions() override;
+
+    protected:
+        bool Begin() override;
+
+        bool IsSceneThere() const { return !m_FieldChanges.expired(); }
+        virtual bool HasComponent() const = 0;
+        virtual std::string GetComponentName() const = 0;
+        virtual void ShowStart() = 0;
+
+    private:
+        Entity m_Entity;
+        std::weak_ptr<FieldChanges> m_FieldChanges;
+    };
+
+    template<typename Component, Changeable T>
+    class FieldChange : public ComponentChange {
+    public:
+        FieldChange(const Entity& entity, T Component::* field, const T& to, const ChangeOptions<T>& options, const AnimateOptions& timing, const Ref<ScriptOwner>& owner)
+            : ComponentChange(entity, timing, owner), m_Field(field), m_GivenFrom(options.From), m_From(to), m_To(to) {}
+
+        bool HasSameField(const ComponentChange& other) const override {
+            const auto* same = dynamic_cast<const FieldChange*>(&other);
+            return same && same->m_Field == m_Field;
+        }
+
+    protected:
+        bool HasComponent() const override { return GetEntity().template HasComponent<Component>(); }
+        std::string GetComponentName() const override { return std::string(FindLastName(GetCompilerTypeName<Component>())); }
+
+        void ShowStart() override {
+            T& value = GetEntity().template GetComponent<Component>().*m_Field;
+            m_From = m_GivenFrom.value_or(value);
+            value = m_From;
+        }
+
+        void Show(float part) override {
+            if (!IsSceneThere() || !HasComponent())
+                Stop();
+            else
+                GetEntity().template GetComponent<Component>().*m_Field = GetValue(part);
+        }
+
+    private:
+        T GetValue(float part) const {
+            if (part == 1.0f)
+                return m_To;
+
+            if constexpr (std::is_same_v<T, int>)
+                return (int)std::lround(m_From + ((double)m_To - m_From) * part);
+            else
+                return m_From + (m_To - m_From) * part;
+        }
+
+        T Component::* m_Field;
+        std::optional<T> m_GivenFrom;
+
+        T m_From;
+        T m_To;
+    };
+
+    template<typename Component, typename T>
+    TimeHandle TimedCalls::Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options, const Ref<ScriptOwner>& owner) {
+        static_assert(Changeable<T>, "Change needs an int, a float, a Vec2f, Vec3f or Vec4f, or a type with +, - and * float. For anything else there is Animate");
+
+        if constexpr (Changeable<T>) {
+            const std::optional<AnimateOptions> timing = ValueChange::CheckOptions(options.GetTiming(), MotionCalls::Change);
+            return timing ? Start(CreateRef<FieldChange<Component, T>>(entity, field, to, options, *timing, owner)) : TimeHandle();
+        }
+    }
+}

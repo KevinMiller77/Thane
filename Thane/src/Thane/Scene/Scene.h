@@ -17,6 +17,7 @@
 #include <Core/FixedSteps.h>
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
+#include <Motion/FieldChanges.h>
 #include <Motion/SpeedChanges.h>
 #include <Motion/TimedCalls.h>
 #include <Utils/UsedNames.h>
@@ -72,6 +73,12 @@ namespace Thane{
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {});
         TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options);
 
+        template<typename Component, typename T>
+        TimeHandle Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options)
+        {
+            return m_IsLeft ? TimeHandle() : m_TimedCalls.Change(entity, field, to, options);
+        }
+
         void OnFixedUpdateRuntime(float dt);
         void OnUpdateRuntime(float appSeconds);
         void OnDrawRuntime();
@@ -106,6 +113,7 @@ namespace Thane{
 
     THANE_INTERNAL:
         float GetFixedAlpha() const;
+        const Ref<FieldChanges>& GetFieldChanges() const { return m_FieldChanges; }
 
     private:
         using ScriptsByStart = std::map<uint64_t, NativeScript*>;
@@ -190,6 +198,7 @@ namespace Thane{
 
         SpeedChanges m_Speeds;
         float m_FrameSpeed = 1.0f;
+        Ref<FieldChanges> m_FieldChanges = CreateRef<FieldChanges>();
         TimedCalls m_TimedCalls;
 
         uint32 m_FramesTooFast = 0;

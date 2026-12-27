@@ -121,3 +121,5 @@ namespace Thane{
 		return T(entity, std::forward<Args>(args)...);
 	}
 }
+
+#include <Motion/FieldChange.h>

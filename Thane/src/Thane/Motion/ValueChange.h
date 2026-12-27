@@ -25,6 +25,20 @@ namespace Thane {
         bool UsesAppTime = false;
     };
 
+    template<typename T>
+    struct ChangeOptions {
+        RequiredSeconds Seconds;
+        Thane::Ease Ease;
+        float Delay = 0.0f;
+        int Times = 1;
+        bool GoesBack = false;
+        std::optional<T> From;
+        std::function<void()> OnDone;
+        bool UsesAppTime = false;
+
+        AnimateOptions GetTiming() const { return { Seconds, Ease, Delay, Times, GoesBack, OnDone, UsesAppTime }; }
+    };
+
     class ValueChange : public ListedTask {
     public:
         static std::optional<AnimateOptions> CheckOptions(AnimateOptions options, const char* name);
@@ -39,7 +53,11 @@ namespace Thane {
         void RunWhenDue() override;
         void LetGoOfFunctions() override { m_OnDone = OwnedFunction<void()>(); }
 
+    THANE_INTERNAL:
+        void BeginWithoutDelay();
+
     protected:
+        virtual bool Begin() { return true; }
         virtual void Show(float part) = 0;
 
         void AddTime(float seconds) override;
@@ -49,6 +67,7 @@ namespace Thane {
         bool HasEnd() const { return m_Times != Forever; }
         double GetSecondsOfAll() const { return (double)m_Seconds * m_Times; }
 
+        void BeginOnce();
         float GetPart() const;
         float GetPartOfTime(double time, float part) const;
 
@@ -60,6 +79,7 @@ namespace Thane {
         OwnedFunction<void()> m_OnDone;
 
         double m_SecondsPassed;
+        bool m_HasBegun = false;
         bool m_HasRunThisFrame = false;
     };
 

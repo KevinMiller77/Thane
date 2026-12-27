@@ -1,6 +1,7 @@
 #pragma once
 
 #include <optional>
+#include <type_traits>
 #include <vector>
 
 #include <Core/Ref.h>
@@ -12,6 +13,9 @@
 #include "ValueChange.h"
 
 namespace Thane {
+    class ComponentChange;
+    class Entity;
+
     struct AfterOptions {
         bool UsesAppTime = false;
     };
@@ -60,6 +64,9 @@ namespace Thane {
         TimedCalls(const TimedCalls&) = delete;
         TimedCalls& operator=(const TimedCalls&) = delete;
 
+        template<typename Component, typename T>
+        TimeHandle Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options, const Ref<ScriptOwner>& owner = nullptr);
+
     THANE_INTERNAL:
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
@@ -72,6 +79,7 @@ namespace Thane {
         void UpdateInPause(float appSeconds) { Run(std::nullopt, appSeconds); }
 
     private:
+        TimeHandle Start(const Ref<ComponentChange>& change);
         TimeHandle Add(const Ref<ListedTask>& task);
 
         void Run(std::optional<float> seconds, float appSeconds);
