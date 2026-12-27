@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <limits>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -108,7 +109,7 @@ namespace Thane {
 
         const char* GetName() const override { return Name; }
 
-        void Reset() override { m_WasHeard = false; }
+        void Reset() override;
         void Begin(bool isFrameOver) override;
         void LetGo() override { m_Listener.Stop(); }
 
@@ -206,9 +207,11 @@ namespace Thane {
         };
 
         void RunMembers(const std::function<void(size_t member)>& run);
+        void RemoveAdded();
 
         const TimedTask& m_Sequence;
         std::vector<Member> m_Members;
+        std::optional<size_t> m_CountAtFirstBegin;
 
         bool m_HasBegun = false;
         bool m_IsRunningMembers = false;

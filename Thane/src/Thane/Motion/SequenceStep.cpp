@@ -23,6 +23,12 @@ namespace Thane {
             m_IsDone = m_IsTrue();
     }
 
+    // It stops listening too, or an event before its next turn would count
+    void UntilEventStep::Reset() {
+        m_Listener.Stop();
+        m_WasHeard = false;
+    }
+
     // Only from here on, so an event that came earlier doesn't count
     void UntilEventStep::Begin(bool isFrameOver) {
         m_Listener = m_Listen([this] { m_WasHeard = true; });
@@ -124,6 +130,7 @@ namespace Thane {
     }
 
     void TogetherStep::Reset() {
+        RemoveAdded();
         m_HasBegun = false;
         for (Member& member : m_Members) {
             member.HasBegun = false;
@@ -131,7 +138,20 @@ namespace Thane {
         }
     }
 
+    // What a function adds while it runs is for that round. In the next one the function adds it again
+    void TogetherStep::RemoveAdded() {
+        const size_t kept = std::min(m_CountAtFirstBegin.value_or(m_Members.size()), m_Members.size());
+        const std::vector<Member> added(m_Members.begin() + kept, m_Members.end());
+        m_Members.resize(kept);
+
+        for (const Member& member : added)
+            member.Step->LetGo();
+    }
+
     void TogetherStep::Begin(bool isFrameOver) {
+        if (!m_CountAtFirstBegin)
+            m_CountAtFirstBegin = m_Members.size();
+
         m_HasBegun = true;
         RunMembers([&](size_t i) {
             const Ref<SequenceStep> step = m_Members[i].Step;

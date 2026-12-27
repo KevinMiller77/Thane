@@ -255,6 +255,7 @@ TEST_SUITE("Together and Repeat") {
 
         SUBCASE("None") { race.Calls.StartSequence().Do(race.Note('a')).Until([] { return true; }).Repeat(Forever); }
         SUBCASE("Almost none") { race.Calls.StartSequence().Do(race.Note('a')).Wait(1e-20f).Repeat(Forever); }
+        SUBCASE("So little that a second would have a hundred million of them") { race.Calls.StartSequence().Do(race.Note('a')).Wait(1e-8f).Repeat(Forever); }
 
         for (int i = 0; i < 4; i++)
             CHECK(race.RunFrame(1.0f) == "a");
@@ -301,6 +302,40 @@ TEST_SUITE("Together and Repeat") {
             CHECK(race.RunFrame(0.25f) == "a");
             CHECK(race.RunFrame(0.25f).empty());
         }
+    }
+
+    TEST_CASE("In each round, UntilEvent doesn't count an event that came before its turn") {
+        Race race;
+        race.Calls.StartSequence().Wait(1.0f).UntilEvent<LapDone>().Do(race.Note('a')).Repeat(Forever);
+        CHECK(race.RunFrame(1.0f).empty());
+        for (int i = 0; i < 3; i++) {
+            Events::Send(LapDone());
+            CHECK(race.RunFrame(0.5f) == "a");
+            Events::Send(LapDone());
+            CHECK(race.RunFrame(1.0f).empty());
+            CHECK(race.RunFrame(1.0f).empty());
+        }
+    }
+
+    TEST_CASE("What a function adds to a Together is for that round, so it comes once in each") {
+        Race race;
+        Ref<int> flag = CreateRef<int>(0);
+        const std::weak_ptr<int> captured = flag;
+        race.Calls.StartSequence()
+            .Together([&](Sequence& all) {
+                all.Animate(race.Follow(0), { .Seconds = 0.5f, .OnDone = [&, all]() mutable {
+                    all.Do([&race, flag] { race.Heard += '+'; }).Together([&](Sequence& inner) { inner.Wait(0.5f).Do(race.Note('i')); });
+                    flag = nullptr;
+                } });
+            })
+            .Do(race.Note('c'))
+            .Repeat(3);
+        CHECK(race.RunFrame(0.75f) == "+i");
+        CHECK_FALSE(captured.expired());
+        CHECK(race.RunFrame(0.5f) == "c");
+        CHECK(captured.expired());
+        CHECK(race.RunFrame(1.75f) == "+ic+ic");
+        CHECK(race.RunFrame(5.0f).empty());
     }
 
     TEST_CASE("A speed in it doesn't add up from round to round") {
