@@ -1095,7 +1095,8 @@ namespace Thane {
 
 			const float ts = appSeconds * m_EntitySpeeds.Get({ entity, this });
 			auto* follow = m_Registry.try_get<CameraFollowComponent2D>(entity);
-			if (follow && m_EntityMoves->IsMoving({ entity, this }))
+			const bool isMovedByEngine = m_EntityMoves->IsMoving({ entity, this }) || m_FieldAnimations->IsTranslating({ entity, this });
+			if (follow && isMovedByEngine)
 				follow->Wait();
 			else if (follow)
 				follow->MoveCamera({ entity, this }, camera.Camera.GetViewSize(), ts);

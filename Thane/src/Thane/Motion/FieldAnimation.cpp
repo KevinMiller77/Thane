@@ -109,6 +109,11 @@ namespace Thane {
             m_ByEntity.erase(found);
     }
 
+    bool FieldAnimations::IsTranslating(const Entity& entity) const {
+        const auto found = m_ByEntity.find(entity.GetID());
+        return found != m_ByEntity.end() && std::any_of(found->second.begin(), found->second.end(), [](const ComponentAnimation* animation) { return animation->ChangesTranslation() && animation->IsRunning(); });
+    }
+
     // Also when the animation is one of a parent, because then it is taken along
     bool FieldAnimations::IsMoving(const Entity& entity) const {
         for (Entity moved = entity; moved; moved = moved.GetParent()) {

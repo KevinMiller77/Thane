@@ -428,4 +428,23 @@ TEST_SUITE("Moves") {
         yard.Area->OnUpdateRuntime(1.0f);
         CHECK(GetPlace(camera).X == doctest::Approx(18.5f));
     }
+
+    TEST_CASE("A camera follows while AnimateValue changes anything but its place") {
+        Yard yard;
+        Entity hero = yard.Add({ 10.0f, 0.0f, 0.0f }), camera = yard.Add({ 0.0f, 0.0f, 0.0f });
+        camera.AddComponent<CameraComponent>().Camera.SetViewportSize(100, 100);
+        camera.AddComponent<CameraFollowComponent2D>(hero);
+
+        bool isMoved = false;
+        SUBCASE("Its place") {
+            isMoved = true;
+            yard.Area->AnimateValue(camera, &TransformComponent::Translation, { -40.0f, 0.0f, 0.0f }, { .Seconds = 1.0f, .Ease = Ease::Linear });
+        }
+        SUBCASE("Its rotation") { yard.Area->AnimateValue(camera, &TransformComponent::Rotation, { 0.0f, 0.0f, 1.0f }, { .Seconds = 1.0f }); }
+
+        yard.Area->OnUpdateRuntime(0.5f);
+        CHECK(GetPlace(camera).X == doctest::Approx(isMoved ? -20.0f : 10.0f));
+        yard.Area->OnUpdateRuntime(0.6f);
+        CHECK(GetPlace(camera).X == doctest::Approx(10.0f));
+    }
 }
