@@ -21,6 +21,24 @@ namespace {
         return animSet;
     }
 
+    Ref<AnimStateMachine> MakeFighter() {
+        Ref<AnimStateMachine> machine = CreateRef<AnimStateMachine>(MakeAnimSet());
+        machine->AddState("Idle", "Idle");
+        machine->AddState("Attack1", "Walk");
+        machine->AddState("Attack2", "Walk");
+        machine->AddState("Hurt", "Hurt");
+        machine->AddTransition("*", "Hurt").OnTrigger("Hit");
+        machine->AddTransition("Idle", "Attack1").OnTrigger("Attack");
+        machine->AddTransition("Attack1", "Attack2").OnTrigger("Attack").AfterSequenceEnds();
+
+        for (const char* state : { "Attack1", "Attack2", "Hurt" })
+            machine->AddTransition(state, "Idle").AfterSequenceEnds();
+
+        return machine;
+    }
+
+    void RunToEnd(AnimInstance& animator) { animator.Update(0.6f); }
+
     YAML::Node Saved(const AnimStateMachine& machine) {
         YAML::Node data;
         machine.Serialize(data);
@@ -62,6 +80,60 @@ TEST_SUITE("AnimStateMachine") {
 
         animator.SetFloat("Speed", 0.0f);
         animator.Update(0.5f);
+        animator.Update(0.1f);
+        CHECK(animator.GetStateName() == "Idle");
+    }
+
+    TEST_CASE("A trigger counts only in a state that asks for it") {
+        AnimInstance animator(MakeFighter());
+
+        animator.JumpToState("Hurt");
+        animator.SetTrigger("Attack");
+        RunToEnd(animator);
+        CHECK(animator.GetStateName() == "Idle");
+        RunToEnd(animator);
+        CHECK(animator.GetStateName() == "Idle");
+
+        animator.SetTrigger("Attack");
+        animator.Update(0.1f);
+        CHECK(animator.GetStateName() == "Attack1");
+    }
+
+    TEST_CASE("A trigger waits for the other conditions, and only while the state is on") {
+        AnimInstance animator(MakeFighter());
+        animator.JumpToState("Attack1");
+        animator.SetTrigger("Attack");
+        animator.Update(0.1f);
+        animator.Update(0.1f);
+        CHECK(animator.GetStateName() == "Attack1");
+
+        SUBCASE("The combo goes on") {
+            RunToEnd(animator);
+            CHECK(animator.GetStateName() == "Attack2");
+        }
+        SUBCASE("A hit cuts it short") {
+            animator.SetTrigger("Hit");
+            animator.Update(0.1f);
+            CHECK(animator.GetStateName() == "Hurt");
+        }
+        SUBCASE("The game goes to another state") {
+            animator.JumpToState("Idle");
+        }
+
+        for (int i = 0; i < 3; i++)
+            RunToEnd(animator);
+        CHECK(animator.GetStateName() == "Idle");
+    }
+
+    TEST_CASE("A second trigger of a transition from any state doesn't start its state again") {
+        AnimInstance animator(MakeFighter());
+        animator.SetTrigger("Hit");
+        animator.Update(0.1f);
+        CHECK(animator.GetStateName() == "Hurt");
+
+        animator.SetTrigger("Hit");
+        RunToEnd(animator);
+        CHECK(animator.GetStateName() == "Idle");
         animator.Update(0.1f);
         CHECK(animator.GetStateName() == "Idle");
     }

@@ -31,9 +31,21 @@ namespace Thane {
     }
 
     void AnimInstance::SetTrigger(const std::string& name) {
-        const bool isNew = m_Triggers.insert(name).second;
-        if (isNew)
-            WarnIfNobodyAsksFor(name, AnimCondition::Kind::Trigger);
+        WarnIfNobodyAsksFor(name, AnimCondition::Kind::Trigger);
+
+        if (CanLeaveStateBy(name))
+            m_Triggers.insert(name);
+    }
+
+    bool AnimInstance::CanLeaveStateBy(const std::string& trigger) const {
+        if (!m_StateMachine.Get())
+            return false;
+
+        const std::vector<AnimTransition>& transitions = m_StateMachine.Get()->GetTransitions();
+        return std::any_of(transitions.begin(), transitions.end(), [&](const AnimTransition& transition) {
+            const auto isTrigger = [&](const AnimCondition& condition) { return condition.Type == AnimCondition::Kind::Trigger && condition.Param == trigger; };
+            return LeadsFromHere(transition) && std::any_of(transition.Conditions.begin(), transition.Conditions.end(), isTrigger);
+        });
     }
 
     // Once for each name in each state machine
@@ -97,9 +109,11 @@ namespace Thane {
         }
     }
 
+    // What was triggered in the state before is over with it
     void AnimInstance::EnterState(uint32_t state, bool isCovered) {
         m_State = state;
         m_StateTime = 0.0f;
+        m_Triggers.clear();
 
         const AnimSequence* sequence = GetActiveSequence();
         if (sequence && !isCovered) {
@@ -142,11 +156,16 @@ namespace Thane {
         return false;
     }
 
+    bool AnimInstance::LeadsFromHere(const AnimTransition& transition) const {
+        if (transition.To == AnimStateMachine::NoState)
+            return false;
+
+        return transition.From == m_State || (transition.From == AnimStateMachine::AnyState && transition.To != m_State);
+    }
+
     const AnimTransition* AnimInstance::FindTransition() const {
         for (const AnimTransition& transition : m_StateMachine.Get()->GetTransitions()) {
-            bool fromHere = transition.From == m_State
-                || (transition.From == AnimStateMachine::AnyState && transition.To != m_State);
-            if (!fromHere || transition.To == AnimStateMachine::NoState)
+            if (!LeadsFromHere(transition))
                 continue;
 
             bool allHold = true;
@@ -158,15 +177,6 @@ namespace Thane {
         }
 
         return nullptr;
-    }
-
-    void AnimInstance::FollowTransition(const AnimTransition& transition, bool isCovered) {
-        for (const AnimCondition& condition : transition.Conditions) {
-            if (condition.Type == AnimCondition::Kind::Trigger)
-                m_Triggers.erase(condition.Param);
-        }
-
-        EnterState(transition.To, isCovered);
     }
 
     // Those that came up after the previous time. All from the first one if that is negative.
@@ -268,7 +278,7 @@ namespace Thane {
         float covered = UpdateOverrideAndGetCoveredPart(ts);
 
         if (transition)
-            FollowTransition(*transition, covered > 0.0f);
+            EnterState(transition->To, covered > 0.0f);
 
         const AnimState& state = m_StateMachine.Get()->GetState(m_State);
         const AnimSequence* sequence = state.Sequence.get();
@@ -293,12 +303,10 @@ namespace Thane {
         m_CollectedPicture = { GetSprite(), IsFlippedX() };
 
         if (next) {
-            FollowTransition(*next, endsUnseen);
+            EnterState(next->To, endsUnseen);
             if (!m_Override)
                 m_CollectedPicture = {};
         }
-
-        m_Triggers.clear();
     }
 
     std::vector<std::string> AnimInstance::TakeReachedNotifies() {

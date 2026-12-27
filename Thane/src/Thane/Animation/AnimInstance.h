@@ -59,8 +59,9 @@ namespace Thane {
         void WarnAboutNotifies(const AnimSequence& sequence) const;
 
         bool ConditionHolds(const AnimCondition& condition) const;
+        bool LeadsFromHere(const AnimTransition& transition) const;
+        bool CanLeaveStateBy(const std::string& trigger) const;
         const AnimTransition* FindTransition() const;
-        void FollowTransition(const AnimTransition& transition, bool isCovered);
         void EnterState(uint32_t state, bool isCovered);
         float UpdateOverrideAndGetCoveredPart(float ts);
 
