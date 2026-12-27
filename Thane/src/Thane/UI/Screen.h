@@ -67,7 +67,7 @@ namespace Thane {
         static Widget* FindWidget(const Widget& parent, const std::string& name);
         static void ListNames(const Widget& parent, std::vector<std::string>& names);
         void ReportNotFound(const std::string& name, const Widget* found, std::string_view wantedType);
-        void ReportNoNext(const Widget& from, const std::string& name);
+        void ReportNoNext(const Widget& from, const std::string& name, const Widget* found);
 
         void UpdateLooks();
         void CheckLookName(const Widget& widget, std::vector<Ref<UIStyle>> styles);

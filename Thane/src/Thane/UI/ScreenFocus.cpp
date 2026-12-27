@@ -4,12 +4,14 @@
 #include <cmath>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 
 #include "Screen.h"
 
 namespace Thane {
     static constexpr float s_AcrossCounts = 2.0f;
+    static constexpr float s_Touches = 0.01f;
 
     static float GetGap(float firstMin, float firstMax, float secondMin, float secondMax) {
         return std::max({ secondMin - firstMax, firstMin - secondMax, 0.0f });
@@ -38,21 +40,29 @@ namespace Thane {
         return isBackwards ? SideSpan { -box.Max[axis], -box.Min[axis] } : SideSpan { box.Min[axis], box.Max[axis] };
     }
 
-    // Beside the straight way counts more, or the end of a row would lead to another row. Nothing if it isn't in that direction
-    static std::optional<std::pair<float, float>> GetDistanceThatWay(const AABB2D& from, const AABB2D& to, Side side) {
+    // Seen from the side, one is at least partly in front of the other. Two rows without a gap only touch
+    static bool IsStraightAhead(const AABB2D& from, const AABB2D& to, Side side) {
+        const Side across = IsSideways(side) ? Side::Top : Side::Right;
+        const SideSpan here = GetSpan(from, across), there = GetSpan(to, across);
+        return std::min(here.End, there.End) - std::max(here.Start, there.Start) > s_Touches;
+    }
+
+    // Beside the straight way counts more. Of those that overlap or touch, as cards in a hand do, the one that begins first. Nothing if it isn't in that direction
+    static std::optional<std::tuple<float, float, float>> GetDistanceThatWay(const AABB2D& from, const AABB2D& to, Side side) {
         const SideSpan here = GetSpan(from, side), there = GetSpan(to, side);
         const Side across = IsSideways(side) ? Side::Top : Side::Right;
         const SideSpan hereAcross = GetSpan(from, across), thereAcross = GetSpan(to, across);
-        const float gapAcross = GetGap(hereAcross.Start, hereAcross.End, thereAcross.Start, thereAcross.End);
 
-        const bool isAhead = there.Start > (here.Start + here.End) * 0.5f;
-        const bool isOnlyBeside = there.Start < here.End && gapAcross > 0.0f;
-        if (!isAhead || isOnlyBeside)
+        const float toMiddle = ((there.Start - here.Start) + (there.End - here.End)) * 0.5f;
+        const bool overlaps = there.Start < here.End - s_Touches;
+        if (toMiddle <= 0.0f || (overlaps && !IsStraightAhead(from, to, side)))
             return std::nullopt;
 
+        const bool hasGap = there.Start > here.End + s_Touches;
+        const float gapAcross = GetGap(hereAcross.Start, hereAcross.End, thereAcross.Start, thereAcross.End);
         const float betweenMiddles = std::abs(thereAcross.Start + thereAcross.End - hereAcross.Start - hereAcross.End) * 0.5f;
 
-        return std::pair { std::max(there.Start - here.End, 0.0f) + gapAcross * s_AcrossCounts, betweenMiddles };
+        return std::tuple { std::max(there.Start - here.End, 0.0f) + gapAcross * s_AcrossCounts, hasGap ? 0.0f : there.Start - here.Start, betweenMiddles };
     }
 
     static AABB2D MoveBefore(const AABB2D& box, const AABB2D& all, Side side) {
@@ -123,17 +133,17 @@ namespace Thane {
             return nullptr;
 
         Widget* named = Screen::FindWidget(m_Screen, wanted->second);
-        if (!named)
-            m_Screen.ReportNoNext(*m_Focused, wanted->second);
+        if (!named || !named->CanFocus())
+            m_Screen.ReportNoNext(*m_Focused, wanted->second, named);
 
         return std::find(all.begin(), all.end(), named) != all.end() ? named : nullptr;
     }
 
     Widget* ScreenFocus::FindNearestThatWay(const AABB2D& from, Side side, const std::vector<Widget*>& all) {
         Widget* nearest = nullptr;
-        std::optional<std::pair<float, float>> shortest;
+        std::optional<std::tuple<float, float, float>> shortest;
         for (Widget* widget : all) {
-            const std::optional<std::pair<float, float>> distance = GetDistanceThatWay(from, widget->m_Box, side);
+            const auto distance = GetDistanceThatWay(from, widget->m_Box, side);
             if (!distance || (shortest && *shortest <= *distance))
                 continue;
 
@@ -142,6 +152,11 @@ namespace Thane {
         }
 
         return nearest;
+    }
+
+    Widget* ScreenFocus::FindStraightAhead(const AABB2D& from, Side side, std::vector<Widget*> all) {
+        std::erase_if(all, [&](const Widget* widget) { return !IsStraightAhead(from, widget->m_Box, side); });
+        return FindNearestThatWay(from, side, all);
     }
 
     bool ScreenFocus::IsInside(const Widget& widget, const Widget& parent) {
@@ -168,7 +183,7 @@ namespace Thane {
                 box = box.GetUnion(widget->m_Box);
             }
 
-            Widget* found = FindNearestThatWay(MoveBefore(m_Focused->m_Box, box, side), side, inside);
+            Widget* found = FindStraightAhead(MoveBefore(m_Focused->m_Box, box, side), side, inside);
             if (found && found != m_Focused)
                 return found;
         }
@@ -176,13 +191,17 @@ namespace Thane {
         return nullptr;
     }
 
+    // One that isn't straight ahead comes last, for the holes in a grid
     Widget* ScreenFocus::FindNext(Side side) const {
         const std::vector<Widget*> all = ListAll();
         if (Widget* named = FindNamed(side, all))
             return named;
 
-        Widget* nearest = FindNearestThatWay(m_Focused->m_Box, side, all);
-        return nearest ? nearest : FindAtOtherEnd(side, all);
+        if (Widget* ahead = FindStraightAhead(m_Focused->m_Box, side, all))
+            return ahead;
+
+        Widget* around = FindAtOtherEnd(side, all);
+        return around ? around : FindNearestThatWay(m_Focused->m_Box, side, all);
     }
 
     // After each layout and before each key, because the one that had the focus can be gone, hidden or off by then

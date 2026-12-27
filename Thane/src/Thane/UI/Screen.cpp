@@ -129,9 +129,15 @@ namespace Thane {
     }
 
     // Once for each widget and name, because it is looked for at every key
-    void Screen::ReportNoNext(const Widget& from, const std::string& name) {
+    void Screen::ReportNoNext(const Widget& from, const std::string& name, const Widget* found) {
         if (!m_ReportedNames.insert({ name, from.m_Name }).second)
             return;
+
+        if (found) {
+            LOG_ERR("[UI] From %s on %s the next one should be %s, but a %s can't have the focus, so the nearest that way is taken\n",
+                    from.m_Name.c_str(), m_Name.c_str(), name.c_str(), std::string(found->m_TypeName).c_str());
+            return;
+        }
 
         std::vector<std::string> names;
         ListNames(*this, names);

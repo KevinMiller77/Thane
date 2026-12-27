@@ -45,6 +45,7 @@ namespace Thane {
         Widget* FindNearest(const std::vector<Widget*>& all) const;
 
         static Widget* FindNearestThatWay(const AABB2D& from, Side side, const std::vector<Widget*>& all);
+        static Widget* FindStraightAhead(const AABB2D& from, Side side, std::vector<Widget*> all);
         Widget* FindNamed(Side side, const std::vector<Widget*>& all) const;
         Widget* FindAtOtherEnd(Side side, const std::vector<Widget*>& all) const;
         Widget* FindNext(Side side) const;

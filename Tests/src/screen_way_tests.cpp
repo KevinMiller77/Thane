@@ -52,6 +52,17 @@ TEST_SUITE("The next one that way") {
         CHECK(page.Go(Side::Top) == "TopLeft");
     }
 
+    TEST_CASE("Between pixels too, where the middle of a box rounds to one ahead of itself") {
+        for (float left : { 26.74f, 27.85f, 30.07f, 31.18f }) {
+            WayPage page;
+            page.Add("First", left, left, 77.77f);
+            page.Add("Beside", left + 100.0f, left, 77.77f);
+            page.RunFrame();
+            CHECK(page.Go(Side::Right) == "Beside");
+            CHECK(page.Go(Side::Left) == "First");
+        }
+    }
+
     TEST_CASE("The first key after the mouse only shows the highlight") {
         FourInGrid page;
         ScreenFocus::UseMouse();
@@ -89,14 +100,9 @@ TEST_SUITE("The next one that way") {
         page.Add("Beside", 120.0f, 100.0f);
         page.Add("Ahead", 400.0f, 0.0f);
         page.StartAt(from);
-        CHECK(page.Go(Side::Right) == "Beside");
-
-        page.Window.Clear();
-        Button& again = page.Add("Again", 0.0f, 0.0f);
-        page.Add("Beside", 120.0f, 200.0f);
-        page.Add("Ahead", 400.0f, 0.0f);
-        page.StartAt(again);
         CHECK(page.Go(Side::Right) == "Ahead");
+        CHECK(page.Go(Side::Left) == "From");
+        CHECK(page.Go(Side::Top) == "Beside");
     }
 
     TEST_CASE("From a wide one it goes to the one closest to its middle") {
@@ -176,5 +182,96 @@ TEST_SUITE("The next one that way") {
         CHECK(page.Go(Side::Right) == "First");
         CHECK(page.Go(Side::Left) == "Second");
         CHECK(page.Go(Side::Bottom) == "Above");
+    }
+
+    TEST_CASE("Of buttons as wide as their words, left and right never lead to another row, also when it goes around") {
+        FocusedPage page;
+        Column& menu = page.Window.Add<Column>();
+        SUBCASE("With a gap") { menu.Gap = 10.0f; }
+        SUBCASE("Without one") {}
+        SUBCASE("In the middle") { menu.Align = Align::Center; }
+        menu.GoesAround = true;
+        menu.Add<Button>("Go on with the game").SetName("Wide");
+        menu.Add<Button>("Exit").SetName("Narrow");
+        page.RunFrame();
+
+        ScreenFocus& focus = page.Window.GetFocus();
+        focus.Move(Side::Bottom);
+        for (Side side : { Side::Left, Side::Right }) {
+            focus.Move(side);
+            CHECK(page.GetFocused() == "Narrow");
+        }
+        focus.Move(Side::Bottom);
+        CHECK(page.GetFocused() == "Wide");
+        focus.Move(Side::Right);
+        CHECK(page.GetFocused() == "Wide");
+    }
+
+    TEST_CASE("In a row of uneven heights that goes around, up and down stay on the same one") {
+        WayPage page;
+        page.Window.GoesAround = true;
+        page.Add("High", 0.0f, 0.0f).Height = 200.0f;
+        Button& low = page.Add("Low", 120.0f, 0.0f);
+        page.StartAt(low);
+        CHECK(page.Go(Side::Top) == "Low");
+        CHECK(page.Go(Side::Bottom) == "Low");
+        CHECK(page.Go(Side::Right) == "High");
+    }
+
+    TEST_CASE("At the end of a last row that isn't full it goes around, and else to the closest one") {
+        WayPage page;
+        for (int i = 0; i < 10; i++)
+            page.Add(std::to_string(i), (i % 4) * 110.0f, 200.0f - (i / 4) * 60.0f);
+        page.StartAt(page.Window.Get<Button>("9"));
+        SUBCASE("Around") {
+            page.Window.GoesAround = true;
+            CHECK(page.Go(Side::Right) == "8");
+            page.StartAt(page.Window.Get<Button>("7"));
+            CHECK(page.Go(Side::Bottom) == "3");
+        }
+        SUBCASE("The closest one") {
+            CHECK(page.Go(Side::Right) == "6");
+            page.StartAt(page.Window.Get<Button>("7"));
+            CHECK(page.Go(Side::Bottom) == "9");
+        }
+    }
+
+    TEST_CASE("Cards in a hand overlap, and each is reached in both directions") {
+        float distance = 40.0f, width = 100.0f;
+        SUBCASE("More than half") {}
+        SUBCASE("Exactly half") { distance = 50.0f; }
+        SUBCASE("Exactly two thirds") { width = 120.0f; }
+        WayPage page;
+        for (int i = 0; i < 6; i++)
+            page.Add(std::to_string(i), i * distance, 0.0f, width);
+        page.StartAt(page.Window.Get<Button>("0"));
+        for (const char* card : { "1", "2", "3", "4", "5", "5" })
+            CHECK(page.Go(Side::Right) == card);
+        for (const char* card : { "4", "3", "2", "1", "0", "0" })
+            CHECK(page.Go(Side::Left) == card);
+        page.Window.GoesAround = true;
+        CHECK(page.Go(Side::Left) == "5");
+        CHECK(page.Go(Side::Right) == "0");
+    }
+
+    TEST_CASE("In a row right below, the one straight ahead wins over a lower one that is only partly there") {
+        WayPage page;
+        Button& from = page.Add("From", 0.0f, 100.0f);
+        page.Add("High", 0.0f, 0.0f).Height = 100.0f;
+        page.Add("Low", 90.0f, 50.0f).Height = 50.0f;
+        page.StartAt(from);
+        CHECK(page.Go(Side::Bottom) == "High");
+    }
+
+    TEST_CASE("SetNext with the name of something that can't have the focus is an error, once") {
+        FourInGrid page;
+        page.Window.Add<Label>("Words").SetName("Words");
+        page.TopLeft.SetNext(Side::Right, "Words");
+        ErrorLog log;
+        CHECK(page.Go(Side::Right) == "TopRight");
+        page.StartAt(page.TopLeft);
+        page.Go(Side::Right);
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("a Label can't have the focus") != std::string::npos);
     }
 }
