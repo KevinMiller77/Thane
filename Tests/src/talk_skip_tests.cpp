@@ -112,6 +112,25 @@ TEST_SUITE("Talk skip") {
         CHECK(game.RunFrame() == "Bye ");
     }
 
+    TEST_CASE("Whoever hears a line can skip the rest at once") {
+        Game game;
+        const Listener skips = Events::Listen<DialogueSaid>([](const DialogueSaid& said) { CHECK(said.Talk.Skip()); });
+        game.Start(Say("A").Send("Bell").Say("B"));
+        CHECK(game.RunFrame() == "start A ");
+        CHECK(game.RunFrame() == "bell! end ");
+        CHECK(game.Done == 1);
+    }
+
+    TEST_CASE("Whoever hears a message that waits can stop the talk") {
+        Game game;
+        game.OnWalk = [](const DialogueSent& sent) { sent.Talk.Stop(); };
+        const Talk talk = game.Start(Read("- { Send: Walk, Waits: true, JumpTo: Shop }\n"));
+        CHECK(game.RunFrame() == "start walk stopped ");
+        CHECK_FALSE(talk.NextLine());
+        CHECK(game.RunFrame().empty());
+        CHECK(game.Done == 0);
+    }
+
     TEST_CASE("Without answers it runs to the end, and then it is done") {
         Game game;
         const Talk talk = game.Start(Say("A").Say("B").Visit("Shop").Send("Bell"));

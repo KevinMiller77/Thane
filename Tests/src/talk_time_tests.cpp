@@ -4,8 +4,10 @@
 
 #include <Thane.h>
 #include <Core/AppSteps.h>
+#include <Utils/FileIO.h>
 
 #include "talk_box.h"
+#include "temp_folder.h"
 
 using namespace Thane;
 
@@ -17,6 +19,12 @@ namespace {
         explicit Menu(bool pausesBelow = false) { PausesBelow = pausesBelow; }
 
         Talk Greet(const Ref<Dialogue>& dialogue, const TalkOptions& options = {}) { return StartDialogue(dialogue, options); }
+    };
+
+    class Radio : public NativeScript {
+    public:
+        Talk Play(const Ref<Dialogue>& dialogue) { return StartDialogue(dialogue); }
+        Talk Play(const std::string& name) { return StartDialogue(name); }
     };
 
     struct Game {
@@ -117,6 +125,31 @@ TEST_SUITE("Talk time") {
         Game::Push(true);
         CHECK(game.RunFrame(5.0f) == "B ");
         CHECK(talk.GetSecondsLeft() == 0.5f);
+    }
+
+    TEST_CASE("One of a script stands still with its scene, also if it was started by its name") {
+        const TempFolder folder;
+        AssetTypes::RegisterEngineTypes();
+        REQUIRE(SaveFile(folder / "assets/Radio.thebble", "Thebble: 1\nType: Dialogue\nId: 22222222-3b54-4a86-9e0d-5c1b8a7f6e23\nTypeVersion: 1\nCodeName: Radio\nData:\n  Parts:\n    Start: [{ Say: A, Seconds: 1 }, { Say: B }]\n"));
+        REQUIRE(AssetManager::Open(folder.Path(), "raw"));
+        {
+            Game game;
+            Entity entity = Scenes::GetCurrent()->CreateEntity("Radio");
+            entity.AddComponent<NativeScriptComponent>().Bind<Radio>();
+            game.RunFrame(0.5f);
+
+            for (const bool isByName : { false, true }) {
+                const Talk talk = isByName ? entity.GetScript<Radio>()->Play("Radio") : entity.GetScript<Radio>()->Play(MakeRadio());
+                CHECK(game.RunFrame(0.5f) == "start A ");
+                Scenes::GetCurrent()->ChangeSpeed(0.0f);
+                CHECK(game.RunFrame(5.0f).empty());
+                CHECK(talk.GetSecondsLeft() == 1.0f);
+                talk.Stop();
+                Scenes::GetCurrent()->ChangeSpeed(1.0f);
+            }
+        }
+
+        AssetManager::Open(folder / "missing", "raw");
     }
 
     TEST_CASE("Answers have their time and not that of the line, and then none is picked") {

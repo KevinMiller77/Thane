@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <map>
+#include <optional>
 #include <string>
 
 #include <yaml-cpp/yaml.h>
@@ -18,15 +19,19 @@
 
 using namespace Thane;
 
+namespace KeptTalks {
+    struct Memory {
+        TalkPlace Place;
+    };
+}
+
 namespace {
     Str( Smith );
     Str( Shop  );
 
     using Parts = std::map<std::string, std::string>;
 
-    struct Memory {
-        TalkPlace Place;
-    };
+    using KeptTalks::Memory;
 
     std::string Save(const TalkPlace& place) { return YAML::Dump(SaveValue(Memory { place })); }
 
@@ -308,6 +313,57 @@ TEST_SUITE("Talk place") {
         CHECK(game.RunOn(talk) == "start A end ");
         REQUIRE(log.Errors.size() == 1);
         CHECK(log.Errors[0].find("The place is one of Baker, so Smith begins at its start") != std::string::npos);
+    }
+
+    TEST_CASE("It fits the save it is in, if it is kept at a line or by a message that waits") {
+        const TempFolder folder;
+        Scenes::Use({ { "Cave", [](Scene&) {} } }, Scenes::GetID("Cave"));
+        Saves::Use(folder.Path());
+        Saves::Start("");
+        Scenes::Start();
+        Scenes::ApplySwitch();
+
+        const auto keep = [](const Talk& talk) {
+            Storage::Get(Lifetime::Playthrough).GetPart<Memory>().Place = talk.GetPlace();
+            REQUIRE(Saves::Write("Slot1"));
+        };
+        const auto endFrame = [] {
+            Saves::ApplyRequests();
+            Scenes::ApplySwitch();
+        };
+        const Parts parts = { { "Start", "- Say: A\n- { Send: SaveGame, Waits: true }\n- { Say: B, Once: Playthrough }\n- Say: C\n" } };
+        for (const bool isAtLine : { false, true }) {
+            Game game;
+            std::optional<Listener> keeps;
+            if (isAtLine)
+                keeps = Events::Listen<DialogueSaid>([&](const DialogueSaid& said) { keep(said.Talk); });
+
+            const Listener saves = Events::Listen<DialogueSent>([&](const DialogueSent& sent) {
+                if (!sent.Is("SaveGame"))
+                    return;
+
+                CHECK(sent.Talk.NextLine());
+                if (!isAtLine)
+                    keep(sent.Talk);
+            });
+
+            const Talk talk = Game::Start(parts);
+            const int frames = isAtLine ? 3 : 2;
+            for (int i = 0; i < frames; i++) {
+                game.RunFrame();
+                endFrame();
+                talk.NextLine();
+            }
+            keeps.reset();
+            game.RunOn(talk);
+
+            REQUIRE(Saves::Load("Slot1"));
+            endFrame();
+            CHECK(game.RunOn(Game::Start(parts, Storage::Get(Lifetime::Playthrough).GetPart<Memory>().Place)) == "start B C end ");
+        }
+
+        Saves::Shutdown();
+        Scenes::Shutdown();
     }
 
     TEST_CASE("In a visit to another dialogue it comes back there, and what ThisTalk has used up is kept for each of them") {
