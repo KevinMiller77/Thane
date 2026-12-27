@@ -360,17 +360,18 @@ namespace Thane{
 
 	void Renderer2D::DrawString(const std::string& text, const Ref<Font>& font, const Vec3f& position, const TextParams& params, int entityID, const Vec3f& rotation)
 	{
-		if (!font)
-			return;
+		if (font)
+			DrawString(LayoutText(text, *font, params), position, entityID, rotation);
+	}
 
+	void Renderer2D::DrawString(const TextLayout& layout, const Vec3f& position, int entityID, const Vec3f& rotation)
+	{
 		if (!s_2DData.TextMaterial)
 			s_2DData.TextMaterial = Material::Create(Shader::Create(EngineAssets::Path(ShaderPaths::Text)));
 
 		SetMaterial(s_2DData.TextMaterial);
 
 		Quat turn(rotation);
-
-		TextLayout layout = LayoutText(text, *font, params);
 		float size = layout.LetterSize;
 
 		for (const PlacedGlyph& placed : layout.Glyphs)

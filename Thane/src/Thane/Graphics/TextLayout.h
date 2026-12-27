@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Core/Ref.h>
 #include <Events/InputCodes.h>
 #include <Graphics/Font.h>
 #include <Math/AABB2D.h>
@@ -23,6 +24,7 @@ namespace Thane {
         float MaxWidth = 0.0f;
         float MaxHeight = 0.0f;
         uint32_t MaxLines = 0;
+        bool Wraps = true;
 
         TextOverflow Overflow = TextOverflow::Grow;
         float MinSize = 0.0f;
@@ -30,6 +32,8 @@ namespace Thane {
         Vec4f Color = { 1.0f, 1.0f, 1.0f, 1.0f };
         bool RichText = false;
         float PromptSize = 1.0f;
+
+        bool operator==(const TextParams& other) const = default;
     };
 
     struct PlacedGlyph
@@ -56,6 +60,7 @@ namespace Thane {
     {
         std::vector<PlacedGlyph> Glyphs;
         std::vector<PlacedPrompt> Prompts;
+        std::vector<Ref<const Font>> Fonts;
 
         AABB2D Bounds;
         float LetterSize = 1.0f;

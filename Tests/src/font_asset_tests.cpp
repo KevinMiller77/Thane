@@ -185,6 +185,21 @@ TEST_SUITE("FontAsset") {
         }
     }
 
+    TEST_CASE("A finished layout keeps the fonts of its letters, also a fallback that is replaced") {
+        FontsOfAGame game;
+        Font::UseFallbacks({ game.Cyrillic });
+        std::optional<TextLayout> layout = LayoutText("aЖaЖ", *game.Body, {});
+        CHECK(layout->Fonts.size() == 2);
+
+        Ref<FontAsset> fallback = AssetManager::Load<FontAsset>(game.Cyrillic);
+        std::weak_ptr<Font> before = fallback->GetFont();
+        fallback->SetFile(FontsOfAGame::ReadFile(FontsOfAGame::FindFile("Karla-Regular.ttf")));
+        CHECK(layout->Glyphs[1].Glyph->Owner == before.lock().get());
+
+        layout.reset();
+        CHECK(before.expired());
+    }
+
     TEST_CASE("A byte that isn't UTF-8 loads no fallback font") {
         FontsOfAGame game;
         ErrorLog log;

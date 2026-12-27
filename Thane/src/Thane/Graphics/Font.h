@@ -7,6 +7,7 @@
 #include <Utils/GUID.h>
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -30,7 +31,7 @@ namespace Thane {
         float Advance = 0.0f;
     };
 
-    class Font
+    class Font : public std::enable_shared_from_this<Font>
     {
     public:
         static Ref<Font> Create(const std::string& path);

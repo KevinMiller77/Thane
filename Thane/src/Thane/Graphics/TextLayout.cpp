@@ -114,7 +114,7 @@ namespace Thane {
 
             float advance = Advance(previous, chars[i], params);
 
-            if (IsAboveLimit(x + advance, params.MaxWidth) && lastBreak && !IsSpace(letter)) {
+            if (params.Wraps && IsAboveLimit(x + advance, params.MaxWidth) && lastBreak && !IsSpace(letter)) {
                 lines.push_back(lastBreak->LineBefore);
                 line = { lastBreak->Next, lastBreak->Next, 0.0f };
                 i = lastBreak->Next - 1;
@@ -480,6 +480,17 @@ namespace Thane {
         return 0.0f;
     }
 
+    // A letter can come from a fallback font that is replaced while the layout is still drawn
+    static void KeepFont(const Font& font, TextLayout& layout)
+    {
+        const bool isKept = std::any_of(layout.Fonts.begin(), layout.Fonts.end(), [&](const Ref<const Font>& kept) { return kept.get() == &font; });
+        if (isKept)
+            return;
+
+        if (Ref<const Font> shared = font.weak_from_this().lock())
+            layout.Fonts.push_back(shared);
+    }
+
     TextLayout LayoutText(const std::string& text, const Font& font, const TextParams& wanted)
     {
         TextParams params = wanted;
@@ -535,6 +546,7 @@ namespace Thane {
                         x += Font::GetKerning(*previous, *glyph) * params.Size;
 
                     layout.Glyphs.push_back({ glyph, { x, y }, chars[i].Color, chars[i].Bold });
+                    KeepFont(*glyph->Owner, layout);
                     x += glyph->Advance * params.Size;
                 }
 

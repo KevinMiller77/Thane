@@ -490,6 +490,21 @@ TEST_SUITE("Text layout with a real font") {
         }
     }
 
+    TEST_CASE("Without wrapping only a line break starts a line, and each line gets its own dots") {
+        PageWithLetters page;
+        const float word = page.Measure("Donau");
+        page.Params.Wraps = false;
+        page.Params.MaxWidth = word * 1.5f;
+        CHECK(page.Lay("Donau Donau\nDonau").Bounds.GetSize().X > word * 2.0f);
+
+        page.Params.Overflow = TextOverflow::Dots;
+        CHECK(page.GetWords("Donau Donau\nDonau") == "Donau...Donau");
+
+        page.Params.Overflow = TextOverflow::Shrink;
+        CHECK(page.Lay("Donau Donau\nDonau").LetterSize < 1.0f);
+        CHECK(page.Lay("Donau Donau\nDonau").Bounds.GetSize().X <= page.Params.MaxWidth);
+    }
+
     TEST_CASE("A text that is asked again with the size it got keeps its lines") {
         PageWithLetters page;
         const std::string text = "Some words that go on, and AV fill a few lines";
