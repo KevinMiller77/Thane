@@ -12,7 +12,7 @@
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_SharedWords = { Str::Name, Str::If, Str::Once, Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::Go, Str::Visit, Str::Notes };
+    static const std::vector<std::string> s_SharedWords = { Str::Name, Str::If, Str::Once, Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::JumpTo, Str::Visit, Str::Notes };
     static const std::vector<std::string> s_InStep = { Str::Say, Str::Then };
     static const std::vector<std::string> s_InAnswer = { Str::Say, Str::Reason, Str::Then };
     static const std::vector<std::string> s_OnlyInStep = { Str::By, Str::Answers, Str::Seconds, Str::Else, Str::OneOf, Str::Pick, Str::End };
@@ -239,8 +239,8 @@ namespace Thane {
             read.Add = ReadEffects(saved[Str::Add], Str::Add);
         if (saved[Str::Send])
             read.Send = ReadMessage(saved);
-        if (saved[Str::Go])
-            read.Go = ReadTarget(saved[Str::Go], Str::Go);
+        if (saved[Str::JumpTo])
+            read.JumpTo = ReadTarget(saved[Str::JumpTo], Str::JumpTo);
         if (saved[Str::Visit])
             read.Visit = ReadTarget(saved[Str::Visit], Str::Visit);
         if (saved[Str::Notes])

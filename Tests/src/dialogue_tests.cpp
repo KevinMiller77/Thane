@@ -148,9 +148,9 @@ TEST_SUITE("Dialogue") {
     }
 
     TEST_CASE("A part that isn't there is an error, and the file can still be saved") {
-        const LoadedDialogue file("  Parts:\n    Start:\n      - { Say: Hi, Go: Shpo }\n    Shop: []\n");
+        const LoadedDialogue file("  Parts:\n    Start:\n      - { Say: Hi, JumpTo: Shpo }\n    Shop: []\n");
         CheckOnly(file.Log, "line 9: there is no part Shpo, so the talk ends there. Did you mean Shop?");
-        CHECK(file.Loaded->GetParts()[0].Steps[0].Go->Part == "Shpo");
+        CHECK(file.Loaded->GetParts()[0].Steps[0].JumpTo->Part == "Shpo");
         CHECK(AssetFile::Save(*file.Loaded, file.Folder / "Copy.thebble"));
 
         CheckOnly(LoadedDialogue("  Parts: { Shop: [] }\n").Log, "line 7: there is no part Start, and a dialogue begins with it");
@@ -163,7 +163,7 @@ TEST_SUITE("Dialogue") {
         AssetTypes::RegisterEngineTypes();
         const std::string chatID = "7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23", missingID = "11111111-3b54-4a86-9e0d-5c1b8a7f6e23";
         const std::string visit = "  Parts:\n    Start:\n      - Visit: { Dialogue: ";
-        REQUIRE(SaveFile(folder / "assets/Smith.thebble", s_Header + visit + chatID + ", Part: Bye }\n      - Visit: { Dialogue: " + chatID + ", Part: By }\n      - Go: { Dialogue: " + missingID + ", Part: Bye }\n"));
+        REQUIRE(SaveFile(folder / "assets/Smith.thebble", s_Header + visit + chatID + ", Part: Bye }\n      - Visit: { Dialogue: " + chatID + ", Part: By }\n      - JumpTo: { Dialogue: " + missingID + ", Part: Bye }\n"));
         REQUIRE(SaveFile(folder / "assets/Chat.thebble", "Thebble: 1\nType: Dialogue\nId: " + chatID + "\nTypeVersion: 1\nCodeName: Chat\nData:\n" + visit + "2b81d0c4-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Start }\n    Bye: []\n"));
         REQUIRE(AssetManager::Open(folder.Path(), "raw"));
 
@@ -183,7 +183,7 @@ TEST_SUITE("Dialogue") {
         const auto findErrors = [&](const std::string& type, const std::string& data) {
             TempFolder folder;
             AssetTypes::RegisterEngineTypes();
-            REQUIRE(SaveFile(folder / "assets/Smith.thebble", s_Header + "  Parts:\n    Start:\n      - Go: { Dialogue: " + otherID + ", Part: Bye }\n"));
+            REQUIRE(SaveFile(folder / "assets/Smith.thebble", s_Header + "  Parts:\n    Start:\n      - JumpTo: { Dialogue: " + otherID + ", Part: Bye }\n"));
             REQUIRE(SaveFile(folder / "assets/Other.thebble", "Thebble: 1\nType: " + type + "\nId: " + otherID + "\nTypeVersion: 1\nCodeName: Other\nData:\n" + data));
             REQUIRE(AssetManager::Open(folder.Path(), "raw"));
 

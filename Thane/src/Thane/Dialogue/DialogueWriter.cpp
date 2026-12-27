@@ -52,8 +52,8 @@ namespace Thane {
                 saved[Str::Waits] = true;
         }
 
-        if (written.Go)
-            saved[Str::Go] = WriteTarget(*written.Go);
+        if (written.JumpTo)
+            saved[Str::JumpTo] = WriteTarget(*written.JumpTo);
         if (written.Visit)
             saved[Str::Visit] = WriteTarget(*written.Visit);
 

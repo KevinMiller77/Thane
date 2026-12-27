@@ -101,7 +101,7 @@ TEST_SUITE("DialogueStep") {
     }
 
     TEST_CASE("An answer has words and effects, and steps that only it runs") {
-        const ReadList read("- Answers:\n    - { Say: Show me your swords., Send: OpenShop, Notes: { Icon: Sword } }\n    - Say: Who are you?\n      Then:\n        - { Say: A smith. }\n        - Answers: [{ Say: I see., Go: Shop }]\n  Set: { Asked: true }\n");
+        const ReadList read("- Answers:\n    - { Say: Show me your swords., Send: OpenShop, Notes: { Icon: Sword } }\n    - Say: Who are you?\n      Then:\n        - { Say: A smith. }\n        - Answers: [{ Say: I see., JumpTo: Shop }]\n  Set: { Asked: true }\n");
         CHECK(read.Mistakes.empty());
         REQUIRE(read.Steps.size() == 1);
         CHECK(read.Steps[0].Set.size() == 1);
@@ -115,18 +115,18 @@ TEST_SUITE("DialogueStep") {
 
         REQUIRE(answers[1].Then.size() == 2);
         CHECK(answers[1].Then[0].Say == Text("A smith."));
-        CHECK(answers[1].Then[1].Answers[0].Go->Part == "Shop");
+        CHECK(answers[1].Then[1].Answers[0].JumpTo->Part == "Shop");
     }
 
     TEST_CASE("Only the answer or the inner step with a mistake is left out") {
-        const ReadList read("- Answers:\n    - { Say: One, Got: Shop }\n    - { Go: Shop }\n    - Two\n    - { Say: Three, Then: { Say: Hi } }\n    - Say: Four\n      Then:\n        - { Sayy: Hi }\n        - { Say: Ho }\n- { Sya: Hi }\n");
+        const ReadList read("- Answers:\n    - { Say: One, JumpTwo: Shop }\n    - { JumpTo: Shop }\n    - Two\n    - { Say: Three, Then: { Say: Hi } }\n    - Say: Four\n      Then:\n        - { Sayy: Hi }\n        - { Say: Ho }\n- { Sya: Hi }\n");
         REQUIRE(read.Steps.size() == 1);
         REQUIRE(read.Steps[0].Answers.size() == 1);
         REQUIRE(read.Steps[0].Answers[0].Then.size() == 1);
         CHECK(read.Steps[0].Answers[0].Then[0].Say == Text("Ho"));
 
         const std::pair<int, const char*> expected[] = {
-            { 2, "an answer is left out, because Got isn't known in it. Did you mean Go?" }, { 3, "an answer is left out, because it needs a Say" }, { 4, "an answer is left out, because it isn't a map" },
+            { 2, "an answer is left out, because JumpTwo isn't known in it. Did you mean JumpTo?" }, { 3, "an answer is left out, because it needs a Say" }, { 4, "an answer is left out, because it isn't a map" },
             { 5, "an answer is left out, because Then needs a list of steps, each with a - in front of it" }, { 8, "a step is left out, because Sayy isn't known in it" }, { 10, "a step is left out, because Sya isn't known in it" }
         };
         REQUIRE(read.Mistakes.size() == std::size(expected));
@@ -142,7 +142,7 @@ TEST_SUITE("DialogueStep") {
     }
 
     TEST_CASE("If all answers have mistakes, each one is told and no more") {
-        const ReadList read("- Answers: [{ Sya: One }, { Say: Two, Got: Shop }]\n");
+        const ReadList read("- Answers: [{ Sya: One }, { Say: Two, JumpTwo: Shop }]\n");
         CHECK(read.Steps.size() == 1);
         CHECK(read.Mistakes.size() == 2);
     }
@@ -249,11 +249,11 @@ TEST_SUITE("DialogueStep") {
     }
 
     TEST_CASE("The talk goes to another part, comes back, or ends") {
-        const ReadList read("- { Say: Hi, Go: Shop }\n- Visit: { Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat }\n- End: true\n");
+        const ReadList read("- { Say: Hi, JumpTo: Shop }\n- Visit: { Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat }\n- End: true\n");
         CHECK(read.Mistakes.empty());
         REQUIRE(read.Steps.size() == 3);
-        CHECK(read.Steps[0].Go->Part == "Shop");
-        CHECK_FALSE(read.Steps[0].Go->Dialogue.IsValid());
+        CHECK(read.Steps[0].JumpTo->Part == "Shop");
+        CHECK_FALSE(read.Steps[0].JumpTo->Dialogue.IsValid());
         CHECK_FALSE(read.Steps[0].Ends);
         CHECK(read.Steps[1].Visit->Part == "Chat");
         CHECK(read.Steps[1].Visit->Dialogue.ToString() == "7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23");
@@ -261,7 +261,7 @@ TEST_SUITE("DialogueStep") {
     }
 
     TEST_CASE("A part that isn't there has its own line, and leaves nothing out") {
-        const ReadList read("- Say: Hi\n  Go: Shpo\n- Say: Ho\n  Visit: Strat\n");
+        const ReadList read("- Say: Hi\n  JumpTo: Shpo\n- Say: Ho\n  Visit: Strat\n");
         CHECK(read.Mistakes.empty());
         CHECK(read.Steps.size() == 2);
         REQUIRE(read.WrongNames.size() == 2);
@@ -274,8 +274,8 @@ TEST_SUITE("DialogueStep") {
         for (const char* step : { "{By: Smith, Say: Come in., Notes: {Code: 007, Mood: Angry}}","{Say: {ID: Welcome, Text: Come in.}}", "{Say: \"\"}", "{Say: \"~\"}", "{Say: \"!Go\"}", "{Say: \"{Gold}: a, b\"}", "{By: \"Null\", Say: Hi}",
                                   "{Say: \"Team #1\"}", "{Say: \"[a\"}", "{Say: \"One\\nTwo: 2\"}", "{Say: \"Who?\"}",
                                   "{Set: {PitStop: true, Job: Done, Code: !<tag:yaml.org,2002:str> 12, Lap: 2.0, Place: [1, 2]}}", "{Say: Hi, Add: {Gold: -20}}", "{Send: OpenShop, Values: {Page: 2}, Waits: true}",
-                                  "{Say: Hi, Go: Shop}", "{Visit: {Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat}}", "{End: true}",
-                                  "{Answers: [{Say: I come in., Set: {PitStop: true}, Then: [{By: Engineer, Say: Good.}, {End: true}]}, {Say: I stay out.}], Go: Shop}",
+                                  "{Say: Hi, JumpTo: Shop}", "{Visit: {Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat}}", "{End: true}",
+                                  "{Answers: [{Say: I come in., Set: {PitStop: true}, Then: [{By: Engineer, Say: Good.}, {End: true}]}, {Say: I stay out.}], JumpTo: Shop}",
                                   "{Name: Hint, If: {Gold: \">= 20\", PitStop: false}, Once: Playthrough, Set: {Hinted: true}}", "{By: Smith, Say: Hi, Seconds: 2.5}", "{Say: Hi, Seconds: 0.1}", "{Say: {ID: Laps, Values: {Lap: 3, Track: {ID: Oval}}}}", "{If: [{Gold: 3}, {IsFriend: true}], Then: [{Say: Hi}], Else: [{Say: Ho}]}",
                                   "{Answers: [{If: {Gold: 20}, Once: ThisTalk, Say: Fix it., Reason: You need 20 coins.}], Seconds: 5}" })
             CheckIsKept(step);
@@ -284,7 +284,7 @@ TEST_SUITE("DialogueStep") {
     TEST_CASE("One with a mistake is left out as a whole, and the others are kept") {
         CheckIsLeftOut("Hello", "it isn't a map such as { Say: Hello }");
         CheckIsLeftOut("!Not { Say: Hi }", "it isn't a map such as { Say: Hello }");
-        CheckIsLeftOut("{}", "it does nothing. It needs a word such as Say, Set or Go");
+        CheckIsLeftOut("{}", "it does nothing. It needs a word such as Say, Set or JumpTo");
         CheckIsLeftOut("{ Notes: { Mood: Angry } }", "it does nothing");
         CheckIsLeftOut("{ By: Smith, Set: { A: 1 } }", "By needs Say");
         CheckIsLeftOut("{ say: Hi }", "say isn't known in it. Did you mean Say?");
@@ -313,10 +313,10 @@ TEST_SUITE("DialogueStep") {
     }
 
     TEST_CASE("A way with a mistake leaves its step out") {
-        CheckIsLeftOut("{ Go: [a] }", "Go needs a word");
-        CheckIsLeftOut("{ Go: { Dialogue: Smith, Part: Shop } }", "Go needs the name of a part, or { Dialogue: <its ID>, Part: Shop }");
+        CheckIsLeftOut("{ JumpTo: [a] }", "JumpTo needs a word");
+        CheckIsLeftOut("{ JumpTo: { Dialogue: Smith, Part: Shop } }", "JumpTo needs the name of a part, or { Dialogue: <its ID>, Part: Shop }");
         CheckIsLeftOut("{ Visit: { Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23 } }", "Visit needs the name of a part");
-        CheckIsLeftOut("{ Go: Start, Visit: Start }", "nothing comes back from Go");
+        CheckIsLeftOut("{ JumpTo: Start, Visit: Start }", "nothing comes back from JumpTo");
         CheckIsLeftOut("{ Say: Bye, End: true }", "End needs a step of its own");
         CheckIsLeftOut("{ End: false }", "End can't be false");
         CheckIsLeftOut("{ End: maybe }", "End is true or false");

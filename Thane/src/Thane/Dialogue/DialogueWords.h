@@ -37,7 +37,7 @@ namespace Thane {
     Str( Add      );
     Str( Send     );
     Str( Waits    );
-    Str( Go       );
+    Str( JumpTo   );
     Str( Visit    );
     Str( Dialogue );
     Str( Part     );

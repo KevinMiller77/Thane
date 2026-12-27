@@ -17,16 +17,16 @@
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_WordsThatDoSomething = { Str::Say, Str::Answers, Str::Then, Str::Else, Str::OneOf, Str::Set, Str::Add, Str::Send, Str::Go, Str::Visit, Str::End };
+    static const std::vector<std::string> s_WordsThatDoSomething = { Str::Say, Str::Answers, Str::Then, Str::Else, Str::OneOf, Str::Set, Str::Add, Str::Send, Str::JumpTo, Str::Visit, Str::End };
     static const std::vector<std::string> s_WordsForOneStep = { Str::Then, Str::Else, Str::OneOf, Str::Answers, Str::Say };
     static const std::vector<std::pair<std::string, std::string>> s_NeededWords = { { Str::By, Str::Say }, { Str::Else, Str::If }, { Str::Pick, Str::OneOf }, { Str::Reason, Str::If }, { Str::Values, Str::Send }, { Str::Waits, Str::Send } };
 
     LogStr( StepLeftOut,      "a step is left out, because " );
     LogStr( AnswerLeftOut,    "an answer is left out, because " );
-    LogStr( DoesNothing,      "it does nothing. It needs a word such as Say, Set or Go" );
+    LogStr( DoesNothing,      "it does nothing. It needs a word such as Say, Set or JumpTo" );
     LogStr( Needs,            " needs " );
     LogStr( OnlyNumbers,      " can only be added to with a number" );
-    LogStr( AfterGo,          "nothing comes back from Go, so Visit can't stand beside it" );
+    LogStr( AfterJump,        "nothing comes back from JumpTo, so Visit can't stand beside it" );
     LogStr( EndAlone,         "End needs a step of its own, after this one" );
     LogStr( NotBeside,        " can't stand in one step with " );
     LogStr( NoCondition,      "If needs a condition, such as { Gold: 3 }, and also each map in a list of them" );
@@ -76,8 +76,8 @@ namespace Thane {
                 return FileMistake { effect.Line, effect.Name + LogStr::OnlyNumbers };
         }
 
-        if (checked.Go && checked.Visit)
-            return FileMistake { GetLineOfWord(checked, Str::Visit), LogStr::AfterGo };
+        if (checked.JumpTo && checked.Visit)
+            return FileMistake { GetLineOfWord(checked, Str::Visit), LogStr::AfterJump };
 
         return std::nullopt;
     }
@@ -218,8 +218,8 @@ namespace Thane {
     // A wrong name leaves nothing out
     void DialogueChecker::CheckNames(const StepOrAnswer& checked) {
         CheckVariables(checked);
-        if (checked.Go)
-            CheckTarget(*checked.Go, GetLineOfWord(checked, Str::Go));
+        if (checked.JumpTo)
+            CheckTarget(*checked.JumpTo, GetLineOfWord(checked, Str::JumpTo));
         if (checked.Visit)
             CheckTarget(*checked.Visit, GetLineOfWord(checked, Str::Visit));
     }

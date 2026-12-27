@@ -50,7 +50,7 @@ namespace Thane {
         std::vector<VariableEffect> Set;
         std::vector<VariableEffect> Add;
         std::optional<DialogueMessage> Send;
-        std::optional<DialogueTarget> Go;
+        std::optional<DialogueTarget> JumpTo;
         std::optional<DialogueTarget> Visit;
 
         std::map<std::string, std::string> Notes;
