@@ -6,7 +6,10 @@
 #include <utility>
 
 #include <Core/ThaneCommon.h>
+#include <Scene/Components.h>
 #include <Utils/Logging.h>
+
+#include "PathComponent.h"
 
 namespace Thane {
     Str( OnPoint );
@@ -29,6 +32,24 @@ namespace Thane {
         : EntityMove(entity, MoveBasics::From(options), owner), m_Path(path), m_Options(options), m_OnPoint(options.OnPoint), m_WaysLeft(options.Times) {
         m_Options.OnPoint = nullptr;
         m_Options.OnDone = m_Options.OnBlocked = nullptr;
+
+        const Path::Source& source = path.GetSource();
+        const Ref<FieldChanges> inScene = source.InScene.lock();
+        if (!inScene || !entity.IsValid() || entity.GetScene()->GetFieldChanges() != inScene)
+            return;
+
+        const Entity pathEntity((entt::entity)source.EntityID, entity.GetScene());
+        const bool isStillItsPath = pathEntity.HasComponent<PathComponent>() && pathEntity.GetComponent<PathComponent>().GetVersion() == source.Version;
+        if (isStillItsPath)
+            TakePathOf(pathEntity);
+    }
+
+    // As it is now. A path that was kept is only a line once its entity has got another one
+    void PathMove::TakePathOf(const Entity& pathEntity) {
+        const PathComponent& component = pathEntity.GetComponent<PathComponent>();
+        m_PathEntity = pathEntity;
+        m_Path = component.GetPath();
+        m_PathVersion = component.GetVersion();
     }
 
     // With Seconds, a way to a place is a path of its own, from where it is when it begins
@@ -43,16 +64,101 @@ namespace Thane {
         m_OnPoint = OwnedFunction<void(int)>();
     }
 
-    void PathMove::Begin(const Vec3f& place) {
-        if (m_Goal)
-            m_Path = Path({ place, GetStop(place) });
+    // The path of an entity can move, get larger and be replaced meanwhile. False if it is gone.
+    // Its own path would run away from it, so that is only the line it was
+    bool PathMove::UpdatePath() {
+        if (m_PathEntity.IsPartOf(GetEntity()))
+            m_PathEntity = {};
+        if (!m_PathEntity)
+            return true;
+        if (!m_PathEntity.HasComponent<PathComponent>())
+            return false;
 
-        float& start = m_Options.StartsAt;
-        if (start == Path::Nearest)
-            start = m_Path.GetClosestDistance(place);
+        const PathComponent& component = m_PathEntity.GetComponent<PathComponent>();
+        const Path& path = component.GetPath();
+        if (path.GetPoints().empty())
+            return false;
+        if (component.GetPlacedVersion() == m_PlacedVersion)
+            return true;
 
-        const float length = m_Path.GetLength();
-        start = m_Path.IsClosed() && length > 0.0f ? start - std::floor(start / length) * length : std::clamp(start, 0.0f, length);
+        const bool isAnother = component.GetVersion() != m_PathVersion;
+        const float length = m_Path.GetLength(), larger = length > 0.0f ? path.GetLength() / length : 1.0f;
+        m_FlatPlace.reset();
+        if (!isAnother && larger == 0.0f) {
+            m_FlatPlace = path.GetPoint(0.0f);
+            return true;
+        }
+
+        const float fromStart = m_IsWayBack ? GetWayLength() - GetDone() : GetDone();
+        TakePathOf(m_PathEntity);
+        m_PlacedVersion = component.GetPlacedVersion();
+        if (isAnother) {
+            KeepDistance(fromStart);
+        }
+        else {
+            m_Options.StartsAt *= larger;
+            m_FarthestDone *= larger;
+        }
+
+        return true;
+    }
+
+    // Along another path. It isn't carried there, it walks. With Seconds it keeps its part of the way instead, for the easing
+    void PathMove::KeepDistance(float fromStart) {
+        m_LastOnPath.reset();
+        PlaceStart();
+
+        const float length = GetWayLength(), done = m_IsWayBack ? length - fromStart : fromStart;
+        if (!m_Options.Seconds)
+            m_Part = length > 0.0f ? std::clamp(done / length, 0.0f, 1.0f) : 1.0f;
+
+        m_FarthestDone = GetDone();
+        m_PassedPoints.clear();
+    }
+
+    // A mover only gets there in the physics, right after this. Its children go with it anyway
+    Vec3f PathMove::GetWayOfCarrier(float dt) const {
+        const Entity root = m_PathEntity ? m_PathEntity.GetRoot() : Entity();
+        if (!root || !root.HasComponent<MoverComponent2D>() || GetEntity().IsPartOf(root))
+            return {};
+
+        const Vec2f way = root.GetComponent<MoverComponent2D>().Velocity * dt;
+        return { way.X, way.Y, 0.0f };
+    }
+
+    // Seen from its parent, who takes it along already, so nobody is carried twice
+    void PathMove::SetLastOnPath(const Vec3f& place) {
+        m_LastOnPath = GetEntity().GetPlaceSeenFromParent(place);
+    }
+
+    Vec3f PathMove::GetLastOnPath() const {
+        return GetEntity().GetPlaceInWorld(*m_LastOnPath);
+    }
+
+    // From here on it is carried along. The path can have moved since it was given
+    void PathMove::Begin() {
+        if (m_PathEntity.HasComponent<PathComponent>())
+            TakePathOf(m_PathEntity);
+        if (m_Path.GetPoints().empty())
+            return;
+
+        if (m_Options.StartsAt == Path::Nearest)
+            m_Options.StartsAt = m_Path.GetClosestDistance(GetPlace());
+
+        PlaceStart();
+        SetLastOnPath(GetPlaceAt(GetDistance()));
+    }
+
+    void PathMove::BeginWayToGoal(const Vec3f& place) {
+        m_Path = Path({ place, GetStop(place) });
+        SetLastOnPath(place);
+    }
+
+    // Round a closed path, and not beyond the ends of an open one
+    void PathMove::PlaceStart() {
+        const float length = m_Path.GetLength(), start = m_Options.StartsAt;
+        const bool isRound = m_Path.IsClosed() && length > 0.0f;
+        m_Options.StartsAt = isRound ? start - std::floor(start / length) * length : std::clamp(start, 0.0f, length);
     }
 
     Vec3f PathMove::GetStop(const Vec3f& place) const {
@@ -62,7 +168,10 @@ namespace Thane {
         return distance > m_StopsAt ? place + way * Vec3f((distance - m_StopsAt) / distance) : place;
     }
 
+    // At the end of the path as it is now. Without one it stays where it is
     void PathMove::RunToEnd() {
+        if (GetEntity().IsValid() && !UpdatePath())
+            m_Path = Path({ GetPlace() });
         if (m_Options.Times != Forever)
             GoToLastWay();
 
@@ -86,7 +195,7 @@ namespace Thane {
 
     // Round a closed path it always is all of it, wherever it starts
     float PathMove::GetWayLength() const {
-        const bool isCut = m_HasBegun && m_IsFirstWay && !m_Path.IsClosed();
+        const bool isCut = m_IsFirstWay && !m_Path.IsClosed();
         return m_Path.GetLength() - (isCut ? m_Options.StartsAt : 0.0f);
     }
 
@@ -117,27 +226,39 @@ namespace Thane {
         return m_Path.GetPoint(onPath) + m_Path.GetDirection(onPath) * Vec3f(distance - onPath);
     }
 
-    // First back to where it should be, so what is blocked or pushed comes later and never hurries
-    Vec3f PathMove::FindNextPlace(const Vec3f& place, float dt) {
-        const bool isFirstStep = !std::exchange(m_HasBegun, true);
-        if (isFirstStep)
-            Begin(place);
+    // It is carried along with the path. Then first back to where it should be, so what is blocked or pushed comes later and never hurries.
+    // While what it walks on has no size, it waits
+    std::optional<Vec3f> PathMove::FindNextPlace(const Vec3f& place, float dt) {
+        const bool isFirstStep = !std::exchange(m_HasSetOut, true);
+        if (isFirstStep && m_Goal)
+            BeginWayToGoal(place);
+        if (!UpdatePath())
+            return std::nullopt;
 
-        const Vec3f current = GetPlaceAt(GetDistance());
+        const Vec3f ahead = GetWayOfCarrier(dt), current = (m_FlatPlace ? *m_FlatPlace : GetPlaceAt(GetDistance())) + ahead;
         const bool jumpsThere = isFirstStep && m_Options.Seconds;
-        if (jumpsThere)
-            JumpTo(current);
+        if (jumpsThere) {
+            JumpTo(current - ahead);
+            SetLastOnPath(current - ahead);
+        }
 
-        const Vec3f gap = jumpsThere ? Vec3f() : GetWay(place, current);
+        const Vec3f way = m_LastOnPath ? current - GetLastOnPath() : Vec3f(), carried = (jumpsThere ? GetPlace() : place) + way;
+        SetCarried(way);
+        SetLastOnPath(current);
+
+        const Vec3f gap = jumpsThere || m_FlatPlace ? Vec3f() : GetWay(carried, current);
         const float speed = GetSpeed();
         const float seconds = speed > 0.0f ? Vec3f::Magnitude(gap) / speed : 0.0f;
 
-        m_IsOnPath = seconds <= dt;
+        m_IsOnPath = !m_FlatPlace && seconds <= dt;
         if (!m_IsOnPath)
-            return place + gap * Vec3f(dt / seconds);
+            return m_FlatPlace ? carried : carried + gap * Vec3f(dt / seconds);
 
         Advance(dt - seconds);
-        return GetPlaceAt(GetDistance());
+        const Vec3f next = GetPlaceAt(GetDistance()) + ahead;
+        SetLastOnPath(next);
+
+        return next;
     }
 
     void PathMove::Advance(double seconds) {
@@ -214,7 +335,7 @@ namespace Thane {
 
     // Once it is really there, because a wall can have stopped it before
     void PathMove::NoteStep(const Vec3f& place) {
-        if (!m_IsOnPath || !IsClose(place, GetPlaceAt(GetDistance())))
+        if (!m_IsOnPath || !IsClose(place, GetLastOnPath()))
             return;
 
         const OwnedFunction<void(int)> onPoint = m_OnPoint;
@@ -225,13 +346,13 @@ namespace Thane {
     }
 
     bool PathMove::IsThere(const Vec3f& place) const {
-        return m_IsOnPath && m_WaysLeft == 1 && m_Part == 1.0 && IsClose(place, GetPlaceAt(GetDistance()));
+        return m_IsOnPath && m_WaysLeft == 1 && m_Part == 1.0 && IsClose(place, GetLastOnPath());
     }
 
     Vec3f PathMove::GetGoal(const Vec3f& place) const {
         if (m_Options.Times == Forever)
             return place;
-        if (m_Goal && !m_HasBegun)
+        if (m_Goal && !m_HasSetOut)
             return GetStop(place);
         if (m_Path.IsClosed())
             return m_Path.GetPoint(m_Options.StartsAt);

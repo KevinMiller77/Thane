@@ -1,13 +1,16 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <memory>
 #include <vector>
 
 #include <Core/ThaneInternal.h>
 #include <Math/Math.h>
 
 namespace Thane {
+    class FieldChanges;
     struct TransformComponent;
 
     struct PathOptions {
@@ -32,11 +35,20 @@ namespace Thane {
         float GetClosestDistance(const Vec3f& place) const;
 
     THANE_INTERNAL:
+        struct Source {
+            std::weak_ptr<FieldChanges> InScene;
+            uint32_t EntityID = 0;
+            uint32_t Version = 0;
+        };
+
         static bool AreNumbers(const std::vector<Vec3f>& points);
 
         void PlaceFrom(const Path& local, const TransformComponent& world);
         const std::vector<Vec3f>& GetLine() const { return m_Line; }
         std::vector<float> GetPointDistances() const;
+
+        void SetSource(const Source& source) { m_Source = source; }
+        const Source& GetSource() const { return m_Source; }
 
     private:
         struct Spot {
@@ -66,6 +78,7 @@ namespace Thane {
 
         std::vector<Vec3f> m_Points;
         PathOptions m_Options;
+        Source m_Source;
 
         std::vector<Vec3f> m_Line;
         std::vector<size_t> m_PointsOnLine;

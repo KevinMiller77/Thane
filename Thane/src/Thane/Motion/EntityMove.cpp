@@ -42,10 +42,27 @@ namespace Thane {
         return IsIn2D() ? Vec3f(way.X, way.Y, 0.0f) : way;
     }
 
+    // False if it had one in this step already
+    bool EntityMove::TakeTurn(uint32_t step) {
+        return std::exchange(m_LastStep, step) != step;
+    }
+
+    // What it goes along or after is gone, so it can't go on trying
+    void EntityMove::EndWithoutWay() {
+        const OwnedFunction<void()> onBlocked = m_OnBlocked;
+        Stop();
+        onBlocked();
+    }
+
     void EntityMove::BeginStep(float dt) {
         m_From = GetPlace();
-        const Vec3f next = FindNextPlace(m_From, dt);
-        m_To = m_From + GetWay(m_From, next);
+        const std::optional<Vec3f> next = FindNextPlace(m_From, dt);
+        if (!next) {
+            EndWithoutWay();
+            return;
+        }
+
+        m_To = m_From + GetWay(m_From, *next);
 
         GoTo(m_To, dt);
         if (m_TurnsAlong)
@@ -100,10 +117,11 @@ namespace Thane {
         m_Entity.SetWorldRotation(rotation);
     }
 
-    // A wall that it slides along can bring it further, so what counts is whether it gets nearer to where it should be
+    // A wall that it slides along can bring it further, so what counts is whether it gets nearer to where it should be.
+    // The way that it is only carried doesn't count
     void EntityMove::ReportWhenBlocked(const Vec3f& place, float dt) {
-        const Vec3f wanted = m_To - m_From;
-        const bool isBlocked = Vec3f::Dot(place - m_From, wanted) < Vec3f::Dot(wanted, wanted) * s_BlockedPart;
+        const Vec3f wanted = GetOwnWay(m_To);
+        const bool isBlocked = Vec3f::Dot(GetOwnWay(place), wanted) < Vec3f::Dot(wanted, wanted) * s_BlockedPart;
         m_SecondsBlocked = isBlocked ? m_SecondsBlocked + dt : 0.0f;
         m_HasReportedBlocked = m_HasReportedBlocked && isBlocked;
 

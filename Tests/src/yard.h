@@ -45,6 +45,18 @@ struct Yard {
     Ref<Thane::Scene> Area = CreateRef<Thane::Scene>(Thane::RenderPassSpecification());
 };
 
+struct Ship : Yard {
+    Ship() {
+        Hull = Add({ 0.0f, 0.0f, 0.0f }, "Ship");
+        Hull.AddComponent<Thane::PathComponent>(Thane::Path({ { 0.0f, 0.0f, 0.0f }, { 4.0f, 0.0f, 0.0f } }));
+    }
+
+    const Thane::Path& GetPath() { return Hull.GetComponent<Thane::PathComponent>().GetPath(); }
+    Thane::Vec3f& GetHullPlace() { return Hull.GetComponent<Thane::TransformComponent>().Translation; }
+
+    Thane::Entity Hull;
+};
+
 inline Thane::Vec3f GetPlace(Thane::Entity entity) {
     return entity.GetWorldTransform().Translation;
 }

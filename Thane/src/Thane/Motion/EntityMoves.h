@@ -27,8 +27,11 @@ namespace Thane {
 
     private:
         void RemoveEnded();
+        void RunAfterCarriers(const Ref<EntityMove>& move, float dt);
+        Ref<EntityMove> Find(const Entity& entity) const;
 
         std::vector<Ref<EntityMove>> m_Moves;
         std::unordered_map<uint32_t, Ref<EntityMove>> m_ByEntity;
+        uint32_t m_Step = 0;
     };
 }

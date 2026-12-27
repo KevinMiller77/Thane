@@ -18,7 +18,7 @@ namespace Thane {
         void NoteStep(const Vec3f& place) override;
         void RunToEnd() override;
 
-        Vec3f FindNextPlace(const Vec3f& place, float dt) override;
+        std::optional<Vec3f> FindNextPlace(const Vec3f& place, float dt) override;
         bool IsThere(const Vec3f& place) const override;
         Vec3f GetGoal(const Vec3f& place) const override;
 

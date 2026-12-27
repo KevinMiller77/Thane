@@ -282,3 +282,63 @@ TEST_SUITE("Moves along a path") {
         }
     }
 }
+
+TEST_SUITE("Moves along a path of an entity") {
+    TEST_CASE("Who walks on it goes with it, also when it turns, with a mover and without") {
+        for (bool hasMover : { false, true }) {
+            Ship ship;
+            Entity sailor = hasMover ? ship.AddMover({}) : ship.Add({});
+            ship.Area->MoveAlong(sailor, ship.GetPath(), { .Speed = 2.0f });
+            for (int i = 1; i <= 4; i++) {
+                ship.GetHullPlace().Y += 5.0f;
+                ship.Run(1);
+                CHECK(IsNear(GetPlace(sailor), { 0.25f * (float)i, 5.0f * (float)i, 0.0f }));
+            }
+
+            ship.Hull.GetComponent<TransformComponent>().Rotation.Z = MATH_PI * 0.5f;
+            ship.Run(4);
+            CHECK(IsNear(GetPlace(sailor), { 0.0f, 22.0f, 0.0f }));
+        }
+    }
+
+    TEST_CASE("When the entity, its component or its points are gone, it stops, and OnBlocked says so") {
+        for (int gone : { 0, 1, 2 }) {
+            Ship ship;
+            Entity sailor = ship.AddMover({});
+            int blocked = 0;
+            const TimeHandle move = ship.Area->MoveAlong(sailor, ship.GetPath(), { .Speed = 2.0f, .OnDone = ship.CountDone(), .OnBlocked = [&] { blocked++; } });
+            ship.Run(4);
+            if (gone == 0)
+                ship.Area->RemoveEntity(ship.Hull);
+            else if (gone == 1)
+                ship.Hull.RemoveComponent<PathComponent>();
+            else
+                ship.Hull.GetComponent<PathComponent>() = Path();
+
+            ship.Run(3);
+            CHECK(blocked == 1);
+            CHECK(ship.Done == 0);
+            CHECK_FALSE(move.IsRunning());
+            CHECK(IsNear(GetPlace(sailor), { 1.0f, 0.0f, 0.0f }));
+            CHECK(GetVelocity(sailor) == Vec2f());
+        }
+    }
+
+    TEST_CASE("A ship that is moved itself moves first, so nobody is a step behind, whoever started first") {
+        for (bool hasMover : { false, true }) {
+            Ship ship;
+            if (hasMover)
+                ship.Hull.AddComponent<MoverComponent2D>();
+
+            Entity sailor = ship.Add({}), flag = ship.Add({});
+            flag.SetParent(sailor);
+            ship.Area->MoveTo(flag, { 0.0f, 100.0f, 0.0f }, { .Speed = 100.0f });
+            ship.Area->MoveAlong(sailor, ship.GetPath(), { .Speed = 2.0f });
+            ship.Area->MoveTo(ship.Hull, { 0.0f, 80.0f, 0.0f }, { .Speed = 8.0f });
+            ship.Run(4);
+            CHECK(IsNear(GetPlace(sailor), { 1.0f, 4.0f, 0.0f }));
+            ship.Run(4);
+            CHECK(IsNear(GetPlace(flag), { 0.0f, 100.0f, 0.0f }));
+        }
+    }
+}

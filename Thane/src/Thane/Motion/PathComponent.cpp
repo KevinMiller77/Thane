@@ -28,16 +28,22 @@ namespace Thane {
 
     // The registry moves components when one before them is removed. Then the entity comes with it. A copy has no entity
     PathComponent& PathComponent::operator=(PathComponent&& other) noexcept {
-        if (other.m_Entity)
-            m_Entity = other.m_Entity;
-
         SetPath(std::move(other.m_Path));
+        if (other.m_Entity) {
+            m_Entity = other.m_Entity;
+            m_Version = other.m_Version;
+        }
 
         return *this;
     }
 
+    // Whoever moves along it sees by the version that it is another one
     void PathComponent::SetPath(Path path) {
+        static uint32_t s_LastVersion = 0;
+
         m_Path = std::move(path);
+        m_Path.SetSource({});
+        m_Version = ++s_LastVersion;
         m_PathInWorld = Path();
         m_IsPlaced = false;
     }
@@ -49,7 +55,11 @@ namespace Thane {
         TransformComponent world = m_Entity.GetWorldTransform();
         bool isSamePlace = m_World.Translation == world.Translation && m_World.Rotation == world.Rotation && m_World.Scale == world.Scale;
         if (!m_IsPlaced || !isSamePlace) {
+            static uint32_t s_LastPlaced = 0;
+
             m_PathInWorld.PlaceFrom(m_Path, world);
+            m_PathInWorld.SetSource({ m_Entity.GetScene()->GetFieldChanges(), m_Entity.GetID(), m_Version });
+            m_PlacedVersion = ++s_LastPlaced;
             m_World = world;
             m_IsPlaced = true;
         }

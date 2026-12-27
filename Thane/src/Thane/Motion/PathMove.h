@@ -14,6 +14,9 @@ namespace Thane {
         PathMove(const Entity& entity, const Path& path, const MoveAlongOptions& options, const Ref<ScriptOwner>& owner);
         PathMove(const Entity& entity, const Vec3f& goal, const MoveToOptions& options, const Ref<ScriptOwner>& owner);
 
+        Entity GetCarrier() const override { return m_PathEntity.IsPartOf(GetEntity()) ? Entity() : m_PathEntity; }
+
+        void Begin() override;
         float GetProgress() const override;
         float GetSecondsLeft() const override;
         void LetGoOfFunctions() override;
@@ -21,7 +24,7 @@ namespace Thane {
     protected:
         const char* GetName() const override { return m_Goal ? MotionCalls::MoveTo : MotionCalls::MoveAlong; }
 
-        Vec3f FindNextPlace(const Vec3f& place, float dt) override;
+        std::optional<Vec3f> FindNextPlace(const Vec3f& place, float dt) override;
         bool IsThere(const Vec3f& place) const override;
         Vec3f GetGoal(const Vec3f& place) const override;
         Vec3f GetDirection() const override;
@@ -34,8 +37,17 @@ namespace Thane {
         float GetSecondsFor(float length) const { return m_Options.Seconds ? *m_Options.Seconds : length / *m_Options.Speed; }
         float GetSpeed() const;
 
-        void Begin(const Vec3f& place);
+        void BeginWayToGoal(const Vec3f& place);
+        void PlaceStart();
         Vec3f GetStop(const Vec3f& place) const;
+
+        void TakePathOf(const Entity& pathEntity);
+        bool UpdatePath();
+        void KeepDistance(float fromStart);
+
+        Vec3f GetWayOfCarrier(float dt) const;
+        void SetLastOnPath(const Vec3f& place);
+        Vec3f GetLastOnPath() const;
 
         float GetDone() const;
         float GetDistance() const;
@@ -48,6 +60,9 @@ namespace Thane {
         void NotePassedPoints();
 
         Path m_Path;
+        Entity m_PathEntity;
+        uint32_t m_PathVersion = 0;
+        uint32_t m_PlacedVersion = 0;
         MoveAlongOptions m_Options;
         OwnedFunction<void(int point)> m_OnPoint;
 
@@ -59,8 +74,10 @@ namespace Thane {
         bool m_IsFirstWay = true;
         bool m_IsWayBack = false;
 
-        bool m_HasBegun = false;
+        bool m_HasSetOut = false;
         bool m_IsOnPath = false;
+        std::optional<Vec3f> m_LastOnPath;
+        std::optional<Vec3f> m_FlatPlace;
 
         float m_FarthestDone = 0.0f;
         std::vector<int> m_PassedPoints;

@@ -47,7 +47,7 @@ namespace Thane {
 
     // Straight from where it is now, so what was pushed aside doesn't go back first.
     // The last step may be a tiny bit longer, or a rounding would need a step of its own
-    Vec3f StraightMove::FindNextPlace(const Vec3f& place, float dt) {
+    std::optional<Vec3f> StraightMove::FindNextPlace(const Vec3f& place, float dt) {
         const float left = GetDistanceLeft(place), step = m_Speed * dt;
         if (!m_WholeDistance)
             m_WholeDistance = left;
