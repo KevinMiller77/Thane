@@ -17,6 +17,7 @@
 #include <Scene/SceneAsset.h>
 #include <Tables/DataTable.h>
 #include <Text/TextTable.h>
+#include <UI/UIStyle.h>
 
 namespace Thane {
     void AssetTypes::RegisterEngineTypes() {
@@ -45,5 +46,7 @@ namespace Thane {
         Register<TextTable>();
         Register<DataTable>();
         Register<Dialogue>();
+
+        Register<UIStyle>();
     }
 }

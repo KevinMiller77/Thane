@@ -1,0 +1,170 @@
+#include "UIStyle.h"
+
+#include <algorithm>
+#include <utility>
+
+#include <yaml-cpp/yaml.h>
+
+#include <Core/ThaneCommon.h>
+#include <Storage/FieldsYAML.h>
+#include <Utils/Logging.h>
+
+namespace Thane {
+    Str( Looks );
+    LogStr( OnLine, " (line " );
+
+    // Never the same twice, also not in another style. So a widget sees that its style was swapped or changed
+    uint64_t UIStyle::MakeRevision() {
+        static uint64_t s_Last = 0;
+        return ++s_Last;
+    }
+
+    static void ReportNameless(const std::string& style, const std::string& line = {}) {
+        LOG_ERR("[UI] A look of %s has no name%s, so it isn't used. Name it after a widget, such as Button or Button.Danger\n", style.c_str(), line.c_str());
+    }
+
+    void UIStyle::SetLook(const std::string& name, const Look& look) {
+        if (name.empty()) {
+            ReportNameless(GetCodeNameOrID());
+            return;
+        }
+
+        m_Looks[name] = look;
+        m_Revision = MakeRevision();
+        MarkDirty();
+    }
+
+    // Button.Danger, then Button, then the type
+    static std::vector<std::string> ListNames(const std::string& name, const std::string& typeName) {
+        std::vector<std::string> names;
+        for (size_t end = name.size(); end != std::string::npos && end > 0; end = name.rfind('.', end - 1))
+            names.push_back(name.substr(0, end));
+
+        names.push_back(typeName);
+        return names;
+    }
+
+    struct NamedPart {
+        const LookPart* Part = nullptr;
+        size_t Name = 0;
+    };
+
+    // The first color wins. One without a sprite of its own name is meant for a plain box, so it doesn't tint the sprite of a name before it
+    static void TakeColor(Paint& combined, const std::vector<NamedPart>& parts, Paint LookPart::* paint) {
+        const auto hasSprite = [&](const NamedPart& part) {
+            const Ref<Sprite>& sprite = (part.Part->*paint).Sprite.Get();
+            return sprite && !sprite->CouldNotBeLoaded();
+        };
+
+        combined.Color.reset();
+        const auto shown = std::find_if(parts.begin(), parts.end(), hasSprite);
+        for (auto part = parts.begin(); part != parts.end(); part++) {
+            const bool isForSprite = std::any_of(part, parts.end(), [&](const NamedPart& weaker) { return weaker.Name == part->Name && hasSprite(weaker); });
+            const bool canBeUsed = isForSprite || shown == parts.end() || part->Name < shown->Name;
+            const std::optional<Vec4f>& color = (part->Part->*paint).Color;
+            if (!color || !canBeUsed)
+                continue;
+
+            combined.Color = color;
+            combined.IsColorWithoutSprite = !isForSprite;
+            return;
+        }
+    }
+
+    // The state counts first, then the name, then the style. So Button.Focused comes before Button.Danger, and a red button still shows that it has the focus
+    LookPart UIStyle::CombineLooks(const std::vector<Ref<UIStyle>>& styles, const std::string& name, const std::string& typeName, LookPart Look::* state) {
+        std::vector<NamedPart> inState, usual;
+        const std::vector<std::string> names = ListNames(name, typeName);
+        for (size_t i = 0; i < names.size(); i++) {
+            for (const Ref<UIStyle>& style : styles) {
+                const auto found = style->m_Looks.find(names[i]);
+                if (found == style->m_Looks.end())
+                    continue;
+
+                usual.push_back({ &found->second, i });
+                if (state)
+                    inState.push_back({ &(found->second.*state), i });
+            }
+        }
+
+        std::vector<NamedPart> parts = std::move(inState);
+        parts.insert(parts.end(), usual.begin(), usual.end());
+
+        LookPart combined;
+        for (const NamedPart& part : parts)
+            combined.TakeMissingFrom(*part.Part);
+
+        TakeColor(combined.Back, parts, &LookPart::Back);
+        TakeColor(combined.Fill, parts, &LookPart::Fill);
+
+        return combined;
+    }
+
+    static YAML::Node LeaveOutUnset(const YAML::Node& saved) {
+        if (!saved.IsMap())
+            return saved;
+
+        YAML::Node set(YAML::NodeType::Map);
+        for (const auto& field : saved) {
+            const YAML::Node value = LeaveOutUnset(field.second);
+            const bool isUnset = value.IsNull() || (value.IsMap() && value.size() == 0);
+            if (!isUnset)
+                set[field.first] = value;
+        }
+
+        return set;
+    }
+
+    void UIStyle::Serialize(YAML::Node& data) const {
+        YAML::Node looks(YAML::NodeType::Map);
+        for (const auto& [name, look] : m_Looks)
+            looks[name] = LeaveOutUnset(SaveValue(look));
+
+        data[Str::Looks] = looks;
+    }
+
+    bool UIStyle::Deserialize(const YAML::Node& data, uint32_t version) {
+        const std::string file = GetFilePath().empty() ? std::string(TypeName) : GetFilePath().stem().u8string();
+
+        ReportUnknownFieldsScope scope;
+        ReportUnknownFields(data, file, { Str::Looks }, {});
+        const YAML::Node looks = data[Str::Looks];
+        if (looks && !looks.IsNull() && !looks.IsMap())
+            return false;
+
+        m_Looks.clear();
+        m_Revision = MakeRevision();
+
+        for (const auto& saved : looks)
+            LoadLook(saved.first, saved.second, file);
+
+        return true;
+    }
+
+    // One that can't be read loses only itself. A name with nothing after it is a look that sets nothing
+    void UIStyle::LoadLook(const YAML::Node& savedName, const YAML::Node& saved, const std::string& file) {
+        const std::string name = savedName.IsScalar() ? savedName.Scalar() : std::string();
+        auto writeLine = [](const YAML::Mark& mark) { return LogStr::OnLine + std::to_string(mark.line + 1) + ")"; };
+        if (name.empty()) {
+            ReportNameless(file, writeLine(savedName.Mark()));
+            return;
+        }
+
+        if (m_Looks.contains(name)) {
+            LOG_ERR("[UI] %s has two looks with the name %s, so the second one%s isn't used\n", file.c_str(), name.c_str(), writeLine(savedName.Mark()).c_str());
+            return;
+        }
+
+        LoadedFieldScope place(file, name);
+        try {
+            Look look;
+            if (!saved.IsNull())
+                LoadValue(LeaveOutUnset(saved), look);
+
+            m_Looks[name] = look;
+        } catch (const YAML::Exception& error) {
+            const bool hasLine = error.mark.line > 0;
+            LOG_ERR("[UI] The look %s of %s can't be read, so it isn't used. %s%s\n", name.c_str(), file.c_str(), error.msg.c_str(), writeLine(hasLine ? error.mark : savedName.Mark()).c_str());
+        }
+    }
+}

@@ -108,6 +108,7 @@
 #include <UI/Column.h>
 #include <UI/Grid.h>
 #include <UI/Live.h>
+#include <UI/Look.h>
 #include <UI/Panel.h>
 #include <UI/Place.h>
 #include <UI/Row.h>
@@ -115,6 +116,7 @@
 #include <UI/Size.h>
 #include <UI/Space.h>
 #include <UI/UISettings.h>
+#include <UI/UIStyle.h>
 #include <UI/Widget.h>
 
 #include <Animation/Flipbook.h>
