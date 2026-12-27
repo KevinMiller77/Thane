@@ -63,6 +63,7 @@ namespace Thane {
         void MakeAgain();
         void MakeMissing(const std::vector<size_t>& needed);
         ListItem* MakeForKeys(size_t index);
+        void DeleteAtOnce(ListItem& item);
         void SortItems();
         void TellFocus();
 

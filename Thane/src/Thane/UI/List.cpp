@@ -241,7 +241,7 @@ namespace Thane {
         }
     }
 
-    // Nothing if that item can't have the focus. One that is off goes at once, because there may be many of them. The other gets its place, because the next key may come before a layout
+    // Nothing if that item can't have the focus or can't be seen, such as one that is only a gap. Such a one goes at once, because there may be many of them. The other gets its place, because the next key may come before a layout
     ListItem* List::MakeForKeys(size_t index) {
         const bool wasThere = FindItem(index) != nullptr;
         MakeMissing({ index });
@@ -249,15 +249,27 @@ namespace Thane {
             made->UpdateNewValues();
 
         ListItem* item = FindItem(index);
-        const bool canHave = item && ScreenFocus::CanHave(*item);
-        if (canHave)
+        if (!item)
+            return nullptr;
+
+        if (ScreenFocus::CanHave(*item)) {
             PlaceItem(*item);
-        if (item && !canHave && !wasThere) {
-            item->Remove();
-            std::erase_if(m_Children, [&](const Scope<Widget>& child) { return child.get() == item; });
+            if (item->IsSeen())
+                return item;
         }
 
-        return canHave ? item : nullptr;
+        if (!wasThere)
+            DeleteAtOnce(*item);
+
+        return nullptr;
+    }
+
+    // Out of the list first, because what it holds may look for others there while it is deleted
+    void List::DeleteAtOnce(ListItem& item) {
+        item.Remove();
+        const auto place = std::find_if(m_Children.begin(), m_Children.end(), [&](const Scope<Widget>& child) { return child.get() == &item; });
+        const Scope<Widget> gone = std::move(*place);
+        m_Children.erase(place);
     }
 
     // The next one may not exist yet, or be off, so the game is asked for each on the way. Without one to start after, from the beginning or from the end. A list in which all are off notes that, or it would ask for all of them in every frame

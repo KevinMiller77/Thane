@@ -261,6 +261,53 @@ TEST_SUITE("Scrolling by keys") {
         CHECK(game.GetScrolled() == before + 60.0f);
     }
 
+    TEST_CASE("Up in a text below a list scrolls back step by step, and only then goes on in the list") {
+        LongMenu game(0);
+        List& levels = game.Inside.Add<List>();
+        levels.Count = 3;
+        levels.ShowItem = [](Row& row, size_t) { row.Height = 20.0f; };
+        std::vector<size_t> focused;
+        levels.OnFocus = [&](size_t index) { focused.push_back(index); };
+        game.Inside.Add<Block>(Vec2f(200.0f, 600.0f));
+        game.Area.WheelStep = 60.0f;
+        game.RunFrame(2);
+        for (int i = 0; i < 6; i++)
+            game.PressKey(KeyCode::Down);
+        CHECK(game.GetScrolled() == 180.0f);
+
+        for (float scrolled : { 120.0f, 60.0f, 0.0f }) {
+            game.PressKey(KeyCode::Up);
+            CHECK(game.GetScrolled() == scrolled);
+        }
+        CHECK(focused == std::vector<size_t> { 0, 1, 2 });
+        game.PressKey(KeyCode::Up);
+        CHECK(focused.back() == 1);
+    }
+
+    TEST_CASE("Once keys have reached a button, one that is pushed out of view is shown first again") {
+        LongMenu game(0);
+        Block& above = game.Inside.Add<Block>(Vec2f(200.0f, 0.0f));
+        game.AddButton(game.Inside, "First");
+        game.AddButton(game.Inside, "Second");
+        game.Inside.Add<Block>(Vec2f(200.0f, 600.0f));
+        game.Area.WheelStep = 60.0f;
+        game.RunFrame();
+        for (int i = 0; i < 5; i++)
+            game.PressKey(KeyCode::Down);
+        CHECK(game.GetFocused() == "Second");
+        CHECK(game.GetScrolled() == 180.0f);
+        for (int i = 0; i < 4; i++)
+            game.PressKey(KeyCode::Up);
+        REQUIRE(game.GetFocused() == "First");
+        CHECK(game.GetScrolled() == 0.0f);
+
+        above.Content.Y = 500.0f;
+        game.RunFrame(2);
+        CHECK(game.PressAndFind(KeyCode::Down) == "First");
+        CHECK(game.GetScrolled() == 430.0f);
+        CHECK(game.PressAndFind(KeyCode::Down) == "Second");
+    }
+
     TEST_CASE("In a scroll inside another one, what is cut off there isn't reached") {
         LongMenu game(0);
         game.Area.Height = 300.0f;

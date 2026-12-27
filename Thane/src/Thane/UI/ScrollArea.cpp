@@ -208,8 +208,9 @@ namespace Thane {
         return ScrollBy(Vec2f(stick.X, -stick.Y) * (StickSpeed * seconds));
     }
 
-    // As little as needed. The box is from the last layout, and it says how far that one moves. One that is too big shows its start
+    // As little as needed. The box is from the last layout, and it says how far that one moves. One that is too big shows its start. What is shown now wasn't scrolled away by keys any more
     Vec2f ScrollArea::ScrollTo(const AABB2D& box) {
+        m_ScrolledBy = ScrolledBy::Others;
         const Vec2f view = GetViewSize(), size = box.GetSize();
         const Vec2f start = Vec2f(box.Min.X - m_View.Min.X, m_View.Max.Y - box.Max.Y) + m_ScrolledWhenPlaced;
         Vec2f wanted = m_Scrolled;

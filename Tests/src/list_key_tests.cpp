@@ -157,6 +157,87 @@ TEST_SUITE("List by keys") {
         CHECK(game.IsBackFocused());
     }
 
+    TEST_CASE("At the last one that isn't off, a held arrow asks for the others once, and again when it is pressed again") {
+        SavesMenu game;
+        game.TurnOff(2, 999);
+        game.Back.IsEnabled = false;
+        game.PressKey(KeyCode::Down);
+        int asked = 0;
+        const auto showItem = game.Saves.ShowItem;
+        game.Saves.ShowItem = [&, showItem](Row& row, size_t index) {
+            showItem(row, index);
+            asked += index == 999;
+        };
+        game.HoldKey(KeyCode::Down);
+        game.RunFrame(120);
+        CHECK(game.Focused == std::vector<size_t> { 0, 1 });
+        CHECK(asked == 1);
+        game.LetGoOfKey(KeyCode::Down);
+        game.PressKey(KeyCode::Down);
+        CHECK(asked == 2);
+    }
+
+    TEST_CASE("Arrows get past an item that can't be seen, there and back") {
+        SavesMenu game;
+        const auto showItem = game.Saves.ShowItem;
+        bool isHidden = false;
+        SUBCASE("A gap") {}
+        SUBCASE("Hidden, but to be reached when it is off") { isHidden = true; }
+        game.Saves.ShowItem = [&, showItem](Row& row, size_t index) {
+            showItem(row, index);
+            if (index != 4)
+                return;
+
+            row.Opacity = isHidden ? 1.0f : 0.0f;
+            row.IsShown = !isHidden;
+            row.CanFocusWhenOff = isHidden;
+        };
+        game.Saves.Refresh();
+        game.RunFrame();
+        game.PressKey(KeyCode::Down, 5);
+        CHECK(game.Focused == std::vector<size_t> { 0, 1, 2, 3, 5 });
+        game.PressKey(KeyCode::Up);
+        CHECK(game.Focused.back() == 3);
+    }
+
+    TEST_CASE("What is in an item that is off may look for others while it goes") {
+        struct Badge : Widget {
+            ~Badge() override {
+                if (IsAsking)
+                    CHECK(Menu->Get<Button>("Back").GetName() == "Back");
+            }
+
+            Screen* Menu = nullptr;
+            bool IsAsking = false;
+        };
+        SavesMenu game;
+        game.TurnOff(5, 30);
+        game.PressKey(KeyCode::Down, 5);
+        const auto showItem = game.Saves.ShowItem;
+        game.Saves.ShowItem = [&, showItem](Row& row, size_t index) {
+            showItem(row, index);
+            Badge& badge = row.Add<Badge>();
+            badge.Menu = &game.Menu;
+            badge.IsAsking = index == 20;
+        };
+        game.PressKey(KeyCode::Down);
+        CHECK(game.Focused.back() == 31);
+    }
+
+    TEST_CASE("The game may remove what is below the list while a key asks for the next item") {
+        SavesMenu game;
+        game.TurnOff(5, 999);
+        game.PressKey(KeyCode::Down, 5);
+        const auto showItem = game.Saves.ShowItem;
+        game.Saves.ShowItem = [&, showItem](Row& row, size_t index) {
+            showItem(row, index);
+            if (index == 50)
+                game.Back.Remove();
+        };
+        game.HoldKey(KeyCode::Down);
+        CHECK(game.Focused.back() == 4);
+    }
+
     TEST_CASE("In a list as high as all its items in a scroll, the next one is reached too, and not what is below the list") {
         SavesMenu game;
         game.TurnOff(5, 30);

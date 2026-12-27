@@ -56,8 +56,9 @@ namespace Thane {
         static bool IsPassedByKeys(const Widget& widget);
         bool Show();
         std::vector<Widget*> FindReachable(const std::vector<Widget*>& all) const;
-        void GoThatWay(Side side);
-        void Enter(Widget* found, const std::vector<Widget*>& all, Side side);
+        ScrollArea* FindFirstArea(Side side) const;
+        bool GoThatWay(Side side);
+        bool Enter(Widget* found, const std::vector<Widget*>& all, Side side);
 
         Widget* FindTabs(const std::vector<Widget*>& all) const;
         static Widget* FindEndIn(ScrollArea& area, bool isFirst, Widget* found);
@@ -65,7 +66,7 @@ namespace Thane {
 
         bool HasKeys() const;
         bool ShowsAlready(bool onlyGoesOn);
-        void Give(Widget* widget);
+        bool Give(Widget* widget);
 
         Screen& m_Screen;
 

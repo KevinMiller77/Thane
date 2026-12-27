@@ -203,14 +203,26 @@ namespace Thane {
         return isPassed;
     }
 
-    // In an area what is in it comes first. A list knows its next item, however many are off on the way. Any other scrolls to its end before it is left or goes around, so also words at the end can be read. One that isn't straight ahead comes last, for the holes in a grid
-    void ScreenFocus::GoThatWay(Side side) {
+    // The innermost one. But if keys have read on past the focus in one further out, that one scrolls back first, and a list in it isn't asked before
+    ScrollArea* ScreenFocus::FindFirstArea(Side side) const {
+        ScrollArea* first = FindAreaAround(*m_Focused);
+        for (ScrollArea* area = first; area; area = FindAreaAround(*area)) {
+            const bool scrollsThatWay = area->ScrollsForKeys() && area->ScrollsAlong(FocusWay::IsSideways(side) ? 0 : 1);
+            if (scrollsThatWay && FocusWay::IsPastView(m_Focused->m_Box, area->GetView(), side))
+                first = area;
+        }
+
+        return first;
+    }
+
+    // False if there is nothing that way. In an area what is in it comes first. A list knows its next item, however many are off on the way. Any other scrolls to its end before it is left or goes around, so also words at the end can be read. One that isn't straight ahead comes last, for the holes in a grid
+    bool ScreenFocus::GoThatWay(Side side) {
         const std::vector<Widget*> all = ListAll();
         if (Widget* named = FindNamed(side, all))
             return Give(named);
 
         const std::vector<Widget*> reachable = FindReachable(all);
-        for (ScrollArea* area = FindAreaAround(*m_Focused); area; area = FindAreaAround(*area)) {
+        for (ScrollArea* area = FindFirstArea(side); area; area = FindAreaAround(*area)) {
             if (!area->ScrollsAlong(FocusWay::IsSideways(side) ? 0 : 1))
                 continue;
 
@@ -225,12 +237,12 @@ namespace Thane {
             if (next && !FocusWay::IsPastView(m_Focused->m_Box, area->GetView(), side))
                 return Enter(next, all, side);
             if (area->ScrollsForKeys() && area->ScrollByKeys(FocusWay::GetScrollWay(side)))
-                return;
+                return true;
 
             if (area->GoesAround && !FocusWay::IsSideways(side))
                 around = FindEndIn(*area, side == Side::Bottom, around);
             if (!m_Focused)
-                return;
+                return false;
             if (around && around != m_Focused)
                 return Enter(around, all, side);
         }
@@ -242,12 +254,12 @@ namespace Thane {
         ScrollArea* entered = around && !FocusWay::IsSideways(side) ? FindAreaAround(*around) : nullptr;
         if (entered && !IsInside(*m_Focused, *entered))
             around = FindEndIn(*entered, side == Side::Bottom, around);
-        if (m_Focused)
-            Enter(around ? around : FindNearestThatWay(m_Focused->m_Box, side, reachable), all, side);
+
+        return m_Focused && Enter(around ? around : FindNearestThatWay(m_Focused->m_Box, side, reachable), all, side);
     }
 
     // An area stands for what is in it, and leads to the nearest of that. A list that stands for its items is asked from the side the key comes from. If all are off, it is as if it weren't there
-    void ScreenFocus::Enter(Widget* found, const std::vector<Widget*>& all, Side side) {
+    bool ScreenFocus::Enter(Widget* found, const std::vector<Widget*>& all, Side side) {
         const std::vector<Widget*> inside = dynamic_cast<const ScrollArea*>(found) ? FindInside(*found, all) : std::vector<Widget*>();
         if (!inside.empty())
             found = FindNearest(inside);
@@ -255,9 +267,9 @@ namespace Thane {
         ScrollArea* list = dynamic_cast<ScrollArea*>(found);
         Widget* item = list ? list->FindInOrder(nullptr, side != Side::Top) : found;
         if (item || !list)
-            Give(item);
-        else if (m_Focused)
-            GoThatWay(side);
+            return Give(item);
+
+        return m_Focused && GoThatWay(side);
     }
 
     // True if something had to scroll for it. The boxes are those of the last layout, so each area tells the next one how far it moves
@@ -435,17 +447,19 @@ namespace Thane {
         return false;
     }
 
-    // The game may have closed the screen or removed the widget while it was asked for items on the way
-    void ScreenFocus::Give(Widget* widget) {
+    // False if it has it already or there is none. The game may have closed the screen or removed the widget while it was asked for items on the way
+    bool ScreenFocus::Give(Widget* widget) {
         if (!widget || !widget->m_Screen || widget == m_Focused)
-            return;
+            return false;
 
         Remember(*widget);
         Show();
         widget->PlaySoundOf(&Look::Focused);
+
+        return true;
     }
 
-    // One press does one thing until it is let go, also if that was only to show the focus. The widget is asked first, because a slider changes by it. While the key that led to it is still held it doesn't, or the volume would jump
+    // One press does one thing until it is let go, also if that was only to show the focus. At the end it does nothing more either, or a list would be asked for all that is off at each repeat. The widget is asked first, because a slider changes by it. While the key that led to it is still held it doesn't, or the volume would jump
     void ScreenFocus::Move(Side side) {
         const bool isUsedUp = HeldKey::GetUse() == KeyUse::Presses || HeldKey::GetUse() == KeyUse::NothingMore;
         if (isUsedUp)
@@ -468,8 +482,8 @@ namespace Thane {
         }
 
         HeldKey::UseFor(KeyUse::GoesThatWay);
-        if (m_Focused)
-            GoThatWay(side);
+        if (m_Focused && !GoThatWay(side))
+            HeldKey::EndUse();
     }
 
     // The next page of the tabs, wherever the focus is, or without tabs the next widget

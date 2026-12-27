@@ -189,7 +189,7 @@ TEST_SUITE("The next one that way") {
     }
 
     TEST_CASE("Of buttons as wide as their words, left and right never lead to another row, also when it goes around") {
-        FocusedPage page;
+        WayPage page;
         Column& menu = page.Window.Add<Column>();
         SUBCASE("With a gap") { menu.Gap = 10.0f; }
         SUBCASE("Without one") {}
@@ -199,16 +199,10 @@ TEST_SUITE("The next one that way") {
         menu.Add<Button>("Exit").SetName("Narrow");
         page.RunFrame();
 
-        ScreenFocus& focus = page.Window.GetFocus();
-        focus.Move(Side::Bottom);
-        for (Side side : { Side::Left, Side::Right }) {
-            focus.Move(side);
-            CHECK(page.GetFocused() == "Narrow");
-        }
-        focus.Move(Side::Bottom);
-        CHECK(page.GetFocused() == "Wide");
-        focus.Move(Side::Right);
-        CHECK(page.GetFocused() == "Wide");
+        for (Side side : { Side::Bottom, Side::Left, Side::Right })
+            CHECK(page.Go(side) == "Narrow");
+        CHECK(page.Go(Side::Bottom) == "Wide");
+        CHECK(page.Go(Side::Right) == "Wide");
     }
 
     TEST_CASE("In a row of uneven heights that goes around, up and down stay on the same one") {
