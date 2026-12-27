@@ -238,6 +238,33 @@ TEST_SUITE("Looks") {
         CHECK(inside.GetBackColor() == s_Blue);
     }
 
+    TEST_CASE("The engine's own style comes last, also for a widget that is off") {
+        ErrorLog errors;
+        Screen screen;
+        Tag& tag = screen.Add<Tag>();
+        tag.Style = "Label";
+        screen.Update();
+        screen.LayOut({ 100.0f, 100.0f });
+        REQUIRE(tag.GetLook().TextSize);
+        REQUIRE(tag.GetLook().TextColor);
+        const Vec4f usual = *tag.GetLook().TextColor;
+
+        tag.IsEnabled = false;
+        screen.Update();
+        screen.LayOut({ 100.0f, 100.0f });
+        CHECK_FALSE(tag.GetLook().TextColor == usual);
+
+        Look red;
+        red.TextColor = s_Red;
+        screen.Style = CreateRef<UIStyle>();
+        screen.Style.Get()->SetLook("Label", red);
+        screen.Update();
+        screen.LayOut({ 100.0f, 100.0f });
+        CHECK(tag.GetLook().TextColor == s_Red);
+        CHECK(tag.GetLook().TextSize);
+        CHECK(errors.Errors.empty());
+    }
+
     TEST_CASE("A widget without a look and a game without a style are fine") {
         ErrorLog errors;
         Screen screen;

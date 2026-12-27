@@ -76,7 +76,9 @@ namespace Thane {
         UpdateLook(styles, true);
     }
 
-    void Screen::CheckLookName(const Widget& widget, const std::vector<Ref<UIStyle>>& styles) {
+    void Screen::CheckLookName(const Widget& widget, std::vector<Ref<UIStyle>> styles) {
+        styles.push_back(UIStyle::GetEngineStyle());
+
         const std::string& name = widget.Style;
         const bool isKnown = name.empty() || std::any_of(styles.begin(), styles.end(), [&](const Ref<UIStyle>& style) { return style->GetLooks().contains(name); });
         if (isKnown || !m_ReportedLooks.insert(name).second)

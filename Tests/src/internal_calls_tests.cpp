@@ -21,7 +21,9 @@ namespace {
     template<typename T> concept OpensTables      = requires { T::Forget(); } || requires { T::HasRowsOf(std::string()); } || requires { T::HaveMistakes(); } || requires { T::ReadAgain(); } || requires { T::ForgetOldRows(); } || requires { T::template FindCurrentID<KnownVariable>(std::string()); };
     template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires(T& values) { values.FindValue(std::string()); };
     template<typename T> concept OpensLayer       = requires(T& layer) { layer.RunUpdate(0.0f); };
+    template<typename T> concept OpensUIStyle     = requires { T::GetEngineStyle(); };
 
+    static_assert(!OpensUIStyle<UIStyle>);
     static_assert(!OpensActions<Actions>);
     static_assert(!OpensAppStates<AppStates>);
     static_assert(!OpensScenes<Scenes>);

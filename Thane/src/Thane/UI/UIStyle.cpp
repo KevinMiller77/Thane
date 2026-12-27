@@ -1,10 +1,13 @@
 #include "UIStyle.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <utility>
 
 #include <yaml-cpp/yaml.h>
 
+#include <Asset/AssetFile.h>
+#include <Core/EngineAssets.h>
 #include <Core/ThaneCommon.h>
 #include <Storage/FieldsYAML.h>
 #include <Utils/Logging.h>
@@ -12,6 +15,8 @@
 namespace Thane {
     Str( Looks );
     LogStr( OnLine, " (line " );
+
+    static constexpr char s_EngineStyle[] = "ui/Plain.thebble";
 
     // Never the same twice, also not in another style. So a widget sees that its style was swapped or changed
     uint64_t UIStyle::MakeRevision() {
@@ -32,6 +37,16 @@ namespace Thane {
         m_Looks[name] = look;
         m_Revision = MakeRevision();
         MarkDirty();
+    }
+
+    // What every widget falls back to, so a game without a style still shows something
+    const Ref<UIStyle>& UIStyle::GetEngineStyle() {
+        static const Ref<UIStyle> s_Style = [] {
+            const Ref<UIStyle> loaded = AssetFile::Load<UIStyle>(std::filesystem::u8path(EngineAssets::Path(s_EngineStyle)));
+            return loaded ? loaded : CreateRef<UIStyle>();
+        }();
+
+        return s_Style;
     }
 
     // Button.Danger, then Button, then the type

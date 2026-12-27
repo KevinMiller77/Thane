@@ -7,6 +7,7 @@
 
 #include <Asset/Asset.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 
 #include "Look.h"
 
@@ -25,6 +26,9 @@ namespace Thane {
 
         void Serialize(YAML::Node& data) const override;
         bool Deserialize(const YAML::Node& data, uint32_t version) override;
+
+    THANE_INTERNAL:
+        static const Ref<UIStyle>& GetEngineStyle();
 
     private:
         static uint64_t MakeRevision();

@@ -133,10 +133,15 @@ namespace Thane {
         }
     }
 
-    // The one in Style first, then that of its type, then that of the engine's widget it is made from
+    // The one in Style first, then that of its type, then that of the engine's widget it is made from. The engine's own style comes after all others
     LookPart Widget::FindLook(const std::vector<Ref<UIStyle>>& styles, LookPart Look::* state) const {
-        LookPart look = UIStyle::CombineLooks(styles, Style, std::string(m_TypeName), state);
-        look.TakeMissingFrom(UIStyle::CombineLooks(styles, {}, std::string(GetEngineTypeName()), state));
+        const std::string typeName(m_TypeName), engineTypeName(GetEngineTypeName());
+
+        LookPart look;
+        for (const std::vector<Ref<UIStyle>>& group : { styles, { UIStyle::GetEngineStyle() } }) {
+            look.TakeMissingFrom(UIStyle::CombineLooks(group, Style, typeName, state));
+            look.TakeMissingFrom(UIStyle::CombineLooks(group, {}, engineTypeName, state));
+        }
 
         return look;
     }

@@ -54,7 +54,7 @@ namespace Thane {
         void ReportNotFound(const std::string& name, const Widget* found, std::string_view wantedType);
 
         void UpdateLooks();
-        void CheckLookName(const Widget& widget, const std::vector<Ref<UIStyle>>& styles);
+        void CheckLookName(const Widget& widget, std::vector<Ref<UIStyle>> styles);
 
         std::vector<uint64_t> m_StyleRevisions;
         uint64_t m_StyleChanges = 1;

@@ -1,0 +1,12 @@
+Thebble: 1
+Type: UIStyle
+Id: 720f3734-e88c-4a89-ba8c-09cda26efc99
+CodeName: Plain
+TypeVersion: 1
+Data:
+  Looks:
+    Label:
+      TextSize: 32
+      TextColor: [1, 1, 1, 1]
+      Disabled:
+        TextColor: [1, 1, 1, 0.4]
