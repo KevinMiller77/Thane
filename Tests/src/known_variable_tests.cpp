@@ -70,6 +70,8 @@ TEST_SUITE("KnownVariable") {
         CHECK(Read("Spot") == Variables::Value(Vec3f(1.0f, 2.0f, 3.0f)));
 
         CHECK_FALSE(Read("Gld"));
+        CHECK(KnownVariables::GetDefaults().size() == 7);
+        CHECK(KnownVariables::GetDefaults().at(Str::Gold) == Variables::Value(3));
         CHECK(log.Errors.empty());
     }
 
@@ -116,6 +118,13 @@ TEST_SUITE("KnownVariable") {
             CHECK(Read("BestLap") == Variables::Value(70.0f));
         }
         CheckOnly(log, "The value Gold is a text, but it is listed as a whole number, so files read its default");
+    }
+
+    TEST_CASE("A game without a list has no known names, and that is no error") {
+        ErrorLog log;
+        CHECK(KnownVariables::GetDefaults().empty());
+        CHECK_FALSE(Read(Str::Gold));
+        CHECK(log.Errors.empty());
     }
 
     TEST_CASE("A stored number without a fraction is a whole one, and 1.5 is an error") {
@@ -343,6 +352,7 @@ TEST_SUITE("KnownVariable") {
 
             const bool hasDefault = row.find("Default: 1") != std::string::npos;
             CHECK(Read(Str::Gold).has_value() == hasDefault);
+            CHECK(KnownVariables::GetDefaults().at(Str::Gold).has_value() == hasDefault);
             CheckOnly(log, expected);
         }
     }

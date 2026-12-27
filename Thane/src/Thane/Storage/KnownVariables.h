@@ -10,6 +10,7 @@
 namespace Thane {
     class KnownVariables {
     public:
+        static std::map<std::string, std::optional<Variables::Value>> GetDefaults();
         static std::optional<Variables::Value> GetValue(const std::string& name, const std::string& scene);
         static void OnChange(const StorageHome& home, const std::string& name, const Variables::Value* before, const Variables::Value* now);
 

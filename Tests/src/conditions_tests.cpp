@@ -17,6 +17,8 @@ namespace {
         { "Spot", Vec3f(1.0f, 2.0f, 3.0f) }, { "Large", 16777217 }
     };
 
+    const std::map<std::string, std::optional<Variables::Value>> s_Known(s_Values.begin(), s_Values.end());
+
     Conditions Load(const std::string& text) {
         Conditions conditions;
         conditions.Load(YAML::Load(text));
@@ -40,11 +42,13 @@ TEST_SUITE("Conditions") {
                                   "Code: '!= \"\"'", "Place: [1, 2]", "Place: \"!= [1, 3]\"", "Spot: [1, 2, 3]", "Large: \"> 16777216\"", "Large: \"!= 16777216\"" }) {
             CAPTURE(text);
             CHECK(IsTrueInFile(text));
+            CHECK(Load(text).FindMistakes(s_Known).empty());
         }
 
         for (const char* text : { "Gold: 21", "Gold: \"> 20\"", "Gold: \"< 20\"", "Gold: \"!= 20\"", "Gold: \">= 21\"", "Gold: \"<= 19\"", "Gold: \"== 19\"", "Lap: \">= 2\"", "Lap: \"<= 1\"", "Spot: [1, 2, 4]", "Large: 16777216", "PitStop: true", "Job: open", "Code: '!= \"20\"'", "Place: [1, 3]" }) {
             CAPTURE(text);
             CHECK_FALSE(IsTrueInFile(text));
+            CHECK(Load(text).FindMistakes(s_Known).empty());
         }
     }
 
@@ -71,6 +75,46 @@ TEST_SUITE("Conditions") {
             CAPTURE(text);
             CHECK_FALSE(IsTrueInFile(text));
         }
+    }
+
+    TEST_CASE("Only what is needed is asked for") {
+        std::string asked;
+        const auto findValue = [&](const std::string& name) {
+            asked += name + " ";
+            return FindValue(name);
+        };
+
+        Load("[{ Gold: 3, Job: Open }, { PitStop: false }, { Lap: 1 }]").AreTrue(findValue);
+        CHECK(asked == "Gold PitStop ");
+    }
+
+    TEST_CASE("A mistake has its line and the closest name, and the others still count") {
+        const std::vector<std::pair<std::string, std::string>> mistakes = {
+            { "Gld: 20", "Gld isn't a known variable. Did you mean Gold?" },
+            { "Gld: \"!= 20\"", "Gld isn't a known variable" },
+            { "Gold: many", "Gold is a whole number, and can't be compared with a text" },
+            { "Gold: \"!= many\"", "Gold is a whole number, and can't be compared with a text" },
+            { "Gold: \"20\"", "Gold is a whole number, and can't be compared with a text" },
+            { "PitStop: 0", "PitStop is true or false, and can't be compared with a whole number" },
+            { "Job: \"> Done\"", "Job: only numbers can be greater or less" },
+            { "Place: \">= [1, 2]\"", "Place: only numbers can be greater or less" }
+        };
+
+        for (const auto& [text, expected] : mistakes) {
+            CAPTURE(text);
+            const Conditions conditions = Load("- Lap: 1.5\n- " + text);
+            const std::vector<ConditionMistake> found = conditions.FindMistakes(s_Known);
+            REQUIRE(found.size() == 1);
+            CHECK(found[0].Line == 2);
+            CHECK(found[0].Problem.find(expected) == 0);
+
+            CHECK(conditions.AreTrue(FindValue));
+            CHECK_FALSE(IsTrueInFile(text));
+        }
+    }
+
+    TEST_CASE("A known name whose kind nobody knows is no mistake") {
+        CHECK(Load("{ Gold: many, Gld: 3 }").FindMistakes({ { "Gold", std::nullopt } }).size() == 1);
     }
 
     TEST_CASE("What can't be read is an error, and what was there stays") {
@@ -124,6 +168,7 @@ TEST_SUITE("Conditions") {
             written << YAML::Flow << saved;
             CHECK(std::string(written.c_str()) == expected);
             CHECK(Load(written.c_str()).AreTrue(FindValue) == IsTrueInFile(text));
+            CHECK(Load(written.c_str()).FindMistakes(s_Known).size() == Load(text).FindMistakes(s_Known).size());
         }
     }
 }

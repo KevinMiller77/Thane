@@ -26,6 +26,18 @@ namespace Thane {
         return Tables::HasRowsOf(GetRowTypeName<KnownVariable>());
     }
 
+    // Without a value if it has no usable default
+    std::map<std::string, std::optional<Variables::Value>> KnownVariables::GetDefaults() {
+        std::map<std::string, std::optional<Variables::Value>> defaults;
+        if (!HasList())
+            return defaults;
+
+        for (const auto& [name, variable] : Tables::GetAll<KnownVariable>())
+            defaults[name] = variable.Default;
+
+        return defaults;
+    }
+
     // Null if it isn't listed
     const KnownVariable* KnownVariables::Find(const std::string& name) {
         const bool isListed = HasList() && Tables::Exists<KnownVariable>(name);

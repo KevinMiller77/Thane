@@ -5,8 +5,10 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include <Asset/FileMistakes.h>
 #include <Core/ThaneCommon.h>
 #include <Storage/VariablesYAML.h>
+#include <Utils/StringOps.h>
 #include <Utils/TextYAML.h>
 
 namespace Thane {
@@ -14,14 +16,18 @@ namespace Thane {
     static constexpr char s_Comment[] = " #";
     static constexpr char s_Quotes[] = "\"'";
 
-    LogStr( WrongForm, "conditions are a map such as { Gold: \">= 20\" }, or a list of them if one is enough" );
-    LogStr( NoName,    "the name of a variable is a word" );
-    LogStr( Twice,     " is there twice. In one map each name counts once" );
-    LogStr( NoValue,   " needs a value, such as 20, \">= 20\" or true" );
-    LogStr( NoTag,     "a ! in front of a whole condition isn't known. Not equal stands in front of the value, such as { PitStop: \"!= true\" }" );
-    LogStr( NoSign,    " begins with no known sign, such as >= or !=. A text that begins like that is written '== \"=a\"'" );
-    LogStr( CutOff,    " has a # in it, and what follows would be cut off. Put quotes around the text after the sign, such as '!= \"Team #1\"'" );
-    LogStr( NoQuotes,  " needs quotes around a value that begins with !, such as \"!= 20\"" );
+    LogStr( WrongForm,   "conditions are a map such as { Gold: \">= 20\" }, or a list of them if one is enough" );
+    LogStr( NoName,      "the name of a variable is a word" );
+    LogStr( Twice,       " is there twice. In one map each name counts once" );
+    LogStr( NoValue,     " needs a value, such as 20, \">= 20\" or true" );
+    LogStr( NoTag,       "a ! in front of a whole condition isn't known. Not equal stands in front of the value, such as { PitStop: \"!= true\" }" );
+    LogStr( NoSign,      " begins with no known sign, such as >= or !=. A text that begins like that is written '== \"=a\"'" );
+    LogStr( CutOff,      " has a # in it, and what follows would be cut off. Put quotes around the text after the sign, such as '!= \"Team #1\"'" );
+    LogStr( NoQuotes,    " needs quotes around a value that begins with !, such as \"!= 20\"" );
+    LogStr( Unknown,     " isn't a known variable" );
+    LogStr( Is,          " is " );
+    LogStr( ComparedTo,  ", and can't be compared with " );
+    LogStr( OnlyNumbers, ": only numbers can be greater or less" );
 
     static bool IsNumber(const Variables::Value& value) {
         return std::holds_alternative<int>(value) || std::holds_alternative<float>(value);
@@ -60,6 +66,28 @@ namespace Thane {
         return m_OneOf.empty() || std::any_of(m_OneOf.begin(), m_OneOf.end(), [&](const AllOf& all) {
             return std::all_of(all.begin(), all.end(), [&](const Condition& condition) { return IsConditionTrue(condition, findValue(condition.Name)); });
         });
+    }
+
+    // A known name without a value is one whose kind can't be told, so only its name is checked
+    std::vector<ConditionMistake> Conditions::FindMistakes(const std::map<std::string, std::optional<Variables::Value>>& valuesByKnownName) const {
+        std::vector<std::string> names;
+        for (const auto& [name, value] : valuesByKnownName)
+            names.push_back(name);
+
+        std::vector<ConditionMistake> mistakes;
+        for (const AllOf& all : m_OneOf) {
+            for (const Condition& condition : all) {
+                const auto known = valuesByKnownName.find(condition.Name);
+                if (known == valuesByKnownName.end())
+                    mistakes.push_back({ condition.Line, condition.Name + LogStr::Unknown + SuggestClosest(condition.Name, names) });
+                else if (known->second && !IsSameKind(*known->second, condition.Value))
+                    mistakes.push_back({ condition.Line, condition.Name + LogStr::Is + Variables::DescribeKind(*known->second) + LogStr::ComparedTo + Variables::DescribeKind(condition.Value) });
+                else if (AsksForOrder(condition.Op) && !IsNumber(condition.Value))
+                    mistakes.push_back({ condition.Line, condition.Name + LogStr::OnlyNumbers });
+            }
+        }
+
+        return mistakes;
     }
 
     // The longest sign, because > also begins >=
@@ -111,6 +139,7 @@ namespace Thane {
     static Condition LoadVariableCondition(const YAML::Node& name, const YAML::Node& saved) {
         Condition condition;
         condition.Name = ReadText(name);
+        condition.Line = GetLineInFile(name);
         if (condition.Name.empty())
             throw YAML::RepresentationException(name.Mark(), LogStr::NoName);
 
