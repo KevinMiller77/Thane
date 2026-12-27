@@ -83,6 +83,6 @@ namespace Demo {
 
         hero.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Capsule({ -0.2f, 0.15f }, { 0.2f, 0.15f }, 0.15f), CollisionTags::Body, Str::Feet });
         hero.AddComponent<MoverComponent2D>();
-        hero.AddComponent<NativeScriptComponent>().Bind<PlayerControl>();
+        hero.GetComponent<NativeScriptComponent>().Bind<PlayerControl>();
     }
 }

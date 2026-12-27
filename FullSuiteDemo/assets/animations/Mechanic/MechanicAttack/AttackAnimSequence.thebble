@@ -29,4 +29,6 @@ Data:
   Loop: false
   Notifies:
     - Frame: 4
+      Name: Swing
+    - Frame: 5
       Name: Hit

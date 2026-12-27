@@ -8,6 +8,7 @@ Demo.Hits:
   - Left
 Demo.Liftable:
   - FitsInChest
+  - Sound
 Demo.Openable:
   - Kind
   - IsOpen

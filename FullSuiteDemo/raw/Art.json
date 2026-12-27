@@ -23,7 +23,23 @@
           "from": "Closed",
           "to": "Open",
           "back": "Closing",
-          "speed": 14
+          "speed": 14,
+          "notifies": [
+            {
+              "frame": 2,
+              "name": "ChestLidLifts"
+            },
+            {
+              "frame": 6,
+              "name": "ChestLidStops"
+            }
+          ],
+          "backNotifies": [
+            {
+              "frame": 6,
+              "name": "ChestLidShuts"
+            }
+          ]
         }
       }
     },
@@ -41,7 +57,23 @@
           "from": "Closed",
           "to": "Open",
           "back": "Closing",
-          "speed": 14
+          "speed": 14,
+          "notifies": [
+            {
+              "frame": 2,
+              "name": "GateDoorsPart"
+            },
+            {
+              "frame": 6,
+              "name": "GateDoorsStop"
+            }
+          ],
+          "backNotifies": [
+            {
+              "frame": 5,
+              "name": "GateDoorsMeet"
+            }
+          ]
         }
       }
     },
@@ -62,7 +94,17 @@
         },
         "Walk": {
           "speed": 12,
-          "loop": true
+          "loop": true,
+          "notifies": [
+            {
+              "frame": 0,
+              "name": "Step"
+            },
+            {
+              "frame": 4,
+              "name": "Step"
+            }
+          ]
         },
         "Use": {
           "speed": 12,
@@ -74,6 +116,10 @@
           "notifies": [
             {
               "frame": 4,
+              "name": "Swing"
+            },
+            {
+              "frame": 5,
               "name": "Hit"
             }
           ]

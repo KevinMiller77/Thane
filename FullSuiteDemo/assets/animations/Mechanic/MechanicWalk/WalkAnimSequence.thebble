@@ -27,3 +27,8 @@ Data:
       FlipX: true
   FramesPerSecond: 12
   Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

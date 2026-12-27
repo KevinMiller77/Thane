@@ -10,3 +10,8 @@ Data:
       Flipbook: 3e7bc4a7-b4c0-44b9-b767-0589bd760522
   FramesPerSecond: 14
   Loop: false
+  Notifies:
+    - Frame: 2
+      Name: ChestLidLifts
+    - Frame: 6
+      Name: ChestLidStops

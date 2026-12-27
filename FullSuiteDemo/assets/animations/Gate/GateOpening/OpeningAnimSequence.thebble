@@ -10,3 +10,8 @@ Data:
       Flipbook: 9c959044-094c-4a29-bcfb-62baca659b00
   FramesPerSecond: 14
   Loop: false
+  Notifies:
+    - Frame: 2
+      Name: GateDoorsPart
+    - Frame: 6
+      Name: GateDoorsStop

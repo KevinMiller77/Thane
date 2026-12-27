@@ -2,6 +2,7 @@
 
 #include <carrying.h>
 #include <opening.h>
+#include <sounds.h>
 #include <walking.h>
 
 using namespace Thane;
@@ -9,6 +10,8 @@ using namespace Thane;
 namespace Demo {
     Str( MechanicStateMachine );
     Str( Camera               );
+
+    Str( Bottle );
 
     Str( Planks );
     Str( Ledge  );
@@ -79,6 +82,11 @@ namespace Demo {
         entity.SetParent(parent);
         Place(entity, place);
         entity.GetComponent<SpriteRendererComponent>().SortOffset = -2.0f;
+
+        if (parent.HasComponent<Openable>())
+            PlayPutDown(entity);
+        else
+            PlayPickUp(entity);
     }
 
     void ShowSprite(Entity entity, const std::string& sprite) {
@@ -95,9 +103,9 @@ namespace Demo {
         return thing;
     }
 
-    static Entity AddLiftable(Scene& scene, const std::string& name, const Vec2f& place) {
+    static Entity AddLiftable(Scene& scene, const std::string& name, const std::string& sound, const Vec2f& place) {
         Entity thing = AddThing(scene, name, name, place);
-        thing.AddComponent<Liftable>();
+        thing.AddComponent<Liftable>().Sound = sound;
 
         return thing;
     }
@@ -106,6 +114,7 @@ namespace Demo {
         Entity person = scene.CreateEntity(name);
         person.AddComponent<SpriteRendererComponent>(color);
         person.AddComponent<SpriteAnimatorComponent>(AssetManager::Load<AnimStateMachine>(Str::MechanicStateMachine));
+        person.AddComponent<NativeScriptComponent>().Bind<SoundOnNotify>();
         Place(person, place);
 
         return person;
@@ -150,12 +159,12 @@ namespace Demo {
         AddPerson(scene, Str::Friend, { 14.0f, 8.0f }, FriendColor);
 
         AddOpenable(scene, Str::Chest, Str::Chest, { 3.0f, 8.0f }).AddComponent<PersistentComponent>();
-        AddLiftable(scene, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
+        AddLiftable(scene, Str::Key, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
 
-        AddLiftable(scene, Str::RedPotion, { 3.0f, 4.2f }).AddComponent<PersistentComponent>();
-        AddLiftable(scene, Str::BluePotion, { 6.0f, 4.2f });
+        AddLiftable(scene, Str::RedPotion, Str::Bottle, { 3.0f, 4.2f }).AddComponent<PersistentComponent>();
+        AddLiftable(scene, Str::BluePotion, Str::Bottle, { 6.0f, 4.2f });
 
-        Entity barrel = AddLiftable(scene, Str::Barrel, { 11.5f, 4.2f });
+        Entity barrel = AddLiftable(scene, Str::Barrel, Str::Barrel, { 11.5f, 4.2f });
         barrel.GetComponent<Liftable>().FitsInChest = false;
         barrel.AddComponent<Hits>();
         barrel.AddComponent<PersistentComponent>();
@@ -166,7 +175,7 @@ namespace Demo {
         AddDoor(scene, Str::West, true, Str::Workshop);
         AddDoor(scene, Str::East, false, Str::BoilerRoom);
 
-        AddLiftable(scene, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
+        AddLiftable(scene, Str::Key, Str::Key, { 6.0f, 8.0f }).AddComponent<PersistentComponent>();
         AddOpenable(scene, Str::Gate, Str::Gate, { 10.0f, 8.0f }).AddComponent<PersistentComponent>();
     }
 

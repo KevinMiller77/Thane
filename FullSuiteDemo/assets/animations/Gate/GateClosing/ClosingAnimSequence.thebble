@@ -10,3 +10,6 @@ Data:
       Flipbook: d9e50704-e06a-4cdc-aa20-741ce275671b
   FramesPerSecond: 14
   Loop: false
+  Notifies:
+    - Frame: 5
+      Name: GateDoorsMeet

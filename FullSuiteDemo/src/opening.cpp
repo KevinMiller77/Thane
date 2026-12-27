@@ -1,6 +1,7 @@
 #include <opening.h>
 
 #include <places.h>
+#include <sounds.h>
 
 using namespace Thane;
 
@@ -60,7 +61,7 @@ namespace Demo {
         thing.AddComponent<SpriteColliderComponent>();
         thing.AddComponent<SpriteAnimatorComponent>(AssetManager::Load<AnimStateMachine>(kind + "StateMachine"));
         thing.AddComponent<Openable>().Kind = kind;
-        thing.AddComponent<NativeScriptComponent>().Bind<OpenAndClose>();
+        thing.AddComponent<NativeScriptComponent>().Bind<OpenAndClose>().Bind<SoundOnNotify>();
         Place(thing, place);
 
         return thing;

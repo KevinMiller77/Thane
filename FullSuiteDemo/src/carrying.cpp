@@ -5,10 +5,14 @@
 
 #include <opening.h>
 #include <places.h>
+#include <sounds.h>
+#include <walking.h>
 
 using namespace Thane;
 
 namespace Demo {
+    Str( PutDown );
+
     static constexpr float PickUpReach = 1.3f;
     static constexpr float PutDownDistance = 0.95f;
     static constexpr float PutDownRoom = 0.4f;
@@ -97,10 +101,25 @@ namespace Demo {
         thing.GetComponent<SpriteRendererComponent>().SortOffset = 0.0f;
         if (thing.HasComponent<SpriteColliderComponent>())
             thing.GetComponent<SpriteColliderComponent>().Enabled = true;
+
+        PlayPutDown(thing);
     }
 
     void RegisterCarrying() {
         RegisterTypes<Liftable>();
+    }
+
+    static void PlayLiftable(Entity thing, const std::string& what) {
+        if (thing.HasComponent<Liftable>() && !thing.GetComponent<Liftable>().Sound.empty())
+            PlaySound(thing.GetComponent<Liftable>().Sound + what);
+    }
+
+    void PlayPickUp(Entity thing) {
+        PlayLiftable(thing, Str::PickUp);
+    }
+
+    void PlayPutDown(Entity thing) {
+        PlayLiftable(thing, Str::PutDown);
     }
 
     void PickUpOrPutDown(Entity person) {

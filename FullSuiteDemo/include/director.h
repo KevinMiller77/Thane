@@ -8,6 +8,7 @@
 #include <Thane.h>
 #include <places.h>
 #include <save_files.h>
+#include <sounds.h>
 
 namespace Demo {
     Str( StartWalking );
@@ -109,6 +110,7 @@ namespace Demo {
         void ShowArrow(Thane::Scene& scene);
 
         Ref<Thane::ActionSet> m_ShowActions;
+        RoomSounds m_RoomSounds;
 
         std::vector<Step> m_Steps;
         size_t m_Current = 0;

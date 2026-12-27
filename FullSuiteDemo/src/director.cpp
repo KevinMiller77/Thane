@@ -19,6 +19,7 @@ namespace Demo {
     Str( ShowActionSet );
 
     static constexpr char ModeSetBy[] = "FULL_SUITE_DEMO";
+    static constexpr char HiddenSetBy[] = "THANE_DEBUG_BACKGROUND";
     static constexpr char ShowHelp[] = "{PauseShow} pause     {SkipStep} skip     {StartWalking} walk";
     static constexpr char PausedHelp[] = "PAUSED     {PauseShow} go on";
     static constexpr char WalkingHelp[] = "{Move} walk     {Attack} attack     {Use} open or close     {PickUp} pick up or put down     {ShowShapes} collision shapes     {HideLabels} labels";
@@ -48,6 +49,7 @@ namespace Demo {
         RegisterType<Hits>(Str::Hits);
         RegisterCarrying();
         RegisterOpening();
+        RegisterSounds();
         RegisterWalking();
 
         UseFade();
@@ -55,6 +57,8 @@ namespace Demo {
         const char* mode = std::getenv(ModeSetBy);
         m_IsFast = mode && mode == std::string(Str::fast);
         m_IsWalking = mode && mode == std::string(Str::walk);
+        SetSilent(m_IsFast || std::getenv(HiddenSetBy));
+
         m_ShowActions = AssetManager::Load<ActionSet>(Str::ShowActionSet);
         if (!m_IsWalking)
             Actions::Push(m_ShowActions);
@@ -69,6 +73,8 @@ namespace Demo {
 
     void Director::OnDetach() {
         Actions::Pop(m_ShowActions);
+        m_RoomSounds.Stop();
+        StopSounds();
     }
 
     void Director::UseFade() {
@@ -110,6 +116,7 @@ namespace Demo {
             m_Proofs.push_back({ proof, isTrue() });
             LOG_INF("[Demo] %s: %s\n", m_Proofs.back().IsTrue ? "YES" : "NO", proof.c_str());
             std::fflush(stdout);
+            PlaySound(m_Proofs.back().IsTrue ? Str::ShowYes : Str::ShowNo);
         });
     }
 
@@ -117,6 +124,8 @@ namespace Demo {
         Scene* scene = Scenes::GetCurrent();
         if (!scene)
             return;
+
+        m_RoomSounds.OnUpdate(ts);
 
         if (m_WantsToWalk)
             StopShow();
@@ -174,22 +183,27 @@ namespace Demo {
 
     void Director::OnEvent(const Triggered<Str::StartWalking>& action) {
         m_WantsToWalk = true;
+        PlaySound(Str::ShowClick);
     }
 
     void Director::OnEvent(const Triggered<Str::PauseShow>& action) {
         m_IsPaused = !m_IsPaused;
+        PlaySound(Str::ShowClick);
     }
 
     void Director::OnEvent(const Triggered<Str::SkipStep>& action) {
         m_IsSkipping = true;
+        PlaySound(Str::ShowClick);
     }
 
     void Director::OnEvent(const Triggered<Str::ShowShapes>& action) {
         ShapeOutlines::SetEnabled(!ShapeOutlines::IsEnabled());
+        PlaySound(Str::ShowClick);
     }
 
     void Director::OnEvent(const Triggered<Str::HideLabels>& action) {
         m_AreLabelsHidden = !m_AreLabelsHidden;
+        PlaySound(Str::ShowClick);
     }
 
     // The show may have left the hero inside a wall or with a full hand, so walking starts with a new game
