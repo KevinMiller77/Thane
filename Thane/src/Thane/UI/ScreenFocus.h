@@ -32,7 +32,7 @@ namespace Thane {
         static bool HasAnyInside(const Widget& widget);
         static Widget& FindOutermost(Widget& widget);
 
-        void SetActive(bool isActive);
+        void WaitUntilSeen() { m_IsUnseen = true; }
         void Refresh();
         void Remember(Widget& widget);
         Widget* Get() const { return m_Focused; }
@@ -90,6 +90,7 @@ namespace Thane {
         static Widget* FindEndIn(ScrollArea& area, bool isFirst, Widget* found);
         Widget* FindInOrder(bool isForward, const std::vector<Widget*>& all);
 
+        bool HasKeys() const;
         const Widget* FindHighlighted() const;
         bool ShowsAlready(bool onlyGoesOn);
         void Give(Widget* widget);
@@ -98,7 +99,6 @@ namespace Thane {
         inline static bool s_WasMouseLast = false;
 
         Screen& m_Screen;
-        bool m_IsActive = false;
 
         WidgetLink m_Focused;
         WidgetLink m_Pressed;

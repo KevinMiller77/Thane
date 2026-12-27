@@ -6,6 +6,8 @@
 #include <string>
 #include <utility>
 
+#include <Core/ScreenKeys.h>
+
 #include "Choice.h"
 #include "FocusWay.h"
 #include "Screen.h"
@@ -268,7 +270,7 @@ namespace Thane {
 
     // After a layout that began with another focus, such as that of a menu that has just opened
     bool ScreenFocus::ShowNew() {
-        return s_IsByKeys && m_IsActive && std::exchange(m_IsNew, false) && m_Focused && Show();
+        return s_IsByKeys && HasKeys() && std::exchange(m_IsNew, false) && m_Focused && Show();
     }
 
     bool ScreenFocus::ScrollFirstIn(Widget& widget, const Vec2f& stick, float seconds) {
@@ -393,13 +395,7 @@ namespace Thane {
         m_LastBox = widget.m_Box;
     }
 
-    // A screen that has just opened or come back shows its highlight only from now on
-    void ScreenFocus::SetActive(bool isActive) {
-        m_IsUnseen |= isActive && !m_IsActive;
-        m_IsActive = isActive;
-        if (!isActive)
-            LetGo();
-    }
+    bool ScreenFocus::HasKeys() const { return ScreenKeys::GetScreen() == &m_Screen; }
 
     // Also before the screen goes, while its widgets can still tell the game
     void ScreenFocus::LetGo() {
@@ -410,7 +406,7 @@ namespace Thane {
     // There is only one highlight, so on all other screens nothing has it
     bool ScreenFocus::IsHighlighted(const Widget& widget) const {
         if (s_IsByKeys)
-            return m_IsActive && m_Focused == &widget;
+            return m_Focused == &widget && HasKeys();
 
         Widget* pointed = m_Screen.GetMouse().GetPointed();
         return pointed && (pointed == &widget || &FindOutermost(*pointed) == &widget);
@@ -446,7 +442,7 @@ namespace Thane {
             return false;
 
         const bool canGoOn = onlyGoesOn && IsScrolledByKeys();
-        if (highlighted == m_Focused && !m_IsUnseen && m_IsActive && (canGoOn || IsInView(*m_Focused)))
+        if (highlighted == m_Focused && !m_IsUnseen && HasKeys() && (canGoOn || IsInView(*m_Focused)))
             return true;
 
         Show();

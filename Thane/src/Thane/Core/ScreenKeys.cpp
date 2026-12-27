@@ -26,9 +26,11 @@ namespace Thane {
     };
 
     struct ScreenKeysState {
-        std::optional<const AppState*> Owner;
-        bool CanGoBack = false;
+        WidgetLink Screen;
+
         Ref<ActionSet> Set;
+        const AppState* Owner = nullptr;
+        bool CanGoBack = false;
         Listener Actions;
 
         HeldSide Side;
@@ -73,7 +75,7 @@ namespace Thane {
 
     static bool IsForScreens(const ActionEvent& event) {
         static const std::set<std::string> s_Names = { Str::UIMove, Str::UIAccept, Str::UIBack, Str::UINext, Str::UIPrevious };
-        return s_ScreenKeys.Owner && (event.Moment != ActionMoment::Ongoing || event.Is(Str::UIMove)) && s_Names.contains(event.Name);
+        return s_ScreenKeys.Screen && (event.Moment != ActionMoment::Ongoing || event.Is(Str::UIMove)) && s_Names.contains(event.Name);
     }
 
     // A stick counts from the point where it is clearly on one side, which can be long after it began to move. From there the delay counts too
@@ -91,13 +93,13 @@ namespace Thane {
             focus.Move(*side);
     }
 
-    // The screen is looked for again each time, because the action before this one in the same frame may have closed it
+    // The screen is looked for again each time, because the action before this one in the same frame may have closed it. The next one gets keys only once it is laid out
     static void OnAction(const ActionEvent& event) {
         if (!IsForScreens(event))
             return;
 
         const std::optional<FocusedScreen> focused = FindFocusedScreen();
-        if (!focused || s_ScreenKeys.Owner != focused->Owner)
+        if (!focused || focused->Active.get() != ScreenKeys::GetScreen())
             return;
 
         ScreenFocus& focus = focused->Active->GetFocus();
@@ -132,31 +134,44 @@ namespace Thane {
 
     // While the stick is held, and not once for each moment, because it goes on as time does
     void ScreenKeys::Scroll(float seconds) {
-        if (!s_ScreenKeys.Owner)
-            return;
-
-        const Vec2f stick = Actions::GetAxis2D(Str::UIScroll);
+        const Vec2f stick = s_ScreenKeys.Screen ? Actions::GetAxis2D(Str::UIScroll) : Vec2f();
         const std::optional<FocusedScreen> focused = stick != Vec2f() ? FindFocusedScreen() : std::nullopt;
-        if (focused)
+        if (focused && focused->Active.get() == GetScreen())
             focused->Active->GetFocus().Scroll(stick, seconds);
     }
 
-    // For a state its own sets lie over the set UI, so what the game says there wins. In the scene the set lies over what drives the car
-    static void TurnOnFor(const std::optional<const AppState*>& owner, bool canGoBack) {
-        if (s_ScreenKeys.Owner)
-            Actions::RemoveFromGroup(*s_ScreenKeys.Owner, s_ScreenKeys.Set);
+    Screen* ScreenKeys::GetScreen() { return static_cast<Screen*>(s_ScreenKeys.Screen.Get()); }
 
-        const bool isNewOwner = s_ScreenKeys.Owner != owner;
-        s_ScreenKeys.Owner = owner;
-        s_ScreenKeys.CanGoBack = canGoBack;
-        if (!owner)
+    // The one that had them lets go of what is held, while it can still tell the game
+    void ScreenKeys::SetScreen(Screen* screen) {
+        Screen* before = GetScreen();
+        if (before == screen)
             return;
 
-        const bool isScene = *owner == nullptr;
+        s_ScreenKeys.Screen = screen;
+        if (before)
+            before->GetFocus().LetGo();
+        if (screen)
+            screen->GetFocus().WaitUntilSeen();
+    }
+
+    // Put in anew for each screen, because what is held then doesn't count in it before it was let go. For a state its own sets lie over the set UI, so what the game says there wins. In the scene the set lies over what drives the car
+    static void TurnOnFor(const std::optional<FocusedScreen>& focused, bool canGoBack) {
+        const bool isNewOwner = focused && (!s_ScreenKeys.Set || s_ScreenKeys.Owner != focused->Owner);
+        if (s_ScreenKeys.Set)
+            Actions::RemoveFromGroup(s_ScreenKeys.Owner, s_ScreenKeys.Set);
+
+        s_ScreenKeys.Set = nullptr;
+        s_ScreenKeys.CanGoBack = canGoBack;
+        if (!focused)
+            return;
+
+        const bool isScene = !focused->Owner;
+        s_ScreenKeys.Owner = focused->Owner;
         s_ScreenKeys.Set = canGoBack ? UIActions::FindSet() : UIActions::FindSetWithoutBack();
         s_ScreenKeys.RepeatDelay = FindRepeatDelay(*s_ScreenKeys.Set);
         s_ScreenKeys.Side = {};
-        Actions::AddToGroup(*owner, s_ScreenKeys.Set, isScene);
+        Actions::AddToGroup(focused->Owner, s_ScreenKeys.Set, isScene);
 
         if (!s_ScreenKeys.Actions.IsListening())
             s_ScreenKeys.Actions = Events::Listen<ActionEvent>(OnAction);
@@ -201,29 +216,24 @@ namespace Thane {
     // After each layout. The highest state with something to choose gets the keys, and one of its screens the highlight
     void ScreenKeys::Refresh() {
         const std::optional<FocusedScreen> focused = FindFocusedScreen();
-        std::vector<Ref<Screen>> screens;
+        Screen* screen = focused ? focused->Active.get() : nullptr;
+        const bool canGoBack = screen && screen->OnBack;
+        const bool hasSet = s_ScreenKeys.Set != nullptr, needsSet = screen != nullptr;
+        if (screen != GetScreen() || hasSet != needsSet || canGoBack != s_ScreenKeys.CanGoBack)
+            TurnOnFor(focused, canGoBack);
+        SetScreen(screen);
+
         for (const AppStates::ScreensInOrder& one : AppStates::ListScreensFromTop()) {
-            const std::vector<Ref<Screen>> added = one.Screens->GetFromBack();
-            screens.insert(screens.end(), added.begin(), added.end());
+            for (const Ref<Screen>& other : one.Screens->GetFromBack())
+                other->ShowNewFocus();
         }
-
-        for (const Ref<Screen>& screen : screens)
-            screen->GetFocus().SetActive(focused && screen == focused->Active);
-
-        const std::optional<const AppState*> owner = focused ? std::optional(focused->Owner) : std::nullopt;
-        const bool canGoBack = focused && focused->Active->OnBack;
-        if (owner != s_ScreenKeys.Owner || canGoBack != s_ScreenKeys.CanGoBack)
-            TurnOnFor(owner, canGoBack);
-
-        for (const Ref<Screen>& screen : screens)
-            screen->ShowNewFocus();
     }
 
     // Its action sets go with it, and another state may get the same address
     void ScreenKeys::Forget(const AppState* state) {
         s_ScreenKeys.SecondsTrapped.erase(state);
         if (s_ScreenKeys.Owner == state)
-            s_ScreenKeys.Owner.reset();
+            s_ScreenKeys.Set = nullptr;
     }
 
     void ScreenKeys::Reset() {

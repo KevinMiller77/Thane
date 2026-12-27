@@ -4,16 +4,17 @@
 #include <utility>
 
 #include <Thane.h>
+#include <Core/ScreenKeys.h>
 
 #include "clicked_page.h"
 
 struct FocusedPage : ClickedPage {
     FocusedPage() {
         Thane::ScreenFocus::UseKeys();
-        Window.GetFocus().SetActive(true);
+        Thane::ScreenKeys::SetScreen(&Window);
     }
 
-    ~FocusedPage() { Thane::ScreenFocus::UseMouse(); }
+    ~FocusedPage() { Thane::ScreenKeys::Reset(); }
 
     void RunFrame() {
         const bool isFirst = !std::exchange(m_HasRun, true);

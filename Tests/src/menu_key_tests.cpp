@@ -111,6 +111,25 @@ TEST_SUITE("Keys in menus") {
         CHECK(game.HasHighlight(screen, "Low"));
     }
 
+    TEST_CASE("What is held when another screen of the same menu gets the keys counts there only after it was let go") {
+        TwoButtons game;
+        game.PressKey(KeyCode::Down);
+        game.HoldKey(KeyCode::Down);
+        Screen& question = game.Page->AddScreen("Question");
+        MenuPage::AddButton(question, "Yes", 100.0f);
+        MenuPage::AddButton(question, "No", 0.0f);
+        game.RunFrame(60);
+        CHECK(game.HasHighlight(question, "Yes"));
+        game.LetGoOfKey(KeyCode::Down);
+        game.PressKey(KeyCode::Down);
+        CHECK(game.HasHighlight(question, "No"));
+
+        game.HoldKey(KeyCode::Up);
+        question.Close();
+        game.RunFrame(60);
+        CHECK(game.HasHighlight(game.Menu, "Low"));
+    }
+
     TEST_CASE("Mouse and keys in turn, as the window tells them") {
         TwoButtons game;
         game.PressKey(KeyCode::Down);
