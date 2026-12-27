@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <limits>
 #include <string>
 #include <utility>
 
@@ -50,6 +51,36 @@ TEST_SUITE("Text") {
         CHECK(Text("{Lap:1} {Lap:0} {Lap:2}", { { Str::Lap, 3.14159f } }).Get() == "3.1 3 3.14");
         CHECK(Text("{Lap:1}", { { Str::Lap, 3 } }).Get() == "3.0");
         CHECK(Text("{Lap:1}", { { Str::Lap, "third" } }).Get() == "third");
+        CHECK(Text("{Lap:1}", { { Str::Lap, -0.04 } }).Get() == "0.0");
+    }
+
+    TEST_CASE("A half goes away from zero") {
+        const std::pair<double, std::string> numbers[] = { { 0.5, "1" }, { 2.5, "3" }, { 3.5, "4" }, { -0.5, "-1" }, { -2.5, "-3" }, { 2.4, "2" } };
+        for (const auto& [number, shown] : numbers)
+            CHECK(Text("{Lap:0}", { { Str::Lap, number } }).Get() == shown);
+
+        CHECK(Text("{Lap:1} {Lap:2}", { { Str::Lap, 0.125 } }).Get() == "0.1 0.13");
+    }
+
+    TEST_CASE("Large whole numbers and floats are shown as they were written") {
+        const std::pair<TextValue, std::string> numbers[] = {
+            { 9007199254740993, "9007199254740993" }, { std::numeric_limits<int64_t>::min(), "-9223372036854775808" },
+            { std::numeric_limits<uint32_t>::max(), "4294967295" }, { 40000.1f, "40000.1" }, { 16777216.0f, "16777216" }, { 0.1f, "0.1" }
+        };
+        for (const auto& [number, shown] : numbers)
+            CHECK(Text("{Lap}", { { Str::Lap, number } }).Get() == shown);
+    }
+
+    TEST_CASE("Not a number and without end are words, and equal to themselves") {
+        const double noNumber = std::numeric_limits<double>::quiet_NaN(), endless = std::numeric_limits<double>::infinity();
+        const std::pair<double, std::string> numbers[] = { { noNumber, "nan" }, { -noNumber, "nan" }, { endless, "inf" }, { -endless, "-inf" } };
+        for (const auto& [number, shown] : numbers) {
+            for (const char* words : { "{Lap}", "{Lap:1}" }) {
+                CHECK(Text(words, { { Str::Lap, number } }).Get() == shown);
+                CHECK(Text(words, { { Str::Lap, number } }) == Text(words, { { Str::Lap, number } }));
+            }
+        }
+        CHECK_FALSE(Text("{Lap}", { { Str::Lap, noNumber } }) == Text("{Lap}", { { Str::Lap, 1.5 } }));
     }
 
     TEST_CASE("A player's word is shown as it is, and can't change the look or show a picture") {

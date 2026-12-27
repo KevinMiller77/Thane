@@ -1,23 +1,50 @@
 #include "Text.h"
 
+#include <charconv>
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <limits>
 #include <set>
 #include <vector>
 
 #include <Actions/Actions.h>
+#include <Core/ThaneCommon.h>
 #include <Events/InputCodes.h>
 #include <Prompts/InputPrompts.h>
 #include <Utils/Logging.h>
 
 namespace Thane {
+    Str( nan );
+    Str( inf );
+
     static constexpr int s_AsManyAsNeeded = -1;
     static constexpr int s_MostDigits = 3;
     static constexpr char s_SignsOfZero[] = "-0.";
 
+    static constexpr double s_AllAreWholeFrom = 9007199254740992.0;
+    static constexpr double s_TooBigForWhole = 9223372036854775808.0;
+
+    // Halves go away from zero. printf takes the even digit on one system and not on another
+    static double RoundTo(double number, int digits) {
+        double scale = 1.0;
+        for (int i = 0; i < digits; i++)
+            scale *= 10.0;
+
+        const double scaled = number * scale;
+        return std::abs(scaled) < s_AllAreWholeFrom ? std::round(scaled) / scale : number;
+    }
+
     static std::string WriteNumber(double number, int digits) {
+        if (std::isnan(number))
+            return Str::nan;
+        if (std::isinf(number))
+            return (number < 0.0 ? "-" : "") + std::string(Str::inf);
+
         const int written = digits == s_AsManyAsNeeded ? s_MostDigits : digits;
-        std::string text(std::snprintf(nullptr, 0, "%.*f", written, number) + 1, '\0');
-        std::snprintf(text.data(), text.size(), "%.*f", written, number);
+        const double rounded = RoundTo(number, written);
+        std::string text(std::snprintf(nullptr, 0, "%.*f", written, rounded) + 1, '\0');
+        std::snprintf(text.data(), text.size(), "%.*f", written, rounded);
         text.pop_back();
 
         if (digits == s_AsManyAsNeeded && text.find('.') != std::string::npos) {
@@ -28,6 +55,10 @@ namespace Thane {
 
         const bool isZero = text.find_first_not_of(s_SignsOfZero) == std::string::npos;
         return isZero && text[0] == '-' ? text.substr(1) : text;
+    }
+
+    static std::string WriteWholeNumber(int64_t number, int digits) {
+        return std::to_string(number) + (digits > 0 ? "." + std::string(digits, '0') : "");
     }
 
     // Doubled signs are shown once by a rich text, and never start a tag or a picture
@@ -60,14 +91,49 @@ namespace Thane {
 
     TextValue::TextValue(const Text& text) : m_Value(CreateRef<Text>(text)) {}
 
+    TextValue::Value TextValue::KeepNumber(uint64_t number) {
+        if (number > (uint64_t)std::numeric_limits<int64_t>::max())
+            return (double)number;
+
+        return (int64_t)number;
+    }
+
+    // As it was written: 40000.1f is 40000.1, and not the 40000.1015625 it is as a double
+    TextValue::Value TextValue::KeepNumber(float number) {
+        if (!std::isfinite(number))
+            return (double)number;
+
+        char shortest[64];
+        *std::to_chars(shortest, shortest + sizeof(shortest) - 1, number).ptr = '\0';
+
+        return KeepNumber(std::strtod(shortest, nullptr));
+    }
+
+    TextValue::Value TextValue::KeepNumber(double number) {
+        const bool isWhole = std::abs(number) < s_TooBigForWhole && number == std::trunc(number);
+        if (isWhole)
+            return (int64_t)number;
+
+        return number;
+    }
+
     bool TextValue::operator==(const TextValue& other) const {
         const Ref<Text>* text = std::get_if<Ref<Text>>(&m_Value);
         const Ref<Text>* otherText = std::get_if<Ref<Text>>(&other.m_Value);
+        if (text && otherText)
+            return **text == **otherText;
 
-        return text && otherText ? **text == **otherText : m_Value == other.m_Value;
+        const double* number = std::get_if<double>(&m_Value);
+        const double* otherNumber = std::get_if<double>(&other.m_Value);
+        if (number && otherNumber && std::isnan(*number) && std::isnan(*otherNumber))
+            return true;
+
+        return m_Value == other.m_Value;
     }
 
     std::string TextValue::Get(int digits) const {
+        if (const int64_t* number = std::get_if<int64_t>(&m_Value))
+            return WriteWholeNumber(*number, digits);
         if (const double* number = std::get_if<double>(&m_Value))
             return WriteNumber(*number, digits);
         if (const std::string* word = std::get_if<std::string>(&m_Value))

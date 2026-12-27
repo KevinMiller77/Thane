@@ -1,6 +1,7 @@
 #pragma once
 
 #include <concepts>
+#include <cstdint>
 #include <map>
 #include <string>
 #include <type_traits>
@@ -15,7 +16,16 @@ namespace Thane {
     public:
         template<typename Number>
             requires (std::is_arithmetic_v<Number> && !std::same_as<Number, bool> && !std::same_as<Number, char>)
-        TextValue(Number number) : m_Value((double)number) {}
+        TextValue(Number number) {
+            if constexpr (std::signed_integral<Number>)
+                m_Value = (int64_t)number;
+            else if constexpr (std::unsigned_integral<Number>)
+                m_Value = KeepNumber((uint64_t)number);
+            else if constexpr (std::same_as<Number, float>)
+                m_Value = KeepNumber(number);
+            else
+                m_Value = KeepNumber((double)number);
+        }
 
         TextValue(const char* word) : m_Value(std::string(word)) {}
         TextValue(const std::string& word) : m_Value(word) {}
@@ -24,10 +34,16 @@ namespace Thane {
         bool operator==(const TextValue& other) const;
 
     private:
+        using Value = std::variant<int64_t, double, std::string, Ref<Text>>;
+
+        static Value KeepNumber(uint64_t number);
+        static Value KeepNumber(float number);
+        static Value KeepNumber(double number);
+
         std::string Get(int digits) const;
         std::string GetRichText(int digits) const;
 
-        std::variant<double, std::string, Ref<Text>> m_Value;
+        Value m_Value;
 
         friend class Text;
     };
