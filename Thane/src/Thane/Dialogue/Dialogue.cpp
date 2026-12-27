@@ -205,7 +205,7 @@ namespace Thane {
     // Nothing if any name may speak. Also if the table has mistakes, because a row that was left out would be a false error here
     std::optional<std::vector<std::string>> Dialogue::FindSpeakerNames() const {
         const Ref<DataTable> table = m_Speakers.Get();
-        if (!table || table->CouldNotBeLoaded() || table->HasMistakes())
+        if (!table || table->CouldNotBeLoaded() || table->AnalyzeForMistakes())
             return std::nullopt;
 
         std::vector<std::string> names;

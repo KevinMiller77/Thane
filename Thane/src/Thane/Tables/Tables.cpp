@@ -50,7 +50,7 @@ namespace Thane {
                 continue;
 
             const Ref<DataTable> table = std::dynamic_pointer_cast<DataTable>(AssetManager::Load(entry));
-            s_Data.HaveMistakes |= !table || table->HasMistakes();
+            s_Data.HaveMistakes |= !table || table->AnalyzeForMistakes();
 
             if (table)
                 s_Data.Tables.push_back({ entry.Path, table->GetRowType(), table->GetRows(), table->GetNewIDsByOldID() });

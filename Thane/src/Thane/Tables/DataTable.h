@@ -48,7 +48,7 @@ namespace Thane {
         const std::string& GetRowType() const { return m_RowType; }
         const std::vector<SavedRow>& GetRows() const { return m_Rows; }
         const std::map<std::string, std::string>& GetNewIDsByOldID() const { return m_NewIDsByOldID; }
-        bool HasMistakes() const { return !m_Mistakes.DescribeSaveProblem().empty(); }
+        bool AnalyzeForMistakes() const { return !m_Mistakes.DescribeSaveProblem().empty(); }
 
     private:
         std::string FindSaveProblem() const override;
