@@ -23,6 +23,12 @@ namespace Thane {
         return saved.Tag() == YAMLTags::Text || saved.Tag() == YAMLTags::Quoted;
     }
 
+    inline bool HasOwnTag(const YAML::Node& saved) {
+        const std::string& tag = saved.Tag();
+        const bool isQuoted = saved.IsScalar() && IsMarkedAsText(saved);
+        return !tag.empty() && tag != YAMLTags::Plain && !isQuoted;
+    }
+
     inline void MarkAsText(YAML::Node& saved) {
         saved.SetTag(YAMLTags::Text);
     }

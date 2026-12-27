@@ -43,12 +43,6 @@ namespace Thane {
         return words.IsMap() && std::any_of(std::begin(s_Forms), std::end(s_Forms), [&](const char* form) { return words[form].IsDefined(); });
     }
 
-    // !Go left is a tag and the word left for YAML
-    static bool HasOwnTag(const YAML::Node& words) {
-        const std::string& tag = words.Tag();
-        return !tag.empty() && tag != YAMLTags::Plain && !IsMarkedAsText(words);
-    }
-
     static bool IsTypoOf(const std::string& key, const std::string& known) {
         const bool hasRegion = key.find('-') != std::string::npos;
         if (hasRegion)
