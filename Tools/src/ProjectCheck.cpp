@@ -1,7 +1,6 @@
 #include "ProjectCheck.h"
 
 #include <algorithm>
-#include <functional>
 #include <map>
 #include <set>
 
@@ -34,6 +33,9 @@
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 #include <Utils/TextYAML.h>
+
+#include "SceneComponents.h"
+#include "TextCheck.h"
 
 namespace Thane {
     Str( Id       );
@@ -146,22 +148,6 @@ namespace Thane {
                 for (const std::string& problem : Material::FindProblems(data, version->Parameters))
                     LOG_ERR("[Check] %s doesn't fit %s (%s): %s\n", material.Path.c_str(), entry->Path.c_str(), extension, problem.c_str());
             }
-        }
-    }
-
-    static void VisitComponents(const YAML::Node& entities, const char* name, const std::function<void(const YAML::Node&)>& visit) {
-        if (!entities || !entities.IsSequence())
-            return;
-
-        for (const YAML::Node& entity : entities) {
-            if (!entity.IsMap())
-                continue;
-
-            const YAML::Node components = entity[Str::Components];
-            if (components && components.IsMap() && components[name])
-                visit(components[name]);
-
-            VisitComponents(entity[Str::Children], name, visit);
         }
     }
 
@@ -470,9 +456,6 @@ namespace Thane {
         if (asset.Header.Type == Sprite::TypeName)
             CheckSprite(asset, data, registry, pictureSizes);
 
-        if (asset.Header.Type == TextTable::TypeName)
-            AssetFile::Load<TextTable>(folder / std::filesystem::u8path(asset.Path));
-
         if (asset.Header.Type == UIStyle::TypeName)
             CheckUIStyle(asset, data);
 
@@ -607,6 +590,7 @@ namespace Thane {
 
         CheckDataTables(folder, registry);
         CheckKeptComponents(folder, readable);
+        CheckTexts(readable, folder);
 
         std::vector<std::string> actions = CheckActionSets(folder, registry);
         CheckTextPrompts(folder, registry, actions);

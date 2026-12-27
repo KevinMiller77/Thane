@@ -296,6 +296,7 @@ TEST_SUITE("ProjectCheck") {
     TEST_CASE("A prompt is found in every form a text is saved in, but a value isn't one") {
         Camp camp;
         camp.Add("World.thebble", "ActionSet", s_TreeID, "  Actions:\n    - {Name: Interact, Inputs: [Key.E]}\n");
+        camp.Add("Texts.thebble", "TextTable", s_SceneID, "  Texts:\n    Open: { en: Open }\n");
 
         const std::pair<std::string, size_t> texts[] = {
             { "{ID: Open, Text: \"Press {Interact} or {Intract}\"}", 1 },

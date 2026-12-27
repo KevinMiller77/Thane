@@ -1,0 +1,171 @@
+#include "ProjectTexts.h"
+
+#include <algorithm>
+#include <functional>
+
+#include <Core/ThaneCommon.h>
+#include <Dialogue/Dialogue.h>
+#include <Scene/SceneAsset.h>
+#include <Utils/FileIO.h>
+#include <Utils/TextYAML.h>
+
+#include "SceneComponents.h"
+
+namespace Thane {
+    Str( Parts    );
+    Str( Say      );
+    Str( Reason   );
+    Str( Answers  );
+    Str( Then     );
+    Str( Else     );
+    Str( OneOf    );
+
+    Str( Entities );
+    Str( Text     );
+    Str( ID       );
+    Str( Values   );
+
+    static constexpr const char* s_WordsWithSteps[] = { Str::Answers, Str::Then, Str::Else, Str::OneOf };
+    static constexpr char s_StartOfType[] = "Type: ";
+
+    using VisitNode = std::function<void(const YAML::Node&)>;
+
+    static std::vector<YAML::Node> s_OpenNodes;
+
+    // With & and * a file can put a step or a text into itself
+    static void VisitOnce(const YAML::Node& node, const VisitNode& visit) {
+        const bool isInItself = std::any_of(s_OpenNodes.begin(), s_OpenNodes.end(), [&](const YAML::Node& open) { return open.is(node); });
+        if (isInItself)
+            return;
+
+        s_OpenNodes.push_back(node);
+        visit(node);
+        s_OpenNodes.pop_back();
+    }
+
+    // A text can be a value of another one. A plain word there isn't one
+    static void VisitTexts(const YAML::Node& text, const VisitNode& visit) {
+        VisitOnce(text, [&](const YAML::Node& open) {
+            visit(open);
+
+            const YAML::Node values = open.IsMap() ? open[Str::Values] : YAML::Node();
+            if (!values || !values.IsMap())
+                return;
+
+            for (const auto& value : values) {
+                if (value.second.IsMap())
+                    VisitTexts(value.second, visit);
+            }
+        });
+    }
+
+    static void VisitSteps(const YAML::Node& steps, const VisitNode& visit) {
+        VisitOnce(steps, [&](const YAML::Node& open) {
+            if (open.IsSequence()) {
+                for (const YAML::Node& step : open)
+                    VisitSteps(step, visit);
+            }
+
+            if (!open.IsMap())
+                return;
+
+            for (const auto& entry : open) {
+                const std::string word = ReadText(entry.first);
+                const bool isText = word == Str::Say || word == Str::Reason;
+                if (isText && !IsMissing(entry.second))
+                    VisitTexts(entry.second, visit);
+                else if (std::find(std::begin(s_WordsWithSteps), std::end(s_WordsWithSteps), word) != std::end(s_WordsWithSteps))
+                    VisitSteps(entry.second, visit);
+            }
+        });
+    }
+
+    // Text tables aside, which have them in all languages
+    static bool CanHaveTexts(const AssetEntry& asset) {
+        const std::string& type = asset.Header.Type;
+        return type == SceneAsset::TypeName || type == Dialogue::TypeName;
+    }
+
+    std::vector<FoundText> FindTexts(const AssetEntry& asset, const YAML::Node& data) {
+        std::vector<FoundText> texts;
+        if (!data.IsMap())
+            return texts;
+
+        std::string part;
+        const VisitNode add = [&](const YAML::Node& text) {
+            const bool hasFields = text.IsMap();
+            texts.push_back({ asset.Path, part, hasFields ? ReadText(text[Str::ID]) : "", ReadText(hasFields ? text[Str::Text] : text), text });
+        };
+
+        if (asset.Header.Type == SceneAsset::TypeName) {
+            VisitComponents(data[Str::Entities], Str::Text, [&](const YAML::Node& component) {
+                if (component.IsMap() && component[Str::Text])
+                    VisitTexts(component[Str::Text], add);
+            });
+        }
+
+        if (asset.Header.Type == Dialogue::TypeName && data[Str::Parts] && data[Str::Parts].IsMap()) {
+            for (const auto& entry : data[Str::Parts]) {
+                part = ReadText(entry.first);
+                VisitSteps(entry.second, add);
+            }
+        }
+
+        return texts;
+    }
+
+    // Files that the asset list left out, such as a copy or one whose first lines are broken. So the type is only looked for in the contents
+    static void AddLeftOut(const std::vector<AssetEntry>& assets, const std::filesystem::path& folder, ProjectTexts& texts) {
+        std::error_code error;
+        if (!std::filesystem::exists(folder, error))
+            return;
+
+        std::set<std::string> listed;
+        for (const AssetEntry& asset : assets)
+            listed.insert(asset.Path);
+
+        for (const std::filesystem::path& file : ListVisibleFiles(folder)) {
+            const std::string path = file.lexically_relative(folder).generic_u8string();
+            if (listed.contains(path) || !AssetFile::HasExtension(file) || std::filesystem::is_symlink(file, error))
+                continue;
+
+            std::string contents;
+            const bool isLoaded = LoadFile(file, contents);
+            const auto canBe = [&](const char* type) { return !isLoaded || contents.find(s_StartOfType + std::string(type)) != std::string::npos; };
+            if (canBe(TextTable::TypeName))
+                texts.UnreadTables.push_back(path);
+            else if (canBe(SceneAsset::TypeName) || canBe(Dialogue::TypeName))
+                texts.UnreadOthers.push_back(path);
+        }
+    }
+
+    ProjectTexts LoadProjectTexts(const std::vector<AssetEntry>& assets, const std::filesystem::path& folder) {
+        ProjectTexts texts;
+        for (const AssetEntry& asset : assets) {
+            const std::filesystem::path file = folder / std::filesystem::u8path(asset.Path);
+            if (asset.Header.Type == TextTable::TypeName) {
+                const Ref<TextTable> table = AssetFile::Load<TextTable>(file);
+                if (table)
+                    texts.Tables.push_back({ asset.Path, table });
+                if (!table)
+                    texts.UnreadTables.push_back(asset.Path);
+            }
+
+            if (!CanHaveTexts(asset))
+                continue;
+
+            YAML::Node data;
+            if (!AssetFile::ReadData(file, data)) {
+                texts.UnreadOthers.push_back(asset.Path);
+                continue;
+            }
+
+            const std::vector<FoundText> found = FindTexts(asset, data);
+            texts.Found.insert(texts.Found.end(), found.begin(), found.end());
+        }
+
+        AddLeftOut(assets, folder, texts);
+
+        return texts;
+    }
+}
