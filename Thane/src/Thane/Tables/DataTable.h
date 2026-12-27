@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <Asset/Asset.h>
@@ -19,6 +20,14 @@ namespace Thane {
     template<typename T>
     concept IsRowType = HasOwnSave<T> || (HasFields<T> && !HasConverter<T> && !IsMapType<T> && !IsListType<T> && !IsArrayType<T> && !IsPairType<T>);
 
+    inline constexpr std::string_view EnginePrefix = "Thane.";
+
+    template<typename T>
+    std::string GetRowTypeName() {
+        const std::string name = GetTypeName<T>();
+        return name.starts_with(EnginePrefix) ? name.substr(EnginePrefix.size()) : name;
+    }
+
     class DataTable : public Asset {
     public:
         static constexpr const char* TypeName = "DataTable";
@@ -28,7 +37,7 @@ namespace Thane {
         void Set(const std::string& id, const T& row) {
             static_assert(IsRowType<T>, "A row is a struct with fields, or one with its own Save and Load");
 
-            SetRow(Thane::GetTypeName<T>(), { id, [row] { return SaveValue(row); } });
+            SetRow(GetRowTypeName<T>(), { id, [row] { return SaveValue(row); } });
         }
 
         void Serialize(YAML::Node& data) const override;

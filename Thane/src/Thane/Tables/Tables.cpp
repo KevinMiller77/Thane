@@ -26,7 +26,7 @@ namespace Thane {
         bool IsLoaded = false;
 
         std::unordered_map<std::type_index, Ref<void>> RowsByType;
-        std::set<std::string> SearchedTypes;
+        std::map<std::string, std::string> StructsByRowType;
         std::set<std::pair<std::string, std::string>> ReportedIDs;
     };
 
@@ -87,9 +87,14 @@ namespace Thane {
     }
 
     // In the order of the files, and those by path
-    std::vector<Tables::FoundRow> Tables::FindRows(const std::string& type) {
+    std::vector<Tables::FoundRow> Tables::FindRows(const std::string& type, const std::string& structName) {
         LoadTablesOnce();
-        const bool isFirstSearch = s_Data.SearchedTypes.insert(type).second;
+        const auto [owner, isFirstSearch] = s_Data.StructsByRowType.insert({ type, structName });
+        if (owner->second != structName) {
+            LOG_ERR("[Tables] The structs %s and %s are both %s in a table, so the second one gets no rows. Put yours into a namespace\n", owner->second.c_str(), structName.c_str(), type.c_str());
+            return {};
+        }
+
         if (isFirstSearch && !HasTableOf(type))
             ReportUnknownType(type);
 
@@ -131,8 +136,9 @@ namespace Thane {
     }
 
     // Each ID once, because a game may ask in every frame
-    void Tables::ReportUnknownID(const std::string& type, const std::string& id) {
-        if (!HasTableOf(type) || !s_Data.ReportedIDs.insert({ type, id }).second)
+    void Tables::ReportUnknownID(const std::string& type, const std::string& structName, const std::string& id) {
+        const bool isRowType = HasTableOf(type) && s_Data.StructsByRowType[type] == structName;
+        if (!isRowType || !s_Data.ReportedIDs.insert({ type, id }).second)
             return;
 
         std::vector<std::string> ids;

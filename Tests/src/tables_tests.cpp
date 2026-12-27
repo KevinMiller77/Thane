@@ -12,6 +12,10 @@
 
 using namespace Thane;
 
+struct StorageHome {
+    int Rooms = 4;
+};
+
 namespace Kart {
     Str( Rival  );
     Str( Nobody );
@@ -252,6 +256,29 @@ TEST_SUITE("Tables") {
         second.Open();
         CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 2);
         CHECK(Tables::Get<Kart::Track>("Lake").Laps == 7);
+    }
+
+    TEST_CASE("The name of a struct of the engine has no namespace") {
+        Project project;
+        project.Write("Homes.thebble", "  Row: StorageHome\n  Rows: { Lever: { Lifetime: Run } }\n");
+        project.Open();
+
+        ErrorLog log;
+        CHECK(Tables::Get<Thane::StorageHome>("Lever").Lifetime == Lifetime::Run);
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("A struct of the game with the same name is one error that names both") {
+        Project project;
+        project.Write("Homes.thebble", "  Row: StorageHome\n  Rows: { Lever: { Lifetime: Run } }\n");
+        project.Open();
+
+        ErrorLog log;
+        CHECK(Tables::Get<Thane::StorageHome>("Lever").Lifetime == Lifetime::Run);
+        for (int i = 0; i < 2; i++)
+            CHECK(Tables::Get<::StorageHome>("Lever").Rooms == 4);
+
+        CheckOnly(log, "The structs Thane.StorageHome and StorageHome are both StorageHome in a table");
     }
 
     TEST_CASE("A row can have a field that can't be copied") {

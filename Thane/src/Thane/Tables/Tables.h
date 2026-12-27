@@ -13,7 +13,6 @@
 #include <Core/ThaneInternal.h>
 #include <Storage/FieldsYAML.h>
 #include <Tables/DataTable.h>
-#include <Utils/TypeName.h>
 
 namespace Thane {
     template<typename T>
@@ -33,7 +32,7 @@ namespace Thane {
             if (found != loaded.IndicesByID.end())
                 return loaded.Rows[found->second].second;
 
-            ReportUnknownID(GetTypeName<T>(), id);
+            ReportUnknownID(GetRowTypeName<T>(), GetTypeName<T>(), id);
             return loaded.Defaults;
         }
 
@@ -63,9 +62,9 @@ namespace Thane {
         };
 
         static Ref<void>& GetSlot(const std::type_index& type);
-        static std::vector<FoundRow> FindRows(const std::string& type);
+        static std::vector<FoundRow> FindRows(const std::string& type, const std::string& structName);
         static bool LoadRow(const FoundRow& row, const std::function<void()>& load);
-        static void ReportUnknownID(const std::string& type, const std::string& id);
+        static void ReportUnknownID(const std::string& type, const std::string& structName, const std::string& id);
 
         template<typename T>
         static const LoadedRows<T>& GetLoaded() {
@@ -90,8 +89,8 @@ namespace Thane {
 
         template<typename T>
         static Ref<LoadedRows<T>> MakeWithDefaults(std::vector<FoundRow>& found) {
-            MakingScope scope(GetTypeName<T>());
-            found = FindRows(GetTypeName<T>());
+            MakingScope scope(GetRowTypeName<T>());
+            found = FindRows(GetRowTypeName<T>(), GetTypeName<T>());
 
             const Ref<LoadedRows<T>> made = CreateRef<LoadedRows<T>>();
             made->Rows.reserve(found.size());
