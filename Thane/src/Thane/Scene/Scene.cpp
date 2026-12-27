@@ -15,8 +15,10 @@
 #include <Events/EventListener.h>
 #include <Graphics/Renderer.h>
 #include <Graphics/Renderer2D.h>
+#include <Motion/EntityMoves.h>
 #include <Motion/PathComponent.h>
 #include <Motion/SequenceTask.h>
+#include <Motion/StraightMove.h>
 #include <Physics/PhysicsWorld2D.h>
 #include <Scene/Components.h>
 #include <Scene/Entity.h>
@@ -40,7 +42,7 @@ namespace Thane {
 	}
 
     Scene::Scene(RenderPassSpecification spec)
-		: m_Physics(CreateScope<PhysicsWorld2D>(*this))
+		: m_Physics(CreateScope<PhysicsWorld2D>(*this)), m_EntityMoves(CreateScope<EntityMoves>())
     {
 		m_RenderPass = RenderPass::Create(spec);
 		m_Registry.on_construct<NativeScriptComponent>().connect<&Scene::OnScriptsAdded>(*this);
@@ -234,6 +236,7 @@ namespace Thane {
 		m_Speeds.StopAll();
 		m_FrameSpeed = 1.0f;
 		m_TimedCalls.StopAll();
+		m_EntityMoves->StopAll();
 	}
 
 	// Gives back those that came along
@@ -829,6 +832,11 @@ namespace Thane {
 		return IsGivenWhileLeaving(function) ? TimeHandle() : m_TimedCalls.Animate(function, options);
 	}
 
+	TimeHandle Scene::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options)
+	{
+		return m_IsLeft ? TimeHandle() : m_TimedCalls.Move(StraightMove::Create(entity, place, options));
+	}
+
 	Sequence Scene::StartSequence(const SequenceOptions& options)
 	{
 		const bool isGivenWhileLeaving = m_IsLeft && !RunningScript::GetOwners().AreAllThere();
@@ -895,8 +903,12 @@ namespace Thane {
 
 		// Entities made in this step hear their first events
 		StartNewScripts();
-		if (m_Playing)
-			m_Physics->Step(dt);
+		if (!m_Playing)
+			return;
+
+		m_EntityMoves->BeginStep(dt);
+		m_Physics->Step(dt);
+		m_EntityMoves->EndStep();
 	}
 
 	// Scripts can add entities at any point here, so new scripts are started before each part that needs them

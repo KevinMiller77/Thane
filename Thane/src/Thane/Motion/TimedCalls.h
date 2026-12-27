@@ -16,6 +16,7 @@
 namespace Thane {
     class ComponentChange;
     class Entity;
+    class EntityMove;
     struct SequenceOwner;
 
     struct AfterOptions {
@@ -73,6 +74,7 @@ namespace Thane {
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options, const Ref<ScriptOwner>& owner = nullptr);
+        TimeHandle Move(const Ref<EntityMove>& move);
         Sequence StartSequence(const SequenceOptions& options = {});
         Sequence StartSequence(const SequenceOptions& options, const SequenceOwner& owner);
         void StopAll();

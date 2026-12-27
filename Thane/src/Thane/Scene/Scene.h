@@ -18,6 +18,7 @@
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
 #include <Motion/FieldChanges.h>
+#include <Motion/MoveOptions.h>
 #include <Motion/SpeedChanges.h>
 #include <Motion/TimedCalls.h>
 #include <Utils/UsedNames.h>
@@ -25,6 +26,7 @@
 
 namespace Thane{
     class Entity;
+    class EntityMoves;
     class Material;
     class PhysicsWorld2D;
     class NativeScript;
@@ -79,6 +81,8 @@ namespace Thane{
             return m_IsLeft ? TimeHandle() : m_TimedCalls.Change(entity, field, to, options);
         }
 
+        TimeHandle MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options);
+
         Sequence StartSequence(const SequenceOptions& options = {});
 
         void OnFixedUpdateRuntime(float dt);
@@ -116,6 +120,7 @@ namespace Thane{
     THANE_INTERNAL:
         float GetFixedAlpha() const;
         const Ref<FieldChanges>& GetFieldChanges() const { return m_FieldChanges; }
+        EntityMoves& GetEntityMoves() { return *m_EntityMoves; }
 
     private:
         using ScriptsByStart = std::map<uint64_t, NativeScript*>;
@@ -202,6 +207,7 @@ namespace Thane{
         float m_FrameSpeed = 1.0f;
         Ref<FieldChanges> m_FieldChanges = CreateRef<FieldChanges>();
         TimedCalls m_TimedCalls;
+        Scope<EntityMoves> m_EntityMoves;
 
         uint32 m_FramesTooFast = 0;
         bool m_HasWarnedAboutSpeed = false;

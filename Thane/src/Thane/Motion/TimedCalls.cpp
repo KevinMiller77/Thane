@@ -9,6 +9,7 @@
 #include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
 
+#include "EntityMoves.h"
 #include "FieldChange.h"
 #include "SequenceTask.h"
 
@@ -147,6 +148,15 @@ namespace Thane {
 
         change->BeginWithoutDelay();
         return Add(change);
+    }
+
+    // The scene of the entity moves it at each step. It is in this list too, so that it ends with who started it
+    TimeHandle TimedCalls::Move(const Ref<EntityMove>& move) {
+        if (!move || !move->CanStart())
+            return {};
+
+        move->GetEntity().GetScene()->GetEntityMoves().Add(move);
+        return Add(move);
     }
 
     Sequence TimedCalls::StartSequence(const SequenceOptions& options) {
