@@ -29,6 +29,8 @@
 namespace Thane {
     class Screen;
     struct LinkedWidget;
+    class WidgetAnimation;
+    struct AnimatedWidget;
 
     class Widget {
     public:
@@ -236,6 +238,7 @@ namespace Thane {
         std::vector<Scope<Widget>> m_Children;
         bool m_IsRemoved = false;
         Ref<LinkedWidget> m_Linked;
+        Ref<AnimatedWidget> m_Animated;
 
         std::map<Side, std::string> m_Next;
 
@@ -262,6 +265,7 @@ namespace Thane {
         friend class Screen;
         friend class ScreenFocus;
         friend class ScreenMouse;
+        friend class WidgetAnimation;
         friend class WidgetLink;
     };
 }

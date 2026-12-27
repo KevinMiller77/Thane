@@ -6,6 +6,7 @@
 
 #include <Core/Ref.h>
 #include <Math/Math.h>
+#include <UI/AnimatedField.h>
 
 #include "MotionCalls.h"
 #include "TimedCalls.h"
@@ -27,6 +28,11 @@ namespace Thane {
         template<typename Component, typename T>
         TimeHandle AnimateValue(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const AnimateValueOptions<std::type_identity_t<T>>& options) {
             return StartOwn(TaskKind::Motion, MotionCalls::AnimateValue, [&](TimedCalls& calls, const Ref<ScriptOwner>& script) { return calls.AnimateValue(entity, field, to, options, script); });
+        }
+
+        template<std::derived_from<Widget> T, typename Base, typename Field>
+        TimeHandle AnimateValue(T& widget, Field Base::* field, const AnimatedValue<Field>& to, const AnimateValueOptions<AnimatedValue<Field>>& options) {
+            return StartOwn(TaskKind::Motion, MotionCalls::AnimateValue, [&](TimedCalls& calls, const Ref<ScriptOwner>& script) { return StartWidgetAnimation(widget, field, to, options, script); });
         }
 
         TimeHandle MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);

@@ -8,6 +8,7 @@
 #include <vector>
 
 #include <Core/ThaneInternal.h>
+#include <Motion/TimedCalls.h>
 #include <Utils/UsedNames.h>
 
 #include "Panel.h"
@@ -59,9 +60,10 @@ namespace Thane {
         void LetGo();
         void ShowNewFocus();
 
-        void Update(float seconds);
+        void Update(float seconds) { Update(seconds, seconds); }
+        void Update(float seconds, float appSeconds);
         void UpdateNew() { UpdateNewValues(); }
-        void StandStill();
+        void StandStill(float appSeconds);
         void LayOut(const Vec2f& sizeInUIPixels);
         void Draw(float realPixelsPerUIPixel);
 
@@ -75,6 +77,7 @@ namespace Thane {
         void ReportUnusedNext(const Widget& from, const std::string& name);
         void ReportNoNext(const Widget& from, const std::string& name, const Widget* found);
 
+        void ClearRemoved();
         void UpdateLooks();
         void CheckLookName(const Widget& widget, std::vector<Ref<UIStyle>> styles);
 
@@ -87,6 +90,8 @@ namespace Thane {
 
         bool m_NeedsAnotherLayout = false;
 
+        TimedCalls m_TimedCalls;
+
         ScreenMouse m_Mouse { *this };
         ScreenFocus m_Focus { *this };
 
@@ -97,5 +102,6 @@ namespace Thane {
         friend class ScreenFocus;
         friend class ScreenList;
         friend class Widget;
+        friend class WidgetAnimation;
     };
 }

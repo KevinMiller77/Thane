@@ -130,6 +130,7 @@
 #include <UI/UISettings.h>
 #include <UI/UIStyle.h>
 #include <UI/Widget.h>
+#include <UI/WidgetAnimation.h>
 
 #include <Animation/Flipbook.h>
 #include <Animation/AnimSequence.h>

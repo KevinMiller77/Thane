@@ -11,6 +11,7 @@
 #include "HeldKey.h"
 #include "Screen.h"
 #include "UISounds.h"
+#include "WidgetAnimation.h"
 #include "WidgetLink.h"
 
 namespace Thane {
@@ -21,6 +22,9 @@ namespace Thane {
     // Emptied first, because the destructor of a child may still use this list
     Widget::~Widget() {
         EmptyLinks();
+        if (m_Animated)
+            m_Animated->Here = nullptr;
+
         const std::vector<Scope<Widget>> deleted = std::move(m_Children);
     }
 

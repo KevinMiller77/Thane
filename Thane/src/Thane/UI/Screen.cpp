@@ -42,16 +42,25 @@ namespace Thane {
     void Screen::Close() {
         LetGo();
         LeaveScreen();
+        m_TimedCalls.StopAll();
     }
 
-    void Screen::Update(float seconds) {
+    // What changes with time comes first, so a function that is asked now sees where it is
+    void Screen::Update(float seconds, float appSeconds) {
         THN_PROFILE_FUNCTION();
-        StandStill();
+        ClearRemoved();
+        m_TimedCalls.Update(seconds, appSeconds);
         UpdateValues(seconds);
     }
 
+    // What goes on in a pause is only what was given UsesAppTime
+    void Screen::StandStill(float appSeconds) {
+        ClearRemoved();
+        m_TimedCalls.UpdateInPause(appSeconds);
+    }
+
     // What was removed goes also while nothing is asked, or it would pile up
-    void Screen::StandStill() {
+    void Screen::ClearRemoved() {
         m_Focus.BeginFrame();
         DeleteRemoved();
         for (const Scope<Widget>& standIn : m_StandIns)

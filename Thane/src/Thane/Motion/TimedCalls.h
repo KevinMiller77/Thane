@@ -19,6 +19,7 @@ namespace Thane {
     class Entity;
     class EntityMove;
     class Path;
+    class WidgetAnimation;
     struct SequenceOwner;
 
     struct AfterOptions {
@@ -98,5 +99,7 @@ namespace Thane {
         void RemoveEnded();
 
         std::vector<Ref<ListedTask>> m_Tasks;
+
+        friend class WidgetAnimation;
     };
 }

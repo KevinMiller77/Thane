@@ -71,9 +71,9 @@ namespace Thane {
                 continue;
 
             if (standsStill && !screen->UsesAppTime)
-                screen->StandStill();
+                screen->StandStill(appSeconds);
             else
-                screen->Update(screen->UsesAppTime ? appSeconds : seconds);
+                screen->Update(screen->UsesAppTime ? appSeconds : seconds, appSeconds);
         }
     }
 
