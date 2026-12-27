@@ -15,7 +15,10 @@ namespace Thane {
 
     EntityMove::EntityMove(const Entity& entity, const MoveBasics& basics, const Ref<ScriptOwner>& owner)
         : ListedTask(false, owner), m_Entity(entity), m_TurnsAlong(basics.TurnsAlong), m_TurnOffset(basics.TurnOffset),
-          m_OnDone(basics.OnDone), m_OnBlocked(basics.OnBlocked), m_BlockedAfter(basics.BlockedAfter) {}
+          m_OnDone(basics.OnDone), m_OnBlocked(basics.OnBlocked), m_BlockedAfter(basics.BlockedAfter) {
+        if (m_Entity.IsValid())
+            m_InScene = m_Entity.GetScene()->GetFieldChanges();
+    }
 
     bool EntityMove::CanStart() const {
         if (!m_Entity.IsValid())

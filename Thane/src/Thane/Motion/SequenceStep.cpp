@@ -3,10 +3,16 @@
 #include <algorithm>
 #include <utility>
 
+#include <Core/ThaneCommon.h>
 #include <Events/Events.h>
+#include <Scene/Scene.h>
 #include <Utils/Logging.h>
 
+#include "EntityMoves.h"
+
 namespace Thane {
+    LogStr( NoEntity, "an entity" );
+
     // Asked before each step. When it reaches one that wasn't there at the last look, the steps before have added it
     bool AddedSteps::NeverEnd(size_t step, size_t count) {
         if (step < m_CountAtLastLook)
@@ -48,11 +54,14 @@ namespace Thane {
         m_Listener = m_Listen([this] { m_WasHeard = true; });
     }
 
-    bool ChangeStep::WarnsThatItIsGone(const ValueChange& change) const {
+    // Once, because with Repeat its turn can come in each frame
+    bool ChangeStep::WarnsThatItIsGone(const ValueChange& change) {
         if (!change.IsGone())
             return false;
 
-        LOG_WRN("[Motion] %s can't change %s, because it isn't there, so the sequence goes on without this step\n", m_Name, m_Target.c_str());
+        if (!std::exchange(m_HasWarned, true))
+            LOG_WRN("[Motion] %s can't change %s, because it isn't there, so the sequence goes on without this step\n", m_Name, m_Target.c_str());
+
         return true;
     }
 
@@ -124,6 +133,63 @@ namespace Thane {
         m_Running->LetGoOfFunctions();
     }
 
+    MoveStep::MoveStep(const Ref<EntityMove>& pattern)
+        : m_Pattern(pattern), m_EntityName(pattern->IsGone() ? LogStr::NoEntity : pattern->GetEntity().GetName()) {}
+
+    void MoveStep::Reset() {
+        LetGo();
+        m_Running = nullptr;
+    }
+
+    void MoveStep::WarnThatItIsGone() {
+        if (!std::exchange(m_HasWarned, true))
+            LOG_WRN("[Motion] %s can't move %s, because it isn't there, so the sequence goes on without this step\n", GetName(), m_EntityName.c_str());
+    }
+
+    // Before it was there. What removes it when it is there is right
+    bool MoveStep::IsLost() const {
+        return m_Running->IsGone() && m_Running->GetProgress() < 1.0f;
+    }
+
+    // The scene moves it at each step, and here it is only waited for
+    void MoveStep::Begin(bool isFrameOver) {
+        if (m_Pattern->IsGone())
+            WarnThatItIsGone();
+        else if (m_Pattern->CanStart()) {
+            m_Running = m_Pattern->Copy();
+            m_Running->GetEntity().GetScene()->GetEntityMoves().Add(m_Running);
+        }
+    }
+
+    void MoveStep::Advance(double seconds, bool isFrameOver) {
+        if (!m_Running || !IsLost())
+            return;
+
+        WarnThatItIsGone();
+        Reset();
+    }
+
+    void MoveStep::FinishNow(bool hasBegun) {
+        if (hasBegun)
+            Advance(0.0, true);
+        else
+            Begin(true);
+
+        if (const Ref<EntityMove> running = m_Running)
+            running->Finish();
+    }
+
+    void MoveStep::Stop() {
+        if (m_Running)
+            m_Running->Stop();
+    }
+
+    void MoveStep::LetGo() {
+        Stop();
+        if (m_Running)
+            m_Running->LetGoOfFunctions();
+    }
+
     // Without Seconds it lasts as long as the sequence, so what is skipped ends as if it had been watched
     void ChangeSpeedStep::Begin(bool isFrameOver) {
         m_Change.Stop();
@@ -152,7 +218,7 @@ namespace Thane {
         RemoveAdded();
         m_HasBegun = false;
         for (Member& member : m_Members) {
-            member.HasBegun = false;
+            member.HasBegun = member.IsFinishing = false;
             member.Step->Reset();
         }
     }
@@ -192,13 +258,30 @@ namespace Thane {
 
     void TogetherStep::FinishNow(bool hasBegun) {
         m_HasBegun = true;
-        RunMembers([&](size_t i) {
-            const Ref<SequenceStep> step = m_Members[i].Step;
-            const bool isDone = m_Members[i].IsDone();
-            const bool memberHasBegun = std::exchange(m_Members[i].HasBegun, true);
-            if (!isDone)
-                step->FinishNow(memberHasBegun);
-        });
+        RunMembers([&](size_t i) { FinishMember(i); });
+    }
+
+    // A ship is put at its end before those who walk on it, and a parent before its child, whoever was added first
+    void TogetherStep::FinishMember(size_t member) {
+        if (std::exchange(m_Members[member].IsFinishing, true))
+            return;
+
+        const Ref<SequenceStep> step = m_Members[member].Step;
+        for (const Entity& carrier : { step->GetCarrier(), step->GetMoved().GetParent() }) {
+            for (size_t i = 0; i < m_Members.size() && m_Sequence.IsRunning(); i++) {
+                const Entity moved = m_Members[i].Step->GetMoved();
+                if (moved && carrier.IsPartOf(moved))
+                    FinishMember(i);
+            }
+        }
+
+        if (!m_Sequence.IsRunning())
+            return;
+
+        const bool isDone = m_Members[member].IsDone();
+        const bool hasBegun = std::exchange(m_Members[member].HasBegun, true);
+        if (!isDone)
+            step->FinishNow(hasBegun);
     }
 
     void TogetherStep::Stop() {

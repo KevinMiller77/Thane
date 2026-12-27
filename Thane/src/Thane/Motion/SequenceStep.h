@@ -9,6 +9,7 @@
 #include <Events/Listener.h>
 #include <Scene/OwnedFunction.h>
 
+#include "EntityMove.h"
 #include "SpeedChanges.h"
 #include "ValueChange.h"
 
@@ -31,6 +32,9 @@ namespace Thane {
 
         virtual const char* GetName() const = 0;
         virtual bool HasLostFunction() const { return false; }
+
+        virtual Entity GetMoved() const { return {}; }
+        virtual Entity GetCarrier() const { return {}; }
 
         virtual void Reset() {}
         virtual void Begin(bool isFrameOver) {}
@@ -139,6 +143,7 @@ namespace Thane {
 
         const char* GetName() const override { return m_Name; }
         bool HasLostFunction() const override { return m_Pattern->HasLostFunction(); }
+        Entity GetMoved() const override { return m_Pattern->GetMoved(); }
 
         void Reset() override;
         void Begin(bool isFrameOver) override;
@@ -151,12 +156,42 @@ namespace Thane {
         double GetSecondsUntilDue() const override;
 
     private:
-        bool WarnsThatItIsGone(const ValueChange& change) const;
+        bool WarnsThatItIsGone(const ValueChange& change);
 
         const char* m_Name;
         Ref<ValueChange> m_Pattern;
         std::string m_Target;
         Ref<ValueChange> m_Running;
+        bool m_HasWarned = false;
+    };
+
+    class MoveStep : public SequenceStep {
+    public:
+        explicit MoveStep(const Ref<EntityMove>& pattern);
+
+        const char* GetName() const override { return m_Pattern->GetName(); }
+        Entity GetMoved() const override { return m_Pattern->IsGone() ? Entity() : m_Pattern->GetEntity(); }
+        Entity GetCarrier() const override { return m_Pattern->IsGone() ? Entity() : m_Pattern->GetCarrier(); }
+
+        void Reset() override;
+        void Begin(bool isFrameOver) override;
+        void Advance(double seconds, bool isFrameOver) override;
+        void FinishNow(bool hasBegun) override;
+        void Stop() override;
+        void LetGo() override;
+
+        bool IsDone() const override { return !m_Running || (!m_Running->IsRunning() && !IsLost()); }
+        double GetSecondsLeft() const override { return m_Running ? m_Running->GetSecondsLeft() : Unknown; }
+        double GetSecondsUntilDue() const override { return Unknown; }
+
+    private:
+        bool IsLost() const;
+        void WarnThatItIsGone();
+
+        Ref<EntityMove> m_Pattern;
+        std::string m_EntityName;
+        Ref<EntityMove> m_Running;
+        bool m_HasWarned = false;
     };
 
     class ChangeSpeedStep : public SequenceStep {
@@ -214,12 +249,14 @@ namespace Thane {
         struct Member {
             Ref<SequenceStep> Step;
             bool HasBegun = false;
+            bool IsFinishing = false;
 
             bool IsDone() const { return HasBegun && Step->IsDone(); }
         };
 
         void RunMembers(const std::function<void(size_t member)>& run);
         void RemoveAdded();
+        void FinishMember(size_t member);
 
         TimedTask& m_Sequence;
         std::vector<Member> m_Members;

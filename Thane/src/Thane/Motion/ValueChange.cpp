@@ -6,6 +6,7 @@
 #include <utility>
 
 #include <Core/ThaneCommon.h>
+#include <Scene/Entity.h>
 #include <Utils/Logging.h>
 
 namespace Thane {
@@ -55,6 +56,11 @@ namespace Thane {
     // One that was never given isn't lost
     bool ValueChange::HasLostFunction() const {
         return m_OnDone.HasLostOwner();
+    }
+
+    // Nobody, unless it changes where an entity is
+    Entity ValueChange::GetMoved() const {
+        return {};
     }
 
     // Of all of it, with the delay. One without an end gives that of the time it is in

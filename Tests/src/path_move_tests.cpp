@@ -129,6 +129,17 @@ TEST_SUITE("Moves along a path") {
         CHECK(IsNear(GetPlace(racer), { 1.0f, 1.0f, 0.0f }));
     }
 
+    TEST_CASE("Finished before its first step, it ends round a closed path where it was nearest") {
+        Yard yard;
+        Entity piece = yard.Add({ 2.0f, -1.0f, 0.0f });
+        TimeHandle move = yard.Area->MoveAlong(piece, Path({ {}, { 4.0f, 0.0f, 0.0f }, { 4.0f, 4.0f, 0.0f } }, { .IsClosed = true }), { .Speed = 1.0f, .StartsAt = Path::Nearest, .OnDone = yard.CountDone() });
+        ErrorLog errors;
+        move.Finish();
+        CHECK(IsNear(GetPlace(piece), { 2.0f, 0.0f, 0.0f }));
+        CHECK(yard.Done == 1);
+        CHECK(errors.Errors.empty());
+    }
+
     TEST_CASE("Finish puts it at the end of the last way") {
         Yard yard;
         struct Case { std::vector<Vec3f> Points; bool IsClosed; int Times; bool GoesBack; Vec3f End; };

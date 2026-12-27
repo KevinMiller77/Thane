@@ -9,11 +9,13 @@ namespace Thane {
 
         StraightMove(const Entity& entity, const Vec3f& goal, const MoveToOptions& options, const Ref<ScriptOwner>& owner);
 
+        const char* GetName() const override { return MotionCalls::MoveTo; }
+        Ref<EntityMove> Copy() const override { return CreateRef<StraightMove>(*this); }
+
         float GetProgress() const override { return m_Progress; }
         float GetSecondsLeft() const override;
 
     protected:
-        const char* GetName() const override { return MotionCalls::MoveTo; }
         Vec3f GetDirection() const override;
         void NoteStep(const Vec3f& place) override;
         void RunToEnd() override;

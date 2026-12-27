@@ -7,6 +7,7 @@
 #include <Scene/Entity.h>
 #include <Scene/OwnedFunction.h>
 
+#include "FieldChanges.h"
 #include "ListedTask.h"
 #include "MoveBasics.h"
 #include "MoveOptions.h"
@@ -16,8 +17,12 @@ namespace Thane {
     public:
         EntityMove(const Entity& entity, const MoveBasics& basics, const Ref<ScriptOwner>& owner);
 
+        virtual const char* GetName() const = 0;
         const Entity& GetEntity() const { return m_Entity; }
+
         bool CanStart() const;
+        bool IsGone() const { return m_InScene.expired() || !m_Entity.IsValid(); }
+        virtual Ref<EntityMove> Copy() const = 0;
 
         virtual Entity GetCarrier() const { return {}; }
         virtual Entity GetWhoMovesFirst() const { return GetCarrier(); }
@@ -38,8 +43,6 @@ namespace Thane {
     protected:
         static constexpr float LongestLastStep = 1.001f;
         static constexpr float CloseGap = 0.01f;
-
-        virtual const char* GetName() const = 0;
 
         virtual std::optional<Vec3f> FindNextPlace(const Vec3f& place, float dt) = 0;
         virtual bool IsThere(const Vec3f& place) const = 0;
@@ -70,6 +73,8 @@ namespace Thane {
         void ReportWhenBlocked(const Vec3f& place, float dt);
 
         Entity m_Entity;
+        std::weak_ptr<FieldChanges> m_InScene;
+
         bool m_TurnsAlong;
         float m_TurnOffset;
 

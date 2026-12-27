@@ -1,0 +1,176 @@
+#include <doctest/doctest.h>
+
+#include <functional>
+#include <string>
+
+#include <Thane.h>
+
+#include "error_log.h"
+#include "warning_log.h"
+#include "yard.h"
+
+using namespace Thane;
+
+namespace {
+    struct Watch : Yard {
+        std::function<void()> Note(char letter) {
+            return [this, letter] { Heard += letter; };
+        }
+
+        void RunFrames(int frames) {
+            for (int i = 0; i < frames; i++) {
+                Run(1);
+                Area->OnUpdateRuntime(Step);
+            }
+        }
+
+        std::string Heard;
+    };
+}
+
+TEST_SUITE("Moves in a sequence") {
+    TEST_CASE("A guard walks to a corner, waits there and walks on, each round anew") {
+        Watch watch;
+        Entity guard = watch.AddMover({ 0.0f, 0.0f, 0.0f });
+        watch.Area->StartSequence()
+            .MoveTo(guard, { 1.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = watch.Note('a') })
+            .Wait(0.25f)
+            .MoveAlong(guard, Path({ { 1.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 0.0f }, {} }), { .Speed = 4.0f, .OnDone = watch.Note('b') })
+            .Repeat(2);
+        watch.RunFrames(2);
+        CHECK(IsNear(GetPlace(guard), { 0.5f, 0.0f, 0.0f }));
+        watch.RunFrames(2);
+        CHECK(watch.Heard == "a");
+        CHECK(IsNear(GetPlace(guard), { 1.0f, 0.0f, 0.0f }));
+
+        for (int i = 0; i < 100 && watch.Heard != "aba"; i++)
+            watch.RunFrames(1);
+        CHECK(watch.Heard == "aba");
+        CHECK(Vec3f::Magnitude(GetPlace(guard) - Vec3f(1.0f, 0.0f, 0.0f)) < 0.01f);
+        watch.RunFrames(20);
+        CHECK(watch.Heard == "abab");
+        CHECK(Vec3f::Magnitude(GetPlace(guard)) < 0.01f);
+    }
+
+    TEST_CASE("Two at the same time, and the next step comes when both are there") {
+        Watch watch;
+        Entity first = watch.Add({ 0.0f, 0.0f, 0.0f }), second = watch.Add({ 0.0f, 0.0f, 0.0f });
+        const Sequence intro = watch.Area->StartSequence()
+            .Together([&](Sequence& both) {
+                both.MoveTo(first, { 0.5f, 0.0f, 0.0f }, { .Speed = 4.0f }).MoveTo(second, { 0.0f, 2.0f, 0.0f }, { .Seconds = 0.5f });
+            })
+            .Do(watch.Note('a'));
+        watch.RunFrames(4);
+        CHECK(watch.Heard.empty());
+        CHECK(IsNear(GetPlace(first), { 0.5f, 0.0f, 0.0f }));
+        CHECK(IsNear(GetPlace(second), { 0.0f, 1.5f, 0.0f }));
+        CHECK(intro.GetSecondsLeft() == doctest::Approx(Step));
+        watch.RunFrames(1);
+        CHECK(watch.Heard == "a");
+    }
+
+    TEST_CASE("Finished, everybody is at the end of their way") {
+        Watch watch;
+        Entity guard = watch.AddMover({ 0.0f, 0.0f, 0.0f }), lift = watch.Add({ 0.0f, 0.0f, 0.0f });
+        Sequence intro = watch.Area->StartSequence()
+            .MoveTo(guard, { 4.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = watch.Note('a') })
+            .MoveAlong(lift, Path({ {}, { 0.0f, 9.0f, 0.0f } }), { .Speed = 1.0f, .OnDone = watch.Note('b') })
+            .MoveTo(guard, { 4.0f, 3.0f, 0.0f }, { .Seconds = 1.0f, .OnDone = watch.Note('c') });
+
+        SUBCASE("Before it began") {}
+        SUBCASE("On the way") { watch.RunFrames(2); }
+
+        intro.Finish();
+        CHECK(watch.Heard == "abc");
+        CHECK(IsNear(GetPlace(guard), { 4.0f, 3.0f, 0.0f }));
+        CHECK(IsNear(GetPlace(lift), { 0.0f, 9.0f, 0.0f }));
+        CHECK(GetVelocity(guard) == Vec2f());
+        watch.RunFrames(3);
+        CHECK(IsNear(GetPlace(guard), { 4.0f, 3.0f, 0.0f }));
+        CHECK(watch.Heard == "abc");
+    }
+
+    TEST_CASE("Stopped, who was moved is free at once, for a push back") {
+        Watch watch;
+        Entity guard = watch.AddMover({ 0.0f, 0.0f, 0.0f });
+        Sequence intro = watch.Area->StartSequence();
+        SUBCASE("Alone") { intro.MoveTo(guard, { 8.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = watch.Note('a') }); }
+        SUBCASE("Together") {
+            intro.Together([&](Sequence& both) { both.Wait(9.0f).MoveTo(guard, { 8.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = watch.Note('a') }); });
+        }
+
+        watch.RunFrames(2);
+        CHECK(IsNear(GetPlace(guard), { 0.5f, 0.0f, 0.0f }));
+        WarningLog warnings;
+        intro.Stop();
+        guard.GetComponent<MoverComponent2D>().Velocity = { -8.0f, 0.0f };
+        watch.RunFrames(1);
+        CHECK(IsNear(GetPlace(guard), { -0.5f, 0.0f, 0.0f }));
+        CHECK(warnings.Warnings.empty());
+        CHECK(watch.Heard.empty());
+    }
+
+    TEST_CASE("OnDone can stop or finish the sequence") {
+        Watch watch;
+        Entity guard = watch.Add({ 0.0f, 0.0f, 0.0f });
+        Sequence intro;
+        bool finishes = false;
+        SUBCASE("Stop") {}
+        SUBCASE("Finish") { finishes = true; }
+
+        intro = watch.Area->StartSequence().MoveTo(guard, { 0.5f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = [&] { finishes ? intro.Finish() : intro.Stop(); } }).Do(watch.Note('a'));
+        watch.RunFrames(4);
+        CHECK(watch.Heard == (finishes ? "a" : ""));
+        CHECK_FALSE(intro.IsRunning());
+    }
+
+    TEST_CASE("Another move of the same entity ends the step, and the sequence goes on") {
+        Watch watch;
+        Entity guard = watch.Add({ 0.0f, 0.0f, 0.0f });
+        watch.Area->StartSequence().MoveTo(guard, { 80.0f, 0.0f, 0.0f }, { .Speed = 4.0f }).Do(watch.Note('a'));
+        watch.RunFrames(2);
+        watch.Area->MoveTo(guard, { 0.5f, 1.0f, 0.0f }, { .Speed = 4.0f });
+        watch.RunFrames(2);
+        CHECK(watch.Heard == "a");
+        CHECK(IsNear(GetPlace(guard), { 0.5f, 1.0f, 0.0f }));
+    }
+
+    TEST_CASE("A step whose entity is gone is passed over with a warning") {
+        Watch watch;
+        Entity guard = watch.Add({ 0.0f, 0.0f, 0.0f });
+        TimedCalls calls;
+        calls.StartSequence().Wait(Step).MoveTo(guard, { 1.0f, 0.0f, 0.0f }, { .Speed = 4.0f }).Do(watch.Note('a'));
+        WarningLog warnings;
+        SUBCASE("The entity") { watch.Area->RemoveEntity(guard); }
+        SUBCASE("The scene") { watch.Area = nullptr; }
+
+        calls.Update(Step, Step);
+        CHECK(watch.Heard == "a");
+        CHECK(warnings.Warnings.size() == 1);
+    }
+
+    TEST_CASE("What can't be is an error where it is written, and the sequence goes on") {
+        Watch watch;
+        Entity guard = watch.Add({ 0.0f, 0.0f, 0.0f });
+        ErrorLog errors;
+        watch.Area->StartSequence().MoveTo(guard, { 1.0f, 0.0f, 0.0f }, {}).MoveAlong(guard, Path(), { .Speed = 1.0f }).Do(watch.Note('a'));
+        CHECK(errors.Errors.size() == 2);
+        watch.RunFrames(1);
+        CHECK(watch.Heard == "a");
+    }
+
+    TEST_CASE("Only what a ship does from its turn on carries who walks on it") {
+        Watch watch;
+        Entity ship = watch.Add({ 0.0f, 0.0f, 0.0f }), guard = watch.Add({ 0.0f, 0.0f, 0.0f });
+        ship.AddComponent<PathComponent>(Path({ {}, { 0.0f, 8.0f, 0.0f } }));
+        watch.Area->StartSequence().Wait(Step).MoveAlong(guard, ship.GetComponent<PathComponent>().GetPath(), { .Speed = 4.0f });
+        ship.GetComponent<TransformComponent>().Translation.X = 1.0f;
+        watch.RunFrames(1);
+        watch.RunFrames(1);
+        CHECK(IsNear(GetPlace(guard), { 0.5f, 0.0f, 0.0f }));
+
+        ship.GetComponent<TransformComponent>().Translation.X = 3.0f;
+        watch.RunFrames(2);
+        CHECK(IsNear(GetPlace(guard), { 3.0f, 0.5f, 0.0f }));
+    }
+}

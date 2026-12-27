@@ -16,6 +16,8 @@ namespace Thane {
         PathMove(const Entity& entity, const Path& path, const MoveAlongOptions& options, const Ref<ScriptOwner>& owner);
         PathMove(const Entity& entity, const Vec3f& goal, const MoveToOptions& options, const Ref<ScriptOwner>& owner);
 
+        const char* GetName() const override { return m_Goal ? MotionCalls::MoveTo : MotionCalls::MoveAlong; }
+        Ref<EntityMove> Copy() const override { return CreateRef<PathMove>(*this); }
         Entity GetCarrier() const override { return m_PathEntity.IsPartOf(GetEntity()) ? Entity() : m_PathEntity; }
 
         void Begin() override;
@@ -24,8 +26,6 @@ namespace Thane {
         void LetGoOfFunctions() override;
 
     protected:
-        const char* GetName() const override { return m_Goal ? MotionCalls::MoveTo : MotionCalls::MoveAlong; }
-
         std::optional<Vec3f> FindNextPlace(const Vec3f& place, float dt) override;
         bool IsThere(const Vec3f& place) const override;
         Vec3f GetGoal(const Vec3f& place) const override;

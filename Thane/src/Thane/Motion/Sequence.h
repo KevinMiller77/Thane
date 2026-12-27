@@ -6,14 +6,18 @@
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
 #include <Events/Events.h>
+#include <Math/Math.h>
 #include <Scene/OwnedFunction.h>
 
+#include "MoveOptions.h"
 #include "SpeedChanges.h"
 #include "TimeHandle.h"
 #include "ValueChange.h"
 
 namespace Thane {
     class Entity;
+    class EntityMove;
+    class Path;
     class SequenceStep;
     class SequenceTask;
     class TogetherStep;
@@ -40,6 +44,8 @@ namespace Thane {
         template<typename Component, typename T>
         Sequence& Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options);
         Sequence& Animate(const std::function<void(float)>& function, const AnimateOptions& options);
+        Sequence& MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);
+        Sequence& MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options);
         Sequence& ChangeSpeed(float speed, const SpeedOptions& options = {});
 
         Sequence& Together(const std::function<void(Sequence&)>& addSteps);
@@ -55,6 +61,7 @@ namespace Thane {
 
         Sequence& AddUntilEvent(const ListenTo& listen);
         Sequence& AddChange(const char* step, bool usesAppTime, const std::function<Ref<ValueChange>()>& make);
+        Sequence& AddMove(const char* step, const std::function<Ref<EntityMove>()>& make);
 
         bool CanAdd(const char* step) const;
         void AddStep(const Ref<SequenceStep>& step);

@@ -46,7 +46,7 @@ namespace Thane {
         LOG_WRN("[Motion] %s in a sequence never ends, because its ChangeSpeed(0) stops the time of the scene. Give the ChangeSpeed Seconds, or the sequence UsesAppTime\n", m_LastThatNeedsTime);
     }
 
-    // Now and not in the next update, or a speed would last one more frame
+    // Now and not in the next update, or a speed and a move would go on for one more frame
     void SequenceTask::Stop() {
         ListedTask::Stop();
         for (size_t i = 0; i < m_Steps.size() && i <= m_Current; i++)

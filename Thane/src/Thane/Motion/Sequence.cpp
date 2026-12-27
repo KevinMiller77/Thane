@@ -7,7 +7,9 @@
 #include <Utils/Logging.h>
 
 #include "MotionCalls.h"
+#include "PathMove.h"
 #include "SequenceTask.h"
+#include "StraightMove.h"
 
 namespace Thane {
     Sequence::Sequence(const Ref<SequenceTask>& task)
@@ -156,6 +158,27 @@ namespace Thane {
             const std::optional<AnimateOptions> checked = ValueChange::CheckOptions(options, MotionCalls::Animate);
             return checked ? CreateRef<AnimatedFunction>(owned, *checked, nullptr) : nullptr;
         });
+    }
+
+    // Made here for the same reason, and because a mistake is told where it was made
+    Sequence& Sequence::AddMove(const char* step, const std::function<Ref<EntityMove>()>& make) {
+        if (!CanAdd(step))
+            return *this;
+
+        Ref<EntityMove> move;
+        RunAsOwner([&] { move = make(); });
+        if (move)
+            AddStep(CreateRef<MoveStep>(move));
+
+        return *this;
+    }
+
+    Sequence& Sequence::MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options) {
+        return AddMove(MotionCalls::MoveAlong, [&] { return PathMove::Create(entity, path, options, m_Sequence->GetSequenceOwner().Script); });
+    }
+
+    Sequence& Sequence::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options) {
+        return AddMove(MotionCalls::MoveTo, [&] { return StraightMove::Create(entity, place, options, m_Sequence->GetSequenceOwner().Script); });
     }
 
     // Called at once, and what it adds runs at the same time when its turn comes

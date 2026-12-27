@@ -52,6 +52,7 @@ namespace Thane {
         ComponentChange(const Entity& entity, const AnimateOptions& options, const Ref<ScriptOwner>& owner);
 
         const Entity& GetEntity() const { return m_Entity; }
+        Entity GetMoved() const override { return ChangesTransform() && !IsGone() ? m_Entity : Entity(); }
 
         bool CanStart() const override;
         bool IsGone() const override;

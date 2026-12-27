@@ -10,6 +10,8 @@
 #include "ListedTask.h"
 
 namespace Thane {
+    class Entity;
+
     struct RequiredSeconds {
         constexpr RequiredSeconds(float seconds) : Value(seconds) {}
 
@@ -57,6 +59,7 @@ namespace Thane {
         virtual bool CanStart() const { return true; }
         virtual bool IsGone() const { return false; }
         virtual std::string GetTarget() const { return {}; }
+        virtual Entity GetMoved() const;
         virtual bool HasLostFunction() const;
 
         void AddTime(float seconds) override;
