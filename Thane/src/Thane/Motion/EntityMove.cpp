@@ -143,11 +143,12 @@ namespace Thane {
 
     void EntityMove::EndStep(float dt) {
         const Vec3f place = GetPlace();
+        const bool isThere = IsThere(place);
         ReportWhenBlocked(place, dt);
         if (IsRunning() && m_Entity.IsValid())
             NoteStep(place);
 
-        if (!IsRunning() || !m_Entity.IsValid() || !IsThere(place))
+        if (!isThere || !IsRunning() || !m_Entity.IsValid())
             return;
 
         m_HasArrived = true;

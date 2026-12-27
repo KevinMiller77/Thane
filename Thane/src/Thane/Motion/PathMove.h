@@ -47,6 +47,7 @@ namespace Thane {
 
         Vec3f GetWayOfCarrier(float dt) const;
         void SetLastOnPath(const Vec3f& place);
+        void ForgetLastOfOtherParent();
         Vec3f GetLastOnPath() const;
 
         float GetDone() const;
@@ -77,6 +78,7 @@ namespace Thane {
         bool m_HasSetOut = false;
         bool m_IsOnPath = false;
         std::optional<Vec3f> m_LastOnPath;
+        Entity m_LastParent;
         std::optional<Vec3f> m_FlatPlace;
 
         float m_FarthestDone = 0.0f;

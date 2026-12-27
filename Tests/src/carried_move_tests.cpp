@@ -154,6 +154,35 @@ TEST_SUITE("Who is carried by a path") {
         CHECK(ship.Done == 1);
     }
 
+    TEST_CASE("Who gets another parent on the way, or none any more, goes on from where they are") {
+        for (bool isLeaving : { false, true }) {
+            Yard yard;
+            Entity ship = yard.Add({ 100.0f, 0.0f, 0.0f }, "Ship"), sailor = yard.Add({ 100.0f, 0.0f, 0.0f });
+            const auto change = [&](bool leaves) {
+                const Vec3f place = GetPlace(sailor);
+                if (leaves)
+                    sailor.ClearParent();
+                else
+                    sailor.SetParent(ship);
+
+                sailor.SetWorldTranslation(place);
+            };
+
+            if (isLeaving)
+                change(false);
+
+            const Path quay({ { 100.0f, 0.0f, 0.0f }, { 101.0f, 0.0f, 0.0f }, { 103.0f, 0.0f, 0.0f } });
+            yard.Area->MoveAlong(sailor, quay, { .Speed = 2.0f, .OnPoint = [&](int point) { change(point == 1 ? isLeaving : !isLeaving); }, .OnDone = yard.CountDone() });
+            for (int i = 1; i <= 12; i++) {
+                CHECK(yard.Done == 0);
+                yard.Run(1);
+                CHECK(IsNear(GetPlace(sailor), { 100.0f + 0.25f * (float)i, 0.0f, 0.0f }));
+            }
+
+            CHECK(yard.Done == 1);
+        }
+    }
+
     TEST_CASE("Another path on the way back is gone along at the same distance") {
         Ship ship;
         std::vector<int> points;

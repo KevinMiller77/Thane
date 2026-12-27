@@ -129,6 +129,13 @@ namespace Thane {
     // Seen from its parent, who takes it along already, so nobody is carried twice
     void PathMove::SetLastOnPath(const Vec3f& place) {
         m_LastOnPath = GetEntity().GetPlaceSeenFromParent(place);
+        m_LastParent = GetEntity().GetParent();
+    }
+
+    // Seen from another parent it would be somewhere else
+    void PathMove::ForgetLastOfOtherParent() {
+        if (m_LastParent != GetEntity().GetParent())
+            m_LastOnPath.reset();
     }
 
     Vec3f PathMove::GetLastOnPath() const {
@@ -235,6 +242,7 @@ namespace Thane {
         if (!UpdatePath())
             return std::nullopt;
 
+        ForgetLastOfOtherParent();
         const Vec3f ahead = GetWayOfCarrier(dt), current = (m_FlatPlace ? *m_FlatPlace : GetPlaceAt(GetDistance())) + ahead;
         const bool jumpsThere = isFirstStep && m_Options.Seconds;
         if (jumpsThere) {
