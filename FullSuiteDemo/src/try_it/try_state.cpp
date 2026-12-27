@@ -7,7 +7,7 @@ using namespace Thane;
 namespace Demo {
     Str( MarksActionSet );
 
-    static constexpr char MarksHelp[] = "F1 or 1  works, next     F2 or 2  broken     F3 or 3  skip     F4 or 4  all pages          Gamepad: hold the left trigger, and press the bottom, right, top or left button";
+    static constexpr char MarksHelp[] = "[color=#8CF28C]They all worked[/color]  Start, 1          Only this one worked  top button, 2          [color=#FF6666]Broken[/color]  left button, 3          Skip  right trigger, 4          All pages  left trigger, 5";
 
     static constexpr int StripLayer = 100;
     static constexpr float StripTextSize = 22.0f;

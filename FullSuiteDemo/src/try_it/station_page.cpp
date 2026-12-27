@@ -20,8 +20,8 @@ namespace Demo {
     static const Vec4f Gray = { 0.75f, 0.75f, 0.75f, 1.0f };
 
     StationPage::StationPage(const Station& station) : TryState(station.Name), m_Station(station) {
-        PausesBelow = HidesBelow = true;
-        if (station.HasGameBelow)
+        PausesBelow = HidesBelow = station.Below != StationBelow::Scene;
+        if (station.Below == StationBelow::GameKeys)
             ActionSets.insert(ActionSets.begin(), AssetManager::Load<ActionSet>(Str::GameBelowActionSet));
     }
 

@@ -4,7 +4,7 @@
 
 namespace Demo {
     static std::vector<StationPart> MakeParts() {
-        std::vector<StationPart> parts = { MakeKeyStations(), MakeMouseStations(), MakeScrollStations(), MakeLetterStations(), MakeMotionStations() };
+        std::vector<StationPart> parts = { MakeKeyStations(), MakeMouseStations(), MakeScrollStations(), MakeLetterStations(), MakeMotionStations(), MakeTimeStations() };
         const std::vector<StationPart> later = ListLaterParts();
         parts.insert(parts.end(), later.begin(), later.end());
 

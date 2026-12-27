@@ -259,7 +259,7 @@ namespace Demo {
             { "AllOff", "All are off for a moment",
               "Open the menu in front. Every 2 seconds all its buttons are off. Press everything all the time.",
               "Nothing behind counts, and the game below hears nothing. When they are on again there is a highlight.",
-              KeysAndGamepad, BuildAllOff, true },
+              KeysAndGamepad, BuildAllOff, StationBelow::GameKeys },
             { "BackToMenu", "Back to a menu that was left",
               "Open a menu from any button, go deeper, and come back with Escape or the right button.",
               "Each menu still has its highlight where you left it.",

@@ -4,6 +4,7 @@
 #include <director.h>
 #include <try_it/broken_report.h>
 #include <try_it/try_it.h>
+#include <try_it/try_scenes.h>
 
 using namespace Thane;
 
@@ -15,10 +16,10 @@ static bool IsTryItMode() {
     return mode && mode == std::string(TryItMode);
 }
 
-static ProjectSettings GetProjectWithoutScenes() {
+static ProjectSettings GetProjectOfTryIt() {
     ProjectSettings project = Demo::GetProject();
-    project.Scenes.clear();
-    project.StartScene = GUID();
+    project.Scenes = Demo::ListTryScenes();
+    project.StartScene = Thane::GUID();
     project.StartSave.clear();
 
     return project;
@@ -26,7 +27,7 @@ static ProjectSettings GetProjectWithoutScenes() {
 
 class FullSuiteDemoApp : public Application {
 public:
-    FullSuiteDemoApp() : Application(IsTryItMode() ? GetProjectWithoutScenes() : Demo::GetProject()) {
+    FullSuiteDemoApp() : Application(IsTryItMode() ? GetProjectOfTryIt() : Demo::GetProject()) {
         if (IsTryItMode())
             Demo::TryIt::Open();
         else

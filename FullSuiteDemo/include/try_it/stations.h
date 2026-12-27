@@ -10,5 +10,6 @@ namespace Demo {
     StationPart MakeScrollStations();
     StationPart MakeLetterStations();
     StationPart MakeMotionStations();
+    StationPart MakeTimeStations();
     std::vector<StationPart> ListLaterParts();
 }

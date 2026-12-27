@@ -22,14 +22,15 @@ namespace Demo {
         Button& button = parent.Add<Button>(station.Title);
         button.Width = Size::Fill();
         button.Spread = Spread::Between;
-        button.IsEnabled = station.Build != nullptr;
+        button.IsEnabled = TryIt::CanOpen(station);
         button.OnClick = [&station] { TryIt::ShowStation(station); };
 
-        AddWords(button, [&station] { return Text(station.Build ? TryIt::DescribeMarks(station) : "comes later"); }, 24.0f, White);
+        AddWords(button, [&station] { return Text(TryIt::CanOpen(station) ? TryIt::DescribeMarks(station) : "only when started with FULL_SUITE_DEMO=try"); }, 24.0f, White);
     }
 
     void AllPages::BuildScreens() {
         Column& page = AddScreen("AllPages").Add<Column>();
+        page.IsShown = [this] { return HidesBelow || IsOnTop(); };
         page.Width = page.Height = Size::Fill();
         page.Padding = Vec2f(48.0f, 28.0f);
         page.Gap = 16.0f;

@@ -10,6 +10,8 @@
 namespace Demo {
     class StationPage;
 
+    enum class StationBelow { Nothing, GameKeys, Scene };
+
     struct Station {
         std::string Name;
         std::string Title;
@@ -18,7 +20,7 @@ namespace Demo {
 
         std::vector<TryDevice> Devices;
         std::function<void(StationPage&, Thane::Panel&)> Build;
-        bool HasGameBelow = false;
+        StationBelow Below = StationBelow::Nothing;
     };
 
     struct StationPart {

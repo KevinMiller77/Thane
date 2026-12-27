@@ -140,7 +140,7 @@ namespace Demo {
             { "TwoScreens", "Two screens on top of each other",
               "Click and turn the wheel on the green one, on the blue one, where they overlap, and beside them.",
               "Only the one on top gets it. The game below hears it only beside both.",
-              OnlyMouse, BuildTwoScreens, true },
+              OnlyMouse, BuildTwoScreens, StationBelow::GameKeys },
             { "OtherButtons", "Right and middle button, and the wheel",
               "Click the button with the right and the middle button. Turn the wheel over the letters, up and down, and sideways.",
               "Each click counts once. The letters go the way they do in your browser, in both directions.",

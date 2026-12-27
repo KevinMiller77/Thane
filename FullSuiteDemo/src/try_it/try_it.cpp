@@ -11,10 +11,6 @@ using namespace Thane;
 namespace Demo {
     static constexpr float StickIsPushed = 0.5f;
 
-    static const std::map<GamepadCode, std::string> MarksByButton = {
-        { GamepadCode::South, Str::MarkWorks }, { GamepadCode::East, Str::MarkBroken }, { GamepadCode::North, Str::MarkSkip }, { GamepadCode::West, Str::MarkBack }
-    };
-
     static Ref<TryIt> s_TryIt;
 
     void TryIt::Open() {
@@ -28,7 +24,7 @@ namespace Demo {
     // Without the demo behind it there is nothing to go back to
     void TryIt::Close() {
         s_TryIt->CloseAbovePages();
-        if (Scenes::GetCurrent())
+        if (s_TryIt->m_HasDemoBehind)
             AppStates::Pop(s_TryIt->m_Pages);
         else
             Application::Get()->RequestExit();
@@ -47,7 +43,7 @@ namespace Demo {
         }, false);
 
         m_Results.Load();
-        m_Marks = Actions::Listen({ Str::MarkWorks, Str::MarkBroken, Str::MarkSkip, Str::MarkBack }, ActionMoment::Triggered, [this](const ActionEvent& action) { OnMark(action.Name); });
+        m_Marks = Actions::Listen({ Str::MarkAllWork, Str::MarkWorks, Str::MarkBroken, Str::MarkSkip, Str::MarkBack }, ActionMoment::Triggered, [this](const ActionEvent& action) { OnMark(action.Name); });
         m_Actions = Events::Listen<ActionEvent>([this](const ActionEvent& action) {
             if (action.Moment == ActionMoment::Triggered)
                 m_Recording.GameSaw.Add("Action " + action.Name);
@@ -97,10 +93,7 @@ namespace Demo {
             m_Recording.CameIn.Add(input);
 
         NoteGamepads(event);
-        if (event.GetEventType() == EventType::GamepadInput && MarkByGamepad(static_cast<GamepadInputEvent&>(event)))
-            event.Handle();
-        else
-            NoteDevice(event);
+        NoteDevice(event);
     }
 
     void TryIt::NoteGamepads(Event& event) {
@@ -108,36 +101,8 @@ namespace Demo {
             const auto& found = static_cast<const GamepadFoundEvent&>(event);
             m_Gamepads[found.GetGamepad()] = found.GetKind();
         } else if (event.GetEventType() == EventType::GamepadLost) {
-            const int lost = static_cast<const GamepadLostEvent&>(event).GetGamepad();
-            m_Gamepads.erase(lost);
-            m_HeldTriggers.erase(lost);
-            std::erase_if(m_HeldMarks, [&](const auto& held) { return held.first == lost; });
+            m_Gamepads.erase(static_cast<const GamepadLostEvent&>(event).GetGamepad());
         }
-    }
-
-    // An action can't ask for two buttons at once, so this looks at the buttons themselves. True if the press is a mark, which nobody else should hear
-    bool TryIt::MarkByGamepad(const GamepadInputEvent& event) {
-        const bool wasHeld = m_HeldTriggers.contains(event.GetGamepad());
-        if (event.GetInput() == GamepadCode::LeftTrigger) {
-            if (InputSettings::GetCurrent().GetPressPoint(GamepadCode::LeftTrigger).IsPressed(event.GetValue().X, wasHeld))
-                m_HeldTriggers.insert(event.GetGamepad());
-            else
-                m_HeldTriggers.erase(event.GetGamepad());
-
-            return false;
-        }
-
-        const auto mark = MarksByButton.find(event.GetInput());
-        const std::pair<int, GamepadCode> button = { event.GetGamepad(), event.GetInput() };
-        if (event.GetValue().X <= 0.0f)
-            m_HeldMarks.erase(button);
-        if (!wasHeld || event.GetValue().X <= 0.0f || mark == MarksByButton.end())
-            return false;
-
-        if (m_HeldMarks.insert(button).second)
-            OnMark(mark->second);
-
-        return true;
     }
 
     // Not the keys and buttons of the marks
@@ -192,7 +157,9 @@ namespace Demo {
         if (!m_Station)
             return;
 
-        if (mark == Str::MarkWorks)
+        if (mark == Str::MarkAllWork)
+            MarkAllWork(*m_Station);
+        else if (mark == Str::MarkWorks)
             MarkStation(*m_Station, Mark::Works);
         else if (mark == Str::MarkBroken)
             MarkStation(*m_Station, Mark::Broken);
@@ -200,6 +167,15 @@ namespace Demo {
             ShowNextStation();
         else
             CloseAbovePages();
+    }
+
+    void TryIt::MarkAllWork(const Station& station) {
+        for (TryDevice device : station.Devices) {
+            if (CanBeTried(device))
+                m_Results.Set(station.Name, device, Mark::Works);
+        }
+
+        ShowNextStation();
     }
 
     void TryIt::MarkStation(const Station& station, Mark mark) {
@@ -223,11 +199,13 @@ namespace Demo {
         for (auto state = states.rbegin(); state != states.rend() && *state != m_Pages; ++state)
             AppStates::Pop(*state);
 
+        m_Pages->PausesBelow = m_Pages->HidesBelow = true;
         m_Station = nullptr;
     }
 
     void TryIt::ShowStation(const Station& station) {
         s_TryIt->CloseAbovePages();
+        s_TryIt->m_Pages->PausesBelow = s_TryIt->m_Pages->HidesBelow = station.Below != StationBelow::Scene;
         s_TryIt->m_Station = &station;
         s_TryIt->m_Used.reset();
         s_TryIt->m_MarkedNow.clear();
@@ -236,8 +214,28 @@ namespace Demo {
         AppStates::Push(CreateRef<StationPage>(station));
     }
 
+    // A station with a scene would throw away the one of the demo
+    bool TryIt::CanOpen(const Station& station) {
+        return station.Build && !(station.Below == StationBelow::Scene && s_TryIt->m_HasDemoBehind);
+    }
+
+    std::vector<const Station*> TryIt::ListOpenStations() {
+        std::vector<const Station*> all = ListBuiltStations();
+        std::erase_if(all, [](const Station* station) { return !CanOpen(*station); });
+
+        return all;
+    }
+
+    std::string TryIt::DescribeGamepads() {
+        std::string gamepads;
+        for (const auto& [number, kind] : s_TryIt->m_Gamepads)
+            gamepads += (gamepads.empty() ? "" : ", ") + std::to_string(number) + " " + GamepadKindNames.at(kind);
+
+        return "Plugged in: " + (gamepads.empty() ? "no gamepad" : gamepads);
+    }
+
     void TryIt::ShowNextStation() {
-        const std::vector<const Station*> all = ListBuiltStations();
+        const std::vector<const Station*> all = ListOpenStations();
         const auto here = std::ranges::find(all, m_Station);
         if (here == all.end() || here + 1 == all.end())
             CloseAbovePages();
@@ -247,7 +245,7 @@ namespace Demo {
 
     // The first one again when all have a mark
     const Station& TryIt::FindNextUntried() {
-        const std::vector<const Station*> all = ListBuiltStations();
+        const std::vector<const Station*> all = ListOpenStations();
         const auto next = std::ranges::find_if(all, [](const Station* station) {
             return std::ranges::any_of(station->Devices, [&](TryDevice device) { return s_TryIt->CanBeTried(device) && !s_TryIt->m_Results.Has(station->Name, device); });
         });

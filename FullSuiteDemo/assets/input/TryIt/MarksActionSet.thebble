@@ -6,19 +6,28 @@ TypeVersion: 1
 Data:
   Blocks: SameInputs
   Actions:
-    - Name: MarkWorks
+    - Name: MarkAllWork
       Inputs:
         - Key.F1
         - Key.D1
-    - Name: MarkBroken
+        - Pad.Start
+    - Name: MarkWorks
       Inputs:
         - Key.F2
         - Key.D2
-    - Name: MarkSkip
+        - Pad.North
+    - Name: MarkBroken
       Inputs:
         - Key.F3
         - Key.D3
-    - Name: MarkBack
+        - Pad.West
+    - Name: MarkSkip
       Inputs:
         - Key.F4
         - Key.D4
+        - Pad.RightTrigger
+    - Name: MarkBack
+      Inputs:
+        - Key.F5
+        - Key.D5
+        - Pad.LeftTrigger

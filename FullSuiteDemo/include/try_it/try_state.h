@@ -17,10 +17,10 @@ namespace Demo {
 
     protected:
         virtual void BuildScreens() = 0;
+        bool IsOnTop() const;
 
     private:
         void AddStrip();
-        bool IsOnTop() const;
 
         float m_StripHeight = 0.0f;
     };

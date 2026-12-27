@@ -4,7 +4,6 @@
 #include <optional>
 #include <set>
 #include <string>
-#include <utility>
 
 #include <Thane.h>
 #include <try_it/broken_report.h>
@@ -13,10 +12,11 @@
 #include <try_it/station.h>
 
 namespace Demo {
-    Str( MarkWorks  );
-    Str( MarkBroken );
-    Str( MarkSkip   );
-    Str( MarkBack   );
+    Str( MarkAllWork );
+    Str( MarkWorks   );
+    Str( MarkBroken  );
+    Str( MarkSkip    );
+    Str( MarkBack    );
 
     class TryIt : public Thane::Layer {
     public:
@@ -31,6 +31,10 @@ namespace Demo {
         static std::string DescribeInputNow();
         static std::string DescribeSeen();
         static std::string DescribeSpeed();
+        static std::string DescribeGamepads();
+
+        static bool CanOpen(const Station& station);
+        static std::vector<const Station*> ListOpenStations();
 
         static void ShowStation(const Station& station);
         static void GoThroughAll();
@@ -47,15 +51,17 @@ namespace Demo {
         void NoteGamepads(Thane::Event& event);
         void NoteDevice(Thane::Event& event);
         void UseDevice(TryDevice device);
-        bool MarkByGamepad(const Thane::GamepadInputEvent& event);
 
         void OnMark(const std::string& mark);
+        void MarkAllWork(const Station& station);
         void MarkStation(const Station& station, Mark mark);
         void ShowNextStation();
         void CloseAbovePages();
 
         bool CanBeTried(TryDevice device) const;
         TryDevice FindMarkedDevice(const Station& station) const;
+
+        const bool m_HasDemoBehind = Thane::Scenes::GetCurrent() != nullptr;
 
         Recording m_Recording;
         Results m_Results;
@@ -67,8 +73,6 @@ namespace Demo {
         std::set<TryDevice> m_MarkedNow;
 
         std::map<int, Thane::GamepadKind> m_Gamepads;
-        std::set<int> m_HeldTriggers;
-        std::set<std::pair<int, Thane::GamepadCode>> m_HeldMarks;
 
         Ref<Thane::AppState> m_Pages;
         Thane::Listener m_Marks;
