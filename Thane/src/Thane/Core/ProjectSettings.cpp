@@ -38,6 +38,7 @@ namespace Thane {
     Str( UI          );
 
     Str( FallbackFonts );
+    Str( FontAtlasSize );
 
     Str( Tags        );
     Str( Block       );
@@ -72,7 +73,8 @@ namespace Thane {
         Str::StartScene,   Str::StartSave,
         Str::PlayerFolder, Str::ActionSets,
         Str::Collision,    Str::Input,
-        Str::UI,           Str::FallbackFonts
+        Str::UI,           Str::FallbackFonts,
+        Str::FontAtlasSize
     };
 
     static const std::pair<const char*, CollisionAnswer> s_AnswerKeys[] = {
@@ -412,6 +414,31 @@ namespace Thane {
         return fonts;
     }
 
+    static int LoadFontAtlasSize(const YAML::Node& saved) {
+        constexpr int NotAWholeNumber = 0;
+
+        if (IsMissing(saved))
+            return Font::UsualAtlasSize;
+
+        int size = 0;
+        if (!YAML::convert<int>::decode(saved, size))
+            size = NotAWholeNumber;
+
+        std::vector<std::string> problems = Font::FindProblems(size);
+        if (!problems.empty())
+            throw YAML::RepresentationException(saved.Mark(), problems.front());
+
+        return size;
+    }
+
+    static std::vector<std::string> FindProblems(const ProjectSettings& project) {
+        std::vector<std::string> problems = project.Input.FindProblems();
+        for (const std::vector<std::string>& more : { project.UI.FindProblems(), Font::FindProblems(project.FontAtlasSize) })
+            problems.insert(problems.end(), more.begin(), more.end());
+
+        return problems;
+    }
+
     static void WarnAboutUnknownKeys(const std::filesystem::path& file, const YAML::Node& root) {
         for (const auto& entry : root) {
             std::string key = entry.first.as<std::string>();
@@ -420,7 +447,15 @@ namespace Thane {
         }
     }
 
+    // False if the file couldn't be loaded again. The one that is there stays as it was.
     bool ProjectSettings::Save(const std::filesystem::path& file) const {
+        std::vector<std::string> problems = FindProblems(*this);
+        for (const std::string& problem : problems)
+            LogError(file, problem);
+
+        if (!problems.empty())
+            return false;
+
         YAML::Node root;
         root[Str::Project] = FormatVersion;
         root[Str::Name] = Name;
@@ -455,6 +490,9 @@ namespace Thane {
             root[Str::UI] = ui;
 
         SaveIDs(file, root, Str::FallbackFonts, FallbackFonts);
+
+        if (FontAtlasSize != Font::UsualAtlasSize)
+            root[Str::FontAtlasSize] = FontAtlasSize;
 
         YAML::Emitter out;
         out << root;
@@ -506,6 +544,7 @@ namespace Thane {
                 project.UI = LoadUISettings(root[Str::UI]);
 
             project.FallbackFonts = LoadFallbackFonts(root[Str::FallbackFonts]);
+            project.FontAtlasSize = LoadFontAtlasSize(root[Str::FontAtlasSize]);
 
             std::error_code error;
             project.Folder = std::filesystem::absolute(file, error).parent_path();

@@ -12,7 +12,7 @@ namespace {
     template<typename T> concept OpensRenderer     = requires { T::AddAppTime(0.0f); };
     template<typename T> concept OpensAssetManager = requires { T::ImportChangedSources(std::string()); } || requires { T::KeepShippedFiles(); };
     template<typename T> concept OpensAsset        = requires(T& asset) { asset.SetID(Thane::GUID()); };
-    template<typename T> concept OpensFont         = requires { T::UseFallbacks(std::vector<Thane::GUID>()); };
+    template<typename T> concept OpensFont         = requires { T::UseFallbacks(std::vector<Thane::GUID>()); } || requires { T::UseAtlasSize(0); };
     template<typename T> concept OpensScreen      = requires(T& screen) { screen.Update(); };
 
     static_assert(!OpensActions<Actions>);

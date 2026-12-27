@@ -3,6 +3,7 @@
 #include <Asset/AssetManager.h>
 #include <Asset/FontAsset.h>
 #include <Core/EngineAssets.h>
+#include <Core/ThaneCommon.h>
 #include <Graphics/DistanceField.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
@@ -14,20 +15,50 @@
 #include <stb_truetype.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <utility>
 #include <vector>
 
 namespace Thane {
+    Str( FontAtlasSize );
+
+    LogStr( MissingBox, "The box for missing letters" );
+    LogStr( NotInRange, " must be a whole number from " );
+    LogStr( UpTo,       " to " );
+
     static constexpr char s_DefaultFontPath[] = "fonts/Roboto-Medium.ttf";
 
     static constexpr float BakeHeight = 64.0f;
     static constexpr int Padding = 8;
-
-    static constexpr uint32_t AtlasSize = 1024;
     static constexpr int PictureGap = 1;
     static constexpr size_t BytesPerPixel = 4;
 
     using DistanceField::Line;
+
+    static int s_AtlasSize = Font::UsualAtlasSize;
+
+    std::vector<std::string> Font::FindProblems(int atlasSize)
+    {
+        if (atlasSize >= SmallestAtlasSize && atlasSize <= LargestAtlasSize)
+            return {};
+
+        return { Str::FontAtlasSize + std::string(LogStr::NotInRange) + std::to_string(SmallestAtlasSize) + LogStr::UpTo + std::to_string(LargestAtlasSize) };
+    }
+
+    // Counts for the textures that are begun from now on.
+    bool Font::UseAtlasSize(int pixels)
+    {
+        std::vector<std::string> problems = FindProblems(pixels);
+        for (const std::string& problem : problems)
+            LOG_ERR("[Font] The size %d isn't used. %s\n", pixels, problem.c_str());
+
+        if (!problems.empty())
+            return false;
+
+        s_AtlasSize = pixels;
+
+        return true;
+    }
 
     struct GlyphBitmap
     {
@@ -131,14 +162,27 @@ namespace Thane {
 
     struct AtlasPage
     {
-        AtlasPage()
-            : Picture(Texture2D::Create(AtlasSize, AtlasSize)), Nodes(AtlasSize)
+        explicit AtlasPage(const Ref<Texture2D>& picture)
+            : Size((int)picture->GetWidth()), Picture(picture), Nodes(Size)
         {
-            std::vector<uint8_t> empty(AtlasSize * AtlasSize * BytesPerPixel, 0);
+            std::vector<uint8_t> empty((size_t)Size * Size * BytesPerPixel, 0);
             Picture->SetData(empty.data(), (uint32_t)empty.size());
             Picture->SetEnlarged(Enlarged::Smooth);
 
-            stbrp_init_target(&Packer, AtlasSize, AtlasSize, Nodes.data(), (int)Nodes.size());
+            stbrp_init_target(&Packer, Size, Size, Nodes.data(), (int)Nodes.size());
+        }
+
+        // If the graphics card has no room for a texture of this size, all from then on have the usual one.
+        static Ref<AtlasPage> Begin()
+        {
+            Ref<Texture2D> picture = Texture2D::Create(s_AtlasSize, s_AtlasSize);
+            if (!picture->IsValid() && s_AtlasSize != Font::UsualAtlasSize) {
+                LOG_ERR("[Font] The graphics card can't make a texture of %d x %d, so FontAtlasSize is %d now\n", s_AtlasSize, s_AtlasSize, Font::UsualAtlasSize);
+                s_AtlasSize = Font::UsualAtlasSize;
+                picture = Texture2D::Create(s_AtlasSize, s_AtlasSize);
+            }
+
+            return CreateRef<AtlasPage>(picture);
         }
 
         Ref<Texture2D> AddIfItFits(const GlyphBitmap& bitmap)
@@ -149,12 +193,13 @@ namespace Thane {
             if (!stbrp_pack_rects(&Packer, &rect, 1))
                 return nullptr;
 
-            int bottom = (int)AtlasSize - rect.y - bitmap.Height;
+            int bottom = Size - rect.y - bitmap.Height;
             Picture->SetPart({ rect.x, bottom, bitmap.Width, bitmap.Height }, ToTexturePixels(bitmap));
 
             return Picture->GetSubTexture(rect.x, bottom, bitmap.Width, bitmap.Height);
         }
 
+        int Size;
         Ref<Texture2D> Picture;
         std::vector<stbrp_node> Nodes;
         stbrp_context Packer;
@@ -334,23 +379,40 @@ namespace Thane {
         return known->second;
     }
 
+    static std::string NameLetter(const std::unordered_map<char32_t, std::optional<Glyph>>& glyphs, int index)
+    {
+        for (const auto& [letter, glyph] : glyphs) {
+            if (!glyph || glyph->Index != index)
+                continue;
+
+            char name[16];
+            std::snprintf(name, sizeof(name), "U+%04X", (unsigned int)letter);
+            return name;
+        }
+
+        return LogStr::MissingBox;
+    }
+
     Ref<Texture2D> Font::DrawPicture(const Glyph& glyph) const
     {
         if (glyph.Size.X == 0.0f)
             return nullptr;
 
         GlyphBitmap bitmap = DrawDistanceField(m_File->Info, glyph.Index, m_File->Scale);
-        if (std::max(bitmap.Width, bitmap.Height) + PictureGap > (int)AtlasSize) {
-            LOG_ERR("[Font] A letter of %d x %d pixels doesn't fit an atlas of %u\n", bitmap.Width, bitmap.Height, AtlasSize);
-            return nullptr;
-        }
-
         Ref<Texture2D> picture = m_Page ? m_Page->AddIfItFits(bitmap) : nullptr;
         if (picture)
             return picture;
 
-        m_Page = CreateRef<AtlasPage>();
-        return m_Page->AddIfItFits(bitmap);
+        bool fitsNewPage = std::max(bitmap.Width, bitmap.Height) + PictureGap <= s_AtlasSize;
+        if (fitsNewPage) {
+            m_Page = AtlasPage::Begin();
+            picture = m_Page->AddIfItFits(bitmap);
+        }
+
+        if (!picture)
+            LOG_ERR("[Font] %s needs %d x %d pixels, so it isn't drawn. Set a FontAtlasSize above %d\n", NameLetter(m_Glyphs, glyph.Index).c_str(), bitmap.Width, bitmap.Height, s_AtlasSize);
+
+        return picture;
     }
 
 }

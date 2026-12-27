@@ -56,6 +56,14 @@ namespace Thane{
 		glCreateTextures(GL_TEXTURE_2D, 1, ID.get());
 		glTextureStorage2D(*ID, levels, GL_RGBA8, Width, Height);
 
+		int widthInMemory = 0;
+		glGetTextureLevelParameteriv(*ID, 0, GL_TEXTURE_WIDTH, &widthInMemory);
+		if (widthInMemory == 0)
+		{
+			m_Valid = false;
+			LOG_ERR("[GL][Texture2D] Failed to allocate texture!\n");
+		}
+
 		glTextureParameteri(*ID, GL_TEXTURE_MIN_FILTER, levels > 1 ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
 		glTextureParameteri(*ID, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 

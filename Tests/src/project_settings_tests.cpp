@@ -119,6 +119,54 @@ TEST_SUITE("ProjectSettings") {
         CHECK(loaded.FallbackFonts == std::vector { camp.FallbackFonts[0] });
     }
 
+    TEST_CASE("The size of the font atlas is a whole number a graphics card can use") {
+        TempFolder folder;
+        const std::string start = "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\nFontAtlasSize: ";
+        CHECK(Loads(folder, start + "\n"));
+
+        for (int size : { 256, 2048, 16384 }) {
+            REQUIRE(Loads(folder, start + std::to_string(size) + "\n"));
+            ProjectSettings camp = ProjectSettings::Load(folder / s_File).value();
+            CHECK(camp.FontAtlasSize == size);
+
+            REQUIRE(camp.Save(folder / s_File));
+            CHECK(ProjectSettings::Load(folder / s_File).value().FontAtlasSize == size);
+        }
+
+        ErrorLog log;
+        for (const char* size : { "0", "-1024", "255", "16385", "1024.5", "large" }) {
+            CHECK_FALSE(Loads(folder, start + size + "\n"));
+            CHECK(log.Errors.back().find("FontAtlasSize must be a whole number from 256 to 16384 (line 5)") != std::string::npos);
+        }
+
+        CHECK(log.Errors.size() == 6);
+    }
+
+    TEST_CASE("A project that couldn't be loaded again isn't saved, and the file stays as it was") {
+        TempFolder folder;
+        ProjectSettings camp;
+        camp.Name = Str::Camp;
+        camp.RawFolder = s_Raw;
+        REQUIRE(camp.Save(folder / s_File));
+
+        ProjectSettings largeLetters = camp;
+        largeLetters.FontAtlasSize = 100000;
+        ProjectSettings noSize = camp;
+        noSize.UI.DesignSize = { 640, 0 };
+        ProjectSettings noPress = camp;
+        noPress.Input.AxisSide = { 2.0f, 0.5f };
+
+        const std::pair<ProjectSettings, const char*> mistakes[] = { { largeLetters, "FontAtlasSize" }, { noSize, "DesignSize" }, { noPress, "AxisSide" } };
+        for (const auto& [mistake, named] : mistakes) {
+            ErrorLog log;
+            CHECK_FALSE(mistake.Save(folder / s_File));
+            REQUIRE(log.Errors.size() == 1);
+            CHECK(log.Errors[0].find(named) != std::string::npos);
+        }
+
+        CHECK(ProjectSettings::Load(folder / s_File).value().Name == Str::Camp);
+    }
+
     TEST_CASE("A game uses the project beside it, wherever it was built") {
         const std::string name = Thane::GUID::Generate().ToString() + ProjectSettings::Extension;
         const std::filesystem::path beside = PackagedFiles::GetProgramFolder() / name;

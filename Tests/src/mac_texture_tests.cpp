@@ -12,6 +12,9 @@
 #include <Graphics/Font.h>
 #include <Graphics/Texture.h>
 #include <Platform/Graphics/Metal/MetalTexture2D.h>
+#include <Utils/FileIO.h>
+
+#include <map>
 
 #include "error_log.h"
 
@@ -194,6 +197,89 @@ TEST_SUITE("Texture on the Mac") {
         CHECK(Font::GetPicture(*font->GetOwnGlyph('!')) == pictures[0]);
         CHECK(pictures[0]->GetTexCoords()[0] == firstPlace[0]);
         CHECK(pictures[0]->GetTexCoords()[2] == firstPlace[2]);
+    }
+
+    struct UsualAtlasAfter {
+        ~UsualAtlasAfter() { Font::UseAtlasSize(Font::UsualAtlasSize); }
+    };
+
+    float GetTextureWidth(const Ref<Texture2D>& picture) {
+        Mat42f corners = picture->GetTexCoords();
+        return picture->GetWidth() / (corners[2].X - corners[0].X);
+    }
+
+    size_t CountTexturesOf(const Font& font) {
+        size_t count = 0;
+        for (char32_t letter = U'!'; letter <= U'~'; letter++) {
+            Vec2f topLeft = Font::GetPicture(*font.GetOwnGlyph(letter))->GetTexCoords()[3];
+            bool isFirstInTexture = topLeft == Vec2f(0.0f, 1.0f);
+            count += isFirstInTexture;
+        }
+
+        return count;
+    }
+
+    TEST_CASE("Textures with letters have the size of the project, and hold more letters if they are larger") {
+        UsualAtlasAfter usual;
+        std::map<int, size_t> counts;
+        for (int size : { 256, 1024 }) {
+            REQUIRE(Font::UseAtlasSize(size));
+
+            Ref<Font> font = OpenRoboto();
+            CHECK(GetTextureWidth(Font::GetPicture(*font->GetOwnGlyph('g'))) == doctest::Approx(size));
+            counts[size] = CountTexturesOf(*font);
+        }
+
+        CHECK(counts[1024] == 1);
+        CHECK(counts[256] > 1);
+    }
+
+    TEST_CASE("A size outside the limits isn't used") {
+        UsualAtlasAfter usual;
+        CHECK(Font::UseAtlasSize(16384));
+        CHECK(Font::UseAtlasSize(256));
+
+        ErrorLog log;
+        for (int size : { 0, 255, 16385 }) {
+            CHECK_FALSE(Font::UseAtlasSize(size));
+            CHECK(log.Errors.back().find("FontAtlasSize must be a whole number from 256 to 16384") != std::string::npos);
+        }
+
+        CHECK(log.Errors.size() == 3);
+        CHECK(GetTextureWidth(Font::GetPicture(*OpenRoboto()->GetOwnGlyph('g'))) == doctest::Approx(256));
+    }
+
+    Ref<Font> OpenFontWithHugeLetters() {
+        std::vector<uint8_t> file;
+        REQUIRE(LoadFile(std::filesystem::u8path(EngineAssets::Path("fonts/Roboto-Medium.ttf")), file));
+
+        const std::string name = "hhea";
+        auto entry = std::search(file.begin(), file.end(), name.begin(), name.end());
+        REQUIRE(entry != file.end());
+        size_t table = entry[8] << 24 | entry[9] << 16 | entry[10] << 8 | entry[11];
+
+        const std::vector<uint8_t> ascent300 = { 1, 44 }, descent0 = { 0, 0 };
+        std::copy(ascent300.begin(), ascent300.end(), file.begin() + table + 4);
+        std::copy(descent0.begin(), descent0.end(), file.begin() + table + 6);
+
+        return Font::Create(CreateRef<const std::vector<uint8_t>>(file));
+    }
+
+    TEST_CASE("The error for a letter that is larger than the texture names the letter and the setting") {
+        UsualAtlasAfter usual;
+        REQUIRE(Font::UseAtlasSize(256));
+        Ref<Font> font = OpenFontWithHugeLetters();
+        CHECK(Font::GetPicture(*font->GetOwnGlyph('.')));
+
+        ErrorLog log;
+        CHECK_FALSE(Font::GetPicture(*font->GetOwnGlyph('W')));
+        CHECK_FALSE(Font::GetPicture(*font->GetOwnGlyph('W')));
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("U+0057") != std::string::npos);
+        CHECK(log.Errors[0].find("FontAtlasSize") != std::string::npos);
+
+        REQUIRE(Font::UseAtlasSize(1024));
+        CHECK(Font::GetPicture(*OpenFontWithHugeLetters()->GetOwnGlyph('W')));
     }
 
     TEST_CASE("The border of a sprite whose picture is missing isn't called too wide") {

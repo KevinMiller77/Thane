@@ -129,6 +129,7 @@ namespace Thane {
         InputSettings::Use(project.Input);
         UISettings::Use(project.UI);
         Font::UseFallbacks(project.FallbackFonts);
+        Font::UseAtlasSize(project.FontAtlasSize);
 
         AssetManager::Open(project.Folder, project.RawFolder, project.AssetFolder);
 #ifndef THN_DEBUG

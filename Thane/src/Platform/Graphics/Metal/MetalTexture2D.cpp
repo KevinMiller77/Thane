@@ -68,8 +68,10 @@ namespace Thane{
 		desc->setUsage(MTL::TextureUsageShaderRead | MTL::TextureUsageShaderWrite);
 
 		m_Texture = MetalRendererAPI::GetDevice()->newTexture(desc);
-		if (!m_Texture)
+		if (!m_Texture) {
+			m_Valid = false;
 			LOG_ERR("[Metal][Texture2D] Failed to allocate texture!\n");
+		}
 	}
 
 	void MetalTexture2D::SetData(const void* data, uint32_t size)

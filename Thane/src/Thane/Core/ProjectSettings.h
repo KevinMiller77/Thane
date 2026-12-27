@@ -6,6 +6,7 @@
 #include <vector>
 
 #include <Core/InputSettings.h>
+#include <Graphics/Font.h>
 #include <Math/Math.h>
 #include <Physics/CollisionTags.h>
 #include <Scene/SceneFunction.h>
@@ -39,6 +40,7 @@ namespace Thane {
         UISettings UI;
 
         std::vector<GUID> FallbackFonts;
+        int FontAtlasSize = Font::UsualAtlasSize;
 
         bool Save(const std::filesystem::path& file) const;
         static std::optional<ProjectSettings> Load(const std::filesystem::path& file, std::string* problem = nullptr);
