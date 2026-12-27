@@ -272,4 +272,9 @@ namespace Thane {
         const std::optional<TranslatedProject> project = OpenToTranslate();
         return project && WriteTranslation(*project, language, file);
     }
+
+    bool Commands::ReadTexts(const std::string& language, const std::filesystem::path& file) {
+        const std::optional<TranslatedProject> project = OpenToTranslate();
+        return project && ReadTranslation(*project, language, file);
+    }
 }

@@ -80,6 +80,11 @@ namespace Thane {
         return m_Mistakes.DescribeSaveProblem();
     }
 
+    void TextTable::SetTexts(const std::vector<TranslatedText>& texts) {
+        m_Texts = texts;
+        MarkDirty();
+    }
+
     void TextTable::Serialize(YAML::Node& data) const {
         YAML::Node texts(YAML::NodeType::Map);
         for (const TranslatedText& text : m_Texts) {

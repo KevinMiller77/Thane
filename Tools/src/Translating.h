@@ -15,4 +15,5 @@ namespace Thane {
     };
 
     bool WriteTranslation(const TranslatedProject& project, const std::string& code, const std::filesystem::path& file);
+    bool ReadTranslation(const TranslatedProject& project, const std::string& code, const std::filesystem::path& file);
 }

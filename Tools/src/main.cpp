@@ -48,6 +48,9 @@ static const std::vector<Command> s_Commands = {
     { "texts write", "<language> <file>", "Writes a spreadsheet for a translator, such as German.csv", 2, 2,
       [](const Arguments& arguments) { return Thane::Commands::WriteTexts(arguments[0].u8string(), arguments[1]); } },
 
+    { "texts read", "<language> <file>", "Puts a translated spreadsheet back into the text tables", 2, 2,
+      [](const Arguments& arguments) { return Thane::Commands::ReadTexts(arguments[0].u8string(), arguments[1]); } },
+
     { "input", "[log folder]", "Opens a window that tests every key, button and stick you have", 0, 1,
       [](const Arguments& arguments) { return Thane::Commands::TestInput(arguments.empty() ? "input-tests" : arguments[0]); } },
 };

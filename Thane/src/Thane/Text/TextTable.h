@@ -32,6 +32,7 @@ namespace Thane {
         const char* GetTypeName() const override { return TypeName; }
 
         const std::vector<TranslatedText>& GetTexts() const { return m_Texts; }
+        void SetTexts(const std::vector<TranslatedText>& texts);
         bool AnalyzeForMistakes() const { return !m_Mistakes.DescribeSaveProblem().empty(); }
 
         void Serialize(YAML::Node& data) const override;
