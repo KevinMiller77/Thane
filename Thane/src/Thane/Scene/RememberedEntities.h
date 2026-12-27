@@ -51,7 +51,6 @@ namespace Thane {
             bool BecameLater = false;
             std::string BuiltName;
             ComponentData Built;
-            YAML::Node BuiltValues;
 
             ComponentData Unknown;
             std::vector<std::string> UnknownRemoved;

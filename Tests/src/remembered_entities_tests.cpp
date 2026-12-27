@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
+
 #include <yaml-cpp/yaml.h>
 
 #include <Core/ThaneCommon.h>
@@ -35,7 +37,8 @@ namespace {
     Str( IsOpen  );
     Str( Paint   );
     Str( Opener  );
-    Str( GaveItem );
+    Str( Gift    );
+    Str( IsGiven );
 
     constexpr float s_QuarterTurn = 1.5707964f;
 
@@ -44,6 +47,8 @@ namespace {
         std::string Paint = "red";
         Entity Opener;
     };
+
+    struct Gift { bool IsGiven = false; };
 
     struct Unregistered { int Number = 0; };
 
@@ -63,6 +68,9 @@ namespace {
             door.Opener = entity.GetScene()->FindEntity(Thane::GUID::FromString(ReadText(data[Str::Opener])));
     }
 
+    void SaveGift(Entity entity, YAML::Node& data) { data[Str::IsGiven] = entity.GetComponent<Gift>().IsGiven; }
+    void LoadGift(Entity entity, const YAML::Node& data) { entity.GetComponent<Gift>().IsGiven = data[Str::IsGiven].as<bool>(); }
+
     std::string s_DoorPaint;
     std::function<void(Scene&)> s_AddMore;
     std::vector<bool> s_SeenByScript;
@@ -80,7 +88,11 @@ namespace {
         door.AddComponent<PersistentComponent>(Str::KeyDoor);
 
         scene.CreateEntity(Str::Coin).AddComponent<PersistentComponent>(Str::Coin);
-        scene.CreateEntity(Str::Jeremy).AddComponent<PersistentComponent>(Str::Jeremy).ForgetComponents();
+
+        Entity jeremy = scene.CreateEntity(Str::Jeremy);
+        jeremy.AddComponent<Gift>();
+        jeremy.AddComponent<PersistentComponent>(Str::Jeremy).Keep<Gift>();
+
         scene.CreateEntity(Str::Plain);
 
         if (s_AddMore)
@@ -91,6 +103,7 @@ namespace {
         Game() {
             ComponentTypes::RegisterEngineTypes();
             ComponentTypes::Register<Door>(Str::Door, SaveDoor, LoadDoor);
+            ComponentTypes::Register<Gift>(Str::Gift, SaveGift, LoadGift);
 
             s_DoorPaint = "red";
             s_SeenByScript.clear();
@@ -243,13 +256,43 @@ TEST_SUITE("Remembered entities") {
     TEST_CASE("Jeremy gives his item once, and stands where he always stands") {
         Game game;
         Entity jeremy = Game::Find(Str::Jeremy);
-        jeremy.GetComponent<PersistentComponent>().GetValues().Set(Str::GaveItem, true);
+        jeremy.GetComponent<Gift>().IsGiven = true;
         jeremy.GetComponent<TransformComponent>().Translation.X = 5.0f;
         Game::LeaveAndReturn();
 
         jeremy = Game::Find(Str::Jeremy);
-        CHECK(jeremy.GetComponent<PersistentComponent>().GetValues().Get(Str::GaveItem, false));
+        CHECK(jeremy.GetComponent<Gift>().IsGiven);
         CHECK(jeremy.GetComponent<TransformComponent>().Translation.X == 0.0f);
+    }
+
+    TEST_CASE("One that keeps no component is as built on each visit, and stays gone when removed") {
+        s_AddMore = [](Scene& scene) {
+            Entity statue = scene.CreateEntity("Statue");
+            statue.AddComponent<Door>();
+            statue.AddComponent<PersistentComponent>("Statue").Keep<>();
+        };
+        Game game;
+        const auto isAsBuilt = [] {
+            Entity statue = Game::Find("Statue");
+            return statue.GetComponent<TransformComponent>().Translation.X == 0.0f && !statue.GetComponent<Door>().IsOpen && statue.GetComponent<Door>().Paint == "red";
+        };
+
+        Game::Find("Statue").GetComponent<TransformComponent>().Translation.X = 5.0f;
+        Game::Find("Statue").GetComponent<Door>().IsOpen = true;
+        Game::LeaveAndReturn();
+        CHECK(Game::Stored().size() == 0);
+        CHECK(isAsBuilt());
+
+        Game::GoTo(Str::Town);
+        REQUIRE(Storage::GetForScene(Str::Temple, Lifetime::Playthrough).Load(YAML::Load("Changed: { Statue: { Components: { Door: { IsOpen: true, Paint: gold } } } }")));
+        Game::GoTo(Str::Temple);
+        CHECK(isAsBuilt());
+
+        Scenes::GetCurrent()->RemoveEntity(Game::Find("Statue"));
+        for (int visit = 0; visit < 2; visit++) {
+            Game::LeaveAndReturn();
+            CHECK_FALSE(Game::Find("Statue"));
+        }
     }
 
     TEST_CASE("Components that were added or removed, and links, come back too") {
@@ -303,7 +346,8 @@ TEST_SUITE("Remembered entities") {
         Game game;
         ScriptTypes::Register<DoorScript>("DoorScript");
         Entity key = Scenes::GetCurrent()->CreateEntity(Str::Key);
-        key.AddComponent<PersistentComponent>(Str::Key).GetValues().Set(Str::GaveItem, true);
+        key.AddComponent<PersistentComponent>(Str::Key);
+        key.AddComponent<Gift>().IsGiven = true;
         key.AddComponent<Door>().Paint = "gold";
         key.AddComponent<NativeScriptComponent>().Bind<DoorScript>();
         key.GetComponent<TransformComponent>().Translation.X = 2.0f;
@@ -323,7 +367,7 @@ TEST_SUITE("Remembered entities") {
             REQUIRE(key);
             CHECK(key.GetName() == Str::Key);
             CHECK(key.GetComponent<Door>().Paint == "gold");
-            CHECK(key.GetComponent<PersistentComponent>().GetValues().Get(Str::GaveItem, false));
+            CHECK(key.GetComponent<Gift>().IsGiven);
             CHECK(key.GetComponent<TransformComponent>().Translation.X == doctest::Approx(10.0f));
             CHECK(key.GetComponent<TransformComponent>().Translation.Y == doctest::Approx(4.0f));
             CHECK(key.GetComponent<TransformComponent>().Rotation.Z == doctest::Approx(s_QuarterTurn));
@@ -781,7 +825,7 @@ TEST_SUITE("Remembered entities") {
         Game game;
         Game::GoTo(Str::Town);
         Storage& storage = Storage::GetForScene(Str::Temple, Lifetime::Playthrough);
-        REQUIRE(storage.Load(YAML::Load("Changed: { KeyDoor: { Components: { Door: { IsOpen: maybe, Paint: green }, Magic: { Power: 3 } }, RemovedComponents: [Curse] }, Coin: 7, Later: { Values: { A: 1 } } }")));
+        REQUIRE(storage.Load(YAML::Load("Changed: { KeyDoor: { Components: { Door: { IsOpen: maybe, Paint: green }, Magic: { Power: 3 } }, RemovedComponents: [Curse] }, Coin: 7, Later: { Components: { Magic: { Power: 1 } } } }")));
 
         ErrorLog log;
         Game::GoTo(Str::Temple);
@@ -793,7 +837,39 @@ TEST_SUITE("Remembered entities") {
         Game::GoTo(Str::Town);
         CHECK(Game::Stored()["Changed"][Str::KeyDoor]["Components"]["Magic"]["Power"].as<int>() == 3);
         CHECK(Game::Stored()["Changed"][Str::KeyDoor]["RemovedComponents"][0].as<std::string>() == "Curse");
-        CHECK(Game::Stored()["Changed"]["Later"]["Values"]["A"].as<int>() == 1);
+        CHECK(Game::Stored()["Changed"]["Later"]["Components"]["Magic"]["Power"].as<int>() == 1);
+    }
+
+    TEST_CASE("Values of entities in an older save are left out with a warning, and the rest loads") {
+        s_AddMore = [](Scene& scene) {
+            scene.CreateEntity("Lamp").AddComponent<PersistentComponent>();
+            scene.CreateEntity("Lamp").AddComponent<PersistentComponent>();
+            scene.CreateEntity(Str::Wall).AddComponent<PersistentComponent>("Gate");
+        };
+        Game game;
+        const std::string lampID = Game::Find("Lamp1").GetComponent<IdentityComponent>().ID.ToString();
+        Game::GoTo(Str::Town);
+        REQUIRE(Storage::GetForScene(Str::Temple, Lifetime::Playthrough).Load(YAML::Load(
+            "{ Changed: { Jeremy: { Components: { Gift: { IsGiven: true } }, Values: { Visits: 3 } }, " + lampID + ": { Values: { Visits: 3 } }, Gate: { Values: { Visits: 3 } } }, "
+            "Added: [{ Name: Ring, Id: 7f3c9a1e-5b2d-4c11-9e0a-3d6f2b8c4a71, Components: { Persistent: { Name: Relic, Keep: [], Values: { Visits: 3 } }, "
+            "Door: { IsOpen: true, Paint: gold } } }] }")));
+
+        WarningLog warnings;
+        ErrorLog errors;
+        Game::GoTo(Str::Temple);
+        CHECK(errors.Errors.empty());
+        REQUIRE(warnings.Warnings.size() == 4);
+        for (const std::string name : { Str::Jeremy, "Lamp1", "Gate", "Relic" })
+            CHECK(std::count_if(warnings.Warnings.begin(), warnings.Warnings.end(), [&](const std::string& warning) { return warning.find(" " + name + " was saved with Values") != std::string::npos; }) == 1);
+
+        CHECK(Game::Find(Str::Jeremy).GetComponent<Gift>().IsGiven);
+        CHECK(Game::Find("Ring").GetComponent<Door>().Paint == "gold");
+
+        Game::LeaveAndReturn();
+        CHECK(warnings.Warnings.size() == 4);
+        CHECK(YAML::Dump(Game::Stored()).find("Values") == std::string::npos);
+        CHECK(Game::Find("Ring"));
+        CHECK_FALSE(Game::Find("Ring").HasComponent<Door>());
     }
 
     TEST_CASE("A new name is kept, and the entity is still the same one") {

@@ -8,7 +8,6 @@
 #include <entt/entt.hpp>
 
 #include <Storage/Storage.h>
-#include <Storage/Variables.h>
 
 namespace YAML {
     class Node;
@@ -33,16 +32,9 @@ namespace Thane {
             return *this;
         }
 
-        PersistentComponent& ForgetComponents() {
-            Choose(Choice::Nothing, {});
-            return *this;
-        }
-
         bool Keeps(const std::string& component) const;
         bool ForgetsUnregistered(entt::id_type component) const { return m_ForgottenUnregistered.count(component) > 0; }
-        bool KeepsUnlisted() const { return m_Choice == Choice::Everything || m_Choice == Choice::Forget; }
-
-        Variables& GetValues() { return m_Values; }
+        bool KeepsUnlisted() const { return m_Choice != Choice::Keep; }
 
         void Save(YAML::Node& data) const;
         void Load(const YAML::Node& data, const std::string& entity);
@@ -54,7 +46,7 @@ namespace Thane {
         Thane::Lifetime Lifetime = Thane::Lifetime::Playthrough;
 
     private:
-        enum class Choice { Everything, Nothing, Keep, Forget };
+        enum class Choice { Everything, Keep, Forget };
 
         struct ChosenType {
             entt::id_type ID;
@@ -64,11 +56,11 @@ namespace Thane {
         void Choose(Choice choice, const std::vector<ChosenType>& types);
         bool CanChoose(Choice choice, const std::string& entity) const;
 
+        static void WarnAboutOldValues(const YAML::Node& saved, const std::string& entity);
+
         Choice m_Choice = Choice::Everything;
         std::set<std::string> m_Chosen;
         std::set<entt::id_type> m_ForgottenUnregistered;
-
-        Variables m_Values;
 
         std::optional<std::string> m_BuiltIn;
 

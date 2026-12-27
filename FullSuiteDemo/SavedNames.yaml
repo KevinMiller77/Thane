@@ -9,6 +9,24 @@ Demo.Hits:
 Demo.Liftable:
   - FitsInChest
   - Sound
+Demo.OddValues:
+  - Quotes
+  - Lines
+  - Umlauts
+  - Nothing
+  - Spaces
+  - LooksTrue
+  - LooksWhole
+  - LooksHalf
+  - LooksNull
+  - IsOdd
+  - Biggest
+  - Smallest
+  - Tenth
+  - WholeFloat
+  - Huge
+  - Two
+  - Three
 Demo.Openable:
   - Kind
   - IsOpen

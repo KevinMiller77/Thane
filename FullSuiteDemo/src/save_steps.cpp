@@ -180,13 +180,14 @@ namespace Demo {
         Do({ Titles::Changes, "The gate is called OldGate now.", "gate.SetName( \"OldGate\" );" }, ReadSeconds, [] { FindPersistent(Str::Gate).SetName("OldGate"); });
         SaveAndLoad(Titles::Changes, "a new name");
 
-        Do({ Titles::Changes, "Many odd values: quotes, new lines, umlauts, the text \"true\", the biggest number...", "values.Set( \"Quotes\", ... );" }, ReadSeconds, [] {
+        Do({ Titles::Changes, "Many odd values: quotes, new lines, umlauts, the text \"true\", the biggest number...", "values.Set( \"Quotes\", ... );  barrel.AddComponent<OddValues>();" }, ReadSeconds, [] {
             SetOddValues(GetValues());
-            SetOddValues(FindPersistent(Str::Barrel).GetComponent<PersistentComponent>().GetValues());
+            FindPersistent(Str::Barrel).AddComponent<OddValues>() = GetOddValues();
         });
         SaveAndLoad(Titles::Changes, "odd values");
         Check({ Titles::Changes, "Each value is the same, and still of the same kind.", "" }, ReadSeconds, "Odd values are the same", [] {
-            const bool hasStorage = HasOddValues(GetValues()), hasBarrel = HasOddValues(FindPersistent(Str::Barrel).GetComponent<PersistentComponent>().GetValues());
+            const Entity barrel = FindPersistent(Str::Barrel);
+            const bool hasStorage = HasOddValues(GetValues()), hasBarrel = barrel.HasComponent<OddValues>() && barrel.GetComponent<OddValues>() == GetOddValues();
             return hasStorage && hasBarrel;
         });
 

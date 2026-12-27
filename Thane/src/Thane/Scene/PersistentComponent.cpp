@@ -42,14 +42,14 @@ namespace Thane {
 
     bool PersistentComponent::Keeps(const std::string& component) const {
         bool isChosen = m_Chosen.count(component) > 0;
-        return m_Choice == Choice::Keep ? isChosen : m_Choice != Choice::Nothing && !isChosen;
+        return m_Choice == Choice::Keep ? isChosen : !isChosen;
     }
 
     bool PersistentComponent::CanChoose(Choice choice, const std::string& entity) const {
         if (m_Choice == Choice::Everything || m_Choice == choice)
             return true;
 
-        LOG_ERR("[Storage] %s has more than one of Keep, Forget and ForgetComponents, so only the first one counts\n", entity.c_str());
+        LOG_ERR("[Storage] %s has both Keep and Forget, so only the first one counts\n", entity.c_str());
         return false;
     }
 
@@ -68,6 +68,11 @@ namespace Thane {
         }
     }
 
+    void PersistentComponent::WarnAboutOldValues(const YAML::Node& saved, const std::string& entity) {
+        if (saved[Str::Values])
+            LOG_WRN("[Storage] %s was saved with Values, which are left out. Put them in a component, and if they are in a scene file, take them out there\n", entity.c_str());
+    }
+
     void PersistentComponent::Save(YAML::Node& data) const {
         if (!Name.empty())
             data[Str::Name] = Name;
@@ -78,25 +83,23 @@ namespace Thane {
 
         if (m_Choice != Choice::Everything)
             data[m_Choice == Choice::Forget ? Str::Forget : Str::Keep] = std::vector<std::string>(m_Chosen.begin(), m_Chosen.end());
-
-        if (!m_Values.IsEmpty())
-            data[Str::Values] = m_Values.Save();
     }
 
     void PersistentComponent::Load(const YAML::Node& data, const std::string& entity) {
         *this = PersistentComponent();
         Name = ReadText(data[Str::Name]);
+        const std::string keptName = Name.empty() ? entity : Name;
 
-        LoadField(data, Str::Reach, entity, Reach);
-        LoadField(data, Str::Lifetime, entity, Lifetime);
+        LoadField(data, Str::Reach, keptName, Reach);
+        LoadField(data, Str::Lifetime, keptName, Lifetime);
         if (data[Str::BuiltIn])
             m_BuiltIn = ReadText(data[Str::BuiltIn]);
 
-        m_Values = Variables::Load(data[Str::Values]);
+        WarnAboutOldValues(data, keptName);
 
         for (Choice choice : { Choice::Keep, Choice::Forget }) {
             const YAML::Node chosen = data[choice == Choice::Keep ? Str::Keep : Str::Forget];
-            if (!chosen || !CanChoose(choice, entity))
+            if (!chosen || !CanChoose(choice, keptName))
                 continue;
 
             std::vector<std::string> names = ReadComponents(chosen);

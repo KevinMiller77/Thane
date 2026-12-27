@@ -18,6 +18,35 @@ namespace Demo {
         size_t No = 0;
     };
 
+    struct OddValues {
+        std::string Quotes;
+        std::string Lines;
+        std::string Umlauts;
+        std::string Nothing;
+        std::string Spaces;
+
+        std::string LooksTrue;
+        std::string LooksWhole;
+        std::string LooksHalf;
+        std::string LooksNull;
+
+        bool IsOdd = false;
+        int Biggest = 0;
+        int Smallest = 0;
+
+        float Tenth = 0.0f;
+        float WholeFloat = 0.0f;
+        float Huge = 0.0f;
+
+        Thane::Vec2f Two;
+        Thane::Vec3f Three;
+
+        bool operator==(const OddValues& other) const = default;
+    };
+
+    void RegisterOddValues();
+    const OddValues& GetOddValues();
+
     std::filesystem::path GetSaveFile(const std::string& slot);
     std::string ReadSave(const std::string& slot);
     std::string ReadKeptSave(const std::string& slot);

@@ -19,7 +19,6 @@
 namespace Thane {
     Str( Components        );
     Str( RemovedComponents );
-    Str( Values            );
     Str( Children          );
     Str( Name              );
 
@@ -470,7 +469,6 @@ namespace Thane {
             if (m_IsBuilding)
                 remembered->Built = SaveComponents(remembered->Entity);
             remembered->BuiltName = m_IsBuilding ? GetEntityName(remembered->Entity) : m_BuiltEntities.at(remembered->Entity).Name;
-            remembered->BuiltValues = m_IsBuilding ? remembered->Entity.GetComponent<PersistentComponent>().GetValues().Save() : Variables().Save();
         }
 
         GiveBackNames(built);
@@ -512,8 +510,7 @@ namespace Thane {
                     type->Remove(remembered.Entity);
             }
 
-            if (changes[Str::Values])
-                remembered.Entity.GetComponent<PersistentComponent>().GetValues() = Variables::Load(changes[Str::Values]);
+            PersistentComponent::WarnAboutOldValues(changes, GetKeptName(remembered.Entity));
         } catch (const YAML::Exception& error) {
             LOG_ERR("[Storage] What is stored about %s is broken: %s\n", remembered.Key.c_str(), error.what());
         }
@@ -598,10 +595,6 @@ namespace Thane {
             if (WasRemoved(type, remembered))
                 changes[Str::RemovedComponents].push_back(type.Name);
         }
-
-        YAML::Node values = remembered.Entity.GetComponent<PersistentComponent>().GetValues().Save();
-        if (FindChangedFields(remembered.BuiltValues, values))
-            changes[Str::Values] = values;
 
         return changes;
     }

@@ -46,6 +46,7 @@ namespace Demo {
 
     void Director::OnAttach() {
         RegisterHitting();
+        RegisterOddValues();
         RegisterCarrying();
         RegisterOpening();
         RegisterSounds();

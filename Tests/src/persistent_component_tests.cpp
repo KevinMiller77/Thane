@@ -13,7 +13,6 @@ using namespace Thane;
 
 namespace {
     Str( KeyDoor    );
-    Str( Visits     );
 
     Str( Persistent );
     Str( Transform  );
@@ -52,7 +51,7 @@ TEST_SUITE("PersistentComponent") {
         PersistentComponent all(Str::KeyDoor), some(Str::KeyDoor), others(Str::KeyDoor), none(Str::KeyDoor);
         some.Keep<TransformComponent>().Keep<TextComponent>();
         others.Forget<TransformComponent, TextComponent>();
-        none.ForgetComponents();
+        none.Keep<>();
 
         CHECK(GetKept(all) == Kept { true, true, true });
         CHECK(GetKept(some) == Kept { true, false, true });
@@ -63,32 +62,37 @@ TEST_SUITE("PersistentComponent") {
             CHECK(GetKept(SaveAndLoad(component)) == GetKept(component));
     }
 
-    TEST_CASE("Its name, lifetime and values are in the scene file") {
+    TEST_CASE("An empty Keep list from an older version keeps no component") {
+        PersistentComponent component;
+        component.Load(YAML::Load("Keep: []"), Str::KeyDoor);
+        CHECK(GetKept(component) == Kept { false, false, false });
+        CHECK(GetKept(SaveAndLoad(component)) == Kept { false, false, false });
+    }
+
+    TEST_CASE("Its name and lifetime are in the scene file") {
         PersistentComponent component(Str::KeyDoor);
         component.Lifetime = Lifetime::Profile;
-        component.GetValues().Set(Str::Visits, 3);
 
         PersistentComponent loaded = SaveAndLoad(component);
         CHECK(loaded.Name == Str::KeyDoor);
         CHECK(loaded.Lifetime == Lifetime::Profile);
-        CHECK(loaded.GetValues().Get(Str::Visits, 0) == 3);
     }
 
     TEST_CASE("The first of Keep and Forget counts, and unregistered components are an error") {
         ComponentTypes::RegisterEngineTypes();
         ErrorLog log;
         PersistentComponent component(Str::KeyDoor);
-        component.Keep<TextComponent>().Forget<TransformComponent>().ForgetComponents();
+        component.Keep<TextComponent>().Forget<TransformComponent>();
         CHECK(GetKept(component) == Kept { false, false, true });
-        CHECK(log.Errors.size() == 2);
+        CHECK(log.Errors.size() == 1);
 
         component.Keep<Unregistered>();
-        CHECK(log.Errors.size() == 3);
+        CHECK(log.Errors.size() == 2);
 
-        PersistentComponent none(Str::KeyDoor);
-        none.ForgetComponents().Keep<TextComponent>();
-        CHECK(GetKept(none) == Kept { false, false, false });
-        CHECK(log.Errors.size() == 4);
+        PersistentComponent others(Str::KeyDoor);
+        others.Forget<TransformComponent>().Keep<TextComponent>();
+        CHECK(GetKept(others) == Kept { false, true, true });
+        CHECK(log.Errors.size() == 3);
     }
 
     TEST_CASE("A component that isn't registered can be forgotten") {
@@ -97,6 +101,29 @@ TEST_SUITE("PersistentComponent") {
         component.Forget<Unregistered>();
         CHECK(component.ForgetsUnregistered(entt::type_info<Unregistered>::id()));
         CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("Values from an older version are left out with a warning, and the rest loads") {
+        for (const char* values : { "{ Visits: 3 }", "[1, 2]", "7" }) {
+            WarningLog log;
+            PersistentComponent component;
+            component.Load(YAML::Load("{ Name: Gate, Lifetime: Run, Keep: [Text], Values: " + std::string(values) + " }"), Str::KeyDoor);
+            REQUIRE(log.Warnings.size() == 1);
+            CHECK(log.Warnings[0].find("Gate was saved with Values") != std::string::npos);
+
+            CHECK(component.Name == "Gate");
+            CHECK(component.Lifetime == Lifetime::Run);
+            CHECK(GetKept(component) == Kept { false, false, true });
+
+            YAML::Node saved;
+            component.Save(saved);
+            CHECK_FALSE(saved["Values"]);
+        }
+
+        WarningLog log;
+        LoadText("{ Values: { Visits: 3 } }");
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("KeyDoor was saved with Values") != std::string::npos);
     }
 
     TEST_CASE("What is broken in a file is refused, or logged with the entity") {

@@ -214,38 +214,71 @@ namespace Demo {
         Storage::Get(Lifetime::Playthrough).GetValues().Set(Str::Junk, true);
     }
 
-    static const std::vector<std::pair<std::string, Variables::Value>>& GetOddValues() {
-        static const std::vector<std::pair<std::string, Variables::Value>> values = {
-            { "Quotes",       std::string("She said \"no\": it's # 1 - [really] {yes} & *") },
-            { "Lines",        std::string("one\ntwo\n\n  three\t.") },
-            { "Umlauts",      std::string("\xC3\xA4\xC3\xB6\xC3\xBC \xE6\x97\xA5\xE6\x9C\xAC") },
-            { "Looks true",   std::string("true") },
-            { "Looks whole",  std::string("12") },
-            { "Looks half",   std::string("0.5") },
-            { "Looks null",   std::string("~") },
-            { "Nothing",      std::string() },
-            { "Spaces",       std::string("  a  ") },
-            { "Name: odd #1", true },
-            { "Biggest",      std::numeric_limits<int>::max() },
-            { "Smallest",     std::numeric_limits<int>::min() },
-            { "Tenth",        0.1f },
-            { "Whole float",  3.0f },
-            { "Huge",         3.0e38f },
-            { "Two",          Vec2f(0.1f, -2.0f) },
-            { "Three",        Vec3f(1.0f, 0.3f, -7.25f) }
+    const OddValues& GetOddValues() {
+        static const OddValues values = {
+            .Quotes = "She said \"no\": it's # 1 - [really] {yes} & *",
+            .Lines = "one\ntwo\n\n  three\t.",
+            .Umlauts = "\xC3\xA4\xC3\xB6\xC3\xBC \xE6\x97\xA5\xE6\x9C\xAC",
+            .Nothing = "",
+            .Spaces = "  a  ",
+
+            .LooksTrue = "true",
+            .LooksWhole = "12",
+            .LooksHalf = "0.5",
+            .LooksNull = "~",
+
+            .IsOdd = true,
+            .Biggest = std::numeric_limits<int>::max(),
+            .Smallest = std::numeric_limits<int>::min(),
+
+            .Tenth = 0.1f,
+            .WholeFloat = 3.0f,
+            .Huge = 3.0e38f,
+
+            .Two = Vec2f(0.1f, -2.0f),
+            .Three = Vec3f(1.0f, 0.3f, -7.25f)
         };
 
         return values;
     }
 
+    static const std::vector<std::pair<std::string, Variables::Value>>& GetNamedOddValues() {
+        static const OddValues& odd = GetOddValues();
+        static const std::vector<std::pair<std::string, Variables::Value>> values = {
+            { "Quotes",       odd.Quotes },
+            { "Lines",        odd.Lines },
+            { "Umlauts",      odd.Umlauts },
+            { "Looks true",   odd.LooksTrue },
+            { "Looks whole",  odd.LooksWhole },
+            { "Looks half",   odd.LooksHalf },
+            { "Looks null",   odd.LooksNull },
+            { "Nothing",      odd.Nothing },
+            { "Spaces",       odd.Spaces },
+            { "Name: odd #1", odd.IsOdd },
+            { "Biggest",      odd.Biggest },
+            { "Smallest",     odd.Smallest },
+            { "Tenth",        odd.Tenth },
+            { "Whole float",  odd.WholeFloat },
+            { "Huge",         odd.Huge },
+            { "Two",          odd.Two },
+            { "Three",        odd.Three }
+        };
+
+        return values;
+    }
+
+    void RegisterOddValues() {
+        RegisterTypes<OddValues>();
+    }
+
     void SetOddValues(Variables& values) {
-        for (const auto& [name, value] : GetOddValues())
+        for (const auto& [name, value] : GetNamedOddValues())
             values.Set(name, value);
     }
 
     bool HasOddValues(const Variables& values) {
         bool hasAll = true;
-        for (const auto& [name, value] : GetOddValues()) {
+        for (const auto& [name, value] : GetNamedOddValues()) {
             const bool isSame = std::visit([&, &name = name](const auto& wanted) {
                 using Kind = std::decay_t<decltype(wanted)>;
                 const Kind found = values.Get(name, Kind());

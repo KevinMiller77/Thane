@@ -73,9 +73,9 @@ namespace {
     Str( Points );
     Str( Parts  );
 
-    Str( Changed );
-    Str( Values  );
-    Str( Opened  );
+    Str( Changed    );
+    Str( Components );
+    Str( IsOpen     );
 
     struct EmptyStorage {
         ~EmptyStorage() { Storage::Shutdown(); }
@@ -204,13 +204,13 @@ TEST_SUITE("Storage") {
     TEST_CASE("What is stored about entities comes back from YAML, and a reset drops it") {
         EmptyStorage empty;
         Storage& storage = Storage::GetForScene(Str::Temple, Lifetime::Playthrough);
-        YAML::Node saved = YAML::Load("Changed:\n  Door:\n    Values:\n      Opened: true\nRemoved:\n  - 7f3c9a1e-5b2d-4c11-9e0a-3d6f2b8c4a71\n  - 7f3c9a1e-5b2d-4c11-9e0a-3d6f2b8c4a72");
+        YAML::Node saved = YAML::Load("Changed:\n  Door:\n    Components:\n      Door:\n        IsOpen: true\nRemoved:\n  - 7f3c9a1e-5b2d-4c11-9e0a-3d6f2b8c4a71\n  - 7f3c9a1e-5b2d-4c11-9e0a-3d6f2b8c4a72");
         REQUIRE(storage.Load(saved));
         const std::string text = YAML::Dump(saved);
         CHECK(YAML::Dump(WriteAndRead(storage.Save())) == text);
 
-        saved[Str::Changed][Str::Door][Str::Values][Str::Opened] = false;
-        storage.Save()[Str::Changed][Str::Door][Str::Values][Str::Opened] = false;
+        saved[Str::Changed][Str::Door][Str::Components][Str::Door][Str::IsOpen] = false;
+        storage.Save()[Str::Changed][Str::Door][Str::Components][Str::Door][Str::IsOpen] = false;
         CHECK(YAML::Dump(storage.Save()) == text);
 
         storage.Reset();
