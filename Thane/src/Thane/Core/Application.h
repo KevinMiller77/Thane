@@ -109,6 +109,12 @@ namespace Thane{
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {});
         TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options);
 
+        template<typename Component, typename T>
+        TimeHandle Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options)
+        {
+            return m_TimedCalls.Change(entity, field, to, options);
+        }
+
     private:
         static Application* curEngine;
 

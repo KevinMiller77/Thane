@@ -102,7 +102,8 @@ namespace Thane {
         std::erase_if(m_Colliders, [&](const auto& collider) { return !HasCollider({ collider.first, &m_Scene }); });
 
         for (auto& [entity, collider] : m_Colliders) {
-            collider.TeleportsInARow = collider.HasTeleported() && !IsMoving(collider.Owner) ? collider.TeleportsInARow + 1 : 0;
+            const bool isTeleport = collider.HasTeleported() && !IsMoving(collider.Owner) && !m_Scene.GetFieldChanges()->IsMoving(collider.Owner);
+            collider.TeleportsInARow = isTeleport ? collider.TeleportsInARow + 1 : 0;
             collider.SteppedPosition = collider.OwnerPosition;
             collider.GoneSinceStep.clear();
 

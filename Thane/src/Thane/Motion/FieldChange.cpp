@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include <Core/ThaneCommon.h>
+#include <Scene/Components.h>
 #include <Utils/Logging.h>
 
 #include "FieldChanges.h"
@@ -25,13 +26,30 @@ namespace Thane {
             return false;
         }
 
+        return !RefusesToMoveMover();
+    }
+
+    bool ComponentChange::RefusesToMoveMover() const {
+        if (!ChangesTranslation() || !m_Entity.HasComponent<MoverComponent2D>())
+            return false;
+
+        LOG_ERR("[Motion] %s has a mover, and Change would take it through walls, so it isn't moved. Set the Velocity of its MoverComponent2D\n", m_Entity.GetName().c_str());
         return true;
+    }
+
+    // Asked again on the way, because what it needs can go and a mover can be added
+    bool ComponentChange::CanShow() const {
+        return !m_FieldChanges.expired() && HasComponent() && !RefusesToMoveMover();
+    }
+
+    void ComponentChange::ReportThatItCannotTurn() {
+        LOG_ERR("[Motion] ShortestTurn is given to Change for a field that isn't an angle, so it is left out. It is for a float and for vectors of them\n");
     }
 
     // After the delay, so until then another change of the same field goes on
     bool ComponentChange::Begin() {
         const Ref<FieldChanges> changes = m_FieldChanges.lock();
-        if (!changes || !HasComponent())
+        if (!changes || !CanShow())
             return false;
 
         changes->TakeOver(*this);
@@ -65,5 +83,16 @@ namespace Thane {
         std::erase(found->second, &change);
         if (found->second.empty())
             m_ByEntity.erase(found);
+    }
+
+    // Also when the change is one of a parent, because then it is taken along
+    bool FieldChanges::IsMoving(const Entity& entity) const {
+        for (Entity moved = entity; moved; moved = moved.GetParent()) {
+            const auto found = m_ByEntity.find(moved.GetID());
+            if (found != m_ByEntity.end() && std::any_of(found->second.begin(), found->second.end(), [](const ComponentChange* change) { return change->ChangesTransform() && change->IsRunning(); }))
+                return true;
+        }
+
+        return false;
     }
 }

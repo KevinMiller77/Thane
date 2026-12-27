@@ -6,6 +6,7 @@
 #include <string>
 #include <type_traits>
 
+#include <Math/Math.h>
 #include <Scene/Entity.h>
 #include <Utils/TypeName.h>
 
@@ -29,6 +30,23 @@ namespace Thane {
     template<typename T>
     concept Changeable = std::is_same_v<T, int> || std::is_same_v<T, float> || ChangesInParts<T>;
 
+    template<typename T>
+    concept Turnable = std::is_same_v<T, float> || std::is_same_v<T, Vec2f> || std::is_same_v<T, Vec3f> || std::is_same_v<T, Vec4f>;
+
+    template<Turnable T>
+    T GetShortestTurn(T turn) {
+        constexpr float fullTurn = 2.0f * MATH_PI;
+        if constexpr (std::is_same_v<T, float>) {
+            return std::remainder(turn, fullTurn);
+        }
+        else {
+            for (int i = 0; i < (int)(sizeof(T) / sizeof(float)); i++)
+                turn[i] = std::remainder(turn[i], fullTurn);
+
+            return turn;
+        }
+    }
+
     class ComponentChange : public ValueChange {
     public:
         ComponentChange(const Entity& entity, const AnimateOptions& options, const Ref<ScriptOwner>& owner);
@@ -37,18 +55,24 @@ namespace Thane {
 
         bool CanStart() const;
         virtual bool HasSameField(const ComponentChange& other) const = 0;
+        virtual bool ChangesTransform() const = 0;
+
+        static void ReportThatItCannotTurn();
 
         void LetGoOfFunctions() override;
 
     protected:
         bool Begin() override;
 
-        bool IsSceneThere() const { return !m_FieldChanges.expired(); }
+        bool CanShow() const;
         virtual bool HasComponent() const = 0;
         virtual std::string GetComponentName() const = 0;
+        virtual bool ChangesTranslation() const = 0;
         virtual void ShowStart() = 0;
 
     private:
+        bool RefusesToMoveMover() const;
+
         Entity m_Entity;
         std::weak_ptr<FieldChanges> m_FieldChanges;
     };
@@ -57,14 +81,23 @@ namespace Thane {
     class FieldChange : public ComponentChange {
     public:
         FieldChange(const Entity& entity, T Component::* field, const T& to, const ChangeOptions<T>& options, const AnimateOptions& timing, const Ref<ScriptOwner>& owner)
-            : ComponentChange(entity, timing, owner), m_Field(field), m_GivenFrom(options.From), m_From(to), m_To(to) {}
+            : ComponentChange(entity, timing, owner), m_Field(field), m_GivenFrom(options.From), m_TakesShortestTurn(options.ShortestTurn), m_From(to), m_To(to) {}
 
         bool HasSameField(const ComponentChange& other) const override {
             const auto* same = dynamic_cast<const FieldChange*>(&other);
             return same && same->m_Field == m_Field;
         }
 
+        bool ChangesTransform() const override { return std::is_same_v<Component, TransformComponent>; }
+
     protected:
+        bool ChangesTranslation() const override {
+            if constexpr (std::is_same_v<Component, TransformComponent> && std::is_same_v<T, Vec3f>)
+                return m_Field == &Component::Translation;
+            else
+                return false;
+        }
+
         bool HasComponent() const override { return GetEntity().template HasComponent<Component>(); }
         std::string GetComponentName() const override { return std::string(FindLastName(GetCompilerTypeName<Component>())); }
 
@@ -75,7 +108,7 @@ namespace Thane {
         }
 
         void Show(float part) override {
-            if (!IsSceneThere() || !HasComponent())
+            if (!CanShow())
                 Stop();
             else
                 GetEntity().template GetComponent<Component>().*m_Field = GetValue(part);
@@ -86,6 +119,11 @@ namespace Thane {
             if (part == 1.0f)
                 return m_To;
 
+            if constexpr (Turnable<T>) {
+                if (m_TakesShortestTurn)
+                    return m_From + GetShortestTurn(m_To - m_From) * part;
+            }
+
             if constexpr (std::is_same_v<T, int>)
                 return (int)std::lround(m_From + ((double)m_To - m_From) * part);
             else
@@ -94,6 +132,7 @@ namespace Thane {
 
         T Component::* m_Field;
         std::optional<T> m_GivenFrom;
+        bool m_TakesShortestTurn;
 
         T m_From;
         T m_To;
@@ -104,6 +143,9 @@ namespace Thane {
         static_assert(Changeable<T>, "Change needs an int, a float, a Vec2f, Vec3f or Vec4f, or a type with +, - and * float. For anything else there is Animate");
 
         if constexpr (Changeable<T>) {
+            if (options.ShortestTurn && !Turnable<T>)
+                ComponentChange::ReportThatItCannotTurn();
+
             const std::optional<AnimateOptions> timing = ValueChange::CheckOptions(options.GetTiming(), MotionCalls::Change);
             return timing ? Start(CreateRef<FieldChange<Component, T>>(entity, field, to, options, *timing, owner)) : TimeHandle();
         }

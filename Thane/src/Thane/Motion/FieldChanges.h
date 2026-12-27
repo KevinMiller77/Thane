@@ -8,11 +8,14 @@
 
 namespace Thane {
     class ComponentChange;
+    class Entity;
 
     class FieldChanges {
     THANE_INTERNAL:
         void TakeOver(ComponentChange& next);
         void Remove(ComponentChange& change);
+
+        bool IsMoving(const Entity& entity) const;
 
     private:
         std::unordered_map<uint32_t, std::vector<ComponentChange*>> m_ByEntity;

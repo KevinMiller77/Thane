@@ -34,6 +34,7 @@ namespace Thane {
         bool GoesBack = false;
         std::optional<T> From;
         std::function<void()> OnDone;
+        bool ShortestTurn = false;
         bool UsesAppTime = false;
 
         AnimateOptions GetTiming() const { return { Seconds, Ease, Delay, Times, GoesBack, OnDone, UsesAppTime }; }

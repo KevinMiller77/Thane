@@ -7,6 +7,7 @@
 
 #include <Actions/Actions.h>
 #include <Events/Events.h>
+#include <Motion/MotionCalls.h>
 #include <Motion/SpeedChanges.h>
 #include <Motion/TimedCalls.h>
 #include <Physics/Contact2D.h>
@@ -85,6 +86,12 @@ namespace Thane {
 		TimeHandle After(float seconds, const std::function<void()>& function, const AfterOptions& options = {});
 		TimeHandle Every(float seconds, const std::function<void()>& function, const EveryOptions& options = {});
 		TimeHandle Animate(const std::function<void(float)>& function, const AnimateOptions& options);
+
+		template<typename Component, typename T>
+		TimeHandle Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options)
+		{
+			return StartOwn(MotionCalls::Change, [&](TimedCalls& calls) { return calls.Change(entity, field, to, options, GetAsOwner()); });
+		}
 	private:
 		template<typename Function>
 		static auto GetMethod(Function function)
