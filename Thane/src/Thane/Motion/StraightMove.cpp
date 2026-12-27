@@ -6,6 +6,7 @@
 #include <Utils/Logging.h>
 
 namespace Thane {
+    static constexpr float s_ThereGap = 0.01f;
     static constexpr float s_LongestLastStep = 1.001f;
 
     // Null if it can't be, and then an error says why
@@ -14,6 +15,8 @@ namespace Thane {
             LOG_ERR("[Motion] %s is given a place that isn't a number, so nothing moves\n", MotionCalls::MoveTo);
         else if (!options.Speed || !std::isfinite(*options.Speed) || *options.Speed <= 0.0f)
             LOG_ERR("[Motion] %s needs a Speed above 0, so nothing moves\n", MotionCalls::MoveTo);
+        else if (!std::isfinite(options.StopsAt) || options.StopsAt < 0.0f)
+            LOG_ERR("[Motion] StopsAt of %s is %.2f, so nothing moves. It is a distance, 0 or more\n", MotionCalls::MoveTo, options.StopsAt);
         else if (options.OnDone && !OwnedFunction<void()>(options.OnDone))
             LOG_ERR("[Motion] OnDone of %s can't be called, because the script that gives it is gone, so nothing moves. Let a script that stays give it\n", MotionCalls::MoveTo);
         else
@@ -23,10 +26,10 @@ namespace Thane {
     }
 
     StraightMove::StraightMove(const Entity& entity, const Vec3f& goal, const MoveToOptions& options, const Ref<ScriptOwner>& owner)
-        : EntityMove(entity, options.OnDone, owner), m_Goal(goal), m_Speed(*options.Speed) {}
+        : EntityMove(entity, options.OnDone, owner), m_Goal(goal), m_Speed(*options.Speed), m_StopsAt(options.StopsAt) {}
 
     float StraightMove::GetDistanceLeft(const Vec3f& place) const {
-        return Vec3f::Magnitude(m_Goal - place);
+        return std::max(Vec3f::Magnitude(GetWay(place, m_Goal)) - m_StopsAt, 0.0f);
     }
 
     void StraightMove::NoteStep(const Vec3f& place) {
@@ -42,6 +45,7 @@ namespace Thane {
         return IsRunning() && GetEntity().IsValid() ? GetDistanceLeft(GetPlace()) / m_Speed : 0.0f;
     }
 
+    // Straight from where it is now, so what was pushed aside doesn't go back first.
     // The last step may be a tiny bit longer, or a rounding would need a step of its own
     Vec3f StraightMove::FindNextPlace(const Vec3f& place, float dt) {
         const float left = GetDistanceLeft(place), step = m_Speed * dt;
@@ -52,10 +56,18 @@ namespace Thane {
         if (m_IsLastStep)
             return GetGoal(place);
 
-        return place + Vec3f::Normalize(m_Goal - place) * Vec3f(step);
+        return place + Vec3f::Normalize(GetWay(place, m_Goal)) * Vec3f(step);
     }
 
+    // A wall beside the goal keeps a mover a tiny bit away from it
     bool StraightMove::IsThere(const Vec3f& place) const {
-        return m_IsLastStep;
+        return m_IsLastStep && GetDistanceLeft(place) <= s_ThereGap;
+    }
+
+    Vec3f StraightMove::GetGoal(const Vec3f& place) const {
+        const Vec3f way = GetWay(place, m_Goal);
+        const float distance = Vec3f::Magnitude(way);
+
+        return distance > m_StopsAt ? place + way * Vec3f((distance - m_StopsAt) / distance) : place;
     }
 }

@@ -225,6 +225,7 @@ namespace Thane {
         m_Shapes.Clear();
         m_Touches.clear();
         m_LastMoves.clear();
+        m_MovedBeforeStep.clear();
         m_ReportedMovers.clear();
     }
 
@@ -248,8 +249,13 @@ namespace Thane {
         return transform;
     }
 
+    // What is moved without a mover, right before a step. It is drawn between two steps as well
+    void PhysicsWorld2D::NoteMove(Entity entity, const Vec3f& from) {
+        m_MovedBeforeStep[entity] = { from, entity.GetComponent<TransformComponent>().Translation };
+    }
+
     void PhysicsWorld2D::MoveMovers(float dt) {
-        m_LastMoves.clear();
+        m_LastMoves = std::exchange(m_MovedBeforeStep, {});
 
         std::unordered_map<entt::entity, std::vector<uint32_t>> shapes;
         for (uint32_t id : m_Shapes.GetMoving())

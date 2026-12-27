@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include <Core/ThaneInternal.h>
 #include <Math/Math.h>
 #include <Physics/CollisionTags.h>
 #include <Physics/Contact2D.h>
@@ -55,6 +56,9 @@ namespace Thane {
 
         // Good until something in the scene changes
         std::vector<const PlacedShape2D*> GetShapesNear(const AABB2D& area);
+
+    THANE_INTERNAL:
+        void NoteMove(Entity entity, const Vec3f& from);
 
     private:
         struct Touch {
@@ -117,6 +121,7 @@ namespace Thane {
         float m_WalkedInStep = 0.0f;
 
         std::unordered_map<entt::entity, Move> m_LastMoves;
+        std::unordered_map<entt::entity, Move> m_MovedBeforeStep;
         float m_StepLength = 0.0f;
         float m_TimeSinceStep = 0.0f;
         bool m_HasStepped = false;

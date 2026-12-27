@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 
 #include <Math/Math.h>
 #include <Scene/Entity.h>
@@ -18,6 +19,7 @@ namespace Thane {
 
         void BeginStep(float dt);
         void EndStep();
+        void Stop() override;
 
         void AddTime(float seconds) override {}
         bool IsDue() const override { return false; }
@@ -35,12 +37,18 @@ namespace Thane {
 
         void RunToEnd() override;
 
+        bool IsIn2D() const;
+        Vec3f GetWay(const Vec3f& from, const Vec3f& to) const;
         Vec3f GetPlace() const;
 
     private:
+        void GoTo(const Vec3f& place, float dt);
+        void StandStill();
+
         Entity m_Entity;
         OwnedFunction<void()> m_OnDone;
 
+        std::optional<Vec2f> m_GivenVelocity;
         bool m_HasArrived = false;
     };
 }

@@ -20,13 +20,14 @@ namespace Thane {
 
         Vec3f FindNextPlace(const Vec3f& place, float dt) override;
         bool IsThere(const Vec3f& place) const override;
-        Vec3f GetGoal(const Vec3f& place) const override { return m_Goal; }
+        Vec3f GetGoal(const Vec3f& place) const override;
 
     private:
         float GetDistanceLeft(const Vec3f& place) const;
 
         Vec3f m_Goal;
         float m_Speed;
+        float m_StopsAt;
 
         std::optional<float> m_WholeDistance;
         float m_Progress = 0.0f;

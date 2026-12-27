@@ -12,45 +12,98 @@ using namespace Thane;
 TEST_SUITE("Moves") {
     TEST_CASE("MoveTo goes straight there at its speed, and OnDone comes in the step that arrives") {
         Yard yard;
-        Entity piece = yard.Add({ 0.0f, 0.0f, 3.0f });
-        const TimeHandle move = yard.Area->MoveTo(piece, { 3.0f, 4.0f, 3.0f }, { .Speed = 4.0f, .OnDone = yard.CountDone() });
-        CHECK(GetPlace(piece) == Vec3f(0.0f, 0.0f, 3.0f));
+        for (bool hasMover : { false, true }) {
+            yard.Done = 0;
+            Entity piece = hasMover ? yard.AddMover({ 0.0f, 0.0f, 3.0f }) : yard.Add({ 0.0f, 0.0f, 3.0f });
+            const TimeHandle move = yard.Area->MoveTo(piece, { 3.0f, 4.0f, 9.0f }, { .Speed = 4.0f, .OnDone = yard.CountDone() });
+            CHECK(GetPlace(piece) == Vec3f(0.0f, 0.0f, 3.0f));
 
-        yard.Run(2);
-        CHECK(IsNear(GetPlace(piece), { 0.6f, 0.8f, 3.0f }));
-        CHECK(move.GetProgress() == doctest::Approx(0.2f));
-        CHECK(move.GetSecondsLeft() == doctest::Approx(1.0f));
+            yard.Run(2);
+            CHECK(IsNear(GetPlace(piece), { 0.6f, 0.8f, 3.0f }));
+            CHECK(move.GetProgress() == doctest::Approx(0.2f));
+            CHECK(move.GetSecondsLeft() == doctest::Approx(1.0f));
 
-        yard.Run(7);
-        CHECK(yard.Done == 0);
-        yard.Run(1);
-        CHECK(yard.Done == 1);
-        CHECK(IsNear(GetPlace(piece), { 3.0f, 4.0f, 3.0f }));
-        CHECK_FALSE(move.IsRunning());
-        CHECK(move.GetProgress() == 1.0f);
+            yard.Run(7);
+            CHECK(yard.Done == 0);
+            yard.Run(1);
+            CHECK(yard.Done == 1);
+            CHECK(IsNear(GetPlace(piece), { 3.0f, 4.0f, 3.0f }));
+            CHECK_FALSE(move.IsRunning());
+            CHECK(move.GetProgress() == 1.0f);
+            if (hasMover)
+                CHECK(GetVelocity(piece) == Vec2f());
 
-        yard.Run(3);
-        CHECK(yard.Done == 1);
+            yard.Run(3);
+            CHECK(yard.Done == 1);
+            yard.Area->RemoveEntity(piece);
+        }
     }
 
-    TEST_CASE("Stopped it stays where it is, and Finish puts it there") {
+    TEST_CASE("StopsAt is how close is close enough, also if it is that close already") {
         Yard yard;
         Entity piece = yard.Add({ 0.0f, 0.0f, 0.0f });
-        TimeHandle move = yard.Area->MoveTo(piece, { 4.0f, 0.0f, 0.0f }, { .Speed = 2.0f, .OnDone = yard.CountDone() });
+        yard.Area->MoveTo(piece, { 2.0f, 0.0f, 0.0f }, { .Speed = 8.0f, .StopsAt = 0.5f, .OnDone = yard.CountDone() });
+        yard.Run(2);
+        CHECK(IsNear(GetPlace(piece), { 1.5f, 0.0f, 0.0f }));
+        CHECK(yard.Done == 1);
+
+        yard.Area->MoveTo(piece, { 2.0f, 0.0f, 0.0f }, { .Speed = 8.0f, .StopsAt = 1.0f, .OnDone = yard.CountDone() });
+        yard.Run(1);
+        CHECK(IsNear(GetPlace(piece), { 1.5f, 0.0f, 0.0f }));
+        CHECK(yard.Done == 2);
+    }
+
+    TEST_CASE("A mover slides along a wall on its way, and nothing stops what has none") {
+        Yard yard;
+        yard.AddWall({ 2.0f, -1.0f, 0.0f }, { 1.0f, 3.0f });
+        Entity walker = yard.AddMover({ 0.0f, 0.0f, 0.0f }), cloud = yard.Add({ 0.0f, 0.0f, 0.0f });
+        yard.Area->MoveTo(walker, { 4.0f, 4.0f, 0.0f }, { .Speed = 2.0f, .OnDone = yard.CountDone() });
+        yard.Area->MoveTo(cloud, { 4.0f, 0.0f, 0.0f }, { .Speed = 2.0f });
+        yard.Run(16);
+        CHECK(IsNear(GetPlace(cloud), { 4.0f, 0.0f, 0.0f }));
+        CHECK(yard.Done == 0);
+        CHECK(GetPlace(walker).X < 2.0f);
+
+        yard.Run(20);
+        CHECK(yard.Done == 1);
+        CHECK(Vec3f::Magnitude(GetPlace(walker) - Vec3f(4.0f, 4.0f, 0.0f)) < 0.01f);
+    }
+
+    TEST_CASE("Stopped it stands still, and Finish puts it there") {
+        Yard yard;
+        Entity walker = yard.AddMover({ 0.0f, 0.0f, 0.0f });
+        TimeHandle move = yard.Area->MoveTo(walker, { 4.0f, 0.0f, 0.0f }, { .Speed = 2.0f, .StopsAt = 0.5f, .OnDone = yard.CountDone() });
         yard.Run(1);
 
         SUBCASE("Stop") {
             move.Stop();
+            CHECK(GetVelocity(walker) == Vec2f());
+            CHECK(move.GetProgress() == doctest::Approx(0.25f / 3.5f));
             yard.Run(2);
-            CHECK(IsNear(GetPlace(piece), { 0.25f, 0.0f, 0.0f }));
+            CHECK(IsNear(GetPlace(walker), { 0.25f, 0.0f, 0.0f }));
             CHECK(yard.Done == 0);
+        }
+
+        SUBCASE("Stop for a push, also at the same speed") {
+            for (float speed : { -8.0f, 2.0f }) {
+                move = yard.Area->MoveTo(walker, { 4.0f, 0.0f, 0.0f }, { .Speed = 2.0f });
+                yard.Run(1);
+                const float before = GetPlace(walker).X;
+                move.Stop();
+                walker.GetComponent<MoverComponent2D>().Velocity = { speed, 0.0f };
+                yard.Run(1);
+                CHECK(GetPlace(walker).X == doctest::Approx(before + speed * Step));
+            }
+            return;
         }
 
         SUBCASE("Finish") {
             move.Finish();
-            CHECK(IsNear(GetPlace(piece), { 4.0f, 0.0f, 0.0f }));
+            CHECK(IsNear(GetPlace(walker), { 3.5f, 0.0f, 0.0f }));
             CHECK(yard.Done == 1);
         }
+
+        CHECK(GetVelocity(walker) == Vec2f());
     }
 
     TEST_CASE("A new one takes over, without OnDone of the old one") {
@@ -64,6 +117,41 @@ TEST_SUITE("Moves") {
         CHECK(IsNear(GetPlace(piece), { 1.0f, 2.0f, 0.0f }));
         CHECK_FALSE(second.IsRunning());
         CHECK(yard.Done == 0);
+    }
+
+    TEST_CASE("A child goes there in the world, whatever its parents do") {
+        Yard yard;
+        Entity parent = yard.Add({ 10.0f, 0.0f, 0.0f }), child = yard.Add({ 0.0f, 0.0f, 0.0f });
+        child.SetParent(parent);
+        child.GetComponent<TransformComponent>().InheritScale = true;
+        parent.GetComponent<TransformComponent>().Rotation.Z = MATH_PI * 0.5f;
+        parent.GetComponent<TransformComponent>().Scale = { 2.0f, 2.0f, 1.0f };
+
+        yard.Area->MoveTo(child, { 10.0f, 4.0f, 0.0f }, { .Speed = 4.0f });
+        yard.Run(4);
+        CHECK(IsNear(GetPlace(child), { 10.0f, 2.0f, 0.0f }));
+        yard.Run(4);
+        CHECK(IsNear(GetPlace(child), { 10.0f, 4.0f, 0.0f }));
+        CHECK(IsNear(child.GetComponent<TransformComponent>().Translation, { 2.0f, 0.0f, 0.0f }));
+    }
+
+    TEST_CASE("A mesh goes there in all three directions") {
+        Yard yard;
+        Entity ship = yard.Add({ 0.0f, 0.0f, 0.0f });
+        ship.AddComponent<MeshComponent>();
+        yard.Area->MoveTo(ship, { 0.0f, 3.0f, 4.0f }, { .Speed = 5.0f });
+        yard.Run(4);
+        CHECK(IsNear(GetPlace(ship), { 0.0f, 1.5f, 2.0f }));
+    }
+
+    TEST_CASE("It is drawn between two steps, as a mover is") {
+        Yard yard;
+        Entity cloud = yard.Add({ 0.0f, 0.0f, 0.0f });
+        yard.Area->MoveTo(cloud, { 4.0f, 0.0f, 0.0f }, { .Speed = 2.0f });
+        yard.Run(2);
+        yard.Area->GetPhysics().BeginFrame(0.0f, 0.5f);
+        CHECK(cloud.GetDrawnTransform().Translation.X == doctest::Approx(0.375f));
+        CHECK(GetPlace(cloud).X == 0.5f);
     }
 
     TEST_CASE("It ends when the entity or the scene is gone, and OnDone can remove the entity") {
@@ -103,9 +191,10 @@ TEST_SUITE("Moves") {
         CHECK_FALSE(yard.Area->MoveTo(piece, goal, {}).IsRunning());
         CHECK_FALSE(yard.Area->MoveTo(piece, goal, { .Speed = 0.0f }).IsRunning());
         CHECK_FALSE(yard.Area->MoveTo(piece, goal, { .Speed = notANumber }).IsRunning());
+        CHECK_FALSE(yard.Area->MoveTo(piece, goal, { .Speed = 1.0f, .StopsAt = -1.0f }).IsRunning());
         CHECK_FALSE(yard.Area->MoveTo(piece, { notANumber, 0.0f, 0.0f }, { .Speed = 1.0f }).IsRunning());
         CHECK_FALSE(yard.Area->MoveTo(Entity(), goal, { .Speed = 1.0f }).IsRunning());
-        CHECK(errors.Errors.size() == 5);
+        CHECK(errors.Errors.size() == 6);
         yard.Run(1);
         CHECK(GetPlace(piece) == Vec3f());
     }
