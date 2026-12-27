@@ -28,6 +28,7 @@ namespace Thane{
     class NativeScript;
     class RememberedEntities;
     struct CameraComponent;
+    struct SoundPlayerComponent;
 
     
     class Scene
@@ -139,6 +140,8 @@ namespace Thane{
         void OnScriptsRemoved(entt::registry& registry, entt::entity entity);
 
         void StartNewSounds();
+        void GiveSpeedToSound(SoundPlayerComponent& sound);
+        void OnSoundRemoved(entt::registry& registry, entt::entity entity);
 
         void MatchWindowSize();
         void FitToViewport(CameraComponent& camera);

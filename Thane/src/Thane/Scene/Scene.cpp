@@ -40,6 +40,7 @@ namespace Thane {
 		m_Registry.on_destroy<NativeScriptComponent>().connect<&Scene::OnScriptsRemoved>(*this);
 		m_Registry.on_construct<CameraComponent>().connect<&Scene::OnCameraAdded>(*this);
 		m_Registry.on_destroy<CameraComponent>().connect<&Scene::OnCameraRemoved>(*this);
+		m_Registry.on_destroy<SoundPlayerComponent>().connect<&Scene::OnSoundRemoved>(*this);
     }
 
     Scene::~Scene()
@@ -181,10 +182,12 @@ namespace Thane {
 		m_Registry.view<SoundPlayerComponent>().each([](auto entity, auto& sound)
 		{
 			sound.Player->Stop();
+			sound.Player->SetSpeed(1.0f);
 			sound.HasStarted = false;
 		});
 
 		m_Speeds.StopAll();
+		m_FrameSpeed = 1.0f;
 	}
 
 	// Gives back those that came along
@@ -378,9 +381,22 @@ namespace Thane {
 				return;
 
 			sound.HasStarted = true;
+			GiveSpeedToSound(sound);
 			if (sound.PlayOnStart)
 				sound.Player->Play();
 		});
+	}
+
+	void Scene::GiveSpeedToSound(SoundPlayerComponent& sound)
+	{
+		sound.Player->SetSpeed(sound.FollowsSpeed ? m_FrameSpeed : 1.0f);
+	}
+
+	// A game can keep the player, and then it is on its own
+	void Scene::OnSoundRemoved(entt::registry& registry, entt::entity entity)
+	{
+		if (Ref<SoundPlayer> player = registry.get<SoundPlayerComponent>(entity).Player)
+			player->SetSpeed(1.0f);
 	}
 
 	void Scene::RemoveEntity(Entity entity)
@@ -872,7 +888,11 @@ namespace Thane {
 
 			auto sounds = m_Registry.view<SoundPlayerComponent>();
 			for (auto entity : sounds)
-				sounds.get<SoundPlayerComponent>(entity).Player->SetPosition(Entity{ entity, this }.GetWorldTransform().Translation);
+			{
+				auto& sound = sounds.get<SoundPlayerComponent>(entity);
+				sound.Player->SetPosition(Entity{ entity, this }.GetWorldTransform().Translation);
+				GiveSpeedToSound(sound);
+			}
 		}
 
 		PlaceMainCamera();

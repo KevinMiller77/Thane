@@ -305,6 +305,7 @@ namespace Thane{
 
 		bool PlayOnStart = false;
 		bool PlaysWhilePaused = false;
+		bool FollowsSpeed = false;
 		bool HasStarted = false;
 
 		SoundPlayerComponent() = default;

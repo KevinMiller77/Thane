@@ -2,9 +2,15 @@
 
 #include "SoundOutput.h"
 
+#include <algorithm>
+#include <utility>
+
 #include <Utils/Logging.h>
 
 namespace Thane {
+    static constexpr float s_LowestPitch = 0.0001f;
+    static constexpr float s_HighestPitch = 100.0f;
+
     static SoundOutput* s_Output = nullptr;
     static ma_engine* s_Engine = nullptr;
 
@@ -138,20 +144,60 @@ namespace Thane {
 
     void SoundPlayer::SetPitch(float pitch) {
         m_Pitch = pitch;
+        MatchPitch();
+    }
+
+    void SoundPlayer::SetSpeed(float speed) {
+        if (m_Speed == speed)
+            return;
+
+        m_Speed = speed;
+        MatchPitch();
+    }
+
+    // A voice can't have a pitch of 0, so then it stops, and goes on from the same spot
+    void SoundPlayer::MatchPitch() {
+        if (IsTooSlowToHear()) {
+            m_IsFrozen = m_IsFrozen || Interrupt();
+            return;
+        }
 
         if (m_Voice)
-            ma_sound_set_pitch(m_Voice, pitch);
+            ma_sound_set_pitch(m_Voice, std::min(m_Pitch * m_Speed, s_HighestPitch));
+
+        if (std::exchange(m_IsFrozen, false))
+            Start();
+    }
+
+    bool SoundPlayer::IsTooSlowToHear() const {
+        return m_Speed < 1.0f && m_Pitch * m_Speed < s_LowestPitch;
+    }
+
+    // Says if there is something left to play. A voice at its end still counts as playing for a moment, and would start again
+    bool SoundPlayer::Interrupt() {
+        if (!m_Voice || !s_Engine || !ma_sound_is_playing(m_Voice))
+            return false;
+
+        ma_sound_stop(m_Voice);
+        return !ma_sound_at_end(m_Voice);
     }
 
     void SoundPlayer::Play() {
         m_IsPaused = false;
+        m_IsFrozen = IsTooSlowToHear();
 
+        if (!m_IsFrozen)
+            Start();
+    }
+
+    void SoundPlayer::Start() {
         if (m_Voice && s_Engine)
             ma_sound_start(m_Voice);
     }
 
     void SoundPlayer::Stop() {
         m_IsPaused = false;
+        m_IsFrozen = false;
 
         if (!m_Voice || !s_Engine)
             return;
@@ -160,16 +206,14 @@ namespace Thane {
         ma_sound_seek_to_pcm_frame(m_Voice, 0);
     }
 
+    // A sound that its scene's speed froze isn't over, so it counts too
     bool SoundPlayer::IsPlaying() const {
-        return m_Voice && s_Engine && ma_sound_is_playing(m_Voice);
+        return m_Voice && s_Engine && (m_IsFrozen || ma_sound_is_playing(m_Voice));
     }
 
     void SoundPlayer::Pause() {
-        if (!IsPlaying())
-            return;
-
-        m_IsPaused = true;
-        ma_sound_stop(m_Voice);
+        if (std::exchange(m_IsFrozen, false) || Interrupt())
+            m_IsPaused = true;
     }
 
     // Only a sound that was playing when it was paused goes on

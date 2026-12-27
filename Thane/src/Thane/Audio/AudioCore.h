@@ -2,6 +2,7 @@
 #include <Asset/AssetRef.h>
 #include <Audio/Sound.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Math/Math.h>
 
 struct ma_decoder;
@@ -41,7 +42,15 @@ namespace Thane {
         void Pause();
         void Resume();
 
+    THANE_INTERNAL:
+        void SetSpeed(float speed);
+
     private:
+        void Start();
+        bool Interrupt();
+        void MatchPitch();
+        bool IsTooSlowToHear() const;
+
         AssetRef<Sound> m_Sound;
 
         ma_decoder* m_Decoder = nullptr;
@@ -50,8 +59,10 @@ namespace Thane {
         bool m_Spatial = false;
         bool m_Loop = false;
         bool m_IsPaused = false;
+        bool m_IsFrozen = false;
         float m_Gain = 1.0f;
         float m_Pitch = 1.0f;
+        float m_Speed = 1.0f;
     };
 
     class Audio {

@@ -1,13 +1,11 @@
 #include <doctest/doctest.h>
 
 #include <chrono>
-#include <string>
 #include <thread>
 
 #include <Thane.h>
-#include <Utils/FileIO.h>
 
-#include "temp_folder.h"
+#include "silence.h"
 
 using namespace Thane;
 
@@ -53,23 +51,6 @@ namespace {
 
         Thane::Scene Scene = Thane::Scene(RenderPassSpecification());
         Entity Ball = Scene.CreateEntity();
-    };
-
-    // 8-bit mono at 8000 Hz, four seconds of silence
-    Ref<Sound> MakeSilence(const TempFolder& folder) {
-        std::string samples(32000, '\x80');
-        std::string wave = std::string("RIFF\x24\x7d\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\0\x7d\0\0", 44) + samples;
-        REQUIRE(SaveFile(folder / "silence.wav", wave));
-
-        Ref<Sound> sound = CreateRef<Sound>();
-        REQUIRE(sound->Import(folder / "silence.wav"));
-
-        return sound;
-    }
-
-    struct Speakers {
-        Speakers() { Audio::Init(); }
-        ~Speakers() { Audio::Shutdown(); }
     };
 }
 
