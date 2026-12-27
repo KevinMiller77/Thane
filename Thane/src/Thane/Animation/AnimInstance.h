@@ -45,9 +45,11 @@ namespace Thane {
     private:
         bool ConditionHolds(const AnimCondition& condition) const;
         const AnimTransition* FindTransition() const;
-        void FollowTransition(const AnimTransition& transition);
-        void EnterState(uint32_t state);
+        void FollowTransition(const AnimTransition& transition, bool isCovered);
+        void EnterState(uint32_t state, bool isCovered);
+        float UpdateOverrideAndGetCoveredPart(float ts);
 
+        std::vector<uint32_t> FindPassedFrames(const AnimSequence& sequence, float previousTime, float time, bool loops) const;
         void CollectNotifies(const AnimSequence& sequence, float previousTime, float time, bool loops);
 
         const AnimSequence* GetActiveSequence() const;

@@ -198,6 +198,65 @@ TEST_SUITE("Animation notifies") {
         CHECK_FALSE(animator.IsOverridePlaying());
     }
 
+    TEST_CASE("What an override covers isn't heard, however long the updates are") {
+        const std::vector<AnimNotify> notifies = { { 0, Str::First }, { 1, Str::Step }, { 3, Str::Swing } };
+
+        for (int updates : { 1, 2, 22 }) {
+            CAPTURE(updates);
+            float ts = Tick * 5.5f / (float)updates;
+
+            AnimInstance animator(CreateMachine(notifies));
+            animator.TakeReachedNotifies();
+            animator.PlayOverride(CreateSequence({}, 2));
+            for (int i = 0; i < updates; i++)
+                animator.Update(ts);
+
+            CHECK_FALSE(animator.IsOverridePlaying());
+            CHECK(animator.TakeReachedNotifies() == Heard { Str::Swing, Str::First, Str::Step });
+        }
+    }
+
+    TEST_CASE("A state that starts under an override isn't heard until the override ends") {
+        Ref<AnimSequence> swing = CreateSequence({}), walk = CreateSequence({ { 0, Str::First }, { 2, Str::Step } });
+        Ref<AnimStateMachine> machine = CreateSwingAndWalk(swing, walk);
+        AnimTransition& transition = machine->AddTransition("Swing", "Walk");
+        AnimInstance animator(machine);
+
+        SUBCASE("By a condition") {
+            transition.WhenTrue("Tired");
+            animator.SetBool("Tired", true);
+            animator.PlayOverride(CreateSequence({}, 1));
+            animator.Update(Tick * 3.5f);
+            CHECK(animator.TakeReachedNotifies() == Heard { Str::Step });
+        }
+
+        SUBCASE("When the one before it ends") {
+            transition.AfterSequenceEnds();
+            animator.PlayOverride(CreateSequence({}, 5));
+            animator.Update(Tick * 5.5f);
+            CHECK(animator.TakeReachedNotifies().empty());
+        }
+
+        SUBCASE("By a jump") {
+            animator.PlayOverride(CreateSequence({}, 1));
+            animator.JumpToState("Walk");
+            animator.Update(Tick * 3.5f);
+            CHECK(animator.TakeReachedNotifies() == Heard { Str::Step });
+        }
+
+        CHECK(animator.GetStateName() == "Walk");
+        CHECK_FALSE(animator.IsOverridePlaying());
+    }
+
+    TEST_CASE("An override covers a faster state for as long as it plays") {
+        Ref<AnimSequence> swing = CreateSequence({ { 3, Str::First }, { 6, Str::Step } }, 10);
+        AnimInstance animator(CreateSwingAndWalk(swing, CreateSequence({}), 2.0f));
+
+        animator.PlayOverride(CreateSequence({}, 2));
+        animator.Update(Tick * 4.5f);
+        CHECK(animator.TakeReachedNotifies() == Heard { Str::Step });
+    }
+
     TEST_CASE("A state that waits for its end doesn't start over") {
         Ref<AnimSequence> swing = CreateSequence({ { 0, Str::Swing } }), walk = CreateSequence({ { 0, Str::First } });
         Ref<AnimStateMachine> machine = CreateSwingAndWalk(swing, walk);

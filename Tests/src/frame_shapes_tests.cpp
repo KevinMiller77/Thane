@@ -54,15 +54,18 @@ namespace {
 
     struct Arena {
         Ref<Scene> Area = CreateRef<Scene>(RenderPassSpecification());
-        Entity Monster = Area->CreateEntity("Monster");
+        Entity Monster = AddMonster({ 1.0f, 0.0f });
 
-        Arena() {
-            Monster.GetComponent<TransformComponent>().Translation = { 1.0f, 0.0f, 0.0f };
-            Monster.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.25f), CollisionTags::Body });
-            Monster.AddComponent<MoverComponent2D>();
-            Monster.AddComponent<NativeScriptComponent>().Bind<TouchListener>();
+        Arena() { Area->OnPlay(); }
 
-            Area->OnPlay();
+        Entity AddMonster(const Vec2f& position) {
+            Entity monster = Area->CreateEntity("Monster");
+            monster.GetComponent<TransformComponent>().Translation = { position.X, position.Y, 0.0f };
+            monster.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.25f), CollisionTags::Body });
+            monster.AddComponent<MoverComponent2D>();
+            monster.AddComponent<NativeScriptComponent>().Bind<TouchListener>();
+
+            return monster;
         }
 
         Entity Add(const Ref<AnimSequence>& sequence, const Vec2f& position = {}) {
@@ -71,6 +74,10 @@ namespace {
             Ref<AnimStateMachine> machine = CreateRef<AnimStateMachine>(moves);
             machine->AddState(Str::Move, Str::Move);
 
+            return Add(machine, position);
+        }
+
+        Entity Add(const Ref<AnimStateMachine>& machine, const Vec2f& position = {}) {
             Entity entity = Area->CreateEntity("Animated");
             entity.GetComponent<TransformComponent>().Translation = { position.X, position.Y, 0.0f };
             entity.AddComponent<SpriteRendererComponent>();
@@ -88,8 +95,10 @@ namespace {
         }
 
         void UpdateAnimatorsWithoutTextures(float ts) {
-            for (auto entity : Area->GetView<SpriteAnimatorComponent>())
-                Entity(entity, Area.get()).GetComponent<SpriteAnimatorComponent>().Animator->Update(ts);
+            for (auto entity : Area->GetView<SpriteAnimatorComponent>()) {
+                AnimInstance& animator = *Entity(entity, Area.get()).GetComponent<SpriteAnimatorComponent>().Animator;
+                animator.Update(ts);
+            }
         }
 
         Heard ShowNextFrame() {

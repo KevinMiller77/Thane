@@ -11,7 +11,7 @@ namespace Thane {
     AnimInstance::AnimInstance(const AssetRef<AnimStateMachine>& stateMachine)
         : m_StateMachine(stateMachine) {
         if (m_StateMachine.Get() && m_StateMachine.Get()->GetStateCount() > 0)
-            EnterState(m_StateMachine.Get()->GetEntryState());
+            EnterState(m_StateMachine.Get()->GetEntryState(), false);
     }
 
     float AnimInstance::GetFloat(const std::string& name) const {
@@ -41,7 +41,7 @@ namespace Thane {
             return;
         }
 
-        EnterState(state);
+        EnterState(state, IsOverridePlaying());
     }
 
     void AnimInstance::PlayOverride(const Ref<AnimSequence>& sequence, float playRate) {
@@ -53,12 +53,12 @@ namespace Thane {
             CollectNotifies(*m_Override, -1.0f, 0.0f, false);
     }
 
-    void AnimInstance::EnterState(uint32_t state) {
+    void AnimInstance::EnterState(uint32_t state, bool isCovered) {
         m_State = state;
         m_StateTime = 0.0f;
 
         const AnimSequence* sequence = GetActiveSequence();
-        if (sequence && !m_Override)
+        if (sequence && !isCovered)
             CollectNotifies(*sequence, -1.0f, 0.0f, sequence->IsLooping());
     }
 
@@ -106,22 +106,20 @@ namespace Thane {
         return nullptr;
     }
 
-    void AnimInstance::FollowTransition(const AnimTransition& transition) {
+    void AnimInstance::FollowTransition(const AnimTransition& transition, bool isCovered) {
         for (const AnimCondition& condition : transition.Conditions) {
             if (condition.Type == AnimCondition::Kind::Trigger)
                 m_Triggers.erase(condition.Param);
         }
 
-        EnterState(transition.To);
+        EnterState(transition.To, isCovered);
     }
 
-    void AnimInstance::CollectNotifies(const AnimSequence& sequence, float previousTime, float time, bool loops) {
-        if (sequence.GetNotifies().empty())
-            return;
-
+    // Those that came up after the previous time. All from the first one if that is negative.
+    std::vector<uint32_t> AnimInstance::FindPassedFrames(const AnimSequence& sequence, float previousTime, float time, bool loops) const {
         const Ref<Flipbook>& book = sequence.GetFlipbook(m_FacingAngle);
         if (!book || book->GetFrameCount() == 0)
-            return;
+            return {};
 
         int64_t firstTick = previousTime < 0.0f ? 0 : sequence.GetTickAt(previousTime) + 1;
         int64_t lastTick = sequence.GetTickAt(time);
@@ -132,19 +130,46 @@ namespace Thane {
         else if (lastTick - firstTick >= ticksPerLoop)
             firstTick = lastTick - ticksPerLoop + 1;
 
+        std::vector<uint32_t> passed;
         int64_t previousFrame = firstTick == 0 ? -1 : (int64_t)book->GetFrameIndexAt(firstTick - 1, loops);
         for (int64_t tick = firstTick; tick <= lastTick; tick++) {
-            int64_t frame = (int64_t)book->GetFrameIndexAt(tick, loops);
-            if (frame == previousFrame)
-                continue;
-
-            for (const AnimNotify& notify : sequence.GetNotifies()) {
-                if ((int64_t)notify.Frame == frame)
-                    m_ReachedNotifies.push_back(notify.Name);
-            }
+            uint32_t frame = book->GetFrameIndexAt(tick, loops);
+            if ((int64_t)frame != previousFrame)
+                passed.push_back(frame);
 
             previousFrame = frame;
         }
+
+        return passed;
+    }
+
+    void AnimInstance::CollectNotifies(const AnimSequence& sequence, float previousTime, float time, bool loops) {
+        if (sequence.GetNotifies().empty())
+            return;
+
+        for (uint32_t frame : FindPassedFrames(sequence, previousTime, time, loops)) {
+            for (const AnimNotify& notify : sequence.GetNotifies()) {
+                if (notify.Frame == frame)
+                    m_ReachedNotifies.push_back(notify.Name);
+            }
+        }
+    }
+
+    float AnimInstance::UpdateOverrideAndGetCoveredPart(float ts) {
+        if (!m_Override)
+            return 0.0f;
+
+        float previous = m_OverrideTime;
+        m_OverrideTime += ts * PlayRate * m_OverrideRate;
+        CollectNotifies(*m_Override, previous, m_OverrideTime, false);
+
+        if (!m_Override->HasEndedAt(m_OverrideTime, m_FacingAngle))
+            return 1.0f;
+
+        float left = m_Override->GetLength(m_FacingAngle) - previous;
+        m_Override = nullptr;
+
+        return left > 0.0f ? std::min(left / (m_OverrideTime - previous), 1.0f) : 0.0f;
     }
 
     void AnimInstance::Update(float ts) {
@@ -152,34 +177,33 @@ namespace Thane {
         if (!m_StateMachine.Get() || m_State == AnimStateMachine::NoState)
             return;
 
-        if (m_Override) {
-            float previous = m_OverrideTime;
-            m_OverrideTime += ts * PlayRate * m_OverrideRate;
-            CollectNotifies(*m_Override, previous, m_OverrideTime, false);
-
-            if (m_Override->HasEndedAt(m_OverrideTime, m_FacingAngle))
-                m_Override = nullptr;
-        }
-
         // What scripts have set since the last update
-        if (const AnimTransition* transition = FindTransition())
-            FollowTransition(*transition);
+        const AnimTransition* transition = FindTransition();
+
+        float covered = UpdateOverrideAndGetCoveredPart(ts);
+
+        if (transition)
+            FollowTransition(*transition, covered > 0.0f);
 
         const AnimState& state = m_StateMachine.Get()->GetState(m_State);
         const AnimSequence* sequence = state.Sequence.get();
 
         float previous = m_StateTime;
         m_StateTime += ts * PlayRate * state.PlayRate;
+        float seenFrom = previous + (m_StateTime - previous) * covered;
 
         // At its end, before the sequence can start over
         bool endsNow = sequence && !sequence->HasEndedAt(previous, m_FacingAngle) && sequence->HasEndedAt(m_StateTime, m_FacingAngle);
         const AnimTransition* next = endsNow ? FindTransition() : nullptr;
 
-        if (sequence && !m_Override)
-            CollectNotifies(*sequence, previous, m_StateTime, sequence->IsLooping() && !next);
+        bool endsUnseen = next && (m_Override || sequence->HasEndedAt(seenFrom, m_FacingAngle));
+        if (sequence && !m_Override && !endsUnseen) {
+            bool loops = sequence->IsLooping() && !next;
+            CollectNotifies(*sequence, seenFrom, m_StateTime, loops);
+        }
 
         if (next)
-            FollowTransition(*next);
+            FollowTransition(*next, endsUnseen);
 
         m_Triggers.clear();
     }
