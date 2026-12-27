@@ -27,6 +27,11 @@ namespace Thane {
             owner->ParentScene->m_ScriptDepth++;
     }
 
+    // What the called script gives belongs to those around the call too, because it may use any of them
+    RunningScript RunningScript::AddCall(NativeScript* called) {
+        return RunningScript(called, s_Innermost);
+    }
+
     // While its constructor or destructor runs, a script can't own functions
     RunningScript RunningScript::BlockFunctions(std::string_view unreadyScript) {
         return RunningScript(nullptr, nullptr, unreadyScript);

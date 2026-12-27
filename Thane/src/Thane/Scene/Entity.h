@@ -4,6 +4,7 @@
 #include <entt/entt.hpp>
 #include <string>
 #include "Scene.h"
+#include "ScriptHandle.h"
 
 namespace Thane{
     struct TransformComponent;
@@ -42,7 +43,7 @@ namespace Thane{
 		}
 
 		template<typename T>
-		T* GetScript() const;
+		ScriptHandle<T> GetScript() const;
 
 		void SetParent(Entity parent);
 		void ClearParent();

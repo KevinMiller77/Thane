@@ -231,15 +231,15 @@ namespace Thane{
 		}
 
 		template<typename T>
-		T* Get()
+		ScriptHandle<T> Get()
 		{
 			for (Slot& slot : Scripts)
 			{
 				if (T* script = dynamic_cast<T*>(slot.Instance))
-					return script;
+					return { script, slot.Instance };
 			}
 
-			return nullptr;
+			return {};
 		}
 
 	private:
@@ -255,13 +255,13 @@ namespace Thane{
 	};
 
 	template<typename T>
-	T* Entity::GetScript() const
+	ScriptHandle<T> Entity::GetScript() const
 	{
-		return HasComponent<NativeScriptComponent>() ? GetComponent<NativeScriptComponent>().Get<T>() : nullptr;
+		return HasComponent<NativeScriptComponent>() ? GetComponent<NativeScriptComponent>().Get<T>() : ScriptHandle<T>();
 	}
 
 	template<typename T>
-	T* NativeScript::GetScript()
+	ScriptHandle<T> NativeScript::GetScript() const
 	{
 		return AttachedEntity.GetScript<T>();
 	}

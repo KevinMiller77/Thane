@@ -16,6 +16,7 @@ namespace Thane {
         explicit RunningScript(NativeScript* script, const RunningScript* around = nullptr, std::string_view unreadyScript = {});
         explicit RunningScript(const ScriptOwners& owners);
 
+        static RunningScript AddCall(NativeScript* called);
         static RunningScript BlockFunctions(std::string_view unreadyScript);
 
         static bool RefuseUnreadyScript();
@@ -36,5 +37,8 @@ namespace Thane {
 
         template<typename Signature>
         friend class OwnedFunction;
+
+        template<typename T>
+        friend class ScriptHandle;
     };
 }

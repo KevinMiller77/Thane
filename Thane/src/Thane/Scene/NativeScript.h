@@ -31,7 +31,7 @@ namespace Thane {
 
 		// Defined in Components.h, after NativeScriptComponent
 		template<typename T>
-		T* GetScript();
+		ScriptHandle<T> GetScript() const;
 	protected:
 		virtual void OnCreate() {}
 		virtual void OnDestroy() {}
