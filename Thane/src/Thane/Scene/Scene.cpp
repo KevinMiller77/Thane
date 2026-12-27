@@ -19,8 +19,12 @@
 #include <Scene/Entity.h>
 #include <Scene/RememberedEntities.h>
 #include <Scene/RunningScript.h>
+#include <Utils/StringOps.h>
 
 namespace Thane {
+	LogStr( Below,         "below " );
+	LogStr( WithoutParent, "without a parent" );
+
 	static TransformComponent WorldTransform(Entity entity, const Mat4f& modelMat)
 	{
 		TransformComponent world = entity.GetScene()->GetPhysics().GetDrawnLocal(entity);
@@ -77,7 +81,42 @@ namespace Thane {
 		return {};
 	}
 
-	// Its persistent name counts before the entity's own, and with two of them the one that has been here longer
+	Entity Scene::FindEntity(const std::string& name)
+	{
+		Entity found;
+		auto identities = m_Registry.view<IdentityComponent>();
+		for (auto handle = identities.rbegin(); handle != identities.rend(); ++handle)
+		{
+			Entity entity(*handle, this);
+			if (entity.GetName() != name)
+				continue;
+
+			if (found)
+			{
+				Entity parent = found.GetParent();
+				std::string place = parent ? LogStr::Below + parent.GetName() : LogStr::WithoutParent;
+				LOG_WRN("[Scene] There are several entities named %s. This gives one of them, the one %s. Give the others another name\n", name.c_str(), place.c_str());
+				return found;
+			}
+			found = entity;
+		}
+
+		if (found)
+			return found;
+
+		std::vector<std::string> names;
+		for (auto entity : identities)
+			names.push_back(identities.get<IdentityComponent>(entity).Name);
+
+		if (names.empty())
+			LOG_ERR("[Scene] There is no entity named %s, because the scene is empty\n", name.c_str());
+		else
+			LOG_ERR("[Scene] There is no entity named %s. Did you mean %s?\n", name.c_str(), FindClosest(name, names).c_str());
+
+		return {};
+	}
+
+	// Its persistent name counts before the entity's own. With two of the same it is one of them
 	Entity Scene::FindPersistent(const std::string& name)
 	{
 		Entity sameEntityName;

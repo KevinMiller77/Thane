@@ -48,6 +48,7 @@ namespace Thane{
         // Also removes its children. Safe to call from a script, even on its own entity
         void RemoveEntity(const Entity entity);
         Entity FindEntity(const GUID& id);
+        Entity FindEntity(const std::string& name);
         Entity FindPersistent(const std::string& name);
 
         const std::string& GetName() const { return m_Name; }

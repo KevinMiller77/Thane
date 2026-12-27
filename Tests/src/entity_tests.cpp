@@ -2,6 +2,9 @@
 
 #include <Thane.h>
 
+#include "error_log.h"
+#include "warning_log.h"
+
 using namespace Thane;
 
 namespace {
@@ -244,6 +247,47 @@ TEST_SUITE("Entity") {
         scene->RemoveEntity(knight);
         CHECK(scene->CreateEntity("Knight").GetName() == "Knight");
         CHECK(scene->CreateEntity("Bow").GetName() == "Bow");
+    }
+
+    TEST_CASE("An entity is found by its name, also below another one") {
+        Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
+        Entity ship = scene->CreateEntity("Ship"), track = scene->CreateEntity("Track");
+        track.SetParent(ship);
+
+        ErrorLog errors;
+        CHECK(scene->FindEntity("Track") == track);
+        track.SetName("Route");
+        CHECK(scene->FindEntity("Route") == track);
+        CHECK(errors.Errors.empty());
+
+        CHECK_FALSE(scene->FindEntity("Rout"));
+        REQUIRE(errors.Errors.size() == 1);
+        CHECK(errors.Errors[0].find("Did you mean Route?") != std::string::npos);
+    }
+
+    TEST_CASE("Several entities with one name give one of them, and a warning says which") {
+        Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
+        Entity door = scene->CreateEntity("Door"), knight = scene->CreateEntity("Knight");
+        Entity held = scene->CreateEntity("Sword");
+        held.SetParent(knight);
+        scene->CreateEntity("Camera");
+        scene->CreateEntity("Sword");
+
+        SUBCASE("As they were made") {}
+        SUBCASE("After one before them is removed") { scene->RemoveEntity(door); }
+
+        WarningLog warnings;
+        Entity found = scene->FindEntity("Sword");
+        REQUIRE(found);
+        CHECK(found.GetName() == "Sword");
+        REQUIRE(warnings.Warnings.size() == 1);
+        CHECK(warnings.Warnings[0].find(found == held ? "below Knight" : "without a parent") != std::string::npos);
+    }
+
+    TEST_CASE("Nothing is found by name in an empty scene") {
+        ErrorLog errors;
+        CHECK_FALSE(CreateRef<Scene>(RenderPassSpecification())->FindEntity("Track"));
+        CHECK(errors.Errors.size() == 1);
     }
 
     TEST_CASE("An entity knows which class made it") {
