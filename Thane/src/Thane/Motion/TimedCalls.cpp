@@ -10,8 +10,9 @@
 #include <Utils/Logging.h>
 
 namespace Thane {
-    Str( After );
-    Str( Every );
+    Str( After   );
+    Str( Every   );
+    Str( Animate );
 
     namespace {
         constexpr float s_ShortestSeconds = 0.0001f;
@@ -84,7 +85,8 @@ namespace Thane {
         LetGoOfFunctions();
     }
 
-    static bool CanCall(const OwnedFunction<void()>& function, const char* name) {
+    template<typename Signature>
+    static bool CanCall(const OwnedFunction<Signature>& function, const char* name) {
         if (function)
             return true;
 
@@ -127,6 +129,14 @@ namespace Thane {
         }
 
         return Add(CreateRef<TimedCall>(seconds, function, options, owner));
+    }
+
+    TimeHandle TimedCalls::Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options, const Ref<ScriptOwner>& owner) {
+        if (!CanCall(function, Str::Animate))
+            return {};
+
+        const std::optional<AnimateOptions> checked = ValueChange::CheckOptions(options, Str::Animate);
+        return checked ? Add(CreateRef<AnimatedFunction>(function, *checked, owner)) : TimeHandle();
     }
 
     TimeHandle TimedCalls::Add(const Ref<ListedTask>& task) {

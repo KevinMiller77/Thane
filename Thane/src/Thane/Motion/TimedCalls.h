@@ -9,6 +9,7 @@
 
 #include "ListedTask.h"
 #include "TimeHandle.h"
+#include "ValueChange.h"
 
 namespace Thane {
     struct AfterOptions {
@@ -62,6 +63,7 @@ namespace Thane {
     THANE_INTERNAL:
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
+        TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options, const Ref<ScriptOwner>& owner = nullptr);
         void StopAll();
 
         size_t CountRunningTimers(const Ref<ScriptOwner>& owner) const;
