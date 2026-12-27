@@ -15,7 +15,7 @@ namespace Thane {
     static const std::vector<std::string> s_SharedWords = { Str::Name, Str::If, Str::Once, Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::Go, Str::Visit, Str::Notes };
     static const std::vector<std::string> s_InStep = { Str::Say, Str::Then };
     static const std::vector<std::string> s_InAnswer = { Str::Say, Str::Reason, Str::Then };
-    static const std::vector<std::string> s_OnlyInStep = { Str::By, Str::Answers, Str::Seconds, Str::Else, Str::End };
+    static const std::vector<std::string> s_OnlyInStep = { Str::By, Str::Answers, Str::Seconds, Str::Else, Str::OneOf, Str::Pick, Str::End };
 
     static const std::vector<std::string> s_TextWords = { Str::ID, Str::Text, Str::Values };
     static const std::vector<std::string> s_TargetWords = { Str::Dialogue, Str::Part };
@@ -239,6 +239,7 @@ namespace Thane {
     }
 
     static std::vector<DialogueAnswer> ReadAnswers(const YAML::Node& saved);
+    static std::vector<std::vector<DialogueStep>> ReadOneOf(const YAML::Node& saved);
 
     static void ReadStep(DialogueStep& step, const YAML::Node& saved) {
         CheckWords(saved, Join(Join(s_InStep, s_OnlyInStep), s_SharedWords));
@@ -255,6 +256,11 @@ namespace Thane {
 
         step.Then = ReadList(saved, Str::Then);
         step.Else = ReadList(saved, Str::Else);
+
+        if (saved[Str::Pick])
+            step.Pick = ReadChoice<PickOrder>(saved[Str::Pick], Str::Pick);
+        if (saved[Str::OneOf])
+            step.OneOf = ReadOneOf(saved[Str::OneOf]);
 
         step.Ends = saved[Str::End] && ReadBool(saved[Str::End], Str::End);
         if (saved[Str::End] && !step.Ends)
@@ -303,6 +309,22 @@ namespace Thane {
             answers.push_back(ReadOrKeepMistake(answer, ReadAnswer));
 
         return answers;
+    }
+
+    // One that has only mistakes stays as an empty list, because Next counts them
+    static std::vector<std::vector<DialogueStep>> ReadOneOf(const YAML::Node& saved) {
+        if (!saved.IsSequence())
+            throw MakeMistake(saved, LogStr::NoLists);
+
+        std::vector<std::vector<DialogueStep>> lists;
+        for (const YAML::Node& list : saved) {
+            if (list.IsSequence())
+                lists.push_back(ReadSteps(list));
+            else
+                lists.push_back({ ReadOrKeepMistake(list, ReadStep) });
+        }
+
+        return lists;
     }
 
     std::vector<DialogueStep> ReadSteps(const YAML::Node& saved) {

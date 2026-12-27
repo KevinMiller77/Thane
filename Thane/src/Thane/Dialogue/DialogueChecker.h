@@ -31,7 +31,7 @@ namespace Thane {
         void CheckInside(DialogueAnswer& answer);
 
         void CheckNames(const StepOrAnswer& checked);
-        void CheckRemembersAlone(const StepOrAnswer& checked);
+        void CheckNameIsFree(const StepOrAnswer& checked);
         void CheckTarget(const DialogueTarget& target, int line);
         const OtherDialogue* FindOther(const GUID& id);
 

@@ -6,6 +6,7 @@ namespace Thane {
     namespace LogStr {
         inline constexpr char NoSteps[]   = " needs a list of steps, each with a - in front of it";
         inline constexpr char NoAnswers[] = "Answers needs a list of them, each with a - in front of it";
+        inline constexpr char NoLists[]   = "OneOf needs a list of steps, or of lists of them";
         inline constexpr char NoSeconds[] = "Seconds needs a number above 0";
     }
 
@@ -23,6 +24,8 @@ namespace Thane {
     Str( Reason   );
     Str( Then     );
     Str( Else     );
+    Str( OneOf    );
+    Str( Pick     );
 
     Str( ID       );
     Str( Text     );

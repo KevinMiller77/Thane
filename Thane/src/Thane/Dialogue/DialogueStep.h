@@ -75,6 +75,9 @@ namespace Thane {
         std::vector<DialogueStep> Then;
         std::vector<DialogueStep> Else;
 
+        std::vector<std::vector<DialogueStep>> OneOf;
+        PickOrder Pick = PickOrder::Random;
+
         bool Ends = false;
     };
 }

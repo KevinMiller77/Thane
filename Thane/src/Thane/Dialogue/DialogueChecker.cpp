@@ -15,9 +15,9 @@
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_WordsThatDoSomething = { Str::Say, Str::Answers, Str::Then, Str::Else, Str::Set, Str::Add, Str::Send, Str::Go, Str::Visit, Str::End };
-    static const std::vector<std::string> s_WordsForOneStep = { Str::Then, Str::Else, Str::Answers, Str::Say };
-    static const std::vector<std::pair<std::string, std::string>> s_NeededWords = { { Str::By, Str::Say }, { Str::Else, Str::If }, { Str::Reason, Str::If }, { Str::Values, Str::Send }, { Str::Waits, Str::Send } };
+    static const std::vector<std::string> s_WordsThatDoSomething = { Str::Say, Str::Answers, Str::Then, Str::Else, Str::OneOf, Str::Set, Str::Add, Str::Send, Str::Go, Str::Visit, Str::End };
+    static const std::vector<std::string> s_WordsForOneStep = { Str::Then, Str::Else, Str::OneOf, Str::Answers, Str::Say };
+    static const std::vector<std::pair<std::string, std::string>> s_NeededWords = { { Str::By, Str::Say }, { Str::Else, Str::If }, { Str::Pick, Str::OneOf }, { Str::Reason, Str::If }, { Str::Values, Str::Send }, { Str::Waits, Str::Send } };
 
     LogStr( StepLeftOut,      "a step is left out, because " );
     LogStr( AnswerLeftOut,    "an answer is left out, because " );
@@ -29,6 +29,7 @@ namespace Thane {
     LogStr( NotBeside,        " can't stand in one step with " );
     LogStr( NoCondition,      "If needs a condition, such as { Gold: 3 }, and also each map in a list of them" );
     LogStr( NoName,           "Once needs a Name beside it, because there are no words to know it by" );
+    LogStr( NoOrderName,      "OneOf needs a Name beside it, because Next and Shuffled remember where they are" );
     LogStr( NoWait,           "Seconds needs Say or Answers" );
 
     LogStr( NoPart,           "there is no part " );
@@ -106,6 +107,11 @@ namespace Thane {
         if (FindWord(step, Str::Answers) && step.Answers.empty())
             return FileMistake { GetLineOfWord(step, Str::Answers), LogStr::NoAnswers };
 
+        if (FindWord(step, Str::OneOf) && step.OneOf.empty())
+            return FileMistake { GetLineOfWord(step, Str::OneOf), LogStr::NoLists };
+        if (step.Pick != PickOrder::Random && step.Name.empty())
+            return FileMistake { GetLineOfWord(step, Str::Pick), LogStr::NoOrderName };
+
         const char* list = FindWord(step, Str::Then) ? Str::Then : Str::Else;
         if (FindWord(step, list) && step.Then.empty() && step.Else.empty())
             return FileMistake { GetLineOfWord(step, list), list + std::string(LogStr::NoSteps) };
@@ -175,9 +181,16 @@ namespace Thane {
             CheckTarget(*checked.Visit, GetLineOfWord(checked, Str::Visit));
     }
 
-    void DialogueChecker::CheckRemembersAlone(const StepOrAnswer& checked) {
-        const bool remembersByName = checked.Once && !checked.Name.empty();
-        if (remembersByName && !m_NamesThatRemember.insert(checked.Name).second)
+    static bool Remembers(const DialogueAnswer& answer) {
+        return answer.Once.has_value();
+    }
+
+    static bool Remembers(const DialogueStep& step) {
+        return step.Once || step.Pick != PickOrder::Random;
+    }
+
+    void DialogueChecker::CheckNameIsFree(const StepOrAnswer& checked) {
+        if (!checked.Name.empty() && !m_NamesThatRemember.insert(checked.Name).second)
             m_WrongNames.push_back({ GetLineOfWord(checked, Str::Name), checked.Name + LogStr::SharedName });
     }
 
@@ -192,7 +205,9 @@ namespace Thane {
             }
 
             CheckNames(checked);
-            CheckRemembersAlone(checked);
+            if (Remembers(checked))
+                CheckNameIsFree(checked);
+
             CheckInside(checked);
             kept.push_back(std::move(checked));
         }
@@ -208,6 +223,8 @@ namespace Thane {
         KeepRightOnes(step.Answers, LogStr::AnswerLeftOut);
         LeaveOutMistakes(step.Then);
         LeaveOutMistakes(step.Else);
+        for (std::vector<DialogueStep>& steps : step.OneOf)
+            LeaveOutMistakes(steps);
     }
 
     void DialogueChecker::LeaveOutMistakes(std::vector<DialogueStep>& steps) {

@@ -195,6 +195,29 @@ TEST_SUITE("DialogueStep") {
         CheckIsLeftOut("{ Say: Hi, If: {} }", "If needs a condition, such as { Gold: 3 }");
     }
 
+    TEST_CASE("One of several is a step or a list of them") {
+        const ReadList read("- { Name: Hints, Pick: Next, OneOf: [{ Say: One }, [{ Say: Two }, { Say: Three }], { Sayy: Four }] }\n- OneOf: [{ Say: Hi }, { Say: Ho }]\n");
+        REQUIRE(read.Steps.size() == 2);
+        CHECK(read.Steps[0].Pick == PickOrder::Next);
+        REQUIRE(read.Steps[0].OneOf.size() == 3);
+        CHECK(read.Steps[0].OneOf[0][0].Say == Text("One"));
+        CHECK(read.Steps[0].OneOf[1].size() == 2);
+        CHECK(read.Steps[0].OneOf[2].empty());
+        CHECK(read.Steps[1].Pick == PickOrder::Random);
+        REQUIRE(read.Mistakes.size() == 1);
+        CHECK(read.Mistakes[0].Line == 1);
+
+        CheckIsKept("{Name: Hints, Pick: Shuffled, OneOf: [{Say: One}, [{Say: Two}, {Say: Three}], []]}");
+        CheckIsKept("{OneOf: [{Say: One}, {Say: Two}]}");
+        CheckIsLeftOut("{ OneOf: [{ Say: Hi }], Pick: Next }", "OneOf needs a Name beside it");
+        CheckIsLeftOut("{ OneOf: [{ Say: Hi }], Pick: Nxt }", "Pick can't be Nxt. Did you mean Next?");
+        CheckIsLeftOut("{ OneOf: { Say: Hi } }", "OneOf needs a list of steps, or of lists of them");
+        CheckIsLeftOut("{ OneOf: [] }", "OneOf needs a list of steps");
+        CheckIsLeftOut("{ Pick: Next, Say: Hi }", "Pick needs OneOf");
+        CheckIsLeftOut("{ OneOf: [{ Say: Hi }], Say: Ho }", "Say can't stand in one step with OneOf");
+        CheckMistake("- &one { OneOf: [*one] }\n", 1, "a step is left out, because it stands in itself");
+    }
+
     TEST_CASE("Words that need another one") {
         CheckIsLeftOut("{ Then: [{ Say: Hi }] }", "Then needs If");
         CheckIsLeftOut("{ Else: [{ Say: Hi }] }", "Else needs If");
@@ -217,11 +240,12 @@ TEST_SUITE("DialogueStep") {
     }
 
     TEST_CASE("Two that remember something can't have one Name") {
-        const ReadList read("- { Name: Hint, Once: Run, Say: One }\n- { Name: Hint, Say: Two }\n- Answers:\n    - Say: Three\n      Once: ThisTalk\n      Name: Hint\n");
+        const ReadList read("- { Name: Hint, Once: Run, Say: One }\n- { Name: Hint, Say: Two }\n- Answers:\n    - Say: Three\n      Once: ThisTalk\n      Name: Hint\n- Pick: Next\n  Name: Hint\n  OneOf: [{ Say: Four }]\n");
         CHECK(read.Mistakes.empty());
-        REQUIRE(read.WrongNames.size() == 1);
+        REQUIRE(read.WrongNames.size() == 2);
         CHECK(read.WrongNames[0].Line == 6);
         CHECK(read.WrongNames[0].Problem.find("Hint is already the Name of another one that remembers something") == 0);
+        CHECK(read.WrongNames[1].Line == 8);
     }
 
     TEST_CASE("The talk goes to another part, comes back, or ends") {

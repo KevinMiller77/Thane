@@ -99,6 +99,11 @@ namespace Thane {
         if (!step.Else.empty())
             saved[Str::Else] = WriteSteps(step.Else);
 
+        if (step.Pick != PickOrder::Random)
+            saved[Str::Pick] = GetEnumNames<PickOrder>().at(step.Pick);
+        for (const std::vector<DialogueStep>& steps : step.OneOf)
+            saved[Str::OneOf].push_back(steps.size() == 1 ? WriteStep(steps[0]) : WriteSteps(steps));
+
         WriteShared(saved, step);
         if (step.Ends)
             saved[Str::End] = true;
