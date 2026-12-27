@@ -5,6 +5,7 @@
 #include <Math/AABB2D.h>
 #include <Math/Math.h>
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -12,12 +13,18 @@ namespace Thane {
 
     enum class TextAlign { Left, Center, Right };
 
+    enum class TextOverflow { Grow, Dots };
+
     struct TextParams
     {
         TextAlign Align = TextAlign::Left;
 
         float Size = 1.0f;
         float MaxWidth = 0.0f;
+        float MaxHeight = 0.0f;
+        uint32_t MaxLines = 0;
+
+        TextOverflow Overflow = TextOverflow::Grow;
 
         Vec4f Color = { 1.0f, 1.0f, 1.0f, 1.0f };
         bool RichText = false;

@@ -11,12 +11,25 @@ namespace {
         Font Letters;
         TextParams Params;
 
-        Page() {
+        Page(TextOverflow overflow = TextOverflow::Grow, uint32_t maxLines = 0, float maxWidth = 0.0f) {
             AssetTypes::RegisterEngineTypes();
             Params.RichText = true;
+            Params.Overflow = overflow;
+            Params.MaxLines = maxLines;
+            Params.MaxWidth = maxWidth;
         }
 
         TextLayout Lay(const std::string& text) const { return LayoutText(text, Letters, Params); }
+
+        size_t CountPictures(const std::string& text) const { return Lay(text).Prompts.size(); }
+
+        std::string GetWords(const std::string& text) const {
+            std::string words;
+            for (const PlacedGlyph& glyph : Lay(text).Glyphs)
+                words += (char)(' ' + (glyph.Glyph - Letters.GetGlyph(' ')));
+
+            return words;
+        }
     };
 }
 
@@ -67,13 +80,85 @@ TEST_SUITE("Text layout") {
         CHECK(prompts[2].Center.X == 1.5f);
         CHECK(page.Lay("{Key.E}   \n{Key.Q}").Glyphs.empty());
     }
+
+    TEST_CASE("A text that may grow shows all lines, whatever MaxLines says") {
+        Page page;
+        page.Params.MaxLines = 1;
+        CHECK(page.GetWords("one\ntwo") == "onetwo");
+    }
+
+    TEST_CASE("Dots take the place of the lines that are too many") {
+        Page page(TextOverflow::Dots, 2);
+
+        CHECK(page.GetWords("one\ntwo") == "onetwo");
+        CHECK(page.GetWords("one\ntwo\nthree") == "onetwo...");
+        CHECK(page.GetWords("one\ntwo  \nthree") == "onetwo...");
+        CHECK(page.Lay("one\ntwo\nthree").Bounds.GetSize().Y == 2.0f);
+    }
+
+    TEST_CASE("Nothing is cut when only empty lines are too many") {
+        Page page(TextOverflow::Dots, 1);
+
+        CHECK(page.GetWords("one\n \n") == "one");
+        CHECK(page.GetWords("one\n\ntwo") == "one...");
+        CHECK(page.GetWords("\ntwo") == "...");
+    }
+
+    TEST_CASE("A picture is there or not, never a half, and the last line takes what fits") {
+        Page page(TextOverflow::Dots, 1, 2.5f);
+
+        CHECK(page.CountPictures("{Key.E} {Key.Q}") == 2);
+        CHECK(page.GetWords("{Key.E} {Key.Q}") == " ");
+        CHECK(page.CountPictures("{Key.E} {Key.Q} {Key.F}") == 2);
+        CHECK(page.GetWords("{Key.E} {Key.Q} {Key.F}") == " ...");
+        CHECK(page.CountPictures("{Key.E}{Key.Q}{Key.F}") == 2);
+    }
+
+    TEST_CASE("The dots look like the text before them") {
+        Page page(TextOverflow::Dots, 1);
+
+        std::vector<PlacedGlyph> glyphs = page.Lay("a[b][color=#ff0000]b[/color][/b]\nc").Glyphs;
+        REQUIRE(glyphs.size() == 5);
+        CHECK(glyphs[4].Bold);
+        CHECK(glyphs[4].Color == glyphs[1].Color);
+    }
+
+    TEST_CASE("As many lines as fit in the height are shown") {
+        Page page(TextOverflow::Dots);
+        page.Params.Size = 10.0f;
+        page.Params.MaxHeight = 25.0f;
+
+        CHECK(page.GetWords("one\ntwo\n") == "onetwo");
+        CHECK(page.GetWords("one\ntwo\nthree") == "onetwo...");
+
+        page.Params.MaxLines = 1;
+        CHECK(page.GetWords("one\ntwo\nthree") == "one...");
+
+        page.Params.MaxHeight = 5.0f;
+        CHECK(page.GetWords("one") == "one");
+
+        page.Params.Overflow = TextOverflow::Grow;
+        CHECK(page.GetWords("one\ntwo\nthree") == "onetwothree");
+    }
+
+    TEST_CASE("A picture that is higher than its line needs more of the height") {
+        Page page(TextOverflow::Dots);
+        page.Params.PromptSize = 2.0f;
+        page.Params.MaxHeight = 2.0f;
+
+        CHECK(page.GetWords("one\ntwo") == "onetwo");
+        CHECK(page.GetWords("{Key.E}\ntwo") == "...");
+
+        page.Params.MaxHeight = 2.5f;
+        CHECK(page.GetWords("{Key.E}\ntwo") == "two");
+    }
 }
 
 #ifdef THN_PLATFORM_MACOS
 
 TEST_SUITE("Text layout on the Mac") {
     struct PageWithLetters : Page {
-        PageWithLetters() { Letters = *Font::GetDefault(); }
+        PageWithLetters(TextOverflow overflow = TextOverflow::Grow, uint32_t maxLines = 0, float maxWidth = 0.0f) : Page(overflow, maxLines, maxWidth) { Letters = *Font::GetDefault(); }
 
         float Measure(const std::string& letters) const {
             float width = 0.0f;
@@ -141,6 +226,44 @@ TEST_SUITE("Text layout on the Mac") {
                     CHECK(page.Lay(text).Bounds.GetSize().Y == doctest::Approx(first.Bounds.GetSize().Y * scale));
                 }
             }
+        }
+    }
+
+    TEST_CASE("Letters are cut anywhere, spaces before the dots go") {
+        PageWithLetters page(TextOverflow::Dots, 1);
+
+        std::string text = "Some words in a row";
+        for (float width = 2.0f; width < 10.0f; width += 0.05f) {
+            page.Params.MaxWidth = width;
+            std::string words = page.GetWords(text);
+            CHECK(page.Lay(text).Bounds.GetSize().X <= width * 1.001f);
+            if (words == text)
+                continue;
+
+            REQUIRE(words.size() > 3);
+            std::string kept = words.substr(0, words.size() - 3);
+            CHECK(words.substr(kept.size()) == "...");
+            CHECK(text.find(kept) == 0);
+            CHECK(kept.back() != ' ');
+        }
+    }
+
+    TEST_CASE("A word that is wider than the line gets dots, and the next line goes on") {
+        PageWithLetters page(TextOverflow::Dots, 0, 3.0f);
+
+        CHECK(page.GetWords("a Donaudampfschifffahrt b").find("... b") == std::string::npos);
+        CHECK(page.GetWords("a Donaudampfschifffahrt b").find("...b") != std::string::npos);
+        CHECK(page.Lay("a Donaudampfschifffahrt b").Bounds.GetSize().X <= 3.0f);
+    }
+
+    TEST_CASE("Only as many dots as fit") {
+        PageWithLetters page(TextOverflow::Dots, 1);
+        float dot = page.Measure(".");
+
+        for (int dots = 0; dots <= 3; dots++) {
+            page.Params.MaxWidth = dot * (dots + 0.5f);
+            CHECK(page.GetWords("W\nW") == std::string(dots, '.'));
+            CHECK(page.Lay("W\nW").Bounds.GetSize().X <= page.Params.MaxWidth);
         }
     }
 }

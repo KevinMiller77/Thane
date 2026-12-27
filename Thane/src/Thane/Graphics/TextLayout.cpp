@@ -1,5 +1,6 @@
 #include "TextLayout.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -25,7 +26,7 @@ namespace Thane {
             bool Bold;
 
             std::optional<InputCode> Prompt = std::nullopt;
-            bool IsInPrompt = false;
+            uint32_t PromptNumber = 0;
             float WidthPerHeight = 1.0f;
         };
 
@@ -51,6 +52,12 @@ namespace Thane {
     }
 
     static constexpr float s_RoundingTolerance = 0.0001f;
+    static constexpr int s_DotCount = 3;
+
+    static bool IsPlainSpace(const TextChar& letter)
+    {
+        return letter.C == ' ' && letter.PromptNumber == 0;
+    }
 
     // A text that is asked again with exactly the size it got must fit, also when that size was rounded on the way.
     static bool IsAboveLimit(float size, float limit)
@@ -96,7 +103,7 @@ namespace Thane {
             x += advance;
             previous = c;
 
-            if (c == ' ' && !chars[i].IsInPrompt) {
+            if (IsPlainSpace(chars[i])) {
                 lastSpace = i;
                 lineAtSpace = line;
             } else {
@@ -106,6 +113,126 @@ namespace Thane {
         }
 
         lines.push_back(line);
+        return lines;
+    }
+
+    static size_t CountFittingLines(const std::vector<TextChar>& chars, const std::vector<TextLine>& lines, const Font& font, const TextParams& params)
+    {
+        float top = 0.0f;
+        float bottom = 0.0f;
+
+        for (size_t i = 0; i < lines.size(); i++) {
+            bool hasPicture = std::any_of(chars.begin() + lines[i].Begin, chars.begin() + lines[i].End, [](const TextChar& letter) { return letter.Prompt.has_value(); });
+            float sticksOut = hasPicture ? std::max(params.PromptSize - 1.0f, 0.0f) * 0.5f : 0.0f;
+
+            float lineTop = -(float)i * font.GetLineHeight();
+            top = std::max(top, lineTop + sticksOut);
+            bottom = std::min(bottom, lineTop - 1.0f - sticksOut);
+
+            bool isOneTooMany = params.MaxLines > 0 && i == params.MaxLines;
+            if (isOneTooMany || IsAboveLimit((top - bottom) * params.Size, params.MaxHeight))
+                return i;
+        }
+
+        return lines.size();
+    }
+
+    // Empty lines at the end that don't fit are left out, because nobody misses them. The first line is always shown.
+    static std::vector<TextLine> BreakLinesWithoutBlankEnd(const std::vector<TextChar>& chars, const Font& font, const TextParams& params)
+    {
+        std::vector<TextLine> lines = BreakLines(chars, font, params);
+        size_t shown = std::max<size_t>(CountFittingLines(chars, lines, font, params), 1);
+
+        while (lines.size() > shown && lines.back().Begin == lines.back().End)
+            lines.pop_back();
+
+        return lines;
+    }
+
+    static float MeasureDots(int count, char previous, const Font& font, const TextParams& params)
+    {
+        TextChar dot = { '.', params.Color, false };
+
+        return count > 0 ? Advance(font, previous, dot, params) + (count - 1) * Advance(font, dot.C, dot, params) : 0.0f;
+    }
+
+    static bool CanCutBefore(const std::vector<TextChar>& chars, size_t index, const TextLine& line)
+    {
+        if (index == line.Begin)
+            return true;
+
+        const TextChar& last = chars[index - 1];
+        bool isInsidePrompt = index < line.End && last.PromptNumber > 0 && last.PromptNumber == chars[index].PromptNumber;
+
+        return !isInsidePrompt && !IsPlainSpace(last);
+    }
+
+    // The shortened line is added behind all the others, so their places stay the same.
+    static TextLine AddLineWithDots(std::vector<TextChar>& chars, const TextLine& line, const Font& font, const TextParams& params)
+    {
+        size_t keptEnd = line.Begin;
+        float keptWidth = 0.0f;
+        char lastKept = 0;
+
+        float x = 0.0f;
+        char previous = 0;
+
+        for (size_t i = line.Begin; i <= line.End; i++) {
+            if (IsAboveLimit(x + MeasureDots(s_DotCount, previous, font, params), params.MaxWidth))
+                break;
+
+            if (CanCutBefore(chars, i, line)) {
+                keptEnd = i;
+                keptWidth = x;
+                lastKept = previous;
+            }
+
+            if (i < line.End) {
+                x += Advance(font, previous, chars[i], params);
+                previous = chars[i].C;
+            }
+        }
+
+        int dotCount = s_DotCount;
+        while (dotCount > 0 && IsAboveLimit(keptWidth + MeasureDots(dotCount, lastKept, font, params), params.MaxWidth))
+            dotCount--;
+
+        TextChar dot = { '.', params.Color, false };
+        if (line.Begin < line.End) {
+            const TextChar& styled = chars[std::max(keptEnd, line.Begin + 1) - 1];
+            dot.Color = styled.Color;
+            dot.Bold = styled.Bold;
+        }
+
+        std::vector<TextChar> shortened(chars.begin() + line.Begin, chars.begin() + keptEnd);
+        shortened.insert(shortened.end(), dotCount, dot);
+
+        size_t begin = chars.size();
+        chars.insert(chars.end(), shortened.begin(), shortened.end());
+
+        return { begin, chars.size(), keptWidth + MeasureDots(dotCount, lastKept, font, params) };
+    }
+
+    static std::vector<TextLine> BreakLinesWithDots(std::vector<TextChar>& chars, const Font& font, const TextParams& params)
+    {
+        std::vector<TextLine> lines = BreakLinesWithoutBlankEnd(chars, font, params);
+        size_t shown = std::max<size_t>(CountFittingLines(chars, lines, font, params), 1);
+
+        if (lines.size() > shown) {
+            lines.resize(shown);
+
+            TextLine& last = lines.back();
+            while (last.End < chars.size() && chars[last.End].C != '\n')
+                last.End++;
+
+            last = AddLineWithDots(chars, last, font, params);
+        }
+
+        for (TextLine& line : lines) {
+            if (IsAboveLimit(line.Width, params.MaxWidth))
+                line = AddLineWithDots(chars, line, font, params);
+        }
+
         return lines;
     }
 
@@ -135,13 +262,13 @@ namespace Thane {
     }
 
     // Adds the pictures of an input or action, or their names where there is no picture. False if there is nothing with that name.
-    static bool AddPrompt(const std::string& name, TextChar style, std::vector<TextChar>& chars)
+    static bool AddPrompt(const std::string& name, TextChar style, uint32_t number, std::vector<TextChar>& chars)
     {
         std::optional<std::vector<InputCode>> inputs = InputPrompts::FindInputs(name);
         if (!inputs)
             return false;
 
-        style.IsInPrompt = true;
+        style.PromptNumber = number;
         if (inputs->empty())
             AddWords(name, style, chars);
 
@@ -151,7 +278,7 @@ namespace Thane {
                 AddWords(" ", style, chars);
 
             if (std::optional<Vec2i> picture = InputPrompts::GetPictureSize(input))
-                chars.push_back({ '\0', style.Color, style.Bold, input, true, (float)picture->X / picture->Y });
+                chars.push_back({ '\0', style.Color, style.Bold, input, number, (float)picture->X / picture->Y });
             else
                 AddWords(InputPrompts::GetText(input), style, chars);
         }
@@ -164,6 +291,7 @@ namespace Thane {
         std::vector<TextChar> chars;
         std::vector<Vec4f> colors = { params.Color };
         int bold = 0;
+        uint32_t promptCount = 0;
 
         for (size_t i = 0; i < text.size(); i++) {
             bool isSpecial = text[i] == '[' || text[i] == '{';
@@ -175,7 +303,8 @@ namespace Thane {
 
             if (text[i] == '{') {
                 size_t close = text.find('}', i);
-                if (close != std::string::npos && AddPrompt(text.substr(i + 1, close - i - 1), { '\0', colors.back(), bold > 0 }, chars)) {
+                if (close != std::string::npos && AddPrompt(text.substr(i + 1, close - i - 1), { '\0', colors.back(), bold > 0 }, promptCount + 1, chars)) {
+                    promptCount++;
                     i = close;
                     continue;
                 }
@@ -255,8 +384,9 @@ namespace Thane {
                 chars.push_back({ c, params.Color, false });
         }
 
+        std::vector<TextLine> lines = params.Overflow == TextOverflow::Grow ? BreakLines(chars, font, params) : BreakLinesWithDots(chars, font, params);
+
         TextLayout layout;
-        std::vector<TextLine> lines = BreakLines(chars, font, params);
 
         for (size_t line = 0; line < lines.size(); line++) {
             const TextLine& current = lines[line];

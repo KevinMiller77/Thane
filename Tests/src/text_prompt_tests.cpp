@@ -142,4 +142,16 @@ TEST_SUITE("Prompts in text") {
         CHECK(prompts[4].Center.Y == prompts[1].Center.Y);
         CHECK(sign.GetWords("{Move}") == "   ");
     }
+
+    TEST_CASE("The keys of one action are cut off together") {
+        Sign sign;
+        sign.Params.Overflow = TextOverflow::Dots;
+        sign.Params.MaxLines = 1;
+        sign.Params.MaxWidth = 2.5f;
+
+        CHECK(sign.Place("{Key.E}{Move}").size() == 1);
+        CHECK(sign.Place("{Key.E}{Key.Q}{Move}").size() == 2);
+        CHECK(sign.Place("{Move}").empty());
+        CHECK(sign.GetWords("{Move}") == "...");
+    }
 }
