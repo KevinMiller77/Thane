@@ -12,8 +12,9 @@
 #include "UISounds.h"
 
 namespace Thane {
-    Str( Width  );
-    Str( Height );
+    Str( Width   );
+    Str( Height  );
+    Str( Picture );
 
     // Emptied first, because the destructor of a child may still use this list
     Widget::~Widget() {
@@ -213,12 +214,27 @@ namespace Thane {
         play(UIStyle::CombineWithEngineStyle(m_Screen->m_Styles, ListLookNames(), { state }).Sound);
     }
 
+    // A sprite in Fill that is off gets the color of a Picture that is off, unless its own look says one for that
+    static void DimFill(LookPart& look, const std::vector<Ref<UIStyle>>& styles, const std::vector<std::string>& names, std::vector<LookPart Look::*> states) {
+        if (!look.Fill.Sprite.Get())
+            return;
+
+        const std::optional<Vec4f> dim = UIStyle::CombineWithEngineStyle(styles, { Str::Picture }, { &Look::Disabled }).Fill.Color;
+        std::erase(states, &Look::Disabled);
+        const Paint usual = UIStyle::CombineWithEngineStyle(styles, names, states).Fill;
+        const bool hasOwn = usual.Color != look.Fill.Color || usual.Sprite.Get() != look.Fill.Sprite.Get();
+        if (dim && !hasOwn)
+            look.Fill.Color = look.Fill.Color.value_or(Vec4f(1.0f)) * *dim;
+    }
+
     // What says nothing about text takes it from the widget around it
     LookPart Widget::FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const {
         const std::vector<LookPart Look::*> states = state.ListParts();
         std::vector<std::string> names = ListLookNames();
 
         LookPart look = UIStyle::CombineWithEngineStyle(styles, names, states);
+        if (!state.IsEnabled)
+            DimFill(look, styles, names, states);
         if (!m_Parent)
             return look;
 

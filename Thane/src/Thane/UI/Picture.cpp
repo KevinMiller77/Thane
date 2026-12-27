@@ -141,10 +141,11 @@ namespace Thane {
     void Picture::OnDraw(const AABB2D& box) {
         const AABB2D area = MoveToRealPixels(FindPictureBox(box));
         const Vec2f size = area.GetSize();
+        const Vec4f color = Color.Get() * GetLook().Fill.Color.value_or(Vec4f(1.0f));
 
         if (const Ref<Thane::Sprite> sprite = GetShownSprite())
-            Renderer2D::DrawSprite(sprite, area, { Color.Get(), PixelSize });
+            Renderer2D::DrawSprite(sprite, area, { color, PixelSize });
         else if (const Ref<Texture2D> texture = GetShownTexture())
-            Renderer2D::DrawQuad((area.Min + area.Max) * 0.5f, { size.X, size.Y, 1.0f }, Vec3f(), texture, 1.0f, Color.Get());
+            Renderer2D::DrawQuad((area.Min + area.Max) * 0.5f, { size.X, size.Y, 1.0f }, Vec3f(), texture, 1.0f, color);
     }
 }

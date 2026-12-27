@@ -25,19 +25,23 @@ Data:
       Pressed:
         Back:
           Color: [0.12, 0.12, 0.14, 1]
-      Disabled:
-        Back:
-          Color: [0.2, 0.2, 0.23, 0.4]
     Choice:
       Padding: [12, 6]
       Focused:
         Back:
-          Color: [1, 1, 1, 0.12]
+          Color: [1, 1, 1, 0.2]
     ChoiceArrow:
       Padding: [14, 6]
     ChoiceArrow.Left: ~
     ChoiceArrow.Right: ~
     ChoiceTab:
+      Focused:
+        Back:
+          Color: [0.5, 0.5, 0.56, 1]
+      Pressed:
+        Back:
+          Color: [0.12, 0.12, 0.14, 1]
+        TextColor: [1, 1, 1, 1]
       Chosen:
         Back:
           Color: [0.85, 0.85, 0.88, 1]
@@ -49,11 +53,15 @@ Data:
       TextColor: [1, 1, 1, 1]
       Disabled:
         TextColor: [1, 1, 1, 0.4]
+    Picture:
+      Disabled:
+        Fill:
+          Color: [1, 1, 1, 0.35]
     Slider:
       Padding: [12, 6]
       Focused:
         Back:
-          Color: [1, 1, 1, 0.12]
+          Color: [1, 1, 1, 0.2]
     SliderBar:
       Size: [240, 6]
     SliderKnob:
@@ -70,7 +78,7 @@ Data:
       Padding: [12, 6]
       Focused:
         Back:
-          Color: [1, 1, 1, 0.12]
+          Color: [1, 1, 1, 0.2]
     ToggleMark:
       Back:
         Color: [0, 0, 0, 0.6]
