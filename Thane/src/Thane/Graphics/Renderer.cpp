@@ -166,12 +166,6 @@ namespace Thane{
 			Renderer2D::DrawLine(corners[i].XYZ(), corners[i + 4].XYZ(), color);
 	}
 
-
-    void Renderer::OnWindowResize(uint32 w, uint32 h)
-	{
-        RendererConfig::SetViewport(0, 0, w, h);
-	}
-
     void Renderer::BeginRenderPass(Ref<RenderPass> renderPass, bool clear) {
 		THN_PROFILE_FUNCTION();
         s_Data.m_ActiveRenderPass = renderPass;

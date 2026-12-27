@@ -2,6 +2,7 @@
 
 #include <Core/Window.h>
 #include <Graphics/GraphicsContext.h>
+#include <Math/Math.h>
 
 struct GLFWwindow;
 
@@ -15,6 +16,8 @@ namespace Thane{
 
         virtual bool SwapBuffers() override;
         virtual void SetVSync(bool vsync) override;
+
+        Vec2u GetDrawableSize();
 
     private:
         void CaptureBackBuffer();

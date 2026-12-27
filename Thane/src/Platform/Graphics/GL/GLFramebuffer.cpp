@@ -108,16 +108,8 @@ namespace Thane{
 
     void GLFramebuffer::Bind()
 	{
-		if (Spec.SwapChainTarget)
-		{
-			glBindFramebuffer(GL_FRAMEBUFFER, 0);
-			glViewport(0, 0, Spec.Width, Spec.Height);
-		}
-		else
-		{
-			glBindFramebuffer(GL_FRAMEBUFFER, ID);
-			glViewport(0, 0, Spec.Width, Spec.Height);
-		}
+		glBindFramebuffer(GL_FRAMEBUFFER, ID);
+		glViewport(0, 0, Spec.Width, Spec.Height);
     }
     void GLFramebuffer::Unbind()
 	{

@@ -47,17 +47,26 @@ namespace Thane{
         return SwapBuffers_Int();
     }
 
+    Vec2u GLContext::GetDrawableSize()
+    {
+        uint32_t width = 0, height = 0;
+        if (GetDrawableSize_Int(width, height))
+            return { width, height };
+
+        Ref<Window> window = Application::Get()->GetWindow();
+        return { window->GetWidth(), window->GetHeight() };
+    }
+
     void GLContext::CaptureBackBuffer()
     {
         CaptureSlot& slot = m_CaptureSlots[m_NextCaptureSlot];
         if (slot.Fence)
             return;
 
-        if (!GetDrawableSize_Int(slot.Width, slot.Height)) {
-            Ref<Window> window = Application::Get()->GetWindow();
-            slot.Width = window->GetWidth();
-            slot.Height = window->GetHeight();
-        }
+        const Vec2u drawableSize = GetDrawableSize();
+        slot.Width = drawableSize.X;
+        slot.Height = drawableSize.Y;
+
         size_t size = (size_t)slot.Width * slot.Height * 4;
         if (size == 0)
             return;

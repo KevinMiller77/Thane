@@ -24,7 +24,6 @@ namespace Thane{
         static void Init(Ref<GraphicsContext>);
         static void Shutdown();
 
-        static void OnWindowResize(uint32 w, uint32 h);
         static void ReloadShaders();
 
         static void BeginRenderPass(Ref<RenderPass> renderPass, bool clear);

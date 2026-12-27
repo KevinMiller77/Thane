@@ -58,7 +58,6 @@ namespace Thane{
 
         void OnFixedUpdate(float ts);
         bool OnWindowClose(WindowCloseEvent& e);
-        bool OnWindowResize(WindowResizeEvent& e);
 
     public:
         Application(WindowInfo winf, ApplicationSpecification spec = {});

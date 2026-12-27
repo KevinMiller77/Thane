@@ -69,6 +69,10 @@ namespace Thane{
     void GLRendererAPI::BeginMainPass(bool clear, const Vec4f& color)
     {
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+        const Vec2u size = s_Context->GetDrawableSize();
+        glViewport(0, 0, size.X, size.Y);
+
         if (clear)
             Clear(color);
     }

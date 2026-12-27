@@ -159,13 +159,6 @@ namespace Thane {
         return true;
     }
 
-    bool Application::OnWindowResize(WindowResizeEvent& e)
-    {
-        Renderer::OnWindowResize(e.GetScreenSize().X, e.GetScreenSize().Y);
-        return false;
-    }
-
-
     void Application::OnImGuiRender()
     {
 		THN_PROFILE_FUNCTION();
@@ -272,7 +265,6 @@ namespace Thane {
 
         EventDispatcher dispatch(e);
         dispatch.Dispatch<WindowCloseEvent>(THN_BIND_EVENT_FN(Application::OnWindowClose));
-        dispatch.Dispatch<WindowResizeEvent>(THN_BIND_EVENT_FN(Application::OnWindowResize));
         
 
         for (auto layer = EngLayerStack.rbegin(); layer != EngLayerStack.rend(); ++layer)
