@@ -2,11 +2,15 @@
 
 #include <Thane.h>
 
+#include "warning_log.h"
+
 using namespace Thane;
 
 namespace {
     Str( Feet );
     Str( Head );
+
+    Str( Stand );
 
     const AABB2D Everywhere = { { -1000.0f, -1000.0f }, { 1000.0f, 1000.0f } };
 
@@ -30,6 +34,40 @@ namespace {
         CHECK(shapes[0]->Bounds.Max.X == doctest::Approx(expected.Max.X));
         CHECK(shapes[0]->Bounds.Max.Y == doctest::Approx(expected.Max.Y));
     }
+
+    Ref<AnimStateMachine> MakeWolfMachine() {
+        Ref<Sprite> wolf = Sprite::Create(nullptr, Recti { 0, 0, 32, 32 });
+        wolf->AddCollider({ CollisionShape2D::Box({ 0.0f, 0.0f }, { 32.0f, 32.0f }), CollisionTags::Body });
+
+        Ref<Flipbook> book = CreateRef<Flipbook>();
+        book->AddFrame(wolf);
+
+        Ref<AnimSequence> stand = CreateRef<AnimSequence>();
+        stand->SetFlipbook(book);
+
+        Ref<AnimSet> moves = CreateRef<AnimSet>();
+        moves->AddSequence(Str::Stand, stand);
+
+        Ref<AnimStateMachine> machine = CreateRef<AnimStateMachine>(moves);
+        machine->AddState(Str::Stand, Str::Stand);
+
+        return machine;
+    }
+
+    class WolfDen : public NativeScript {
+    public:
+        static inline size_t ShapesOnceMade = 0;
+
+    protected:
+        void OnFixedUpdate(float dt) override {
+            Entity wolf = GetScene()->CreateEntity("Wolf");
+            wolf.AddComponent<SpriteRendererComponent>();
+            wolf.AddComponent<SpriteAnimatorComponent>(MakeWolfMachine());
+            wolf.AddComponent<SpriteColliderComponent>();
+
+            ShapesOnceMade = GetScene()->GetPhysics().GetShapesNear(Everywhere).size();
+        }
+    };
 }
 
 TEST_SUITE("PhysicsWorld2D") {
@@ -129,6 +167,21 @@ TEST_SUITE("PhysicsWorld2D") {
         AddBox(scene, { 0.0f, 0.0f, 0.0f }).GetComponent<ColliderComponent2D>().Add(UnitBox(Str::Head, "Sollid"));
 
         CHECK(scene->GetPhysics().GetShapesNear(Everywhere).size() == 1);
+    }
+
+    TEST_CASE("An animated thing has its shapes as soon as a script makes it") {
+        WarningLog log;
+        Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
+        scene->OnPlay();
+
+        Entity player = AddBox(scene, { 0.0f, 0.0f, 0.0f });
+        player.AddComponent<MoverComponent2D>();
+        scene->CreateEntity("Den").AddComponent<NativeScriptComponent>().Bind<WolfDen>();
+
+        scene->OnFixedUpdateRuntime(1.0f / 60.0f);
+        CHECK(WolfDen::ShapesOnceMade == 2);
+        CHECK(scene->GetPhysics().GetTouching(player).size() == 1);
+        CHECK(log.Warnings.empty());
     }
 
     TEST_CASE("Shapes drawn on a sprite are placed from its pivot") {

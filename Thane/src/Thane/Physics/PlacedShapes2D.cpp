@@ -17,8 +17,33 @@ namespace Thane {
         return first.Translation == second.Translation && first.Rotation == second.Rotation && first.Scale == second.Scale;
     }
 
+    struct ShownSprite {
+        Ref<Sprite> Picture;
+        bool FlipX = false;
+        bool FlipY = false;
+    };
+
+    // The animator is asked itself, because it gives its picture to the renderer only once per frame
+    static ShownSprite GetShownSprite(Entity entity) {
+        if (!entity.HasComponent<SpriteRendererComponent>())
+            return {};
+
+        const auto& renderer = entity.GetComponent<SpriteRendererComponent>();
+        ShownSprite shown { renderer.Sprite.Get(), renderer.FlipX, renderer.FlipY };
+
+        Ref<AnimInstance> animator = entity.HasComponent<SpriteAnimatorComponent>() ? entity.GetComponent<SpriteAnimatorComponent>().Animator : nullptr;
+        if (!animator)
+            return shown;
+
+        if (Ref<Sprite> picture = animator->GetSprite())
+            shown.Picture = picture;
+        shown.FlipX = animator->IsFlippedX();
+
+        return shown;
+    }
+
     static void ReportMissingPicture(Entity entity) {
-        if (entity.HasComponent<SpriteColliderComponent>() && !(entity.HasComponent<SpriteRendererComponent>() && entity.GetComponent<SpriteRendererComponent>().Sprite.Get()))
+        if (entity.HasComponent<SpriteColliderComponent>() && !GetShownSprite(entity).Picture)
             LOG_WRN("[Physics] %s has a sprite collider but shows no sprite\n", entity.GetName().c_str());
 
         if (entity.HasComponent<TileMapColliderComponent>() && !(entity.HasComponent<TileMapComponent>() && entity.GetComponent<TileMapComponent>().Map.Get()))
@@ -161,9 +186,9 @@ namespace Thane {
         if (entity.HasComponent<ColliderComponent2D>())
             source.ColliderVersion = entity.GetComponent<ColliderComponent2D>().GetVersion();
 
-        if (entity.HasComponent<SpriteColliderComponent>() && entity.GetComponent<SpriteColliderComponent>().Enabled && entity.HasComponent<SpriteRendererComponent>()) {
-            const auto& shown = entity.GetComponent<SpriteRendererComponent>();
-            source.Picture = shown.Sprite.Get();
+        if (entity.HasComponent<SpriteColliderComponent>() && entity.GetComponent<SpriteColliderComponent>().Enabled) {
+            ShownSprite shown = GetShownSprite(entity);
+            source.Picture = shown.Picture;
             source.FlipX = shown.FlipX;
             source.FlipY = shown.FlipY;
         }
