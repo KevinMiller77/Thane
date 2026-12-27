@@ -241,7 +241,7 @@ namespace Thane {
             if (frame.Kind == TalkFrameKind::Part)
                 path = frame.Part->Name;
 
-            path += " " + std::to_string((int)frame.Kind) + "." + std::to_string(frame.List) + "." + std::to_string(frame.Next);
+            path += " " + std::to_string((int)frame.Kind) + "." + std::to_string(frame.Number) + "." + std::to_string(frame.Next);
         }
 
         return path;
@@ -272,7 +272,7 @@ namespace Thane {
                 UseUp(*step, step->Name);
             if (isTrue && !step->OneOf.empty()) {
                 const int list = PickListOf(*step);
-                m_Frames.push_back({ .Kind = TalkFrameKind::List, .List = list, .Steps = &step->OneOf[list], .Effects = step, .Left = FindLeft(*step) });
+                m_Frames.push_back({ .Kind = TalkFrameKind::List, .Number = list, .Steps = &step->OneOf[list], .Effects = step, .Left = FindLeft(*step) });
                 continue;
             }
 
@@ -516,7 +516,7 @@ namespace Thane {
 
         m_FramesAtLine.clear();
         m_Frames.push_back(MakeEffectsFrame(*m_AnswersStep));
-        m_Frames.push_back({ .Kind = TalkFrameKind::Answer, .Steps = &answer.Then, .Effects = &answer, .Left = FindLeft(answer) });
+        m_Frames.push_back({ .Kind = TalkFrameKind::Answer, .Number = (int)(&answer - m_AnswersStep->Answers.data()), .Steps = &answer.Then, .Effects = &answer, .Left = FindLeft(answer) });
 
         StopWaiting();
         return true;
@@ -580,7 +580,7 @@ namespace Thane {
         std::string inside;
         for (auto it = frames.rbegin(); it != frames.rend(); ++it) {
             const TalkFrame& frame = *it;
-            TalkPlaceLevel level { .Kind = frame.Kind, .List = frame.List, .Left = frame.Left };
+            TalkPlaceLevel level { .Kind = frame.Kind, .Number = frame.Number, .Left = frame.Left };
             if (frame.Kind == TalkFrameKind::Part) {
                 level.Part = frame.Part->Name;
                 if (frame.From->IDIfOther.IsValid())
@@ -628,9 +628,19 @@ namespace Thane {
         return found;
     }
 
+    // The one with the same number if it fits, because two can have the same words. Else the first that fits, because the file can have changed
+    template<typename T, typename Fits>
+    static std::optional<int> FindSame(const std::vector<T>& all, int number, const Fits& fits) {
+        if (number >= 0 && number < (int)all.size() && fits(all[number]))
+            return number;
+
+        const auto found = std::find_if(all.begin(), all.end(), fits);
+        return found != all.end() ? std::optional((int)(found - all.begin())) : std::nullopt;
+    }
+
     // Inside the step where the level below it is. Nothing if the file has changed, and it is gone
     std::optional<TalkFrame> RunningTalk::FindFrame(const TalkPlaceLevel& level) {
-        TalkFrame frame { .Kind = level.Kind, .List = level.List, .Steps = &s_NoSteps };
+        TalkFrame frame { .Kind = level.Kind, .Steps = &s_NoSteps };
         if (level.Kind == TalkFrameKind::Part) {
             const GUID other = GUID::FromString(level.OtherDialogue);
             const TalkDialogue& dialogue = other.IsValid() ? FindOrLoad(other) : *m_OwnDialogue;
@@ -642,6 +652,7 @@ namespace Thane {
         if (below == m_Frames.rend() || below->Next == 0)
             return std::nullopt;
 
+        const auto hasStep = [&](const std::vector<DialogueStep>& steps) { return level.Step.empty() || HasStep(steps, level.Step); };
         const DialogueStep& step = (*below->Steps)[below->Next - 1];
         frame.Effects = &step;
         if (level.Kind == TalkFrameKind::Then) {
@@ -649,21 +660,20 @@ namespace Thane {
         } else if (level.Kind == TalkFrameKind::Else) {
             frame.Steps = &step.Else;
         } else if (level.Kind == TalkFrameKind::List) {
-            const auto hasStep = [&](const std::vector<DialogueStep>& steps) { return level.Step.empty() || HasStep(steps, level.Step); };
-            const bool isSameList = level.List >= 0 && level.List < (int)step.OneOf.size() && hasStep(step.OneOf[level.List]);
-            const auto list = isSameList ? step.OneOf.begin() + level.List : std::find_if(step.OneOf.begin(), step.OneOf.end(), hasStep);
-            if (list == step.OneOf.end())
+            const std::optional<int> list = FindSame(step.OneOf, level.Number, hasStep);
+            if (!list)
                 return std::nullopt;
 
-            frame.List = (int)(list - step.OneOf.begin());
-            frame.Steps = &*list;
+            frame.Number = *list;
+            frame.Steps = &step.OneOf[*list];
         } else if (level.Kind == TalkFrameKind::Answer) {
-            const auto answer = std::find_if(step.Answers.begin(), step.Answers.end(), [&](const DialogueAnswer& other) { return GetMark(other) == level.Answer; });
-            if (answer == step.Answers.end())
+            const std::optional<int> answer = FindSame(step.Answers, level.Number, [&](const DialogueAnswer& other) { return GetMark(other) == level.Answer && hasStep(other.Then); });
+            if (!answer)
                 return std::nullopt;
 
-            frame.Steps = &answer->Then;
-            frame.Effects = &*answer;
+            frame.Number = *answer;
+            frame.Steps = &step.Answers[*answer].Then;
+            frame.Effects = &step.Answers[*answer];
         }
 
         frame.Left = FindLeft(*frame.Effects, level.Left);

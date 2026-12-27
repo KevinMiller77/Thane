@@ -14,7 +14,7 @@ namespace Thane {
         std::string OtherDialogue;
         std::string Part;
         std::string Answer;
-        int List = 0;
+        int Number = 0;
 
         std::string Step;
         int SameBefore = 0;

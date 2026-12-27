@@ -34,7 +34,7 @@ namespace Thane {
 
     struct TalkFrame {
         TalkFrameKind Kind = TalkFrameKind::Part;
-        int List = 0;
+        int Number = 0;
 
         const std::vector<DialogueStep>* Steps = nullptr;
         size_t Next = 0;

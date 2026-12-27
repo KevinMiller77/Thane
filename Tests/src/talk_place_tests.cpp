@@ -155,6 +155,25 @@ TEST_SUITE("Talk place") {
         CHECK(game.RunOn(Game::Start(parts, game.Kept)) == "start T end ");
     }
 
+    TEST_CASE("Of two answers with the same words it is the one that was picked, also if the file has changed") {
+        Game game;
+        game.IsOpen = false;
+        const std::string answers = "{ Say: Buy, If: { IsOpen: true }, Then: [{ Say: Rich }] }, { Say: Buy, If: { IsOpen: false }, Send: Keep, Then: [{ Say: Poor }, { Say: Poorer }] }] }\n- Say: Last\n";
+        const Parts parts = { { "Start", "- Say: Well?\n- { Answers: [" + answers } };
+        const Parts changed = { { "Start", "- Say: Well?\n- { Answers: [{ Say: No }, " + answers } };
+        CHECK(game.KeepAndRunOn(parts, 2) == "start Poor Poorer Last end ");
+        CHECK(game.KeepAndRunOn(parts, 3) == "start Poorer Last end ");
+        CHECK(game.KeepAndRunOn(parts, 3, changed) == "start Poorer Last end ");
+        CHECK(game.RunOn(Game::Start(parts, game.Kept)) == "start Poor Poorer Last end ");
+
+        const Talk talk = Game::Start(parts);
+        game.RunFrame();
+        CHECK(talk.Pick(0));
+        const TalkPlace picked = SaveAndLoad(talk.GetPlace());
+        talk.Stop();
+        CHECK(game.RunOn(Game::Start(parts, picked)) == "start keep Poor Poorer Last end ");
+    }
+
     TEST_CASE("Right after NextLine it is still the line, and right after Pick it is the picked answer") {
         Game game;
         const Parts parts = { { "Start", "- Say: A\n- { Answers: [{ Say: In, Once: ThisTalk, Send: Bell }], JumpTo: Start }\n- Say: B\n" } };
