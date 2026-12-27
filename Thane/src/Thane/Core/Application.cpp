@@ -140,7 +140,7 @@ namespace Thane {
         ShapeGrid2D::UseCellSize(project.CollisionCellSize);
         InputSettings::Use(project.Input);
         UISettings::Use(project.UI);
-        Languages::Use(project.Languages, GetComputerLanguage());
+        Languages::Use(project.Languages, GetComputerLanguages());
         Font::UseFallbacks(project.FallbackFonts);
         Font::UseSettings(project.FontAtlasSize, project.FontSharpness);
 

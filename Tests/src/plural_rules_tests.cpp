@@ -75,9 +75,9 @@ TEST_SUITE("PluralRules") {
             CHECK(FindLetter("tlh", number) == '-');
 
         WarningLog log;
-        REQUIRE(Languages::Use({ { "en", "English" }, { "tlh", "tlhIngan Hol" }, { "de", "Deutsch" } }, "en"));
+        REQUIRE(Languages::Use({ { "en", "English" }, { "tlh", "tlhIngan Hol" }, { "de", "Deutsch" } }, { "en" }));
         Languages::Set("tlh");
-        Languages::Use({}, "");
+        Languages::Use({}, {});
         REQUIRE(log.Warnings.size() == 1);
         CHECK(log.Warnings[0].find("The engine doesn't know which numbers are Few or Many in tlh. One is used for 1, and Other for all else") != std::string::npos);
     }

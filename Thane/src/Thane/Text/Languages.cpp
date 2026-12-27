@@ -122,8 +122,14 @@ namespace Thane {
         return FindSameOrBroader(withoutRegion, computerLanguage);
     }
 
-    static size_t FindStartLanguage(const std::vector<Language>& languages, const std::string& computerLanguage) {
-        return FindClosestTo(languages, computerLanguage).value_or(0);
+    // The computer has them in the order in which the player likes them
+    static size_t FindStartLanguage(const std::vector<Language>& languages, const std::vector<std::string>& computerLanguages) {
+        for (const std::string& computerLanguage : computerLanguages) {
+            if (const std::optional<size_t> found = FindClosestTo(languages, computerLanguage))
+                return *found;
+        }
+
+        return 0;
     }
 
     std::vector<std::string> Languages::FindProblems(const std::vector<Language>& languages) {
@@ -149,7 +155,7 @@ namespace Thane {
         return problems;
     }
 
-    bool Languages::Use(const std::vector<Language>& languages, const std::string& computerLanguage) {
+    bool Languages::Use(const std::vector<Language>& languages, const std::vector<std::string>& computerLanguages) {
         const std::vector<std::string> problems = FindProblems(languages);
         for (const std::string& problem : problems)
             LOG_ERR("[Text] These languages aren't used: %s\n", problem.c_str());
@@ -158,7 +164,7 @@ namespace Thane {
             return false;
 
         s_Languages = languages.empty() ? s_WithoutProject : languages;
-        s_Current = FindStartLanguage(s_Languages, computerLanguage);
+        s_Current = FindStartLanguage(s_Languages, computerLanguages);
         TextTables::Forget();
 
         for (const Language& language : s_Languages) {

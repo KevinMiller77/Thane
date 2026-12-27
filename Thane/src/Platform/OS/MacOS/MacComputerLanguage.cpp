@@ -6,15 +6,17 @@
 #include <Foundation/Foundation.hpp>
 
 namespace Thane {
-    std::string GetComputerLanguage() {
+    std::vector<std::string> GetComputerLanguages() {
         NS::AutoreleasePool* pool = NS::AutoreleasePool::alloc()->init();
 
-        const NS::Array* languages = NS::Locale::preferredLanguages();
-        const std::string first = languages->count() > 0 ? languages->object<NS::String>(0)->utf8String() : "";
+        const NS::Array* preferred = NS::Locale::preferredLanguages();
+        std::vector<std::string> languages;
+        for (NS::UInteger i = 0; i < preferred->count(); i++)
+            languages.push_back(preferred->object<NS::String>(i)->utf8String());
 
         pool->release();
 
-        return first;
+        return languages;
     }
 }
 

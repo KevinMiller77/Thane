@@ -17,13 +17,13 @@ struct TextProject {
         WriteTable("Menu", menu);
         WriteTable("Race", race);
 
-        REQUIRE(Thane::Languages::Use({ { "en", "English" }, { "de", "Deutsch" }, { "pl", "Polski" } }, "en"));
+        REQUIRE(Thane::Languages::Use({ { "en", "English" }, { "de", "Deutsch" }, { "pl", "Polski" } }, { "en" }));
         REQUIRE(Thane::AssetManager::Open(Folder.Path(), "raw"));
     }
 
     ~TextProject() {
         Thane::AssetManager::Open(Folder / "missing", "raw");
-        Thane::Languages::Use({}, "");
+        Thane::Languages::Use({}, {});
     }
 
     void WriteTable(const std::string& name, const std::string& texts) {

@@ -16,15 +16,17 @@ using namespace Thane;
 namespace {
     const std::vector<Language> s_Four = { { "en", "English" }, { "de", "Deutsch" }, { "pt", "Português" }, { "zh-Hant", "繁體中文" } };
 
+    using Codes = std::vector<std::string>;
+
     struct UsedLanguages {
-        explicit UsedLanguages(const std::string& computerLanguage) { REQUIRE(Languages::Use(s_Four, computerLanguage)); }
-        ~UsedLanguages() { Languages::Use({}, ""); }
+        explicit UsedLanguages(const std::string& computerLanguage) { REQUIRE(Languages::Use(s_Four, { computerLanguage })); }
+        ~UsedLanguages() { Languages::Use({}, {}); }
     };
 }
 
 TEST_SUITE("Languages") {
     TEST_CASE("Without languages in the project there is one, en") {
-        REQUIRE(Languages::Use({}, "de"));
+        REQUIRE(Languages::Use({}, { "de" }));
         CHECK(Languages::GetAll() == std::vector<Language> { { "en", "English" } });
         CHECK(Languages::GetCurrent().Code == "en");
     }
@@ -40,7 +42,7 @@ TEST_SUITE("Languages") {
             CHECK(Languages::GetCurrent().Code == start);
         }
 
-        Languages::Use({}, "");
+        Languages::Use({}, {});
     }
 
     TEST_CASE("Chinese and Norwegian are found in each way that a system writes them") {
@@ -68,10 +70,10 @@ TEST_SUITE("Languages") {
             for (const std::string& code : start.Project)
                 languages.push_back({ code, code });
 
-            REQUIRE(Languages::Use(languages, start.Computer));
+            REQUIRE(Languages::Use(languages, { start.Computer }));
             CHECK(Languages::GetCurrent().Code == start.Expected);
         }
-        Languages::Use({}, "");
+        Languages::Use({}, {});
     }
 
     TEST_CASE("Another region of the computer's language comes before the main language, but not another way to write it") {
@@ -87,10 +89,22 @@ TEST_SUITE("Languages") {
             for (const std::string& code : projectAndStart.first)
                 languages.push_back({ code, code });
 
-            REQUIRE(Languages::Use(languages, computer));
+            REQUIRE(Languages::Use(languages, { computer }));
             CHECK(Languages::GetCurrent().Code == projectAndStart.second);
         }
-        Languages::Use({}, "");
+        Languages::Use({}, {});
+    }
+
+    TEST_CASE("All languages of the computer count, in their order") {
+        const std::pair<Codes, const char*> starts[] = {
+            { { "fr-FR", "de-AT", "pt" }, "de" }, { { "fr", "it" }, "en" }, { { "fr", "en-GB", "de" }, "en" }, { { "sv", "zh-TW", "de" }, "zh-Hant" }, { {}, "en" }, { { "", "de" }, "de" }
+        };
+        for (const auto& [computer, start] : starts) {
+            CAPTURE(start);
+            REQUIRE(Languages::Use(s_Four, computer));
+            CHECK(Languages::GetCurrent().Code == start);
+        }
+        Languages::Use({}, {});
     }
 
     TEST_CASE("The name of a locale becomes the code of a language") {
@@ -106,23 +120,29 @@ TEST_SUITE("Languages") {
 
 #ifdef THN_PLATFORM_LINUX
     TEST_CASE("The first locale that isn't empty counts") {
-        const char* variables[] = { "LC_ALL", "LC_MESSAGES", "LANG" };
+        const char* variables[] = { "LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE" };
         std::map<std::string, std::string> before;
         for (const char* variable : variables) {
             if (const char* value = std::getenv(variable))
                 before[variable] = value;
+            unsetenv(variable);
         }
 
         setenv("LC_ALL", "de_DE.UTF-8", 1);
         setenv("LC_MESSAGES", "pt_BR.UTF-8", 1);
         setenv("LANG", "fr_FR.UTF-8", 1);
-        CHECK(GetComputerLanguage() == "de-DE");
+        CHECK(GetComputerLanguages() == Codes { "de-DE" });
+        setenv("LANGUAGE", "sv_SE:sv::en", 1);
+        CHECK(GetComputerLanguages() == Codes { "sv-SE", "sv", "en", "de-DE" });
+        setenv("LC_ALL", "C.UTF-8", 1);
+        CHECK(GetComputerLanguages().empty());
+        unsetenv("LANGUAGE");
         setenv("LC_ALL", "", 1);
-        CHECK(GetComputerLanguage() == "pt-BR");
+        CHECK(GetComputerLanguages() == Codes { "pt-BR" });
         unsetenv("LC_MESSAGES");
-        CHECK(GetComputerLanguage() == "fr-FR");
+        CHECK(GetComputerLanguages() == Codes { "fr-FR" });
         unsetenv("LANG");
-        CHECK(GetComputerLanguage().empty());
+        CHECK(GetComputerLanguages().empty());
 
         for (const char* variable : variables) {
             unsetenv(variable);
@@ -131,10 +151,13 @@ TEST_SUITE("Languages") {
         }
     }
 #else
-    TEST_CASE("The computer says its language as a code") {
-        const std::string code = GetComputerLanguage();
-        CAPTURE(code);
-        CHECK(Languages::FindProblems({ { code, "Computer" } }).empty());
+    TEST_CASE("The computer says its languages as codes, each once") {
+        std::vector<Language> languages;
+        for (const std::string& code : GetComputerLanguages())
+            languages.push_back({ code, "Computer" });
+
+        CHECK_FALSE(languages.empty());
+        CHECK(Languages::FindProblems(languages).empty());
     }
 #endif
 
@@ -187,7 +210,7 @@ TEST_SUITE("Languages") {
         for (const auto& [language, problem] : broken) {
             CAPTURE(problem);
             ErrorLog log;
-            CHECK_FALSE(Languages::Use({ { "de", "Deutsch" }, language }, "en"));
+            CHECK_FALSE(Languages::Use({ { "de", "Deutsch" }, language }, { "en" }));
             REQUIRE(log.Errors.size() == 1);
             CHECK(log.Errors[0].find(problem) != std::string::npos);
         }

@@ -30,7 +30,7 @@ namespace Thane {
         static std::vector<std::string> FindProblems(const std::vector<Language>& languages);
 
     THANE_INTERNAL:
-        static bool Use(const std::vector<Language>& languages, const std::string& computerLanguage);
+        static bool Use(const std::vector<Language>& languages, const std::vector<std::string>& computerLanguages);
 
         static size_t GetCurrentIndex();
         static std::optional<size_t> FindIndex(const std::string& code);

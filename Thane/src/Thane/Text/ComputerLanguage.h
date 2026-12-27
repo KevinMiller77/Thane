@@ -1,9 +1,10 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace Thane {
-    std::string GetComputerLanguage();
+    std::vector<std::string> GetComputerLanguages();
 
     std::string ConvertLocaleToCode(const std::string& locale);
 }

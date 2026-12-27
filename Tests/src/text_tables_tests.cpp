@@ -246,10 +246,10 @@ TEST_SUITE("TextTables") {
 
     TEST_CASE("Other languages for the same project read the tables again") {
         TextProject project("    Go: { en: Go, de: Los, pl: Start, fr: Allez }\n");
-        REQUIRE(Languages::Use({ { "en", "English" } }, "en"));
+        REQUIRE(Languages::Use({ { "en", "English" } }, { "en" }));
         CHECK(TextID("Go").Get() == "Go");
 
-        REQUIRE(Languages::Use({ { "pl", "Polski" }, { "en", "English" }, { "fr", "Français" }, { "de", "Deutsch" } }, "en"));
+        REQUIRE(Languages::Use({ { "pl", "Polski" }, { "en", "English" }, { "fr", "Français" }, { "de", "Deutsch" } }, { "en" }));
         ErrorLog errors;
         WarningLog warnings;
         CHECK(TextID("Go").Get() == "Go");
@@ -268,7 +268,7 @@ TEST_SUITE("TextTables") {
       ar: { Zero: "لا لفات", One: "لفة واحدة", Two: "لفتان", Few: "{Laps} لفات", Many: "{Laps} لفة", Other: "{Laps} من اللفات" }
       tlh: { One: "wa' {Laps}", Other: "Hoch {Laps}" }
 )");
-        REQUIRE(Languages::Use({ { "en", "English" }, { "pl", "Polski", ",", " " }, { "ar", "العربية" }, { "tlh", "tlhIngan Hol" } }, "en"));
+        REQUIRE(Languages::Use({ { "en", "English" }, { "pl", "Polski", ",", " " }, { "ar", "العربية" }, { "tlh", "tlhIngan Hol" } }, { "en" }));
         ErrorLog errors;
         WarningLog warnings;
 
