@@ -50,6 +50,8 @@ namespace Dealer {
 
     class Safe {
     public:
+        ~Safe() {}
+
         int GetPrice() const { return m_Slots.empty() ? 0 : m_Slots[0].Price; }
 
         void Save(YAML::Node& data) const { data = SaveValue(m_Slots); }
@@ -57,6 +59,10 @@ namespace Dealer {
 
     private:
         std::vector<Slot> m_Slots;
+    };
+
+    struct Drawers : std::vector<Slot> {
+        ~Drawers() {}
     };
 
     struct Store {
@@ -67,6 +73,8 @@ namespace Dealer {
         Slot Single;
         Shelf Inner;
         Safe Locked;
+        std::array<Safe, 1> Vault;
+        Drawers Desk;
         int Last = 1;
     };
 
@@ -195,6 +203,16 @@ TEST_SUITE("Broken fields") {
         CHECK(log.Errors[0].find("Dealer::Car.Others has \"Rear\" twice (line 3). Only the first one is read") != std::string::npos);
     }
 
+    TEST_CASE("Two spellings of one key in a map are one that is twice") {
+        ErrorLog log;
+        ReportUnknownFieldsScope scope;
+        std::map<int, int> laps;
+        LoadValue(YAML::Load("7: 1\n+7: 2\n8: 3"), laps);
+        CHECK(laps == std::map<int, int> { { 7, 1 }, { 8, 3 } });
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("has \"+7\" twice (line 2). Only the first one is read") != std::string::npos);
+    }
+
     TEST_CASE("The old name of a field beside the new one is an error where unknown fields are") {
         RenamedField<Dealer::Tire>("Hold", "Grip");
         ErrorLog log;
@@ -203,12 +221,18 @@ TEST_SUITE("Broken fields") {
         LoadValue(YAML::Load("Hold: 2\nGrip: 3"), tire);
         CHECK(tire.Grip == 2.0f);
         REQUIRE(log.Errors.size() == 1);
-        CHECK(log.Errors[0].find("Dealer::Tire has \"Hold\" and \"Grip\", two names of one field (line 2). Only the old name is read") != std::string::npos);
+        CHECK(log.Errors[0].find("Dealer::Tire has \"Hold\" and \"Grip\", two names of one field (line 2). Only Hold is read") != std::string::npos);
+
+        RenamedField<Dealer::Tire>("Bite", "Grip");
+        LoadValue(YAML::Load("Hold: 2\nBite: 3"), tire);
+        CHECK(tire.Grip == 3.0f);
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[1].find("\"Hold\" and \"Bite\", two names of one field (line 2). Only Bite is read") != std::string::npos);
     }
 
     TEST_CASE("Things that can't be copied are loaded wherever they are, and a broken one costs only its field") {
         Dealer::Store store;
-        const std::string right = "List: [{ Price: 1 }], Map: { A: { Price: 2 } }, Shelves: [{ Slots: [{ Price: 3 }] }], Pair: [{ Price: 4 }], Locked: [{ Price: 5 }]";
+        const std::string right = "List: [{ Price: 1 }], Map: { A: { Price: 2 } }, Shelves: [{ Slots: [{ Price: 3 }] }], Pair: [{ Price: 4 }], Locked: [{ Price: 5 }], Vault: [[{ Price: 6 }]], Desk: [{ Price: 7 }]";
         LoadValue(YAML::Load("{ " + right + " }"), store);
         CHECK(store.Shelves[0].Slots[0].Price == 3);
 
@@ -216,14 +240,17 @@ TEST_SUITE("Broken fields") {
         LoadSkipping("{ " + right + " }", store);
         CHECK(log.Errors.empty());
 
-        LoadSkipping("{ List: [{}, 3], Map: { B: 3 }, Shelves: [3], Pair: [{ Price: 8 }, 3], Single: 3, Inner: 3, Locked: [3], Last: 2 }", store);
-        CHECK(log.Errors.size() == 7);
+        LoadSkipping("{ List: [{}, 3], Map: { B: 3 }, Shelves: [3], Pair: [{ Price: 8 }, 3], Single: 3, Inner: 3, Locked: [3], Vault: [[3]], Desk: [3], Last: 2 }", store);
+        CHECK(log.Errors.size() == 9);
         CHECK(store.List[0].Price == 1);
         CHECK(store.Map.at("A").Price == 2);
         CHECK(store.Shelves[0].Slots[0].Price == 3);
         CHECK(store.Pair[0].Price == 4);
         CHECK(store.Single.Price == 7);
         CHECK(store.Locked.GetPrice() == 5);
+        CHECK(store.Vault[0].GetPrice() == 6);
+        REQUIRE(store.Desk.size() == 1);
+        CHECK(store.Desk[0].Price == 7);
         CHECK(store.Last == 2);
     }
 

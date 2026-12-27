@@ -36,6 +36,16 @@ namespace Thane {
         LOG_ERR("[Storage] %s has \"%s\" twice%s. Only the first one is read\n", place.c_str(), name.Scalar().c_str(), GetLine(name.Mark()).c_str());
     }
 
+    // In the order of FindSavedField
+    static std::string FindReadName(const YAML::Node& saved, const std::string& field, const std::map<std::string, std::string>& renamed) {
+        for (const auto& [oldName, newName] : renamed) {
+            if (newName == field && saved[oldName])
+                return oldName;
+        }
+
+        return field;
+    }
+
     void ReportUnknownFields(const YAML::Node& saved, std::string_view type, const std::vector<std::string>& names, const std::map<std::string, std::string>& renamed) {
         if (!saved.IsMap())
             return;
@@ -55,7 +65,7 @@ namespace Thane {
             }
 
             if (!isNew)
-                LOG_ERR("[Storage] %s has \"%s\" and \"%s\", two names of one field%s. Only the old name is read\n", place.c_str(), first->second.c_str(), name.c_str(), GetLine(entry.first.Mark()).c_str());
+                LOG_ERR("[Storage] %s has \"%s\" and \"%s\", two names of one field%s. Only %s is read\n", place.c_str(), first->second.c_str(), name.c_str(), GetLine(entry.first.Mark()).c_str(), FindReadName(saved, field, renamed).c_str());
 
             if (std::ranges::find(names, field) != names.end())
                 continue;

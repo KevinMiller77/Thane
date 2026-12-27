@@ -568,6 +568,17 @@ TEST_SUITE("ProjectCheck") {
         CHECK(camp.HasError("The Tire Soft is in Tires.thebble and again in Tracks.thebble. The first one is used"));
     }
 
+    TEST_CASE("Rows without a type or an ID aren't the same row") {
+        Camp camp;
+        camp.Add("Tires.thebble", "DataTable", s_TreeID, "  Rows: { Soft: {} }\n");
+        camp.Add("Tracks.thebble", "DataTable", s_ShaderID, "  Rows: { Soft: {} }\n");
+        CHECK(camp.Check() == 2);
+
+        camp.Add("Tires.thebble", "DataTable", s_TreeID, "  Row: Tire\n  Rows: { ~: {} }\n");
+        camp.Add("Tracks.thebble", "DataTable", s_ShaderID, "  Row: Tire\n  Rows: { ~: {} }\n");
+        CHECK(camp.Check() == 2);
+    }
+
     TEST_CASE("A row with the fields Points and Tag isn't a shape") {
         Camp camp;
         camp.Add("Levels.thebble", "DataTable", s_TreeID, "  Row: Level\n  Rows:\n    Easy: { Points: 100, Tag: Bonus }\n");

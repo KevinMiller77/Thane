@@ -75,7 +75,7 @@ namespace Thane {
             if (slot)
                 return *std::static_pointer_cast<LoadedRows<T>>(slot);
 
-            const std::vector<FoundRow> found = FindRows(GetTypeName<T>());
+            std::vector<FoundRow> found;
             const Ref<LoadedRows<T>> loaded = MakeWithDefaults<T>(found);
             slot = loaded;
 
@@ -89,8 +89,9 @@ namespace Thane {
         }
 
         template<typename T>
-        static Ref<LoadedRows<T>> MakeWithDefaults(const std::vector<FoundRow>& found) {
+        static Ref<LoadedRows<T>> MakeWithDefaults(std::vector<FoundRow>& found) {
             MakingScope scope(GetTypeName<T>());
+            found = FindRows(GetTypeName<T>());
 
             const Ref<LoadedRows<T>> made = CreateRef<LoadedRows<T>>();
             made->Rows.reserve(found.size());

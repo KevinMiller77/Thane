@@ -461,6 +461,10 @@ namespace Thane {
             const std::string type = ReadText(FindFirstWithValue(data, Str::Row));
             for (const auto& row : FindFirstWithValue(data, Str::Rows)) {
                 const std::string id = ReadText(row.first);
+                const bool isReportedAlready = type.empty() || id.empty();
+                if (isReportedAlready)
+                    continue;
+
                 const auto [first, isNew] = pathsByRow.insert({ { type, id }, entry.Path });
                 if (!isNew && first->second != entry.Path)
                     LOG_ERR("[Check] The %s %s is in %s and again in %s. The first one is used\n", type.c_str(), id.c_str(), first->second.c_str(), entry.Path.c_str());

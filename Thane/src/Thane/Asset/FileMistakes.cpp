@@ -46,7 +46,7 @@ namespace Thane {
     void FileMistakes::LogUnknownKey(const YAML::Node& key, const YAML::Node& data, const std::vector<std::string>& known) {
         std::vector<std::string> missing;
         for (const std::string& name : known) {
-            if (!data[name])
+            if (IsMissing(FindFirstWithValue(data, name)))
                 missing.push_back(name);
         }
 

@@ -65,9 +65,32 @@ namespace Kart {
         Fields( Volume );
     };
 
+    static bool s_EchoAsks = true;
+
     Echo::Echo() {
-        Volume = Tables::Get<Echo>("Loud").Volume;
+        if (s_EchoAsks)
+            Volume = Tables::Get<Echo>("Loud").Volume;
     }
+
+    struct Valley {
+        std::vector<Echo> Echoes;
+        int Depth = 5;
+    };
+
+    class Level : public Asset {
+    public:
+        static constexpr const char* TypeName = "KartLevel";
+        const char* GetTypeName() const override { return TypeName; }
+
+        void Serialize(YAML::Node& data) const override {}
+
+        bool Deserialize(const YAML::Node& data, uint32_t version) override {
+            Laps = Tables::Get<Tire>("Soft").Laps;
+            return true;
+        }
+
+        int Laps = 0;
+    };
 }
 
 namespace {
@@ -251,28 +274,53 @@ TEST_SUITE("Tables") {
         CheckOnly(log, "Racers.thebble.Eve can't be read (line 9), so it keeps its usual value: Nobody");
     }
 
-    TEST_CASE("A link to a missing asset is named with its table, row and field, also while something else is loaded") {
+    TEST_CASE("A link to a missing asset is named with its table, row and field, also while another file is read") {
         const std::string id = Thane::GUID::Generate().ToString();
         Project project;
         project.Write("Tires.thebble", s_TireRows + "    Soft: { Icon: " + id + ", Laps: 5 }\n");
+        AssetTypes::Register<Kart::Level>();
+        project.Write("Level.thebble", "  {}\n", Kart::Level::TypeName);
         project.Open();
 
         ErrorLog log;
         LoadedFieldScope otherPlace("Scene", "Tire");
-        CHECK(Tables::Get<Kart::Tire>("Soft").Laps == 5);
+        const Ref<Kart::Level> level = std::dynamic_pointer_cast<Kart::Level>(AssetManager::Load(AssetManager::GetAll()[0]));
+        REQUIRE(level);
+        CHECK(level->Laps == 5);
         CheckOnly(log, "No Sprite has the ID " + id + ", needed by Tires.thebble.Soft.Icon\n");
     }
 
     TEST_CASE("A row whose constructor asks for its own type is an error and no endless loop") {
         Project project;
-        project.Write("Echoes.thebble", "  Row: Kart.Echo\n  Rows: { Loud: {} }\n");
+        project.Write("Echoes.thebble", "  Row: Kart.Echo\n  Rows: { Loud: { Volume: 3 } }\n");
+        project.Write("Again.thebble", "  Row: Kart.Echo\n  Rows: { Loud: { Volume: 4 } }\n");
         project.Open();
 
-        for (int i = 0; i < 2; i++) {
-            ErrorLog log;
-            CHECK_THROWS_AS(Tables::Get<Kart::Echo>("Loud"), std::logic_error);
-            CheckOnly(log, "A Kart.Echo asks for a row of its own type while it is made");
-        }
+        Kart::s_EchoAsks = true;
+        ErrorLog log;
+        CHECK_THROWS_AS(Tables::Get<Kart::Echo>("Loud"), std::logic_error);
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("Loud is in Again.thebble and again in Echoes.thebble") != std::string::npos);
+        CHECK(log.Errors[1].find("A Kart.Echo asks for a row of its own type while it is made") != std::string::npos);
+
+        Kart::s_EchoAsks = false;
+        CHECK(Tables::Get<Kart::Echo>("Loud").Volume == 4);
+        CHECK(log.Errors.size() == 2);
+    }
+
+    TEST_CASE("If a type inside a row does that, the row has its defaults, and the others are right") {
+        Project project;
+        project.Write("Valleys.thebble", "  Row: Kart.Valley\n  Rows:\n    Deep: { Depth: 9, Echoes: [{}] }\n    Flat: { Depth: 1 }\n");
+        project.Open();
+
+        Kart::s_EchoAsks = true;
+        ErrorLog log;
+        CHECK(Tables::Get<Kart::Valley>("Deep").Depth == 5);
+        CHECK(Tables::Get<Kart::Valley>("Flat").Depth == 1);
+        Kart::s_EchoAsks = false;
+
+        REQUIRE(log.Errors.size() == 3);
+        CHECK(log.Errors[2].find("Valleys.thebble.Deep can't be read (line 8), so it keeps its usual value: Kart.Echo asks for a row of its own type") != std::string::npos);
     }
 
     TEST_CASE("Code can save a table again after somebody asked for its rows") {

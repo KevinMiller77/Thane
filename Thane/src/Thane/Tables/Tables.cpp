@@ -26,6 +26,7 @@ namespace Thane {
         bool IsLoaded = false;
 
         std::unordered_map<std::type_index, Ref<void>> RowsByType;
+        std::set<std::string> SearchedTypes;
         std::set<std::pair<std::string, std::string>> ReportedIDs;
     };
 
@@ -88,7 +89,8 @@ namespace Thane {
     // In the order of the files, and those by path
     std::vector<Tables::FoundRow> Tables::FindRows(const std::string& type) {
         LoadTablesOnce();
-        if (!HasTableOf(type))
+        const bool isFirstSearch = s_Data.SearchedTypes.insert(type).second;
+        if (isFirstSearch && !HasTableOf(type))
             ReportUnknownType(type);
 
         std::vector<FoundRow> rows;
@@ -101,7 +103,7 @@ namespace Thane {
                 const auto [first, isNew] = pathsByID.insert({ row.ID, found.Path });
                 if (isNew)
                     rows.push_back({ row.ID, found.Path, row.GetFields() });
-                else
+                else if (isFirstSearch)
                     LOG_ERR("[Tables] %s is in %s and again in %s. The first one is used\n", row.ID.c_str(), first->second.c_str(), found.Path.c_str());
             }
         }
@@ -121,6 +123,9 @@ namespace Thane {
             return true;
         } catch (const YAML::Exception& error) {
             ReportBrokenValue(error);
+            return false;
+        } catch (const std::exception& error) {
+            ReportBrokenValue(YAML::Exception(row.Fields.Mark(), error.what()));
             return false;
         }
     }

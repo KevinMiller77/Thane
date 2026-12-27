@@ -5,7 +5,7 @@
 #include <concepts>
 #include <exception>
 #include <map>
-#include <set>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -254,8 +254,10 @@ namespace Thane {
 
     template<typename T>
     void PutBackValue(const YAML::Node& usual, T& value) {
-        if constexpr (std::movable<T> && std::default_initializable<T>)
-            value = T {};
+        if constexpr (std::default_initializable<T>) {
+            std::destroy_at(&value);
+            std::construct_at(&value);
+        }
 
         if (!usual.IsNull())
             LoadValue(usual, value);
@@ -264,7 +266,8 @@ namespace Thane {
     template<typename T>
     void LoadOrKeepValue(const YAML::Node& saved, T& value) {
         constexpr bool IsList = !HasOwnSave<T> && (IsMapType<T> || IsListType<T>);
-        constexpr bool IsLoadedInPlace = HasOwnSave<T> || IsArrayType<T> || IsPairType<T> || HasConverter<T>;
+        constexpr bool CanSwap = std::default_initializable<T> && requires { value.swap(value); };
+        constexpr bool IsLoadedInPlace = HasOwnSave<T> || IsList || IsArrayType<T> || IsPairType<T> || HasConverter<T>;
 
         if constexpr (IsSafeToCopy<T>) {
             const T usual = value;
@@ -274,15 +277,16 @@ namespace Thane {
                 value = usual;
                 throw;
             }
-        } else if constexpr (IsList && std::movable<T>) {
-            T usual = std::move(value);
+        } else if constexpr (IsList && CanSwap) {
+            T usual {};
+            value.swap(usual);
             try {
                 LoadValue(saved, value);
             } catch (const YAML::Exception&) {
-                value = std::move(usual);
+                value.swap(usual);
                 throw;
             }
-        } else if constexpr (IsLoadedInPlace && !IsList) {
+        } else if constexpr (IsLoadedInPlace) {
             const YAML::Node usual = SaveValue(value);
             try {
                 LoadValue(saved, value);
@@ -310,16 +314,20 @@ namespace Thane {
                 throw YAML::TypedBadConversion<T>(saved.Mark());
 
             value.clear();
-            std::set<std::string> names;
             for (const auto& entry : saved) {
-                if (s_ReportsUnknownFields && entry.first.IsScalar() && !names.insert(entry.first.Scalar()).second) {
-                    ReportNameTwice(entry.first, GetCompilerTypeName<T>());
-                    continue;
-                }
-
                 typename T::key_type key {};
                 typename T::mapped_type item {};
-                if (LoadItem(entry.first, key) && LoadItem(entry.second, item))
+                const bool isKeyKnown = LoadItem(entry.first, key);
+
+                if constexpr (requires { value.find(key) != value.end(); }) {
+                    const bool isTwice = s_ReportsUnknownFields && isKeyKnown && value.find(key) != value.end();
+                    if (isTwice) {
+                        ReportNameTwice(entry.first, GetCompilerTypeName<T>());
+                        continue;
+                    }
+                }
+
+                if (isKeyKnown && LoadItem(entry.second, item))
                     value[key] = std::move(item);
             }
         } else if constexpr (IsListType<T>) {

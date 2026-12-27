@@ -137,6 +137,26 @@ TEST_SUITE("AssetManager") {
         project.Reopen();
     }
 
+    TEST_CASE("A file whose keys are only in another order isn't written again") {
+        Project project;
+        REQUIRE(AssetManager::Save(MakeRock("Flat", 3), "Flat.thebble"));
+
+        std::string text;
+        const fs::path path = project.Folder / "assets/Flat.thebble";
+        REQUIRE(LoadFile(path, text));
+        const std::string weight = "  Weight: 3\n";
+        REQUIRE(text.find(weight) != std::string::npos);
+        text.erase(text.find(weight), weight.size());
+        text += weight;
+        REQUIRE(SaveFile(path, text));
+
+        project.Reopen();
+        REQUIRE(AssetManager::Save(MakeRock("Flat", 3), "Flat.thebble"));
+        std::string after;
+        REQUIRE(LoadFile(path, after));
+        CHECK(after == text);
+    }
+
     TEST_CASE("Assets load by code name and ID, also after a move") {
         Project project;
         Ref<Rock> rock = MakeRock("Flat", 7);

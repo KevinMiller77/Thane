@@ -136,6 +136,14 @@ TEST_SUITE("TextTable") {
         CHECK(log.Errors[0].find("line 6: Colour isn't known in a TextTable\n") != std::string::npos);
     }
 
+    TEST_CASE("An empty Texts doesn't take the hint away") {
+        TempFolder folder;
+        ErrorLog log;
+        REQUIRE(LoadTable(folder, "  Texts:\n  Text:\n    Go: { en: Go }\n"));
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("line 7: Text isn't known in a TextTable. Did you mean Texts?") != std::string::npos);
+    }
+
     TEST_CASE("The code of a language with a region is no typo") {
         TempFolder folder;
         ErrorLog log;
