@@ -525,19 +525,43 @@ TEST_SUITE("List by keys") {
         CHECK(game.IsBackFocused());
     }
 
-    TEST_CASE("The mouse tells it too, and Refresh leaves the focus where it is") {
+    TEST_CASE("Another item that moves under the focus is told, and a Refresh in OnFocus doesn't go on forever") {
+        SavesMenu game;
+        std::vector<char> letters = { 'a', 'b', 'c', 'd' };
+        std::string beside;
+        bool isMarking = false;
+        SUBCASE("Only shown beside the list") {}
+        SUBCASE("With a mark on the one that is shown") { isMarking = true; }
+
+        game.Saves.Count = [&] { return letters.size(); };
+        game.Saves.OnFocus = [&](size_t index) {
+            beside += letters[index];
+            if (isMarking)
+                game.Saves.Refresh();
+        };
+        game.PressKey(KeyCode::Down, 3);
+        CHECK(beside.back() == 'c');
+
+        beside.clear();
+        letters.erase(letters.begin() + 2);
+        game.Saves.Refresh();
+        game.RunFrame(5);
+        CHECK(beside == "d");
+    }
+
+    TEST_CASE("The mouse tells it too, and Refresh leaves the focus where it is but tells it again") {
         SavesMenu game;
         game.Send(MouseMovedEvent({ 20.0f, 25.0f }));
         game.RunFrame();
         CHECK(game.Focused == std::vector<size_t> { 2 });
         game.Saves.Refresh();
         game.RunFrame(2);
-        CHECK(game.Focused == std::vector<size_t> { 2 });
+        CHECK(game.Focused == std::vector<size_t> { 2, 2 });
 
         game.PressKey(KeyCode::Down);
         game.Saves.Refresh();
         game.RunFrame(2);
-        CHECK(game.Focused == std::vector<size_t> { 2, 3 });
+        CHECK(game.Focused == std::vector<size_t> { 2, 2, 3, 3 });
         game.PressKey(KeyCode::Down);
         CHECK(game.Focused.back() == 4);
     }

@@ -38,6 +38,7 @@ namespace Thane {
 
     void List::Refresh() {
         m_IsOld = true;
+        m_Highlighted.reset();
         AskAgain();
         AskForParts();
     }
@@ -317,7 +318,8 @@ namespace Thane {
         return nullptr;
     }
 
-    // Only when it has changed. By mouse and by keys, as there is one highlight
+    // Only when it has changed, or after Refresh, because another item may stand there. By mouse and by keys, as there is one highlight.
+    // Noted last, so a Refresh in OnFocus doesn't tell it again and again
     void List::TellFocus() {
         std::optional<size_t> highlighted;
         for (const ListItem* item : GetItems()) {
@@ -326,9 +328,10 @@ namespace Thane {
         }
 
         const bool isNew = highlighted && highlighted != m_Highlighted;
-        m_Highlighted = highlighted;
         if (isNew)
             OnFocus(*highlighted);
+
+        m_Highlighted = highlighted;
     }
 
     // The order in which Tab goes through them
