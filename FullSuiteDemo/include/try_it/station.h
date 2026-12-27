@@ -29,5 +29,5 @@ namespace Demo {
     };
 
     const std::vector<StationPart>& GetStationParts();
-    std::vector<const Station*> ListBuiltStations();
+    std::vector<const Station*> ListStations();
 }

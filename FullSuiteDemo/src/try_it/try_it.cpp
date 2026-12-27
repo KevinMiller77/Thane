@@ -216,11 +216,11 @@ namespace Demo {
 
     // A station with a scene would throw away the one of the demo
     bool TryIt::CanOpen(const Station& station) {
-        return station.Build && !(station.Below == StationBelow::Scene && s_TryIt->m_HasDemoBehind);
+        return station.Below != StationBelow::Scene || !s_TryIt->m_HasDemoBehind;
     }
 
     std::vector<const Station*> TryIt::ListOpenStations() {
-        std::vector<const Station*> all = ListBuiltStations();
+        std::vector<const Station*> all = ListStations();
         std::erase_if(all, [](const Station* station) { return !CanOpen(*station); });
 
         return all;

@@ -1,7 +1,5 @@
 #pragma once
 
-#include <vector>
-
 #include <try_it/station.h>
 
 namespace Demo {
@@ -11,5 +9,6 @@ namespace Demo {
     StationPart MakeLetterStations();
     StationPart MakeMotionStations();
     StationPart MakeTimeStations();
-    std::vector<StationPart> ListLaterParts();
+    StationPart MakeWindowStations();
+    StationPart MakePlayStations();
 }
