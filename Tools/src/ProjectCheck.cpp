@@ -590,7 +590,7 @@ namespace Thane {
 
         CheckDataTables(folder, registry);
         CheckKeptComponents(folder, readable);
-        CheckTexts(readable, folder);
+        CheckTexts(project.Languages, readable, folder);
 
         std::vector<std::string> actions = CheckActionSets(folder, registry);
         CheckTextPrompts(folder, registry, actions);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -29,6 +30,7 @@ namespace Thane {
         std::vector<LoadedTextTable> Tables;
 
         std::vector<FoundText> Found;
+        std::set<std::string> IDsInFields;
 
         std::vector<std::string> UnreadTables;
         std::vector<std::string> UnreadOthers;

@@ -21,6 +21,7 @@ namespace {
         std::vector<std::string> Warnings;
 
         bool HasOnlyError(const std::string& text) const { return Problems == 1 && Warnings.empty() && HasIn(Errors, text); }
+        bool HasOnlyWarning(const std::string& text) const { return Problems == 0 && Warnings.size() == 1 && HasIn(Warnings, text); }
 
         static bool HasIn(const std::vector<std::string>& lines, const std::string& text) {
             return std::any_of(lines.begin(), lines.end(), [&](const std::string& line) { return line.find(text) != std::string::npos; });
@@ -33,6 +34,7 @@ namespace {
             Settings.Name = "Camp";
             Settings.Folder = Folder.Path();
             Settings.RawFolder = "raw";
+            Settings.Languages = { { "en", "English" }, { "de", "Deutsch" } };
 
             Add("Start.thicket", "Scene", "  Entities: []\n");
             Settings.StartScene = GUID::FromString(MakeID(1));
@@ -63,6 +65,19 @@ namespace {
 }
 
 TEST_SUITE("TextCheck") {
+    TEST_CASE("A project whose texts are all there has no problems") {
+        Project project;
+        project.AddTexts("Texts.thebble", "    Hi: { en: Hi, de: Hallo }\n    Gate: { de: Halt! }\n    Board: { de: Hallo }\n    Sword: { de: Schwert }\n    LapsLeft: { Count: Laps, en: { One: A lap, Other: \"{Laps:0} laps\" }, de: { One: \"{Laps} Runde\", Other: \"{Laps} Runden\" } }\n");
+        project.Add("Town.thicket", "Scene", "  Entities:\n    - Components:\n        Text: { Text: { ID: Hi } }\n");
+        project.Add("Gate.thebble", "Dialogue", "  Parts:\n    Start:\n      - { Say: { ID: Gate, Text: Halt! } }\n      - Say: Without an ID\n");
+        project.Add("Path.thicket", "Scene", "  Entities:\n    - Components:\n        Sign: { Words: { ID: Board, Text: Hello } }\n");
+        project.Add("Items.thebble", "DataTable", "  Row: Item\n  Rows:\n    Sword: { Name: { ID: Sword, Text: Sword } }\n");
+
+        const Checked checked = project.Check();
+        CHECK(checked.Problems == 0);
+        CHECK(checked.Warnings.empty());
+    }
+
     TEST_CASE("An ID that isn't there is found in every place of a dialogue and in a scene, with its line") {
         const char* steps[] = {
             "- Say: { ID: Hallo }", "- Answers: [{ Say: { ID: Hallo } }]", "- Answers: [{ Say: No, If: { Gold: 3 }, Reason: { ID: Hallo } }]",
@@ -86,10 +101,11 @@ TEST_SUITE("TextCheck") {
             CAPTURE(texts);
             Project project;
             project.AddTexts("Texts.thebble", texts);
-            project.Add("Gate.thebble", "Dialogue", "  Parts:\n    Start:\n      - Say: { ID: Hello }\n      - Say: { ID: Bye }\n");
+            project.Add("Gate.thebble", "Dialogue", "  Parts:\n    Start:\n      - Say: { ID: Hello }\n      - Say: { ID: Bye, Text: Bye }\n");
             const Checked checked = project.Check();
             CHECK(checked.Problems >= 1);
             CHECK_FALSE(Checked::HasIn(checked.Errors, "no text table has the ID"));
+            CHECK_FALSE(Checked::HasIn(checked.Warnings, "without words"));
         }
     }
 
@@ -101,5 +117,70 @@ TEST_SUITE("TextCheck") {
         const Checked checked = project.Check();
         CHECK(checked.Problems >= 1);
         CHECK_FALSE(Checked::HasIn(checked.Errors, "no text table has the ID"));
+    }
+
+    TEST_CASE("A row or a component of the game uses a text also if it has only its ID") {
+        const std::pair<const char*, const char*> users[] = {
+            { "DataTable", "  Row: Tire\n  Rows:\n    Soft: { Name: { ID: Tires.Soft } }\n" },
+            { "Scene", "  Entities:\n    - Components:\n        Sign: { Words: { ID: Tires.Soft } }\n" }
+        };
+        for (const auto& [type, data] : users) {
+            CAPTURE(type);
+            Project project;
+            project.AddTexts("Texts.thebble", "    Tires.Soft: { de: Weich }\n");
+            project.Add(type == std::string("Scene") ? "Pit.thicket" : "Pit.thebble", type, data);
+            CHECK(project.Check().HasOnlyError("Texts without words in en, the main language: 1. They are Tires.Soft"));
+        }
+    }
+
+    TEST_CASE("Main words in a table and beside the ID are a warning") {
+        Project project;
+        project.AddTexts("Texts.thebble", "    Hi: { en: Hi, de: Hallo }\n");
+        project.Add("Gate.thebble", "Dialogue", "  Parts:\n    Start:\n      - Say: { ID: Hi, Text: Hey }\n      - Say: { ID: Hi, Text: Hey }\n");
+        CHECK(project.Check().HasOnlyWarning("Gate.thebble, line 8: Hi has words in en beside its ID and also in Texts.thebble. Those beside the ID are used"));
+    }
+
+    TEST_CASE("Texts that miss a language are listed, and the main one is a problem") {
+        Project project;
+        project.AddTexts("Texts.thebble", "    Hi: { en: Hi }\n    Bye: { en: Bye, de: Ciao }\n    Yes: { en: \"Yes\", DE: Ja }\n");
+        project.Add("Gate.thebble", "Dialogue", "  Parts:\n    Start:\n      - Say: { ID: Gate, Text: Halt! }\n");
+        CHECK(project.Check().HasOnlyWarning("Texts without words in de: 2. They are Hi, Gate"));
+
+        Project broken;
+        broken.AddTexts("Texts.thebble", "    Hi: { de: Hallo }\n");
+        CHECK(broken.Check().HasOnlyWarning("Texts that no scene, dialogue or row uses any more, without words in en: 1. They are Hi."));
+
+        broken.Add("Gate.thebble", "Dialogue", "  Parts:\n    Start:\n      - Say: { ID: Hi }\n");
+        CHECK(broken.Check().HasOnlyError("Texts without words in en, the main language: 1. They are Hi"));
+    }
+
+    TEST_CASE("A value that one language has and another one doesn't is a warning, in all forms together") {
+        const auto check = [](const std::string& text) {
+            Project project;
+            project.AddTexts("Texts.thebble", "    Won: " + text + "\n");
+            return project.Check();
+        };
+        CHECK(check("{ en: \"Number {Place}\", de: Gewonnen }").HasOnlyWarning("Won in Texts.thebble has {Place} in en, but not in de"));
+        CHECK(check("{ en: Won, de: \"Nummer {Platz:0}\" }").HasOnlyWarning("Won in Texts.thebble has {Platz} in de, but not in en"));
+        CHECK(check("{ en: \"{{Place}\", de: \"{Laps}\" }").HasOnlyWarning("{Laps} in de"));
+        CHECK(check("{ Count: Laps, en: { One: A lap, Other: \"{Laps} laps\" }, de: \"{Laps}\" }").Warnings.empty());
+    }
+
+    TEST_CASE("One ID in two tables, or with different words beside it, is a problem that names both") {
+        Project project;
+        project.AddTexts("A.thebble", "    Hi: { en: Hi, de: Hallo }\n");
+        project.AddTexts("B.thebble", "    Hi: { en: Hi, de: Hallo }\n");
+        CHECK(project.Check().HasOnlyError("Hi is in A.thebble and again in B.thebble. The first one is used"));
+
+        Project words;
+        words.AddTexts("A.thebble", "    Hi: { de: Hallo }\n");
+        words.Add("Gate.thebble", "Dialogue", "  Parts:\n    Start:\n      - Say: { ID: Hi, Text: Hi }\n      - Say: { ID: Hi, Text: Hi }\n      - Say: { ID: Hi, Text: Hey }\n");
+        CHECK(words.Check().HasOnlyError("Two texts have the ID Hi and different words: \"Hi\" in Gate.thebble, line 8, and \"Hey\" in Gate.thebble, line 10"));
+    }
+
+    TEST_CASE("A language that the project doesn't have is one warning for each table") {
+        Project project;
+        project.AddTexts("Texts.thebble", "    Hi: { en: Hi, de: Hallo, dee: Hallo }\n    Bye: { en: Bye, de: Ciao, dee: Ciao }\n");
+        CHECK(project.Check().HasOnlyWarning("Texts.thebble has words in dee, which isn't a language of the project. Did you mean de?"));
     }
 }

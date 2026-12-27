@@ -6,19 +6,20 @@
 #include <Core/ThaneCommon.h>
 #include <Dialogue/Dialogue.h>
 #include <Scene/SceneAsset.h>
+#include <Tables/DataTable.h>
 #include <Utils/FileIO.h>
 #include <Utils/TextYAML.h>
 
 #include "SceneComponents.h"
 
 namespace Thane {
-    Str( Parts    );
-    Str( Say      );
-    Str( Reason   );
-    Str( Answers  );
-    Str( Then     );
-    Str( Else     );
-    Str( OneOf    );
+    Str( Parts   );
+    Str( Say     );
+    Str( Reason  );
+    Str( Answers );
+    Str( Then    );
+    Str( Else    );
+    Str( OneOf   );
 
     Str( Entities );
     Str( Text     );
@@ -80,10 +81,32 @@ namespace Thane {
         });
     }
 
+    static bool IsTextWithID(const YAML::Node& node) {
+        const auto isTextWord = [](const auto& entry) {
+            const std::string word = ReadText(entry.first);
+            return word == Str::ID || word == Str::Text || word == Str::Values;
+        };
+
+        return node.IsMap() && node[Str::ID] && node[Str::Text] && std::all_of(node.begin(), node.end(), isTextWord);
+    }
+
+    // What the fields of a row, or of a component of the game, are is only known to the game. But what has an ID and a Text and nothing strange is a text
+    static void VisitTextsInRows(const YAML::Node& node, const VisitNode& visit) {
+        if (IsTextWithID(node)) {
+            VisitTexts(node, visit);
+            return;
+        }
+
+        VisitOnce(node, [&](const YAML::Node& open) {
+            for (const auto& item : open)
+                VisitTextsInRows(open.IsMap() ? item.second : item, visit);
+        });
+    }
+
     // Text tables aside, which have them in all languages
     static bool CanHaveTexts(const AssetEntry& asset) {
         const std::string& type = asset.Header.Type;
-        return type == SceneAsset::TypeName || type == Dialogue::TypeName;
+        return type == SceneAsset::TypeName || type == DataTable::TypeName || type == Dialogue::TypeName;
     }
 
     std::vector<FoundText> FindTexts(const AssetEntry& asset, const YAML::Node& data) {
@@ -102,7 +125,12 @@ namespace Thane {
                 if (component.IsMap() && component[Str::Text])
                     VisitTexts(component[Str::Text], add);
             });
+            if (const YAML::Node entities = data[Str::Entities])
+                VisitTextsInRows(entities, add);
         }
+
+        if (asset.Header.Type == DataTable::TypeName)
+            VisitTextsInRows(data, add);
 
         if (asset.Header.Type == Dialogue::TypeName && data[Str::Parts] && data[Str::Parts].IsMap()) {
             for (const auto& entry : data[Str::Parts]) {
@@ -112,6 +140,17 @@ namespace Thane {
         }
 
         return texts;
+    }
+
+    // Of a row or a component of the game. Only the game knows if such a field is a text
+    static void AddIDsInFields(const YAML::Node& node, std::set<std::string>& ids) {
+        VisitOnce(node, [&](const YAML::Node& open) {
+            if (open.IsMap() && open[Str::ID] && open[Str::ID].IsScalar())
+                ids.insert(open[Str::ID].Scalar());
+
+            for (const auto& item : open)
+                AddIDsInFields(open.IsMap() ? item.second : item, ids);
+        });
     }
 
     // Files that the asset list left out, such as a copy or one whose first lines are broken. So the type is only looked for in the contents
@@ -134,11 +173,12 @@ namespace Thane {
             const auto canBe = [&](const char* type) { return !isLoaded || contents.find(s_StartOfType + std::string(type)) != std::string::npos; };
             if (canBe(TextTable::TypeName))
                 texts.UnreadTables.push_back(path);
-            else if (canBe(SceneAsset::TypeName) || canBe(Dialogue::TypeName))
+            else if (canBe(SceneAsset::TypeName) || canBe(DataTable::TypeName) || canBe(Dialogue::TypeName))
                 texts.UnreadOthers.push_back(path);
         }
     }
 
+    // A table with a mistake counts as unread too, because a text that stands in the file can be missing in it
     ProjectTexts LoadProjectTexts(const std::vector<AssetEntry>& assets, const std::filesystem::path& folder) {
         ProjectTexts texts;
         for (const AssetEntry& asset : assets) {
@@ -147,7 +187,7 @@ namespace Thane {
                 const Ref<TextTable> table = AssetFile::Load<TextTable>(file);
                 if (table)
                     texts.Tables.push_back({ asset.Path, table });
-                if (!table)
+                if (!table || table->AnalyzeForMistakes())
                     texts.UnreadTables.push_back(asset.Path);
             }
 
@@ -162,6 +202,8 @@ namespace Thane {
 
             const std::vector<FoundText> found = FindTexts(asset, data);
             texts.Found.insert(texts.Found.end(), found.begin(), found.end());
+            if (asset.Header.Type != Dialogue::TypeName)
+                AddIDsInFields(data, texts.IDsInFields);
         }
 
         AddLeftOut(assets, folder, texts);
