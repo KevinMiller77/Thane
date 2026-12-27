@@ -10,6 +10,7 @@
 #include <Utils/Logging.h>
 
 #include "FieldChange.h"
+#include "SequenceTask.h"
 
 namespace Thane {
     Str( After   );
@@ -148,6 +149,14 @@ namespace Thane {
 
         change->BeginWithoutDelay();
         return Add(change);
+    }
+
+    // It has no steps yet. They are added until the next update, which begins with the first
+    Sequence TimedCalls::StartSequence(const SequenceOptions& options, const Ref<ScriptOwner>& owner, const std::optional<ScriptOwners>& functionOwners) {
+        const Ref<SequenceTask> sequence = CreateRef<SequenceTask>(options, owner, functionOwners);
+        Add(sequence);
+
+        return Sequence(sequence);
     }
 
     TimeHandle TimedCalls::Add(const Ref<ListedTask>& task) {

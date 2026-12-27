@@ -39,6 +39,7 @@ namespace Thane {
         friend class NativeScript;
         friend class Scene;
         friend class ScriptTypes;
+        friend class Sequence;
 
         template<typename Signature>
         friend class OwnedFunction;

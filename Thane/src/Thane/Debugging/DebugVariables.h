@@ -8,6 +8,7 @@ namespace Thane {
     namespace DebugVariables {
         inline constexpr char Background[]     = "THANE_DEBUG_BACKGROUND";
         inline constexpr char Actions[]        = "THANE_DEBUG_ACTIONS";
+        inline constexpr char Sequences[]      = "THANE_DEBUG_SEQUENCES";
 
         inline constexpr char Saves[]          = "THANE_DEBUG_SAVES";
 

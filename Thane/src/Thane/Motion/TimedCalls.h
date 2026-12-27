@@ -9,6 +9,7 @@
 #include <Scene/OwnedFunction.h>
 
 #include "ListedTask.h"
+#include "Sequence.h"
 #include "TimeHandle.h"
 #include "ValueChange.h"
 
@@ -71,6 +72,7 @@ namespace Thane {
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options, const Ref<ScriptOwner>& owner = nullptr);
+        Sequence StartSequence(const SequenceOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr, const std::optional<ScriptOwners>& functionOwners = std::nullopt);
         void StopAll();
 
         size_t CountRunningTimers(const Ref<ScriptOwner>& owner) const;
