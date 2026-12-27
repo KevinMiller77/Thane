@@ -9,7 +9,13 @@
 #include "Scene.h"
 
 namespace Thane {
-    LogStr( On, " on " );
+    Str( ChangeSpeed );
+    Str( After       );
+    Str( Every       );
+
+    LogStr( On,       " on " );
+    LogStr( AskScene, "Use GetScene()->ChangeSpeed( ... )" );
+    LogStr( AskOther, "Let a script that stays start it" );
 
     NativeScript::~NativeScript() {
         if (m_AsOwner)
@@ -46,21 +52,48 @@ namespace Thane {
         return handle;
     }
 
-    // Of the whole scene, until the script ends. Keep the result only to stop earlier. While the whole scene is left, nobody would see it
-    TimeHandle NativeScript::ChangeSpeed(float speed, const SpeedOptions& options) {
+    // Null if it would end at once. That is an error, but not while the whole scene is left, because nobody would see it
+    Scene* NativeScript::GetSceneToStartIn(const char* call, const char* advice) const {
         Scene* scene = GetScene();
         if (!scene) {
-            LOG_ERR("[Scripts] %s calls ChangeSpeed in its constructor, where it has no scene yet, so nothing changes. Use OnCreate\n", RunningScript::FindUnreadyScript().c_str());
-            return {};
+            LOG_ERR("[Scripts] %s calls %s in its constructor, where it has no scene yet, so nothing happens. Use OnCreate\n", RunningScript::FindUnreadyScript().c_str(), call);
+            return nullptr;
         }
 
         if (!m_IsRemoved)
-            return scene->m_Speeds.Add(speed, options, GetAsOwner());
+            return scene;
 
-        if (scene->m_Playing)
-            LOG_ERR("[Scripts] %s calls ChangeSpeed when it is already removed. The speed would end with the script at once, so nothing changes. Use GetScene()->ChangeSpeed( ... )\n", GetFullName().c_str());
+        if (!scene->m_IsLeft)
+            LOG_ERR("[Scripts] %s calls %s when it is already removed. It would end with the script at once, so nothing happens. %s\n", GetFullName().c_str(), call, advice);
 
-        return {};
+        return nullptr;
+    }
+
+    // Of the whole scene, until the script ends. Keep the result only to stop earlier
+    TimeHandle NativeScript::ChangeSpeed(float speed, const SpeedOptions& options) {
+        Scene* scene = GetSceneToStartIn(Str::ChangeSpeed, LogStr::AskScene);
+        return scene ? scene->m_Speeds.Add(speed, options, GetAsOwner()) : TimeHandle();
+    }
+
+    // The script's own, also when another one has called it. Ends with the script
+    TimeHandle NativeScript::After(float seconds, const std::function<void()>& function, const AfterOptions& options) {
+        Scene* scene = GetSceneToStartIn(Str::After, LogStr::AskOther);
+        if (!scene)
+            return {};
+
+        const RunningScript onlyThis(this);
+
+        return scene->m_TimedCalls.After(seconds, function, options, GetAsOwner());
+    }
+
+    TimeHandle NativeScript::Every(float seconds, const std::function<void()>& function, const EveryOptions& options) {
+        Scene* scene = GetSceneToStartIn(Str::Every, LogStr::AskOther);
+        if (!scene)
+            return {};
+
+        const RunningScript onlyThis(this);
+
+        return scene->m_TimedCalls.Every(seconds, function, options, GetAsOwner());
     }
 
     void NativeScript::RunSafely(const std::function<void()>& run) {

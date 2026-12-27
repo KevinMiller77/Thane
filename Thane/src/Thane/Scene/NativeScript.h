@@ -8,6 +8,7 @@
 #include <Actions/Actions.h>
 #include <Events/Events.h>
 #include <Motion/SpeedChanges.h>
+#include <Motion/TimedCalls.h>
 #include <Physics/Contact2D.h>
 #include <Utils/MethodTraits.h>
 
@@ -80,6 +81,9 @@ namespace Thane {
 		}
 
 		TimeHandle ChangeSpeed(float speed, const SpeedOptions& options = {});
+
+		TimeHandle After(float seconds, const std::function<void()>& function, const AfterOptions& options = {});
+		TimeHandle Every(float seconds, const std::function<void()>& function, const EveryOptions& options = {});
 	private:
 		template<typename Function>
 		static auto GetMethod(Function function)
@@ -114,6 +118,8 @@ namespace Thane {
 
 		Listener KeepListener(Listener listener);
 		void RunSafely(const std::function<void()>& run);
+
+		Scene* GetSceneToStartIn(const char* call, const char* advice) const;
 
 		Entity AttachedEntity;
 		std::string_view m_TypeName;
