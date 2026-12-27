@@ -224,10 +224,6 @@ Thane's own physics and collision engine, with no outside library.
 | 201 | Move and slide along walls, for any character | Done |
 | 202 | The player's collider in Four Wilds | Done |
 | 300 | Spawn and remove entities during play | Done |
-| 400 | Rigid bodies: mass, forces, gravity and spin | Planned |
-| 401 | Friction and bounce | Planned |
-| 402 | Bodies at rest sleep, and fast ones don't pass through walls | Planned |
-| 403 | Joints | Planned |
 
 **E5.M2 Making maps**
 
@@ -405,6 +401,17 @@ Quests, inventories and combat are game code. The engine supplies what they are 
 | 100 | Games as a library | Planned |
 | 200 | Code hot reload | Planned |
 | 300 | Play inside the window | Planned |
+
+## Later: rigid bodies
+
+A milestone of its own, after the first game is playable. The tasks keep their numbers from E5.M1.
+
+| Task | Work | Status |
+|---|---|---|
+| 400 | Rigid bodies: mass, forces, gravity and spin | Later |
+| 401 | Friction and bounce | Later |
+| 402 | Bodies at rest sleep, and fast ones don't pass through walls | Later |
+| 403 | Joints | Later |
 
 ## Later: 3D
 
