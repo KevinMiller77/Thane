@@ -21,7 +21,7 @@ namespace Thane {
             return false;
 
         under.push_back(&widget);
-        return isTakenInside || widget.CanFocus() || widget.KeepsMouse();
+        return isTakenInside || widget.CanPress() || widget.KeepsMouse();
     }
 
     bool ScreenMouse::IsUnderMouse(const Widget& widget) const {
@@ -87,7 +87,7 @@ namespace Thane {
 
         Widget* now = found != m_Under.end() && ScreenFocus::CanHave(**found) ? *found : nullptr;
         if (pressed != m_Pressed.end())
-            now = pressed->second.Pressed;
+            now = pressed->second.Pressed->CanFocus() ? pressed->second.Pressed : nullptr;
 
         ScreenFocus& focus = m_Screen.GetFocus();
         Widget* outermost = now ? &ScreenFocus::FindOutermost(*now) : nullptr;
@@ -109,7 +109,7 @@ namespace Thane {
     // A press that no widget holds, such as one on a button that is off, leaves hovered what was, but nothing new lights up
     void ScreenMouse::LeaveOutNew(const std::vector<Widget*>& before) {
         std::erase_if(m_Under, [&](Widget* widget) { return std::find(before.begin(), before.end(), widget) == before.end(); });
-        m_IsTaken = std::any_of(m_Under.begin(), m_Under.end(), [](const Widget* widget) { return widget->CanFocus() || widget->KeepsMouse(); });
+        m_IsTaken = std::any_of(m_Under.begin(), m_Under.end(), [](const Widget* widget) { return widget->CanPress() || widget->KeepsMouse(); });
     }
 
     // True if this screen takes the mouse, so that nothing below it does
@@ -136,7 +136,7 @@ namespace Thane {
         if (isLeft)
             m_Screen.GetFocus().EndMove();
 
-        const auto found = std::find_if(m_Under.begin(), m_Under.end(), [&](const Widget* widget) { return isLeft ? widget->CanFocus() : (bool)widget->OnOtherClick; });
+        const auto found = std::find_if(m_Under.begin(), m_Under.end(), [&](const Widget* widget) { return isLeft ? widget->CanPress() : (bool)widget->OnOtherClick; });
         if (found == m_Under.end())
             return isLeft && m_IsTaken;
 

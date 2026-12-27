@@ -9,7 +9,7 @@ namespace Thane {
 
     Vec2f Scroll::MeasureInside(const Vec2f& view) const {
         Vec2f inside;
-        for (const Widget* child : GetShownChildren()) {
+        for (const Widget* child : GetInside()) {
             const Vec2f size = MeasureWithoutEnd(*child, view);
             inside = { std::max(inside.X, size.X), std::max(inside.Y, size.Y) };
         }
@@ -18,7 +18,7 @@ namespace Thane {
     }
 
     void Scroll::PlaceInside(const AABB2D& inside) {
-        for (Widget* child : GetShownChildren()) {
+        for (Widget* child : GetInside()) {
             const Vec2f size = MeasureWithoutEnd(*child, GetViewSize());
             PlaceChild(*child, PlaceInBox(inside, size, Thane::Place::TopLeft));
         }

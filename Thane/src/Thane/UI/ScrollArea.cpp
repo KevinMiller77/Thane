@@ -3,8 +3,128 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 
 namespace Thane {
+    static constexpr float s_NearlyFits = 0.01f;
+
+    namespace {
+        class ScrollKnob : public Widget {
+        protected:
+            Vec2f GetContentSize(const Vec2f&) const override { return {}; }
+        };
+
+        class ScrollBar : public Widget {
+        public:
+            ScrollBar(ScrollArea& area, int axis) : Axis(axis), m_Area(area) { Add<ScrollKnob>(); }
+
+            const int Axis;
+
+        protected:
+            bool CanPress() const override { return true; }
+            Vec2f GetContentSize(const Vec2f&) const override { return {}; }
+
+            // However much there is, the knob stays big enough to be grabbed
+            void PlaceChildren(const AABB2D& box) override {
+                const float whole = box.GetSize()[Axis];
+                const ScrollArea::SeenPart seen = m_Area.GetSeenPart(Axis);
+                for (Widget* knob : GetShownChildren()) {
+                    const Vec2f smallest = MeasureChild(*knob, box.GetSize());
+                    const float length = std::min(std::max(seen.Length * whole, std::max(smallest.X, smallest.Y)), whole);
+                    const float start = seen.Start * (whole - length);
+
+                    AABB2D place = box;
+                    if (Axis == X)
+                        place = { { box.Min.X + start, box.Min.Y }, { box.Min.X + start + length, box.Max.Y } };
+                    else
+                        place = { { box.Min.X, box.Max.Y - start - length }, { box.Max.X, box.Max.Y - start } };
+                    PlaceChild(*knob, place);
+                }
+            }
+
+            // As on a Slider: the knob stays where it was grabbed, and a press beside it brings its middle
+            bool OnDrag(const Vec2f& place) override {
+                const std::vector<Widget*> knobs = GetShownChildren();
+                if (knobs.empty())
+                    return true;
+
+                const AABB2D& knob = knobs.front()->GetBox();
+                const float mouse = GetFromStart(place), start = GetFromStart(Axis == X ? knob.Min : knob.Max), length = knob.GetSize()[Axis];
+                if (!m_MouseOnKnob)
+                    m_MouseOnKnob = mouse >= start && mouse < start + length ? mouse - start : length * 0.5f;
+
+                const float free = GetBox().GetSize()[Axis] - GetPadding()[Axis] * 2.0f - length;
+                if (free > 0.0f)
+                    m_Area.ScrollToPart(Axis, (mouse - *m_MouseOnKnob) / free);
+
+                return true;
+            }
+
+            void OnDragEnd() override { m_MouseOnKnob.reset(); }
+
+        private:
+            // From the top or from the left, as the area counts
+            float GetFromStart(const Vec2f& place) const {
+                return (Axis == X ? place.X - GetBox().Min.X : GetBox().Max.Y - place.Y) - GetPadding()[Axis];
+            }
+
+            ScrollArea& m_Area;
+            std::optional<float> m_MouseOnKnob;
+        };
+    }
+
+    // Made again when the game has cleared all that is in it
+    void ScrollArea::UpdateParts() {
+        for (int axis : { X, Y }) {
+            if (!FindBar(axis))
+                Add<ScrollBar>(*this, axis);
+            FindBar(axis)->IsShown = ShowsBar && ScrollsAlong(axis);
+        }
+    }
+
+    Widget* ScrollArea::FindBar(int axis) const {
+        for (Widget* child : GetChildren()) {
+            const ScrollBar* bar = dynamic_cast<const ScrollBar*>(child);
+            if (bar && bar->Axis == axis)
+                return child;
+        }
+
+        return nullptr;
+    }
+
+    std::vector<Widget*> ScrollArea::GetInside() const {
+        std::vector<Widget*> inside = GetShownChildren();
+        std::erase_if(inside, [](const Widget* child) { return dynamic_cast<const ScrollBar*>(child) != nullptr; });
+
+        return inside;
+    }
+
+    const AABB2D* ScrollArea::FindCut(const Widget& child) const {
+        return dynamic_cast<const ScrollBar*>(&child) ? nullptr : &m_View;
+    }
+
+    float ScrollArea::GetBarWidth(int axis, const Vec2f& room) const {
+        const Widget* bar = FindBar(axis);
+        return bar && bar->IsShown.Get() ? MeasureChild(*bar, room)[axis == X ? Y : X] : 0.0f;
+    }
+
+    // Each bar takes room from the other direction, so what still fitted there may need one too
+    ScrollArea::Fit ScrollArea::FindFit(const Vec2f& room) const {
+        Fit fit { room, MeasureInside(room) };
+        for (int axis : { Y, X, Y }) {
+            const int across = axis == X ? Y : X;
+            const bool needsBar = fit.Bars[across] == 0.0f && fit.Inside[axis] > fit.View[axis] + s_NearlyFits;
+            if (!needsBar)
+                continue;
+
+            fit.Bars[across] = GetBarWidth(axis, room);
+            fit.View[across] = std::max(room[across] - fit.Bars[across], 0.0f);
+            fit.Inside = MeasureInside(fit.View);
+        }
+
+        return fit;
+    }
+
     // While it measures there is no end in its direction, and nothing to fill. Once that is known, there is
     bool ScrollArea::HasRoomToFill(int axis) const {
         return Panel::HasRoomToFill(axis) && !(m_IsMeasuring && ScrollsAlong(axis));
@@ -33,7 +153,8 @@ namespace Thane {
 
     // In its direction never more than there is room for, or it would stick out and not scroll
     Vec2f ScrollArea::GetContentSize(const Vec2f& room) const {
-        Vec2f content = MeasureInside(room);
+        const Fit fit = FindFit(room);
+        Vec2f content = fit.Inside + fit.Bars;
         for (int axis : { X, Y }) {
             if (ScrollsAlong(axis))
                 content[axis] = std::min(content[axis], room[axis]);
@@ -44,16 +165,38 @@ namespace Thane {
 
     // Right and down count up, from the top left. By whole real pixels, or the lines of a list would come closer and go apart while it moves
     void ScrollArea::PlaceChildren(const AABB2D& box) {
-        m_View = box;
-        m_InsideSize = MeasureInside(box.GetSize());
+        const Fit fit = FindFit(box.GetSize());
+        m_View = PlaceInBox(box, fit.View, Thane::Place::TopLeft);
+        m_InsideSize = fit.Inside;
         ScrollBy({});
+        PlaceBars(fit, box);
 
         const Vec2f moved = MoveToRealPixels({ {}, m_Scrolled }).Max;
         const Vec2f topLeft = { m_View.Min.X - moved.X, m_View.Max.Y + moved.Y };
         PlaceInside({ { topLeft.X, topLeft.Y - m_InsideSize.Y }, { topLeft.X + m_InsideSize.X, topLeft.Y } });
     }
 
-    // True if there was more to see that way
+    // One that isn't needed gets no place, so nobody sees it
+    void ScrollArea::PlaceBars(const Fit& fit, const AABB2D& box) {
+        if (fit.Bars.X > 0.0f)
+            PlaceChild(*FindBar(Y), { { m_View.Max.X, m_View.Min.Y }, { box.Max.X, box.Max.Y } });
+        if (fit.Bars.Y > 0.0f)
+            PlaceChild(*FindBar(X), { box.Min, { m_View.Max.X, m_View.Min.Y } });
+    }
+
+    // Both from 0 to 1. At 1 the start of what is seen is as far as it can go
+    ScrollArea::SeenPart ScrollArea::GetSeenPart(int axis) const {
+        const float view = GetViewSize()[axis], hidden = m_InsideSize[axis] - view;
+        return hidden > s_NearlyFits ? SeenPart { m_Scrolled[axis] / hidden, view / m_InsideSize[axis] } : SeenPart();
+    }
+
+    void ScrollArea::ScrollToPart(int axis, float start) {
+        Vec2f wanted;
+        wanted[axis] = start * (m_InsideSize[axis] - GetViewSize()[axis]) - m_Scrolled[axis];
+        ScrollBy(wanted);
+    }
+
+    // True if there was more to see that way, and not only a rest that rounding has left
     bool ScrollArea::ScrollBy(const Vec2f& uiPixels) {
         const Vec2f before = m_Scrolled, view = m_View.GetSize();
         for (int axis : { X, Y }) {
@@ -61,6 +204,7 @@ namespace Thane {
             m_Scrolled[axis] = std::clamp(m_Scrolled[axis] + uiPixels[axis], 0.0f, most);
         }
 
-        return m_Scrolled != before;
+        const Vec2f moved = m_Scrolled - before;
+        return std::abs(moved.X) > s_NearlyFits || std::abs(moved.Y) > s_NearlyFits;
     }
 }

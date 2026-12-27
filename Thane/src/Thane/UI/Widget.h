@@ -122,6 +122,7 @@ namespace Thane {
         virtual std::string_view GetEngineTypeName() const { return {}; }
 
         virtual bool CanFocus() const { return false; }
+        virtual bool CanPress() const { return CanFocus(); }
         virtual bool KeepsMouse() const { return false; }
         virtual bool IsChosen() const { return false; }
 

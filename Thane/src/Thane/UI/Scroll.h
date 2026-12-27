@@ -9,7 +9,7 @@ namespace Thane {
     public:
         ScrollDirection Direction = ScrollDirection::Vertical;
 
-        Fields( Direction );
+        Fields( Direction, ShowsBar );
 
     protected:
         bool ScrollsAlong(int axis) const override;
