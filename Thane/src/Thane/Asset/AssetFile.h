@@ -15,6 +15,7 @@ namespace Thane {
 
         GUID ID;
         std::string CodeName;
+        std::string SourcePath;
     };
 
     class AssetFile {

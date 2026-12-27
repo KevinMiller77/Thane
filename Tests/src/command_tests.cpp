@@ -58,8 +58,9 @@ TEST_SUITE("Commands") {
         Thane::GUID id = AssetManager::GetAll()[0].Header.ID;
         size_t small = camp.FileSize("Tree");
 
-        camp.UseIcon("icons/thane_64x64.png");
-        REQUIRE(Commands::Reimport("art/Tree", ""));
+        fs::path download = camp.Folder / "Download.png";
+        fs::copy_file(fs::u8path(EngineAssets::Path("icons/thane_64x64.png")), download);
+        REQUIRE(Commands::Reimport("art/Tree", download));
         CHECK(AssetManager::GetAll()[0].Header.ID == id);
         CHECK(camp.FileSize("Tree") > small);
 
@@ -78,13 +79,16 @@ TEST_SUITE("Commands") {
         CHECK(fs::exists(camp.Folder / "assets/plants/Elm.thebble"));
     }
 
-    TEST_CASE("An asset from another computer needs its file named to reimport") {
+    TEST_CASE("Another computer knows only the sources in the raw folder") {
         Camp camp;
-        REQUIRE(Commands::Import("raw/art/Tree.png", ""));
+        fs::copy_file(camp.Folder / "raw/art/Tree.png", camp.Folder / "Download.png");
+        REQUIRE(Commands::Import("Download.png", "art/Tree"));
 
         fs::remove_all(camp.Folder / ".thane");
         CHECK_FALSE(Commands::Reimport("art/Tree", ""));
         CHECK(Commands::Reimport("art/Tree", "raw/art/Tree.png"));
+
+        fs::remove_all(camp.Folder / ".thane");
         CHECK(Commands::Reimport("art/Tree", ""));
     }
 

@@ -125,8 +125,8 @@ namespace Thane {
         return "";
     }
 
-    static bool NeedsGame(const std::string& type) {
-        if (type != ShaderAsset::TypeName)
+    static bool NeedsGame(const ImportedAsset& asset) {
+        if (!asset.NeedsGPU())
             return false;
 
         LOG_ERR("[Tools] Only a running game can import a shader, because compiling it needs the GPU. Give the game an AssetHandle for it\n");
@@ -166,10 +166,13 @@ namespace Thane {
         }
 
         std::string type = FindImportType(file);
-        if (type.empty() || NeedsGame(type) || !OpenProject())
+        if (type.empty())
             return false;
 
         Ref<ImportedAsset> asset = std::dynamic_pointer_cast<ImportedAsset>(AssetTypes::Create(type));
+        if (NeedsGame(*asset) || !OpenProject())
+            return false;
+
         std::string path = to.empty() ? "" : WithExtension(PathInAssets(to), asset->GetExtension());
         asset->SetCodeName((path.empty() ? file : std::filesystem::u8path(path)).stem().u8string());
 
@@ -191,14 +194,14 @@ namespace Thane {
             return false;
         }
 
-        if (NeedsGame(entry->Header.Type))
-            return false;
-
         Ref<ImportedAsset> asset = std::dynamic_pointer_cast<ImportedAsset>(AssetManager::Load(*entry));
         if (!asset) {
             LOG_ERR("[Tools] %s wasn't imported from a file\n", path.c_str());
             return false;
         }
+
+        if (NeedsGame(*asset))
+            return false;
 
         std::filesystem::path file = source.empty() ? AssetManager::GetSource(asset->GetID()) : source;
         if (file.empty()) {

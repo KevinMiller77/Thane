@@ -9,6 +9,7 @@
 #include <Asset/AssetRegistry.h>
 #include <Asset/ImportedAsset.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 
 namespace Thane {
     class AssetManager {
@@ -37,6 +38,9 @@ namespace Thane {
 
         static bool Import(const Ref<ImportedAsset>& asset, const std::filesystem::path& source, const std::string& path = "");
         static std::filesystem::path GetSource(const GUID& id);
+
+    THANE_INTERNAL:
+        static void ImportChangedSources(const std::string& type);
 
     private:
         static Ref<Asset> LoadByName(const std::string& type, const std::string& codeName);

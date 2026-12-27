@@ -1,4 +1,3 @@
-#include <art.h>
 #include <chest.h>
 #include <exit.h>
 #include <fourwilds_common.h>

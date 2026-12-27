@@ -41,12 +41,27 @@ namespace {
         static inline int Imports = 0;
     };
 
+    class LateNote : public Note {
+    public:
+        static constexpr const char* TypeName = "LateNote";
+        const char* GetTypeName() const override { return TypeName; }
+    };
+
+    class GPUNote : public Note {
+    public:
+        static constexpr const char* TypeName = "GPUNote";
+        const char* GetTypeName() const override { return TypeName; }
+
+        bool NeedsGPU() const override { return true; }
+    };
+
     struct Project {
         TempFolder Folder;
 
         Project() {
             AssetTypes::Register<Note>();
             AssetTypes::Register<FileList>();
+            AssetTypes::Register<GPUNote>();
             Write("raw/notes/tree.txt", "oak");
         }
 
@@ -54,6 +69,14 @@ namespace {
 
         void Write(const std::string& path, const std::string& text) { REQUIRE(SaveFile(Folder / path, text)); }
         void Start() { REQUIRE(AssetManager::Open(Folder.Path(), "raw")); }
+
+        template<typename T>
+        GUID Import(const std::string& codeName, const fs::path& source) {
+            Ref<T> note = CreateRef<T>();
+            note->SetCodeName(codeName);
+            REQUIRE(AssetManager::Import(note, source));
+            return note->GetID();
+        }
     };
 }
 
@@ -200,15 +223,68 @@ TEST_SUITE("AssetHandle") {
         std::vector<AssetEntry> assets = AssetManager::GetAll();
         REQUIRE(assets.size() == 1);
         CHECK(assets[0].Path == "notes/Tree.thebble");
+        CHECK(assets[0].Header.SourcePath == "notes/tree.txt");
         CHECK(AssetManager::Load(assets[0]) == tree);
+
+        project.Start();
+        CHECK(fs::equivalent(AssetManager::GetSource(tree->GetID()), project.Folder / "raw/notes/tree.txt"));
+    }
+
+    TEST_CASE("A changed source is imported again without a handle") {
+        Project project;
+        project.Start();
+        GUID id = project.Import<Note>("Tree", project.Folder / "raw/notes/tree.txt");
+
+        SUBCASE("On this computer") {}
+        SUBCASE("On another computer") { fs::remove_all(project.Folder / ".thane"); }
 
         project.Write("raw/notes/tree.txt", "birch");
         project.Start();
-        fs::path source = AssetManager::GetSource(tree->GetID());
-        CHECK(fs::equivalent(source, project.Folder / "raw/notes/tree.txt"));
-        REQUIRE(AssetManager::Import(AssetManager::Load<Note>("Tree"), source));
         CHECK(AssetManager::Load<Note>("Tree")->GetText() == "birch");
-        CHECK(AssetManager::GetAll()[0].Header.ID == tree->GetID());
+        CHECK(AssetManager::GetAll()[0].Header.ID == id);
+    }
+
+    TEST_CASE("An asset without a handle stays when its source is gone") {
+        Project project;
+        project.Start();
+        project.Import<Note>("Tree", project.Folder / "raw/notes/tree.txt");
+
+        fs::remove(project.Folder / "raw/notes/tree.txt");
+        project.Start();
+        CHECK(AssetManager::Load<Note>("Tree")->GetText() == "oak");
+    }
+
+    TEST_CASE("A type the game registers later is imported again then") {
+        Project project;
+        project.Start();
+        project.Import<LateNote>("Tree", project.Folder / "raw/notes/tree.txt");
+
+        project.Write("raw/notes/tree.txt", "birch");
+        project.Start();
+        AssetTypes::Register<LateNote>();
+        CHECK(AssetManager::Load<LateNote>("Tree")->GetText() == "birch");
+    }
+
+    TEST_CASE("An asset that needs the GPU isn't imported when the project opens") {
+        Project project;
+        project.Start();
+        project.Import<GPUNote>("Tree", project.Folder / "raw/notes/tree.txt");
+
+        project.Write("raw/notes/tree.txt", "birch");
+        project.Start();
+        CHECK(AssetManager::Load<GPUNote>("Tree")->GetText() == "oak");
+    }
+
+    TEST_CASE("A handle decides the source, even when its file can't be used") {
+        Project project;
+        project.Start();
+        project.Import<Note>("Tree", project.Folder / "raw/notes/tree.txt");
+
+        project.Write("raw/notes/tree.txt", "birch");
+        project.Write("raw/notes/pine.txt", "! half saved");
+        AssetHandle<Note> tree { "Tree", "notes/pine.txt" };
+        project.Start();
+        CHECK(tree.Load()->GetText() == "oak");
     }
 
     TEST_CASE("A file from outside the project is imported to the chosen place") {
@@ -222,5 +298,18 @@ TEST_SUITE("AssetHandle") {
         REQUIRE(AssetManager::Import(rock, downloads / "rock.txt", "stones/Rock.thebble"));
         CHECK(fs::exists(project.Folder / "assets/stones/Rock.thebble"));
         CHECK(fs::equivalent(AssetManager::GetSource(rock->GetID()), downloads / "rock.txt"));
+    }
+
+    TEST_CASE("A changed file outside the raw folder is left alone") {
+        Project project;
+        project.Start();
+        TempFolder downloads;
+        REQUIRE(SaveFile(downloads / "rock.txt", "flat"));
+        project.Import<Note>("Rock", downloads / "rock.txt");
+        CHECK(AssetManager::GetAll()[0].Header.SourcePath.empty());
+
+        REQUIRE(SaveFile(downloads / "rock.txt", "another download"));
+        project.Start();
+        CHECK(AssetManager::Load<Note>("Rock")->GetText() == "flat");
     }
 }

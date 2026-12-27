@@ -1,5 +1,6 @@
 #include "AssetManager.h"
 
+#include <algorithm>
 #include <optional>
 #include <set>
 #include <unordered_map>
@@ -90,7 +91,7 @@ namespace Thane {
             return false;
         }
 
-        AssetEntry entry { { asset->GetTypeName(), asset->GetTypeVersion(), asset->GetID(), asset->GetCodeName() }, relative.generic_u8string() };
+        AssetEntry entry { { asset->GetTypeName(), asset->GetTypeVersion(), asset->GetID(), asset->GetCodeName(), asset->GetSourcePath() }, relative.generic_u8string() };
 
         const AssetEntry* saved = s_Data.Registry.Find(asset->GetID());
         if (saved && saved->Path != entry.Path) {
@@ -173,9 +174,17 @@ namespace Thane {
         return (IsAssetPath(path) ? path : name).generic_u8string();
     }
 
+    static std::string PathInRawFolder(const std::filesystem::path& source) {
+        std::filesystem::path file = source.lexically_normal();
+        return IsInFolder(file, s_Data.RawFolder) ? file.lexically_relative(s_Data.RawFolder).generic_u8string() : "";
+    }
+
     static bool ImportInto(const Ref<ImportedAsset>& asset, const std::filesystem::path& source, const FileStamp& stamp, std::string path) {
         if (!asset->Import(source))
             return false;
+
+        if (!asset->NeedsGPU())
+            asset->SetSourcePath(PathInRawFolder(source));
 
         if (asset->IsDirty()) {
             if (const AssetEntry* entry = s_Data.Registry.Find(asset->GetID()))
@@ -194,30 +203,28 @@ namespace Thane {
         return true;
     }
 
-    static void ImportIfChanged(const AssetDeclaration& declared) {
-        std::filesystem::path source = s_Data.RawFolder / std::filesystem::u8path(declared.Source);
+    static void ImportIfChanged(const std::string& type, const std::string& codeName, const std::string& sourcePath, const AssetEntry* entry) {
+        std::filesystem::path source = s_Data.RawFolder / std::filesystem::u8path(sourcePath);
         std::optional<FileStamp> stamp = GetStamp(source);
         if (stamp)
-            stamp->Path = declared.Source;
-
-        const AssetEntry* entry = s_Data.Registry.Find(declared.Type, declared.CodeName);
+            stamp->Path = sourcePath;
 
         if (!stamp) {
             if (!entry)
-                LOG_ERR("[Asset] There is no %s called %s, and no %s to import it from\n", declared.Type.c_str(), declared.CodeName.c_str(), source.u8string().c_str());
+                LOG_ERR("[Asset] There is no %s called %s, and no %s to import it from\n", type.c_str(), codeName.c_str(), source.u8string().c_str());
             return;
         }
 
         if (entry && s_Data.Registry.GetSourceStamp(entry->Header.ID) == *stamp)
             return;
 
-        Ref<ImportedAsset> asset = std::dynamic_pointer_cast<ImportedAsset>(entry ? LoadEntry(*entry) : AssetTypes::Create(declared.Type));
+        Ref<ImportedAsset> asset = std::dynamic_pointer_cast<ImportedAsset>(entry ? LoadEntry(*entry) : AssetTypes::Create(type));
         if (!asset) {
             LOG_ERR("[Asset] Couldn't import %s\n", source.u8string().c_str());
             return;
         }
 
-        asset->SetCodeName(declared.CodeName);
+        asset->SetCodeName(codeName);
         ImportInto(asset, source, *stamp, "");
     }
 
@@ -249,10 +256,24 @@ namespace Thane {
 
         for (const AssetDeclaration* declared : AssetDeclaration::GetAll()) {
             if (names.insert({ declared->Type, declared->CodeName }).second)
-                ImportIfChanged(*declared);
+                ImportIfChanged(declared->Type, declared->CodeName, declared->Source, s_Data.Registry.Find(declared->Type, declared->CodeName));
             else
                 LOG_ERR("[Asset] Two handles declare a %s called %s. %s is ignored\n", declared->Type.c_str(), declared->CodeName.c_str(), declared->Source.c_str());
         }
+    }
+
+    static bool IsDeclared(const AssetEntry& entry) {
+        const std::vector<const AssetDeclaration*>& all = AssetDeclaration::GetAll();
+        return std::any_of(all.begin(), all.end(), [&](const AssetDeclaration* declared) {
+            return declared->Type == entry.Header.Type && declared->CodeName == entry.Header.CodeName;
+        });
+    }
+
+    static void ImportSourceIfChanged(const AssetEntry& entry) {
+        const AssetHeader& header = entry.Header;
+        bool isTypeKnown = AssetTypes::Create(header.Type) != nullptr;
+        if (isTypeKnown && !header.SourcePath.empty() && !IsDeclared(entry))
+            ImportIfChanged(header.Type, header.CodeName, header.SourcePath, &entry);
     }
 
     bool AssetManager::Open(const std::filesystem::path& project, const std::filesystem::path& rawFolder, const std::filesystem::path& assetFolder) {
@@ -297,6 +318,8 @@ namespace Thane {
 
         s_Data.Registry.Scan(s_Data.Folder, local / LocalFiles::Index);
         ImportDeclared();
+        for (const AssetEntry& entry : s_Data.Registry.GetAll())
+            ImportSourceIfChanged(entry);
         s_Data.Registry.SaveIndex();
 
         return true;
@@ -424,7 +447,23 @@ namespace Thane {
     }
 
     std::filesystem::path AssetManager::GetSource(const GUID& id) {
-        std::string source = s_Data.Registry.GetSourceStamp(id).Path;
+        const AssetEntry* entry = s_Data.Registry.Find(id);
+        bool isInRawFolder = entry && !entry->Header.SourcePath.empty();
+
+        std::string source = isInRawFolder ? entry->Header.SourcePath : s_Data.Registry.GetSourceStamp(id).Path;
         return source.empty() ? std::filesystem::path() : (s_Data.RawFolder / std::filesystem::u8path(source)).lexically_normal();
+    }
+
+    // A game registers its own types after the project is open
+    void AssetManager::ImportChangedSources(const std::string& type) {
+        if (s_Data.Folder.empty())
+            return;
+
+        for (const AssetEntry& entry : s_Data.Registry.GetAll()) {
+            if (entry.Header.Type == type)
+                ImportSourceIfChanged(entry);
+        }
+
+        s_Data.Registry.SaveIndex();
     }
 }

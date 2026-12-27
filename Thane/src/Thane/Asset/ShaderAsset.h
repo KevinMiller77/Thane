@@ -23,6 +23,7 @@ namespace Thane {
         const char* GetTypeName() const override { return TypeName; }
 
         bool Import(const std::filesystem::path& source) override;
+        bool NeedsGPU() const override { return true; }
 
         static std::string SourcePath(const std::string& source) { return source + Shader::FileExtension(); }
 

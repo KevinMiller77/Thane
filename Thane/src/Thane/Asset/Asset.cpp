@@ -9,6 +9,14 @@ namespace Thane {
         MarkDirty();
     }
 
+    void Asset::SetSourcePath(const std::string& path) {
+        if (path == m_SourcePath)
+            return;
+
+        m_SourcePath = path;
+        MarkDirty();
+    }
+
     std::string Asset::GetCodeNameOrID() const {
         return m_CodeName.empty() ? m_ID.ToString() : m_CodeName;
     }

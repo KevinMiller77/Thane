@@ -19,6 +19,7 @@ namespace Thane {
 
     Str( Id          );
     Str( CodeName    );
+    Str( SourcePath  );
 
     Str( Data        );
 
@@ -106,6 +107,7 @@ namespace Thane {
         header.TypeVersion = root[Str::TypeVersion].as<uint32_t>();
         header.ID = GUID::FromString(root[Str::Id].as<std::string>());
         header.CodeName = ReadText(root[Str::CodeName]);
+        header.SourcePath = ReadText(root[Str::SourcePath]);
 
         if (!header.ID.IsValid()) {
             LogError(path, "has a broken ID");
@@ -146,6 +148,8 @@ namespace Thane {
         root[Str::Id] = asset.GetID().ToString();
         if (!asset.GetCodeName().empty())
             root[Str::CodeName] = asset.GetCodeName();
+        if (!asset.GetSourcePath().empty())
+            root[Str::SourcePath] = asset.GetSourcePath();
         root[Str::TypeVersion] = asset.GetTypeVersion();
         root[Str::Data] = data;
 
@@ -192,6 +196,7 @@ namespace Thane {
 
             asset->m_ID = header->ID;
             asset->m_CodeName = header->CodeName;
+            asset->m_SourcePath = header->SourcePath;
             asset->m_Dirty = false;
 
             return asset;

@@ -42,6 +42,9 @@ namespace Thane {
         void SetCodeName(const std::string& name);
         std::string GetCodeNameOrID() const;
 
+        const std::string& GetSourcePath() const { return m_SourcePath; }
+        void SetSourcePath(const std::string& path);
+
         const std::filesystem::path& GetFilePath() const { return m_FilePath; }
 
         bool IsDirty() const { return m_Dirty; }
@@ -50,6 +53,7 @@ namespace Thane {
     private:
         GUID m_ID = GUID::Generate();
         std::string m_CodeName;
+        std::string m_SourcePath;
         std::filesystem::path m_FilePath;
         bool m_Dirty = true;
 
