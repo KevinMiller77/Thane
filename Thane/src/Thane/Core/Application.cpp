@@ -25,6 +25,8 @@
 #include <Storage/SavedNames.h>
 #include <Storage/Saves.h>
 #include <Storage/Storage.h>
+#include <Text/ComputerLanguage.h>
+#include <Text/Languages.h>
 #include <Utils/FileIO.h>
 
 namespace Thane {
@@ -128,6 +130,7 @@ namespace Thane {
         CollisionTags::Use(project.Collision);
         InputSettings::Use(project.Input);
         UISettings::Use(project.UI);
+        Languages::Use(project.Languages, GetComputerLanguage());
         Font::UseFallbacks(project.FallbackFonts);
         Font::UseSettings(project.FontAtlasSize, project.FontSharpness);
 

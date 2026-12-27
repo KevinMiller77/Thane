@@ -75,6 +75,7 @@ namespace Private
         _NS_PRIVATE_DEF_CLS(NSDate);
         _NS_PRIVATE_DEF_CLS(NSDictionary);
         _NS_PRIVATE_DEF_CLS(NSError);
+        _NS_PRIVATE_DEF_CLS(NSLocale);
         _NS_PRIVATE_DEF_CLS(NSNumber);
         _NS_PRIVATE_DEF_CLS(NSObject);
         _NS_PRIVATE_DEF_CLS(NSProcessInfo);
@@ -394,6 +395,8 @@ namespace Private
             "physicalMemory");
         _NS_PRIVATE_DEF_SEL(pointerValue,
             "pointerValue");
+        _NS_PRIVATE_DEF_SEL(preferredLanguages,
+            "preferredLanguages");
         _NS_PRIVATE_DEF_SEL(preflightAndReturnError_,
             "preflightAndReturnError:");
         _NS_PRIVATE_DEF_SEL(privateFrameworksPath,

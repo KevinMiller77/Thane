@@ -37,6 +37,11 @@ namespace Thane {
     Str( Input       );
     Str( UI          );
 
+    Str( Languages    );
+    Str( Code         );
+    Str( DecimalPoint );
+    Str( Thousands    );
+
     Str( FallbackFonts );
     Str( FontAtlasSize );
     Str( FontSharpness );
@@ -74,8 +79,9 @@ namespace Thane {
         Str::StartScene,   Str::StartSave,
         Str::PlayerFolder, Str::ActionSets,
         Str::Collision,    Str::Input,
-        Str::UI,           Str::FallbackFonts,
-        Str::FontAtlasSize, Str::FontSharpness
+        Str::UI,           Str::Languages,
+        Str::FallbackFonts, Str::FontAtlasSize,
+        Str::FontSharpness
     };
 
     static const std::pair<const char*, CollisionAnswer> s_AnswerKeys[] = {
@@ -92,6 +98,8 @@ namespace Thane {
     LogStr( NotTrueFalse,  " must be true or false" );
     LogStr( NotTwoNumbers, " must be two whole numbers" );
     LogStr( NotAList,      " must be a list of IDs" );
+    LogStr( NotLanguages,  " must be a list, such as - { Code: en, Name: English }" );
+    LogStr( NotYet,        " can't be set yet" );
     LogStr( EmptyID,       " has an empty ID, which isn't saved" );
     LogStr( PlayersChoice, " is the player's, so the game sets it in code and not in the project" );
     LogStr( Missing,       " is missing" );
@@ -394,6 +402,47 @@ namespace Thane {
         return settings;
     }
 
+    static YAML::Node SaveLanguages(const std::vector<Language>& languages) {
+        YAML::Node saved;
+        for (const Language& language : languages) {
+            YAML::Node entry;
+            entry.SetStyle(YAML::EmitterStyle::Flow);
+            entry[Str::Code] = language.Code;
+            entry[Str::Name] = language.Name;
+
+            saved.push_back(entry);
+        }
+
+        return saved;
+    }
+
+    static std::vector<Language> LoadLanguages(const YAML::Node& saved) {
+        if (IsMissing(saved))
+            return {};
+        if (!saved.IsSequence())
+            throw YAML::RepresentationException(saved.Mark(), std::string(Str::Languages) + LogStr::NotLanguages);
+
+        std::vector<Language> languages;
+        for (const YAML::Node& entry : saved) {
+            if (!entry.IsMap())
+                throw YAML::RepresentationException(entry.Mark(), std::string(Str::Languages) + LogStr::NotLanguages);
+
+            for (const char* key : { Str::DecimalPoint, Str::Thousands }) {
+                if (entry[key])
+                    throw YAML::RepresentationException(entry[key].Mark(), key + std::string(LogStr::NotYet));
+            }
+
+            CheckKeysAreKnown(entry, { Str::Code, Str::Name });
+            languages.push_back({ ReadTextOrThrow(entry[Str::Code]), ReadTextOrThrow(entry[Str::Name]) });
+
+            const std::vector<std::string> problems = Languages::FindProblems(languages);
+            if (!problems.empty())
+                throw YAML::RepresentationException(entry.Mark(), problems.front());
+        }
+
+        return languages;
+    }
+
     // An empty ID is left out, because the project couldn't be loaded with it.
     static void SaveIDs(const std::filesystem::path& file, YAML::Node& root, const char* key, const std::vector<GUID>& ids) {
         for (const GUID& id : ids) {
@@ -441,7 +490,7 @@ namespace Thane {
 
     static std::vector<std::string> FindProblems(const ProjectSettings& project) {
         std::vector<std::string> problems = project.Input.FindProblems();
-        for (const std::vector<std::string>& more : { project.UI.FindProblems(), Font::FindProblems(project.FontAtlasSize, project.FontSharpness) })
+        for (const std::vector<std::string>& more : { project.UI.FindProblems(), Languages::FindProblems(project.Languages), Font::FindProblems(project.FontAtlasSize, project.FontSharpness) })
             problems.insert(problems.end(), more.begin(), more.end());
 
         return problems;
@@ -496,6 +545,9 @@ namespace Thane {
         YAML::Node ui = SaveUISettings(UI);
         if (!ui.IsNull())
             root[Str::UI] = ui;
+
+        if (!Languages.empty())
+            root[Str::Languages] = SaveLanguages(Languages);
 
         SaveIDs(file, root, Str::FallbackFonts, FallbackFonts);
 
@@ -553,6 +605,7 @@ namespace Thane {
             if (root[Str::UI])
                 project.UI = LoadUISettings(root[Str::UI]);
 
+            project.Languages = LoadLanguages(root[Str::Languages]);
             project.FallbackFonts = LoadFallbackFonts(root[Str::FallbackFonts]);
             LoadFontSettings(root, project);
 

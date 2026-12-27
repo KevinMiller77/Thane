@@ -10,6 +10,7 @@
 #include <Math/Math.h>
 #include <Physics/CollisionTags.h>
 #include <Scene/SceneFunction.h>
+#include <Text/Languages.h>
 #include <UI/UISettings.h>
 #include <Utils/GUID.h>
 
@@ -38,6 +39,8 @@ namespace Thane {
         CollisionTags Collision;
         InputSettings Input;
         UISettings UI;
+
+        std::vector<Language> Languages;
 
         std::vector<GUID> FallbackFonts;
         int FontAtlasSize = Font::UsualAtlasSize;

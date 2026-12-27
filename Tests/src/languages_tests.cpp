@@ -1,9 +1,12 @@
 #include <doctest/doctest.h>
 
+#include <cstdlib>
+#include <map>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include <Text/ComputerLanguage.h>
 #include <Thane.h>
 
 #include "error_log.h"
@@ -70,6 +73,51 @@ TEST_SUITE("Languages") {
         }
         Languages::Use({}, "");
     }
+
+    TEST_CASE("The name of a locale becomes the code of a language") {
+        const std::pair<const char*, const char*> locales[] = {
+            { "pt_BR.UTF-8", "pt-BR" }, { "de_DE@euro", "de-DE" }, { "zh_TW", "zh-TW" }, { "fr", "fr" }, { "C.UTF-8", "C" }, { "", "" }
+        };
+        for (const auto& [locale, code] : locales)
+            CHECK(ConvertLocaleToCode(locale) == code);
+
+        UsedLanguages used(ConvertLocaleToCode("C.UTF-8"));
+        CHECK(Languages::GetCurrent().Code == "en");
+    }
+
+#ifdef THN_PLATFORM_LINUX
+    TEST_CASE("The first locale that isn't empty counts") {
+        const char* variables[] = { "LC_ALL", "LC_MESSAGES", "LANG" };
+        std::map<std::string, std::string> before;
+        for (const char* variable : variables) {
+            if (const char* value = std::getenv(variable))
+                before[variable] = value;
+        }
+
+        setenv("LC_ALL", "de_DE.UTF-8", 1);
+        setenv("LC_MESSAGES", "pt_BR.UTF-8", 1);
+        setenv("LANG", "fr_FR.UTF-8", 1);
+        CHECK(GetComputerLanguage() == "de-DE");
+        setenv("LC_ALL", "", 1);
+        CHECK(GetComputerLanguage() == "pt-BR");
+        unsetenv("LC_MESSAGES");
+        CHECK(GetComputerLanguage() == "fr-FR");
+        unsetenv("LANG");
+        CHECK(GetComputerLanguage().empty());
+
+        for (const char* variable : variables) {
+            unsetenv(variable);
+            if (before.count(variable) > 0)
+                setenv(variable, before[variable].c_str(), 1);
+        }
+    }
+#else
+    TEST_CASE("The computer says its language as a code") {
+        const std::string code = GetComputerLanguage();
+        CAPTURE(code);
+        CHECK(Languages::FindProblems({ { code, "Computer" } }).empty());
+    }
+#endif
 
     TEST_CASE("The game sets another one, and whoever listens hears it once") {
         UsedLanguages used("en");

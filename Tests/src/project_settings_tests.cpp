@@ -6,6 +6,7 @@
 
 #include "error_log.h"
 #include "temp_folder.h"
+#include "warning_log.h"
 
 using namespace Thane;
 
@@ -410,6 +411,60 @@ TEST_SUITE("ProjectSettings") {
             CHECK_FALSE(Loads(folder, s_UIStart + text));
             REQUIRE(log.Errors.size() == 1);
             CHECK(log.Errors[0].find(named) != std::string::npos);
+        }
+    }
+
+    TEST_CASE("The languages come back from the file, the main one first") {
+        TempFolder folder;
+        ProjectSettings camp;
+        camp.Name = Str::Camp;
+        camp.RawFolder = s_Raw;
+        camp.Languages = { { "no", "Norsk" }, { "pt-BR", "Português (Brasil)" } };
+        REQUIRE(camp.Save(folder / s_File));
+
+        WarningLog warnings;
+        CHECK(ProjectSettings::Load(folder / s_File).value().Languages == camp.Languages);
+        CHECK(warnings.Warnings.empty());
+
+        std::string text;
+        REQUIRE(LoadFile(folder / s_File, text));
+        CHECK(text.find("- {Code: no, Name: Norsk}") != std::string::npos);
+
+        camp.Languages.push_back({ "NO", "Norsk" });
+        ErrorLog log;
+        CHECK_FALSE(camp.Save(folder / s_File));
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("NO is there twice") != std::string::npos);
+
+        camp.Languages.clear();
+        REQUIRE(camp.Save(folder / s_File));
+        REQUIRE(LoadFile(folder / s_File, text));
+        CHECK(text.find("Languages") == std::string::npos);
+        CHECK(ProjectSettings::Load(folder / s_File).value().Languages.empty());
+    }
+
+    TEST_CASE("Mistakes in the languages are refused, and the error names the line") {
+        TempFolder folder;
+        const std::string start = "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\nLanguages:";
+        CHECK(Loads(folder, start + "\n"));
+
+        const std::pair<const char*, const char*> mistakes[] = {
+            { " en", "must be a list, such as - { Code: en, Name: English } (line 5)" },
+            { "\n  - en", "must be a list, such as - { Code: en, Name: English } (line 6)" },
+            { "\n  - { Code: en, Name: English }\n  - { Code: de }", "de needs a Name, for the menu where the player chooses (line 7)" },
+            { "\n  - { Name: English }", "a language needs a Code, such as en or pt-BR (line 6)" },
+            { "\n  - { Code: [en], Name: English }", "this must be one name (line 6)" },
+            { "\n  - { Cod: en, Name: English }", "Cod isn't known here. Did you mean Code (line 6)" },
+            { "\n  - { Code: de, Name: Deutsch, DecimalPoint: \",\" }", "DecimalPoint can't be set yet (line 6)" },
+            { "\n  - { Code: de, Name: Deutsch, Thousands: . }", "Thousands can't be set yet (line 6)" },
+            { "\n  - { Code: en, Name: English }\n  - { Code: en, Name: Again }", "en is there twice (line 7)" }
+        };
+        for (const auto& [languages, problem] : mistakes) {
+            CAPTURE(problem);
+            ErrorLog log;
+            CHECK_FALSE(Loads(folder, start + languages + "\n"));
+            REQUIRE(log.Errors.size() == 1);
+            CHECK(log.Errors[0].find(problem) != std::string::npos);
         }
     }
 
