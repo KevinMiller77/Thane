@@ -13,7 +13,7 @@ namespace Thane {
 
     enum class TextAlign { Left, Center, Right };
 
-    enum class TextOverflow { Grow, Dots };
+    enum class TextOverflow { Grow, Dots, Shrink };
 
     struct TextParams
     {
@@ -25,6 +25,7 @@ namespace Thane {
         uint32_t MaxLines = 0;
 
         TextOverflow Overflow = TextOverflow::Grow;
+        float MinSize = 0.0f;
 
         Vec4f Color = { 1.0f, 1.0f, 1.0f, 1.0f };
         bool RichText = false;
@@ -57,6 +58,7 @@ namespace Thane {
         std::vector<PlacedPrompt> Prompts;
 
         AABB2D Bounds;
+        float LetterSize = 1.0f;
     };
 
     TextLayout LayoutText(const std::string& text, const Font& font, const TextParams& params);

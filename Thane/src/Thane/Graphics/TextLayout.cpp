@@ -52,6 +52,7 @@ namespace Thane {
     }
 
     static constexpr float s_RoundingTolerance = 0.0001f;
+    static constexpr int s_SizeSearchSteps = 16;
     static constexpr int s_DotCount = 3;
 
     static bool IsPlainSpace(const TextChar& letter)
@@ -147,6 +148,62 @@ namespace Thane {
             lines.pop_back();
 
         return lines;
+    }
+
+    static bool FitsInLimits(const std::vector<TextChar>& chars, const Font& font, const TextParams& params)
+    {
+        std::vector<TextLine> lines = BreakLinesWithoutBlankEnd(chars, font, params);
+        if (CountFittingLines(chars, lines, font, params) < lines.size())
+            return false;
+
+        return std::none_of(lines.begin(), lines.end(), [&](const TextLine& line) { return IsAboveLimit(line.Width, params.MaxWidth); });
+    }
+
+    // No size helps against more line breaks in the text than MaxLines. So only what can be shown is measured, with its dots.
+    static std::vector<TextChar> CutAtMaxLines(const std::vector<TextChar>& chars, const TextParams& params)
+    {
+        size_t end = 0;
+        for (uint32_t breaks = 0; end < chars.size(); end++) {
+            if (chars[end].C == '\n' && ++breaks == params.MaxLines)
+                break;
+        }
+
+        bool isRestBlank = std::all_of(chars.begin() + end, chars.end(), [](const TextChar& letter) { return letter.C == '\n' || IsPlainSpace(letter); });
+        if (isRestBlank)
+            return chars;
+
+        while (end > 0 && IsPlainSpace(chars[end - 1]))
+            end--;
+
+        std::vector<TextChar> shown(chars.begin(), chars.begin() + end);
+        shown.insert(shown.end(), s_DotCount, { '.', params.Color, false });
+
+        return shown;
+    }
+
+    // The largest size that fits, or MinSize if none does.
+    static float FindFittingSize(const std::vector<TextChar>& chars, const Font& font, const TextParams& params)
+    {
+        std::vector<TextChar> shown = CutAtMaxLines(chars, params);
+        if (FitsInLimits(shown, font, params))
+            return params.Size;
+
+        TextParams tried = params;
+        tried.MaxWidth /= 1.0f + s_RoundingTolerance;
+        tried.MaxHeight /= 1.0f + s_RoundingTolerance;
+
+        float fitting = std::max(std::min(params.MinSize, params.Size), 0.0f);
+        float tooLarge = params.Size;
+
+        for (int i = 0; i < s_SizeSearchSteps; i++) {
+            tried.Size = (fitting + tooLarge) * 0.5f;
+            if (FitsInLimits(shown, font, tried))
+                fitting = tried.Size;
+            else
+                tooLarge = tried.Size;
+        }
+
+        return fitting;
     }
 
     static float MeasureDots(int count, char previous, const Font& font, const TextParams& params)
@@ -373,8 +430,10 @@ namespace Thane {
         return 0.0f;
     }
 
-    TextLayout LayoutText(const std::string& text, const Font& font, const TextParams& params)
+    TextLayout LayoutText(const std::string& text, const Font& font, const TextParams& wanted)
     {
+        TextParams params = wanted;
+
         std::vector<TextChar> chars;
         if (params.RichText) {
             chars = ParseRichText(text, params);
@@ -384,9 +443,13 @@ namespace Thane {
                 chars.push_back({ c, params.Color, false });
         }
 
+        if (params.Overflow == TextOverflow::Shrink)
+            params.Size = FindFittingSize(chars, font, params);
+
         std::vector<TextLine> lines = params.Overflow == TextOverflow::Grow ? BreakLines(chars, font, params) : BreakLinesWithDots(chars, font, params);
 
         TextLayout layout;
+        layout.LetterSize = params.Size;
 
         for (size_t line = 0; line < lines.size(); line++) {
             const TextLine& current = lines[line];

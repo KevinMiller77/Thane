@@ -340,9 +340,10 @@ namespace Thane{
 		SetMaterial(s_2DData.TextMaterial);
 
 		Quat turn(rotation);
-		float size = params.Size;
 
 		TextLayout layout = LayoutText(text, *font, params);
+		float size = layout.LetterSize;
+
 		for (const PlacedGlyph& placed : layout.Glyphs)
 		{
 			const Glyph& glyph = *placed.Glyph;

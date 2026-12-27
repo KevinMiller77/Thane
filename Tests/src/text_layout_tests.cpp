@@ -85,6 +85,7 @@ TEST_SUITE("Text layout") {
         Page page;
         page.Params.MaxLines = 1;
         CHECK(page.GetWords("one\ntwo") == "onetwo");
+        CHECK(page.Lay("one\ntwo").LetterSize == 1.0f);
     }
 
     TEST_CASE("Dots take the place of the lines that are too many") {
@@ -123,6 +124,63 @@ TEST_SUITE("Text layout") {
         CHECK(glyphs[4].Color == glyphs[1].Color);
     }
 
+    TEST_CASE("Shrinking stops at the largest size that fits") {
+        Page page(TextOverflow::Shrink, 1, 15.0f);
+        page.Params.Size = 10.0f;
+
+        CHECK(page.Lay("{Key.E}").LetterSize == 10.0f);
+
+        TextLayout layout = page.Lay("{Key.E} {Key.Q}");
+        CHECK(layout.LetterSize == doctest::Approx(7.5f).epsilon(0.001));
+        CHECK(layout.Bounds.GetSize().X <= 15.0f);
+        CHECK(layout.Prompts.size() == 2);
+        CHECK(layout.Glyphs.size() == 1);
+
+        page.Params.MaxLines = 2;
+        CHECK(page.Lay("{Key.E} {Key.Q}").LetterSize == 10.0f);
+    }
+
+    TEST_CASE("What is too long at the smallest size gets dots") {
+        Page page(TextOverflow::Shrink, 1, 15.0f);
+        page.Params.Size = 10.0f;
+        page.Params.MinSize = 8.0f;
+
+        TextLayout layout = page.Lay("{Key.E} {Key.Q}");
+        CHECK(layout.LetterSize == 8.0f);
+        CHECK(layout.Prompts.size() == 1);
+        CHECK(layout.Glyphs.size() == 3);
+
+        page.Params.MinSize = 20.0f;
+        CHECK(page.Lay("{Key.E} {Key.Q}").LetterSize == 10.0f);
+    }
+
+    TEST_CASE("A text with too many line breaks doesn't shrink, because no size helps") {
+        Page page(TextOverflow::Shrink, 1);
+
+        CHECK(page.Lay("one\ntwo").LetterSize == 1.0f);
+        CHECK(page.GetWords("one\ntwo") == "one...");
+    }
+
+    TEST_CASE("A single word that is too wide shrinks too") {
+        Page page(TextOverflow::Shrink, 0, 15.0f);
+        page.Params.Size = 20.0f;
+
+        for (uint32_t maxLines : { 0, 1 }) {
+            page.Params.MaxLines = maxLines;
+            CHECK(page.Lay("{Key.E}").LetterSize == doctest::Approx(15.0f).epsilon(0.001));
+            CHECK(page.CountPictures("{Key.E}") == 1);
+        }
+    }
+
+    TEST_CASE("With too many line breaks, it shrinks until the lines that are shown fit") {
+        Page page(TextOverflow::Shrink, 1, 15.0f);
+        page.Params.Size = 20.0f;
+
+        CHECK(page.Lay("{Key.E}\nx").LetterSize == doctest::Approx(15.0f).epsilon(0.001));
+        CHECK(page.CountPictures("{Key.E}\nx") == 1);
+        CHECK(page.GetWords("{Key.E}\nx") == "...");
+    }
+
     TEST_CASE("As many lines as fit in the height are shown") {
         Page page(TextOverflow::Dots);
         page.Params.Size = 10.0f;
@@ -151,6 +209,19 @@ TEST_SUITE("Text layout") {
 
         page.Params.MaxHeight = 2.5f;
         CHECK(page.GetWords("{Key.E}\ntwo") == "two");
+    }
+
+    TEST_CASE("Smaller letters have room for more lines in the same height") {
+        Page page(TextOverflow::Shrink);
+        page.Params.Size = 10.0f;
+        page.Params.MaxHeight = 25.0f;
+
+        CHECK(page.Lay("one\ntwo").LetterSize == 10.0f);
+        CHECK(page.Lay("one\ntwo\nthree\nfour\nfive").LetterSize == doctest::Approx(5.0f).epsilon(0.001));
+        CHECK(page.GetWords("one\ntwo\nthree") == "onetwothree");
+
+        page.Params.MinSize = 9.0f;
+        CHECK(page.GetWords("one\ntwo\nthree") == "onetwo...");
     }
 }
 
@@ -256,6 +327,21 @@ TEST_SUITE("Text layout on the Mac") {
         CHECK(page.Lay("a Donaudampfschifffahrt b").Bounds.GetSize().X <= 3.0f);
     }
 
+    TEST_CASE("Shrunk letters fill the lines they may have") {
+        PageWithLetters page(TextOverflow::Shrink, 2, 100.0f);
+        page.Params.Size = 20.0f;
+
+        std::string text = "A longer text that needs more than two lines";
+        TextLayout layout = page.Lay(text);
+        CHECK(layout.LetterSize < 20.0f);
+        CHECK(layout.Bounds.GetSize().X <= 100.0f);
+        CHECK(page.GetWords(text).find("...") == std::string::npos);
+
+        page.Params.Size = layout.LetterSize * 1.01f;
+        page.Params.Overflow = TextOverflow::Dots;
+        CHECK(page.GetWords(text).find("...") != std::string::npos);
+    }
+
     TEST_CASE("Only as many dots as fit") {
         PageWithLetters page(TextOverflow::Dots, 1);
         float dot = page.Measure(".");
@@ -264,6 +350,25 @@ TEST_SUITE("Text layout on the Mac") {
             page.Params.MaxWidth = dot * (dots + 0.5f);
             CHECK(page.GetWords("W\nW") == std::string(dots, '.'));
             CHECK(page.Lay("W\nW").Bounds.GetSize().X <= page.Params.MaxWidth);
+        }
+    }
+
+    TEST_CASE("Text that shrinks fits its box and keeps all letters") {
+        PageWithLetters page(TextOverflow::Shrink);
+        const std::string text = "Some words that go on, and AV fill a few lines";
+
+        for (float width = 23.4567f; width < 300.0f; width += 3.3333f) {
+            page.Params.Size = 30.0f;
+            page.Params.MaxWidth = width;
+            page.Params.MaxHeight = 47.1234f;
+
+            CHECK(page.GetWords(text).find("...") == std::string::npos);
+            CHECK(page.Lay(text).Bounds.GetSize().X <= width);
+            CHECK(page.Lay(text).Bounds.GetSize().Y <= page.Params.MaxHeight);
+
+            page.Params.MaxLines = 1;
+            CHECK(page.GetWords("Donaudampf AV\nx") == "Donaudampf AV...");
+            page.Params.MaxLines = 0;
         }
     }
 }
