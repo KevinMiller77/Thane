@@ -13,6 +13,8 @@
 #include "Panel.h"
 
 namespace Thane {
+    class NativeScript;
+
     class Screen : public Panel {
     public:
         AssetRef<UIStyle> Style;
@@ -65,6 +67,8 @@ namespace Thane {
         void UpdateLooks();
         void CheckLookName(const Widget& widget, std::vector<Ref<UIStyle>> styles);
 
+        const NativeScript* m_Script = nullptr;
+
         std::vector<uint64_t> m_StyleRevisions;
         uint64_t m_StyleChanges = 1;
         std::set<std::string> m_ReportedLooks;
@@ -73,6 +77,7 @@ namespace Thane {
         std::vector<Scope<Widget>> m_StandIns;
         std::set<std::pair<std::string, std::string>> m_ReportedNames;
 
+        friend class ScreenList;
         friend class Widget;
     };
 }

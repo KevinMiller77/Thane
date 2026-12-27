@@ -379,9 +379,11 @@ namespace Thane {
     void Application::UpdateScreens(float ts, const Vec2f& windowInPoints, float realPixelsPerPoint)
     {
         THN_PROFILE_FUNCTION();
+        Scenes::UpdateScreens(ts);
         AppStates::UpdateScreens(ts);
 
         const Vec2f windowInRealPixels = windowInPoints * realPixelsPerPoint;
+        Scenes::LayOutScreens(windowInRealPixels);
         AppStates::LayOutScreens(windowInRealPixels);
     }
 

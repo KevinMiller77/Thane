@@ -17,6 +17,7 @@
 #include "ScriptOwners.h"
 
 namespace Thane {
+	class Screen;
 
 	class NativeScript
 	{
@@ -98,6 +99,9 @@ namespace Thane {
 		TimeHandle Follow(const Entity& entity, const Entity& target, const FollowOptions& options);
 
 		Sequence StartSequence(const SequenceOptions& options = {});
+
+		Screen& AddScreen(const std::string& name = {});
+
 	private:
 		template<typename Function>
 		static auto GetMethod(Function function)
@@ -141,6 +145,7 @@ namespace Thane {
 		std::string_view m_TypeName;
 		std::vector<Listener> m_Listeners;
 		Ref<ScriptOwner> m_AsOwner;
+		Ref<Screen> m_ScreenNotShown;
 		bool m_IsCreated = false;
 		bool m_IsRemoved = false;
 

@@ -7,6 +7,7 @@
 #include <Math/Math.h>
 
 namespace Thane {
+    class NativeScript;
     class Screen;
 
     class ScreenList {
@@ -16,8 +17,11 @@ namespace Thane {
         ScreenList(const ScreenList&) = delete;
         ScreenList& operator=(const ScreenList&) = delete;
 
-        Screen& Add(const std::string& name);
+        Screen& Add(const std::string& name, const NativeScript* script = nullptr);
         Screen& AddNotShown(const std::string& name);
+
+        void CloseThoseOf(const NativeScript& script);
+        void DeleteClosed();
         void Clear();
 
         void Update(float seconds, float appSeconds, bool standsStill);
@@ -27,8 +31,6 @@ namespace Thane {
         std::vector<Ref<Screen>> GetFromBack() const;
 
     private:
-        void DeleteClosed();
-
         std::vector<Ref<Screen>> m_Screens;
         std::vector<Ref<Screen>> m_NotShown;
 

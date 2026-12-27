@@ -14,13 +14,14 @@
 namespace Thane {
     Str( Screen );
 
-    Screen& ScreenList::Add(const std::string& name) {
+    Screen& ScreenList::Add(const std::string& name, const NativeScript* script) {
         UsedNames used;
         for (const Ref<Screen>& other : GetFromBack())
             used.Add(other->GetName());
 
         const Ref<Screen> added = CreateRef<Screen>();
         added->SetName(used.FindFree(name, Str::Screen));
+        added->m_Script = script;
         m_Screens.push_back(added);
 
         return *added;
@@ -32,6 +33,13 @@ namespace Thane {
         m_NotShown.back()->SetName(name);
 
         return *m_NotShown.back();
+    }
+
+    void ScreenList::CloseThoseOf(const NativeScript& script) {
+        for (const Ref<Screen>& screen : m_Screens) {
+            if (screen->m_Script == &script)
+                screen->Close();
+        }
     }
 
     // Out of the list first, because the destructor of a widget may add more. Closed too, because one of them may be asking a function right now

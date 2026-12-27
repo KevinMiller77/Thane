@@ -4,6 +4,7 @@
 
 #include <Core/ThaneCommon.h>
 #include <Motion/SequenceTask.h>
+#include <UI/Screen.h>
 #include <Utils/Logging.h>
 
 #include "RunningScript.h"
@@ -144,6 +145,22 @@ namespace Thane {
         }
 
         LOG_WRN("[Scripts] %s has more than %zu timers that are running. Does it start one in every OnUpdate? An Every is started once, such as in OnCreate\n", GetFullName().c_str(), s_MostTimers);
+    }
+
+    // Goes with the script. After a mistake the game gets one that isn't shown, so it can still fill it
+    Screen& NativeScript::AddScreen(const std::string& name) {
+        Scene* scene = GetScene();
+        if (!scene)
+            LOG_ERR("[Scripts] %s calls AddScreen in its constructor, where it has no scene yet, so the screen isn't shown. Use OnCreate\n", RunningScript::FindUnreadyScript().c_str());
+        else if (!m_IsRemoved)
+            return scene->m_Screens.Add(name, this);
+        else if (scene->m_Playing)
+            LOG_ERR("[Scripts] %s calls AddScreen when it is already removed. The screen would go with the script at once, so it isn't shown. Use GetScene()->AddScreen( ... )\n", GetFullName().c_str());
+
+        if (!m_ScreenNotShown)
+            m_ScreenNotShown = CreateRef<Screen>();
+
+        return *m_ScreenNotShown;
     }
 
     void NativeScript::RunSafely(const std::function<void()>& run) {

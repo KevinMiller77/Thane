@@ -21,6 +21,7 @@
 #include <Motion/FieldAnimations.h>
 #include <Motion/SpeedChanges.h>
 #include <Motion/TimedCalls.h>
+#include <UI/ScreenList.h>
 #include <Utils/UsedNames.h>
 
 
@@ -87,6 +88,8 @@ namespace Thane{
 
         Sequence StartSequence(const SequenceOptions& options = {});
 
+        Screen& AddScreen(const std::string& name = {}) { return m_Screens.Add(name); }
+
         void OnFixedUpdateRuntime(float dt);
         void OnUpdateRuntime(float appSeconds);
         void OnDrawRuntime();
@@ -124,6 +127,7 @@ namespace Thane{
         const Ref<FieldAnimations>& GetFieldAnimations() const { return m_FieldAnimations; }
         EntityMoves& GetEntityMoves() { return *m_EntityMoves; }
         const EntitySpeeds& GetEntitySpeeds() const { return m_EntitySpeeds; }
+        ScreenList& GetScreens() { return m_Screens; }
 
     private:
         using ScriptsByStart = std::map<uint64_t, NativeScript*>;
@@ -149,6 +153,9 @@ namespace Thane{
         bool RunNextStep();
         void WarnTooFastForPhysics(bool isTooFast, uint32 maxSteps);
         void WarnThatStepsIgnoreSpeed();
+
+        void UpdateScreens(float appSeconds);
+        void WarnThatScreensAreNotShown();
 
         std::vector<Entity> RememberEntities(const std::string& name);
         void StoreEntities();
@@ -219,6 +226,9 @@ namespace Thane{
         uint32 m_FramesTooFast = 0;
         bool m_HasWarnedAboutSpeed = false;
         bool m_HasWarnedAboutLayerSteps = false;
+
+        ScreenList m_Screens;
+        bool m_HasWarnedAboutScreens = false;
 
         bool m_HasNewScripts = false;
         uint64_t m_LastStartOrder = 0;

@@ -53,6 +53,8 @@ namespace Thane {
         static bool RunNextStep();
         static void OnUpdate(float ts);
 
+        static void UpdateScreens(float ts);
+        static void LayOutScreens(const Vec2f& windowInRealPixels);
         static void Draw();
         static void DrawTransition();
 

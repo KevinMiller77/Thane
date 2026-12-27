@@ -427,9 +427,22 @@ namespace Thane {
         return s_Scenes.IsPaused;
     }
 
-    void Scenes::Draw() {
+    void Scenes::UpdateScreens(float ts) {
         if (s_Scenes.Current)
-            s_Scenes.Current->OnDrawRuntime();
+            s_Scenes.Current->UpdateScreens(ts);
+    }
+
+    void Scenes::LayOutScreens(const Vec2f& windowInRealPixels) {
+        if (s_Scenes.Current)
+            s_Scenes.Current->m_Screens.LayOut(windowInRealPixels);
+    }
+
+    void Scenes::Draw() {
+        if (!s_Scenes.Current)
+            return;
+
+        s_Scenes.Current->OnDrawRuntime();
+        s_Scenes.Current->m_Screens.Draw();
     }
 
     void Scenes::DrawTransition() {

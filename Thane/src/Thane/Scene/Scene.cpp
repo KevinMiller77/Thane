@@ -238,6 +238,8 @@ namespace Thane {
 		m_EntitySpeeds = {};
 		m_TimedCalls.StopAll();
 		m_EntityMoves->StopAll();
+
+		m_Screens.Clear();
 	}
 
 	// Gives back those that came along
@@ -428,6 +430,8 @@ namespace Thane {
 		{
 			if (script->m_AsOwner)
 				script->m_AsOwner->Script = nullptr;
+
+			m_Screens.CloseThoseOf(*script);
 		}
 
 		if (m_Registry.valid(entity) && m_Registry.has<NativeScriptComponent>(entity))
@@ -926,6 +930,21 @@ namespace Thane {
 		LOG_WRN("[Scene] %s has the speed %.2f, but a layer calls its OnFixedUpdateRuntime, so its physics doesn't follow. A scene that Scenes runs does\n", m_Name.c_str(), GetSpeed());
 	}
 
+	void Scene::UpdateScreens(float appSeconds)
+	{
+		m_Screens.Update(appSeconds * m_FrameSpeed, appSeconds, m_IsPaused);
+	}
+
+	// A layer can run a scene in a part of the window or in none, so nobody knows how large its screens are
+	void Scene::WarnThatScreensAreNotShown()
+	{
+		if (m_HasWarnedAboutScreens || m_Screens.GetFromBack().empty())
+			return;
+
+		m_HasWarnedAboutScreens = true;
+		LOG_WRN("[Scene] A layer runs %s, so its screens aren't shown. Those of a scene that Scenes runs are, and those of a state\n", m_Name.c_str());
+	}
+
 	// A scene that a layer runs itself gets its steps together with the layer
 	float Scene::GetFixedAlpha() const
 	{
@@ -1031,6 +1050,12 @@ namespace Thane {
 
 		PlaceMainCamera();
 		WarnWithoutCamera();
+
+		if (!m_Steps.IsCounting())
+		{
+			WarnThatScreensAreNotShown();
+			m_Screens.DeleteClosed();
+		}
 
 		m_Speeds.EndFrame(appSeconds);
 	}
