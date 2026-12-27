@@ -4,6 +4,7 @@
 #include <vector>
 
 #include <Thane.h>
+#include <UI/HeldKey.h>
 
 #include "error_log.h"
 #include "focused_page.h"
@@ -20,6 +21,7 @@ namespace {
 
         std::string Go(Side side) {
             Window.GetFocus().Move(side);
+            HeldKey::LetGo();
             return GetFocused();
         }
 

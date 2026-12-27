@@ -38,7 +38,6 @@ namespace Thane {
         Widget* Get() const { return m_Focused; }
 
         bool IsHighlighted(const Widget& widget) const;
-        bool IsPressed(const Widget& widget) const { return m_Pressed == &widget; }
 
         bool HasOldLook() const;
         void NoteShown();
@@ -47,13 +46,9 @@ namespace Thane {
         bool IsScrolledByKeys() const;
         void NoteScrolledByKeys();
 
-        void NoteNewPress() { m_CameBy.reset(); }
         void Move(Side side);
-        void EndMove();
         void GoToPage(bool isForward);
         void Press();
-        void Release() { m_Pressed = nullptr; }
-        void LetGo();
 
     private:
         struct ListAllOff {
@@ -101,9 +96,6 @@ namespace Thane {
         Screen& m_Screen;
 
         WidgetLink m_Focused;
-        WidgetLink m_Pressed;
-        WidgetLink m_Moved;
-        std::optional<Side> m_CameBy;
         std::vector<Vec2f> m_ScrolledByKeys;
         std::vector<ListAllOff> m_AllOff;
 

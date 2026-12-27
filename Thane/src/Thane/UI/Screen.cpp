@@ -2,12 +2,14 @@
 
 #include <algorithm>
 
+#include <Core/ScreenKeys.h>
 #include <Core/ThaneCommon.h>
 #include <Debugging/Instrumentor.h>
 #include <Graphics/Renderer2D.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 
+#include "HeldKey.h"
 #include "UISettings.h"
 
 namespace Thane {
@@ -32,7 +34,8 @@ namespace Thane {
 
     void Screen::LetGo() {
         m_Mouse.CancelPresses();
-        m_Focus.LetGo();
+        if (ScreenKeys::GetScreen() == this)
+            HeldKey::EndUse();
     }
 
     // What is held is let go first, while its widgets can still tell the game

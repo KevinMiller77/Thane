@@ -10,12 +10,12 @@
 #include <Actions/Actions.h>
 #include <Events/Events.h>
 #include <Events/Listener.h>
+#include <UI/HeldKey.h>
 #include <UI/Screen.h>
 #include <UI/UIActions.h>
 #include <Utils/Logging.h>
 
 #include "AppStates.h"
-#include "HeldSide.h"
 
 namespace Thane {
     static constexpr float s_SecondsUntilWarning = 1.0f;
@@ -32,10 +32,6 @@ namespace Thane {
         const AppState* Owner = nullptr;
         bool CanGoBack = false;
         Listener Actions;
-
-        HeldSide Side;
-        float SteppedAt = 0.0f;
-        std::optional<float> RepeatDelay;
 
         std::map<const AppState*, float> SecondsTrapped;
         std::set<std::string> WarnedAbout;
@@ -78,19 +74,15 @@ namespace Thane {
         return s_ScreenKeys.Screen && (event.Moment != ActionMoment::Ongoing || event.Is(Str::UIMove)) && s_Names.contains(event.Name);
     }
 
-    // A stick counts from the point where it is clearly on one side, which can be long after it began to move. From there the delay counts too
-    static void MoveFocus(ScreenFocus& focus, const ActionEvent& event) {
-        const bool isStep = s_ScreenKeys.Side.StepsTo(event.Axis2D);
-        if (isStep) {
-            s_ScreenKeys.SteppedAt = event.HeldTime;
-            focus.NoteNewPress();
-        }
+    // Nothing if the project has a set UI of its own in which a held key doesn't go on
+    static std::optional<float> FindRepeatDelay() {
+        if (!s_ScreenKeys.Set)
+            return std::nullopt;
 
-        const std::optional<Side> side = s_ScreenKeys.Side.Get();
-        const std::optional<float>& delay = s_ScreenKeys.RepeatDelay;
-        const bool isRepeat = delay && event.Moment == ActionMoment::Triggered && event.HeldTime - s_ScreenKeys.SteppedAt >= *delay;
-        if (side && (isStep || isRepeat))
-            focus.Move(*side);
+        const std::vector<Action>& actions = s_ScreenKeys.Set->GetActions();
+        const auto move = std::find_if(actions.begin(), actions.end(), [](const Action& action) { return action.Name == Str::UIMove; });
+        const bool repeats = move != actions.end() && move->When.Rule == ActionRule::Repeat;
+        return repeats ? std::optional(move->When.Seconds) : std::nullopt;
     }
 
     // The screen is looked for again each time, because the action before this one in the same frame may have closed it. The next one gets keys only once it is laid out
@@ -104,14 +96,12 @@ namespace Thane {
 
         ScreenFocus& focus = focused->Active->GetFocus();
         const bool isLetGo = event.Moment == ActionMoment::Stopped || event.Moment == ActionMoment::Canceled;
-        if (isLetGo && event.Is(Str::UIMove)) {
-            s_ScreenKeys.Side = {};
-            focus.EndMove();
-        } else if (isLetGo && event.Is(Str::UIAccept)) {
-            focus.Release();
-        } else if (event.Is(Str::UIMove)) {
-            MoveFocus(focus, event);
-        }
+        if (isLetGo && event.Is(Str::UIMove))
+            HeldKey::LetGoOfSide();
+        else if (isLetGo && event.Is(Str::UIAccept))
+            HeldKey::LetGoOfPress();
+        else if (const std::optional<Side> side = event.Is(Str::UIMove) ? HeldKey::FindStep(event, FindRepeatDelay()) : std::nullopt)
+            focus.Move(*side);
 
         if (event.Moment != ActionMoment::Triggered)
             return;
@@ -124,14 +114,6 @@ namespace Thane {
             focused->Active->OnBack();
     }
 
-    // Nothing if the project has a set UI of its own in which a held key doesn't go on
-    static std::optional<float> FindRepeatDelay(const ActionSet& set) {
-        const std::vector<Action>& actions = set.GetActions();
-        const auto move = std::find_if(actions.begin(), actions.end(), [](const Action& action) { return action.Name == Str::UIMove; });
-        const bool repeats = move != actions.end() && move->When.Rule == ActionRule::Repeat;
-        return repeats ? std::optional(move->When.Seconds) : std::nullopt;
-    }
-
     // While the stick is held, and not once for each moment, because it goes on as time does
     void ScreenKeys::Scroll(float seconds) {
         const Vec2f stick = s_ScreenKeys.Screen ? Actions::GetAxis2D(Str::UIScroll) : Vec2f();
@@ -142,15 +124,13 @@ namespace Thane {
 
     Screen* ScreenKeys::GetScreen() { return static_cast<Screen*>(s_ScreenKeys.Screen.Get()); }
 
-    // The one that had them lets go of what is held, while it can still tell the game
+    // What is held was for the one that had them
     void ScreenKeys::SetScreen(Screen* screen) {
-        Screen* before = GetScreen();
-        if (before == screen)
+        if (screen == GetScreen())
             return;
 
         s_ScreenKeys.Screen = screen;
-        if (before)
-            before->GetFocus().LetGo();
+        HeldKey::LetGo();
         if (screen)
             screen->GetFocus().WaitUntilSeen();
     }
@@ -169,8 +149,7 @@ namespace Thane {
         const bool isScene = !focused->Owner;
         s_ScreenKeys.Owner = focused->Owner;
         s_ScreenKeys.Set = canGoBack ? UIActions::FindSet() : UIActions::FindSetWithoutBack();
-        s_ScreenKeys.RepeatDelay = FindRepeatDelay(*s_ScreenKeys.Set);
-        s_ScreenKeys.Side = {};
+        HeldKey::LetGo();
         Actions::AddToGroup(focused->Owner, s_ScreenKeys.Set, isScene);
 
         if (!s_ScreenKeys.Actions.IsListening())
@@ -238,6 +217,7 @@ namespace Thane {
 
     void ScreenKeys::Reset() {
         s_ScreenKeys = {};
+        HeldKey::LetGo();
         ScreenFocus::UseMouse();
     }
 }

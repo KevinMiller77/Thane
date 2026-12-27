@@ -255,6 +255,7 @@ namespace Thane {
         uint64_t m_PlacedIn = 0;
         float m_RealPixelsPerUIPixel = 1.0f;
 
+        friend class HeldKey;
         friend class List;
         friend class Screen;
         friend class ScreenFocus;

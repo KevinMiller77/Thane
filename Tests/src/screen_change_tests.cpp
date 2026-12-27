@@ -179,6 +179,52 @@ TEST_SUITE("Changing by keys") {
         CHECK(page.Releases == 0);
     }
 
+    TEST_CASE("When the slider goes that a held key changes, that key does nothing more until it is let go") {
+        SliderPage page;
+        page.AddButton("Right", 1200.0f, 0.0f);
+        page.HoldKey(KeyCode::Right);
+        CHECK(page.Told.size() == 1);
+        page.Volume.Remove();
+        page.RunFrame();
+        CHECK(page.GetFocused() == "Below");
+        page.RunFrame(60);
+        CHECK(page.GetFocused() == "Below");
+        page.LetGoOfKey(KeyCode::Right);
+        page.PressKey(KeyCode::Right);
+        CHECK(page.GetFocused() == "Right");
+    }
+
+    TEST_CASE("Accept while an arrow is held presses, and the arrow does nothing more until it is pressed again") {
+        PlayedButtons page;
+        page.HoldKey(KeyCode::Up);
+        CHECK(page.IsHighlighted(page.Middle));
+        page.HoldKey(KeyCode::Enter);
+        page.RunFrame(60);
+        CHECK(page.IsPressedByKey(page.Middle));
+        page.LetGoOfKey(KeyCode::Enter);
+        page.RunFrame(60);
+        CHECK_FALSE(page.IsPressedByKey(page.Middle));
+        CHECK(page.IsHighlighted(page.Middle));
+        page.LetGoOfKey(KeyCode::Up);
+        page.PressKey(KeyCode::Up);
+        CHECK(page.IsHighlighted(page.High));
+    }
+
+    TEST_CASE("A key that only showed the focus does nothing more until it is pressed again") {
+        SliderPage page;
+        page.MoveMouse(page.Volume);
+        page.MoveMouseAway();
+        REQUIRE_FALSE(page.IsHighlighted(page.Volume));
+
+        page.HoldKey(KeyCode::Right);
+        page.RunFrame(60);
+        CHECK(page.IsHighlighted(page.Volume));
+        CHECK(page.Told.empty());
+        page.LetGoOfKey(KeyCode::Right);
+        page.PressKey(KeyCode::Right);
+        CHECK(page.Told.size() == 1);
+    }
+
     TEST_CASE("Left and right change a choice, and stay on it at its ends") {
         PlayedPage page;
         Choice& quality = page.Window.Add<Choice>();

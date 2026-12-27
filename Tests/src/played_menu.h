@@ -3,6 +3,7 @@
 #include <string>
 
 #include <Thane.h>
+#include <UI/HeldKey.h>
 
 #include "app_frame.h"
 
@@ -86,5 +87,5 @@ struct PlayedMenu {
         return screen.GetFocus().IsHighlighted(screen.Get<Thane::Button>(name));
     }
 
-    static bool IsPressedByKey(Thane::Screen& screen, const Thane::Widget& widget) { return screen.GetFocus().IsPressed(widget); }
+    static bool IsPressedByKey(Thane::Screen&, const Thane::Widget& widget) { return Thane::HeldKey::Presses(widget); }
 };

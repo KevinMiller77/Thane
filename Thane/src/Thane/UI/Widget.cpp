@@ -8,6 +8,7 @@
 #include <Graphics/Renderer2D.h>
 #include <Utils/Logging.h>
 
+#include "HeldKey.h"
 #include "Screen.h"
 #include "UISounds.h"
 #include "WidgetLink.h"
@@ -219,7 +220,7 @@ namespace Thane {
 
         LookState state;
         state.IsEnabled = around.IsEnabled && IsEnabled.Get();
-        state.IsPressed = m_Screen->m_Mouse.IsPressed(*this) || m_Screen->m_Focus.IsPressed(*this) || (isPart && around.IsPressed);
+        state.IsPressed = m_Screen->m_Mouse.IsPressed(*this) || HeldKey::Presses(*this) || (isPart && around.IsPressed);
         state.IsFocused = m_Screen->m_Focus.IsHighlighted(*this) || (isPart && around.IsFocused);
         state.IsChosen = IsChosen() || (isPart && around.IsChosen);
 

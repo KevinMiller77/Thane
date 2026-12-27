@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "HeldKey.h"
 #include "Screen.h"
 #include "ScrollArea.h"
 
@@ -134,7 +135,7 @@ namespace Thane {
     bool ScreenMouse::Press(MouseCode button) {
         const bool isLeft = button == MouseCode::ButtonLeft;
         if (isLeft)
-            m_Screen.GetFocus().EndMove();
+            HeldKey::EndUse();
 
         const auto found = std::find_if(m_Under.begin(), m_Under.end(), [&](const Widget* widget) { return isLeft ? widget->CanPress() : (bool)widget->OnOtherClick; });
         if (found == m_Under.end())

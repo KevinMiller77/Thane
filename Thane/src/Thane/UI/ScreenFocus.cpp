@@ -10,6 +10,7 @@
 
 #include "Choice.h"
 #include "FocusWay.h"
+#include "HeldKey.h"
 #include "Screen.h"
 #include "ScrollArea.h"
 
@@ -369,10 +370,8 @@ namespace Thane {
             m_HadOne = true;
             m_LastBox = m_Focused->m_Box;
         }
-        if (m_Pressed != m_Focused)
-            Release();
-        if (m_Moved && m_Moved != m_Focused)
-            EndMove();
+        if (HasKeys())
+            HeldKey::EndUnlessFor(m_Focused);
     }
 
     // The mouse points at the arrow of a Choice, but the whole of it has the focus
@@ -396,12 +395,6 @@ namespace Thane {
     }
 
     bool ScreenFocus::HasKeys() const { return ScreenKeys::GetScreen() == &m_Screen; }
-
-    // Also before the screen goes, while its widgets can still tell the game
-    void ScreenFocus::LetGo() {
-        Release();
-        EndMove();
-    }
 
     // There is only one highlight, so on all other screens nothing has it
     bool ScreenFocus::IsHighlighted(const Widget& widget) const {
@@ -460,39 +453,31 @@ namespace Thane {
         widget->PlaySoundOf(&Look::Focused);
     }
 
-    // The widget is asked first, because a slider changes by it. While the key that led to it is still held it doesn't, or the volume would jump
+    // One press does one thing until it is let go, also if that was only to show the focus. The widget is asked first, because a slider changes by it. While the key that led to it is still held it doesn't, or the volume would jump
     void ScreenFocus::Move(Side side) {
+        const bool isUsedUp = HeldKey::GetUse() == KeyUse::Presses || HeldKey::GetUse() == KeyUse::NothingMore;
+        if (isUsedUp)
+            return;
+
         const bool wouldChange = m_Focused && FocusWay::IsSideways(side) && m_Focused->ChangesSideways();
         if (!ShowsAlready(!wouldChange))
-            return;
+            return HeldKey::EndUse();
 
         Widget& widget = *m_Focused;
         const bool isChanged = FocusWay::IsSideways(side) && widget.IsUsable() && widget.ChangesSideways();
         if (isChanged && widget.m_Next.contains(side))
             m_Screen.ReportUnusedNext(widget, widget.m_Next.at(side));
-        if (isChanged && m_CameBy == side)
+        if (isChanged && HeldKey::GetUse() == KeyUse::GoesThatWay)
             return;
 
         if (IsInView(widget) && widget.IsUsable() && widget.OnMove(side)) {
-            m_Moved = widget.m_Screen ? &widget : nullptr;
+            HeldKey::UseFor(KeyUse::Changes, &widget);
             return;
         }
 
-        EndMove();
-        if (!m_Focused)
-            return;
-
-        const Widget* before = m_Focused;
-        GoThatWay(side);
-        if (m_Focused != before)
-            m_CameBy = side;
-    }
-
-    // When the key is let go, for a slider that says so once at the end
-    void ScreenFocus::EndMove() {
-        m_CameBy.reset();
-        if (Widget* moved = std::exchange(m_Moved, nullptr))
-            moved->OnDragEnd();
+        HeldKey::UseFor(KeyUse::GoesThatWay);
+        if (m_Focused)
+            GoThatWay(side);
     }
 
     // The next page of the tabs, wherever the focus is, or without tabs the next widget
@@ -519,7 +504,8 @@ namespace Thane {
         if (!isUsable)
             return;
 
-        m_Pressed = &widget;
-        widget.OnPress();
+        HeldKey::UseFor(KeyUse::Presses, &widget);
+        if (HeldKey::Presses(widget))
+            widget.OnPress();
     }
 }
