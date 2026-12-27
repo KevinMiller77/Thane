@@ -10,6 +10,7 @@ namespace Thane {
     Str( UIBack     );
     Str( UINext     );
     Str( UIPrevious );
+    Str( UIScroll   );
 
     class UIActions {
     public:

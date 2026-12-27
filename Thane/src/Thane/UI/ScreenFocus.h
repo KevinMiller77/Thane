@@ -9,6 +9,7 @@
 
 namespace Thane {
     class Screen;
+    class ScrollArea;
     class Widget;
 
     class ScreenFocus {
@@ -40,6 +41,8 @@ namespace Thane {
 
         bool HasOldLook() const;
         void NoteShown();
+        bool ShowNew();
+        void Scroll(const Vec2f& stick, float seconds);
 
         void NoteNewPress() { m_CameBy.reset(); }
         void Move(Side side);
@@ -54,6 +57,7 @@ namespace Thane {
     private:
         static void ListIn(Widget& widget, bool isOn, std::vector<Widget*>& found);
         static bool IsListed(const Widget& widget);
+        static bool IsInside(const Widget& widget, const Widget& parent);
         static std::vector<Widget*> FindInside(const Widget& parent, const std::vector<Widget*>& all);
 
         std::vector<Widget*> ListAll() const;
@@ -63,8 +67,13 @@ namespace Thane {
         static Widget* FindNearestThatWay(const AABB2D& from, Side side, const std::vector<Widget*>& all);
         static Widget* FindStraightAhead(const AABB2D& from, Side side, std::vector<Widget*> all);
         Widget* FindNamed(Side side, const std::vector<Widget*>& all) const;
-        Widget* FindAtOtherEnd(Side side, const std::vector<Widget*>& all) const;
-        Widget* FindNext(Side side) const;
+        Widget* FindAtOtherEnd(Side side, const std::vector<Widget*>& all, const Widget* outermost = nullptr) const;
+
+        static ScrollArea* FindAreaAround(const Widget& widget);
+        static bool IsSeen(const Widget& widget, const Widget* from = nullptr);
+        static bool ScrollFirstIn(Widget& widget, const Vec2f& stick, float seconds);
+        bool Show();
+        void GoThatWay(Side side);
 
         Widget* FindTabs(const std::vector<Widget*>& all) const;
         Widget* FindInOrder(bool isForward, const std::vector<Widget*>& all) const;
@@ -86,6 +95,7 @@ namespace Thane {
 
         bool m_HadOne = false;
         bool m_IsUnseen = false;
+        bool m_IsNew = false;
         AABB2D m_LastBox;
     };
 }

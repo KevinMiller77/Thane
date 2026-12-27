@@ -171,8 +171,8 @@ namespace Thane {
         ScrollBy({});
         PlaceBars(fit, box);
 
-        const Vec2f moved = MoveToRealPixels({ {}, m_Scrolled }).Max;
-        const Vec2f topLeft = { m_View.Min.X - moved.X, m_View.Max.Y + moved.Y };
+        m_ScrolledWhenPlaced = MoveToRealPixels({ {}, m_Scrolled }).Max;
+        const Vec2f topLeft = { m_View.Min.X - m_ScrolledWhenPlaced.X, m_View.Max.Y + m_ScrolledWhenPlaced.Y };
         PlaceInside({ { topLeft.X, topLeft.Y - m_InsideSize.Y }, { topLeft.X + m_InsideSize.X, topLeft.Y } });
     }
 
@@ -202,6 +202,23 @@ namespace Thane {
         const float sideways = isOnlySideways && wheel.X == 0.0f ? wheel.Y : wheel.X;
 
         return ScrollBy(Vec2f(sideways, wheel.Y) * -WheelStep);
+    }
+
+    bool ScrollArea::ScrollByStick(const Vec2f& stick, float seconds) {
+        return ScrollBy(Vec2f(stick.X, -stick.Y) * (StickSpeed * seconds));
+    }
+
+    // As little as needed. The box is from the last layout, and it says how far that one moves. One that is too big shows its start
+    Vec2f ScrollArea::ScrollTo(const AABB2D& box) {
+        const Vec2f view = GetViewSize(), size = box.GetSize();
+        const Vec2f start = Vec2f(box.Min.X - m_View.Min.X, m_View.Max.Y - box.Max.Y) + m_ScrolledWhenPlaced;
+        Vec2f wanted = m_Scrolled;
+        for (int axis : { X, Y })
+            wanted[axis] = std::min(std::max(wanted[axis], start[axis] + size[axis] - view[axis]), start[axis]);
+        ScrollBy(wanted - m_Scrolled);
+
+        const Vec2f moved = m_Scrolled - m_ScrolledWhenPlaced;
+        return { -moved.X, moved.Y };
     }
 
     // True if there was more to see that way, and not only a rest that rounding has left

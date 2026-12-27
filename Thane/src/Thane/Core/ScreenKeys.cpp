@@ -130,6 +130,17 @@ namespace Thane {
         return repeats ? std::optional(move->When.Seconds) : std::nullopt;
     }
 
+    // While the stick is held, and not once for each moment, because it goes on as time does
+    void ScreenKeys::Scroll(float seconds) {
+        if (!s_ScreenKeys.Owner)
+            return;
+
+        const Vec2f stick = Actions::GetAxis2D(Str::UIScroll);
+        const std::optional<FocusedScreen> focused = stick != Vec2f() ? FindFocusedScreen() : std::nullopt;
+        if (focused)
+            focused->Active->GetFocus().Scroll(stick, seconds);
+    }
+
     // For a state its own sets lie over the set UI, so what the game says there wins. In the scene the set lies over what drives the car
     static void TurnOnFor(const std::optional<const AppState*>& owner, bool canGoBack) {
         if (s_ScreenKeys.Owner)

@@ -27,3 +27,7 @@ Data:
     - Name: UIPrevious
       Inputs:
         - Pad.LeftShoulder
+    - Name: UIScroll
+      Kind: Axis2D
+      Inputs:
+        - Pad.RightStick

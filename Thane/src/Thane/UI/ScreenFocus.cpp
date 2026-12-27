@@ -10,6 +10,7 @@
 
 #include "Choice.h"
 #include "Screen.h"
+#include "ScrollArea.h"
 
 namespace Thane {
     static constexpr float s_AcrossCounts = 2.0f;
@@ -65,6 +66,12 @@ namespace Thane {
         const float betweenMiddles = std::abs(thereAcross.Start + thereAcross.End - hereAcross.Start - hereAcross.End) * 0.5f;
 
         return std::tuple { std::max(there.Start - here.End, 0.0f) + gapAcross * s_AcrossCounts, hasGap ? 0.0f : there.Start - here.Start, betweenMiddles };
+    }
+
+    // As an area counts, with down as plus
+    static Vec2f GetWay(Side side) {
+        const float way = side == Side::Right || side == Side::Bottom ? 1.0f : -1.0f;
+        return IsSideways(side) ? Vec2f(way, 0.0f) : Vec2f(0.0f, way);
     }
 
     static AABB2D MoveBefore(const AABB2D& box, const AABB2D& all, Side side) {
@@ -168,22 +175,24 @@ namespace Thane {
         return FindNearestThatWay(from, side, all);
     }
 
+    bool ScreenFocus::IsInside(const Widget& widget, const Widget& parent) {
+        const Widget* around = widget.m_Parent;
+        while (around && around != &parent)
+            around = around->m_Parent;
+
+        return around != nullptr;
+    }
+
     std::vector<Widget*> ScreenFocus::FindInside(const Widget& parent, const std::vector<Widget*>& all) {
         std::vector<Widget*> inside;
-        std::copy_if(all.begin(), all.end(), std::back_inserter(inside), [&](const Widget* widget) {
-            const Widget* around = widget->m_Parent;
-            while (around && around != &parent)
-                around = around->m_Parent;
-
-            return around != nullptr;
-        });
+        std::copy_if(all.begin(), all.end(), std::back_inserter(inside), [&](const Widget* widget) { return IsInside(*widget, parent); });
 
         return inside;
     }
 
     // From the other end, as if the focus stood before all that is in the parent. If that leads back to where it is, a parent further out may have more
-    Widget* ScreenFocus::FindAtOtherEnd(Side side, const std::vector<Widget*>& all) const {
-        for (const Widget* parent = m_Focused->m_Parent; parent; parent = parent->m_Parent) {
+    Widget* ScreenFocus::FindAtOtherEnd(Side side, const std::vector<Widget*>& all, const Widget* outermost) const {
+        for (const Widget* parent = m_Focused->m_Parent; parent && (!outermost || parent == outermost || IsInside(*parent, *outermost)); parent = parent->m_Parent) {
             if (!parent->GoesAround)
                 continue;
 
@@ -200,17 +209,89 @@ namespace Thane {
         return nullptr;
     }
 
-    // One that isn't straight ahead comes last, for the holes in a grid
-    Widget* ScreenFocus::FindNext(Side side) const {
-        const std::vector<Widget*> all = ListAll();
+    ScrollArea* ScreenFocus::FindAreaAround(const Widget& widget) {
+        for (Widget* around = widget.m_Parent; around; around = around->m_Parent) {
+            if (ScrollArea* area = dynamic_cast<ScrollArea*>(around))
+                return area;
+        }
+
+        return nullptr;
+    }
+
+    // At least a part of it. An area that is around the other one too is left out, because there it can scroll to it
+    bool ScreenFocus::IsSeen(const Widget& widget, const Widget* from) {
+        const bool hasSize = widget.m_Box.GetSize().X > 0.0f && widget.m_Box.GetSize().Y > 0.0f;
+        AABB2D seen = widget.m_Box;
+        for (const ScrollArea* area = FindAreaAround(widget); area; area = FindAreaAround(*area)) {
+            if (!from || !IsInside(*from, *area))
+                seen = seen.GetSharedPart(area->GetView());
+        }
+
+        return !hasSize || (seen.GetSize().X > 0.0f && seen.GetSize().Y > 0.0f);
+    }
+
+    // In an area what is in it comes first, and it scrolls to its end before it is left or goes around, so also words at the end can be read. One that isn't straight ahead comes last, for the holes in a grid
+    void ScreenFocus::GoThatWay(Side side) {
+        std::vector<Widget*> all = ListAll();
         if (Widget* named = FindNamed(side, all))
-            return named;
+            return Give(named);
 
+        for (ScrollArea* area = FindAreaAround(*m_Focused); area; area = FindAreaAround(*area)) {
+            if (!area->ScrollsAlong(IsSideways(side) ? 0 : 1))
+                continue;
+
+            const std::vector<Widget*> inside = FindInside(*area, all);
+            Widget* ahead = FindStraightAhead(m_Focused->m_Box, side, inside);
+            Widget* around = ahead ? nullptr : FindAtOtherEnd(side, inside, area);
+            Widget* next = ahead || around ? ahead : FindNearestThatWay(m_Focused->m_Box, side, inside);
+            if (next)
+                return Give(next);
+            if (area->ScrollBy(GetWay(side) * area->WheelStep))
+                return;
+            if (around)
+                return Give(around);
+        }
+
+        std::erase_if(all, [this](const Widget* widget) { return !IsSeen(*widget, m_Focused); });
         if (Widget* ahead = FindStraightAhead(m_Focused->m_Box, side, all))
-            return ahead;
+            return Give(ahead);
 
-        Widget* around = FindAtOtherEnd(side, all);
-        return around ? around : FindNearestThatWay(m_Focused->m_Box, side, all);
+        Widget* around = FindAtOtherEnd(side, ListAll());
+        Give(around ? around : FindNearestThatWay(m_Focused->m_Box, side, all));
+    }
+
+    // True if something had to scroll for it. The boxes are those of the last layout, so each area tells the next one how far it moves
+    bool ScreenFocus::Show() {
+        const AABB2D& box = m_Focused->m_Box;
+        Vec2f moved;
+        for (ScrollArea* area = FindAreaAround(*m_Focused); area; area = FindAreaAround(*area))
+            moved += area->ScrollTo(box.GetMoved(moved));
+
+        return moved != Vec2f();
+    }
+
+    // After a layout that began with another focus, such as that of a menu that has just opened
+    bool ScreenFocus::ShowNew() {
+        return s_IsByKeys && m_IsActive && std::exchange(m_IsNew, false) && m_Focused && Show();
+    }
+
+    bool ScreenFocus::ScrollFirstIn(Widget& widget, const Vec2f& stick, float seconds) {
+        ScrollArea* area = dynamic_cast<ScrollArea*>(&widget);
+        if (area && area->ScrollByStick(stick, seconds))
+            return true;
+
+        const std::vector<Widget*> children = widget.GetShownChildren();
+        return std::any_of(children.begin(), children.end(), [&](Widget* child) { return ScrollFirstIn(*child, stick, seconds); });
+    }
+
+    // Where the focus is, or else the first one that can move that way, such as a text above a button. The focus stays where it is
+    void ScreenFocus::Scroll(const Vec2f& stick, float seconds) {
+        for (ScrollArea* area = m_Focused ? FindAreaAround(*m_Focused) : nullptr; area; area = FindAreaAround(*area)) {
+            if (area->ScrollByStick(stick, seconds))
+                return;
+        }
+
+        ScrollFirstIn(m_Screen, stick, seconds);
     }
 
     // Those that have the focus, or else the first on the screen
@@ -252,6 +333,7 @@ namespace Thane {
             m_IsUnseen = true;
             if (!all.empty())
                 m_Focused = m_HadOne ? FindNearest(all) : FindFirst(all);
+            m_IsNew = m_Focused != nullptr;
         }
 
         if (m_Focused) {
@@ -323,7 +405,7 @@ namespace Thane {
             m_IsUnseen = false;
     }
 
-    // A key only shows where the focus is, unless the player has already seen it there or a key has just moved it there. While a button of the mouse is held, keys do nothing
+    // A key only shows where the focus is, unless the player has already seen it there and it wasn't scrolled away since, or a key has just moved it there. While a button of the mouse is held, keys do nothing
     bool ScreenFocus::ShowsAlready() {
         if (m_Screen.GetMouse().HoldsMouse())
             return false;
@@ -333,9 +415,10 @@ namespace Thane {
         Refresh();
         if (!m_Focused)
             return false;
-        if (highlighted == m_Focused && !m_IsUnseen && m_IsActive)
+        if (highlighted == m_Focused && !m_IsUnseen && m_IsActive && IsSeen(*m_Focused))
             return true;
 
+        Show();
         m_Focused->PlaySoundOf(&Look::Focused);
         return false;
     }
@@ -345,6 +428,7 @@ namespace Thane {
             return;
 
         Remember(*widget);
+        Show();
         widget->PlaySoundOf(&Look::Focused);
     }
 
@@ -370,7 +454,7 @@ namespace Thane {
             return;
 
         const Widget* before = m_Focused;
-        Give(FindNext(side));
+        GoThatWay(side);
         if (m_Focused != before)
             m_CameBy = side;
     }

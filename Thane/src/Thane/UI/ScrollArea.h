@@ -11,8 +11,9 @@ namespace Thane {
     public:
         bool ShowsBar = true;
         float WheelStep = 60.0f;
+        float StickSpeed = 1200.0f;
 
-        Fields( ShowsBar, WheelStep );
+        Fields( ShowsBar, WheelStep, StickSpeed );
 
     THANE_INTERNAL:
         struct SeenPart {
@@ -22,8 +23,13 @@ namespace Thane {
 
         bool ScrollBy(const Vec2f& uiPixels);
         bool ScrollByWheel(const Vec2f& wheel);
+        bool ScrollByStick(const Vec2f& stick, float seconds);
+        Vec2f ScrollTo(const AABB2D& box);
         void ScrollToPart(int axis, float start);
         SeenPart GetSeenPart(int axis) const;
+        const AABB2D& GetView() const { return m_View; }
+
+        virtual bool ScrollsAlong(int axis) const = 0;
 
     protected:
         void UpdateParts() override;
@@ -31,7 +37,6 @@ namespace Thane {
         void PlaceChildren(const AABB2D& box) override;
         bool HasRoomToFill(int axis) const override;
 
-        virtual bool ScrollsAlong(int axis) const = 0;
         virtual Vec2f MeasureInside(const Vec2f& view) const = 0;
         virtual void PlaceInside(const AABB2D& inside) = 0;
 
@@ -53,6 +58,7 @@ namespace Thane {
         void PlaceBars(const Fit& fit, const AABB2D& box);
 
         Vec2f m_Scrolled;
+        Vec2f m_ScrolledWhenPlaced;
         Vec2f m_InsideSize;
         AABB2D m_View;
         mutable bool m_IsMeasuring = false;

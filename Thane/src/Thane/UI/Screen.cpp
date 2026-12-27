@@ -64,7 +64,8 @@ namespace Thane {
 
     // In the same frame, or a menu would be seen for a moment without its focus, and the one behind it with two
     void Screen::ShowNewFocus() {
-        if (m_Focus.HasOldLook())
+        const bool hasScrolled = m_Focus.ShowNew();
+        if (hasScrolled || m_Focus.HasOldLook())
             LayOut(m_Box.GetSize());
     }
 

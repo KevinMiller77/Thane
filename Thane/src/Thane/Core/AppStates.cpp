@@ -293,6 +293,7 @@ namespace Thane {
     }
 
     void AppStates::UpdateScreens(float ts) {
+        ScreenKeys::Scroll(ts);
         ScreenKeys::WarnWithoutWayOut(ts);
         const std::vector<Ref<AppState>>& states = s_AppStates.FromBottom;
         const size_t paused = states.size() - GetStatesFrom(&AppState::PausesBelow).size();

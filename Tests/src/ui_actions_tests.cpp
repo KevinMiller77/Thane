@@ -55,14 +55,15 @@ TEST_SUITE("Set UI") {
             { "UIAccept",   { KeyCode::Enter, GamepadCode::South } },
             { "UIBack",     { KeyCode::Escape, GamepadCode::East } },
             { "UINext",     { KeyCode::Tab, GamepadCode::RightShoulder } },
-            { "UIPrevious", { GamepadCode::LeftShoulder } }
+            { "UIPrevious", { GamepadCode::LeftShoulder } },
+            { "UIScroll",   { GamepadCode::RightStick } }
         };
         CHECK(set->GetActions().size() == wanted.size());
         for (const auto& [name, inputs] : wanted) {
             CAPTURE(name);
             const Action* action = FindAction(*set, name);
             REQUIRE(action);
-            CHECK(action->Kind == (name == "UIMove" ? ActionKind::Axis2D : ActionKind::Button));
+            CHECK(action->Kind == (name == "UIMove" || name == "UIScroll" ? ActionKind::Axis2D : ActionKind::Button));
             CHECK(std::equal(action->Inputs.begin(), action->Inputs.end(), inputs.begin(), inputs.end(), [](const ActionInput& one, const ActionInput& other) { return one.Codes == other.Codes; }));
         }
         CHECK(FindAction(*set, "UIMove")->When.Rule == ActionRule::Repeat);
@@ -107,7 +108,7 @@ TEST_SUITE("Set UI") {
         UIActions::FindSet();
         REQUIRE(log.Errors.size() == 2);
         CHECK(log.Errors[0].find("UIMove") != std::string::npos);
-        CHECK(log.Errors[1].find("UIPrevious") != std::string::npos);
+        CHECK(log.Errors[1].find("UIScroll") != std::string::npos);
 
         UIActions::FindSet();
         CHECK(log.Errors.size() == 2);
