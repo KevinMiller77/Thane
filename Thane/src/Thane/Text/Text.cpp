@@ -19,6 +19,8 @@
 #include <Utils/StringOps.h>
 #include <Utils/TextYAML.h>
 
+#include "TextTables.h"
+
 namespace Thane {
     Str( nan    );
     Str( inf    );
@@ -32,6 +34,7 @@ namespace Thane {
     LogStr( WrongWords,  "the words of a text are a word or a sentence" );
     LogStr( WrongValues, "the Values of a text are a map from names to values" );
     LogStr( WrongValue,  "a value of a text is a number, a word, or another text" );
+    LogStr( OfID,        " of the ID " );
     LogStr( UnknownKey,  " isn't known in a text. Did you mean " );
 
     static constexpr char s_InEachNumber[] = "0123456789.";
@@ -96,6 +99,11 @@ namespace Thane {
         const size_t count = text.size() - (text.find_last_not_of(text.back()) + 1);
         if (count % 2 == 1)
             text += text.back();
+    }
+
+    static std::string DescribeWords(const std::string& id, const std::string& words) {
+        const std::string quoted = "\"" + words + "\"";
+        return id.empty() ? quoted : quoted + LogStr::OfID + id;
     }
 
     static bool IsPrompt(const std::string& name) {
@@ -251,7 +259,9 @@ namespace Thane {
     std::string Text::FillIn(bool isRichText) const {
         if (m_ID.empty() && m_Values.empty())
             return m_Words;
-        if (m_Words.empty())
+
+        const std::string* words = m_ID.empty() || !m_Words.empty() ? &m_Words : TextTables::FindWords(m_ID);
+        if (!words)
             return isRichText ? DoubleSigns(m_ID) : m_ID;
 
         std::string filled;
@@ -267,7 +277,7 @@ namespace Thane {
 
                 filled += isRichText ? value->second.GetRichText(digits) : value->second.Get(digits);
                 if (isRichText && IsFirstTime(name) && IsPrompt(name))
-                    LOG_WRN("[Text] {%s} in \"%s\" is a value and also an action or input. The value is shown\n", name.c_str(), m_Words.c_str());
+                    LOG_WRN("[Text] {%s} in %s is a value and also an action or input. The value is shown\n", name.c_str(), DescribeWords(m_ID, *words).c_str());
 
                 return true;
             }
@@ -279,12 +289,12 @@ namespace Thane {
 
             filled.append(isRichText ? 2 : 1, '{');
             if (name.find('{') == std::string::npos)
-                ReportUnknownName(name);
+                ReportUnknownName(name, *words);
 
             return false;
         };
 
-        ReadWords(m_Words, isRichText, addLetter, addName);
+        ReadWords(*words, isRichText, addLetter, addName);
         return filled;
     }
 
@@ -318,15 +328,16 @@ namespace Thane {
         return names;
     }
 
-    void Text::ReportUnknownName(const std::string& name) const {
-        if (!IsFirstTime(m_Words + name))
+    void Text::ReportUnknownName(const std::string& name, const std::string& words) const {
+        const std::string where = DescribeWords(m_ID, words);
+        if (!IsFirstTime(where + name))
             return;
 
         std::vector<std::string> names = Actions::GetKnownNames();
         for (const auto& [known, value] : m_Values)
             names.push_back(known);
 
-        LOG_ERR("[Text] {%s} in \"%s\" is no value, action or input. Did you mean {%s}?\n", name.c_str(), m_Words.c_str(), InputPrompts::FindSimilarName(name, names).c_str());
+        LOG_ERR("[Text] {%s} in %s is no value, action or input. Did you mean {%s}?\n", name.c_str(), where.c_str(), InputPrompts::FindSimilarName(name, names).c_str());
     }
 
     void Text::Save(YAML::Node& data) const {

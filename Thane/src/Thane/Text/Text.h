@@ -83,7 +83,7 @@ namespace Thane {
 
     private:
         std::string FillIn(bool isRichText) const;
-        void ReportUnknownName(const std::string& name) const;
+        void ReportUnknownName(const std::string& name, const std::string& words) const;
 
         static Text LoadMap(const YAML::Node& data);
         static TextValues LoadValues(const YAML::Node& saved);

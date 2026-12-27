@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -27,5 +28,9 @@ namespace Thane {
 
     THANE_INTERNAL:
         static bool Use(const std::vector<Language>& languages, const std::string& computerLanguage);
+
+        static size_t GetCurrentIndex();
+        static std::optional<size_t> FindIndex(const std::string& code);
+        static const std::string& FindClosestCode(const std::string& code);
     };
 }

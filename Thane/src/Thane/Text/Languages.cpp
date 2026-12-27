@@ -12,6 +12,8 @@
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 
+#include "TextTables.h"
+
 namespace Thane {
     Str( en      );
     Str( English );
@@ -45,22 +47,13 @@ namespace Thane {
     static std::vector<Language> s_Languages = s_WithoutProject;
     static size_t s_Current = 0;
 
-    static std::optional<size_t> FindIndex(const std::vector<Language>& languages, const std::function<bool(const std::string&)>& isWanted) {
+    static std::optional<size_t> FindIndexWhere(const std::vector<Language>& languages, const std::function<bool(const std::string&)>& isWanted) {
         const auto found = std::find_if(languages.begin(), languages.end(), [&](const Language& language) { return isWanted(ToLowercase(language.Code)); });
         return found != languages.end() ? std::optional<size_t>(found - languages.begin()) : std::nullopt;
     }
 
     static std::optional<size_t> FindIndexByCode(const std::vector<Language>& languages, const std::string& code) {
-        return FindIndex(languages, [wanted = ToLowercase(code)](const std::string& known) { return known == wanted; });
-    }
-
-    static const std::string& FindClosestCode(const std::vector<Language>& languages, const std::string& code) {
-        std::vector<std::string> codes;
-        for (const Language& language : languages)
-            codes.push_back(ToLowercase(language.Code));
-
-        const std::string closest = FindClosest(ToLowercase(code), codes);
-        return languages[*FindIndexByCode(languages, closest)].Code;
+        return FindIndexWhere(languages, [wanted = ToLowercase(code)](const std::string& known) { return known == wanted; });
     }
 
     static OtherCodes FindOtherCodes(const std::string& code) {
@@ -79,7 +72,7 @@ namespace Thane {
             if (other.CountsAs != code)
                 continue;
 
-            if (const std::optional<size_t> found = FindIndex(languages, [&](const std::string& known) { return known == other.Code || known == other.InFull; }))
+            if (const std::optional<size_t> found = FindIndexWhere(languages, [&](const std::string& known) { return known == other.Code || known == other.InFull; }))
                 return found;
         }
 
@@ -92,7 +85,7 @@ namespace Thane {
             return *exact;
 
         for (std::string code(FindOtherCodes(ToLowercase(computerLanguage)).InFull); !code.empty(); code = FindBroaderCode(code)) {
-            if (const std::optional<size_t> found = FindIndex(languages, [&](const std::string& known) { return FindOtherCodes(known).InFull == code; }))
+            if (const std::optional<size_t> found = FindIndexWhere(languages, [&](const std::string& known) { return FindOtherCodes(known).InFull == code; }))
                 return *found;
             if (const std::optional<size_t> found = FindIndexCountingAs(languages, code))
                 return *found;
@@ -130,14 +123,15 @@ namespace Thane {
 
         s_Languages = languages.empty() ? s_WithoutProject : languages;
         s_Current = FindStartLanguage(s_Languages, computerLanguage);
+        TextTables::Forget();
 
         return true;
     }
 
     void Languages::Set(const std::string& code) {
-        const std::optional<size_t> wanted = FindIndexByCode(s_Languages, code);
+        const std::optional<size_t> wanted = FindIndex(code);
         if (!wanted) {
-            LOG_ERR("[Text] The project has no language %s. Did you mean %s?\n", code.c_str(), FindClosestCode(s_Languages, code).c_str());
+            LOG_ERR("[Text] The project has no language %s. Did you mean %s?\n", code.c_str(), FindClosestCode(code).c_str());
             return;
         }
 
@@ -154,5 +148,21 @@ namespace Thane {
 
     const std::vector<Language>& Languages::GetAll() {
         return s_Languages;
+    }
+
+    size_t Languages::GetCurrentIndex() {
+        return s_Current;
+    }
+
+    std::optional<size_t> Languages::FindIndex(const std::string& code) {
+        return FindIndexByCode(s_Languages, code);
+    }
+
+    const std::string& Languages::FindClosestCode(const std::string& code) {
+        std::vector<std::string> codes;
+        for (const Language& language : s_Languages)
+            codes.push_back(ToLowercase(language.Code));
+
+        return s_Languages[*FindIndex(FindClosest(ToLowercase(code), codes))].Code;
     }
 }

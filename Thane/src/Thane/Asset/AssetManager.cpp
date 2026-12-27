@@ -17,6 +17,7 @@
 #include <Asset/AssetTypes.h>
 #include <Asset/UnsavedLinks.h>
 #include <Core/ThaneCommon.h>
+#include <Text/TextTables.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 #include <Utils/UsedNames.h>
@@ -522,6 +523,7 @@ namespace Thane {
 
     bool AssetManager::Open(const std::filesystem::path& project, const std::filesystem::path& rawFolder, const std::filesystem::path& assetFolder) {
         s_Data = {};
+        TextTables::Forget();
 
         std::error_code error;
         std::filesystem::path root = std::filesystem::canonical(project, error);
