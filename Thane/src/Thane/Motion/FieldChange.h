@@ -67,7 +67,7 @@ namespace Thane {
     protected:
         bool Begin() override;
 
-        bool CanShow() const;
+        bool CanShow() const override;
         virtual bool HasComponent() const = 0;
         virtual std::string GetComponentName() const = 0;
         virtual bool ChangesTranslation() const = 0;

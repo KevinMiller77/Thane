@@ -37,6 +37,8 @@ namespace Thane {
         void Load(const YAML::Node& data);
 
     THANE_INTERNAL:
+        static void ForgetFunctions();
+
         float Apply(float part) const;
 
     private:

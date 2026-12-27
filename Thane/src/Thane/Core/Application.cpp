@@ -23,6 +23,7 @@
 #include <Dialogue/Dialogues.h>
 #include <Graphics/Font.h>
 #include <Graphics/Renderer.h>
+#include <Motion/Ease.h>
 #include <Scene/ComponentTypes.h>
 #include <Scene/Scenes.h>
 #include <Storage/SavedNames.h>
@@ -391,6 +392,7 @@ namespace Thane {
         m_TimedCalls.StopAll();
         Tables::Forget();
         Dialogues::Forget();
+        Ease::ForgetFunctions();
     }
 
     void Application::Run()

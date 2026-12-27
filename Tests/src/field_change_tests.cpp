@@ -201,22 +201,25 @@ TEST_SUITE("Change of a field") {
         SUBCASE("The component") { remove = [](Town& town) { town.Car.RemoveComponent<Fuel>(); }; }
         SUBCASE("The scene") { remove = [](Town& town) { town.World = nullptr; }; }
 
-        for (float delay : { 0.0f, 0.5f }) {
-            for (bool isFinished : { false, true }) {
-                CAPTURE(delay);
-                CAPTURE(isFinished);
+        for (int times : { 1, Forever }) {
+            for (float delay : { 0.0f, 0.5f }) {
+                for (bool isFinished : { false, true }) {
+                    CAPTURE(times);
+                    CAPTURE(delay);
+                    CAPTURE(isFinished);
 
-                Town town;
-                bool isDone = false;
-                TimeHandle change = town.Calls.Change(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .Delay = delay, .OnDone = [&] { isDone = true; } });
-                remove(town);
-                if (isFinished)
-                    change.Finish();
-                else
-                    town.RunFrame(1.0f);
+                    Town town;
+                    bool isDone = false;
+                    TimeHandle change = town.Calls.Change(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .Delay = delay, .Times = times, .OnDone = [&] { isDone = true; } });
+                    remove(town);
+                    if (isFinished)
+                        change.Finish();
+                    else
+                        town.RunFrame(1.0f);
 
-                CHECK_FALSE(change.IsRunning());
-                CHECK_FALSE(isDone);
+                    CHECK_FALSE(change.IsRunning());
+                    CHECK_FALSE(isDone);
+                }
             }
         }
 

@@ -98,6 +98,13 @@ namespace Thane {
         return { Shape::Registered, Way::None, number };
     }
 
+    // The names stay, because an Ease only knows its number. Out of the list first, because what a function has captured can register one when it goes
+    void Ease::ForgetFunctions() {
+        std::vector<OwnedFunction<float(float)>> forgotten;
+        for (RegisteredEase& ease : GetRegistered())
+            forgotten.push_back(std::exchange(ease.Function, {}));
+    }
+
     // Exact at both ends, whatever the formula rounds to
     float Ease::Apply(float part) const {
         if (part <= 0.0f || part >= 1.0f)

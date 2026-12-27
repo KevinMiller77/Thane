@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <cmath>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -118,6 +119,20 @@ TEST_SUITE("Ease") {
         CHECK(errors.Errors[0].find("TestWobble can't be registered, because the name is taken") != std::string::npos);
         CHECK(errors.Errors[1].find("the name is taken") != std::string::npos);
         CHECK(errors.Errors[2].find("Nothing can't be registered, because it has no function") != std::string::npos);
+    }
+
+    TEST_CASE("When the game closes, what their functions have captured is gone") {
+        Ref<int> curve = CreateRef<int>(1);
+        const std::weak_ptr<int> captured = curve;
+        const Ease kept = Ease::Register("TestClosing", [curve](float part) { return part * part; });
+        curve = nullptr;
+        CHECK_FALSE(captured.expired());
+
+        Ease::ForgetFunctions();
+        CHECK(captured.expired());
+        CHECK(NameOf(kept) == "TestClosing");
+        CHECK(Ease::Register("TestClosing", [](float part) { return part * 0.5f; }) == kept);
+        CHECK(kept.Apply(0.5f) == 0.25f);
     }
 
     TEST_CASE("One that a script gives is Linear once the script is gone, with one error, and then its name is free again") {

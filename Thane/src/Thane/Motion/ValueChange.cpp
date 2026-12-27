@@ -120,6 +120,9 @@ namespace Thane {
             if (IsRunning())
                 Show(GetPartOfTime(m_Times - 1, 1.0f));
         }
+        else if (!CanShow()) {
+            Stop();
+        }
 
         if (IsRunning())
             CallOnDone();

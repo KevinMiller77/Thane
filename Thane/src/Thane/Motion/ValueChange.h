@@ -70,6 +70,7 @@ namespace Thane {
 
     protected:
         virtual bool Begin() { return true; }
+        virtual bool CanShow() const { return true; }
         virtual void Show(float part) = 0;
 
         void RunToEnd() override;
