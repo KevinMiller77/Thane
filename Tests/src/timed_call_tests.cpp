@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <limits>
+#include <memory>
 #include <string>
 
 #include <Motion/TimedCalls.h>
@@ -100,10 +101,25 @@ TEST_SUITE("Timed calls") {
         CHECK(clock.RunFrame(2.0f).empty());
     }
 
-    TEST_CASE("It ends with whoever counts it") {
+    TEST_CASE("Once it is over, a kept handle doesn't keep what the function has captured") {
+        TimeHandle wait;
         auto clock = CreateScope<Clock>();
-        const TimeHandle wait = clock->Calls.After(1.0f, [] {});
-        clock = nullptr;
+        Ref<int> treasure = CreateRef<int>(1);
+        const std::weak_ptr<int> captured = treasure;
+        wait = clock->Calls.After(1.0f, [treasure] {});
+        treasure = nullptr;
+        CHECK_FALSE(captured.expired());
+
+        SUBCASE("Called") { clock->RunFrame(1.0f); }
+        SUBCASE("Finished") { wait.Finish(); }
+        SUBCASE("Stopped") {
+            wait.Stop();
+            clock->RunFrame(0.0f);
+        }
+        SUBCASE("All are stopped") { clock->Calls.StopAll(); }
+        SUBCASE("The owner is gone") { clock = nullptr; }
+
+        CHECK(captured.expired());
         CHECK_FALSE(wait.IsRunning());
     }
 

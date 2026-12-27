@@ -42,6 +42,7 @@ namespace Thane {
     void TimedCall::RunToEnd() {
         m_SecondsLeft = 0.0;
         m_Function();
+        LetGoOfFunction();
     }
 
     static bool CanCall(const OwnedFunction<void()>& function, const char* name) {
@@ -68,13 +69,27 @@ namespace Thane {
         return TimeHandle(m_Calls.back());
     }
 
+    // A kept handle keeps the call. Its function goes here, with all that it has captured
     void TimedCalls::StopAll() {
-        for (const Ref<TimedCall>& call : std::exchange(m_Calls, {}))
+        for (const Ref<TimedCall>& call : std::exchange(m_Calls, {})) {
             call->Stop();
+            call->LetGoOfFunction();
+        }
     }
 
+    // Out of the list first, because what a function has captured can start something when it goes
     void TimedCalls::RemoveEnded() {
-        std::erase_if(m_Calls, [](const Ref<TimedCall>& call) { return !call->IsRunning(); });
+        std::vector<Ref<TimedCall>> ended;
+        std::erase_if(m_Calls, [&](const Ref<TimedCall>& call) {
+            if (call->IsRunning())
+                return false;
+
+            ended.push_back(call);
+            return true;
+        });
+
+        for (const Ref<TimedCall>& call : ended)
+            call->LetGoOfFunction();
     }
 
     // What the functions start isn't looked at before the next frame

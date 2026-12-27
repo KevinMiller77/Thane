@@ -21,6 +21,8 @@ namespace Thane {
         double GetPartOfFrame(float frameSeconds) const;
 
         void AddTime(float seconds) { m_SecondsLeft -= seconds; }
+        void LetGoOfFunction() { m_Function = OwnedFunction<void()>(); }
+
     protected:
         void RunToEnd() override;
 
