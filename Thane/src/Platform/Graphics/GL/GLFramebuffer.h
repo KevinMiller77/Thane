@@ -27,7 +27,7 @@ namespace Thane{
 
 		virtual const FramebufferSpecification& GetSpecification() const override { return Spec; }
     private:
-        uint32 ID;
+        uint32 ID = 0;
       
         FramebufferSpecification Spec;
 
@@ -35,6 +35,6 @@ namespace Thane{
         FramebufferTextureSpecification m_DepthAttachmentSpec = FramebufferTextureFormat::Depth; 
 
         std::vector<void*> m_ColorAttachments;
-        uint32_t m_DepthAttachment;
+        uint32_t m_DepthAttachment = 0;
     };
 }
