@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include <Core/ScreenKeys.h>
 #include <Core/ThaneCommon.h>
@@ -10,7 +11,9 @@
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 
+#include "ClosingScreens.h"
 #include "HeldKey.h"
+#include "ScreenList.h"
 #include "UISettings.h"
 
 namespace Thane {
@@ -42,6 +45,11 @@ namespace Thane {
     // What is held is let go first, while its widgets can still tell the game
     void Screen::Close() {
         LetGo();
+        if (ScreenList* list = std::exchange(m_List, nullptr)) {
+            if (const std::optional<ClosingScreen> closing = FindClosing())
+                list->KeepClosing(*closing);
+        }
+
         LeaveScreen();
         m_TimedCalls.StopAll();
     }
@@ -100,6 +108,29 @@ namespace Thane {
         return now;
     }
 
+    // Nothing if it has no motion or isn't seen, such as below a state that hides it: then it was laid out but not drawn. What stays knows only its picture, so nothing of the game is asked any more
+    std::optional<ClosingScreen> Screen::FindClosing() {
+        const bool wasDrawn = m_DrawnIn > 0;
+        const bool isSeen = IsShown.Get() && m_PlacedIn > 0 && (!wasDrawn || m_DrawnIn == m_PlacedIn);
+        if (!isSeen || Closing.Seconds == 0.0f)
+            return std::nullopt;
+
+        if (!std::isfinite(Closing.Seconds) || Closing.Seconds < 0.0f) {
+            LOG_ERR("[UI] Closing of %s takes %.2f seconds, which is no time, so it goes at once\n", m_Name.c_str(), Closing.Seconds);
+            return std::nullopt;
+        }
+
+        if (wasDrawn && !m_Picture) {
+            LOG_ERR("[UI] Closing of %s was set after the screen was last drawn, so there is no picture of it, and it goes at once. Set it when the screen is made\n", m_Name.c_str());
+            return std::nullopt;
+        }
+
+        return ClosingScreen {
+            .Name = m_GivenName, .Script = m_Script, .Layer = Layer, .Order = m_Order, .UsesAppTime = UsesAppTime,
+            .Picture = m_Picture, .Drawn = wasDrawn ? m_DrawnMotion : GetOpeningNow(), .Closing = Closing,
+        };
+    }
+
     // Again when a list has found out how much of it is seen. What it asks the game for then may close the screen
     void Screen::LayOut(const Vec2f& sizeInUIPixels) {
         THN_PROFILE_FUNCTION();
@@ -128,7 +159,23 @@ namespace Thane {
     // Inside a scene of Renderer2D whose unit is a UI pixel
     void Screen::Draw(float realPixelsPerUIPixel) {
         THN_PROFILE_FUNCTION();
-        Widget::Draw(GetOpeningNow().Opacity, realPixelsPerUIPixel);
+        const bool isSeen = IsShown.Get() && m_PlacedIn > 0;
+        if (isSeen)
+            m_DrawnIn = m_PlacedIn;
+
+        m_DrawnMotion = GetOpeningNow();
+        const bool isKept = isSeen && Closing.Seconds > 0.0f;
+        if (!isKept)
+            m_Picture = nullptr;
+        else if (!m_Picture)
+            m_Picture = CreateRef<RecordedDrawing>();
+
+        const auto draw = [&] { Widget::Draw(m_DrawnMotion.Opacity, realPixelsPerUIPixel); };
+        if (isKept)
+            Renderer2D::Record(*m_Picture, draw);
+        else if (isSeen)
+            draw();
+
         Renderer2D::SetOpacity(1.0f);
     }
 

@@ -1,6 +1,8 @@
 #include "ScreenList.h"
 
 #include <algorithm>
+#include <functional>
+#include <tuple>
 #include <utility>
 
 #include <Core/ThaneCommon.h>
@@ -19,9 +21,13 @@ namespace Thane {
         for (const Ref<Screen>& other : GetFromBack())
             used.Add(other->GetName());
 
+        m_Closing.Forget(name, script);
         const Ref<Screen> added = CreateRef<Screen>();
         added->SetName(used.FindFree(name, Str::Screen));
+        added->m_List = this;
         added->m_Script = script;
+        added->m_GivenName = name;
+        added->m_Order = ++m_LastOrder;
         m_Screens.push_back(added);
 
         return *added;
@@ -42,12 +48,22 @@ namespace Thane {
         }
     }
 
-    // Out of the list first, because the destructor of a widget may add more. Closed too, because one of them may be asking a function right now
+    // Their pictures stay for those that have a motion for it
+    void ScreenList::CloseAll() {
+        for (const Ref<Screen>& screen : GetFromBack())
+            screen->Close();
+    }
+
+    // At once, also for one that is closing. Out of the list first, because the destructor of a widget may add more. Closed too, because one of them may be asking a function right now
     void ScreenList::Clear() {
         const std::vector<Ref<Screen>> screens = std::exchange(m_Screens, {});
         const std::vector<Ref<Screen>> notShown = std::exchange(m_NotShown, {});
-        for (const Ref<Screen>& screen : screens)
+        for (const Ref<Screen>& screen : screens) {
+            screen->m_List = nullptr;
             screen->Close();
+        }
+
+        m_Closing = {};
     }
 
     void ScreenList::DeleteClosed() {
@@ -64,6 +80,7 @@ namespace Thane {
     void ScreenList::Update(float seconds, float appSeconds, bool standsStill) {
         THN_PROFILE_FUNCTION();
         DeleteClosed();
+        m_Closing.Update(seconds, appSeconds, standsStill);
 
         for (size_t i = 0; i < m_Screens.size(); i++) {
             const Ref<Screen> screen = m_Screens[i];
@@ -158,13 +175,26 @@ namespace Thane {
     }
 
     void ScreenList::Draw() const {
-        const std::vector<Ref<Screen>> screens = GetFromBack();
-        if (screens.empty())
-            return;
+        if (!m_Screens.empty() || !m_Closing.Get().empty())
+            Renderer2D::DrawOnScreen(m_SizeInUIPixels, [&] { DrawFromBack(); });
+    }
 
-        Renderer2D::DrawOnScreen(m_SizeInUIPixels, [&] {
-            for (const Ref<Screen>& screen : screens)
-                screen->Draw(m_RealPixelsPerUIPixel);
-        });
+    // One that is closing stays between the others where it was
+    void ScreenList::DrawFromBack() const {
+        struct Drawn {
+            int Layer;
+            uint64_t Order;
+            std::function<void(float)> Draw;
+        };
+
+        std::vector<Drawn> all;
+        for (const Ref<Screen>& screen : GetFromBack())
+            all.push_back({ screen->Layer, screen->m_Order, [screen](float realPixels) { screen->Draw(realPixels); } });
+        for (const ClosingScreen& closing : m_Closing.Get())
+            all.push_back({ closing.Layer, closing.Order, [closing](float realPixels) { closing.Draw(realPixels); } });
+
+        std::sort(all.begin(), all.end(), [](const Drawn& below, const Drawn& above) { return std::tie(below.Layer, below.Order) < std::tie(above.Layer, above.Order); });
+        for (const Drawn& one : all)
+            one.Draw(m_RealPixelsPerUIPixel);
     }
 }

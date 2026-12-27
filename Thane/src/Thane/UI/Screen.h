@@ -19,6 +19,9 @@
 
 namespace Thane {
     class NativeScript;
+    class ScreenList;
+    struct ClosingScreen;
+    struct RecordedDrawing;
 
     class Screen : public Panel {
     public:
@@ -28,6 +31,7 @@ namespace Thane {
         bool UsesAppTime = false;
 
         ScreenMotion Opening;
+        ScreenMotion Closing;
 
         bool TakesFocus = false;
         OwnedFunction<void()> OnBack;
@@ -84,10 +88,14 @@ namespace Thane {
         void BeginFrame(float appSeconds);
         void BeginOpening();
         ScreenMotion GetOpeningNow() const;
+        std::optional<ClosingScreen> FindClosing();
         void UpdateLooks();
         void CheckLookName(const Widget& widget, std::vector<Ref<UIStyle>> styles);
 
+        ScreenList* m_List = nullptr;
         const NativeScript* m_Script = nullptr;
+        std::string m_GivenName;
+        uint64_t m_Order = 0;
 
         std::vector<Ref<UIStyle>> m_Styles;
         std::vector<uint64_t> m_StyleRevisions;
@@ -98,6 +106,10 @@ namespace Thane {
 
         bool m_NeedsAnotherLayout = false;
         std::optional<double> m_SecondsOpen;
+
+        uint64_t m_DrawnIn = 0;
+        ScreenMotion m_DrawnMotion;
+        Ref<RecordedDrawing> m_Picture;
 
         TimedCalls m_TimedCalls;
 
