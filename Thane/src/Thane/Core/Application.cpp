@@ -437,7 +437,7 @@ namespace Thane {
         Storage::Shutdown();
         m_TimedCalls.StopAll();
         Tables::Forget();
-        Dialogues::Forget();
+        Dialogues::Shutdown();
         Ease::ForgetFunctions();
     }
 

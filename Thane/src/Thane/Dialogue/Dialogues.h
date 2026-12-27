@@ -5,11 +5,12 @@
 #include <string>
 
 #include <Core/ThaneInternal.h>
+#include <Dialogue/Talk.h>
 #include <Scene/OwnedFunction.h>
 #include <Storage/Variables.h>
 
 namespace Thane {
-    class Talk;
+    class Dialogue;
 
     class Dialogues {
     public:
@@ -22,6 +23,10 @@ namespace Thane {
         static bool IsQuestion(const std::string& name);
         static std::optional<std::map<std::string, std::optional<Variables::Value>>> GetKnownNames();
 
-        static void Forget();
+        static Talk Start(const Ref<Dialogue>& dialogue);
+
+        static void Update();
+
+        static void Shutdown();
     };
 }

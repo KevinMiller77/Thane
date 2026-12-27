@@ -40,6 +40,7 @@
 
 #include <Dialogue/Dialogue.h>
 #include <Dialogue/Dialogues.h>
+#include <Dialogue/Talk.h>
 
 #include <Events/Event.h>
 #include <Events/EventListener.h>

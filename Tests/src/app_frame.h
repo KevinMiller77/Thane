@@ -15,6 +15,7 @@ inline void RunAppFrame(float ts, float step, uint32 maxSteps, const std::functi
 
     Thane::Scenes::OnUpdate(ts);
     Thane::AppStates::OnUpdate(ts);
+    Thane::Dialogues::Update();
 
     const float realPixelsPerPoint = 2.0f;
     Thane::Application::UpdateScreens(ts, s_WindowInPoints, realPixelsPerPoint);

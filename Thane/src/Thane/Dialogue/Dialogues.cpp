@@ -1,10 +1,14 @@
 #include "Dialogues.h"
 
 #include <set>
+#include <vector>
 
+#include <Dialogue/Dialogue.h>
 #include <Storage/KnownVariables.h>
 #include <Tables/Tables.h>
 #include <Utils/Logging.h>
+
+#include "RunningTalk.h"
 
 namespace Thane {
     struct Question {
@@ -14,6 +18,8 @@ namespace Thane {
 
     static std::map<std::string, Question> s_Questions;
     static std::set<std::string> s_ReportedNames;
+
+    static std::vector<Ref<RunningTalk>> s_Talks;
 
     // Of a script, or of the whole game
     void Dialogues::AddQuestion(const std::string& name, const OwnedFunction<Variables::Value(const Talk& talk)>& question) {
@@ -65,7 +71,29 @@ namespace Thane {
         return known;
     }
 
-    void Dialogues::Forget() {
+    // The first line comes with the next update, so whoever starts it has its Talk by then
+    Talk Dialogues::Start(const Ref<Dialogue>& dialogue) {
+        const Ref<RunningTalk> talk = CreateRef<RunningTalk>(*dialogue);
+        s_Talks.push_back(talk);
+
+        return Talk(talk);
+    }
+
+    // One that a listener starts comes in the next frame, or two that start each other would never end
+    void Dialogues::Update() {
+        const std::vector<Ref<RunningTalk>> talks = s_Talks;
+        for (const Ref<RunningTalk>& talk : talks)
+            talk->Update();
+
+        std::erase_if(s_Talks, [](const Ref<RunningTalk>& talk) { return !talk->IsRunning(); });
+    }
+
+    // A game can still hold a Talk
+    void Dialogues::Shutdown() {
+        for (const Ref<RunningTalk>& talk : s_Talks)
+            talk->Forget();
+
+        s_Talks.clear();
         s_Questions.clear();
         s_ReportedNames.clear();
     }

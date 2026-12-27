@@ -56,7 +56,7 @@ namespace {
         }
 
         void Close() {
-            Dialogues::Forget();
+            Dialogues::Shutdown();
             AssetManager::Open(Folder / "missing", "raw");
         }
 
@@ -327,7 +327,7 @@ TEST_SUITE("Dialogue") {
         CHECK(log.Errors.empty());
 
         scene->OnStop();
-        Dialogues::Forget();
+        Dialogues::Shutdown();
     }
 
     TEST_CASE("The question of a state ends with it, and another one can add it again") {
@@ -358,7 +358,7 @@ TEST_SUITE("Dialogue") {
         CHECK_FALSE(Dialogues::IsQuestion("LapsLeft"));
 
         AppStates::Shutdown();
-        Dialogues::Forget();
+        Dialogues::Shutdown();
     }
 
     TEST_CASE("Made in code it is the same as from a file, and comes back from its own file, with every word") {
