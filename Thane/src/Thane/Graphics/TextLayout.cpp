@@ -50,14 +50,22 @@ namespace Thane {
         return (kerning + glyph->Advance) * params.Size;
     }
 
+    static constexpr float s_RoundingTolerance = 0.0001f;
+
+    // A text that is asked again with exactly the size it got must fit, also when that size was rounded on the way.
+    static bool IsAboveLimit(float size, float limit)
+    {
+        return limit > 0.0f && size > limit * (1.0f + s_RoundingTolerance);
+    }
+
+    // Spaces at the end of a line belong to no line, or they would make it wider and push a centered one aside.
     static std::vector<TextLine> BreakLines(const std::vector<TextChar>& chars, const Font& font, const TextParams& params)
     {
         std::vector<TextLine> lines;
 
-        size_t begin = 0;
-
+        TextLine line = { 0, 0, 0.0f };
+        TextLine lineAtSpace = line;
         size_t lastSpace = SIZE_MAX;
-        float widthAtSpace = 0.0f;
 
         float x = 0.0f;
         char previous = 0;
@@ -65,8 +73,8 @@ namespace Thane {
         for (size_t i = 0; i < chars.size(); i++) {
             char c = chars[i].C;
             if (c == '\n') {
-                lines.push_back({ begin, i, x });
-                begin = i + 1;
+                lines.push_back(line);
+                line = { i + 1, i + 1, 0.0f };
                 lastSpace = SIZE_MAX;
                 x = 0.0f;
                 previous = 0;
@@ -75,9 +83,9 @@ namespace Thane {
 
             float advance = Advance(font, previous, chars[i], params);
 
-            if (params.MaxWidth > 0.0f && x + advance > params.MaxWidth && lastSpace != SIZE_MAX && c != ' ') {
-                lines.push_back({ begin, lastSpace, widthAtSpace });
-                begin = lastSpace + 1;
+            if (IsAboveLimit(x + advance, params.MaxWidth) && lastSpace != SIZE_MAX && c != ' ') {
+                lines.push_back(lineAtSpace);
+                line = { lastSpace + 1, lastSpace + 1, 0.0f };
                 i = lastSpace;
                 lastSpace = SIZE_MAX;
                 x = 0.0f;
@@ -85,16 +93,19 @@ namespace Thane {
                 continue;
             }
 
-            if (c == ' ' && !chars[i].IsInPrompt) {
-                lastSpace = i;
-                widthAtSpace = x;
-            }
-
             x += advance;
             previous = c;
+
+            if (c == ' ' && !chars[i].IsInPrompt) {
+                lastSpace = i;
+                lineAtSpace = line;
+            } else {
+                line.End = i + 1;
+                line.Width = x;
+            }
         }
 
-        lines.push_back({ begin, chars.size(), x });
+        lines.push_back(line);
         return lines;
     }
 
@@ -222,6 +233,17 @@ namespace Thane {
         return names;
     }
 
+    static float FindLineStart(float width, const TextParams& params)
+    {
+        switch (params.Align) {
+            case TextAlign::Left:   return 0.0f;
+            case TextAlign::Center: return (params.MaxWidth > 0.0f ? params.MaxWidth * 0.5f : 0.0f) - width * 0.5f;
+            case TextAlign::Right:  return (params.MaxWidth > 0.0f ? params.MaxWidth : 0.0f) - width;
+        }
+
+        return 0.0f;
+    }
+
     TextLayout LayoutText(const std::string& text, const Font& font, const TextParams& params)
     {
         std::vector<TextChar> chars;
@@ -239,15 +261,13 @@ namespace Thane {
         for (size_t line = 0; line < lines.size(); line++) {
             const TextLine& current = lines[line];
 
-            float x = 0.0f;
-            switch (params.Align) {
-                case TextAlign::Left:   x = 0.0f; break;
-                case TextAlign::Center: x = (params.MaxWidth > 0.0f ? params.MaxWidth * 0.5f : 0.0f) - current.Width * 0.5f; break;
-                case TextAlign::Right:  x = (params.MaxWidth > 0.0f ? params.MaxWidth : 0.0f) - current.Width; break;
-            }
-
+            float x = FindLineStart(current.Width, params);
             float y = -(float)line * font.GetLineHeight() * params.Size;
             char previous = 0;
+
+            float top = y + font.GetAscent() * params.Size;
+            AABB2D box = { { x, top - params.Size }, { x + current.Width, top } };
+            layout.Bounds = line == 0 ? box : layout.Bounds.GetUnion(box);
 
             for (size_t i = current.Begin; i < current.End; i++) {
                 if (chars[i].Prompt) {
@@ -255,6 +275,7 @@ namespace Thane {
                     Vec2f size = { chars[i].WidthPerHeight * height, height };
                     float middleOfLine = y + (font.GetAscent() - 0.5f) * params.Size;
                     layout.Prompts.push_back({ *chars[i].Prompt, { x + size.X * 0.5f, middleOfLine }, size, chars[i].Color });
+                    layout.Bounds = layout.Bounds.GetUnion({ layout.Prompts.back().Center - size * 0.5f, layout.Prompts.back().Center + size * 0.5f });
 
                     x += size.X;
                     previous = 0;
@@ -262,8 +283,10 @@ namespace Thane {
                 }
 
                 const Glyph* glyph = font.GetGlyph(chars[i].C);
-                if (!glyph)
+                if (!glyph) {
+                    previous = 0;
                     continue;
+                }
 
                 if (previous)
                     x += font.GetKerning(previous, chars[i].C) * params.Size;

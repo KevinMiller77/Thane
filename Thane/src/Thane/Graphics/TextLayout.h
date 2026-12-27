@@ -2,6 +2,7 @@
 
 #include <Events/InputCodes.h>
 #include <Graphics/Font.h>
+#include <Math/AABB2D.h>
 #include <Math/Math.h>
 
 #include <string>
@@ -47,6 +48,8 @@ namespace Thane {
     {
         std::vector<PlacedGlyph> Glyphs;
         std::vector<PlacedPrompt> Prompts;
+
+        AABB2D Bounds;
     };
 
     TextLayout LayoutText(const std::string& text, const Font& font, const TextParams& params);

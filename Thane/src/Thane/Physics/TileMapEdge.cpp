@@ -10,7 +10,7 @@ namespace Thane {
             return {};
 
         AABB2D outside = map.GetBounds().GetUnion(inside).GetGrown(map.GetTileSize());
-        Vec2f size = outside.Max - outside.Min;
+        Vec2f size = outside.GetSize();
         Vec2f leftBottom = inside.Min - outside.Min;
         Vec2f rightTop = outside.Max - inside.Max;
 
