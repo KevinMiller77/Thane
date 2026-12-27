@@ -6,6 +6,7 @@
 #include <exception>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -71,6 +72,11 @@ namespace Thane {
     constexpr bool IsArrayType = false;
     template<typename T, size_t Size>
     constexpr bool IsArrayType<std::array<T, Size>> = true;
+
+    template<typename T>
+    constexpr bool IsOptionalType = false;
+    template<typename T>
+    constexpr bool IsOptionalType<std::optional<T>> = true;
 
     template<typename T>
     constexpr bool IsAssetRefType = false;
@@ -222,6 +228,9 @@ namespace Thane {
         YAML::Node saved;
         if constexpr (HasOwnSave<T>) {
             value.Save(saved);
+        } else if constexpr (IsOptionalType<T>) {
+            if (value)
+                saved = SaveValue(*value);
         } else if constexpr (IsMapType<T>) {
             saved = YAML::Node(YAML::NodeType::Map);
             for (const auto& [key, item] : value)
@@ -310,6 +319,12 @@ namespace Thane {
             } catch (const std::exception& error) {
                 throw YAML::Exception(saved.Mark(), error.what());
             }
+        } else if constexpr (IsOptionalType<T>) {
+            typename T::value_type item = value.value_or(typename T::value_type {});
+            if (saved.IsNull())
+                value.reset();
+            else if (LoadItem(saved, item))
+                value = std::move(item);
         } else if constexpr (IsMapType<T>) {
             if (!saved.IsMap())
                 throw YAML::TypedBadConversion<T>(saved.Mark());

@@ -25,7 +25,7 @@ namespace Thane {
             } else if constexpr (IsMapType<T>) {
                 Add<typename T::key_type>();
                 Add<typename T::mapped_type>();
-            } else if constexpr (IsListType<T> || IsArrayType<T>) {
+            } else if constexpr (IsListType<T> || IsArrayType<T> || IsOptionalType<T>) {
                 Add<typename T::value_type>();
             } else if constexpr (IsPairType<T>) {
                 Add<typename T::first_type>();

@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -49,6 +50,8 @@ namespace Harbor {
     struct Ledger { int Debts = 0; };
     struct Dock { int Width = 0; };
     struct Gate { int Height = 0; };
+    struct Cargo { int Weight = 0; };
+    struct Ferry { std::optional<Cargo> Freight; };
 }
 
 namespace {
@@ -81,6 +84,16 @@ namespace {
 }
 
 TEST_SUITE("Saved names") {
+    TEST_CASE("The type inside a std::optional is written too") {
+        NamesFile file;
+        SavedNames::Add<Harbor::Ferry>();
+        SavedNames::UpdateFile(file.Path);
+
+        YAML::Node saved = file.Load();
+        CHECK(ToText(saved["Harbor.Ferry"]) == "Freight ");
+        CHECK(ToText(saved["Harbor.Cargo"]) == "Weight ");
+    }
+
     TEST_CASE("A new type is written with all types inside it") {
         NamesFile file;
         SavedNames::Add<Harbor::Boat>();

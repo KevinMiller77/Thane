@@ -2,6 +2,7 @@
 
 #include <array>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -50,6 +51,12 @@ namespace {
 
         Smithy::Sword Best;
         Count Kills;
+    };
+
+    struct Shop {
+        std::optional<float> Price;
+        std::optional<Smithy::Sword> Best;
+        std::optional<int> Closes;
     };
 
     struct Bag {
@@ -111,6 +118,31 @@ TEST_SUITE("Fields as YAML") {
         LoadValue(data, loaded);
         CHECK(loaded.Swords.empty());
         CHECK(loaded.Prices.empty());
+    }
+
+    TEST_CASE("A field that may be empty comes back empty or with its value") {
+        Shop saved;
+        saved.Price = 0.0f;
+        saved.Best = Smithy::Sword { "Long", 7 };
+
+        YAML::Node data = WriteAndRead(SaveValue(saved));
+        CHECK(data["Closes"].IsNull());
+
+        Shop loaded;
+        loaded.Closes = 18;
+        LoadValue(data, loaded);
+        CHECK(loaded.Price == 0.0f);
+        CHECK(loaded.Best == saved.Best);
+        CHECK_FALSE(loaded.Closes);
+
+        LoadValue(YAML::Load("{ Closes: 20 }"), loaded);
+        CHECK(loaded.Closes == 20);
+        CHECK(loaded.Price == 0.0f);
+        CHECK_THROWS_AS(LoadValue(YAML::Load("{ Closes: late }"), loaded), YAML::Exception);
+        CHECK(loaded.Closes == 20);
+
+        LoadValue(YAML::Load("{ Best: { Damage: 3 } }"), loaded);
+        CHECK(loaded.Best == Smithy::Sword { "Long", 3 });
     }
 
     TEST_CASE("Order doesn't matter, a missing field stays, and an unknown one is left alone") {
