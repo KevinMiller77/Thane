@@ -25,7 +25,7 @@ namespace Thane {
         void AddCalled(const Ref<ScriptOwner>& owner);
         void AddAll(const ScriptOwners& others);
 
-        bool HasAllOf(const ScriptOwners& others) const;
+        bool Has(const Ref<ScriptOwner>& owner) const;
         bool AreAllThere() const;
         void WarnThatOneIsGone() const;
 

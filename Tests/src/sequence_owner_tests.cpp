@@ -31,6 +31,7 @@ namespace {
     public:
         Sequence Start(const SequenceOptions& options = {}) { return StartSequence(options); }
         void Tell() { StartSequence().Do(Note('a')).Wait(1.0f).Do(Note('b')); }
+        void AddTo(Sequence& tour) { tour.Do(Note('v')); }
 
         std::function<void()> OnEachUpdate, OnEnd;
 
@@ -169,6 +170,40 @@ TEST_SUITE("Sequence of each owner") {
                 CHECK(Game::RunFrame(2.0f) == (gone == Gone::Nobody ? "b" : ""));
                 CHECK_FALSE(tour.IsRunning());
                 CHECK(warnings.Warnings.size() == (gone == Gone::Visitor ? 1 : 0));
+            }
+        }
+    }
+
+    TEST_CASE("What a function of both adds belongs to both too, and so does what a script adds when the guide calls it") {
+        for (bool isCalledByGuide : { false, true }) {
+            for (bool isVisitorGone : { false, true }) {
+                CAPTURE(isCalledByGuide);
+                CAPTURE(isVisitorGone);
+                Game game;
+                Entity guide = Game::Add<Guide>("Guide"), visitor = Game::Add<Guide>("Visitor");
+                Sequence tour = guide.GetScript<Guide>()->Start().Wait(1.0f);
+                const std::function<void()> round = [&] {
+                    s_Heard += 'r';
+                    tour.Wait(1.0f).Do([&] { round(); });
+                };
+                bool hasAdded = false;
+                (isCalledByGuide ? guide : visitor).GetScript<Guide>()->OnEachUpdate = [&] {
+                    if (std::exchange(hasAdded, true))
+                        return;
+
+                    if (isCalledByGuide)
+                        visitor.GetScript<Guide>()->AddTo(tour.Wait(1.0f));
+                    else
+                        tour.Do([&] { round(); });
+                };
+                Game::RunFrame(0.0f);
+                CHECK(Game::RunFrame(1.0f) == (isCalledByGuide ? "" : "r"));
+
+                WarningLog warnings;
+                if (isVisitorGone)
+                    Scenes::GetCurrent()->RemoveEntity(visitor);
+                CHECK(Game::RunFrame(1.0f) == (isVisitorGone ? "" : isCalledByGuide ? "v" : "r"));
+                CHECK(warnings.Warnings.size() == (isVisitorGone ? 1 : 0));
             }
         }
     }

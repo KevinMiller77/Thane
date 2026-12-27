@@ -69,6 +69,11 @@ namespace Thane {
         return true;
     }
 
+    // Not while a function runs, because that can belong to others too
+    bool RunningScript::IsInnermostOneOf(const ScriptOwners& owners) {
+        return s_Innermost && s_Innermost->m_Script && owners.Has(s_Innermost->m_Script->GetAsOwner());
+    }
+
     ScriptOwners RunningScript::GetOwners() {
         ScriptOwners owners;
         for (const RunningScript* running = s_Innermost; running; running = running->m_Around) {

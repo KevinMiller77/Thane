@@ -22,6 +22,7 @@ namespace Thane {
 
         static std::string FindUnreadyScript();
         static bool RefuseUnreadyScript();
+        static bool IsInnermostOneOf(const ScriptOwners& owners);
         static ScriptOwners GetOwners();
 
         NativeScript* m_Script = nullptr;

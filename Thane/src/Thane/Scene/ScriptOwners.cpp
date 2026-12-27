@@ -22,7 +22,7 @@ namespace Thane {
     }
 
     void ScriptOwners::Add(const Ref<ScriptOwner>& owner) {
-        if (std::find(m_Owners.begin(), m_Owners.end(), owner) == m_Owners.end())
+        if (!Has(owner))
             m_Owners.push_back(owner);
     }
 
@@ -41,10 +41,8 @@ namespace Thane {
         }
     }
 
-    bool ScriptOwners::HasAllOf(const ScriptOwners& others) const {
-        return std::all_of(others.m_Owners.begin(), others.m_Owners.end(), [&](const Ref<ScriptOwner>& owner) {
-            return std::find(m_Owners.begin(), m_Owners.end(), owner) != m_Owners.end();
-        });
+    bool ScriptOwners::Has(const Ref<ScriptOwner>& owner) const {
+        return std::find(m_Owners.begin(), m_Owners.end(), owner) != m_Owners.end();
     }
 
     bool ScriptOwners::AreAllThere() const {

@@ -41,10 +41,10 @@ namespace Thane {
             m_Sequence->Add(step);
     }
 
-    // Also when somebody else has called it
+    // Also when somebody else has called it. That of a state has no script, and there all is taken as its own
     bool Sequence::IsGivenByItsScript() const {
         const std::optional<ScriptOwners>& ofSequence = m_Sequence->GetSequenceOwner().OfFunctions;
-        return ofSequence && RunningScript::GetOwners().HasAllOf(*ofSequence);
+        return ofSequence && (ofSequence->GetAll().empty() || RunningScript::IsInnermostOneOf(*ofSequence));
     }
 
     // A script in its constructor or destructor owns nothing, so nobody would notice when it is gone
