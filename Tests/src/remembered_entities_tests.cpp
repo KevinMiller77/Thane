@@ -13,6 +13,7 @@
 #include <Scene/SceneAsset.h>
 #include <Scene/Scenes.h>
 #include <Storage/Storage.h>
+#include <Storage/StorageSnapshot.h>
 #include <Utils/TextYAML.h>
 
 #include "error_log.h"
@@ -565,6 +566,118 @@ TEST_SUITE("Remembered entities") {
             CHECK(Game::Find(Str::Coin).GetParent() == Game::Find("Chest"));
             CHECK(Game::Find("Lamp").GetParent() == Game::Find(Str::Coin));
             CHECK_FALSE(Game::Find(Str::Plain).GetParent());
+        }
+    }
+
+    TEST_CASE("The lid of a kept chest stays open, and what is on the lid too") {
+        s_AddMore = [](Scene& scene) {
+            Entity chest = scene.CreateEntity("Chest"), lid = scene.CreateEntity("Lid"), knob = scene.CreateEntity("Knob");
+            chest.AddComponent<PersistentComponent>();
+            lid.AddComponent<Door>();
+            lid.AddComponent<TextComponent>("Shut");
+            lid.SetParent(chest);
+            knob.SetParent(lid);
+        };
+
+        Game game;
+        Game::LeaveAndReturn();
+        CHECK_FALSE(Game::Stored()["Changed"]);
+        Game::Find("Lid").GetComponent<TransformComponent>().Rotation.Z = 1.0f;
+        Game::Find("Lid").GetComponent<Door>().IsOpen = true;
+        Game::Find("Lid").RemoveComponent<TextComponent>();
+        Game::Find("Lid").SetName("Cover");
+        Game::Find("Knob").GetComponent<TransformComponent>().Translation.X = 0.5f;
+
+        for (int visit = 0; visit < 2; visit++) {
+            s_DoorPaint = "blue";
+            Game::LeaveAndReturn();
+            REQUIRE(Game::Find("Cover"));
+            CHECK(Game::Find("Cover").GetParent() == Game::Find("Chest"));
+            CHECK(Game::Find("Cover").GetComponent<TransformComponent>().Rotation.Z == 1.0f);
+            CHECK(Game::Find("Cover").GetComponent<Door>().IsOpen);
+            CHECK_FALSE(Game::Find("Cover").HasComponent<TextComponent>());
+            CHECK(Game::Find("Knob").GetComponent<TransformComponent>().Translation.X == 0.5f);
+            CHECK(Game::Stored()["Changed"].size() == 2);
+        }
+
+        Game::GoTo(Str::Town);
+        Storage::GetForScene(Str::Temple, Lifetime::Playthrough).Reset();
+        Game::GoTo(Str::Temple);
+        CHECK_FALSE(Game::Find("Lid").GetComponent<Door>().IsOpen);
+    }
+
+    TEST_CASE("A part that broke off a kept one stays gone, and one that was only moved is back at its place") {
+        s_AddMore = [](Scene& scene) {
+            Entity chest = scene.CreateEntity("Chest");
+            chest.AddComponent<PersistentComponent>();
+            for (const char* name : { "Lid", "Lock", "Handle" })
+                scene.CreateEntity(name).SetParent(chest);
+        };
+
+        Game game;
+        Scenes::GetCurrent()->RemoveEntity(Game::Find("Lid"));
+        Game::Find("Lock").SetParent(Game::Find(Str::Plain));
+        Game::Find("Handle").ClearParent();
+        for (int visit = 0; visit < 2; visit++) {
+            Game::LeaveAndReturn();
+            CHECK_FALSE(Game::Find("Lid"));
+            for (const char* name : { "Lock", "Handle" })
+                CHECK(Game::Find(name).GetParent() == Game::Find("Chest"));
+        }
+    }
+
+    TEST_CASE("Parts follow Keep and Forget of what they are in, also when it is moved") {
+        for (bool isMoved : { false, true }) {
+            CAPTURE(isMoved);
+            s_AddMore = [](Scene& scene) {
+                Entity chest = scene.CreateEntity("Chest"), lid = scene.CreateEntity("Lid");
+                chest.AddComponent<PersistentComponent>().Keep<Door>();
+                lid.AddComponent<Door>();
+                lid.SetParent(chest);
+                lid.GetComponent<TransformComponent>().Translation.X = 1.0f;
+            };
+
+            Game game;
+            Game::Find("Lid").GetComponent<Door>().IsOpen = true;
+            Game::Find("Lid").GetComponent<TransformComponent>().Translation.X = 2.0f;
+            if (isMoved)
+                Game::Find("Chest").GetComponent<PersistentComponent>().Lifetime = Lifetime::Run;
+
+            Game::LeaveAndReturn();
+            CHECK(Scenes::GetCurrent()->GetView<TransformComponent>().size() == 6);
+            CHECK(Game::Find("Lid").GetComponent<Door>().IsOpen);
+            if (!isMoved)
+                CHECK(Game::Find("Lid").GetComponent<TransformComponent>().Translation.X == 1.0f);
+        }
+    }
+
+    TEST_CASE("A part that gets a component of its own keeps what was changed before") {
+        for (bool isOnEntry : { false, true }) {
+            CAPTURE(isOnEntry);
+            s_AddMore = [](Scene& scene) {
+                Entity chest = scene.CreateEntity("Chest"), lid = scene.CreateEntity("Lid");
+                chest.AddComponent<PersistentComponent>();
+                lid.AddComponent<Door>();
+                lid.SetParent(chest);
+            };
+            Listener joining = Events::Listen<SceneEntered>([isOnEntry](const SceneEntered&) {
+                if (isOnEntry && Scenes::GetCurrentName() == Str::Temple)
+                    Game::Find("Lid").AddComponent<PersistentComponent>();
+            });
+
+            Game game;
+            Game::Find("Lid").GetComponent<Door>().IsOpen = true;
+            for (int visit = 0; visit < 3; visit++) {
+                Game::LeaveAndReturn();
+                CHECK(Game::Find("Lid").GetComponent<Door>().IsOpen);
+                CHECK(Game::Find("Lid").GetComponent<Door>().Paint == (visit == 0 ? "red" : "gold"));
+
+                Game::Find("Lid").GetComponent<Door>().Paint = "gold";
+                if (!isOnEntry)
+                    Game::Find("Lid").AddComponent<PersistentComponent>();
+                Scenes::GetCurrent()->OnUpdateRuntime(0.0f);
+                CHECK(Game::Find("Lid").GetComponent<Door>().Paint == "gold");
+            }
         }
     }
 

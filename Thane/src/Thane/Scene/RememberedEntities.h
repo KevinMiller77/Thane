@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -12,6 +13,7 @@
 
 #include <Scene/Components.h>
 #include <Scene/Entity.h>
+#include <Scene/PersistentComponent.h>
 #include <Storage/Storage.h>
 #include <Utils/GUID.h>
 #include <Utils/UsedNames.h>
@@ -55,8 +57,9 @@ namespace Thane {
             std::string BuiltName;
             ComponentData Built;
 
-            ComponentData Unknown;
-            std::vector<std::string> UnknownRemoved;
+            std::map<StorageHome, std::set<std::string>> Held;
+
+            Thane::Entity KeptParent;
         };
 
         struct BuiltEntity {
@@ -97,6 +100,12 @@ namespace Thane {
         Entity FindBuiltDouble(Entity entity, const std::string& key) const;
         void FindNew();
 
+        void AddParts(Entity parent, Entity keptParent, std::vector<Remembered*>& found);
+        std::vector<Remembered*> AddNewParts(size_t firstNew);
+        bool TakeOverFromPart(Remembered& remembered);
+        void NoteHowItWasBuilt(Remembered& remembered, const PersistentComponent& rule) const;
+        static const PersistentComponent& GetRule(const Remembered& remembered);
+
         bool IsGone(const GUID& id) const;
         TransformComponent FindStoredPlaceInWorld(Entity entity) const;
         void LeaveWhatIsBuiltInside(Entity entity, const std::set<GUID>& replaced);
@@ -117,20 +126,22 @@ namespace Thane {
         bool IsInOneThatStays(Entity entity) const;
 
         void MakeRoomInAdded() const;
-        void ForgetStored(const Remembered& remembered) const;
+        void ForgetHeld(const Remembered& remembered) const;
+        void StoreChanges(Remembered& remembered, const std::string& key, const StorageHome& home, YAML::Node changes) const;
         void StoreRemoved(const Remembered& remembered, const StorageHome& home) const;
-        void StoreEntity(const Remembered& remembered) const;
+        void StoreEntity(Remembered& remembered) const;
+        void StorePart(Remembered& part) const;
         void ForgetGone();
         void RenameNumbered(std::string Remembered::* from, std::string Remembered::* to);
 
-        static ComponentData SaveComponents(Entity entity);
-        bool WasRemoved(const ComponentType& type, const Remembered& remembered) const;
-        YAML::Node FindChanges(const Remembered& remembered) const;
+        static ComponentData SaveComponents(Entity entity, const PersistentComponent& rule);
+        bool WasRemoved(const ComponentType& type, const Remembered& remembered, const PersistentComponent& rule) const;
+        YAML::Node FindChanges(const Remembered& remembered, const PersistentComponent& rule) const;
         YAML::Node SaveWhole(Entity entity) const;
 
         void GiveBackNames(const std::vector<Remembered*>& built) const;
         static void GiveBack(Remembered& remembered, const YAML::Node& changes);
-        static void GiveBackComponent(Remembered& remembered, const std::string& name, const YAML::Node& changes);
+        static void GiveBackComponent(const Remembered& remembered, const ComponentType& type, const YAML::Node& changes);
 
         Scene& m_Scene;
         std::string m_SceneName;
@@ -149,6 +160,7 @@ namespace Thane {
 
         std::map<entt::entity, StorageHome> m_BuiltHomes;
         std::vector<Remembered> m_Entities;
+        std::map<entt::entity, Remembered> m_Parts;
         size_t m_FirstNew = 0;
 
         UsedNames m_UsedNames;
