@@ -32,6 +32,7 @@ namespace Thane {
         float GetProgress() const override;
         float GetSecondsLeft() const override;
 
+        bool BelongsTo(const Ref<ScriptOwner>& owner) const { return GetOwner() == owner; }
         bool UsesAppTime() const { return m_Options.UsesAppTime; }
         bool IsDue() const { return m_SecondsLeft <= 0.0; }
         double GetPartOfFrame(float frameSeconds) const;
@@ -71,6 +72,8 @@ namespace Thane {
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         void StopAll();
+
+        size_t CountRunning(const Ref<ScriptOwner>& owner) const;
 
         void Update(float seconds, float appSeconds) { Run(seconds, appSeconds); }
         void UpdateInPause(float appSeconds) { Run(std::nullopt, appSeconds); }

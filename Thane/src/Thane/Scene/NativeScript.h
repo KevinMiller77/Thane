@@ -120,6 +120,7 @@ namespace Thane {
 		void RunSafely(const std::function<void()>& run);
 
 		Scene* GetSceneToStartIn(const char* call, const char* advice) const;
+		void WarnAboutTooManyTimers();
 
 		Entity AttachedEntity;
 		std::string_view m_TypeName;
@@ -132,6 +133,10 @@ namespace Thane {
 		bool m_HasUpdate = true;
 		bool m_HasFixedUpdate = true;
 		bool m_IsUpdating = true;
+
+		static constexpr size_t s_MostTimers = 1000;
+		size_t m_TimersUntilCount = s_MostTimers + 1;
+		bool m_HasWarnedAboutTimers = false;
 
 		friend class LifelongListener;
 		friend class PhysicsWorld2D;

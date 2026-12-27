@@ -81,6 +81,7 @@ namespace Thane {
         if (!scene)
             return {};
 
+        WarnAboutTooManyTimers();
         const RunningScript onlyThis(this);
 
         return scene->m_TimedCalls.After(seconds, function, options, GetAsOwner());
@@ -91,9 +92,25 @@ namespace Thane {
         if (!scene)
             return {};
 
+        WarnAboutTooManyTimers();
         const RunningScript onlyThis(this);
 
         return scene->m_TimedCalls.Every(seconds, function, options, GetAsOwner());
+    }
+
+    // Counting looks at all of the scene, so it waits until there can be too many
+    void NativeScript::WarnAboutTooManyTimers() {
+        if (m_HasWarnedAboutTimers || --m_TimersUntilCount > 0)
+            return;
+
+        const size_t running = GetScene()->m_TimedCalls.CountRunning(GetAsOwner());
+        m_HasWarnedAboutTimers = running >= s_MostTimers;
+        if (!m_HasWarnedAboutTimers) {
+            m_TimersUntilCount = s_MostTimers - running;
+            return;
+        }
+
+        LOG_WRN("[Scripts] %s has more than %zu timers that are running. Does it start one in every OnUpdate? An Every is started once, such as in OnCreate\n", GetFullName().c_str(), s_MostTimers);
     }
 
     void NativeScript::RunSafely(const std::function<void()>& run) {

@@ -211,4 +211,28 @@ TEST_SUITE("Script timers") {
         CHECK(RunFrame(0.75f).empty());
         CHECK(RunFrame(0.25f) == "a");
     }
+
+    TEST_CASE("More than 1000 that are running in one script are one warning, and those that are over don't count") {
+        Game game;
+        Entity door = Add<Door>(Str::Door), guard = Add<Door>(Str::Guard);
+        RunFrame(0.0f);
+        WarningLog warnings;
+        for (int i = 0; i < 900; i++) {
+            door.GetScript<Door>()->Wait(0.0f, [] {});
+            guard.GetScript<Door>()->Repeat(1.0f, [] {});
+        }
+
+        RunFrame(0.0f);
+        for (int i = 0; i < 1000; i++)
+            door.GetScript<Door>()->Repeat(1.0f, [] {});
+        CHECK(warnings.Warnings.empty());
+
+        door.GetScript<Door>()->Repeat(1.0f, [] {});
+        CHECK(warnings.Warnings.size() == 1);
+
+        for (int i = 0; i < 2000; i++)
+            door.GetScript<Door>()->Repeat(1.0f, [] {});
+        REQUIRE(warnings.Warnings.size() == 1);
+        CHECK(warnings.Warnings[0].find("Door on Door has more than 1000 timers") != std::string::npos);
+    }
 }

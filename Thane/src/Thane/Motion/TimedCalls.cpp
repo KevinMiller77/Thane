@@ -144,6 +144,10 @@ namespace Thane {
         }
     }
 
+    size_t TimedCalls::CountRunning(const Ref<ScriptOwner>& owner) const {
+        return std::count_if(m_Calls.begin(), m_Calls.end(), [&](const Ref<TimedCall>& call) { return call->BelongsTo(owner) && call->IsRunning(); });
+    }
+
     // Out of the list first, because what a function has captured can start something when it goes
     void TimedCalls::RemoveEnded() {
         std::vector<Ref<TimedCall>> ended;
