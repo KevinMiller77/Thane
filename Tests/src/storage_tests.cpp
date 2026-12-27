@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -240,6 +241,7 @@ TEST_SUITE("Storage") {
         ErrorLog log;
         const YAML::Node saved = YAML::Load(YAML::Dump(storage.Save()));
         REQUIRE(log.Errors.size() == 2);
+        std::sort(log.Errors.begin(), log.Errors.end());
         CHECK(log.Errors[0].find("StorageTests.Frame uses a Sprite without a file") != std::string::npos);
         CHECK(log.Errors[1].find("StorageTests.Poster uses a Sprite without a file") != std::string::npos);
 

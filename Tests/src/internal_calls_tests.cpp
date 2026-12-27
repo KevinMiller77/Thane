@@ -11,7 +11,7 @@ namespace {
     template<typename T> concept OpensStorage      = requires { T::Shutdown(); };
     template<typename T> concept OpensRenderer     = requires { T::AddAppTime(0.0f); };
     template<typename T> concept OpensAssetManager = requires { T::ImportChangedSources(std::string()); } || requires { T::KeepShippedFiles(); };
-    template<typename T> concept OpensAsset        = requires(T& asset) { asset.SetID(GUID()); };
+    template<typename T> concept OpensAsset        = requires(T& asset) { asset.SetID(Thane::GUID()); };
 
     static_assert(!OpensActions<Actions>);
     static_assert(!OpensAppStates<AppStates>);
