@@ -57,6 +57,7 @@ namespace Thane {
 
     private:
         Vec3f GetOwnWay(const Vec3f& place) const { return place - m_From - m_Carried; }
+        bool IsCarriedInCircle() const;
 
         void GoTo(const Vec3f& place, float dt);
         void GiveVelocity(const Vec2f& velocity);

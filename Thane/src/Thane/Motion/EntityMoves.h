@@ -24,6 +24,7 @@ namespace Thane {
         void EndStep(float dt);
 
         bool IsMoving(const Entity& entity) const;
+        bool IsCarriedBy(const Entity& entity, const Entity& carrier) const;
 
     private:
         void RemoveEnded();

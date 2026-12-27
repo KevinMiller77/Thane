@@ -1,5 +1,6 @@
 #include "EntityMoves.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace Thane {
@@ -86,6 +87,24 @@ namespace Thane {
             const Ref<EntityMove> move = Find(moved);
             if (move && move->IsRunning())
                 return true;
+        }
+
+        return false;
+    }
+
+    // By its parents, by whose path it goes along, and by what carries those
+    bool EntityMoves::IsCarriedBy(const Entity& entity, const Entity& carrier) const {
+        std::vector<Entity> found = { entity };
+        for (size_t i = 0; i < found.size(); i++) {
+            for (Entity part = found[i]; part.IsValid(); part = part.GetParent()) {
+                if (part == carrier)
+                    return true;
+
+                const Ref<EntityMove> move = Find(part);
+                const Entity next = move && move->IsRunning() ? move->GetCarrier() : Entity();
+                if (next && std::find(found.begin(), found.end(), next) == found.end())
+                    found.push_back(next);
+            }
         }
 
         return false;

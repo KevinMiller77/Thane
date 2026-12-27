@@ -8,6 +8,8 @@
 #include <Scene/Scene.h>
 #include <Utils/Logging.h>
 
+#include "EntityMoves.h"
+
 namespace Thane {
     static constexpr float s_BlockedPart = 0.1f;
 
@@ -18,8 +20,17 @@ namespace Thane {
     bool EntityMove::CanStart() const {
         if (!m_Entity.IsValid())
             LOG_ERR("[Motion] %s is given an entity that isn't there, so nothing is started\n", GetName());
+        else if (IsCarriedInCircle())
+            LOG_ERR("[Motion] %s is to go along the path of %s, which already goes along with it, so nothing is started\n", m_Entity.GetName().c_str(), GetCarrier().GetName().c_str());
+        else
+            return true;
 
-        return m_Entity.IsValid();
+        return false;
+    }
+
+    // Both would get faster with each step
+    bool EntityMove::IsCarriedInCircle() const {
+        return m_Entity.GetScene()->GetEntityMoves().IsCarriedBy(GetCarrier(), m_Entity);
     }
 
     // What has a mover, and what an orthographic camera shows as a picture. There Z stays what it is

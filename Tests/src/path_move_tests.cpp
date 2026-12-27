@@ -341,4 +341,38 @@ TEST_SUITE("Moves along a path of an entity") {
             CHECK(IsNear(GetPlace(flag), { 0.0f, 100.0f, 0.0f }));
         }
     }
+
+    TEST_CASE("Two that would carry each other are an error, and the first one goes on") {
+        Ship ship;
+        Entity raft = ship.Add({}, "Raft"), mast = ship.Add({}, "Mast");
+        mast.SetParent(ship.Hull);
+        raft.AddComponent<PathComponent>(Path(s_Line));
+        mast.AddComponent<PathComponent>(Path(s_Line));
+        ship.Area->MoveAlong(ship.Hull, raft.GetComponent<PathComponent>().GetPath(), { .Speed = 2.0f });
+        for (Entity on : { ship.Hull, mast }) {
+            ErrorLog log;
+            CHECK_FALSE(ship.Area->MoveAlong(raft, on.GetComponent<PathComponent>().GetPath(), { .Speed = 1.0f }).IsRunning());
+            REQUIRE(log.Errors.size() == 1);
+            CHECK(log.Errors[0].find("Raft is to go along the path of " + on.GetName()) != std::string::npos);
+        }
+
+        ship.Run(4);
+        CHECK(IsNear(GetPlace(raft), {}));
+        CHECK(IsNear(GetPlace(ship.Hull), { 1.0f, 0.0f, 0.0f }));
+    }
+
+    TEST_CASE("Three ships that would carry each other in a circle are an error too") {
+        Ship ship;
+        Entity raft = ship.Add({}, "Raft"), boat = ship.Add({}, "Boat");
+        for (Entity other : { raft, boat })
+            other.AddComponent<PathComponent>(Path(s_Line));
+
+        ErrorLog log;
+        ship.Area->MoveAlong(ship.Hull, raft.GetComponent<PathComponent>().GetPath(), { .Speed = 2.0f });
+        ship.Area->MoveAlong(raft, boat.GetComponent<PathComponent>().GetPath(), { .Speed = 2.0f });
+        CHECK(log.Errors.empty());
+        CHECK_FALSE(ship.Area->MoveAlong(boat, ship.GetPath(), { .Speed = 2.0f }).IsRunning());
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Boat is to go along the path of Ship") != std::string::npos);
+    }
 }
