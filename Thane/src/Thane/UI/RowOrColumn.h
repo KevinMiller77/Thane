@@ -27,5 +27,7 @@ namespace Thane {
 
         const int m_Along;
         const int m_Across;
+
+        friend class Space;
     };
 }

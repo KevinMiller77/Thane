@@ -92,6 +92,7 @@
 #include <UI/Row.h>
 #include <UI/Screen.h>
 #include <UI/Size.h>
+#include <UI/Space.h>
 #include <UI/UISettings.h>
 #include <UI/Widget.h>
 

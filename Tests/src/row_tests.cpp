@@ -317,4 +317,70 @@ TEST_SUITE("Row and Column") {
         screen.LayOut(s_Window);
         CheckBox(row, 0.0f, 492.0f, 8.0f, 8.0f);
     }
+
+    TEST_CASE("A space pushes the others apart, in a row and in a column, without a warning") {
+        WarningLog log;
+        WideRow row;
+        row.Line.Add<Block>(Vec2f(100.0f, 10.0f));
+        row.Line.Add<Space>();
+        Block& middle = row.Line.Add<Block>(Vec2f(100.0f, 10.0f));
+        row.Line.Add<Space>().Width = Size::Fill(3.0f);
+        Block& last = row.Line.Add<Block>(Vec2f(100.0f, 10.0f));
+
+        Column& column = row.Window.Add<Column>();
+        column.Height = Size::Fill();
+        Space& above = column.Add<Space>();
+        Block& below = column.Add<Block>(Vec2f(100.0f, 10.0f));
+
+        row.LayOut();
+        CHECK(middle.GetBox().Min.X == doctest::Approx(275.0f));
+        CHECK(last.GetBox().Min.X == doctest::Approx(900.0f));
+        CheckBox(row.Line, 0.0f, 490.0f, 1000.0f, 10.0f);
+        CheckBox(below, 0.0f, 0.0f, 100.0f, 10.0f);
+
+        above.Height = 40.0f;
+        row.LayOut();
+        CheckBox(below, 0.0f, 450.0f, 100.0f, 10.0f);
+        CHECK(log.Warnings.empty());
+    }
+
+    TEST_CASE("A space is a child like the others, so the gaps on both its sides stay") {
+        WideRow row;
+        row.Line.Gap = 10.0f;
+        row.Line.Add<Block>(Vec2f(100.0f, 10.0f));
+        Space& space = row.Line.Add<Space>();
+        space.Width = 40.0f;
+        Block& after = row.Line.Add<Block>(Vec2f(100.0f, 10.0f));
+
+        row.LayOut();
+        CheckBox(space, 110.0f, 500.0f, 40.0f, 0.0f);
+        CheckBox(after, 160.0f, 490.0f, 100.0f, 10.0f);
+    }
+
+    TEST_CASE("A space in a row as wide as its content takes nothing, and a warning says why") {
+        WideRow row;
+        row.Line.Width = Size::Content();
+        row.Line.SetName("Bar");
+        row.Line.Add<Block>(Vec2f(100.0f, 10.0f));
+        row.Line.Add<Space>().SetName("Middle");
+        row.Line.Add<Block>(Vec2f(100.0f, 10.0f));
+
+        WarningLog log;
+        row.LayOut();
+        CheckBox(row.Line, 0.0f, 490.0f, 200.0f, 10.0f);
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("Middle wants all the room that is left, but Bar has no Width of its own") != std::string::npos);
+    }
+
+    TEST_CASE("A space in a panel or on a screen is empty, without a warning") {
+        Screen screen;
+        Space& onScreen = screen.Add<Space>();
+        Space& inPanel = screen.Add<Panel>().Add<Space>();
+
+        WarningLog log;
+        screen.LayOut(s_Window);
+        CheckBox(onScreen, 0.0f, 500.0f, 0.0f, 0.0f);
+        CheckBox(inPanel, 0.0f, 500.0f, 0.0f, 0.0f);
+        CHECK(log.Warnings.empty());
+    }
 }
