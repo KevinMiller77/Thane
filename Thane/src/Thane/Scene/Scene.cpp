@@ -17,6 +17,7 @@
 #include <Scene/Components.h>
 #include <Scene/Entity.h>
 #include <Scene/RememberedEntities.h>
+#include <Scene/RunningScript.h>
 
 namespace Thane {
 	static TransformComponent WorldTransform(Entity entity, const Mat4f& modelMat)
@@ -258,8 +259,11 @@ namespace Thane {
 		m_ScriptDepth++;
 		for (NativeScript* script : scripts)
 		{
-			if (!script->m_IsRemoved)
-				run(*script);
+			if (script->m_IsRemoved)
+				continue;
+
+			RunningScript running(script);
+			run(*script);
 		}
 		EndScripts();
 	}
@@ -273,7 +277,10 @@ namespace Thane {
 		{
 			uint64_t order = next->first;
 			uint32_t changes = m_UpdateChanges;
-			update(*next->second);
+			{
+				RunningScript running(next->second);
+				update(*next->second);
+			}
 
 			// Looking it up is slow, and only needed when this one or the next may be gone
 			next = m_UpdateChanges == changes ? std::next(next) : scripts.upper_bound(order);
@@ -313,6 +320,9 @@ namespace Thane {
 			m_DestroyedScripts.emplace_back(&script);
 			script.m_IsRemoved = true;
 			script.m_Listeners.clear();
+			if (script.m_AsOwner)
+				*script.m_AsOwner = nullptr;
+
 			ListUpdates(script);
 
 			script.OnDestroy();

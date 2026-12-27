@@ -191,5 +191,6 @@ namespace Thane{
         friend class Scenes;
         friend class SceneSerializer;
         friend class NativeScript;
+        friend class RunningScript;
     };
 }

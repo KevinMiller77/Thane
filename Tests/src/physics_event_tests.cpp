@@ -314,4 +314,22 @@ TEST_SUITE("Collision events") {
         field.Area->OnPlay();
         CHECK(StepAndHear(field.Area) == Heard { "overlap begin hero", "overlap begin area" });
     }
+
+    TEST_CASE("A function given when a contact begins ends with that script") {
+        Field field;
+        Entity wall = AddBox(field.Area, "wall", 1.5f, CollisionTags::Solid);
+
+        OwnedFunction<int()> given;
+        s_OnBegin = [&](Entity own, const Contact2D&) {
+            if (own == wall)
+                given = [] { return 1; };
+        };
+
+        field.SetVelocity(1.0f);
+        StepAndHear(field.Area);
+        CHECK(given() == 1);
+
+        field.Area->RemoveEntity(wall);
+        CHECK_FALSE(given);
+    }
 }

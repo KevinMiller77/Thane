@@ -318,4 +318,17 @@ TEST_SUITE("Animation notifies") {
         CHECK(stage.Update(Tick * 1.5f).size() == 1);
         CHECK(stage.Update(Tick).empty());
     }
+
+    TEST_CASE("A function given in OnNotify ends with that script") {
+        Stage stage;
+        Entity hero = stage.Add<NotifyListener>("hero", { { 0, Str::First } });
+        OwnedFunction<int()> given;
+        s_OnNotify = [&](Entity, const std::string&) { given = [] { return 1; }; };
+
+        stage.Update(Tick * 1.5f);
+        CHECK(given() == 1);
+
+        stage.Area->RemoveEntity(hero);
+        CHECK_FALSE(given);
+    }
 }

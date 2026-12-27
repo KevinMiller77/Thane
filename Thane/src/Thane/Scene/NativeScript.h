@@ -109,6 +109,7 @@ namespace Thane {
 
 		Entity AttachedEntity;
 		std::vector<Listener> m_Listeners;
+		Ref<NativeScript*> m_AsOwner;
 		bool m_IsCreated = false;
 		bool m_IsRemoved = false;
 
@@ -119,6 +120,7 @@ namespace Thane {
 
 		friend class LifelongListener;
 		friend class PhysicsWorld2D;
+		friend class RunningScript;
 		friend class Scene;
 		friend class ScriptTypes;
 	};
