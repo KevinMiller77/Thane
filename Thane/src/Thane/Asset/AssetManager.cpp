@@ -404,7 +404,8 @@ namespace Thane {
 
             if (IsReadAgain(entry.Header.Type)) {
                 const FileStamp stamp = GetFileStamp(s_Data.Folder / std::filesystem::u8path(path)).value_or(FileStamp());
-                s_Data.FilesToReadAgain[entry.Header.ID] = { asset, stamp, result == AssetSaveResult::Written };
+                ReadFile& read = s_Data.FilesToReadAgain[entry.Header.ID];
+                read = { asset, stamp, read.IsNewFromCode || result == AssetSaveResult::Written };
             }
         }
 

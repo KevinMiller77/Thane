@@ -57,6 +57,14 @@ namespace {
         return smith->GetParts().empty() ? 0 : smith->GetParts()[0].Steps.GetAll().size();
     }
 
+    class LifeCounter : public NativeScript {
+    public:
+        inline static long s_Lives = 0;
+
+    protected:
+        void OnCreate() override { s_Lives = Rally::s_Life.use_count(); }
+    };
+
     void CheckOnly(const ErrorLog& log, const std::string& expected) {
         REQUIRE(log.Errors.size() == 1);
         CAPTURE(log.Errors[0]);
@@ -175,7 +183,7 @@ TEST_SUITE("ChangedFiles") {
 
     TEST_CASE("A row from before can be read until the scene ends") {
         Project project;
-        Scenes::Use({ { Str::Garage, [](Scene&) {} } }, Scenes::GetID(Str::Garage));
+        Scenes::Use({ { Str::Garage, [](Scene& scene) { scene.CreateEntity().AddComponent<NativeScriptComponent>().Bind<LifeCounter>(); } } }, Scenes::GetID(Str::Garage));
         Scenes::Start();
         const long lives = Rally::s_Life.use_count();
 
@@ -191,6 +199,7 @@ TEST_SUITE("ChangedFiles") {
 
         REQUIRE(Scenes::Switch(Str::Garage));
         Scenes::ApplySwitch();
+        CHECK(LifeCounter::s_Lives - lives == 3 * livesOfTable);
         CHECK(Rally::s_Life.use_count() - lives == livesOfTable);
         CHECK(Tables::Get<Rally::Tire>("Soft").Laps == 260);
         Scenes::Shutdown();
@@ -215,7 +224,8 @@ TEST_SUITE("ChangedFiles") {
         const Ref<DataTable> own = CreateRef<DataTable>();
         for (int laps : { 5, 60 }) {
             own->Set("Wet", Rally::Tire { .Laps = laps });
-            REQUIRE(AssetManager::Save(own, "Wet.thebble"));
+            for (int save = 0; save < 2; save++)
+                REQUIRE(AssetManager::Save(own, "Wet.thebble"));
             AssetManager::ReadChangedFiles();
             CHECK(AssetManager::Load<DataTable>("Wet") == own);
             CHECK(Tables::Get<Rally::Tire>("Wet").Laps == laps);
