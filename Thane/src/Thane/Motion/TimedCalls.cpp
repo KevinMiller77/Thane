@@ -226,7 +226,7 @@ namespace Thane {
         std::priority_queue<DueTask, std::vector<DueTask>, std::greater<>> due;
         for (size_t i = 0; i < m_Tasks.size(); i++) {
             const Ref<ListedTask>& task = m_Tasks[i];
-            const std::optional<float> frameSeconds = task->UsesAppTime() ? appSeconds : seconds;
+            const std::optional<float> frameSeconds = task->GetFrameSeconds(seconds, appSeconds);
             if (!frameSeconds || task->WaitsForNextFrame())
                 continue;
 

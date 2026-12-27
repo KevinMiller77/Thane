@@ -191,6 +191,7 @@ namespace Thane {
 			m_Remembered->EndBuilding();
 
 		StartNewScripts();
+		m_EntitySpeeds.BeginFrame(*this, m_FrameSpeed);
 		StartNewSounds();
 		ShowAnimatedSprites();
 
@@ -234,6 +235,7 @@ namespace Thane {
 
 		m_Speeds.StopAll();
 		m_FrameSpeed = 1.0f;
+		m_EntitySpeeds = {};
 		m_TimedCalls.StopAll();
 		m_EntityMoves->StopAll();
 	}
@@ -342,6 +344,19 @@ namespace Thane {
 		EndScripts();
 	}
 
+	void Scene::RunFixedUpdate(NativeScript& script, float dt)
+	{
+		const float speed = m_EntitySpeeds.GetInStep(script.GetEntity());
+		if (speed > 0.0f)
+			script.OnFixedUpdate(dt * speed);
+	}
+
+	void Scene::RunUpdate(NativeScript& script, float appSeconds)
+	{
+		if (!m_EntitySpeeds.StandsStill(script.GetEntity()))
+			script.OnUpdate(appSeconds * m_EntitySpeeds.Get(script.GetEntity()));
+	}
+
 	void Scene::ListUpdates(NativeScript& script)
 	{
 		bool updates = script.m_IsUpdating && !script.m_IsRemoved;
@@ -429,15 +444,15 @@ namespace Thane {
 				return;
 
 			sound.HasStarted = true;
-			GiveSpeedToSound(sound);
+			GiveSpeedToSound(entity, sound);
 			if (sound.PlayOnStart)
 				sound.Player->Play();
 		});
 	}
 
-	void Scene::GiveSpeedToSound(SoundPlayerComponent& sound)
+	void Scene::GiveSpeedToSound(entt::entity entity, SoundPlayerComponent& sound)
 	{
-		sound.Player->SetSpeed(sound.FollowsSpeed ? m_FrameSpeed : 1.0f);
+		sound.Player->SetSpeed(sound.FollowsSpeed ? m_EntitySpeeds.Get({ entity, this }) : 1.0f);
 	}
 
 	// A game can keep the player, and then it is on its own
@@ -765,7 +780,7 @@ namespace Thane {
 			ShapeOutlines::DrawTiles(map, layer, world);
 	}
 
-	void Scene::UpdateAnimators(float ts)
+	void Scene::UpdateAnimators(float appSeconds)
 	{
 		THN_PROFILE_FUNCTION();
 		std::vector<std::pair<Entity, std::vector<std::string>>> reached;
@@ -777,7 +792,7 @@ namespace Thane {
 			if (!animator)
 				continue;
 
-			animator->Update(ts);
+			animator->Update(appSeconds * m_EntitySpeeds.Get({ entity, this }));
 
 			std::vector<std::string> names = animator->TakeReachedNotifies();
 			if (!names.empty())
@@ -852,10 +867,16 @@ namespace Thane {
 		return isGivenWhileLeaving ? Sequence() : m_TimedCalls.StartSequence(options, SequenceOwner { .SceneSpeeds = &m_Speeds });
 	}
 
+	void Scene::BeginSpeeds()
+	{
+		m_FrameSpeed = m_Speeds.BeginFrame();
+		m_EntitySpeeds.BeginFrame(*this, m_FrameSpeed);
+	}
+
 	// Slower means fewer steps of the same length. In a pause they wait, so it goes on at the same time between two of them, or everything would jump
 	void Scene::AddFrame(float ts, float step, uint32 maxSteps)
 	{
-		m_FrameSpeed = m_Speeds.BeginFrame();
+		BeginSpeeds();
 		if (m_IsPaused)
 		{
 			m_Steps.AddPausedFrame();
@@ -908,7 +929,7 @@ namespace Thane {
 		WarnThatStepsIgnoreSpeed();
 
 		StartNewScripts();
-		UpdateScripts(m_ScriptsWithFixedUpdate, [dt](NativeScript& script) { script.OnFixedUpdate(dt); });
+		UpdateScripts(m_ScriptsWithFixedUpdate, [this, dt](NativeScript& script) { RunFixedUpdate(script, dt); });
 
 		// Entities made in this step hear their first events
 		StartNewScripts();
@@ -921,20 +942,20 @@ namespace Thane {
 	}
 
 	// Scripts can add entities at any point here, so new scripts are started before each part that needs them
-	void Scene::UpdateScriptsAndAnimators(float ts)
+	void Scene::UpdateScriptsAndAnimators(float appSeconds)
 	{
 		{
 			THN_PROFILE_SCOPE("Update scripts");
 
 			// Added since the last frame, such as in a physics step: they get this OnUpdate
 			StartNewScripts();
-			UpdateScripts(m_ScriptsWithUpdate, [ts](NativeScript& script) { script.OnUpdate(ts); });
+			UpdateScripts(m_ScriptsWithUpdate, [this, appSeconds](NativeScript& script) { RunUpdate(script, appSeconds); });
 
 			// Added in OnUpdate: they hear the notifies of their first animation frame
 			StartNewScripts();
 		}
 
-		UpdateAnimators(ts);
+		UpdateAnimators(appSeconds);
 
 		// Added in OnNotify: their OnCreate runs before they are first drawn
 		StartNewScripts();
@@ -954,7 +975,7 @@ namespace Thane {
 		}
 
 		if (!m_Steps.IsCounting())
-			m_FrameSpeed = m_Speeds.BeginFrame();
+			BeginSpeeds();
 
 		const float ts = appSeconds * m_FrameSpeed;
 		m_SecondsPlayed += ts;
@@ -963,9 +984,9 @@ namespace Thane {
 		m_Physics->BeginFrame(ts, GetFixedAlpha());
 
 		m_TimedCalls.Update(ts, appSeconds);
-		UpdateScriptsAndAnimators(ts);
+		UpdateScriptsAndAnimators(appSeconds);
 
-		UpdateCameras(ts);
+		UpdateCameras(appSeconds);
 
 		// Update audio
 		{
@@ -987,7 +1008,7 @@ namespace Thane {
 			{
 				auto& sound = sounds.get<SoundPlayerComponent>(entity);
 				sound.Player->SetPosition(Entity{ entity, this }.GetWorldTransform().Translation);
-				GiveSpeedToSound(sound);
+				GiveSpeedToSound(entity, sound);
 			}
 		}
 
@@ -1030,7 +1051,7 @@ namespace Thane {
 	}
 
 	// After the scripts, or a camera would show where its target was in the last frame
-	void Scene::UpdateCameras(float ts)
+	void Scene::UpdateCameras(float appSeconds)
 	{
 		auto cameras = m_Registry.view<CameraComponent>();
 		for (auto entity : cameras)
@@ -1038,6 +1059,7 @@ namespace Thane {
 			CameraComponent& camera = cameras.get<CameraComponent>(entity);
 			FitToViewport(camera);
 
+			const float ts = appSeconds * m_EntitySpeeds.Get({ entity, this });
 			auto* follow = m_Registry.try_get<CameraFollowComponent2D>(entity);
 			if (follow && m_EntityMoves->IsMoving({ entity, this }))
 				follow->Wait();

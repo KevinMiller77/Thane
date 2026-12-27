@@ -27,6 +27,7 @@ namespace Thane {
     Str( TileMapCollider  );
     Str( Mover2D          );
     Str( Path             );
+    Str( Speed            );
 
     Str( SoundPlayer      );
     Str( AudioListener    );
@@ -466,6 +467,7 @@ namespace Thane {
         Register<TileMapColliderComponent>(Str::TileMapCollider);
         Register<MoverComponent2D>(Str::Mover2D);
         Register<PathComponent>(Str::Path);
+        Register<SpeedComponent>(Str::Speed);
 
         Register<SoundPlayerComponent>(Str::SoundPlayer, SaveSoundPlayer, LoadSoundPlayer);
         Register<AudioListenerComponent>(Str::AudioListener, SaveAudioListener, LoadAudioListener);

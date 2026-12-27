@@ -1,0 +1,15 @@
+#pragma once
+
+#include <Utils/Fields.h>
+
+namespace Thane {
+    struct SpeedComponent {
+        float Speed = 1.0f;
+
+        SpeedComponent() = default;
+        SpeedComponent(const SpeedComponent&) = default;
+        SpeedComponent(float speed) : Speed(speed) {}
+
+        Fields( Speed );
+    };
+}

@@ -10,6 +10,7 @@
 #include <Graphics/TextLayout.h>
 #include <Animation/AnimInstance.h>
 #include <Graphics/Mesh.h>
+#include <Motion/SpeedComponent.h>
 #include <Physics/ColliderComponent2D.h>
 #include <Physics/MoverComponent2D.h>
 #include <Physics/SpriteColliderComponent.h>

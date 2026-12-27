@@ -17,6 +17,7 @@
 #include <Core/FixedSteps.h>
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
+#include <Motion/EntitySpeeds.h>
 #include <Motion/FieldChanges.h>
 #include <Motion/SpeedChanges.h>
 #include <Motion/TimedCalls.h>
@@ -89,7 +90,7 @@ namespace Thane{
         void OnFixedUpdateRuntime(float dt);
         void OnUpdateRuntime(float appSeconds);
         void OnDrawRuntime();
-        void UpdateScriptsAndAnimators(float ts);
+        void UpdateScriptsAndAnimators(float appSeconds);
         void OnUpdateEditor(float ts, EditorCamera& camera);
 
         void BeginScene(const Ref<RenderPass>& target, entt::entity mainCamera = entt::null);
@@ -122,6 +123,7 @@ namespace Thane{
         float GetFixedAlpha() const;
         const Ref<FieldChanges>& GetFieldChanges() const { return m_FieldChanges; }
         EntityMoves& GetEntityMoves() { return *m_EntityMoves; }
+        const EntitySpeeds& GetEntitySpeeds() const { return m_EntitySpeeds; }
 
     private:
         using ScriptsByStart = std::map<uint64_t, NativeScript*>;
@@ -143,6 +145,7 @@ namespace Thane{
         bool IsGivenWhileLeaving(const OwnedFunction<Signature>& function) const { return m_IsLeft && !function; }
 
         void AddFrame(float ts, float step, uint32 maxSteps);
+        void BeginSpeeds();
         bool RunNextStep();
         void WarnTooFastForPhysics(bool isTooFast, uint32 maxSteps);
         void WarnThatStepsIgnoreSpeed();
@@ -158,6 +161,8 @@ namespace Thane{
         void StartNewScripts();
         void RunScripts(const std::vector<NativeScript*>& scripts, const std::function<void(NativeScript&)>& run);
         void UpdateScripts(const ScriptsByStart& scripts, const std::function<void(NativeScript&)>& update);
+        void RunFixedUpdate(NativeScript& script, float dt);
+        void RunUpdate(NativeScript& script, float appSeconds);
         void ListUpdates(NativeScript& script);
         void EndScripts();
         void DestroyScripts(entt::entity entity);
@@ -165,12 +170,12 @@ namespace Thane{
         void OnScriptsRemoved(entt::registry& registry, entt::entity entity);
 
         void StartNewSounds();
-        void GiveSpeedToSound(SoundPlayerComponent& sound);
+        void GiveSpeedToSound(entt::entity entity, SoundPlayerComponent& sound);
         void OnSoundRemoved(entt::registry& registry, entt::entity entity);
 
         void MatchWindowSize();
         void FitToViewport(CameraComponent& camera);
-        void UpdateCameras(float ts);
+        void UpdateCameras(float appSeconds);
         void PlaceMainCamera();
         void WarnWithoutCamera();
         void OnCameraAdded(entt::registry& registry, entt::entity entity);
@@ -188,7 +193,7 @@ namespace Thane{
         void PreparePostPasses();
         void RenderPostEffects();
 
-        void UpdateAnimators(float ts);
+        void UpdateAnimators(float appSeconds);
         void ShowAnimatedSprites();
 
         std::vector<QueuedDraw> m_DrawQueue;
@@ -206,6 +211,7 @@ namespace Thane{
 
         SpeedChanges m_Speeds;
         float m_FrameSpeed = 1.0f;
+        EntitySpeeds m_EntitySpeeds;
         Ref<FieldChanges> m_FieldChanges = CreateRef<FieldChanges>();
         TimedCalls m_TimedCalls;
         Scope<EntityMoves> m_EntityMoves;

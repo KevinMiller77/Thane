@@ -265,7 +265,7 @@ namespace Thane {
             if (shapes[mover].empty() && m_ReportedMovers.insert(mover).second)
                 LOG_WRN("[Physics] %s has a mover but no shape, so nothing stops it\n", mover.GetName().c_str());
 
-            MoveMover(mover, shapes[mover], GetVelocity(mover) * dt);
+            MoveMover(mover, shapes[mover], GetVelocity(mover) * (dt * m_Scene.GetEntitySpeeds().GetInStep(mover)));
         }
     }
 
