@@ -185,6 +185,8 @@ TEST_SUITE("Sounds of widgets") {
         focus.Refresh();
         ScreenFocus::UseKeys();
         focus.Move(Side::Right);
+        page.RunFrame();
+        focus.NoteShown();
         page.TakePlaying();
         for (Side side : { Side::Left, Side::Right }) {
             focus.Move(side);

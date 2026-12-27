@@ -59,6 +59,7 @@ TEST_SUITE("Keys on a screen") {
         CHECK(clicks == 1);
         CHECK(page.IsHighlighted(page.Middle));
         page.RunFrame();
+        page.RunFrame();
         page.Window.GetFocus().Press();
         CHECK(clicks == 11);
     }
@@ -73,6 +74,7 @@ TEST_SUITE("Keys on a screen") {
         off.OnClick = [&] { clicks++; };
         off.CanFocusWhenOff = true;
         off.IsEnabled = false;
+        page.RunFrame();
         page.RunFrame();
         page.Window.GetFocus().Press();
         CHECK(page.IsHighlighted(off));

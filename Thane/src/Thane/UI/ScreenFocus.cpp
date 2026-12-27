@@ -249,7 +249,7 @@ namespace Thane {
         if (!m_Focused || !IsListed(*m_Focused)) {
             const std::vector<Widget*> all = ListAll();
             m_Focused = nullptr;
-            m_IsReplaced = m_HadOne;
+            m_IsUnseen = true;
             if (!all.empty())
                 m_Focused = m_HadOne ? FindNearest(all) : FindFirst(all);
         }
@@ -279,11 +279,13 @@ namespace Thane {
     void ScreenFocus::Remember(Widget& widget) {
         m_Focused = &widget;
         m_HadOne = true;
-        m_IsReplaced = false;
+        m_IsUnseen = false;
         m_LastBox = widget.m_Box;
     }
 
+    // A screen that has just opened or come back shows its highlight only from now on
     void ScreenFocus::SetActive(bool isActive) {
+        m_IsUnseen |= isActive && !m_IsActive;
         m_IsActive = isActive;
         if (!isActive)
             LetGo();
@@ -309,10 +311,19 @@ namespace Thane {
         return pointed ? &FindOutermost(*pointed) : nullptr;
     }
 
-    // The next one after a button that has just gone or was turned off, before any frame has shown it
-    bool ScreenFocus::IsUnseen() const { return m_IsReplaced && !m_Focused->m_LookState.IsFocused; }
+    // The keys went to another screen after the last layout
+    bool ScreenFocus::HasOldLook() const {
+        const bool isPlaced = m_Focused && m_Focused->m_PlacedIn == m_Screen.m_PlacedIn;
+        return isPlaced && m_Focused->m_LookState.IsFocused != IsHighlighted(*m_Focused);
+    }
 
-    // A key only shows where the focus is, unless the player has already seen it there. While a button of the mouse is held, keys do nothing
+    // Before the layout of the next frame, so a key that was pressed before the picture was there doesn't count
+    void ScreenFocus::NoteShown() {
+        if (m_Focused && m_Focused->m_LookState.IsFocused)
+            m_IsUnseen = false;
+    }
+
+    // A key only shows where the focus is, unless the player has already seen it there or a key has just moved it there. While a button of the mouse is held, keys do nothing
     bool ScreenFocus::ShowsAlready() {
         if (m_Screen.GetMouse().HoldsMouse())
             return false;
@@ -322,7 +333,7 @@ namespace Thane {
         Refresh();
         if (!m_Focused)
             return false;
-        if (highlighted == m_Focused && !IsUnseen())
+        if (highlighted == m_Focused && !m_IsUnseen && m_IsActive)
             return true;
 
         m_Focused->PlayLookSound(&Look::Focused);

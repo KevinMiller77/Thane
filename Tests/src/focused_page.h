@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <utility>
 
 #include <Thane.h>
 
@@ -15,8 +16,12 @@ struct FocusedPage : ClickedPage {
     ~FocusedPage() { Thane::ScreenFocus::UseMouse(); }
 
     void RunFrame() {
-        ClickedPage::RunFrame();
-        Window.GetFocus().Refresh();
+        const bool isFirst = !std::exchange(m_HasRun, true);
+        for (int i = 0; i < (isFirst ? 2 : 1); i++) {
+            ClickedPage::RunFrame();
+            Window.GetFocus().Refresh();
+            Window.ShowNewFocus();
+        }
     }
 
     Thane::Button& AddButton(const std::string& name, float left, float bottom, Thane::Widget* parent = nullptr) {
@@ -36,6 +41,9 @@ struct FocusedPage : ClickedPage {
     }
 
     bool IsHighlighted(const Thane::Widget& widget) { return Window.GetFocus().IsHighlighted(widget); }
+
+private:
+    bool m_HasRun = false;
 };
 
 struct ThreeButtons : FocusedPage {

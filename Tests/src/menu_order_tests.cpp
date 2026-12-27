@@ -58,7 +58,7 @@ TEST_SUITE("Which menu has the keys") {
             CHECK(game.HasHighlight(question, "Low"));
 
             page->Close();
-            game.RunFrame(2);
+            game.RunFrame(3);
             CHECK(game.HasHighlight(menu, "Low"));
             game.PressKey(KeyCode::Up);
             CHECK(game.HasHighlight(menu, "High"));
@@ -190,6 +190,68 @@ TEST_SUITE("Which menu has the keys") {
         CHECK(game.HasHighlight(shop, "Low"));
         game.HoldKey(KeyCode::Enter);
         CHECK(Actions::IsHeld("Buy"));
+    }
+
+    TEST_CASE("A key pressed before the picture of a question, or of the menu behind it, was there presses nothing") {
+        PlayedMenu game;
+        const Ref<MenuPage> page = game.Push();
+        Screen& menu = AddMenu(*page, "Menu");
+        int opened = 0, answered = 0;
+        bool isOtherState = false;
+        SUBCASE("In the same state") {}
+        SUBCASE("In another one") { isOtherState = true; }
+        menu.Get<Button>("High").OnClick = [&] {
+            opened++;
+            const Ref<MenuPage> asking = isOtherState ? game.Push() : page;
+            Screen& question = AddMenu(*asking, "Question");
+            question.Get<Button>("High").OnClick = [&, asking] {
+                answered++;
+                isOtherState ? asking->Close() : question.Close();
+            };
+        };
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+
+        int timesInOneFrame = 1;
+        SUBCASE("In the next frame") {}
+        SUBCASE("In the same frame") { timesInOneFrame = 2; }
+        const auto press = [&](int times) {
+            for (int i = 0; i < times; i++)
+                game.PressAgainBeforeFrame(KeyCode::Enter);
+            game.RunFrame();
+        };
+
+        for (int i = 1; i <= 2; i++) {
+            press(timesInOneFrame);
+            CHECK(opened == i);
+            press(1);
+            CHECK(opened == i);
+            CHECK(answered == i - 1);
+            game.RunFrame();
+
+            press(timesInOneFrame);
+            CHECK(answered == i);
+            press(1);
+            CHECK(answered == i);
+            CHECK(opened == i);
+            game.RunFrame();
+        }
+    }
+
+    TEST_CASE("The highlight is there in the first frame of a menu, and only there") {
+        PlayedMenu game;
+        Screen& menu = AddMenu(*game.Push(), "Menu");
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        const auto isLit = [](Screen& screen) { return !screen.GetFocus().HasOldLook() && PlayedMenu::HasHighlight(screen, "High"); };
+        CHECK(isLit(menu));
+
+        const Ref<MenuPage> page = game.Push();
+        Screen& question = AddMenu(*page, "Question");
+        game.RunFrame();
+        CHECK(isLit(question));
+        CHECK_FALSE(isLit(menu));
+        CHECK_FALSE(menu.GetFocus().HasOldLook());
     }
 
     TEST_CASE("Without an OnBack, Escape and East stay with the game") {

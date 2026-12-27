@@ -190,15 +190,22 @@ namespace Thane {
     // After each layout. The highest state with something to choose gets the keys, and one of its screens the highlight
     void ScreenKeys::Refresh() {
         const std::optional<FocusedScreen> focused = FindFocusedScreen();
+        std::vector<Ref<Screen>> screens;
         for (const AppStates::ScreensInOrder& one : AppStates::ListScreensFromTop()) {
-            for (const Ref<Screen>& screen : one.Screens->GetFromBack())
-                screen->GetFocus().SetActive(focused && screen == focused->Active);
+            const std::vector<Ref<Screen>> added = one.Screens->GetFromBack();
+            screens.insert(screens.end(), added.begin(), added.end());
         }
+
+        for (const Ref<Screen>& screen : screens)
+            screen->GetFocus().SetActive(focused && screen == focused->Active);
 
         const std::optional<const AppState*> owner = focused ? std::optional(focused->Owner) : std::nullopt;
         const bool canGoBack = focused && focused->Active->OnBack;
         if (owner != s_ScreenKeys.Owner || canGoBack != s_ScreenKeys.CanGoBack)
             TurnOnFor(owner, canGoBack);
+
+        for (const Ref<Screen>& screen : screens)
+            screen->ShowNewFocus();
     }
 
     // Its action sets go with it, and another state may get the same address

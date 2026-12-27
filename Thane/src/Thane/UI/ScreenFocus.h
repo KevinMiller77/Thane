@@ -38,6 +38,9 @@ namespace Thane {
         bool IsHighlighted(const Widget& widget) const;
         bool IsPressed(const Widget& widget) const { return m_Pressed == &widget; }
 
+        bool HasOldLook() const;
+        void NoteShown();
+
         void NoteNewPress() { m_CameBy.reset(); }
         void Move(Side side);
         void EndMove();
@@ -67,7 +70,6 @@ namespace Thane {
         Widget* FindInOrder(bool isForward, const std::vector<Widget*>& all) const;
 
         const Widget* FindHighlighted() const;
-        bool IsUnseen() const;
         bool ShowsAlready();
         void Give(Widget* widget);
 
@@ -83,7 +85,7 @@ namespace Thane {
         std::optional<Side> m_CameBy;
 
         bool m_HadOne = false;
-        bool m_IsReplaced = false;
+        bool m_IsUnseen = false;
         AABB2D m_LastBox;
     };
 }

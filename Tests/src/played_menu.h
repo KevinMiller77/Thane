@@ -52,10 +52,20 @@ struct PlayedMenu {
     }
 
     template<typename T>
-    static void Send(T event) {
+    static void SendBeforeFrame(T event) {
         Thane::AppStates::OnEvent(event);
         Thane::Actions::OnEvent(event);
+    }
+
+    template<typename T>
+    static void Send(const T& event) {
+        SendBeforeFrame(event);
         RunFrame();
+    }
+
+    static void PressAgainBeforeFrame(Thane::KeyCode key) {
+        SendBeforeFrame(Thane::KeyReleasedEvent((int)key));
+        SendBeforeFrame(Thane::KeyPressedEvent((int)key, 0));
     }
 
     static void HoldKey(Thane::KeyCode key) { Send(Thane::KeyPressedEvent((int)key, 0)); }

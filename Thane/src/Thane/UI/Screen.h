@@ -57,6 +57,7 @@ namespace Thane {
         ScreenMouse& GetMouse() { return m_Mouse; }
         ScreenFocus& GetFocus() { return m_Focus; }
         void LetGo();
+        void ShowNewFocus();
 
         void Update(float seconds);
         void UpdateNew() { UpdateNewValues(); }

@@ -47,6 +47,7 @@ namespace Thane {
 
     // What was removed goes also while nothing is asked, or it would pile up
     void Screen::StandStill() {
+        m_Focus.NoteShown();
         DeleteRemoved();
         for (const Scope<Widget>& standIn : m_StandIns)
             standIn->DeleteRemoved();
@@ -59,6 +60,12 @@ namespace Thane {
         m_PlacedIn++;
         m_Box = AABB2D { Vec2f(), sizeInUIPixels }.GetMoved(Offset);
         PlaceChildren(GetBoxInside(m_Box));
+    }
+
+    // In the same frame, or a menu would be seen for a moment without its focus, and the one behind it with two
+    void Screen::ShowNewFocus() {
+        if (m_Focus.HasOldLook())
+            LayOut(m_Box.GetSize());
     }
 
     // Inside a scene of Renderer2D whose unit is a UI pixel
