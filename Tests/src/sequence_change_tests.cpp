@@ -81,6 +81,52 @@ TEST_SUITE("Changes in a sequence") {
         CHECK(night.GetLamp().Light == 3.0f);
     }
 
+    TEST_CASE("Animate is a step too, and one of 0 seconds takes no time") {
+        Night night;
+        float part = 0.0f;
+        night.Calls.StartSequence().Animate([&](float now) { part = now; }, { .Seconds = 0.0f }).Do(night.Note('a')).Animate([&](float now) { part = now; }, { .Seconds = 1.0f });
+        night.RunFrame(0.25f);
+        CHECK(night.Heard == "a");
+        CHECK(part == 0.25f);
+    }
+
+    TEST_CASE("Finished, every value is at its end, and a change that goes on forever ends where it is") {
+        Night night;
+        Sequence intro = night.Calls.StartSequence()
+            .Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f, .OnDone = night.Note('a') })
+            .Do(night.Note('b'))
+            .Change(night.Street, &Lamp::Light, 5.0f, { .Seconds = 1.0f, .Times = Forever })
+            .Change(night.Street, &Lamp::Moths, 7, { .Seconds = 1.0f, .OnDone = night.Note('c') });
+
+        SUBCASE("At its start") { night.RunFrame(0.25f); }
+        SUBCASE("Before it began") {}
+
+        intro.Finish();
+        CHECK(night.Heard == "abc");
+        CHECK(night.GetLamp().Light == 1.0f);
+        CHECK(night.GetLamp().Moths == 7);
+    }
+
+    TEST_CASE("Stopped, the values stay where they are, and the field is free") {
+        Night night;
+        Sequence intro = night.Calls.StartSequence().Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f, .OnDone = night.Note('a') });
+        night.RunFrame(0.5f);
+        intro.Stop();
+        night.RunFrame(1.0f);
+        CHECK(night.GetLamp().Light == 0.5f);
+        CHECK(night.Heard.empty());
+    }
+
+    TEST_CASE("Another change of the field ends the step, and the sequence goes on") {
+        Night night;
+        night.Calls.StartSequence().Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }).Do(night.Note('a'));
+        night.RunFrame(1.0f);
+        night.Calls.Change(night.Street, &Lamp::Light, 0.0f, { .Seconds = 0.5f });
+        night.RunFrame(0.5f);
+        CHECK(night.Heard == "a");
+        CHECK(night.GetLamp().Light == 0.0f);
+    }
+
     TEST_CASE("A step whose entity is gone is passed over with a warning") {
         Night night;
         Sequence intro = night.Calls.StartSequence().Wait(1.0f).Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f }).Do(night.Note('a'));
@@ -93,6 +139,66 @@ TEST_SUITE("Changes in a sequence") {
         CHECK(night.Heard == "a");
         REQUIRE(warnings.Warnings.size() == 1);
         CHECK(warnings.Warnings[0].find("the Lamp of Street") != std::string::npos);
+        CHECK_FALSE(intro.IsRunning());
+    }
+
+    TEST_CASE("One that ends in the middle, because its entity goes or another change takes over, leaves its time to the next step") {
+        Night night;
+        Entity other = night.World->CreateEntity("Other");
+        other.AddComponent<Lamp>();
+        bool isFinished = false;
+        size_t warned = 1;
+        Sequence intro = night.Calls.StartSequence().Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }).Change(other, &Lamp::Light, 4.0f, { .Seconds = 1.0f });
+        night.RunFrame(0.5f);
+
+        WarningLog warnings;
+        SUBCASE("The entity") { night.World->RemoveEntity(night.Street); }
+        SUBCASE("The component, and the sequence is finished") {
+            night.Street.RemoveComponent<Lamp>();
+            isFinished = true;
+        }
+        SUBCASE("Another change") {
+            night.Calls.Change(night.Street, &Lamp::Light, 0.0f, { .Seconds = 5.0f });
+            warned = 0;
+        }
+
+        if (isFinished)
+            intro.Finish();
+        else
+            night.RunFrame(0.5f);
+        CHECK(other.GetComponent<Lamp>().Light == (isFinished ? 4.0f : 2.0f));
+        CHECK(warnings.Warnings.size() == warned);
+    }
+
+    TEST_CASE("In a long frame, a step with a delay begins at its time, in order with timers") {
+        Night night;
+        night.Calls.StartSequence().Change(night.Street, &Lamp::Light, 4.0f, { .Seconds = 1.0f, .Delay = 0.5f });
+        night.Calls.After(0.25f, [&] { night.GetLamp().Light = 2.0f; });
+        night.RunFrame(1.0f);
+        CHECK(night.GetLamp().Light == 3.0f);
+    }
+
+    TEST_CASE("Finished by its own last value, OnDone comes before the steps that follow, and once") {
+        Night night;
+        Sequence intro;
+        intro = night.Calls.StartSequence()
+            .Animate([&](float part) { if (part == 1.0f) intro.Finish(); }, { .Seconds = 1.0f, .OnDone = night.Note('a') })
+            .Do(night.Note('b'));
+        night.RunFrame(1.0f);
+        CHECK(night.Heard == "ab");
+        CHECK_FALSE(intro.IsRunning());
+    }
+
+    TEST_CASE("A function can stop or finish the sequence in the middle of its change") {
+        Night night;
+        Sequence intro;
+        bool finishes = false;
+        SUBCASE("Stop") {}
+        SUBCASE("Finish") { finishes = true; }
+
+        intro = night.Calls.StartSequence().Animate([&](float) { finishes ? intro.Finish() : intro.Stop(); }, { .Seconds = 1.0f }).Do(night.Note('a'));
+        night.RunFrame(0.5f);
+        CHECK(night.Heard == (finishes ? "a" : ""));
         CHECK_FALSE(intro.IsRunning());
     }
 
