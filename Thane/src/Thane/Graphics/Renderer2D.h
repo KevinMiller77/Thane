@@ -11,6 +11,7 @@
 #include "Pipeline.h"
 #include "Material.h"
 #include "Font.h"
+#include "RecordedDrawing.h"
 #include "SpriteParts.h"
 #include "TextLayout.h"
 #include <map>
@@ -96,6 +97,7 @@ namespace Thane{
         bool DepthTest = true;
 		float Opacity = 1.0f;
 		ClipStack Clips;
+		RecordedDrawing* Recording = nullptr;
 
 		Ref<Material> CurrentMaterial;
 		Ref<Material> TextMaterial;
@@ -148,6 +150,8 @@ namespace Thane{
 
 	THANE_INTERNAL:
 		static void DrawWaitingLines();
+		static void Record(RecordedDrawing& into, const std::function<void()>& draw);
+		static void DrawRecorded(const RecordedDrawing& drawing, const Vec2f& offset, float opacity);
 		static void DrawOnScreen(const Vec2f& size, const std::function<void()>& draw);
 
 	private:

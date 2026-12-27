@@ -13,6 +13,14 @@
 namespace Thane{
 	static Renderer2DData s_2DData;
 
+	// Made only while somebody records, because this is asked for every letter of the game
+	template<typename Make>
+	static void RecordStep(const Make& makeStep)
+	{
+		if (s_2DData.Recording)
+			s_2DData.Recording->Steps.push_back(makeStep());
+	}
+
 	static Vec4f PackLimits(const AABB2D& limits)
 	{
 		return { limits.Min.X, limits.Min.Y, limits.Max.X, limits.Max.Y };
@@ -198,12 +206,14 @@ namespace Thane{
 	// What is drawn until PopClip is cut at the area, which is in the units of what is drawn. One inside another cuts at both.
 	void Renderer2D::PushClip(const AABB2D& area)
 	{
+		RecordStep([&] { return RecordedClip { area }; });
 		s_2DData.Clips.Push(ClipStack::ProjectToTarget(area, s_2DData.viewProj));
 		UseCurrentClip();
 	}
 
 	void Renderer2D::PopClip()
 	{
+		RecordStep([] { return RecordedClipEnd(); });
 		if (!s_2DData.Clips.Pop())
 		{
 			static bool s_IsReported = false;
@@ -273,6 +283,47 @@ namespace Thane{
 		RendererConfig::EndMainPass();
 	}
 
+	// Drawn as always, and kept so that it can be drawn again when what drew it is gone. What was drawn before it may have left a material set, and it has that too
+	void Renderer2D::Record(RecordedDrawing& into, const std::function<void()>& draw)
+	{
+		into.Steps.clear();
+		RecordedDrawing* const around = std::exchange(s_2DData.Recording, &into);
+		RecordStep([] { return RecordedMaterial { s_2DData.CurrentMaterial }; });
+		draw();
+		s_2DData.Recording = around;
+	}
+
+	// The colors are as they were drawn, so the opacity is on top of the one they had then. It can also be above 1. The material is the one from before again
+	void Renderer2D::DrawRecorded(const RecordedDrawing& drawing, const Vec2f& offset, float opacity)
+	{
+		const Ref<Material> before = s_2DData.CurrentMaterial;
+		const Vec3f moved = { offset.X, offset.Y, 0.0f };
+		const auto fade = [&](const Vec4f& color) { return Vec4f(color.X, color.Y, color.Z, std::min(color.W * opacity, 1.0f)); };
+
+		for (const auto& step : drawing.Steps)
+		{
+			if (const auto* quad = std::get_if<RecordedQuad>(&step))
+			{
+				if (quad->Texture)
+					AddQuad(quad->Position + moved, quad->Scale, quad->Rotation, quad->Texture, quad->TilingFactor, quad->TexCoords, quad->Limits, fade(quad->Color), quad->EntityID);
+				else
+					DrawQuad(quad->Position + moved, quad->Scale, quad->Rotation, fade(quad->Color), quad->EntityID);
+			}
+			else if (const auto* line = std::get_if<RecordedLine>(&step))
+				DrawLine(line->From + moved, line->To + moved, fade(line->Color));
+			else if (const auto* material = std::get_if<RecordedMaterial>(&step))
+				SetMaterial(material->Used);
+			else if (const auto* clip = std::get_if<RecordedClip>(&step))
+				PushClip(clip->Area.GetMoved(offset));
+			else if (std::holds_alternative<RecordedClipEnd>(step))
+				PopClip();
+			else
+				DrawWaitingLines();
+		}
+
+		SetMaterial(before);
+	}
+
 	void Renderer2D::FlushLines()
 	{
 		uint32_t vertexCount = (uint32_t)(s_2DData.LineVertexBufferPtr - s_2DData.LineVertexBufferBase);
@@ -296,6 +347,7 @@ namespace Thane{
 	// Lines are only drawn at the end, over all quads. After this, what comes next lies over them
 	void Renderer2D::DrawWaitingLines()
 	{
+		RecordStep([] { return RecordedLinesEnd(); });
 		const size_t vertexCount = s_2DData.LineVertexBufferPtr - s_2DData.LineVertexBufferBase;
 		if (vertexCount == s_2DData.LineBatchStart)
 			return;
@@ -352,6 +404,7 @@ namespace Thane{
 		if (usable == s_2DData.CurrentMaterial)
 			return;
 
+		RecordStep([&] { return RecordedMaterial { usable }; });
 		FlushQuads();
 		s_2DData.CurrentMaterial = usable;
 	}
@@ -444,6 +497,8 @@ namespace Thane{
 
 	void Renderer2D::DrawQuad(const Vec3f& position, const Vec3f& scale, const Vec3f& rotation, const Vec4f& color, int entityID)
 	{
+		RecordStep([&] { return RecordedQuad { .Position = position, .Scale = scale, .Rotation = rotation, .Color = Fade(color), .EntityID = entityID }; });
+
 		constexpr size_t quadVertexCount = 4;
 		const float textureIndex = 0.0f; // White Texture
 		Vec2f textureCoords[4] = { Vec2f( 0.0f, 0.0f ), Vec2f( 1.0f, 0.0f ), Vec2f( 1.0f, 1.0f ), Vec2f( 0.0f, 1.0f ) };
@@ -529,6 +584,8 @@ namespace Thane{
 
 	void Renderer2D::AddQuad(const Vec3f& position, const Vec3f& scale, const Vec3f& rotation, const Ref<Texture2D>& texture, float tilingFactor, const Mat42f& texCoords, const AABB2D& limits, const Vec4f& tintColor, int entityID)
 	{
+		RecordStep([&] { return RecordedQuad { position, scale, rotation, texture, tilingFactor, texCoords, limits, Fade(tintColor), entityID }; });
+
 		constexpr size_t quadVertexCount = 4;
 
 		if (s_2DData.QuadIndexCount >= Renderer2DData::MaxQuadIndices)
@@ -588,6 +645,7 @@ namespace Thane{
 			return;
 		}
 
+		RecordStep([&] { return RecordedLine { p0, p1, Fade(color) }; });
 		s_2DData.LineVertexBufferPtr->Position = p0;
 		s_2DData.LineVertexBufferPtr->Color = Fade(color);
 		s_2DData.LineVertexBufferPtr++;
