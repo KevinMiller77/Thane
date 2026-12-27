@@ -20,7 +20,7 @@ namespace Thane {
     int PickList(PickOrder order, int count, std::vector<int>& played) {
         const int last = played.empty() ? -1 : played.back();
         if (order == PickOrder::Next) {
-            played = { std::min<int>(last + 1, count - 1) };
+            played = { std::clamp<int>(last + 1, 0, count - 1) };
             return played.back();
         }
 

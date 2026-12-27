@@ -131,6 +131,18 @@ TEST_SUITE("Talk memory") {
         CHECK(RunThrough(DialogueSteps().OneOf({ Say("E") }, PickOrder::Next).Name("Hints")) == "start E end ");
     }
 
+    TEST_CASE("Numbers of lists that a broken save has are no numbers of lists") {
+        Game game;
+        for (const PickOrder order : { PickOrder::Next, PickOrder::Shuffled, PickOrder::Random }) {
+            for (const int broken : { -5, 100 }) {
+                std::vector<int> played = { broken };
+                const int list = PickList(order, 3, played);
+                CHECK(list >= 0);
+                CHECK(list < 3);
+            }
+        }
+    }
+
     TEST_CASE("Random never plays a list twice in a row, and plays the same again with the same seed") {
         Game game;
         const DialogueSteps steps = DialogueSteps().OneOf({ Say("A"), Say("B"), Say("C") });
