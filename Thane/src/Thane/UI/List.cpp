@@ -87,6 +87,27 @@ namespace Thane {
         return { std::min(first, count), std::min(end, count) };
     }
 
+    std::optional<size_t> List::FindFocused() const {
+        const ListItem* item = m_Screen ? dynamic_cast<const ListItem*>(m_Screen->GetFocus().Get()) : nullptr;
+        return item && item->GetParent() == this ? std::optional(item->Index) : std::nullopt;
+    }
+
+    // Those that are seen, and the one with the focus with its neighbors, because it can be far outside when the player only scrolls
+    std::vector<size_t> List::ListNeeded() const {
+        std::vector<size_t> needed;
+        const Range seen = FindSeen();
+        for (size_t i = seen.First; i < seen.End; i++)
+            needed.push_back(i);
+
+        const std::optional<size_t> focused = FindFocused();
+        for (size_t i = focused ? *focused - std::min(*focused, (size_t)1) : 1; focused && i < std::min(*focused + 2, Count.Get()); i++) {
+            if (i < seen.First || i >= seen.End)
+                needed.push_back(i);
+        }
+
+        return needed;
+    }
+
     // Those that have gone count too, until Refresh. Without a Width of its own the list would else get narrower when the longest one leaves
     Vec2f List::MeasureItems(const Vec2f& view) const {
         float width = 0.0f, height = 0.0f;
@@ -154,11 +175,9 @@ namespace Thane {
         for (ListItem* item : GetItems())
             PlaceItem(*item);
 
-        const Range seen = FindSeen();
-        for (size_t i = seen.First; i < seen.End; i++) {
-            if (!FindItem(i))
-                AskForParts();
-        }
+        const std::vector<size_t> needed = ListNeeded();
+        if (std::any_of(needed.begin(), needed.end(), [this](size_t index) { return !FindItem(index); }))
+            AskForParts();
     }
 
     // Only here the game is asked, and never in the middle of a layout. How many there are comes first, or it would be asked for one that is gone
@@ -168,13 +187,14 @@ namespace Thane {
         if (!m_Screen)
             return;
 
-        const Range seen = FindSeen();
-        RemoveUnseen(seen);
+        const std::vector<size_t> needed = ListNeeded();
+        RemoveOthers(needed);
         if (std::exchange(m_IsOld, false))
             MakeAgain();
 
-        MakeMissing(seen);
+        MakeMissing(needed);
         SortItems();
+        TellFocus();
     }
 
     // Each gets a new row, because the game may have set something on the old one. Who has the focus or is pressed stays that
@@ -196,18 +216,72 @@ namespace Thane {
         }
     }
 
-    void List::RemoveUnseen(const Range& seen) {
+    void List::RemoveOthers(const std::vector<size_t>& needed) {
         for (ListItem* item : GetItems()) {
-            if (!seen.Has(item->Index))
+            if (std::find(needed.begin(), needed.end(), item->Index) == needed.end())
                 item->Remove();
         }
     }
 
-    void List::MakeMissing(const Range& seen) {
-        for (size_t i = seen.First; i < seen.End && m_Screen; i++) {
-            if (!FindItem(i))
-                ShowItem(Add<ListItem>(*this, i), i);
+    void List::MakeMissing(const std::vector<size_t>& needed) {
+        for (size_t index : needed) {
+            if (m_Screen && !FindItem(index))
+                ShowItem(Add<ListItem>(*this, index), index);
         }
+    }
+
+    // True if that item can have the focus. One that is off goes at once, because there may be many of them. The other gets its place, because the next key may come before a layout
+    bool List::MakeForKeys(size_t index) {
+        const bool wasThere = FindItem(index) != nullptr;
+        MakeMissing({ index });
+        if (ListItem* made = wasThere ? nullptr : FindItem(index))
+            made->UpdateNewValues();
+
+        ListItem* item = FindItem(index);
+        const bool canHave = item && ScreenFocus::CanHave(*item);
+        if (canHave)
+            PlaceItem(*item);
+        if (item && !canHave && !wasThere) {
+            item->Remove();
+            std::erase_if(m_Children, [&](const Scope<Widget>& child) { return child.get() == item; });
+        }
+
+        return canHave;
+    }
+
+    // The next one may not exist yet, or be off. Without one to start after, from the beginning or from the end
+    Widget* List::FindInOrder(const Widget* after, bool isForward) {
+        Count.Update();
+        const ListItem* start = dynamic_cast<const ListItem*>(after);
+        if (!m_Screen || (after && !start))
+            return nullptr;
+
+        const size_t count = Count.Get();
+        size_t left = count;
+        if (start)
+            left = isForward ? count - std::min(start->Index + 1, count) : std::min(start->Index, count);
+
+        for (; left > 0 && m_Screen; left--) {
+            const size_t index = isForward ? count - left : left - 1;
+            if (MakeForKeys(index))
+                return FindItem(index);
+        }
+
+        return nullptr;
+    }
+
+    // Only when it has changed. By mouse and by keys, as there is one highlight
+    void List::TellFocus() {
+        std::optional<size_t> highlighted;
+        for (const ListItem* item : GetItems()) {
+            if (m_Screen && m_Screen->GetFocus().IsHighlighted(*item))
+                highlighted = item->Index;
+        }
+
+        const bool isNew = highlighted && highlighted != m_Highlighted;
+        m_Highlighted = highlighted;
+        if (isNew)
+            OnFocus(*highlighted);
     }
 
     // The order in which Tab goes through them

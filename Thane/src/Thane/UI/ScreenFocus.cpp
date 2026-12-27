@@ -288,7 +288,12 @@ namespace Thane {
                 m_ScrolledByKeys = ListScrolled(*m_Focused);
                 return;
             }
-            if (around)
+
+            if (area->GoesAround && !IsSideways(side))
+                around = FindEndIn(*area, side == Side::Bottom, around);
+            if (!m_Focused)
+                return;
+            if (around && around != m_Focused)
                 return Give(around);
         }
 
@@ -356,22 +361,32 @@ namespace Thane {
         return first != all.end() ? *first : nullptr;
     }
 
-    // In the order in which they were added
+    // A list has only made some of its items, so it says itself which one is the first or the last
+    Widget* ScreenFocus::FindEndIn(ScrollArea& area, bool isFirst, Widget* found) {
+        Widget* end = area.FindInOrder(nullptr, isFirst);
+        return end ? end : found;
+    }
+
+    // In the order in which they were added. The game is asked for items of a list, and may close the screen
     Widget* ScreenFocus::FindInOrder(bool isForward, const std::vector<Widget*>& all) const {
+        ScrollArea* around = FindAreaAround(*m_Focused);
+        Widget* next = around ? around->FindInOrder(m_Focused, isForward) : nullptr;
+        if (next || !m_Focused)
+            return next;
+
         const auto place = std::find(all.begin(), all.end(), m_Focused);
         const bool isAtEnd = place == (isForward ? all.end() - 1 : all.begin());
         if (!isAtEnd)
-            return isForward ? *(place + 1) : *(place - 1);
+            next = isForward ? *(place + 1) : *(place - 1);
 
-        for (const Widget* parent = m_Focused->m_Parent; parent; parent = parent->m_Parent) {
-            if (!parent->GoesAround)
-                continue;
-
+        for (const Widget* parent = m_Focused->m_Parent; parent && !next; parent = parent->m_Parent) {
             const std::vector<Widget*> inside = FindInside(*parent, all);
-            return isForward ? inside.front() : inside.back();
+            if (parent->GoesAround)
+                next = isForward ? inside.front() : inside.back();
         }
 
-        return nullptr;
+        ScrollArea* area = next ? FindAreaAround(*next) : nullptr;
+        return area && (area != around || isAtEnd) ? FindEndIn(*area, isForward, next) : next;
     }
 
     // After each layout and before each key, because the one that had the focus can be gone, hidden or off by then

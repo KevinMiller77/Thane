@@ -315,4 +315,36 @@ TEST_SUITE("List") {
         CheckBox(page.Saves, 0.0f, 0.0f, 200.0f, 500.0f);
         CHECK(page.TakeShown().size() == 26);
     }
+
+    TEST_CASE("While it is shown, the game can close the screen, clear the list or show it again") {
+        ListPage page;
+        SUBCASE("Close") {
+            page.Saves.ShowItem = [&](Row& row, size_t index) {
+                row.Add<Block>(Vec2f(50.0f, 20.0f));
+                if (index == 2)
+                    page.Window.Close();
+            };
+            page.RunFrame();
+            CHECK_FALSE(page.Window.IsOpen());
+        }
+        SUBCASE("Clear") {
+            page.Saves.ShowItem = [&](Row& row, size_t index) {
+                row.Add<Block>(Vec2f(50.0f, 20.0f));
+                if (index == 2)
+                    page.Saves.Clear();
+            };
+            for (int i = 0; i < 3; i++)
+                page.RunFrame();
+            CHECK(page.Window.IsOpen());
+        }
+        SUBCASE("Refresh") {
+            page.Saves.ShowItem = [&](Row& row, size_t index) {
+                row.Add<Block>(Vec2f(50.0f, 20.0f));
+                page.Saves.Refresh();
+            };
+            for (int i = 0; i < 3; i++)
+                page.RunFrame();
+            CHECK(page.Window.IsOpen());
+        }
+    }
 }

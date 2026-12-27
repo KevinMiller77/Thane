@@ -80,6 +80,7 @@ namespace Thane {
         void Enter(Widget* found, const std::vector<Widget*>& all);
 
         Widget* FindTabs(const std::vector<Widget*>& all) const;
+        static Widget* FindEndIn(ScrollArea& area, bool isFirst, Widget* found);
         Widget* FindInOrder(bool isForward, const std::vector<Widget*>& all) const;
 
         const Widget* FindHighlighted() const;

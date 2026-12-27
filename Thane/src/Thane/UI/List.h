@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <optional>
 #include <vector>
 
 #include "Row.h"
@@ -16,6 +17,7 @@ namespace Thane {
 
         OwnedFunction<void(Row& row, size_t index)> ShowItem;
         OwnedFunction<void(size_t index)> OnChoose;
+        OwnedFunction<void(size_t index)> OnFocus;
 
         Fields( Count, Gap, ShowsBar, WheelStep, StickSpeed );
 
@@ -23,6 +25,7 @@ namespace Thane {
 
     protected:
         void UpdateParts() override;
+        Widget* FindInOrder(const Widget* after, bool isForward) override;
         bool ScrollsAlong(int axis) const override { return axis == Y; }
         Vec2f MeasureInside(const Vec2f& view) const override;
         void PlaceInside(const AABB2D& inside) override;
@@ -33,8 +36,6 @@ namespace Thane {
         struct Range {
             size_t First = 0;
             size_t End = 0;
-
-            bool Has(size_t index) const { return index >= First && index < End; }
         };
 
         struct SeenHeight {
@@ -44,6 +45,8 @@ namespace Thane {
 
         std::vector<ListItem*> GetItems() const;
         ListItem* FindItem(size_t index) const;
+        std::optional<size_t> FindFocused() const;
+        std::vector<size_t> ListNeeded() const;
         float GetStep() const { return m_LargestItem.Y + Gap; }
         SeenHeight FindSeenHeight() const;
         Range FindSeen() const;
@@ -52,14 +55,17 @@ namespace Thane {
         void KeepInPlace(float stepBefore);
         void PlaceItem(ListItem& item);
 
-        void RemoveUnseen(const Range& seen);
+        void RemoveOthers(const std::vector<size_t>& needed);
         void MakeAgain();
-        void MakeMissing(const Range& seen);
+        void MakeMissing(const std::vector<size_t>& needed);
+        bool MakeForKeys(size_t index);
         void SortItems();
+        void TellFocus();
 
         Vec2f m_LargestItem;
         float m_ItemWidth = 0.0f;
         bool m_IsPlacingItem = false;
         bool m_IsOld = false;
+        std::optional<size_t> m_Highlighted;
     };
 }

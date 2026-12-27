@@ -46,3 +46,8 @@ namespace {
     static_assert(!OpensScrollArea<Scroll>);
     static_assert(!OpensScrollArea<List>);
 }
+
+void MakeWhatScrollsAsAGameDoes(Screen& screen) {
+    screen.Add<List>();
+    screen.Add<Scroll>();
+}
