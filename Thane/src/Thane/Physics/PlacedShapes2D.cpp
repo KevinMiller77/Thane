@@ -22,8 +22,7 @@ namespace Thane {
     }
 
     struct ShownSprite {
-        Ref<Sprite> Picture;
-        bool FlipX = false;
+        FlippedPicture Flipped;
         bool FlipY = false;
     };
 
@@ -33,21 +32,21 @@ namespace Thane {
             return {};
 
         const auto& renderer = entity.GetComponent<SpriteRendererComponent>();
-        ShownSprite shown { renderer.Sprite.Get(), renderer.FlipX, renderer.FlipY };
+        ShownSprite shown { { renderer.Sprite.Get(), renderer.FlipX }, renderer.FlipY };
 
         Ref<AnimInstance> animator = entity.HasComponent<SpriteAnimatorComponent>() ? entity.GetComponent<SpriteAnimatorComponent>().Animator : nullptr;
         if (!animator)
             return shown;
 
         if (Ref<Sprite> picture = animator->GetSprite())
-            shown.Picture = picture;
-        shown.FlipX = animator->IsFlippedX();
+            shown.Flipped.Picture = picture;
+        shown.Flipped.FlipX = animator->IsFlippedX();
 
         return shown;
     }
 
     static void ReportMissingPicture(Entity entity) {
-        if (entity.HasComponent<SpriteColliderComponent>() && !GetShownSprite(entity).Picture)
+        if (entity.HasComponent<SpriteColliderComponent>() && !GetShownSprite(entity).Flipped.Picture)
             LOG_WRN("[Physics] %s has a sprite collider but shows no sprite\n", entity.GetName().c_str());
 
         if (entity.HasComponent<TileMapColliderComponent>() && !(entity.HasComponent<TileMapComponent>() && entity.GetComponent<TileMapComponent>().Map.Get()))
@@ -69,6 +68,19 @@ namespace Thane {
 
     static bool HasCollider(Entity entity) {
         return entity.HasComponent<ColliderComponent2D>() || entity.HasComponent<SpriteColliderComponent>() || entity.HasComponent<TileMapColliderComponent>();
+    }
+
+    // They count until FinishStep, so a hit doesn't depend on how fast the computer is
+    void PlacedShapes2D::TakePassedPictures() {
+        for (auto handle : m_Scene.GetView<SpriteAnimatorComponent>()) {
+            const Ref<AnimInstance>& animator = Entity(handle, &m_Scene).GetComponent<SpriteAnimatorComponent>().Animator;
+            if (!animator)
+                continue;
+
+            std::vector<FlippedPicture> passed = animator->TakePassedPictures();
+            if (!passed.empty())
+                m_PassedInStep[handle] = std::move(passed);
+        }
     }
 
     void PlacedShapes2D::Refresh() {
@@ -97,6 +109,8 @@ namespace Thane {
             if (collider.TeleportsInARow == s_SuspiciousTeleports)
                 LOG_WRN("[Physics] %s is moved by a script every step. Give it a mover, or it only teleports and stops for nothing\n", collider.Owner.GetName().c_str());
         }
+
+        m_PassedInStep.clear();
         m_LastSteppedID = m_LastID;
     }
 
@@ -104,6 +118,9 @@ namespace Thane {
         m_Colliders.clear();
         m_Shapes.clear();
         m_Grid = {};
+
+        TakePassedPictures();
+        m_PassedInStep.clear();
     }
 
     std::vector<const PlacedShape2D*> PlacedShapes2D::FindNear(const AABB2D& area) const {
@@ -192,16 +209,19 @@ namespace Thane {
         }
     }
 
-    PlacedShapes2D::ShapeSource PlacedShapes2D::GetSource(Entity entity) {
+    PlacedShapes2D::ShapeSource PlacedShapes2D::GetSource(Entity entity) const {
         ShapeSource source;
         if (entity.HasComponent<ColliderComponent2D>())
             source.ColliderVersion = entity.GetComponent<ColliderComponent2D>().GetVersion();
 
         if (entity.HasComponent<SpriteColliderComponent>() && entity.GetComponent<SpriteColliderComponent>().Enabled) {
             ShownSprite shown = GetShownSprite(entity);
-            source.Picture = shown.Picture;
-            source.FlipX = shown.FlipX;
+            source.Shown = shown.Flipped;
             source.FlipY = shown.FlipY;
+
+            auto passed = m_PassedInStep.find(entity);
+            if (passed != m_PassedInStep.end())
+                source.Passed = passed->second;
         }
 
         if (entity.HasComponent<TileMapColliderComponent>() && entity.GetComponent<TileMapColliderComponent>().Enabled && entity.HasComponent<TileMapComponent>()) {
@@ -221,18 +241,41 @@ namespace Thane {
         return collider;
     }
 
+    std::vector<PlacedShapes2D::SplitShape> PlacedShapes2D::JoinDrawnShapesByNameAndTag(const ShapeSource& source) {
+        std::vector<FlippedPicture> pictures = source.Passed;
+        if (source.Shown.Picture)
+            pictures.push_back(source.Shown);
+
+        std::vector<SplitShape> shapes;
+        for (const auto& [picture, flipX] : pictures) {
+            for (const Collider2D& drawn : picture->GetColliders()) {
+                if (!drawn.Enabled)
+                    continue;
+
+                auto shape = std::find_if(shapes.begin(), shapes.end(), [&](const SplitShape& other) { return other.Name == drawn.Name && other.Tag == drawn.Tag; });
+                if (shape == shapes.end())
+                    shape = shapes.insert(shape, { drawn.Name, drawn.Tag });
+
+                for (const ConvexShape2D& piece : ConvexShape2D::Split(GetInWorldUnits(drawn, *picture, flipX, source.FlipY).Shape))
+                    shape->Pieces.push_back(piece);
+            }
+        }
+
+        return shapes;
+    }
+
     void PlacedShapes2D::ReadShapes(Entity entity, PlacedCollider& collider) {
         std::vector<PlacedShape2D> shapes;
         if (entity.HasComponent<ColliderComponent2D>()) {
-            for (const Collider2D& own : entity.GetComponent<ColliderComponent2D>().GetColliders())
-                AddShape(collider, own, shapes);
+            for (const Collider2D& own : entity.GetComponent<ColliderComponent2D>().GetColliders()) {
+                if (own.Enabled)
+                    AddShape(collider, { own.Name, own.Tag, ConvexShape2D::Split(own.Shape) }, shapes);
+            }
         }
 
         const ShapeSource& source = collider.Source;
-        if (source.Picture) {
-            for (const Collider2D& drawn : source.Picture->GetColliders())
-                AddShape(collider, GetInWorldUnits(drawn, *source.Picture, source.FlipX, source.FlipY), shapes);
-        }
+        for (const SplitShape& drawn : JoinDrawnShapesByNameAndTag(source))
+            AddShape(collider, drawn, shapes);
 
         if (source.Map && source.Map->GetTileSet())
             AddTiles(collider, shapes);
@@ -249,16 +292,12 @@ namespace Thane {
         }
     }
 
-    void PlacedShapes2D::AddShape(const PlacedCollider& collider, const Collider2D& added, std::vector<PlacedShape2D>& shapes) {
-        if (!added.Enabled)
-            return;
-
+    void PlacedShapes2D::AddShape(const PlacedCollider& collider, const SplitShape& added, std::vector<PlacedShape2D>& shapes) {
         std::optional<PlacedShape2D> shape = FindOrCreate(collider, added.Name, added.Tag, shapes);
         if (!shape)
             return;
 
-        shape->Tiles = nullptr;
-        shape->LocalPieces = ConvexShape2D::Split(added.Shape);
+        shape->LocalPieces = added.Pieces;
         shape->Place(collider.World);
         shapes.push_back(*shape);
     }
@@ -297,8 +336,6 @@ namespace Thane {
         if (!shape)
             return;
 
-        shape->Tiles = nullptr;
-        shape->LocalPieces.clear();
         for (const CollisionShape2D& wall : walls) {
             for (const ConvexShape2D& piece : ConvexShape2D::Split(wall))
                 shape->LocalPieces.push_back(piece);
@@ -326,11 +363,8 @@ namespace Thane {
         for (const PlacedShape2D& gone : collider.GoneSinceStep)
             keepOldest(gone);
 
-        if (oldest)
-            return *oldest;
-
         PlacedShape2D shape;
-        shape.ID = ++m_LastID;
+        shape.ID = oldest ? oldest->ID : ++m_LastID;
         shape.Owner = collider.Owner;
         shape.Part = collider.Part;
         shape.Name = name;

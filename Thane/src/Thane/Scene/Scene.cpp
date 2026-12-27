@@ -735,6 +735,7 @@ namespace Thane {
 				sprite.Sprite = animator.Animator->GetSprite();
 			}
 			sprite.FlipX = animator.Animator->IsFlippedX();
+			animator.Animator->CollectShownPicture();
 		}
 	}
 

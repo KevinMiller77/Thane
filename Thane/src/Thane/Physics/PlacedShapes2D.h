@@ -17,6 +17,7 @@ namespace Thane {
         explicit PlacedShapes2D(Scene& scene)
             : m_Scene(scene) {}
 
+        void TakePassedPictures();
         void Refresh();
         void RefreshCollider(Entity entity);
         void FinishStep();
@@ -35,8 +36,8 @@ namespace Thane {
         struct ShapeSource {
             uint32_t ColliderVersion = 0;
 
-            Ref<Sprite> Picture;
-            bool FlipX = false;
+            FlippedPicture Shown;
+            std::vector<FlippedPicture> Passed;
             bool FlipY = false;
 
             Ref<TileMap> Map;
@@ -61,6 +62,13 @@ namespace Thane {
             bool HasTeleported() const { return OwnerPosition != SteppedPosition; }
         };
 
+        struct SplitShape {
+            std::string Name;
+            std::string Tag;
+
+            std::vector<ConvexShape2D> Pieces;
+        };
+
         template<typename T>
         void RefreshAll();
 
@@ -68,12 +76,13 @@ namespace Thane {
         void RemoveShapes(PlacedCollider& collider);
 
         void ReadShapes(Entity entity, PlacedCollider& collider);
-        void AddShape(const PlacedCollider& collider, const Collider2D& added, std::vector<PlacedShape2D>& shapes);
+        static std::vector<SplitShape> JoinDrawnShapesByNameAndTag(const ShapeSource& source);
+        void AddShape(const PlacedCollider& collider, const SplitShape& added, std::vector<PlacedShape2D>& shapes);
         void AddTiles(const PlacedCollider& collider, std::vector<PlacedShape2D>& shapes);
         void AddMapEdge(const PlacedCollider& collider, std::vector<PlacedShape2D>& shapes);
         std::optional<PlacedShape2D> FindOrCreate(const PlacedCollider& collider, const std::string& name, const std::string& tag, const std::vector<PlacedShape2D>& taken);
 
-        static ShapeSource GetSource(Entity entity);
+        ShapeSource GetSource(Entity entity) const;
 
         void Add(const PlacedShape2D& shape);
         void Remove(uint32_t id);
@@ -82,6 +91,7 @@ namespace Thane {
 
         std::unordered_map<entt::entity, PlacedCollider> m_Colliders;
         std::unordered_map<uint32_t, PlacedShape2D> m_Shapes;
+        std::unordered_map<entt::entity, std::vector<FlippedPicture>> m_PassedInStep;
 
         uint32_t m_LastID = 0;
         uint32_t m_LastSteppedID = 0;

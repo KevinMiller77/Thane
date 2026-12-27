@@ -10,6 +10,7 @@
 #include <Asset/Sprite.h>
 #include <Asset/TileSet.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Graphics/Texture.h>
 
 namespace Thane {
@@ -64,6 +65,9 @@ namespace Thane {
 
         void SerializeChunks(std::vector<BinaryAssetChunk>& chunks) const override;
         bool DeserializeChunks(std::vector<BinaryAssetChunk> chunks, uint32_t version) override;
+
+    THANE_INTERNAL:
+        bool HasShapes(uint32_t index) const;
 
     private:
         struct ShownFrame {

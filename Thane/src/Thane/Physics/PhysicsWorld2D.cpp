@@ -147,7 +147,9 @@ namespace Thane {
         m_StepLength = dt;
         m_HasStepped = true;
 
+        m_Shapes.TakePassedPictures();
         m_Shapes.Refresh();
+
         TouchMap alreadyInside = FindTouches(m_Shapes.GetArrived());
 
         m_MetOnTheWay.clear();

@@ -155,6 +155,32 @@ namespace Thane {
         }
     }
 
+    void AnimInstance::CollectPictures(const AnimSequence& sequence, float previousTime, float time, bool loops) {
+        bool flipX = false;
+        const Ref<Flipbook>& book = sequence.GetFlipbook(m_FacingAngle, &flipX);
+
+        for (uint32_t frame : FindPassedFrames(sequence, previousTime, time, loops)) {
+            if (book->HasShapes(frame))
+                CollectPicture({ book->GetSprite(frame), flipX });
+        }
+    }
+
+    void AnimInstance::CollectPictureAt(const AnimSequence& sequence, float time, bool loops) {
+        bool flipX = false;
+        const Ref<Flipbook>& book = sequence.GetFlipbook(m_FacingAngle, &flipX);
+        if (!book || book->GetFrameCount() == 0)
+            return;
+
+        uint32_t frame = book->GetFrameIndexAt(sequence.GetTickAt(time), loops);
+        if (book->HasShapes(frame))
+            CollectPicture({ book->GetSprite(frame), flipX });
+    }
+
+    void AnimInstance::CollectPicture(const FlippedPicture& picture) {
+        if (std::find(m_PassedPictures.begin(), m_PassedPictures.end(), picture) == m_PassedPictures.end())
+            m_PassedPictures.push_back(picture);
+    }
+
     float AnimInstance::UpdateOverrideAndGetCoveredPart(float ts) {
         if (!m_Override)
             return 0.0f;
@@ -162,6 +188,7 @@ namespace Thane {
         float previous = m_OverrideTime;
         m_OverrideTime += ts * PlayRate * m_OverrideRate;
         CollectNotifies(*m_Override, previous, m_OverrideTime, false);
+        CollectPictures(*m_Override, previous, m_OverrideTime, false);
 
         if (!m_Override->HasEndedAt(m_OverrideTime, m_FacingAngle))
             return 1.0f;
@@ -179,6 +206,10 @@ namespace Thane {
 
         // What scripts have set since the last update
         const AnimTransition* transition = FindTransition();
+
+        bool isLeftUnseen = transition && !m_Override;
+        if (!isLeftUnseen)
+            CollectShownPicture();
 
         float covered = UpdateOverrideAndGetCoveredPart(ts);
 
@@ -199,8 +230,13 @@ namespace Thane {
         bool endsUnseen = next && (m_Override || sequence->HasEndedAt(seenFrom, m_FacingAngle));
         if (sequence && !m_Override && !endsUnseen) {
             bool loops = sequence->IsLooping() && !next;
+            if (transition || covered > 0.0f)
+                CollectPictureAt(*sequence, seenFrom, loops);
+
+            CollectPictures(*sequence, seenFrom, m_StateTime, loops);
             CollectNotifies(*sequence, seenFrom, m_StateTime, loops);
         }
+        m_CollectedPicture = { GetSprite(), IsFlippedX() };
 
         if (next)
             FollowTransition(*next, endsUnseen);
@@ -210,6 +246,27 @@ namespace Thane {
 
     std::vector<std::string> AnimInstance::TakeReachedNotifies() {
         return std::exchange(m_ReachedNotifies, {});
+    }
+
+    void AnimInstance::CollectShownPicture() {
+        FlippedPicture shown { GetSprite(), IsFlippedX() };
+        if (shown == m_CollectedPicture)
+            return;
+
+        if (shown.Picture && !shown.Picture->GetColliders().empty())
+            CollectPicture(shown);
+        m_CollectedPicture = shown;
+    }
+
+    // Those with shapes that were shown or skipped since the last call, the earliest first, without the one shown now
+    std::vector<FlippedPicture> AnimInstance::TakePassedPictures() {
+        m_CollectedPicture = { GetSprite(), IsFlippedX() };
+
+        std::vector<FlippedPicture> passed = std::exchange(m_PassedPictures, {});
+        if (!passed.empty() && passed.back() == m_CollectedPicture)
+            passed.pop_back();
+
+        return passed;
     }
 
     const AnimSequence* AnimInstance::GetActiveSequence() const {

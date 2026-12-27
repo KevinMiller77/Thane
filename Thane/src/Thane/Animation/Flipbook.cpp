@@ -266,6 +266,17 @@ namespace Thane {
         return shown.Sprite;
     }
 
+    // Doesn't load a picture that has none
+    bool Flipbook::HasShapes(uint32_t index) const {
+        const FlipbookFrame& frame = m_Frames[index];
+        if (!frame.Picture.File.empty())
+            return !frame.Colliders.empty() || !m_CollidersOfAll.empty();
+
+        const Ref<Sprite>& sprite = GetSprite(index);
+
+        return sprite && !sprite->GetColliders().empty();
+    }
+
     const Ref<Texture2D>& Flipbook::GetTexture(uint32_t index) const {
         if (const Ref<Sprite>& sprite = GetSprite(index))
             return sprite->GetTexture();

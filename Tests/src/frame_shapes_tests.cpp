@@ -10,6 +10,7 @@ namespace {
     Str( Blade );
     Str( Door  );
     Str( Move  );
+    Str( Swing );
 
     constexpr float Step = 1.0f / 60.0f;
     constexpr float FrameTime = 0.1f;
@@ -50,6 +51,17 @@ namespace {
         sequence->SetLooping(loops);
 
         return sequence;
+    }
+
+    Ref<AnimStateMachine> MoveAndSwing(const Ref<AnimSequence>& move, const Ref<AnimSequence>& swing) {
+        Ref<AnimSet> moves = CreateRef<AnimSet>();
+        moves->AddSequence(Str::Move, move);
+        moves->AddSequence(Str::Swing, swing);
+        Ref<AnimStateMachine> machine = CreateRef<AnimStateMachine>(moves);
+        machine->AddState(Str::Move, Str::Move);
+        machine->AddState(Str::Swing, Str::Swing);
+
+        return machine;
     }
 
     struct Arena {
@@ -98,6 +110,7 @@ namespace {
             for (auto entity : Area->GetView<SpriteAnimatorComponent>()) {
                 AnimInstance& animator = *Entity(entity, Area.get()).GetComponent<SpriteAnimatorComponent>().Animator;
                 animator.Update(ts);
+                animator.CollectShownPicture();
             }
         }
 
@@ -183,6 +196,191 @@ TEST_SUITE("Shapes on frames") {
         CHECK(arena.GetMonsterX() == doctest::Approx(1.0f));
         arena.ShowNextFrame();
         CHECK(arena.GetMonsterX() == doctest::Approx(1.175f).epsilon(0.02));
+    }
+
+    TEST_CASE("A slow computer hits what a fast one hits, once") {
+        for (int stepsPerFrame : { 1, 3, 12, 30 }) {
+            CAPTURE(stepsPerFrame);
+            Arena arena;
+            Ref<Flipbook> book = BookWithBlade(6, { 1 });
+            book->AddCollider(2, { CollisionShape2D::Circle({ 40.0f, 16.0f }, 8.0f), CollisionTags::Trigger, Str::Blade });
+            arena.Add(Sequence(book));
+
+            Heard all;
+            for (int step = 0; step < 90; step++) {
+                if (step % stepsPerFrame == 0)
+                    arena.UpdateAnimatorsWithoutTextures(Step * (float)stepsPerFrame);
+                for (const std::string& heard : arena.StepAndHear())
+                    all.push_back(heard);
+            }
+
+            CHECK(all == Heard { "appeared Blade", "end Blade" });
+        }
+    }
+
+    TEST_CASE("Frames that a fast screen shows between two steps count, and only for one step") {
+        Arena arena;
+        arena.Add(Sequence(BookWithBlade(5, { 1 })));
+
+        for (int i = 0; i < 3; i++)
+            arena.UpdateAnimatorsWithoutTextures(FrameTime);
+        CHECK(arena.CountBlades() == 0);
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+        CHECK(arena.CountBlades() == 0);
+        CHECK(arena.StepAndHear() == Heard { "end Blade" });
+    }
+
+    TEST_CASE("Skipped shapes with one name are one shape with several pieces") {
+        Arena arena;
+        Ref<Flipbook> book = BookWithBlade(5, { 1 });
+        book->AddCollider(2, { CollisionShape2D::Box({ -32.0f, 0.0f }, { 32.0f, 32.0f }), CollisionTags::Trigger, Str::Blade });
+        book->AddCollider(3, { CollisionShape2D::Box({ 36.0f, 0.0f }, { 28.0f, 32.0f }), CollisionTags::Trigger, Str::Blade });
+        arena.Add(Sequence(book));
+        arena.AddMonster({ -1.0f, 0.0f });
+
+        arena.UpdateAnimatorsWithoutTextures(4.0f * FrameTime);
+        CHECK(arena.StepAndHear().size() == 2);
+        CHECK(arena.StepAndHear() == Heard { "end Blade", "end Blade" });
+    }
+
+    TEST_CASE("A swing that a script plays counts from its first frame, in the direction it is shown") {
+        Arena arena;
+        Entity hero = arena.Add(Sequence(BookWithBlade(1, {}), true));
+        AnimInstance& animator = *hero.GetComponent<SpriteAnimatorComponent>().Animator;
+        arena.StepAndHear();
+
+        Ref<AnimSequence> swing = CreateRef<AnimSequence>(4);
+        swing->SetFramesPerSecond(1.0f / FrameTime);
+        swing->SetDirection(Direction::East, BookWithBlade(2, { 0 }));
+        swing->SetDirection(Direction::South, BookWithBlade(2, {}));
+
+        animator.PlayOverride(swing);
+        animator.SetFacingAngle(Direction::East);
+        arena.UpdateAnimatorsWithoutTextures(1.0f);
+        CHECK_FALSE(animator.IsOverridePlaying());
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+        CHECK(arena.StepAndHear() == Heard { "end Blade" });
+
+        hero.GetComponent<SpriteColliderComponent>().Enabled = false;
+        animator.PlayOverride(swing);
+        arena.UpdateAnimatorsWithoutTextures(1.0f);
+        CHECK(arena.StepAndHear() == Heard());
+        hero.GetComponent<SpriteColliderComponent>().Enabled = true;
+        CHECK(arena.StepAndHear() == Heard());
+    }
+
+    TEST_CASE("A frame that was there in a step doesn't count again after it") {
+        Arena arena;
+        Entity hero = arena.Add(Sequence(BookWithBlade(1, {}), true));
+        hero.GetComponent<SpriteAnimatorComponent>().Animator->PlayOverride(Sequence(BookWithBlade(3, { 0 })));
+
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+        CHECK(arena.ShowNextFrame() == Heard { "end Blade" });
+    }
+
+    TEST_CASE("A skipped picture is flipped as it would have been shown") {
+        Arena arena;
+        Ref<AnimSequence> swing = CreateRef<AnimSequence>(4);
+        swing->SetFramesPerSecond(1.0f / FrameTime);
+        swing->SetDirection(Direction::West, BookWithBlade(3, { 1 }), true);
+        Entity hero = arena.Add(swing, { 2.0f, 0.0f });
+        hero.GetComponent<SpriteAnimatorComponent>().Animator->SetFacingAngle(Direction::West);
+
+        arena.UpdateAnimatorsWithoutTextures(2.0f * FrameTime);
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+    }
+
+    TEST_CASE("A state that starts later counts from its first frame too") {
+        for (uint32_t frameWithBlade : { 0u, 1u }) {
+            CAPTURE(frameWithBlade);
+            Arena arena;
+            Ref<AnimStateMachine> machine = MoveAndSwing(Sequence(BookWithBlade(2, {}), true), Sequence(BookWithBlade(4, { frameWithBlade })));
+            machine->AddTransition(Str::Move, Str::Swing).OnTrigger(Str::Swing);
+            AnimInstance& animator = *arena.Add(machine).GetComponent<SpriteAnimatorComponent>().Animator;
+            for (int i = 0; i < 20; i++)
+                CHECK(arena.ShowNextFrame() == Heard());
+
+            SUBCASE("By a trigger") { animator.SetTrigger(Str::Swing); }
+            SUBCASE("By a jump") { animator.JumpToState(Str::Swing); }
+
+            arena.UpdateAnimatorsWithoutTextures(3.0f * FrameTime);
+            CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+            CHECK(arena.StepAndHear() == Heard { "end Blade" });
+        }
+    }
+
+    TEST_CASE("What an override covers hits nobody") {
+        Arena arena;
+        Entity hero = arena.Add(Sequence(BookWithBlade(8, { 1, 5 }), true));
+        AnimInstance& animator = *hero.GetComponent<SpriteAnimatorComponent>().Animator;
+        arena.StepAndHear();
+
+        animator.PlayOverride(Sequence(BookWithBlade(3, {})));
+        SUBCASE("Only covered") {
+            arena.UpdateAnimatorsWithoutTextures(4.5f * FrameTime);
+            CHECK(arena.StepAndHear() == Heard());
+        }
+        SUBCASE("Covered, and seen after it") {
+            arena.UpdateAnimatorsWithoutTextures(6.5f * FrameTime);
+            CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+        }
+        CHECK_FALSE(animator.IsOverridePlaying());
+    }
+
+    TEST_CASE("A frame counts when an override ends in the middle of it") {
+        Arena arena;
+        Ref<Flipbook> book = BookWithBlade(4, { 1 });
+        book->SetHoldTicks(1, 2);
+        AnimInstance& animator = *arena.Add(Sequence(book)).GetComponent<SpriteAnimatorComponent>().Animator;
+        arena.StepAndHear();
+
+        animator.PlayOverride(Sequence(BookWithBlade(2, {})));
+        arena.UpdateAnimatorsWithoutTextures(4.5f * FrameTime);
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+    }
+
+    TEST_CASE("A state that is left in the update in which it turns hits nobody in the new direction") {
+        Arena arena;
+        arena.AddMonster({ -1.0f, 0.0f });
+
+        Ref<AnimSequence> swing = CreateRef<AnimSequence>(4);
+        swing->SetFramesPerSecond(1.0f / FrameTime);
+        swing->SetDirection(Direction::East, BookWithBlade(3, { 0 }));
+        swing->SetDirection(Direction::West, BookWithBlade(3, { 0 }), true);
+
+        Ref<AnimStateMachine> machine = MoveAndSwing(Sequence(BookWithBlade(1, {})), swing);
+        machine->AddState(Str::Door, Str::Move);
+        machine->AddTransition(Str::Move, Str::Swing).AfterSequenceEnds();
+        machine->AddTransition(Str::Swing, Str::Door).OnTrigger(Str::Door);
+
+        AnimInstance& animator = *arena.Add(machine).GetComponent<SpriteAnimatorComponent>().Animator;
+        animator.SetFacingAngle(Direction::East);
+#ifdef THN_PLATFORM_MACOS
+        arena.Area->UpdateScriptsAndAnimators(FrameTime);
+#else
+        arena.UpdateAnimatorsWithoutTextures(FrameTime);
+#endif
+
+        Heard heard = { "appeared Blade" };
+        SUBCASE("After a step") {
+            CHECK(arena.StepAndHear() == heard);
+            heard = { "end Blade" };
+        }
+        SUBCASE("Drawn, but in no step yet") {}
+
+        animator.SetFacingAngle(Direction::West);
+        animator.SetTrigger(Str::Door);
+        arena.UpdateAnimatorsWithoutTextures(FrameTime);
+        CHECK(arena.StepAndHear() == heard);
+    }
+
+    TEST_CASE("What was shown before the physics starts over doesn't count") {
+        Arena arena;
+        arena.Add(Sequence(BookWithBlade(5, { 1 })));
+        arena.UpdateAnimatorsWithoutTextures(3.0f * FrameTime);
+
+        arena.Area->GetPhysics().Reset();
+        CHECK(arena.StepAndHear() == Heard());
     }
 
     TEST_CASE("A question between two steps doesn't end a touch that goes on") {

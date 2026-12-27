@@ -7,9 +7,17 @@
 
 #include <Asset/AssetRef.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include "AnimStateMachine.h"
 
 namespace Thane {
+    struct FlippedPicture {
+        Ref<Sprite> Picture;
+        bool FlipX = false;
+
+        bool operator==(const FlippedPicture& other) const = default;
+    };
+
     class AnimInstance {
     public:
         AnimInstance(const AssetRef<AnimStateMachine>& stateMachine);
@@ -42,6 +50,10 @@ namespace Thane {
 
         float PlayRate = 1.0f;
 
+    THANE_INTERNAL:
+        void CollectShownPicture();
+        std::vector<FlippedPicture> TakePassedPictures();
+
     private:
         bool ConditionHolds(const AnimCondition& condition) const;
         const AnimTransition* FindTransition() const;
@@ -51,6 +63,9 @@ namespace Thane {
 
         std::vector<uint32_t> FindPassedFrames(const AnimSequence& sequence, float previousTime, float time, bool loops) const;
         void CollectNotifies(const AnimSequence& sequence, float previousTime, float time, bool loops);
+        void CollectPictures(const AnimSequence& sequence, float previousTime, float time, bool loops);
+        void CollectPictureAt(const AnimSequence& sequence, float time, bool loops);
+        void CollectPicture(const FlippedPicture& picture);
 
         const AnimSequence* GetActiveSequence() const;
         const Flipbook* GetActiveFlipbook(uint32_t& frame) const;
@@ -68,6 +83,9 @@ namespace Thane {
         std::unordered_set<std::string> m_Triggers;
 
         std::vector<std::string> m_ReachedNotifies;
+
+        std::vector<FlippedPicture> m_PassedPictures;
+        FlippedPicture m_CollectedPicture;
 
         float m_FacingAngle = Direction::South;
     };
