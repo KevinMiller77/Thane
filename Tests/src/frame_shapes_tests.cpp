@@ -349,6 +349,35 @@ TEST_SUITE("Shapes on frames") {
         CHECK_FALSE(animator.IsOverridePlaying());
     }
 
+    TEST_CASE("A state that follows itself counts from its first frame again") {
+        Arena arena;
+        Ref<AnimStateMachine> machine = MoveAndSwing(Sequence(BookWithBlade(2, { 0 }), true), Sequence(BookWithBlade(1, {})));
+        machine->AddTransition(Str::Move, Str::Move).AfterSequenceEnds();
+        AnimInstance& animator = *arena.Add(machine).GetComponent<SpriteAnimatorComponent>().Animator;
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+        arena.UpdateAnimatorsWithoutTextures(1.1f * FrameTime);
+        CHECK(arena.StepAndHear() == Heard { "end Blade" });
+
+        arena.UpdateAnimatorsWithoutTextures(FrameTime);
+        animator.PlayOverride(Sequence(BookWithBlade(3, {})));
+        arena.UpdateAnimatorsWithoutTextures(FrameTime);
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+    }
+
+    TEST_CASE("An override counts from its first frame when the state under it changes") {
+        Arena arena;
+        Ref<AnimStateMachine> machine = MoveAndSwing(Sequence(BookWithBlade(1, {}), true), Sequence(BookWithBlade(1, {}), true));
+        machine->AddTransition(Str::Move, Str::Swing).OnTrigger(Str::Swing);
+        AnimInstance& animator = *arena.Add(machine).GetComponent<SpriteAnimatorComponent>().Animator;
+        arena.StepAndHear();
+
+        animator.PlayOverride(Sequence(BookWithBlade(3, { 0 })));
+        animator.SetTrigger(Str::Swing);
+        arena.UpdateAnimatorsWithoutTextures(2.0f * FrameTime);
+        CHECK(animator.GetStateName() == Str::Swing);
+        CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
+    }
+
     TEST_CASE("A frame counts when an override ends in the middle of it") {
         Arena arena;
         Ref<Flipbook> book = BookWithBlade(4, { 1 });

@@ -238,8 +238,11 @@ namespace Thane {
         }
         m_CollectedPicture = { GetSprite(), IsFlippedX() };
 
-        if (next)
+        if (next) {
             FollowTransition(*next, endsUnseen);
+            if (!m_Override)
+                m_CollectedPicture = {};
+        }
 
         m_Triggers.clear();
     }
