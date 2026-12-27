@@ -4,10 +4,11 @@
     "shape": "Hit",
     "seconds": 0.5,
     "prompt": "One fast swing of a heavy metal wrench through the air: a short, deep whoosh that starts at once and is over quickly. No impact, dry, close, no echo, no music.",
-    "made": 1,
+    "made": 3,
     "locked": {
-      "WrenchSwing.wav": "f3c613e6-3a22-409d-95f5-c5f73868e4c9"
-    }
+      "WrenchSwing1.wav": "f3c613e6-3a22-409d-95f5-c5f73868e4c9"
+    },
+    "takes": 3
   },
   "ChestLidLifts": {
     "folder": "Chest",
@@ -83,5 +84,158 @@
     "locked": {
       "WorkshopTheme.ogg": "051f1f74-ada0-4a23-bb48-dd999d4546bd"
     }
+  },
+  "FootstepMetal": {
+    "folder": "Footsteps/Metal",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "takes": 4,
+    "top": 0.4,
+    "prompt": "One single footstep of a leather boot on a thick iron floor plate: a soft, low, dull metal thud with only a faint ring. One step only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 4
+  },
+  "FootstepWood": {
+    "folder": "Footsteps/Wood",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "takes": 4,
+    "top": 0.4,
+    "prompt": "One single footstep of a leather boot on old wooden floor planks: a soft, low, hollow wooden thump. One step only, no creak. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 4
+  },
+  "ChestLidShuts": {
+    "folder": "Chest",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "prompt": "The heavy wooden lid of a small treasure chest with brass fittings falls shut: one solid, low wooden thunk with a small click of the brass latch right after it. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
+  },
+  "GateDoorsPart": {
+    "folder": "Gate",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "prompt": "The latch of a heavy brass and iron gate lets go and its two doors begin to swing: one deep metal clunk, then a short, low groan of the hinges. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
+  },
+  "GateDoorsStop": {
+    "folder": "Gate",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "prompt": "Two heavy iron gate doors swing fully open and stop against their brass posts: one deep, muffled metal thud with a short low rattle. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
+  },
+  "GateDoorsMeet": {
+    "folder": "Gate",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "prompt": "Two heavy iron gate doors swing shut and meet: one deep, solid metal clang, muffled, with the latch falling in right after it. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
+  },
+  "KeyPickUp": {
+    "folder": "Key",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "top": 0.5,
+    "prompt": "A hand picks up one big old brass key: one small, soft metal clink with a light jingle. Gentle, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
+  },
+  "KeyPutDown": {
+    "folder": "Key",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "top": 0.5,
+    "prompt": "One big old brass key is laid down on a wooden floor: one small, soft metal tap on wood. Gentle, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
+  },
+  "BottlePickUp": {
+    "folder": "Bottle",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "top": 0.5,
+    "prompt": "A hand picks up a small round glass potion bottle: one soft, low glass clink and a tiny slosh of liquid inside. Gentle, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
+  },
+  "BottlePutDown": {
+    "folder": "Bottle",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "top": 0.5,
+    "prompt": "A small round glass potion bottle, full of liquid, is set down on a wooden floor: one soft, low glass tap and a tiny slosh. It does not break. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
+  },
+  "BarrelPickUp": {
+    "folder": "Barrel",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "top": 0.6,
+    "prompt": "Someone heaves up a heavy wooden barrel with metal hoops: one short, low scrape of wood on the floor and a dull creak of its boards. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
+  },
+  "BarrelPutDown": {
+    "folder": "Barrel",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "top": 0.7,
+    "prompt": "A heavy wooden barrel with metal hoops is set down on the floor: one deep, hollow wooden thud with a faint rattle of the hoops. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
+  },
+  "WorkshopRoom": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 10,
+    "top": 0.35,
+    "prompt": "Steady, cozy background ambience inside a clockmaker's steampunk workshop: a low, soft hum of slow gears turning, a gentle muffled churn of a small engine behind a wall, warm quiet room air. Dark and bassy, warm, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1
+  },
+  "CaveRoom": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 10,
+    "top": 0.35,
+    "prompt": "Steady background ambience deep inside a large stone cave: a low, hollow, slow breath of moving air and a deep, faint rumble from far below. No water drops. Dark and bassy, warm, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1
+  },
+  "SteamPuff": {
+    "folder": "Ambience/SteamPuff",
+    "shape": "Hit",
+    "seconds": 1.2,
+    "takes": 3,
+    "top": 0.4,
+    "prompt": "One soft puff of steam from an old pipe in the next room: a low, muffled, breathy release that fades away gently. Heard from far away, dark and warm, no sharp hiss, no whistle, no music.",
+    "made": 3
+  },
+  "FarClank": {
+    "folder": "Ambience/FarClank",
+    "shape": "Hit",
+    "seconds": 1.5,
+    "takes": 3,
+    "top": 0.4,
+    "prompt": "One heavy metal clank far away in a big factory hall: low, dull and muffled, with a soft, dark echo that fades away. One hit only, not sharp, no voices, no music.",
+    "made": 3
+  },
+  "WaterDrip": {
+    "folder": "Ambience/WaterDrip",
+    "shape": "Hit",
+    "seconds": 1.2,
+    "takes": 3,
+    "top": 0.4,
+    "prompt": "One single drop of water falls into a still pool in a large cave: one soft, round, low plop with a gentle, dark echo that fades away. One drop only, no running water, no music.",
+    "made": 3
+  },
+  "ShowNo": {
+    "folder": "Show",
+    "shape": "Tune",
+    "seconds": 0.8,
+    "top": 0.6,
+    "prompt": "A gentle sound that says wrong in a game menu: two short, soft, low notes on a muted brass bell, the second lower than the first, starting at once and fading softly. Mellow, not harsh, no buzzer. No other sounds.",
+    "made": 1
+  },
+  "ShowClick": {
+    "folder": "Show",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "top": 0.4,
+    "prompt": "One small button press on an old brass machine: one soft, low mechanical click. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1
   }
 }
