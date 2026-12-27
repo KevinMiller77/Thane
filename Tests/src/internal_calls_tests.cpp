@@ -10,7 +10,7 @@ namespace {
     template<typename T> concept OpensSaves        = requires { T::ApplyRequests(); };
     template<typename T> concept OpensStorage      = requires { T::Shutdown(); };
     template<typename T> concept OpensRenderer     = requires { T::AddAppTime(0.0f); };
-    template<typename T> concept OpensAssetManager = requires { T::ImportChangedSources(std::string()); } || requires { T::KeepShippedFiles(); };
+    template<typename T> concept OpensAssetManager = requires { T::ImportChangedSources(std::string()); } || requires { T::KeepShippedFiles(); } || requires { T::ReadChangedFiles(); };
     template<typename T> concept OpensAsset        = requires(T& asset) { asset.SetID(Thane::GUID()); };
     template<typename T> concept OpensFont         = requires { T::UseFallbacks(std::vector<Thane::GUID>()); } || requires { T::UseSettings(0, 0); };
     template<typename T> concept OpensScreen      = requires(T& screen) { screen.Update(); };
@@ -18,7 +18,7 @@ namespace {
     template<typename T> concept OpensPluralRules = requires { T::FindForm(std::string(), std::string()); };
     template<typename T> concept OpensDataTable  = requires(T& table) { table.GetRows(); } || requires(T& table) { table.GetRowType(); } || requires(T& table) { table.HasMistakes(); } || requires(T& table) { table.GetNewIDsByOldID(); };
     template<typename T> concept OpensDialogues   = requires { T::Forget(); } || requires { T::GetKnownNames(); } || requires { T::IsQuestion(std::string()); };
-    template<typename T> concept OpensTables      = requires { T::Forget(); } || requires { T::HasRowsOf(std::string()); } || requires { T::HaveMistakes(); } || requires { T::template FindCurrentID<KnownVariable>(std::string()); };
+    template<typename T> concept OpensTables      = requires { T::Forget(); } || requires { T::HasRowsOf(std::string()); } || requires { T::HaveMistakes(); } || requires { T::ReadAgain(); } || requires { T::ForgetOldRows(); } || requires { T::template FindCurrentID<KnownVariable>(std::string()); };
     template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires(T& values) { values.FindValue(std::string()); };
     template<typename T> concept OpensLayer       = requires(T& layer) { layer.RunUpdate(0.0f); };
 

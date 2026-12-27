@@ -48,6 +48,9 @@ namespace Thane {
     THANE_INTERNAL:
         static bool HasRowsOf(const std::string& type);
         static bool HaveMistakes();
+
+        static void ReadAgain();
+        static void ForgetOldRows();
         static void Forget();
 
         template<typename T>

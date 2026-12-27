@@ -31,6 +31,7 @@ namespace Thane {
         bool HaveMistakes = false;
 
         std::unordered_map<std::type_index, Ref<void>> RowsByType;
+        std::vector<Ref<void>> OldRows;
         std::map<std::string, std::string> StructsByRowType;
         std::set<std::pair<std::string, std::string>> ReportedIDs;
         std::map<std::string, bool> IsTypeInFiles;
@@ -271,6 +272,20 @@ namespace Thane {
     // Then a row that nobody finds may only have been left out. False as long as no table was needed
     bool Tables::HaveMistakes() {
         return s_Data.HaveMistakes;
+    }
+
+    // Whoever still has a row from before can read it until the scene ends
+    void Tables::ReadAgain() {
+        std::vector<Ref<void>> oldRows = std::move(s_Data.OldRows);
+        for (const auto& [type, rows] : s_Data.RowsByType)
+            oldRows.push_back(rows);
+
+        s_Data = {};
+        s_Data.OldRows = std::move(oldRows);
+    }
+
+    void Tables::ForgetOldRows() {
+        s_Data.OldRows.clear();
     }
 
     void Tables::Forget() {

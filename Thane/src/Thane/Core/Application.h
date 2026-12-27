@@ -127,6 +127,7 @@ namespace Thane{
 
         void DrawAll();
         void ApplyRequests();
+        void ReadChangedFiles();
         void UpdateSavedNames();
         void CloseGame();
     };

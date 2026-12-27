@@ -1,12 +1,15 @@
 #include "AssetManager.h"
 
 #include <algorithm>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <set>
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include <yaml-cpp/yaml.h>
@@ -17,9 +20,11 @@
 #include <Asset/AssetTypes.h>
 #include <Asset/UnsavedLinks.h>
 #include <Core/ThaneCommon.h>
+#include <Dialogue/Dialogue.h>
 #include <Storage/FieldsYAML.h>
 #include <Storage/KnownVariables.h>
 #include <Tables/Tables.h>
+#include <Text/TextTable.h>
 #include <Text/TextTables.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
@@ -40,6 +45,15 @@ namespace Thane {
 
     LogStr( NeededByFile, ", needed by " );
 
+    static constexpr const char* s_TypesReadAgain[] = { DataTable::TypeName, TextTable::TypeName, Dialogue::TypeName };
+
+    struct ReadFile {
+        Ref<Asset> LastGood;
+        FileStamp Stamp;
+
+        bool IsNewFromCode = false;
+    };
+
     struct AssetManagerData {
         std::filesystem::path Folder;
         std::filesystem::path RawFolder;
@@ -47,6 +61,7 @@ namespace Thane {
 
         std::unordered_map<GUID, std::weak_ptr<Asset>> Loaded;
         std::vector<std::string> FilesBeingRead;
+        std::unordered_map<GUID, ReadFile> FilesToReadAgain;
 
         std::unordered_map<GUID, size_t> HashesSavedByCode;
         std::unordered_set<GUID> BeingSaved;
@@ -90,6 +105,49 @@ namespace Thane {
         return LogStr::NeededByFile + s_Data.FilesBeingRead.back();
     }
 
+    static std::optional<FileStamp> GetFileStamp(const std::filesystem::path& file) {
+        std::error_code error;
+        FileStamp stamp;
+
+        stamp.Size = std::filesystem::file_size(file, error);
+        if (error)
+            return std::nullopt;
+
+        stamp.Modified = std::filesystem::last_write_time(file, error).time_since_epoch().count();
+        if (error)
+            return std::nullopt;
+
+        return stamp;
+    }
+
+    static bool IsReadAgain(const std::string& type) {
+        return !s_Data.KeepsShippedFiles && std::find(std::begin(s_TypesReadAgain), std::end(s_TypesReadAgain), type) != std::end(s_TypesReadAgain);
+    }
+
+    // An editor on Windows can still have it
+    static bool CanBeOpened(const std::filesystem::path& file) {
+        return std::ifstream(file).is_open();
+    }
+
+    // The stamp is taken before, so a change while the file is read isn't missed. One that can't be opened yet is tried again
+    static Ref<Asset> ReadEntry(const AssetEntry& entry) {
+        const std::filesystem::path file = s_Data.Folder / std::filesystem::u8path(entry.Path);
+        const FileStamp stamp = GetFileStamp(file).value_or(FileStamp());
+
+        s_Data.FilesBeingRead.push_back(entry.Path);
+        const Ref<Asset> asset = AssetFile::Load(file);
+        s_Data.FilesBeingRead.pop_back();
+
+        if (IsReadAgain(entry.Header.Type)) {
+            ReadFile& read = s_Data.FilesToReadAgain[entry.Header.ID];
+            read.Stamp = asset || CanBeOpened(file) ? stamp : FileStamp();
+            if (asset)
+                read.LastGood = asset;
+        }
+
+        return asset;
+    }
+
     static Ref<Asset> LoadEntry(const AssetEntry& entry) {
         std::weak_ptr<Asset>& loaded = s_Data.Loaded[entry.Header.ID];
         if (Ref<Asset> asset = loaded.lock())
@@ -101,10 +159,7 @@ namespace Thane {
             return nullptr;
         }
 
-        s_Data.FilesBeingRead.push_back(entry.Path);
-        Ref<Asset> asset = AssetFile::Load(s_Data.Folder / std::filesystem::u8path(entry.Path));
-        s_Data.FilesBeingRead.pop_back();
-
+        const Ref<Asset> asset = ReadEntry(entry);
         loaded = asset;
 
         return asset;
@@ -212,7 +267,11 @@ namespace Thane {
         return true;
     }
 
+    // One that is only kept to be read again isn't in use
     static bool IsDifferentOneInUse(const Ref<Asset>& asset, const AssetContent& content) {
+        if (const auto read = s_Data.FilesToReadAgain.find(asset->GetID()); read != s_Data.FilesToReadAgain.end())
+            read->second.LastGood.reset();
+
         auto saved = s_Data.HashesSavedByCode.find(asset->GetID());
         auto loaded = s_Data.Loaded.find(asset->GetID());
         Ref<Asset> other = loaded != s_Data.Loaded.end() ? loaded->second.lock() : nullptr;
@@ -341,6 +400,11 @@ namespace Thane {
                 LOG_INF("[Asset] Saved %s\n", path.c_str());
                 isAnyWritten = true;
             }
+
+            if (IsReadAgain(entry.Header.Type)) {
+                const FileStamp stamp = GetFileStamp(s_Data.Folder / std::filesystem::u8path(path)).value_or(FileStamp());
+                s_Data.FilesToReadAgain[entry.Header.ID] = { asset, stamp, result == AssetSaveResult::Written };
+            }
         }
 
         s_Data.Loaded[asset->GetID()] = asset;
@@ -367,21 +431,6 @@ namespace Thane {
         asset->SetCodeName(ownName);
 
         return false;
-    }
-
-    static std::optional<FileStamp> GetFileStamp(const std::filesystem::path& file) {
-        std::error_code error;
-        FileStamp stamp;
-
-        stamp.Size = std::filesystem::file_size(file, error);
-        if (error)
-            return std::nullopt;
-
-        stamp.Modified = std::filesystem::last_write_time(file, error).time_since_epoch().count();
-        if (error)
-            return std::nullopt;
-
-        return stamp;
     }
 
     static std::optional<FileStamp> GetFolderStamp(const std::filesystem::path& folder) {
@@ -655,6 +704,47 @@ namespace Thane {
 
     void AssetManager::KeepShippedFiles() {
         s_Data.KeepsShippedFiles = true;
+        s_Data.FilesToReadAgain.clear();
+    }
+
+    // True if there is a new one, also from code, whose own object stays. Of a broken file the last good one stays, until the file changes again
+    static bool ReadChangedOf(const std::string& type) {
+        bool isAnyNew = false;
+        for (const AssetEntry& entry : s_Data.Registry.GetAll()) {
+            const GUID& id = entry.Header.ID;
+            if (entry.Header.Type != type || !s_Data.FilesToReadAgain.contains(id))
+                continue;
+
+            const std::optional<FileStamp> stamp = GetFileStamp(s_Data.Folder / std::filesystem::u8path(entry.Path));
+            const bool isNewFromCode = std::exchange(s_Data.FilesToReadAgain[id].IsNewFromCode, false);
+            if (!stamp || *stamp == s_Data.FilesToReadAgain[id].Stamp) {
+                isAnyNew |= isNewFromCode;
+                continue;
+            }
+
+            if (const Ref<Asset> asset = ReadEntry(entry)) {
+                LOG_INF("[Asset] Read %s again\n", entry.Path.c_str());
+                s_Data.Loaded[id] = asset;
+                isAnyNew = true;
+            } else if (s_Data.FilesToReadAgain[id].LastGood) {
+                LOG_ERR("[Asset] %s is broken now, so the game goes on with the one from before\n", entry.Path.c_str());
+            }
+        }
+
+        return isAnyNew;
+    }
+
+    // Dialogues are last, because they are checked against the variables that a table lists
+    void AssetManager::ReadChangedFiles() {
+        if (ReadChangedOf(DataTable::TypeName)) {
+            Tables::ReadAgain();
+            KnownVariables::Forget();
+        }
+
+        if (ReadChangedOf(TextTable::TypeName))
+            TextTables::Forget();
+
+        ReadChangedOf(Dialogue::TypeName);
     }
 
     bool AssetManager::HasFile(const Asset& asset) {

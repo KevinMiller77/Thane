@@ -257,6 +257,16 @@ namespace Thane {
 
         if (e.GetEventType() == EventType::WindowLostFocus)
             ReleaseInput();
+        if (e.GetEventType() == EventType::WindowFocus)
+            ReadChangedFiles();
+    }
+
+    // The next frame is as long as without it, as with a request
+    void Application::ReadChangedFiles()
+    {
+        Timer spent;
+        AssetManager::ReadChangedFiles();
+        m_RequestSeconds += (float)spent.GetTimePassed();
     }
 
     // Another window gets the real releases

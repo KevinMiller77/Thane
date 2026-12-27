@@ -15,6 +15,7 @@
 #include <Storage/Storage.h>
 #include <Storage/StorageSnapshot.h>
 #include <Storage/StoredScene.h>
+#include <Tables/Tables.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 
@@ -186,6 +187,9 @@ namespace Thane {
         Events::Send(SceneEntered { *s_Scenes.Current, s_Scenes.Entry, arrived });
         PauseCurrentScene();
         s_Scenes.Current->OnPlay();
+
+        old.reset();
+        Tables::ForgetOldRows();
     }
 
     void Scenes::Use(const std::vector<SceneFunction>& functions, const GUID& startScene) {
