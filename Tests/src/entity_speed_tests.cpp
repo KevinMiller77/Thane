@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
 
+#include <functional>
+#include <limits>
 #include <string>
 
 #include <yaml-cpp/yaml.h>
@@ -9,6 +11,7 @@
 #include <Scene/ComponentTypes.h>
 
 #include "app_frame.h"
+#include "error_log.h"
 
 using namespace Thane;
 
@@ -22,9 +25,18 @@ namespace {
 
     struct Honk {};
 
+    struct Farewell {
+        ~Farewell() { OnGone(); }
+
+        std::function<void()> OnGone;
+    };
+
     class Clock : public NativeScript {
     public:
         TimeHandle Call(float seconds, const AfterOptions& options = {}) { return After(seconds, [this] { Calls++; }, options); }
+        TimeHandle Slide(const Entity& entity) { return Change(entity, &TransformComponent::Translation, { 8.0f, 0.0f, 0.0f }, { .Seconds = s_Step * 8.0f }); }
+
+        std::function<void()> OnEachUpdate;
 
         float Seconds = 0.0f;
         float StepSeconds = 0.0f;
@@ -43,6 +55,8 @@ namespace {
         void OnUpdate(float ts) override {
             Seconds += ts;
             Updates++;
+            if (OnEachUpdate)
+                OnEachUpdate();
         }
 
         void OnFixedUpdate(float dt) override {
@@ -179,6 +193,60 @@ TEST_SUITE("Speed of one thing") {
         CHECK(clock->Honks == 1);
     }
 
+    TEST_CASE("It counts from the next frame, and what is left of a timer or a change takes longer") {
+        Game game;
+        Entity entity = Game::Add(), lift = Game::GetScene().CreateEntity();
+        Game::Run(1, 0.0f);
+        const auto clock = entity.GetScript<Clock>();
+        clock->Call(s_Step * 2.0f);
+        const TimeHandle slide = clock->Slide(lift);
+        clock->OnEachUpdate = [&] {
+            clock->OnEachUpdate = nullptr;
+            entity.AddComponent<SpeedComponent>(0.5f);
+        };
+        Game::Run(1);
+        CHECK(clock->Seconds == s_Step);
+        CHECK(Game::GetX(lift) == doctest::Approx(1.0f));
+
+        Game::Run(1);
+        CHECK(clock->Seconds == s_Step * 1.5f);
+        CHECK(clock->Calls == 0);
+        CHECK(Game::GetX(lift) == doctest::Approx(1.5f));
+        Game::Run(1);
+        CHECK(clock->Calls == 1);
+        CHECK(slide.GetSecondsLeft() == doctest::Approx(s_Step * 6.0f));
+
+        entity.RemoveComponent<SpeedComponent>();
+        Game::Run(1);
+        CHECK(Game::GetX(lift) == doctest::Approx(3.0f));
+    }
+
+    TEST_CASE("What the scene starts doesn't follow the speed of an entity") {
+        Game game;
+        Entity slow = Game::Add();
+        slow.AddComponent<SpeedComponent>(0.0f);
+        int calls = 0;
+        Game::GetScene().After(s_Step, [&] { calls++; });
+        Game::GetScene().Change(slow, &TransformComponent::Translation, { 1.0f, 0.0f, 0.0f }, { .Seconds = s_Step });
+        Game::Run(2);
+        CHECK(calls == 1);
+        CHECK(Game::GetX(slow) == 1.0f);
+    }
+
+    TEST_CASE("The shake of a camera follows the speed of the camera") {
+        Game game;
+        Entity camera = Game::GetScene().CreateEntity();
+        CameraShake& shake = camera.AddComponent<CameraComponent>().Shake;
+        camera.AddComponent<SpeedComponent>(0.5f);
+        CameraShake expected;
+        shake.Start(1.0f, 10.0f, 3.0f);
+        expected.Start(1.0f, 10.0f, 3.0f);
+
+        Game::Run(1);
+        expected.Update(s_Step * 0.5f);
+        CHECK(shake.GetOffset() == expected.GetOffset());
+    }
+
     TEST_CASE("It is saved") {
         Game game;
         ComponentTypes::RegisterEngineTypes();
@@ -193,5 +261,78 @@ TEST_SUITE("Speed of one thing") {
         type->Save(saved, data);
         type->Load(loaded, data);
         CHECK(loaded.GetComponent<SpeedComponent>().Speed == 0.25f);
+    }
+
+    TEST_CASE("Below 0 it stands still, and what isn't a number is the usual speed, with one error") {
+        for (float wrong : { -1.0f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity() }) {
+            Game game;
+            ErrorLog errors;
+            Entity entity = Game::Add();
+            entity.AddComponent<SpeedComponent>(wrong);
+            Game::Run(3);
+            CHECK(entity.GetScript<Clock>()->Seconds == (wrong < 0.0f ? 0.0f : s_Step * 3.0f));
+            REQUIRE(errors.Errors.size() == 1);
+            CHECK(errors.Errors[0].find(wrong < 0.0f ? "Clock can't have the speed -1.00, so it has 0" : "so it has 1") != std::string::npos);
+        }
+    }
+
+    TEST_CASE("Changed to 0 with an easing that swings past it, it never gets faster again") {
+        Game game;
+        ErrorLog errors;
+        Entity entity = Game::Add();
+        entity.AddComponent<SpeedComponent>();
+        Game::Run(1, 0.0f);
+        Game::GetScene().Change(entity, &SpeedComponent::Speed, 0.0f, { .Seconds = s_Step * 10.0f, .Ease = Ease::OutBack });
+
+        const auto clock = entity.GetScript<Clock>();
+        float last = s_Step;
+        for (int i = 0; i < 12; i++) {
+            const float before = clock->Seconds;
+            Game::Run(1);
+            CHECK(clock->Seconds - before <= last);
+            last = clock->Seconds - before;
+        }
+
+        CHECK(last == 0.0f);
+        CHECK(errors.Errors.size() == 1);
+    }
+
+    TEST_CASE("Who gets another parent while something runs goes on at its speed, also with a frozen one") {
+        Game game;
+        Entity entity = Game::Add(), slow = Game::GetScene().CreateEntity(), frozen = Game::GetScene().CreateEntity(), lift = Game::GetScene().CreateEntity();
+        slow.AddComponent<SpeedComponent>(0.5f);
+        frozen.AddComponent<SpeedComponent>(0.0f);
+        Game::Run(1, 0.0f);
+        const auto clock = entity.GetScript<Clock>();
+        const TimeHandle slide = clock->Slide(lift);
+        Game::Run(1);
+        CHECK(Game::GetX(lift) == doctest::Approx(1.0f));
+
+        entity.SetParent(slow);
+        Game::Run(2);
+        CHECK(clock->Seconds == s_Step * 2.0f);
+        CHECK(Game::GetX(lift) == doctest::Approx(2.0f));
+        entity.SetParent(frozen);
+        Game::Run(2);
+        CHECK(Game::GetX(lift) == doctest::Approx(2.0f));
+        entity.ClearParent();
+        Game::Run(6);
+        CHECK(Game::GetX(lift) == doctest::Approx(8.0f));
+        CHECK_FALSE(slide.IsRunning());
+    }
+
+    TEST_CASE("When what a function has captured removes an entity as it goes, the timers of that one are over") {
+        Game game;
+        Entity entity = Game::Add();
+        Game::Run(1, 0.0f);
+        Ref<Farewell> last = CreateRef<Farewell>();
+        last->OnGone = [&] { Game::GetScene().RemoveEntity(entity); };
+        TimeHandle holds = Game::GetScene().After(s_Step * 9.0f, [last] {});
+        const TimeHandle call = entity.GetScript<Clock>()->Call(s_Step * 9.0f);
+        last.reset();
+        holds.Stop();
+        Game::Run(2);
+        CHECK_FALSE(entity.IsValid());
+        CHECK_FALSE(call.IsRunning());
     }
 }

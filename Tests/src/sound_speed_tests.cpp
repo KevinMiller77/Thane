@@ -102,6 +102,16 @@ TEST_SUITE("Sound speed") {
         CHECK_FALSE(stopped->IsPlaying());
     }
 
+    TEST_CASE("It follows the speed of its own entity") {
+        SoundScene game;
+        Ref<SoundPlayer> engine = game.Add(true).Player;
+        game.Added.AddComponent<SpeedComponent>(0.0f);
+        Ref<SoundPlayer> other = game.Add(true).Player;
+        game.RunFrame();
+        WaitUntilPlayed(other, 0.1f);
+        CHECK(StandsStill(engine));
+    }
+
     TEST_CASE("A frozen sound isn't over, so it counts as playing") {
         SoundScene game;
         Ref<SoundPlayer> engine = game.Add(true).Player;
