@@ -7,6 +7,7 @@
 
 #include <Asset/AssetManager.h>
 #include <Core/ThaneCommon.h>
+#include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 
@@ -28,6 +29,7 @@ namespace Thane {
         std::unordered_map<std::type_index, Ref<void>> RowsByType;
         std::map<std::string, std::string> StructsByRowType;
         std::set<std::pair<std::string, std::string>> ReportedIDs;
+        std::map<std::string, bool> IsTypeInFiles;
     };
 
     static TablesData s_Data;
@@ -151,6 +153,32 @@ namespace Thane {
         }
 
         LOG_ERR("[Tables] No %s has the ID \"%s\"%s\n", type.c_str(), id.c_str(), SuggestClosest(id, ids).c_str());
+    }
+
+    // Only looks for the word, because loading every table can take longer than a frame has
+    static bool IsInTableFiles(const std::string& type) {
+        for (const AssetEntry& entry : AssetManager::GetAll()) {
+            std::string text;
+            const bool isTable = entry.Header.Type == DataTable::TypeName && LoadFile(AssetManager::GetAssetFolder() / std::filesystem::u8path(entry.Path), text);
+            if (isTable && text.find(type) != std::string::npos)
+                return true;
+        }
+
+        return false;
+    }
+
+    bool Tables::HasRowsOf(const std::string& type) {
+        if (s_Data.IsLoaded)
+            return HasTableOf(type);
+
+        const auto [known, isNew] = s_Data.IsTypeInFiles.insert({ type, false });
+        if (isNew)
+            known->second = IsInTableFiles(type);
+        if (!known->second)
+            return false;
+
+        LoadTablesOnce();
+        return HasTableOf(type);
     }
 
     void Tables::Forget() {

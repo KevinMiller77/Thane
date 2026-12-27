@@ -281,6 +281,19 @@ TEST_SUITE("Tables") {
         CheckOnly(log, "The structs Thane.StorageHome and StorageHome are both StorageHome in a table");
     }
 
+    TEST_CASE("Looking for a type that no file names doesn't load the tables") {
+        Project project;
+        project.Write("Tires.thebble", s_TireRows + "    - Soft\n");
+        project.Open();
+
+        ErrorLog log;
+        CHECK_FALSE(Tables::HasRowsOf("KnownVariable"));
+        CHECK(log.Errors.empty());
+
+        CHECK_FALSE(Tables::HasRowsOf("Kart.Tire"));
+        CheckOnly(log, "Rows must be a map");
+    }
+
     TEST_CASE("A row can have a field that can't be copied") {
         Project project;
         project.Write("Drivers.thebble", "  Row: Kart.Driver\n  Rows: { Ada: { Age: 30 } }\n");

@@ -16,7 +16,8 @@ namespace {
     template<typename T> concept OpensScreen      = requires(T& screen) { screen.Update(); };
     template<typename T> concept OpensLanguages   = requires { T::Use(std::vector<Language>(), std::string()); };
     template<typename T> concept OpensDataTable   = requires(T& table) { table.GetRows(); } || requires(T& table) { table.GetRowType(); };
-    template<typename T> concept OpensTables      = requires { T::Forget(); };
+    template<typename T> concept OpensTables      = requires { T::Forget(); } || requires { T::HasRowsOf(std::string()); };
+    template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires(T& values) { values.FindValue(std::string()); };
 
     static_assert(!OpensActions<Actions>);
     static_assert(!OpensAppStates<AppStates>);
@@ -31,4 +32,5 @@ namespace {
     static_assert(!OpensLanguages<Languages>);
     static_assert(!OpensDataTable<DataTable>);
     static_assert(!OpensTables<Tables>);
+    static_assert(!OpensVariables<Variables>);
 }

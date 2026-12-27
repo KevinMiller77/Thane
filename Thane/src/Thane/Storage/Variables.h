@@ -7,6 +7,7 @@
 #include <utility>
 #include <variant>
 
+#include <Core/ThaneInternal.h>
 #include <Math/Math.h>
 
 namespace YAML {
@@ -51,6 +52,10 @@ namespace Thane {
 
         YAML::Node Save() const;
         static Variables Load(const YAML::Node& saved);
+
+    THANE_INTERNAL:
+        static const char* DescribeKind(const Value& value);
+        const Value* FindValue(const std::string& name) const;
 
     private:
         const Value* Find(const std::string& name) const;

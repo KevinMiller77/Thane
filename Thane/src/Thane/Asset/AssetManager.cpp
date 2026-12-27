@@ -18,6 +18,7 @@
 #include <Asset/UnsavedLinks.h>
 #include <Core/ThaneCommon.h>
 #include <Storage/FieldsYAML.h>
+#include <Storage/KnownVariables.h>
 #include <Tables/Tables.h>
 #include <Text/TextTables.h>
 #include <Utils/FileIO.h>
@@ -532,6 +533,7 @@ namespace Thane {
         s_Data = {};
         TextTables::Forget();
         Tables::Forget();
+        KnownVariables::Forget();
 
         std::error_code error;
         std::filesystem::path root = std::filesystem::canonical(project, error);

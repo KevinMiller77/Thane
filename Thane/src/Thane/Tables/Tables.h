@@ -43,6 +43,7 @@ namespace Thane {
         static const std::vector<std::pair<std::string, T>>& GetAll() { return GetLoaded<T>().Rows; }
 
     THANE_INTERNAL:
+        static bool HasRowsOf(const std::string& type);
         static void Forget();
 
     private:

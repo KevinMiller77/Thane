@@ -1,9 +1,7 @@
-#include "Variables.h"
+#include "VariablesYAML.h"
 
 #include <optional>
 #include <set>
-
-#include <yaml-cpp/yaml.h>
 
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
@@ -36,10 +34,18 @@ namespace Thane {
         return value != m_Values.end() ? &value->second : nullptr;
     }
 
+    const Variables::Value* Variables::FindValue(const std::string& name) const {
+        return Find(name);
+    }
+
+    const char* Variables::DescribeKind(const Value& value) {
+        return s_KindNames[value.index()];
+    }
+
     void Variables::ReportWrongKind(const std::string& name, const Value& value, const Value& wanted) {
         static std::set<std::string> s_Reported;
         if (s_Reported.insert(name).second)
-            LOG_ERR("[Storage] The value %s is %s, but was asked for as %s\n", name.c_str(), s_KindNames[value.index()], s_KindNames[wanted.index()]);
+            LOG_ERR("[Storage] The value %s is %s, but was asked for as %s\n", name.c_str(), DescribeKind(value), DescribeKind(wanted));
     }
 
     template<typename T>
@@ -125,5 +131,19 @@ namespace Thane {
         }
 
         return variables;
+    }
+}
+
+namespace YAML {
+    Node convert<Thane::Variables::Value>::encode(const Thane::Variables::Value& value) {
+        return Thane::SaveVariable(value);
+    }
+
+    bool convert<Thane::Variables::Value>::decode(const Node& saved, Thane::Variables::Value& value) {
+        const std::optional<Thane::Variables::Value> loaded = Thane::ParseVariable(saved);
+        if (loaded)
+            value = *loaded;
+
+        return loaded.has_value();
     }
 }
