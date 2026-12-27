@@ -44,6 +44,8 @@ namespace Thane{
                 CaptureBackBuffer();
         }
 
+        m_IsWindowCleared = false;
+
         return SwapBuffers_Int();
     }
 

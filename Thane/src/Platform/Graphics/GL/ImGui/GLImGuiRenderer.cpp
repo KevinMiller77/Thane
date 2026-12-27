@@ -8,6 +8,8 @@
 #include <imgui.h>
 #include <backends/imgui_impl_opengl3.h>
 
+#include <Graphics/RendererConfig.h>
+
 namespace Thane{
 
     bool GLImGuiRenderer::Init() { 
@@ -19,6 +21,8 @@ namespace Thane{
     }
 
     void GLImGuiRenderer::NewFrame() { 
+        RendererConfig::BeginMainPass(false, {});
+
         ImGui_ImplOpenGL3_NewFrame();
     }
 

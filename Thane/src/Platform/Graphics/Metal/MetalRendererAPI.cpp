@@ -208,13 +208,13 @@ namespace Thane {
             if (s_Context->m_MainPassClear) {
                 color->setLoadAction(MTL::LoadActionClear);
                 color->setClearColor(s_Context->m_MainPassClearColor);
-            } else if (s_Context->m_MainPassFresh) {
+            } else if (!s_Context->m_IsWindowCleared) {
                 color->setLoadAction(MTL::LoadActionClear);
                 color->setClearColor(MTL::ClearColor::Make(0.0, 0.0, 0.0, 1.0));
             } else {
                 color->setLoadAction(MTL::LoadActionLoad);
             }
-            s_Context->m_MainPassFresh = false;
+            s_Context->m_IsWindowCleared = true;
             s_Context->m_MainPassClear = false;
 
             NS::Size drawableSize = s_Context->m_MainView->drawableSize();
@@ -291,7 +291,7 @@ namespace Thane {
         // MTKView only releases currentDrawable in draw()
         if (drawableCount > 0) {
             s_Context->m_MainView->draw();
-            s_Context->m_MainPassFresh = true;
+            s_Context->m_IsWindowCleared = false;
             WaitForOldestFrame(drawableCount);
         }
     }

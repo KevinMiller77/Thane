@@ -19,6 +19,9 @@ namespace Thane{
 
         Vec2u GetDrawableSize();
 
+        bool IsWindowCleared() const { return m_IsWindowCleared; }
+        void SetWindowCleared() { m_IsWindowCleared = true; }
+
     private:
         void CaptureBackBuffer();
         void CollectCaptures();
@@ -35,6 +38,8 @@ namespace Thane{
 
         CaptureSlot m_CaptureSlots[3];
         uint32_t m_NextCaptureSlot = 0;
+
+        bool m_IsWindowCleared = false;
 
         // These functions are defined in the platform specific file [Platform]GLContext.cpp
         bool InitContext_Int(void* window);

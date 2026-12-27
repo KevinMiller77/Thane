@@ -66,15 +66,21 @@ namespace Thane{
         glDisable(GL_MULTISAMPLE);
     }
 
+    // The first pass of a frame always clears, or what is half transparent adds up from frame to frame.
     void GLRendererAPI::BeginMainPass(bool clear, const Vec4f& color)
     {
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
         const Vec2u size = s_Context->GetDrawableSize();
         glViewport(0, 0, size.X, size.Y);
+        SetClip(std::nullopt);
 
         if (clear)
             Clear(color);
+        else if (!s_Context->IsWindowCleared())
+            Clear({ 0.0f, 0.0f, 0.0f, 1.0f });
+
+        s_Context->SetWindowCleared();
     }
 
     void GLRendererAPI::SetClip(const std::optional<AABB2D>& partOfTarget)

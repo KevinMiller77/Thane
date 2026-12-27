@@ -56,7 +56,7 @@ namespace Thane {
         bool m_MSAAEnabled = false;
 
         // Main pass: the first encoder each frame clears, later ones load
-        bool m_MainPassFresh = true;
+        bool m_IsWindowCleared = false;
         bool m_MainPassClear = false;
         MTL::ClearColor m_MainPassClearColor;
 
