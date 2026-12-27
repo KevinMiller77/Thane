@@ -38,7 +38,6 @@ namespace Thane {
         };
 
         static bool AddUnder(Widget& widget, const Vec2f& place, std::vector<Widget*>& under);
-        static bool IsUsable(const Widget& widget);
         static bool IsInOrSame(const Widget& widget, const Widget& around);
         static void EndDrag(const PressedWidget& press);
 

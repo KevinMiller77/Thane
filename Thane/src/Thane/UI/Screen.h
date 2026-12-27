@@ -11,6 +11,7 @@
 #include <Utils/UsedNames.h>
 
 #include "Panel.h"
+#include "ScreenFocus.h"
 #include "ScreenMouse.h"
 
 namespace Thane {
@@ -51,6 +52,7 @@ namespace Thane {
     THANE_INTERNAL:
         bool IsOpen() const { return m_Screen != nullptr; }
         ScreenMouse& GetMouse() { return m_Mouse; }
+        ScreenFocus& GetFocus() { return m_Focus; }
 
         void Update(float seconds);
         void UpdateNew() { UpdateNewValues(); }
@@ -77,6 +79,7 @@ namespace Thane {
         std::set<std::string> m_ReportedLooks;
 
         ScreenMouse m_Mouse { *this };
+        ScreenFocus m_Focus { *this };
 
         UsedNames m_UsedNames;
         std::vector<Scope<Widget>> m_StandIns;

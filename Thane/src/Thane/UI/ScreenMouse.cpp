@@ -23,16 +23,6 @@ namespace Thane {
         return isTakenInside || widget.CanFocus() || widget.KeepsMouse();
     }
 
-    // What the game has just turned off counts at once, also before its look has changed
-    bool ScreenMouse::IsUsable(const Widget& widget) {
-        for (const Widget* around = &widget; around; around = around->m_Parent) {
-            if (!around->m_Screen || !around->IsShown.Get() || !around->IsEnabled.Get())
-                return false;
-        }
-
-        return true;
-    }
-
     bool ScreenMouse::IsUnderMouse(const Widget& widget) const {
         return std::find(m_Under.begin(), m_Under.end(), &widget) != m_Under.end();
     }
@@ -80,7 +70,7 @@ namespace Thane {
             if (!press.IsDragged || !m_Pressed.contains(button))
                 continue;
 
-            if (!IsUsable(*press.Pressed)) {
+            if (!press.Pressed->IsUsable()) {
                 m_Pressed.erase(button);
                 EndDrag(press);
             } else if (place) {
@@ -95,7 +85,7 @@ namespace Thane {
         const auto found = std::find_if(m_Under.begin(), m_Under.end(), [](const Widget* widget) { return widget->CanFocus(); });
 
         const Widget* before = m_Focused;
-        m_Focused = found != m_Under.end() && IsUsable(**found) ? *found : nullptr;
+        m_Focused = found != m_Under.end() && (*found)->IsUsable() ? *found : nullptr;
         if (pressed != m_Pressed.end())
             m_Focused = pressed->second.Pressed;
 
@@ -135,7 +125,7 @@ namespace Thane {
             return isLeft && m_IsTaken;
 
         Widget& widget = **found;
-        const bool isUsable = IsUsable(widget);
+        const bool isUsable = widget.IsUsable();
         if (isLeft)
             widget.PlayLookSound(isUsable ? &Look::Pressed : &Look::Disabled);
         if (!isUsable)
@@ -160,7 +150,7 @@ namespace Thane {
         m_Pressed.erase(found);
 
         Widget& widget = *press.Pressed;
-        const bool isClick = !press.IsDragged && IsUnderMouse(widget) && IsUsable(widget);
+        const bool isClick = !press.IsDragged && IsUnderMouse(widget) && widget.IsUsable();
         if (isClick && button == MouseCode::ButtonLeft)
             widget.OnPress();
         else if (isClick)

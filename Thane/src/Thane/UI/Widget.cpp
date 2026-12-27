@@ -74,6 +74,7 @@ namespace Thane {
 
         m_Screen->m_UsedNames.Remove(m_Name);
         m_Screen->m_Mouse.Forget(*this);
+        m_Screen->m_Focus.Forget(*this);
         m_Screen = nullptr;
 
         for (const Scope<Widget>& child : m_Children)
@@ -170,6 +171,16 @@ namespace Thane {
         return parts;
     }
 
+    // What the game has just turned off counts at once, also before its look has changed
+    bool Widget::IsUsable() const {
+        for (const Widget* around = this; around; around = around->m_Parent) {
+            if (!around->m_Screen || !around->IsShown.Get() || !around->IsEnabled.Get())
+                return false;
+        }
+
+        return true;
+    }
+
     // Who is off turns off all that is in it. What can't have the focus itself is a part of the widget around it, and has its states
     Widget::LookState Widget::FindLookState() const {
         const LookState around = m_Parent ? m_Parent->m_LookState : LookState();
@@ -178,7 +189,7 @@ namespace Thane {
         LookState state;
         state.IsEnabled = around.IsEnabled && IsEnabled.Get();
         state.IsPressed = m_Screen->m_Mouse.IsPressed(*this) || (isPart && around.IsPressed);
-        state.IsFocused = m_Screen->m_Mouse.HasFocus(*this) || (isPart && around.IsFocused);
+        state.IsFocused = m_Screen->m_Focus.IsHighlighted(*this) || (isPart && around.IsFocused);
         state.IsChosen = IsChosen() || (isPart && around.IsChosen);
 
         return state;

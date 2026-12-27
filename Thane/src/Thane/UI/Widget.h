@@ -48,6 +48,9 @@ namespace Thane {
         Live<bool> IsShown = true;
         Live<bool> IsEnabled = true;
 
+        bool StartsFocused = false;
+        bool CanFocusWhenOff = false;
+
         OwnedFunction<void(bool)> OnHover;
         OwnedFunction<void(MouseCode)> OnOtherClick;
 
@@ -190,6 +193,7 @@ namespace Thane {
         void UpdateValues(float seconds);
         void UpdateNewValues();
         std::vector<std::string> ListLookNames() const;
+        bool IsUsable() const;
         void PlayLookSound(LookPart Look::* state) const;
         LookState FindLookState() const;
         LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const;
@@ -233,6 +237,7 @@ namespace Thane {
         float m_RealPixelsPerUIPixel = 1.0f;
 
         friend class Screen;
+        friend class ScreenFocus;
         friend class ScreenMouse;
     };
 }
