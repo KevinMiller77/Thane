@@ -58,6 +58,8 @@ namespace Thane {
         bool CouldNotBeLoaded() const { return m_CouldNotBeLoaded; }
 
     private:
+        virtual std::string FindSaveProblem() const { return ""; }
+
         GUID m_ID = GUID::Generate();
         std::string m_CodeName;
         std::string m_SourcePath;

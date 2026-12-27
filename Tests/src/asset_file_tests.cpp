@@ -8,6 +8,7 @@
 #include <Math/MathYAML.h>
 #include <Utils/FileIO.h>
 
+#include "error_log.h"
 #include "temp_folder.h"
 
 using namespace Thane;
@@ -41,6 +42,11 @@ namespace {
         std::string Label;
         float Weight = 0.0f;
         Vec2f Size { 1.0f, 1.0f };
+
+        std::string SaveProblem;
+
+    private:
+        std::string FindSaveProblem() const override { return SaveProblem; }
     };
 
     Str( Width  );
@@ -128,7 +134,7 @@ TEST_SUITE("AssetFile") {
         TempFolder folder;
         AssetTypes::Register<Rock>();
 
-        for (const char* label : { "", "null", "~", "true", "007", "a: b # c", " spaces ", "two\nlines", "Bäume \"x\"", "<<<<<<< ours" }) {
+        for (const std::string label : { "", "null", "~", "true", "007", "a: b # c", " spaces ", "two\nlines", "Bäume \"x\"", "<<<<<<< ours" }) {
             CAPTURE(label);
             Rock rock;
             rock.Label = label;
@@ -265,6 +271,51 @@ TEST_SUITE("AssetFile") {
         CHECK_FALSE(LoadRock(Replaced(s_Rock, "2.5", "heavy")));
         CHECK_FALSE(LoadRock(Replaced(s_Rock, "2.5", "-1")));
         CHECK_FALSE(LoadRock(Replaced(s_Rock, "  Label", "<<<<<<< HEAD\n  Label")));
+    }
+
+    TEST_CASE("Only a file that YAML can't read gets the hint about quotes") {
+        const std::string hint = "needs quotes around it";
+        for (const char* label : { "again: two", "{Laps} left", "*sigh*", "'Tis 'time" }) {
+            CAPTURE(label);
+            const std::string broken = Replaced(s_Rock, "big one", label);
+            ErrorLog log;
+            CHECK_FALSE(LoadRock(broken));
+            REQUIRE(log.Errors.size() == 1);
+            CHECK(log.Errors[0].find(hint) != std::string::npos);
+
+            TempFolder folder;
+            REQUIRE(SaveFile(folder / s_RockFile, broken));
+            YAML::Node data;
+            CHECK_FALSE(AssetFile::ReadData(folder / s_RockFile, data));
+            CHECK_FALSE(AssetFile::Copy(folder / s_RockFile, folder / "Copy.thebble", "Copy"));
+            REQUIRE(log.Errors.size() == 3);
+            CHECK(log.Errors[1].find(hint) != std::string::npos);
+            CHECK(log.Errors[2].find(hint) != std::string::npos);
+        }
+
+        ErrorLog log;
+        CHECK_FALSE(LoadRock(Replaced(s_Rock, "TypeVersion: 2", "TypeVersion: two")));
+        CHECK_FALSE(LoadRock(Replaced(s_Rock, "2.5", "heavy")));
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find(hint) == std::string::npos);
+        CHECK(log.Errors[1].find(hint) == std::string::npos);
+    }
+
+    TEST_CASE("An asset can say why it can't be saved, and then nothing is written") {
+        TempFolder folder;
+        Rock rock;
+        rock.SetCodeName("Boulder");
+        rock.SaveProblem = "it is too heavy";
+
+        ErrorLog log;
+        CHECK_FALSE(AssetFile::Save(rock, folder / s_RockFile));
+        CHECK_FALSE(std::filesystem::exists(folder / s_RockFile));
+        CHECK(rock.IsDirty());
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Boulder: can't be saved: it is too heavy") != std::string::npos);
+
+        rock.SaveProblem.clear();
+        CHECK(AssetFile::Save(rock, folder / s_RockFile));
     }
 
     TEST_CASE("A copy has its own ID and name, and the same content") {

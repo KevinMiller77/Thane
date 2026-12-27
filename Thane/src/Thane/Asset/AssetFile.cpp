@@ -25,6 +25,8 @@ namespace Thane {
 
     Str( Data        );
 
+    LogStr( QuotesHint, ". A text with \": \" in it, or one that begins with a sign such as { [ * or ', needs quotes around it" );
+
     namespace GitMergeMarkers {
         constexpr char Ours[]   = "<<<<<<< ";
         constexpr char Theirs[] = ">>>>>>> ";
@@ -98,6 +100,11 @@ namespace Thane {
 
         std::istringstream text(yaml);
         return ReadText(text, path, !chunks);
+    }
+
+    static std::string DescribeWithHint(const YAML::Exception& error) {
+        const bool isWrittenWrong = dynamic_cast<const YAML::ParserException*>(&error) != nullptr;
+        return error.what() + std::string(isWrittenWrong ? LogStr::QuotesHint : "");
     }
 
     static std::optional<AssetHeader> ParseHeader(const YAML::Node& root, const std::filesystem::path& path) {
@@ -192,6 +199,13 @@ namespace Thane {
     }
 
     std::optional<AssetContent> AssetFile::GetContent(const Asset& asset) {
+        const std::filesystem::path name = std::filesystem::u8path(asset.GetCodeNameOrID());
+        const std::string problem = asset.FindSaveProblem();
+        if (!problem.empty()) {
+            LogError(name, "can't be saved: " + problem);
+            return std::nullopt;
+        }
+
         YAML::Node data(YAML::NodeType::Map);
         asset.Serialize(data);
 
@@ -206,7 +220,7 @@ namespace Thane {
         root[Str::TypeVersion] = asset.GetTypeVersion();
         root[Str::Data] = data;
 
-        std::optional<std::string> text = WriteText(root, std::filesystem::u8path(asset.GetCodeNameOrID()));
+        std::optional<std::string> text = WriteText(root, name);
         if (!text)
             return std::nullopt;
 
@@ -279,7 +293,7 @@ namespace Thane {
 
             return asset;
         } catch (const YAML::Exception& error) {
-            LogError(path, error.what());
+            LogError(path, DescribeWithHint(error));
             return nullptr;
         }
     }
@@ -307,7 +321,7 @@ namespace Thane {
             data.reset(YAML::Load(*text)[Str::Data]);
             return true;
         } catch (const YAML::Exception& error) {
-            LogError(path, error.what());
+            LogError(path, DescribeWithHint(error));
             return false;
         }
     }
@@ -330,7 +344,7 @@ namespace Thane {
             std::optional<std::string> copy = WriteText(root, to);
             return copy && WriteThebble(to, { *copy, chunks });
         } catch (const YAML::Exception& error) {
-            LogError(from, error.what());
+            LogError(from, DescribeWithHint(error));
             return false;
         }
     }
