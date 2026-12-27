@@ -1,6 +1,6 @@
 #include "FixedSteps.h"
 
-#include <algorithm>
+#include <cmath>
 
 #include <Actions/Actions.h>
 
@@ -9,10 +9,14 @@ namespace Thane {
         return moment == ActionMoment::Stopped || moment == ActionMoment::Canceled;
     }
 
-    // The next step sees what was pressed in this frame, however long it takes until then
+    // The next step sees what was pressed in this frame, however long it takes until then. Steps past maxSteps are dropped, but not a rest shorter than one
     void FixedSteps::AddFrame(float ts, float step, uint32 maxSteps) {
+        const float mostTime = step * maxSteps;
         m_Step = step;
-        m_Time = std::min(m_Time + ts, step * maxSteps);
+        m_Time += ts;
+
+        if (IsCounting() && m_Time >= mostTime + step)
+            m_Time = mostTime + std::fmod(m_Time, step);
 
         const HeardMoments& heard = Actions::GetFrameMoments();
         HearFrame(heard);

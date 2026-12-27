@@ -183,6 +183,8 @@ namespace Thane {
 			sound.Player->Stop();
 			sound.HasStarted = false;
 		});
+
+		m_Speeds.StopAll();
 	}
 
 	// Gives back those that came along
@@ -739,13 +741,22 @@ namespace Thane {
 		}
 	}
 
-	// In a pause its steps wait, so it goes on at the same time between two of them, or everything would jump
+	TimeHandle Scene::ChangeSpeed(float speed, const SpeedOptions& options)
+	{
+		return m_Speeds.Add(speed, options);
+	}
+
+	// Slower means fewer steps of the same length. In a pause they wait, so it goes on at the same time between two of them, or everything would jump
 	void Scene::AddFrame(float ts, float step, uint32 maxSteps)
 	{
+		m_FrameSpeed = m_Speeds.BeginFrame();
 		if (m_IsPaused)
+		{
 			m_Steps.AddPausedFrame();
-		else
-			m_Steps.AddFrame(ts, step, maxSteps);
+			return;
+		}
+
+		m_Steps.AddFrame(ts * m_FrameSpeed, step, maxSteps);
 	}
 
 	// A scene that a layer runs itself gets its steps together with the layer
@@ -796,7 +807,8 @@ namespace Thane {
 		ShowAnimatedSprites();
 	}
 
-	void Scene::OnUpdateRuntime(float ts)
+	// The app's time comes in. All in the scene gets its own, but how long a speed lasts is the app's, or a freeze would never end
+	void Scene::OnUpdateRuntime(float appSeconds)
     {
 		THN_PROFILE_FUNCTION();
 		if (m_IsPaused)
@@ -805,6 +817,10 @@ namespace Thane {
 			return;
 		}
 
+		if (!m_Steps.IsCounting())
+			m_FrameSpeed = m_Speeds.BeginFrame();
+
+		const float ts = appSeconds * m_FrameSpeed;
 		m_SecondsPlayed += ts;
 		MatchWindowSize();
 
@@ -836,6 +852,8 @@ namespace Thane {
 
 		PlaceMainCamera();
 		WarnWithoutCamera();
+
+		m_Speeds.EndFrame(appSeconds);
 	}
 
 	// The window and cameras can change while no update runs, such as in a pause

@@ -77,6 +77,9 @@
 #include <Graphics/Framebuffer.h>
 #include <Graphics/Font.h>
 
+#include <Motion/SpeedChanges.h>
+#include <Motion/TimeHandle.h>
+
 #include <Physics/ColliderComponent2D.h>
 #include <Physics/CollisionTags.h>
 #include <Physics/Contact2D.h>

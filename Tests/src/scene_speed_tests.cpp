@@ -1,0 +1,334 @@
+#include <doctest/doctest.h>
+
+#include <functional>
+#include <string>
+
+#include <Thane.h>
+#include <Core/AppSteps.h>
+
+#include "app_frame.h"
+
+using namespace Thane;
+
+namespace {
+    Str( Town  );
+    Str( House );
+    Str( Jump  );
+    Str( Run   );
+
+    constexpr float s_Step = 0.25f;
+    constexpr uint32 s_MaxSteps = 5;
+
+    struct Honk {};
+
+    struct Seen {
+        float Seconds = 0.0f;
+        int Updates = 0;
+        int Steps = 0;
+        int Jumps = 0;
+        int Honks = 0;
+        int Notifies = 0;
+    };
+
+    Seen s_Seen;
+
+    class Runner : public NativeScript {
+    public:
+        std::function<void()> OnEachUpdate;
+        std::function<void()> OnEachStep;
+
+    protected:
+        void OnCreate() override {
+            Listen<Honk>([] { s_Seen.Honks++; });
+        }
+
+        void OnUpdate(float ts) override {
+            s_Seen.Seconds += ts;
+            s_Seen.Updates++;
+            if (OnEachUpdate)
+                OnEachUpdate();
+        }
+
+        void OnFixedUpdate(float dt) override {
+            CHECK(dt == s_Step);
+            s_Seen.Steps++;
+            s_Seen.Jumps += Actions::WasTriggered(Str::Jump);
+            if (OnEachStep)
+                OnEachStep();
+        }
+
+        void OnNotify(const std::string& name) override { s_Seen.Notifies++; }
+    };
+
+    class Menu : public AppState {
+    public:
+        explicit Menu(bool pausesBelow) {
+            PausesBelow = pausesBelow;
+            Blocks = ActionBlocks::Nothing;
+        }
+
+        void OnUpdate(float ts) override { Seconds += ts; }
+
+        float Seconds = 0.0f;
+    };
+
+    void BuildScene(Scene& scene) {
+        Entity runner = scene.CreateEntity();
+        runner.AddComponent<NativeScriptComponent>().Bind<Runner>();
+        runner.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Box({ 0.0f, 0.0f }, { 1.0f, 1.0f }), CollisionTags::Body });
+        runner.AddComponent<MoverComponent2D>().Velocity = { 1.0f / s_Step, 0.0f };
+    }
+
+    struct Game {
+        Game() {
+            Ref<ActionSet> set = CreateRef<ActionSet>();
+            set->Add({ Str::Jump, { KeyCode::Space } });
+
+            AppSteps::Reset();
+            Actions::Reset();
+            Actions::Push(set);
+            Scenes::Use({ { Str::Town, BuildScene }, { Str::House, BuildScene } }, Scenes::GetID(Str::Town));
+            Scenes::Start();
+            RunFrame(0.0f);
+            s_Seen = {};
+        }
+
+        ~Game() {
+            AppStates::Shutdown();
+            Scenes::Shutdown();
+            AppSteps::Reset();
+            Actions::Reset();
+        }
+
+        static void RunFrame(float ts) { RunAppFrame(ts, s_Step, s_MaxSteps, [](float dt) {}); }
+
+        static void SetSpace(bool isDown) {
+            KeyPressedEvent pressed((int)KeyCode::Space, 0);
+            KeyReleasedEvent released((int)KeyCode::Space);
+            isDown ? Actions::OnEvent(pressed) : Actions::OnEvent(released);
+        }
+
+        static Scene& GetScene() { return *Scenes::GetCurrent(); }
+        static Entity GetRunner() { return Entity(GetScene().GetView<MoverComponent2D>().front(), &GetScene()); }
+        static float GetDrawnX() { return GetRunner().GetDrawnTransform().Translation.X; }
+    };
+}
+
+TEST_SUITE("Scene speed") {
+    TEST_CASE("Slow, scripts get less time, and there are fewer steps of the same length with drawing between them") {
+        Game game;
+        Game::GetScene().ChangeSpeed(0.5f);
+        CHECK(Game::GetScene().GetSpeed() == 0.5f);
+
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Seconds == s_Step * 0.5f);
+        CHECK(s_Seen.Steps == 0);
+
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Steps == 1);
+        CHECK(Game::GetDrawnX() == doctest::Approx(0.0f));
+
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Steps == 1);
+        CHECK(Game::GetDrawnX() == doctest::Approx(0.5f));
+        CHECK(Game::GetScene().GetSecondsPlayed() == s_Step * 1.5f);
+    }
+
+    TEST_CASE("Fast, there are more steps, up to the most in a frame") {
+        Game game;
+        Game::GetScene().ChangeSpeed(4.0f);
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Steps == 4);
+        CHECK(s_Seen.Seconds == s_Step * 4.0f);
+
+        s_Seen = {};
+        Game::GetScene().ChangeSpeed(2.0f);
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Steps == s_MaxSteps);
+        CHECK(s_Seen.Seconds == s_Step * 8.0f);
+    }
+
+    TEST_CASE("A speed that needs a part of a step more than fits now and then loses nothing") {
+        Game game;
+        Game::GetScene().ChangeSpeed(4.75f);
+        for (int i = 0; i < 4; i++)
+            Game::RunFrame(s_Step);
+
+        CHECK(s_Seen.Steps == 19);
+        CHECK(s_Seen.Seconds == s_Step * 19.0f);
+    }
+
+    TEST_CASE("The speed is the same for a whole frame, also when a step changes it") {
+        Game game;
+        Game::GetRunner().GetScript<Runner>()->OnEachStep = [] { Game::GetScene().ChangeSpeed(0.0f); };
+        Game::RunFrame(s_Step * 2.0f);
+        CHECK(Game::GetScene().GetSpeed() == 0.0f);
+        CHECK(s_Seen.Steps == 2);
+        CHECK(s_Seen.Seconds == s_Step * 2.0f);
+
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Steps == 2);
+        CHECK(s_Seen.Seconds == s_Step * 2.0f);
+    }
+
+    TEST_CASE("In a scene that a layer runs itself, scripts get less time too") {
+        Game game;
+        Scene map { RenderPassSpecification() };
+        BuildScene(map);
+        map.OnPlay();
+        map.ChangeSpeed(0.5f);
+        map.OnUpdateRuntime(s_Step);
+        CHECK(s_Seen.Seconds == s_Step * 0.5f);
+        map.OnStop();
+    }
+
+    TEST_CASE("At 0 nothing moves, but events are heard and a script can end it") {
+        Game game;
+        TimeHandle freeze = Game::GetScene().ChangeSpeed(0.0f);
+        for (int i = 0; i < 10; i++)
+            Game::RunFrame(s_Step);
+
+        CHECK(s_Seen.Steps == 0);
+        CHECK(s_Seen.Seconds == 0.0f);
+        CHECK(s_Seen.Updates == 10);
+        CHECK(Game::GetScene().GetSecondsPlayed() == 0.0);
+
+        Events::Send(Honk {});
+        CHECK(s_Seen.Honks == 1);
+
+        Game::GetRunner().GetScript<Runner>()->OnEachUpdate = [&] { freeze.Stop(); };
+        Game::RunFrame(s_Step);
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Steps == 1);
+        CHECK(s_Seen.Seconds == s_Step);
+    }
+
+    TEST_CASE("Its seconds are the app's, so a freeze ends, and slow motion goes on after it") {
+        Game game;
+        Game::GetScene().ChangeSpeed(0.5f, { .Seconds = s_Step * 4.0f });
+        Game::GetScene().ChangeSpeed(0.0f, { .Seconds = s_Step * 2.0f });
+        CHECK(Game::GetScene().GetSpeed() == 0.0f);
+
+        Game::RunFrame(s_Step);
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Seconds == 0.0f);
+        CHECK(Game::GetScene().GetSpeed() == 0.5f);
+
+        Game::RunFrame(s_Step);
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Seconds == s_Step);
+        CHECK(Game::GetScene().GetSpeed() == 1.0f);
+    }
+
+    TEST_CASE("A press in a freeze or in a frame without a step counts right after it, once") {
+        Game game;
+        float speed = 0.0f;
+        SUBCASE("Freeze") { speed = 0.0f; }
+        SUBCASE("Slow motion") { speed = 0.125f; }
+
+        TimeHandle slow = Game::GetScene().ChangeSpeed(speed);
+        Game::SetSpace(true);
+        Game::RunFrame(s_Step);
+        Game::SetSpace(false);
+        for (int i = 0; i < 4; i++)
+            Game::RunFrame(s_Step);
+        CHECK(s_Seen.Jumps == 0);
+
+        slow.Stop();
+        Game::RunFrame(s_Step);
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Jumps == 1);
+    }
+
+    TEST_CASE("In a pause its seconds stand still too, so a freeze isn't over after it") {
+        Game game;
+        TimeHandle freeze = Game::GetScene().ChangeSpeed(0.0f, { .Seconds = s_Step * 2.0f });
+        Game::RunFrame(s_Step);
+
+        Ref<Menu> menu = CreateRef<Menu>(true);
+        AppStates::Push(menu);
+        Game::RunFrame(0.0f);
+        for (int i = 0; i < 10; i++)
+            Game::RunFrame(s_Step);
+        CHECK(freeze.GetSecondsLeft() == s_Step);
+
+        AppStates::Pop(menu);
+        Game::RunFrame(0.0f);
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Seconds == 0.0f);
+        CHECK_FALSE(freeze.IsRunning());
+    }
+
+    TEST_CASE("States, transitions and how long a button is held don't get slower") {
+        Game game;
+        Ref<Menu> menu = CreateRef<Menu>(false);
+        AppStates::Push(menu);
+        Game::GetScene().ChangeSpeed(0.0f);
+        Game::SetSpace(true);
+        Game::RunFrame(0.0f);
+
+        Game::RunFrame(s_Step);
+        Game::RunFrame(s_Step);
+        CHECK(menu->Seconds == s_Step * 2.0f);
+        CHECK(Actions::GetHeldTime(Str::Jump) == s_Step * 2.0f);
+
+        Ref<FadeTransition> fade = CreateRef<FadeTransition>();
+        fade->OutSeconds = s_Step * 2.0f;
+        Scenes::Switch(Str::House, { .Transition = fade });
+        for (int i = 0; i < 3; i++)
+            Game::RunFrame(s_Step);
+        CHECK(Scenes::GetCurrentName() == Str::House);
+    }
+
+    TEST_CASE("The next scene starts at 1") {
+        Game game;
+        TimeHandle slow = Game::GetScene().ChangeSpeed(0.5f);
+        Scenes::Switch(Str::House);
+        Game::RunFrame(s_Step);
+        CHECK(Scenes::GetCurrentName() == Str::House);
+        CHECK(Game::GetScene().GetSpeed() == 1.0f);
+        CHECK_FALSE(slow.IsRunning());
+    }
+
+    TEST_CASE("Animations and their notifies get slower") {
+        Game game;
+        Ref<Flipbook> flipbook = CreateRef<Flipbook>();
+        for (int i = 0; i < 4; i++)
+            flipbook->AddFrame(Sprite::Create(nullptr, Recti { 0, 0, 8, 8 }));
+
+        Ref<AnimSequence> run = CreateRef<AnimSequence>();
+        run->SetFlipbook(flipbook);
+        run->SetFramesPerSecond(1.0f / s_Step);
+        run->AddNotify(1, Str::Run);
+
+        Ref<AnimSet> set = CreateRef<AnimSet>();
+        set->AddSequence(Str::Run, run);
+        Ref<AnimStateMachine> machine = CreateRef<AnimStateMachine>(set);
+        machine->AddState(Str::Run, Str::Run);
+        Game::GetRunner().AddComponent<SpriteRendererComponent>();
+        Game::GetRunner().AddComponent<SpriteAnimatorComponent>(machine);
+
+        Game::GetScene().ChangeSpeed(0.5f);
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Notifies == 0);
+        Game::RunFrame(s_Step);
+        CHECK(s_Seen.Notifies == 1);
+    }
+
+    TEST_CASE("The camera's shake gets slower, and stands still at 0") {
+        Game game;
+        CameraComponent& camera = Game::GetScene().CreateEntity().AddComponent<CameraComponent>();
+        CameraShake expected;
+        camera.Shake.Start(1.0f, 10.0f, 3.0f);
+        expected.Start(1.0f, 10.0f, 3.0f);
+
+        Game::GetScene().ChangeSpeed(0.5f);
+        Game::RunFrame(s_Step);
+        expected.Update(s_Step * 0.5f);
+        CHECK(camera.Shake.GetOffset() == expected.GetOffset());
+
+        Game::GetScene().ChangeSpeed(0.0f);
+        Game::RunFrame(s_Step);
+        CHECK(camera.Shake.GetOffset() == expected.GetOffset());
+    }
+}

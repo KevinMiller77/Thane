@@ -17,6 +17,7 @@
 #include <Core/FixedSteps.h>
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
+#include <Motion/SpeedChanges.h>
 #include <Utils/UsedNames.h>
 
 
@@ -61,8 +62,11 @@ namespace Thane{
         bool IsPaused() const { return m_IsPaused; }
         double GetSecondsPlayed() const { return m_SecondsPlayed; }
 
+        TimeHandle ChangeSpeed(float speed, const SpeedOptions& options = {});
+        float GetSpeed() const { return m_Speeds.GetSpeed(); }
+
         void OnFixedUpdateRuntime(float dt);
-        void OnUpdateRuntime(float ts);
+        void OnUpdateRuntime(float appSeconds);
         void OnDrawRuntime();
         void UpdateScriptsAndAnimators(float ts);
         void OnUpdateEditor(float ts, EditorCamera& camera);
@@ -168,6 +172,10 @@ namespace Thane{
         bool m_IsPaused = false;
         double m_SecondsPlayed = 0.0;
         FixedSteps m_Steps;
+
+        SpeedChanges m_Speeds;
+        float m_FrameSpeed = 1.0f;
+
         bool m_HasNewScripts = false;
         uint64_t m_LastStartOrder = 0;
         ScriptsByStart m_ScriptsWithUpdate;
