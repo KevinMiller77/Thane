@@ -20,6 +20,8 @@ namespace Thane {
 
     struct TextParams
     {
+        static constexpr float NoRoom = 0.0001f;
+
         TextAlign Align = TextAlign::Left;
 
         float Size = 1.0f;

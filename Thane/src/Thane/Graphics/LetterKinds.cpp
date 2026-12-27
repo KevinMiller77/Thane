@@ -42,6 +42,21 @@ namespace Thane {
     bool IsCombiningMark(char32_t letter) {
         constexpr LetterRange Accents         = { 0x0300, 0x036f };
         constexpr LetterRange Cyrillic        = { 0x0483, 0x0489 };
+        constexpr LetterRange HebrewVowels    = { 0x0591, 0x05bd };
+        constexpr LetterRange HebrewRafe      = { 0x05bf, 0x05bf };
+        constexpr LetterRange HebrewShinDots  = { 0x05c1, 0x05c2 };
+        constexpr LetterRange HebrewDots      = { 0x05c4, 0x05c5 };
+        constexpr LetterRange HebrewQamats    = { 0x05c7, 0x05c7 };
+        constexpr LetterRange ArabicSigns     = { 0x0610, 0x061a };
+        constexpr LetterRange ArabicVowels    = { 0x064b, 0x065f };
+        constexpr LetterRange ArabicAlef      = { 0x0670, 0x0670 };
+        constexpr LetterRange KoranSigns      = { 0x06d6, 0x06dc };
+        constexpr LetterRange KoranMarks      = { 0x06df, 0x06e4 };
+        constexpr LetterRange KoranHigh       = { 0x06e7, 0x06e8 };
+        constexpr LetterRange KoranLow        = { 0x06ea, 0x06ed };
+        constexpr LetterRange ThaiShortA      = { 0x0e31, 0x0e31 };
+        constexpr LetterRange ThaiVowels      = { 0x0e34, 0x0e3a };
+        constexpr LetterRange ThaiTones       = { 0x0e47, 0x0e4e };
         constexpr LetterRange AccentsExtended = { 0x1ab0, 0x1aff };
         constexpr LetterRange AccentsMore     = { 0x1dc0, 0x1dff };
         constexpr LetterRange AroundSymbols   = { 0x20d0, 0x20ff };
@@ -49,7 +64,11 @@ namespace Thane {
         constexpr LetterRange JapaneseVoicing = { 0x3099, 0x309a };
         constexpr LetterRange Halves          = { 0xfe20, 0xfe2f };
 
-        constexpr LetterRange All[] = { Accents, Cyrillic, AccentsExtended, AccentsMore, AroundSymbols, ChineseTones, JapaneseVoicing, Halves };
+        constexpr LetterRange All[] = {
+            Accents, Cyrillic, HebrewVowels, HebrewRafe, HebrewShinDots, HebrewDots, HebrewQamats,
+            ArabicSigns, ArabicVowels, ArabicAlef, KoranSigns, KoranMarks, KoranHigh, KoranLow, ThaiShortA, ThaiVowels, ThaiTones,
+            AccentsExtended, AccentsMore, AroundSymbols, ChineseTones, JapaneseVoicing, Halves
+        };
 
         return IsInAny(letter, All);
     }

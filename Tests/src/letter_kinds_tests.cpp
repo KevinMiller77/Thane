@@ -30,6 +30,18 @@ TEST_SUITE("LetterKinds") {
         }
     }
 
+    TEST_CASE("Thai, Hebrew and Arabic marks belong to the letter before them, and the letters beside them don't") {
+        for (char32_t mark : { 0x0591, 0x05b0, 0x05bd, 0x05bf, 0x05c1, 0x05c5, 0x05c7, 0x0610, 0x064b, 0x065f, 0x0670, 0x06d6, 0x06e4, 0x06ed, 0x0e31, 0x0e34, 0x0e3a, 0x0e47, 0x0e4e }) {
+            CAPTURE((int)mark);
+            CHECK(IsCombiningMark(mark));
+        }
+
+        for (char32_t letter : { 0x0590, 0x05be, 0x05c0, 0x05c6, 0x05d0, 0x0627, 0x0640, 0x0660, 0x0671, 0x06dd, 0x06e5, 0x06e9, 0x0e01, 0x0e32, 0x0e33, 0x0e40, 0x0e50 }) {
+            CAPTURE((int)letter);
+            CHECK_FALSE(IsCombiningMark(letter));
+        }
+    }
+
     TEST_CASE("No line ends with an open bracket or quote") {
         for (char32_t mark : std::u32string_view(U"（［｛｟「『【〈《〔〖〘〚〝｢‘“«‹([{")) {
             CAPTURE((int)mark);

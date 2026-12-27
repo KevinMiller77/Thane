@@ -13,7 +13,6 @@
 
 namespace Thane {
     static constexpr float s_RoomTolerance = 0.001f;
-    static constexpr float s_NoRoom = 0.0001f;
     static constexpr char s_DoubledBrace[] = "{{";
 
     Vec2f Label::GetContentSize(const Vec2f& room) const {
@@ -121,9 +120,9 @@ namespace Thane {
     // No room at all is still a limit, while 0 means that there is none. What its parent has left is no limit
     float Label::FindHeightLimit(float room) const {
         if (HasRoomToFill(Y))
-            return std::max(room, s_NoRoom);
+            return std::max(room, TextParams::NoRoom);
 
-        return std::isfinite(MaxHeight) ? std::max(MaxHeight - GetPadding().Y * 2.0f, s_NoRoom) : 0.0f;
+        return std::isfinite(MaxHeight) ? std::max(MaxHeight - GetPadding().Y * 2.0f, TextParams::NoRoom) : 0.0f;
     }
 
     TextParams Label::GetParams(const Vec2f& room) const {
@@ -132,7 +131,7 @@ namespace Thane {
         TextParams params;
         params.Align = Align;
         params.Size = Size.value_or(GetLook().TextSize.value_or(params.Size)) * scale;
-        params.MaxWidth = std::isfinite(room.X) ? std::max(room.X, s_NoRoom) : 0.0f;
+        params.MaxWidth = std::isfinite(room.X) ? std::max(room.X, TextParams::NoRoom) : 0.0f;
         params.MaxHeight = FindHeightLimit(room.Y);
         params.MaxLines = MaxLines;
         params.Wraps = Wraps;

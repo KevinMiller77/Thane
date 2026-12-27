@@ -98,14 +98,24 @@ namespace Thane {
         return left.PromptNumber > 0 && left.PromptNumber == right.PromptNumber;
     }
 
+    // Chinese, Japanese and Korean marks stay with their letter, also in a box that is too narrow for both
+    static bool CanWordBreakBetween(char32_t left, char32_t right)
+    {
+        return !IsCombiningMark(right) && !IsChineseJapaneseOrKorean(left) && !IsChineseJapaneseOrKorean(right);
+    }
+
     // Spaces at the end of a line belong to no line, or they would make it wider and push a centered one aside.
+    // A word wider than a whole line is broken inside only with Grow, also the name of an input without a picture. The others shorten or shrink it.
+    // Where there is no room at all it stays whole, or each letter would be a line.
     static std::vector<TextLine> BreakLines(const std::vector<TextChar>& chars, const TextParams& params)
     {
         struct Break { TextLine LineBefore; size_t Next; };
+        const bool canBreakWords = params.Overflow == TextOverflow::Grow && params.MaxWidth > TextParams::NoRoom;
 
         std::vector<TextLine> lines;
         TextLine line = { 0, 0, 0.0f };
         std::optional<Break> lastBreak;
+        std::optional<Break> lastBreakInWord;
 
         float x = 0.0f;
         const Glyph* previous = nullptr;
@@ -116,21 +126,27 @@ namespace Thane {
                 lines.push_back(line);
                 line = { i + 1, i + 1, 0.0f };
                 lastBreak.reset();
+                lastBreakInWord.reset();
                 x = 0.0f;
                 previous = nullptr;
                 continue;
             }
 
-            if (i > line.Begin && !AreInOnePrompt(chars[i - 1], chars[i]) && CanLineEndBetween(chars[i - 1].Letter, letter))
+            const bool isInLine = i > line.Begin;
+            if (isInLine && !AreInOnePrompt(chars[i - 1], chars[i]) && CanLineEndBetween(chars[i - 1].Letter, letter))
                 lastBreak = { line, i };
+            if (isInLine && canBreakWords && CanWordBreakBetween(chars[i - 1].Letter, letter))
+                lastBreakInWord = { line, i };
 
             float advance = Advance(previous, chars[i], params);
+            const std::optional<Break>& usedBreak = lastBreak ? lastBreak : lastBreakInWord;
 
-            if (params.Wraps && IsAboveLimit(x + advance, params.MaxWidth) && lastBreak && !IsSpace(letter)) {
-                lines.push_back(lastBreak->LineBefore);
-                line = { lastBreak->Next, lastBreak->Next, 0.0f };
-                i = lastBreak->Next - 1;
+            if (params.Wraps && IsAboveLimit(x + advance, params.MaxWidth) && usedBreak && !IsSpace(letter)) {
+                lines.push_back(usedBreak->LineBefore);
+                line = { usedBreak->Next, usedBreak->Next, 0.0f };
+                i = usedBreak->Next - 1;
                 lastBreak.reset();
+                lastBreakInWord.reset();
                 x = 0.0f;
                 previous = nullptr;
                 continue;

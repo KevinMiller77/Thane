@@ -1,11 +1,13 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <functional>
 #include <map>
 
 #include <Asset/AssetTypes.h>
 #include <Core/EngineAssets.h>
 #include <Graphics/TextLayout.h>
+#include <Prompts/InputPrompts.h>
 
 #include "error_log.h"
 #include "placed_words.h"
@@ -540,6 +542,55 @@ TEST_SUITE("Text layout with a real font") {
             CHECK(text.find(kept) == 0);
             CHECK(kept.back() != ' ');
         }
+    }
+
+    TEST_CASE("A text that may grow breaks a word that is wider than the line where the line ends") {
+        PageWithLetters page;
+        page.Params.MaxWidth = page.Measure("Donau");
+
+        const std::string text = "a Donaudampfschifffahrt b";
+        CHECK(page.Lay(text).Bounds.GetSize().X <= page.Params.MaxWidth * 1.001f);
+        CHECK(page.GetWords(text) == "aDonaudampfschifffahrtb");
+        CHECK(page.Lay("a Donau b").Bounds.GetSize().Y == doctest::Approx(page.Lay("a\nDonau\nb").Bounds.GetSize().Y));
+
+        page.Params.MaxWidth = page.Measure("n") * 0.5f;
+        CHECK(page.Lay("nnn").Bounds.GetSize().X == doctest::Approx(page.Measure("n")));
+
+        page.Params.MaxWidth = TextParams::NoRoom;
+        CHECK(page.Lay("nnn").Bounds.GetSize().X == doctest::Approx(page.Measure("nnn")));
+
+        page.Params.MaxWidth = page.Measure("n") * 0.5f;
+        page.Params.Wraps = false;
+        CHECK(page.Lay("nnn").Bounds.GetSize().X > page.Measure("nn"));
+    }
+
+    TEST_CASE("The name of an input without a picture breaks like a word") {
+        PageWithLetters page;
+        const std::vector<std::string> names = InputCode::GetAllNames();
+        const auto hasLongName = [](const std::string& name) {
+            const InputCode input = InputCode::FromName(name);
+            return !InputPrompts::GetPictureSize(input) && InputPrompts::GetText(input).size() > 6;
+        };
+        const auto longName = std::find_if(names.begin(), names.end(), hasLongName);
+        REQUIRE(longName != names.end());
+        CAPTURE(*longName);
+
+        page.Params.MaxWidth = page.Measure("WWW");
+        CHECK(page.Lay("{" + *longName + "}").Bounds.GetSize().X <= page.Params.MaxWidth * 1.001f);
+    }
+
+    TEST_CASE("No line of a broken word starts with an accent, and a picture stays whole") {
+        PageWithLetters page;
+        const Glyph* accent = page.Letters->GetGlyphOrBox(U'\u0301');
+
+        page.Params.RichText = true;
+        page.Params.MaxWidth = page.Measure("eee");
+        const TextLayout layout = page.Lay("e\u0301e\u0301e\u0301e\u0301e\u0301{Key.E}e\u0301");
+        for (const PlacedGlyph& glyph : layout.Glyphs)
+            CHECK_FALSE((glyph.Glyph == accent && glyph.Pen.X == 0.0f));
+
+        CHECK(layout.Prompts.size() == 1);
+        CHECK(layout.Bounds.GetSize().Y > 1.5f);
     }
 
     TEST_CASE("A word that is wider than the line gets dots, and the next line goes on") {
