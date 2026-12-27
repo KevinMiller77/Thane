@@ -25,9 +25,10 @@ namespace Thane {
                         return (box.Min.X + box.Max.X) * 0.5f - x;
                 }
 
-                const bool isOnBar = x >= GetBox().Min.X && x < GetBox().Max.X;
-                return isOnBar ? std::optional(0.0f) : std::nullopt;
+                return std::nullopt;
             }
+
+            bool IsAt(float x) const { return x >= GetBox().Min.X && x < GetBox().Max.X; }
 
             float FindKnobHeight() const {
                 const Vec2f knob = Widget::GetContentSize({});
@@ -61,7 +62,7 @@ namespace Thane {
     // The end can always be reached, also when the last step is a shorter one
     float Slider::FindValue(float part) const {
         const float exact = Min + (Max - Min) * part;
-        if (Step <= 0.0f || Max == Min)
+        if (!(Step > 0.0f) || Max == Min)
             return exact;
 
         const float step = Max > Min ? Step : -Step;
@@ -80,35 +81,52 @@ namespace Thane {
         return { content.X, std::max(content.Y, bar ? bar->FindKnobHeight() : 0.0f) };
     }
 
-    // While it is dragged, the player's hand counts and not the function
-    void Slider::OnUpdate(float seconds) {
-        RowWithText::OnUpdate(seconds);
-        if (m_KnobFromMouse)
-            Value.Change(m_ValueByHand);
+    // While it is dragged, the player's hand counts and not the function. A value that the game has set itself stays
+    void Slider::UpdateParts() {
+        RowWithText::UpdateParts();
+        if (m_ValueByHand && Value.HasFunction())
+            Value.Change(*m_ValueByHand);
 
         if (SliderBar* bar = FindPart<SliderBar>())
             bar->Value = FindFilledPart(Value.Get());
     }
 
-    // Whoever grabs the knob beside its middle keeps it there, so a press alone changes nothing. A press on the bar brings it
+    void Slider::ChangeByHand(float value) {
+        if (!std::isfinite(value) || value == m_ValueByHand || !Value.CanChange())
+            return;
+
+        m_ValueByHand = value;
+        Value.Change(value);
+        OnChange(value);
+    }
+
+    // Whoever grabs the knob beside its middle keeps it there, and changes nothing before the mouse moves. A press on the bar brings it
     bool Slider::OnDrag(const Vec2f& place) {
         const SliderBar* bar = FindPart<SliderBar>();
-        if (bar && !m_KnobFromMouse)
-            m_KnobFromMouse = bar->FindKnobFrom(place.X);
-        if (!bar || !m_KnobFromMouse)
-            return false;
+        if (!bar || !Value.CanChange())
+            return m_Grab.has_value();
 
-        const float before = Value.Get();
-        m_ValueByHand = FindValue(bar->FindPartAt(place.X + *m_KnobFromMouse));
-        Value.Change(m_ValueByHand);
-        if (m_ValueByHand != before)
-            OnChange(m_ValueByHand);
+        if (!m_Grab) {
+            const std::optional<float> fromMouse = bar->FindKnobFrom(place.X);
+            if (!fromMouse && !bar->IsAt(place.X))
+                return false;
+
+            m_Grab = { fromMouse.value_or(0.0f), fromMouse ? std::optional(place.X) : std::nullopt };
+            m_ValueByHand = Value.Get();
+        }
+
+        if (m_Grab->StillAt == place.X)
+            return true;
+
+        m_Grab->StillAt.reset();
+        ChangeByHand(FindValue(bar->FindPartAt(place.X + m_Grab->KnobFromMouse)));
 
         return true;
     }
 
     void Slider::OnDragEnd() {
-        m_KnobFromMouse.reset();
+        m_Grab.reset();
+        m_ValueByHand.reset();
         OnRelease();
     }
 }

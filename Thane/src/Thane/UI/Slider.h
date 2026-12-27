@@ -21,7 +21,7 @@ namespace Thane {
 
     protected:
         Vec2f GetContentSize(const Vec2f& room) const override;
-        void OnUpdate(float seconds) override;
+        void UpdateParts() override;
         bool OnDrag(const Vec2f& place) override;
         void OnDragEnd() override;
         std::string_view GetEngineTypeName() const override { return GetWidgetTypeName<Slider>(); }
@@ -30,7 +30,14 @@ namespace Thane {
         float FindFilledPart(float value) const;
         float FindValue(float part) const;
 
-        std::optional<float> m_KnobFromMouse;
-        float m_ValueByHand = 0.0f;
+        void ChangeByHand(float value);
+
+        struct Grab {
+            float KnobFromMouse = 0.0f;
+            std::optional<float> StillAt;
+        };
+
+        std::optional<Grab> m_Grab;
+        std::optional<float> m_ValueByHand;
     };
 }
