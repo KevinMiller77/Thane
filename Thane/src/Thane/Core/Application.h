@@ -17,6 +17,7 @@
 
 
 #include <stdio.h>
+#include <optional>
 #include <string>
 #include <vector>
 #include <map>
@@ -28,6 +29,8 @@ namespace Thane{
 
         float FixedStep = 1.0f / 60.0f;
         uint32 MaxFixedSteps = 5;
+
+        std::optional<float> LongestFrame;
     };
 
     class Application : public TaskOwner
@@ -109,6 +112,8 @@ namespace Thane{
 
     THANE_INTERNAL:
         static void UpdateScreens(float ts, const Vec2f& windowInRealPixels, float realPixelsPerPoint);
+
+        static float LimitFrame(float seconds, const ApplicationSpecification& spec);
 
         void CloseBeforeSystemDoes();
 

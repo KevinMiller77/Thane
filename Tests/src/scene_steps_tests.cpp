@@ -156,6 +156,22 @@ namespace {
 }
 
 TEST_SUITE("Scene steps") {
+    TEST_CASE("Unless the game says otherwise, a frame is at most as long as all steps of physics") {
+        ApplicationSpecification spec;
+        CHECK(Application::LimitFrame(1.0f, spec) == doctest::Approx(5.0f / 60.0f));
+        CHECK(Application::LimitFrame(0.02f, spec) == 0.02f);
+        CHECK(Application::LimitFrame(-0.01f, spec) == 0.0f);
+
+        spec.FixedStep = 1.0f / 120.0f;
+        CHECK(Application::LimitFrame(1.0f, spec) == doctest::Approx(5.0f / 120.0f));
+
+        spec = { .MaxFixedSteps = 10 };
+        CHECK(Application::LimitFrame(0.125f, spec) == 0.125f);
+
+        spec.LongestFrame = 0.05f;
+        CHECK(Application::LimitFrame(1.0f, spec) == 0.05f);
+    }
+
     TEST_CASE("In a frame with several steps, layers, scene and states take turns, and the first step has the press") {
         Game game;
         AppStates::Push(CreateRef<Listening>(ActionBlocks::Nothing));

@@ -60,6 +60,12 @@ namespace Thane {
 #if 0
         freopen("tmpout.txt", "w", stdout);
 #endif
+        if (m_Spec.LongestFrame && !(*m_Spec.LongestFrame > 0.0f))
+        {
+            LOG_ERR("[Application] LongestFrame is %.3f, and no time would ever go by. It has to be above 0, so the usual one is used\n", *m_Spec.LongestFrame);
+            m_Spec.LongestFrame.reset();
+        }
+
         LOG_INF("[Application] Making engine instance\n");
         if (curEngine != nullptr)
         {
@@ -390,6 +396,13 @@ namespace Thane {
         m_RequestSeconds = (float)spent.GetTimePassed();
     }
 
+    // While somebody holds the window, or the computer sleeps, no frame runs. The rest is dropped for everybody alike, usually what physics would drop anyway
+    float Application::LimitFrame(float seconds, const ApplicationSpecification& spec)
+    {
+        const float longest = spec.LongestFrame.value_or(spec.FixedStep * spec.MaxFixedSteps);
+        return std::clamp(seconds, 0.0f, longest);
+    }
+
     // Only the game dev's own runs, because the file is part of the project
     void Application::UpdateSavedNames()
     {
@@ -443,7 +456,7 @@ namespace Thane {
                 fpsNumber = avg;
                 upsNumber = avg;
 
-                ts = std::max(ts - std::exchange(m_RequestSeconds, 0.0f), 0.0f);
+                ts = LimitFrame(ts - std::exchange(m_RequestSeconds, 0.0f), m_Spec);
 
                 const bool isShown = !window->IsMinimized();
                 Actions::SetMinimized(!isShown);
