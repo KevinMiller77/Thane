@@ -9,6 +9,8 @@
 #include <Thane.h>
 #include <Core/AppSteps.h>
 
+#include "app_frame.h"
+
 using namespace Thane;
 
 namespace {
@@ -119,18 +121,11 @@ namespace {
 
         Heard RunFrame(float ts) {
             s_Log.clear();
-            Actions::Update(ts);
-
-            AppSteps::Run(ts, s_Step, s_MaxSteps, [this](float dt) {
+            RunAppFrame(ts, s_Step, s_MaxSteps, [this](float dt) {
                 LogStep("layer");
                 if (OnLayerStep)
                     OnLayerStep(dt);
             });
-
-            Scenes::OnUpdate(ts);
-            AppStates::OnUpdate(ts);
-            Scenes::ApplySwitch();
-            AppStates::ApplyChanges();
 
             return std::exchange(s_Log, {});
         }

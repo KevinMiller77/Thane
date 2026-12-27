@@ -1,0 +1,16 @@
+#pragma once
+
+#include <functional>
+
+#include <Thane.h>
+#include <Core/AppSteps.h>
+
+inline void RunAppFrame(float ts, float step, uint32 maxSteps, const std::function<void(float dt)>& runLayers) {
+    Thane::Actions::Update(ts);
+    Thane::AppSteps::Run(ts, step, maxSteps, runLayers);
+
+    Thane::Scenes::OnUpdate(ts);
+    Thane::AppStates::OnUpdate(ts);
+    Thane::Scenes::ApplySwitch();
+    Thane::AppStates::ApplyChanges();
+}
