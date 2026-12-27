@@ -1,7 +1,6 @@
 #include "DialogueSteps.h"
 
 #include <algorithm>
-#include <cstdint>
 #include <optional>
 
 #include <Dialogue/DialogueStep.h>
@@ -21,21 +20,6 @@ namespace Thane {
     static T& UseAgain(T& step, const std::string& word) {
         const bool isNew = std::none_of(step.UsedWords.begin(), step.UsedWords.end(), [&](const UsedWord& used) { return used.Word == word; });
         return isNew ? Use(step, word) : step;
-    }
-
-    // Nothing if one of them isn't a number
-    static std::optional<Variables::Value> AddUp(const Variables::Value& one, const Variables::Value& other) {
-        const int* whole = std::get_if<int>(&one);
-        const int* otherWhole = std::get_if<int>(&other);
-        if (whole && otherWhole)
-            return (int)((int64_t)*whole + *otherWhole);
-
-        const float* number = std::get_if<float>(&one);
-        const float* otherNumber = std::get_if<float>(&other);
-        if ((!whole && !number) || (!otherWhole && !otherNumber))
-            return std::nullopt;
-
-        return (whole ? (float)*whole : *number) + (otherWhole ? (float)*otherWhole : *otherNumber);
     }
 
     template<typename T>
@@ -78,7 +62,7 @@ namespace Thane {
     T& StepWords<T>::Add(const std::string& name, const Variables::Value& value) {
         std::vector<VariableEffect>& added = UseAgain(GetThis().GetForEffect(), Str::Add).Add;
         const auto known = std::find_if(added.begin(), added.end(), [&](const VariableEffect& effect) { return effect.Name == name; });
-        if (const std::optional<Variables::Value> sum = known != added.end() ? AddUp(known->Value, value) : std::nullopt)
+        if (const std::optional<Variables::Value> sum = known != added.end() ? Variables::AddUp(known->Value, value) : std::nullopt)
             known->Value = *sum;
         else
             added.push_back({ name, value });

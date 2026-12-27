@@ -30,17 +30,8 @@ namespace Thane {
     LogStr( ComparedTo,  ", and can't be compared with " );
     LogStr( OnlyNumbers, ": only numbers can be greater or less" );
 
-    static bool IsNumber(const Variables::Value& value) {
-        return std::holds_alternative<int>(value) || std::holds_alternative<float>(value);
-    }
-
-    static float GetNumber(const Variables::Value& value) {
-        const int* whole = std::get_if<int>(&value);
-        return whole ? (float)*whole : std::get<float>(value);
-    }
-
     static bool IsSameKind(const Variables::Value& one, const Variables::Value& other) {
-        return one.index() == other.index() || (IsNumber(one) && IsNumber(other));
+        return one.index() == other.index() || (Variables::IsNumber(one) && Variables::IsNumber(other));
     }
 
     static bool AsksForOrder(Compare op) {
@@ -55,8 +46,8 @@ namespace Thane {
         const int* wantedWhole = std::get_if<int>(&condition.Value);
         if (whole && wantedWhole)
             return IsComparisonTrue(*whole, condition.Op, *wantedWhole);
-        if (IsNumber(*value))
-            return IsComparisonTrue(GetNumber(*value), condition.Op, GetNumber(condition.Value));
+        if (Variables::IsNumber(*value))
+            return IsComparisonTrue(Variables::GetNumber(*value), condition.Op, Variables::GetNumber(condition.Value));
 
         const bool isEqual = *value == condition.Value;
         return !AsksForOrder(condition.Op) && isEqual == (condition.Op == Compare::Equal);
@@ -134,7 +125,7 @@ namespace Thane {
                     mistakes.push_back({ condition.Line, DescribeUnknown(condition.Name, valuesByKnownName) });
                 else if (known->second && !IsSameKind(*known->second, condition.Value))
                     mistakes.push_back({ condition.Line, DescribeOtherKind(condition, *known->second) });
-                else if (AsksForOrder(condition.Op) && !IsNumber(condition.Value))
+                else if (AsksForOrder(condition.Op) && !Variables::IsNumber(condition.Value))
                     mistakes.push_back({ condition.Line, condition.Name + LogStr::OnlyNumbers });
             }
         }

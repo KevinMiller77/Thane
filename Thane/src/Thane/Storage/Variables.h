@@ -3,6 +3,7 @@
 #include <functional>
 #include <initializer_list>
 #include <map>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -59,6 +60,9 @@ namespace Thane {
         void SetOnChange(const OnChange& onChange) { m_Watcher.Call = onChange; }
 
         static const char* DescribeKind(const Value& value);
+        static bool IsNumber(const Value& value);
+        static float GetNumber(const Value& value);
+        static std::optional<Value> AddUp(const Value& one, const Value& other);
         const Value* FindValue(const std::string& name) const;
 
     private:

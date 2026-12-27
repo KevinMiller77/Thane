@@ -1,5 +1,8 @@
 #include "VariablesYAML.h"
 
+#include <algorithm>
+#include <cstdint>
+#include <limits>
 #include <optional>
 #include <set>
 
@@ -46,6 +49,33 @@ namespace Thane {
 
     const char* Variables::DescribeKind(const Value& value) {
         return s_KindNames[value.index()];
+    }
+
+    bool Variables::IsNumber(const Value& value) {
+        return std::holds_alternative<int>(value) || std::holds_alternative<float>(value);
+    }
+
+    float Variables::GetNumber(const Value& value) {
+        const int* whole = std::get_if<int>(&value);
+        return whole ? (float)*whole : std::get<float>(value);
+    }
+
+    template<typename Wide, typename T>
+    static T AddUpToLimit(T one, T other) {
+        return (T)std::clamp<Wide>((Wide)one + other, (std::numeric_limits<T>::lowest)(), (std::numeric_limits<T>::max)());
+    }
+
+    // Nothing if one of them isn't a number. It stops at the largest and the smallest one there is, or a whole number would start again below zero
+    std::optional<Variables::Value> Variables::AddUp(const Value& one, const Value& other) {
+        if (!IsNumber(one) || !IsNumber(other))
+            return std::nullopt;
+
+        const int* whole = std::get_if<int>(&one);
+        const int* otherWhole = std::get_if<int>(&other);
+        if (whole && otherWhole)
+            return AddUpToLimit<int64_t>(*whole, *otherWhole);
+
+        return AddUpToLimit<double>(GetNumber(one), GetNumber(other));
     }
 
     void Variables::ReportWrongKind(const std::string& name, const Value& value, const Value& wanted) {

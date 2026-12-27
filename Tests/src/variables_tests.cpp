@@ -115,4 +115,16 @@ TEST_SUITE("Variables") {
         CHECK(log.Errors.size() == 5);
         CHECK(Variables::Load(YAML::Load("Title: \"12\"")).Get(Str::Title, "") == "12");
     }
+
+    TEST_CASE("Two numbers are added up, and stop at the largest and the smallest one") {
+        using Whole = std::numeric_limits<int>;
+        using Number = std::numeric_limits<float>;
+        CHECK(Variables::AddUp(2, 3) == Variables::Value(5));
+        CHECK(Variables::AddUp((Whole::max)(), 5) == Variables::Value((Whole::max)()));
+        CHECK(Variables::AddUp((Whole::min)(), -5) == Variables::Value((Whole::min)()));
+        CHECK(Variables::AddUp(2, 0.5f) == Variables::Value(2.5f));
+        CHECK(Variables::AddUp((Number::max)(), (Number::max)()) == Variables::Value((Number::max)()));
+        CHECK_FALSE(Variables::AddUp("2", 3));
+        CHECK_FALSE(Variables::AddUp(2, true));
+    }
 }

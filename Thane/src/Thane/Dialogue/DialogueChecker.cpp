@@ -126,7 +126,7 @@ namespace Thane {
             return FileMistake { GetLineOfWord(checked, Str::Once), LogStr::NoName };
 
         for (const VariableEffect& effect : checked.Add) {
-            if (!std::holds_alternative<int>(effect.Value) && !std::holds_alternative<float>(effect.Value))
+            if (!Variables::IsNumber(effect.Value))
                 return FileMistake { effect.Line, effect.Name + LogStr::OnlyNumbers };
         }
 

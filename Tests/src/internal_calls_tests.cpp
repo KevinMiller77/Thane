@@ -26,7 +26,7 @@ namespace {
     template<typename T> concept OpensTalk        = requires(T& talk) { talk.EndWaitOfMessage(1); } || requires(T& talk) { talk.StopWithNextUpdate(); };
     template<typename T> concept OpensPlace       = requires(T& place) { place.GetFields(); };
     template<typename T> concept OpensText        = requires(T& text) { text.WithValues(nullptr, {}); } || requires(T& text) { text.GetIDOrWords(); };
-    template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires(T& values) { values.FindValue(std::string()); };
+    template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires { T::IsNumber(1); } || requires { T::GetNumber(1); } || requires { T::AddUp(1, 1); } || requires(T& values) { values.FindValue(std::string()); };
     template<typename T> concept OpensLayer       = requires(T& layer) { layer.RunUpdate(0.0f); };
     template<typename T> concept OpensUIStyle     = requires { T::GetEngineStyle(); };
     template<typename T> concept OpensScrollArea  = requires(T& area) { area.ScrollBy(Vec2f()); } || requires(T& area) { area.GetView(); };

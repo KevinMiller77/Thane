@@ -1,9 +1,6 @@
 #include "KnownVariables.h"
 
-#include <algorithm>
 #include <cmath>
-#include <cstdint>
-#include <limits>
 #include <set>
 
 #include <Events/Events.h>
@@ -117,19 +114,11 @@ namespace Thane {
             LOG_WRN("[Storage] %s belongs to a scene, but none is active, so it isn't set\n", name.c_str());
     }
 
-    // A whole number stops at the largest one there is, or it would start again below zero
     void KnownVariables::AddToValue(const std::string& name, const std::string& scene, const Variables::Value& amount) {
         const std::optional<Variables::Value> value = GetValue(name, scene);
         const std::optional<Variables::Value> converted = value ? ConvertToKind(amount, *value) : std::nullopt;
-        if (!converted)
-            return;
-
-        if (const int* whole = std::get_if<int>(&*value)) {
-            const int64_t sum = (int64_t)*whole + std::get<int>(*converted);
-            SetValue(name, scene, (int)std::clamp<int64_t>(sum, (std::numeric_limits<int>::min)(), (std::numeric_limits<int>::max)()));
-        } else if (const float* number = std::get_if<float>(&*value)) {
-            SetValue(name, scene, *number + std::get<float>(*converted));
-        }
+        if (const std::optional<Variables::Value> sum = converted ? Variables::AddUp(*value, *converted) : std::nullopt)
+            SetValue(name, scene, *sum);
     }
 
     static std::string DescribeHome(const StorageHome& home) {
