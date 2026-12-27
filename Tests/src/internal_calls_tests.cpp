@@ -1,6 +1,5 @@
 #undef THN_ENGINE
 #include <Thane.h>
-#include <Text/PluralRules.h>
 
 using namespace Thane;
 

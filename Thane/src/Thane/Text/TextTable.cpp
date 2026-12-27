@@ -1,12 +1,12 @@
 #include "TextTable.h"
 
 #include <algorithm>
-#include <iterator>
 #include <map>
 
 #include <yaml-cpp/yaml.h>
 
 #include <Core/ThaneCommon.h>
+#include <Utils/EnumNames.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 #include <Utils/TextYAML.h>
@@ -16,14 +16,7 @@ namespace Thane {
     Str( Note  );
     Str( Count );
 
-    Str( Zero  );
-    Str( One   );
-    Str( Two   );
-    Str( Few   );
-    Str( Many  );
     Str( Other );
-
-    static constexpr const char* s_Forms[] = { Str::Zero, Str::One, Str::Two, Str::Few, Str::Many, Str::Other };
 
     static constexpr size_t s_ShortestWithTwoTypos = 4;
 
@@ -32,15 +25,46 @@ namespace Thane {
     LogStr( NoLanguages, " needs its languages, such as { en: Continue }" );
     LogStr( NoLanguage,  " has a language that isn't a word" );
     LogStr( WrongNote,   " has a Note that isn't a text" );
-    LogStr( NoCountYet,  " has a Count. Words that depend on a number can't be used yet, so it is left out" );
+    LogStr( WrongCount,  " needs the name of a value behind Count, such as Count: Laps" );
     LogStr( Misspelled,  " isn't a language" );
     LogStr( Of,          " of " );
     LogStr( NoWords,     " has no words, so it is left out. Write \"\" for an empty text, and put quotes around words with a comma and around the word Null" );
-    LogStr( NoFormsYet,  " has several forms. Words that depend on a number can't be used yet, so this language is left out" );
+    LogStr( NoForm,      " isn't a form for a number" );
+    LogStr( NoOther,     " is left out. It needs Other, the words for all numbers without a form of their own" );
     LogStr( NeedsQuotes, " is left out. Words that begin with {, [ or ! need quotes around them" );
 
+    static bool FindForm(const std::string& name, PluralForm& form) {
+        return FindByName(GetEnumNames<PluralForm>(), name, form);
+    }
+
+    static std::vector<std::string> GetFormNames() {
+        std::vector<std::string> names;
+        for (const auto& [form, name] : GetEnumNames<PluralForm>())
+            names.push_back(name);
+
+        return names;
+    }
+
+    // {Laps} without quotes is a map too, with a name and nothing behind it
     static bool HasForms(const YAML::Node& words) {
-        return words.IsMap() && std::any_of(std::begin(s_Forms), std::end(s_Forms), [&](const char* form) { return words[form].IsDefined(); });
+        return words.IsMap() && std::any_of(words.begin(), words.end(), [](const auto& entry) {
+            PluralForm form;
+            return !IsMissing(entry.second) || FindForm(ReadText(entry.first), form);
+        });
+    }
+
+    static YAML::Node SaveWords(const Translation& translation) {
+        if (translation.WordsByForm.empty())
+            return YAML::Node(translation.Words);
+
+        YAML::Node saved(YAML::NodeType::Map);
+        saved.SetStyle(YAML::EmitterStyle::Flow);
+        for (const auto& [form, words] : translation.WordsByForm)
+            saved[GetEnumNames<PluralForm>().at(form)] = words;
+
+        saved[Str::Other] = translation.Words;
+
+        return saved;
     }
 
     static bool IsTypoOf(const std::string& key, const std::string& known) {
@@ -62,14 +86,51 @@ namespace Thane {
             YAML::Node saved(YAML::NodeType::Map);
             if (!text.Note.empty())
                 saved[Str::Note] = text.Note;
+            if (!text.Count.empty())
+                saved[Str::Count] = text.Count;
 
             for (const Translation& translation : text.Translations)
-                saved[translation.LanguageCode] = translation.Words;
+                saved[translation.LanguageCode] = SaveWords(translation);
 
             texts.force_insert(text.ID, saved);
         }
 
         data[Str::Texts] = texts;
+    }
+
+    // False without words for Other. A broken form is left out, and its numbers get those
+    bool TextTable::LoadForms(Translation& translation, const std::string& name, const YAML::Node& where, const YAML::Node& saved) {
+        std::map<PluralForm, int> linesByForm;
+        for (const auto& entry : saved) {
+            const std::string key = ReadText(entry.first);
+            const std::string formOf = key + LogStr::Of + name;
+            const YAML::Node& words = entry.second;
+
+            PluralForm form;
+            if (!FindForm(key, form))
+                m_Mistakes.Log(entry.first, formOf + LogStr::NoForm + SuggestClosest(key, GetFormNames()));
+            else if (linesByForm.contains(form))
+                m_Mistakes.LogTwice(entry.first, formOf, linesByForm[form]);
+            else if (HasOwnTag(words) || (!words.IsScalar() && !IsMissing(words)))
+                m_Mistakes.Log(entry.first, formOf + LogStr::NeedsQuotes);
+            else if (IsMissing(words))
+                m_Mistakes.Log(entry.first, formOf + LogStr::NoWords);
+            else {
+                linesByForm[form] = GetLineInFile(entry.first);
+                translation.WordsByForm[form] = ReadText(words);
+            }
+        }
+
+        const auto other = translation.WordsByForm.find(PluralForm::Other);
+        if (other == translation.WordsByForm.end()) {
+            m_Mistakes.Log(where, name + LogStr::NoOther);
+            return false;
+        }
+
+        translation.Words = other->second;
+        translation.WordsByForm.erase(other);
+
+        return true;
     }
 
     // False if the entry is left out
@@ -79,17 +140,15 @@ namespace Thane {
         std::string problem;
         if (HasOwnTag(words))
             problem = name + LogStr::NeedsQuotes;
-        else if (key == Str::Count)
-            problem = text.ID + LogStr::NoCountYet;
+        else if (key == Str::Count && ReadText(words).empty())
+            problem = text.ID + LogStr::WrongCount;
         else if (key == Str::Note && !words.IsScalar() && !IsMissing(words))
             problem = text.ID + LogStr::WrongNote;
         else if (key != Str::Note && IsMissing(words))
             problem = name + LogStr::NoWords;
         else if (IsTypoOf(key, Str::Note) || IsTypoOf(key, Str::Count))
             problem = name + LogStr::Misspelled + SuggestClosest(key, { Str::Note, Str::Count });
-        else if (HasForms(words))
-            problem = name + LogStr::NoFormsYet;
-        else if (key != Str::Note && !words.IsScalar())
+        else if (key != Str::Note && !words.IsScalar() && !HasForms(words))
             problem = name + LogStr::NeedsQuotes;
 
         if (!problem.empty()) {
@@ -97,10 +156,21 @@ namespace Thane {
             return false;
         }
 
-        if (key == Str::Note)
+        if (key == Str::Note) {
             text.Note = ReadText(words);
-        else
-            text.Translations.push_back({ key, ReadText(words) });
+            return true;
+        }
+
+        if (key == Str::Count) {
+            text.Count = ReadText(words);
+            return true;
+        }
+
+        Translation translation { key, ReadText(words) };
+        if (words.IsMap() && !LoadForms(translation, name, where, words))
+            return false;
+
+        text.Translations.push_back(translation);
 
         return true;
     }

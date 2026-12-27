@@ -189,7 +189,7 @@ TEST_SUITE("TextTable") {
     TEST_CASE("A table that was loaded with a mistake isn't saved, so nothing gets lost") {
         TempFolder folder;
         ErrorLog log;
-        const Ref<TextTable> table = LoadTable(folder, "  Texts:\n    Laps: { Count: Laps, en: Laps, de: }\n");
+        const Ref<TextTable> table = LoadTable(folder, "  Texts:\n    Laps: { en: Laps, de: }\n");
         REQUIRE(table);
         log.Errors.clear();
 
@@ -197,18 +197,67 @@ TEST_SUITE("TextTable") {
         CHECK_FALSE(std::filesystem::exists(folder / "Copy.thebble"));
         REQUIRE(log.Errors.size() == 1);
         CHECK(log.Errors[0].find("can't be saved: it was loaded with mistakes") != std::string::npos);
-        CHECK(log.Errors[0].find("Menu.thebble, line 7: Laps has a Count") != std::string::npos);
+        CHECK(log.Errors[0].find("Menu.thebble, line 7: de of Laps has no words") != std::string::npos);
     }
 
-    TEST_CASE("A count and several forms say that they can't be used yet") {
+    TEST_CASE("Words can have forms for numbers, and Count names the value that decides") {
         TempFolder folder;
         ErrorLog log;
-        const Ref<TextTable> table = LoadTable(folder, "  Texts:\n    Laps:\n      Count: Laps\n      en: \"{Laps} laps\"\n      pl: { One: okrążenie, Other: okrążenia }\n");
+        const Ref<TextTable> table = LoadTable(folder, R"(  Texts:
+    LapsLeft:
+      Count: Laps
+      pl: { Other: "{Laps} okrążenia", One: "{Laps} okrążenie", Few: "" }
+      en: { Other: "{Laps} laps" }
+      ja: "{Laps}"
+)");
         REQUIRE(table);
-        CHECK(table->GetTexts()[0].Translations == Words { { "en", "{Laps} laps" } });
-        REQUIRE(log.Errors.size() == 2);
-        CHECK(log.Errors[0].find("line 8: Laps has a Count. Words that depend on a number can't be used yet") != std::string::npos);
-        CHECK(log.Errors[1].find("line 10: pl of Laps has several forms") != std::string::npos);
+        REQUIRE(AssetFile::Save(*table, folder / "Copy.thebble"));
+
+        for (const Ref<TextTable>& loaded : { table, AssetFile::Load<TextTable>(folder / "Copy.thebble") }) {
+            REQUIRE(loaded);
+            CHECK(loaded->GetTexts()[0].Count == "Laps");
+            CHECK(loaded->GetTexts()[0].Translations == Words {
+                { "pl", "{Laps} okrążenia", { { PluralForm::One, "{Laps} okrążenie" }, { PluralForm::Few, "" } } }, { "en", "{Laps} laps" }, { "ja", "{Laps}" }
+            });
+        }
+        CHECK(log.Errors.empty());
+
+        std::string text;
+        REQUIRE(LoadFile(folder / "Copy.thebble", text));
+        CHECK(text.find("pl: {One: \"{Laps} okrążenie\", Few: \"\", Other: \"{Laps} okrążenia\"}") != std::string::npos);
+    }
+
+    TEST_CASE("A broken form is left out, and without Other the whole language") {
+        TempFolder folder;
+        struct Mistake {
+            const char* Text;
+            Words Kept;
+            std::vector<const char*> Problems;
+        };
+
+        const Words laps = { { "en", "Laps" } };
+        const Mistake mistakes[] = {
+            { "en: { one: Lap, Other: Laps }", laps, { "line 7: one of en of Broken isn't a form for a number. Did you mean One?" } },
+            { "en: { One: {Lap}, Other: Laps }", laps, { "line 7: One of en of Broken is left out. Words that begin with {, [ or ! need quotes" } },
+            { "en: { One: , Other: Laps }", laps, { "line 7: One of en of Broken has no words, so it is left out" } },
+            { "en: { Other: Laps, Other: Again }", laps, { "line 7: Other of en of Broken is there twice. The first one is used, in line 7" } },
+            { "en: Laps, de: { One: Runde }", laps, { "line 7: de of Broken is left out. It needs Other, the words for all numbers without a form of their own" } },
+            { "en: Laps, de: { One: Runde, Othr: Runden }", laps, { "Othr of de of Broken isn't a form for a number. Did you mean Other?", "de of Broken is left out. It needs Other" } },
+            { "en: Laps, Count: ", laps, { "line 7: Broken needs the name of a value behind Count, such as Count: Laps" } },
+            { "en: Laps, Count: [Laps]", laps, { "line 7: Broken needs the name of a value behind Count" } }
+        };
+        for (const Mistake& mistake : mistakes) {
+            CAPTURE(mistake.Text);
+            ErrorLog log;
+            const Ref<TextTable> table = LoadTable(folder, "  Texts:\n    Broken: { " + std::string(mistake.Text) + " }\n");
+            REQUIRE(table);
+            CHECK(table->GetTexts()[0].Translations == mistake.Kept);
+            REQUIRE(log.Errors.size() == mistake.Problems.size());
+            for (size_t i = 0; i < mistake.Problems.size(); i++)
+                CHECK(log.Errors[i].find(mistake.Problems[i]) != std::string::npos);
+
+            CHECK_FALSE(AssetFile::Save(*table, folder / "Copy.thebble"));
+        }
     }
 
     TEST_CASE("Without a map of texts there is no table, and an empty one is fine") {

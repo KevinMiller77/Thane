@@ -49,9 +49,10 @@ namespace Thane {
                 continue;
             }
 
-            for (const auto& [code, words] : text.Translations) {
+            for (const Translation& translation : text.Translations) {
+                const std::string& code = translation.LanguageCode;
                 if (const std::optional<size_t> language = Languages::FindIndex(code))
-                    added->second.WordsByLanguage[*language] = words;
+                    added->second.WordsByLanguage[*language] = translation.Words;
                 else if (unknownLanguages.insert(code).second)
                     LOG_WRN("[Text] %s has words in %s, which isn't a language of the project. Did you mean %s?\n", path.c_str(), code.c_str(), Languages::FindClosestCode(code).c_str());
             }

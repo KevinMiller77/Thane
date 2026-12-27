@@ -1,15 +1,19 @@
 #pragma once
 
+#include <map>
 #include <string>
 #include <vector>
 
 #include <Asset/Asset.h>
 #include <Asset/FileMistakes.h>
+#include <Text/PluralRules.h>
 
 namespace Thane {
     struct Translation {
         std::string LanguageCode;
         std::string Words;
+
+        std::map<PluralForm, std::string> WordsByForm;
 
         bool operator==(const Translation& other) const = default;
     };
@@ -17,6 +21,7 @@ namespace Thane {
     struct TranslatedText {
         std::string ID;
         std::string Note;
+        std::string Count;
 
         std::vector<Translation> Translations;
     };
@@ -35,6 +40,7 @@ namespace Thane {
         std::string FindSaveProblem() const override;
 
         bool LoadText(TranslatedText& text, const YAML::Node& saved);
+        bool LoadForms(Translation& translation, const std::string& name, const YAML::Node& where, const YAML::Node& saved);
         bool LoadEntry(TranslatedText& text, const std::string& key, const YAML::Node& where, const YAML::Node& words);
 
         std::vector<TranslatedText> m_Texts;
