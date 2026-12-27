@@ -203,9 +203,8 @@ namespace Thane {
     // A member can stop the sequence, and then the others don't come any more. It can also add one, so nothing here holds on to the list
     void TogetherStep::RunMembers(const std::function<void(size_t member)>& run) {
         const bool wasRunning = std::exchange(m_IsRunningMembers, true);
-        AddedSteps added;
         for (size_t i = 0; i < m_Members.size() && m_Sequence.IsRunning(); i++) {
-            if (added.NeverEnd(i, m_Members.size()))
+            if (m_Added.NeverEnd(i, m_Members.size()))
                 m_Sequence.Stop();
             else
                 run(i);
@@ -219,10 +218,19 @@ namespace Thane {
 
     void TogetherStep::Reset() {
         RemoveAdded();
+        m_Added = AddedSteps();
         m_HasBegun = false;
         for (Member& member : m_Members) {
             member.HasBegun = member.IsFinishing = member.WasDone = false;
             member.Step->Reset();
+        }
+    }
+
+    void TogetherStep::StartFrame() {
+        m_Added.CountAnew();
+        for (const Member& member : m_Members) {
+            if (member.HasBegun)
+                member.Step->StartFrame();
         }
     }
 
@@ -250,6 +258,9 @@ namespace Thane {
 
     // One that was added meanwhile begins now
     void TogetherStep::Advance(double seconds, bool isFrameOver) {
+        if (seconds >= ListedTask::ShortestSeconds)
+            m_Added.CountAnew();
+
         RunMembers([&](size_t i) {
             const Ref<SequenceStep> step = m_Members[i].Step;
             if (!std::exchange(m_Members[i].HasBegun, true))
@@ -261,6 +272,7 @@ namespace Thane {
 
     void TogetherStep::FinishNow(bool hasBegun) {
         m_HasBegun = true;
+        m_Added.CountAnew();
         RunMembers([&](size_t i) { FinishMember(i); });
     }
 

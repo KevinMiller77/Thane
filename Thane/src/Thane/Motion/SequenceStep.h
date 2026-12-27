@@ -37,6 +37,7 @@ namespace Thane {
         virtual Entity GetCarrier() const { return {}; }
 
         virtual void Reset() {}
+        virtual void StartFrame() {}
         virtual void Begin(bool isFrameOver) {}
         virtual void Advance(double seconds, bool isFrameOver) {}
         virtual void FinishNow(bool hasBegun) {}
@@ -236,6 +237,7 @@ namespace Thane {
         bool HasLostFunction() const override;
 
         void Reset() override;
+        void StartFrame() override;
         void Begin(bool isFrameOver) override;
         void Advance(double seconds, bool isFrameOver) override;
         void FinishNow(bool hasBegun) override;
@@ -263,6 +265,7 @@ namespace Thane {
         TimedTask& m_Sequence;
         std::vector<Member> m_Members;
         std::optional<size_t> m_CountAtFirstBegin;
+        AddedSteps m_Added;
 
         bool m_HasBegun = false;
         bool m_IsRunningMembers = false;

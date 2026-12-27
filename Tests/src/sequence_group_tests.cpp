@@ -228,6 +228,58 @@ TEST_SUITE("Together and Repeat") {
         }
     }
 
+    TEST_CASE("In a Together, an Animate of 0 seconds whose OnDone adds the same again is that error too") {
+        for (bool isInAnother : { false, true }) {
+            CAPTURE(isInAnother);
+            Race race;
+            ErrorLog errors;
+            Sequence group;
+            int count = 0;
+            const std::function<void()> again = [&] {
+                if (++count < Events::MaxDepth * 10)
+                    group.Animate([](float) {}, { .Seconds = 0.0f, .OnDone = again });
+            };
+            const auto addAgain = [&](Sequence& all) {
+                group = all;
+                again();
+            };
+
+            Sequence start = race.Calls.StartSequence();
+            if (isInAnother)
+                start.Together([&](Sequence& all) { all.Together(addAgain); });
+            else
+                start.Together(addAgain);
+            race.RunFrame(1.0f);
+            CHECK(count == Events::MaxDepth + 1);
+            CHECK_FALSE(start.IsRunning());
+            REQUIRE(errors.Errors.size() == 1);
+            CHECK(errors.Errors[0].find("this probably never ends") != std::string::npos);
+        }
+    }
+
+    TEST_CASE("Steps that are added to a Together in many frames or with time in between are no error") {
+        Race race;
+        ErrorLog errors;
+        Sequence group;
+        const Sequence start = race.Calls.StartSequence().Together([&](Sequence& all) { group = all.Wait(100.0f); });
+        const int enough = Events::MaxDepth * 2;
+        for (int i = 0; i < enough; i++) {
+            group.Do(race.Note('a'));
+            CHECK(race.RunFrame(0.0f) == "a");
+        }
+
+        int count = 0;
+        const std::function<void()> again = [&] {
+            if (++count < enough)
+                group.Animate([](float) {}, { .Seconds = 0.5f, .OnDone = again });
+        };
+        again();
+        race.RunFrame(50.0f);
+        CHECK(count == enough);
+        CHECK(start.IsRunning());
+        CHECK(errors.Errors.empty());
+    }
+
     TEST_CASE("With a Wait in between, one that adds itself goes on as long as it likes, and only when it is finished that is an error") {
         Race race;
         ErrorLog errors;

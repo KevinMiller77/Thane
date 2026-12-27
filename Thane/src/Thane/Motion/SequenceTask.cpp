@@ -79,6 +79,9 @@ namespace Thane {
         m_SecondsLeftOfFrame = seconds;
         m_HasRunThisFrame = false;
         m_Added.CountAnew();
+
+        if (m_HasBegunStep)
+            m_Steps[m_Current]->StartFrame();
     }
 
     // One step or the part of it that is in this frame. The list asks again until the frame is over, so timers in between come in order
