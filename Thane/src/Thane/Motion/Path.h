@@ -40,6 +40,14 @@ namespace Thane {
             float Part = 0.0f;
         };
 
+        struct Nearby {
+            size_t Piece = 0;
+            bool IsAtEnd = false;
+
+            float Distance = 0.0f;
+            float Gap = 0.0f;
+        };
+
         void Measure();
 
         bool HasPointsOrReport() const;
@@ -47,12 +55,16 @@ namespace Thane {
         Spot FindSpot(float distance) const;
 
         Vec3f GetPieceDirection(size_t piece) const;
+        Nearby FindNearestOnPiece(size_t piece, const Vec3f& place) const;
+        size_t FindNextPiece(const Nearby& from, float gap) const;
+        Nearby FindSmallestGap(const Vec3f& place, float rounding) const;
 
         std::vector<Vec3f> m_Points;
         PathOptions m_Options;
 
         std::vector<Vec3f> m_Line;
         std::vector<float> m_Distances;
+        float m_FarthestFromZero = 0.0f;
 
         mutable bool m_HasReportedNoPoints = false;
         mutable bool m_HasReportedNumber = false;

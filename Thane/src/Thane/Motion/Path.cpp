@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <limits>
 #include <utility>
 
 #include <Scene/Components.h>
@@ -11,11 +10,27 @@
 
 namespace Thane {
     static constexpr float s_SamePlacePart = 0.000001f;
+    static constexpr float s_SameGapPart = 0.000001f;
+    static constexpr float s_SameDistancePart = 0.00000025f;
+    static constexpr float s_ClosedPart = 0.00005f;
+    static constexpr float s_ClosedPartOfPiece = 0.02f;
     static constexpr float s_LargestBendInPiece = MATH_PI / 90.0f;
     static constexpr uint32_t s_MostHalvings = 10;
 
     static bool IsFinite(const Vec3f& place) {
         return std::isfinite(place.X) && std::isfinite(place.Y) && std::isfinite(place.Z);
+    }
+
+    // A circle whose angle is added up ends further beside its start than a rounding. It is only taken as closed
+    // if that is tiny beside the last piece too, so a long path with short pieces keeps all its points
+    static bool EndsAtStart(const std::vector<Vec3f>& places, float size) {
+        if (places.size() < 3)
+            return false;
+
+        float gap = Vec3f::Magnitude(places.back() - places.front());
+        float lastPiece = Vec3f::Magnitude(places.back() - places[places.size() - 2]);
+
+        return gap <= size * s_ClosedPart && gap <= lastPiece * s_ClosedPartOfPiece;
     }
 
     // A point worked out with sin and cos can lie a tiny bit beside the one it should be
@@ -33,6 +48,8 @@ namespace Thane {
         }
 
         while (isClosed && places.size() > 1 && isSame(places.back(), places.front()))
+            places.pop_back();
+        if (isClosed && EndsAtStart(places, size))
             places.pop_back();
 
         return places;
@@ -118,9 +135,11 @@ namespace Thane {
 
     void Path::Measure() {
         m_Distances.clear();
+        m_FarthestFromZero = 0.0f;
 
         double distance = 0.0;
         for (size_t i = 0; i < m_Line.size(); i++) {
+            m_FarthestFromZero = std::fmax(m_FarthestFromZero, Vec3f::Magnitude(m_Line[i]));
             if (i > 0)
                 distance += Vec3f::Magnitude(m_Line[i] - m_Line[i - 1]);
 
@@ -229,8 +248,55 @@ namespace Thane {
         return Vec3f::Normalize(m_Line[piece + 1] - m_Line[piece]);
     }
 
+    Path::Nearby Path::FindNearestOnPiece(size_t piece, const Vec3f& place) const {
+        Vec3f along = m_Line[piece + 1] - m_Line[piece], toPlace = place - m_Line[piece];
+        float square = Vec3f::Dot(along, along);
+        float part = square > 0.0f ? std::clamp(Vec3f::Dot(toPlace, along) / square, 0.0f, 1.0f) : 0.0f;
+
+        Nearby found;
+        found.Piece = piece;
+        found.IsAtEnd = part == 1.0f;
+        found.Distance = m_Distances[piece] + (m_Distances[piece + 1] - m_Distances[piece]) * part;
+        found.Gap = Vec3f::Magnitude(toPlace - along * Vec3f(part));
+
+        return found;
+    }
+
+    // The line can't come nearer to a place faster than it is long, so all that is too short to reach this gap is skipped.
+    // Distances on a long path are rounded more, so a bit less is skipped there
+    size_t Path::FindNextPiece(const Nearby& from, float gap) const {
+        float skippedTo = from.Distance + from.Gap - gap - GetLength() * s_SameDistancePart;
+        auto next = std::upper_bound(m_Distances.begin() + from.Piece + 2, m_Distances.end(), skippedTo);
+
+        return (size_t)(next - m_Distances.begin()) - 1;
+    }
+
+    // A few pieces, spread over the path, are looked at first, so that more can be skipped
+    Path::Nearby Path::FindSmallestGap(const Vec3f& place, float rounding) const {
+        size_t pieces = m_Line.size() - 1;
+        size_t stride = (size_t)std::sqrt((float)pieces);
+        Nearby smallest = FindNearestOnPiece(0, place);
+        for (size_t i = stride; i < pieces; i += stride) {
+            Nearby found = FindNearestOnPiece(i, place);
+            if (found.Gap < smallest.Gap)
+                smallest = found;
+        }
+
+        for (size_t i = 0; i < pieces;) {
+            Nearby found = FindNearestOnPiece(i, place);
+            if (found.Gap < smallest.Gap)
+                smallest = found;
+
+            i = FindNextPiece(found, smallest.Gap + rounding);
+        }
+
+        return smallest;
+    }
+
+    // Of equally near places it is the first one. Their gaps differ by a rounding, which grows with the coordinates.
+    // So a piece just before the best place can count as equally near, and from its end the line is followed to that place
     float Path::GetClosestDistance(const Vec3f& place) const {
-        if (!HasPointsOrReport())
+        if (!HasPointsOrReport() || m_Line.size() == 1)
             return 0.0f;
 
         if (!IsFinite(place)) {
@@ -238,21 +304,25 @@ namespace Thane {
             return 0.0f;
         }
 
-        float closest = 0.0f;
-        float closestSquare = std::numeric_limits<float>::infinity();
-        for (size_t i = 0; i + 1 < m_Line.size(); i++) {
-            Vec3f along = m_Line[i + 1] - m_Line[i], toPlace = place - m_Line[i];
-            float square = Vec3f::Dot(along, along);
-            float part = square > 0.0f ? std::clamp(Vec3f::Dot(toPlace, along) / square, 0.0f, 1.0f) : 0.0f;
+        const float rounding = s_SameGapPart * (m_FarthestFromZero + Vec3f::Magnitude(place));
+        Nearby first = FindSmallestGap(place, rounding);
+        const float equallyNear = first.Gap + rounding;
+        for (size_t i = 0; i < first.Piece;) {
+            Nearby found = FindNearestOnPiece(i, place);
+            if (found.Gap <= equallyNear)
+                first = found;
 
-            Vec3f gap = toPlace - along * Vec3f(part);
-            float gapSquare = Vec3f::Dot(gap, gap);
-            if (gapSquare < closestSquare) {
-                closestSquare = gapSquare;
-                closest = m_Distances[i] + (m_Distances[i + 1] - m_Distances[i]) * part;
-            }
+            i = FindNextPiece(found, equallyNear + rounding);
         }
 
-        return closest;
+        while (first.IsAtEnd && first.Piece + 2 < m_Line.size()) {
+            Nearby next = FindNearestOnPiece(first.Piece + 1, place);
+            if (next.Gap >= first.Gap)
+                break;
+
+            first = next;
+        }
+
+        return first.Distance;
     }
 }

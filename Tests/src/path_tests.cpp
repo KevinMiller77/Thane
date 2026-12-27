@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <cmath>
 
 #include <Thane.h>
@@ -135,6 +136,97 @@ TEST_SUITE("Path") {
         CHECK(closed.GetClosestDistance({ 2.0f, 1.5f, 0.0f }) == doctest::Approx(9.5f));
     }
 
+    TEST_CASE("Of two places that are equally near, the closest one is the first") {
+        CHECK(Path({ A, B, C, B, A }).GetClosestDistance({ 5.0f, 1.0f, 0.0f }) == doctest::Approx(5.0f));
+        CHECK(Path({ A, B, A, B, A, B, A }).GetClosestDistance({ 1.0f, 2.0f, 0.0f }) == doctest::Approx(1.0f));
+    }
+
+    TEST_CASE("On slanted lines the way there comes before the way back, although their gaps are rounded") {
+        const Vec3f end = { 3.0f, 1.0f, 0.0f };
+        CHECK(Path({ A, end, A }).GetClosestDistance({ 1.0f, 1.0f, 0.0f }) == doctest::Approx(4.0f / std::sqrt(10.0f)));
+
+        for (float size : { 0.01f, 1.0f, 1000.0f }) {
+            CAPTURE(size);
+            for (const Vec3f& start : { A, Vec3f(size * 20.0f, size * -7.0f, size) }) {
+                Path path({ start, start + end * Vec3f(size) }, { .IsClosed = true });
+                for (int i = 0; i < 100; i++) {
+                    CAPTURE(i);
+                    Vec3f place = start + Vec3f(3.0f * std::sin((float)i), 3.0f * std::cos((float)(i * 3)), 0.0f) * Vec3f(size);
+                    CHECK(path.GetClosestDistance(place) <= path.GetLength() * 0.5001f);
+                }
+            }
+        }
+    }
+
+    TEST_CASE("On thousands of short pieces the way there comes before the way back too") {
+        constexpr int Pieces = 3000;
+        for (const Vec3f& start : { A, Vec3f(200.0f, -70.0f, 1.0f) }) {
+            std::vector<Vec3f> points;
+            for (int i = 0; i <= Pieces * 2; i++) {
+                float part = (float)(i <= Pieces ? i : Pieces * 2 - i) / (float)Pieces;
+                points.push_back(start + Vec3f(30.0f, 11.0f, 7.0f) * Vec3f(part));
+            }
+
+            Path path(points);
+            for (int i = 0; i < 2000; i++) {
+                CAPTURE(i);
+                float part = std::fmod((float)i * 0.618f, 1.0f);
+                Vec3f beside = Vec3f(-11.0f, 30.0f, 0.0f) * Vec3f(0.02f * (float)(i % 13));
+                float found = path.GetClosestDistance(start + Vec3f(30.0f, 11.0f, 7.0f) * Vec3f(part) + beside);
+                CHECK(found <= path.GetLength() * 0.5001f);
+                CHECK(std::abs(found - path.GetLength() * 0.5f * part) < 0.1f);
+            }
+        }
+    }
+
+    TEST_CASE("A path that is long in a small room is searched to its end") {
+        std::vector<Vec3f> points;
+        for (int i = 0; i < 20000; i++)
+            points.push_back({ i % 2 == 0 ? 0.0f : 10.0f, 0.0001f * (float)i, 0.0f });
+
+        Path path(points);
+        for (int i = 0; i < 200; i++) {
+            CAPTURE(i);
+            Vec3f place = { 5.0f, 0.01f * (float)i, 0.2f };
+            CHECK(Vec3f::Magnitude(path.GetPoint(path.GetClosestDistance(place)) - place) < 0.2001f);
+        }
+    }
+
+    TEST_CASE("The closest place is exact, also where many short pieces are almost equally near") {
+        std::vector<Vec3f> points;
+        for (int i = 0; i <= 10000; i++)
+            points.push_back({ (float)i * 0.001f, 0.0f, 0.0f });
+
+        Path path(points);
+        for (float place : { 0.5f, 5.0f, 9.5f }) {
+            CAPTURE(place);
+            CHECK(std::abs(path.GetClosestDistance({ place, 3.0f, 0.0f }) - place) < 0.002f);
+        }
+    }
+
+    TEST_CASE("No place on a long path is nearer than the closest one") {
+        std::vector<Vec3f> points;
+        for (int i = 0; i < 40; i++)
+            points.push_back({ 10.0f * std::sin((float)(i * 7)), 10.0f * std::cos((float)(i * i)), (float)(i % 3) });
+
+        for (bool isCurved : { false, true }) {
+            CAPTURE(isCurved);
+            Path path(points, { .IsCurved = isCurved, .IsClosed = true });
+            float step = path.GetLength() / 3000.0f;
+
+            for (int i = 0; i < 60; i++) {
+                CAPTURE(i);
+                Vec3f place = { 14.0f * std::cos((float)i), 14.0f * std::sin((float)(i * 3)), 0.0f };
+                float nearest = Vec3f::Magnitude(place - path.GetPoint(0.0f));
+                for (int k = 1; k < 3000; k++)
+                    nearest = std::min(nearest, Vec3f::Magnitude(place - path.GetPoint(step * (float)k)));
+
+                float found = Vec3f::Magnitude(place - path.GetPoint(path.GetClosestDistance(place)));
+                CHECK(found <= nearest + 0.001f);
+            }
+        }
+    }
+
     TEST_CASE("Where two lines cross, the distance says which one it is") {
         Path path({ { -1.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, -1.0f, 0.0f } });
         CheckSame(path.GetPoint(1.0f), A);
@@ -172,6 +264,21 @@ TEST_SUITE("Path") {
             Path path(points, { .IsCurved = isCurved, .IsClosed = true }), expected(withoutLast, { .IsCurved = isCurved, .IsClosed = true });
             CHECK(path.GetLength() == expected.GetLength());
             CHECK(path.GetDirection(-0.0000001f) == expected.GetDirection(-0.0000001f));
+        }
+    }
+
+    TEST_CASE("A circle whose angle is added up is closed at its start too") {
+        for (int count : { 97, 389, 947 }) {
+            CAPTURE(count);
+            std::vector<Vec3f> points;
+            float angle = 0.0f;
+            for (int i = 0; i <= count; i++) {
+                points.push_back({ std::cos(angle), std::sin(angle), 0.0f });
+                angle += 2.0f * MATH_PI / (float)count;
+            }
+
+            std::vector<Vec3f> withoutLast(points.begin(), points.end() - 1);
+            CHECK(Path(points, { .IsClosed = true }).GetLength() == Path(withoutLast, { .IsClosed = true }).GetLength());
         }
     }
 
