@@ -1,19 +1,28 @@
 #pragma once
 
+#include <functional>
 #include <map>
 #include <string>
 
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
+#include <Scene/Entity.h>
 #include <Text/Text.h>
 
 namespace Thane {
     class RunningTalk;
 
+    struct TalkOptions {
+        std::map<std::string, Entity> Speakers;
+
+        std::function<void()> OnDone;
+    };
+
     struct TalkLine {
         Text Words;
 
         std::string Speaker;
+        Entity SpeakerEntity;
 
         std::map<std::string, std::string> Notes;
     };

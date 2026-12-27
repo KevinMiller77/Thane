@@ -12,6 +12,8 @@
 #include <Debugging/Instrumentor.h>
 #include <Debugging/PathOutlines.h>
 #include <Debugging/ShapeOutlines.h>
+#include <Dialogue/Dialogues.h>
+#include <Dialogue/RunningTalk.h>
 #include <Events/EventListener.h>
 #include <Graphics/Renderer.h>
 #include <Graphics/Renderer2D.h>
@@ -56,6 +58,8 @@ namespace Thane {
     {
 		if (m_Playing)
 			Scene::OnStop();
+		else
+			EndTalks();
     }
 
     Entity Scene::CreateEntity(const std::string& name)
@@ -241,6 +245,28 @@ namespace Thane {
 		m_EntityMoves->StopAll();
 
 		m_Screens.Clear();
+
+		EndTalks();
+	}
+
+	// Those of a state or the app go on, but without the entities of this scene
+	void Scene::EndTalks()
+	{
+		Dialogues::NoteOwnerGone(this);
+		Dialogues::ForgetEntitiesOf(*this);
+	}
+
+	Talk Scene::StartDialogue(const std::string& name) { return StartDialogue(name, TalkOptions()); }
+	Talk Scene::StartDialogue(const Ref<Dialogue>& dialogue) { return StartDialogue(dialogue, TalkOptions()); }
+
+	Talk Scene::StartDialogue(const std::string& name, const TalkOptions& options)
+	{
+		return Dialogues::Start(name, { this, nullptr, m_Name }, options);
+	}
+
+	Talk Scene::StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options)
+	{
+		return Dialogues::Start(dialogue, { this, nullptr, m_Name }, options);
 	}
 
 	// Gives back those that came along

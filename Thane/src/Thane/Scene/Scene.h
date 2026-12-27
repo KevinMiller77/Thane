@@ -26,14 +26,17 @@
 
 
 namespace Thane{
+    class Dialogue;
     class Entity;
     class EntityMoves;
     class Material;
     class PhysicsWorld2D;
     class NativeScript;
     class RememberedEntities;
+    class Talk;
     struct CameraComponent;
     struct SoundPlayerComponent;
+    struct TalkOptions;
 
     
     class Scene
@@ -89,6 +92,11 @@ namespace Thane{
         Sequence StartSequence(const SequenceOptions& options = {});
 
         Screen& AddScreen(const std::string& name = {}) { return m_Screens.Add(name); }
+
+        Talk StartDialogue(const std::string& name);
+        Talk StartDialogue(const std::string& name, const TalkOptions& options);
+        Talk StartDialogue(const Ref<Dialogue>& dialogue);
+        Talk StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options);
 
         void OnFixedUpdateRuntime(float dt);
         void OnUpdateRuntime(float appSeconds);
@@ -159,6 +167,7 @@ namespace Thane{
 
         std::vector<Entity> RememberEntities(const std::string& name);
         void StoreEntities();
+        void EndTalks();
 
         Entity CreateEntityAt(entt::entity handle, const std::string& name);
         void DestroyEntityTree(Entity entity);
