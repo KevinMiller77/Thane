@@ -1,0 +1,31 @@
+Thebble: 1
+Type: ActionSet
+Id: 275a584b-a700-4f4f-a908-a9711a78e132
+CodeName: GameBelowActionSet
+TypeVersion: 1
+Data:
+  Blocks: SameInputs
+  Actions:
+    - Name: GameKey
+      Inputs:
+        - Key.Enter
+        - Key.Escape
+        - Pad.South
+        - Pad.East
+    - Name: GameMove
+      Kind: Axis2D
+      Inputs:
+        - {Up: Key.Up, Down: Key.Down, Left: Key.Left, Right: Key.Right}
+        - Pad.DPad
+        - Pad.LeftStick
+    - Name: GameClick
+      Inputs:
+        - Mouse.Left
+    - Name: GameOtherClick
+      Inputs:
+        - Mouse.Right
+        - Mouse.Middle
+    - Name: GameWheel
+      Inputs:
+        - Mouse.WheelUp
+        - Mouse.WheelDown

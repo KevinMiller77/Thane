@@ -1,0 +1,54 @@
+#include <try_it/station_page.h>
+
+#include <try_it/try_it.h>
+
+using namespace Thane;
+
+namespace Demo {
+    Str( GameBelowActionSet );
+    Str( GameKey            );
+    Str( GameMove           );
+    Str( GameClick          );
+    Str( GameOtherClick     );
+    Str( GameWheel          );
+
+    static constexpr float SideGap = 48.0f;
+    static constexpr float StripRoom = 100.0f;
+
+    static const Vec4f Yellow = { 1.0f, 0.85f, 0.35f, 1.0f };
+    static const Vec4f White = { 1.0f, 1.0f, 1.0f, 1.0f };
+    static const Vec4f Gray = { 0.75f, 0.75f, 0.75f, 1.0f };
+
+    StationPage::StationPage(const Station& station) : TryState(station.Name), m_Station(station) {
+        PausesBelow = HidesBelow = true;
+        if (station.HasGameBelow)
+            ActionSets.insert(ActionSets.begin(), AssetManager::Load<ActionSet>(Str::GameBelowActionSet));
+    }
+
+    void StationPage::BuildScreens() {
+        m_Screen = &AddScreen(m_Station.Name);
+
+        Column& page = m_Screen->Add<Column>();
+        page.Width = page.Height = Size::Fill();
+        page.Padding = Vec2f(SideGap, 28.0f);
+        page.Gap = 6.0f;
+
+        AddWords(page, m_Station.Title, 44.0f, Yellow);
+        AddWords(page, m_Station.Do, 28.0f, White).Width = Size::Fill();
+        AddWords(page, "What should happen: " + m_Station.Expect, 28.0f, Gray).Width = Size::Fill();
+        AddWords(page, [this] { return Text(TryIt::DescribeMarkedDevice(m_Station)); }, 26.0f, White);
+
+        Panel& area = page.Add<Panel>();
+        area.Width = area.Height = Size::Fill();
+        page.Add<Panel>().Height = StripRoom;
+
+        m_Station.Build(*this, area);
+    }
+
+    // What the game below the menus hears
+    void StationPage::OnEvent(const ActionEvent& action) {
+        const bool isOfGame = action.Is(Str::GameKey) || action.Is(Str::GameMove) || action.Is(Str::GameClick) || action.Is(Str::GameOtherClick) || action.Is(Str::GameWheel);
+        if (isOfGame && action.Moment == ActionMoment::Started)
+            TryIt::Saw("The game below heard " + action.Name);
+    }
+}

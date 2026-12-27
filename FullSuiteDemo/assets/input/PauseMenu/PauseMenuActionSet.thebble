@@ -16,6 +16,10 @@ Data:
     - Name: Grab
       Inputs:
         - Mouse.Left
+    - Name: OpenTryIt
+      Inputs:
+        - Key.T
+        - Pad.North
     - Name: CloseMenu
       Inputs:
         - Key.Escape

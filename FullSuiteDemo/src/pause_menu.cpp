@@ -4,6 +4,8 @@
 #include <array>
 #include <cmath>
 
+#include <try_it/try_it.h>
+
 using namespace Thane;
 
 namespace Demo {
@@ -17,7 +19,7 @@ namespace Demo {
     static const std::array<Slider, 3> Sliders = { { { "Master", Volume::Master }, { "Music", Volume::Music }, { "SFX", Volume::Effects } } };
 
     static constexpr char Title[] = "PAUSED";
-    static constexpr char Help[] = "{MoveInMenu} choose and change     {CloseMenu} go on";
+    static constexpr char Help[] = "{MoveInMenu} choose and change     {OpenTryIt} try it     {CloseMenu} go on";
 
     static constexpr float VolumeStep = 0.05f;
 
@@ -126,6 +128,10 @@ namespace Demo {
             m_Chosen = (m_Chosen + (way.Y > 0.0f ? Sliders.size() - 1 : 1)) % Sliders.size();
 
         PlaySound(Str::ShowClick);
+    }
+
+    void PauseMenu::OnEvent(const Triggered<Str::OpenTryIt>& action) {
+        TryIt::Open();
     }
 
     void PauseMenu::OnDraw(const Vec2f& screenSize) {
