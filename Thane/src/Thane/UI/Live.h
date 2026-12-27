@@ -6,6 +6,8 @@
 
 #include <Scene/OwnedFunction.h>
 
+#include "LiveFinder.h"
+
 namespace Thane {
     template<typename Value, typename T>
     concept FixedValueOf = std::convertible_to<Value, T> && !std::is_invocable_v<Value&>
@@ -14,14 +16,16 @@ namespace Thane {
     template<typename T>
     class Live {
     public:
-        Live() = default;
+        Live() { LiveFinder::AddMade(this); }
+        Live(const Live& other) : m_Value(other.m_Value), m_Function(other.m_Function) { LiveFinder::AddMade(this); }
+        Live& operator=(const Live&) = default;
 
         template<FixedValueOf<T> Value>
-        Live(Value&& value) : m_Value(std::forward<Value>(value)) {}
+        Live(Value&& value) : m_Value(std::forward<Value>(value)) { LiveFinder::AddMade(this); }
 
         template<typename Function>
             requires std::is_invocable_r_v<T, Function&>
-        Live(Function function) : m_Function(std::move(function)) {}
+        Live(Function function) : m_Function(std::move(function)) { LiveFinder::AddMade(this); }
 
         template<FixedValueOf<T> Value = T>
         Live& operator=(Value&& value) {
@@ -60,4 +64,9 @@ namespace Thane {
         OwnedFunction<T()> m_Function;
         bool m_IsAsking = false;
     };
+
+    template<typename T>
+    constexpr bool IsLive = false;
+    template<typename T>
+    constexpr bool IsLive<Live<T>> = true;
 }

@@ -1,6 +1,9 @@
 #include "Widget.h"
 
+#include <algorithm>
 #include <utility>
+
+#include <Utils/Logging.h>
 
 #include "Screen.h"
 
@@ -85,5 +88,35 @@ namespace Thane {
 
         for (size_t i = 0; i < m_Children.size(); i++)
             m_Children[i]->DeleteRemoved();
+    }
+
+    // IsShown isn't counted, because it is asked for every widget and nobody lists it
+    size_t Widget::CountOwnValues(const LiveFinder& finder, const Widget* widget, size_t bytes) {
+        const char* start = reinterpret_cast<const char*>(widget);
+        const std::vector<const void*>& found = finder.GetFound();
+
+        return std::count_if(found.begin(), found.end(), [&](const void* live) {
+            const char* place = static_cast<const char*>(live);
+            return place >= start && place < start + bytes && live != &widget->IsShown;
+        });
+    }
+
+    void Widget::LogUnlistedValue() const {
+        LOG_ERR("[UI] %s has a Live value that isn't in its Fields( ... ), so a function in it is never asked. List all of them there, also those of the class it is made from\n", std::string(m_TypeName).c_str());
+    }
+
+    // By index, because a function that is asked here may add widgets. It may also remove this one
+    void Widget::UpdateValues() {
+        IsShown.Update();
+        if (!IsShown.Get() || !m_Screen)
+            return;
+
+        if (m_UpdateListedValues)
+            m_UpdateListedValues(*this);
+
+        for (size_t i = 0; i < m_Children.size() && m_Screen; i++) {
+            if (!m_Children[i]->m_IsRemoved)
+                m_Children[i]->UpdateValues();
+        }
     }
 }

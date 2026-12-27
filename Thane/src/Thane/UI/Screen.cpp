@@ -22,5 +22,6 @@ namespace Thane {
     void Screen::Update() {
         THN_PROFILE_FUNCTION();
         DeleteRemoved();
+        UpdateValues();
     }
 }

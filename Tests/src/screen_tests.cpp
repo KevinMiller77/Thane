@@ -2,12 +2,48 @@
 
 #include <Thane.h>
 
+#include "error_log.h"
+
 using namespace Thane;
 
 namespace {
     class Group : public Widget {};
 
-    class Gauge : public Widget {};
+    class Gauge : public Widget {
+    public:
+        Live<float> Angle = 0.0f;
+
+    protected:
+        Fields( Angle );
+    };
+
+    class NamedGauge : public Gauge {};
+
+    struct TwoValues : Widget {
+        Live<float> First;
+        Live<float> Second;
+        Fields( First, Second );
+    };
+
+    struct CopiedValue : Widget {
+        explicit CopiedValue(const Live<float>& value) : Value(value) { Add<Gauge>(); }
+
+        Live<float> Value;
+        Fields( Value );
+    };
+
+    struct ListsNothing : Widget {
+        Live<float> Value;
+    };
+
+    struct ListsNoNewOne : Gauge {
+        Live<float> Value;
+    };
+
+    struct ListsOnlyTheNewOne final : Gauge {
+        Live<float> Value;
+        Fields( Value );
+    };
 
     class TwoGauges : public Widget {
     public:
@@ -163,5 +199,116 @@ TEST_SUITE("Screen") {
             screen.Update();
             CHECK(group.Add<Gauge>().GetName() == "Gauge1");
         }
+    }
+
+    TEST_CASE("A widget of a game is asked for its values, also when a class made from it lists none") {
+        float speed = 40.0f;
+        Screen screen;
+        Gauge& gauge = screen.Add<Gauge>();
+        NamedGauge& named = screen.Add<Group>().Add<NamedGauge>();
+        gauge.Angle = [&] { return speed; };
+        named.Angle = [&] { return speed * 2.0f; };
+
+        screen.Update();
+        CHECK(gauge.Angle.Get() == 40.0f);
+        CHECK(named.Angle.Get() == 80.0f);
+
+        speed = 60.0f;
+        CHECK(gauge.Angle.Get() == 40.0f);
+    }
+
+    TEST_CASE("While a widget is hidden, only whether it is shown is asked, also for what is in it") {
+        int asked = 0;
+        bool isOpen = false;
+        Screen screen;
+        Group& group = screen.Add<Group>();
+        group.IsShown = [&] { return isOpen; };
+        group.Add<Gauge>().Angle = [&] { return (float)++asked; };
+
+        screen.Update();
+        CHECK(asked == 0);
+
+        isOpen = true;
+        screen.Update();
+        CHECK(asked == 1);
+    }
+
+    TEST_CASE("A function of a widget can remove it, clear its parent and add others") {
+        int deleted = 0;
+        int asked = 0;
+        Screen screen;
+        Group& group = screen.Add<Group>();
+        group.Add<Gauge>().Angle = [&] {
+            group.Clear();
+            for (int i = 0; i < 100; i++)
+                group.Add<Tracked>(deleted);
+
+            return 10.0f;
+        };
+        group.Add<Gauge>().Angle = [&] { return (float)++asked; };
+
+        screen.Update();
+        CHECK(asked == 0);
+
+        screen.Update();
+        CHECK(deleted == 0);
+        CHECK(group.Add<Tracked>(deleted).GetName() == "Tracked100");
+    }
+
+    TEST_CASE("Once a function removes its widget or the parent, nothing in there is asked any more") {
+        int asked = 0;
+        const auto count = [&] { return (float)++asked; };
+        Screen screen;
+        Group& group = screen.Add<Group>();
+
+        SUBCASE("The parent, by a child") {
+            group.Add<Gauge>().Angle = [&] { group.Remove(); return 1.0f; };
+        }
+        SUBCASE("Itself, by IsShown") {
+            group.IsShown = [&] { group.Remove(); return true; };
+        }
+        SUBCASE("Itself, by one of two values") {
+            TwoValues& both = group.Add<TwoValues>();
+            both.First = [&] { both.Remove(); return 1.0f; };
+            both.Second = count;
+            both.Add<Gauge>().Angle = count;
+            screen.Update();
+            CHECK(asked == 0);
+            return;
+        }
+
+        group.Add<Gauge>().Angle = count;
+        screen.Update();
+        CHECK(asked == 0);
+    }
+
+    TEST_CASE("What a function removes is still there until the next update") {
+        int deleted = 0;
+        Screen screen;
+        Tracked& tracked = screen.Add<Tracked>(deleted);
+        screen.Add<Gauge>().Angle = [&] { tracked.Remove(); return 1.0f; };
+
+        screen.Update();
+        CHECK(deleted == 0);
+        screen.Update();
+        CHECK(deleted == 1);
+    }
+
+    TEST_CASE("A value that isn't listed is an error that names the type, once") {
+        ErrorLog log;
+        Screen screen;
+        screen.Add<TwoValues>();
+        screen.Add<NamedGauge>();
+        screen.Add<CopiedValue>(Live<float>(1.0f));
+        CHECK(log.Errors.empty());
+
+        screen.Add<ListsNothing>();
+        screen.Add<ListsNothing>();
+        screen.Add<ListsNoNewOne>();
+        screen.Add<ListsOnlyTheNewOne>();
+        REQUIRE(log.Errors.size() == 3);
+        CHECK(log.Errors[0].find("ListsNothing has a Live") != std::string::npos);
+        CHECK(log.Errors[1].find("ListsNoNewOne has a Live") != std::string::npos);
+        CHECK(log.Errors[2].find("ListsOnlyTheNewOne has a Live") != std::string::npos);
     }
 }
