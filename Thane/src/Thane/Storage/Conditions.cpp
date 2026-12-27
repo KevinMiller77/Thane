@@ -25,6 +25,7 @@ namespace Thane {
     LogStr( AfterQuotes, " has more after the closing quote. Put quotes around all of the text after the sign, such as '!= \"Big Joe\"'" );
     LogStr( NoQuotes,    " needs quotes around a value that begins with !, such as \"!= 20\"" );
     LogStr( Unknown,     " isn't a known variable" );
+    LogStr( NoList,      ". Files can only use what a data table with Row: KnownVariable lists, and what Dialogues::AddQuestion adds" );
     LogStr( Is,          " is " );
     LogStr( ComparedTo,  ", and can't be compared with " );
     LogStr( OnlyNumbers, ": only numbers can be greater or less" );
@@ -73,18 +74,22 @@ namespace Thane {
         return m_OneOf.empty() || std::any_of(m_OneOf.begin(), m_OneOf.end(), [](const AllOf& all) { return all.empty(); });
     }
 
-    // A known name without a value is one whose kind can't be told, so only its name is checked
-    std::vector<FileMistake> Conditions::FindMistakes(const std::map<std::string, std::optional<Variables::Value>>& valuesByKnownName) const {
+    std::string Conditions::DescribeUnknown(const std::string& name, const KnownNames& valuesByKnownName) {
         std::vector<std::string> names;
-        for (const auto& [name, value] : valuesByKnownName)
-            names.push_back(name);
+        for (const auto& [known, value] : valuesByKnownName)
+            names.push_back(known);
 
+        return name + LogStr::Unknown + (names.empty() ? LogStr::NoList : SuggestClosest(name, names));
+    }
+
+    // A known name without a value is one whose kind can't be told, so only its name is checked
+    std::vector<FileMistake> Conditions::FindMistakes(const KnownNames& valuesByKnownName) const {
         std::vector<FileMistake> mistakes;
         for (const AllOf& all : m_OneOf) {
             for (const Condition& condition : all) {
                 const auto known = valuesByKnownName.find(condition.Name);
                 if (known == valuesByKnownName.end())
-                    mistakes.push_back({ condition.Line, condition.Name + LogStr::Unknown + SuggestClosest(condition.Name, names) });
+                    mistakes.push_back({ condition.Line, DescribeUnknown(condition.Name, valuesByKnownName) });
                 else if (known->second && !IsSameKind(*known->second, condition.Value))
                     mistakes.push_back({ condition.Line, condition.Name + LogStr::Is + Variables::DescribeKind(*known->second) + LogStr::ComparedTo + Variables::DescribeKind(condition.Value) });
                 else if (AsksForOrder(condition.Op) && !IsNumber(condition.Value))

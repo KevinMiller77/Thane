@@ -25,6 +25,7 @@ namespace Thane {
         std::vector<FoundTable> Tables;
         std::vector<std::string> PathsNotRead;
         bool IsLoaded = false;
+        bool HaveMistakes = false;
 
         std::unordered_map<std::type_index, Ref<void>> RowsByType;
         std::map<std::string, std::string> StructsByRowType;
@@ -44,7 +45,10 @@ namespace Thane {
             if (entry.Header.Type != DataTable::TypeName)
                 continue;
 
-            if (const Ref<DataTable> table = std::dynamic_pointer_cast<DataTable>(AssetManager::Load(entry)))
+            const Ref<DataTable> table = std::dynamic_pointer_cast<DataTable>(AssetManager::Load(entry));
+            s_Data.HaveMistakes |= !table || table->HasMistakes();
+
+            if (table)
                 s_Data.Tables.push_back({ entry.Path, table->GetRowType(), table->GetRows() });
             else
                 s_Data.PathsNotRead.push_back(entry.Path);
@@ -179,6 +183,11 @@ namespace Thane {
 
         LoadTablesOnce();
         return HasTableOf(type);
+    }
+
+    // Then a row that nobody finds may only have been left out. False as long as no table was needed
+    bool Tables::HaveMistakes() {
+        return s_Data.HaveMistakes;
     }
 
     void Tables::Forget() {

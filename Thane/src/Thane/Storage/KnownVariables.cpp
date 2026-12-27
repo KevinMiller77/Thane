@@ -44,21 +44,29 @@ namespace Thane {
         return isListed ? &Tables::Get<KnownVariable>(name) : nullptr;
     }
 
+    // Nothing if it has another kind. Only 5 counts as 5.0, and the other way round
+    std::optional<Variables::Value> KnownVariables::ConvertToKind(const Variables::Value& value, const Variables::Value& usual) {
+        if (value.index() == usual.index())
+            return value;
+
+        const int* whole = std::get_if<int>(&value);
+        if (whole && std::holds_alternative<float>(usual))
+            return (float)*whole;
+
+        const float* number = std::get_if<float>(&value);
+        const bool hasNoFraction = number && std::trunc(*number) == *number && std::abs(*number) < s_LargestExactNumber;
+        if (hasNoFraction && std::holds_alternative<int>(usual))
+            return (int)*number;
+
+        return std::nullopt;
+    }
+
     // The default if it was never set, or if it has another kind
     Variables::Value KnownVariables::GetUsableValue(const std::string& name, const Variables::Value& usual, const Variables::Value* value) {
         if (!value)
             return usual;
-        if (value->index() == usual.index())
-            return *value;
-
-        const int* whole = std::get_if<int>(value);
-        if (whole && std::holds_alternative<float>(usual))
-            return (float)*whole;
-
-        const float* number = std::get_if<float>(value);
-        const bool hasNoFraction = number && std::trunc(*number) == *number && std::abs(*number) < s_LargestExactNumber;
-        if (hasNoFraction && std::holds_alternative<int>(usual))
-            return (int)*number;
+        if (const std::optional<Variables::Value> converted = ConvertToKind(*value, usual))
+            return *converted;
 
         if (s_ReportedNames.insert(name).second)
             LOG_ERR("[Storage] The value %s is %s, but it is listed as %s, so files read its default\n", name.c_str(), Variables::DescribeKind(*value), Variables::DescribeKind(usual));

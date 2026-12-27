@@ -261,7 +261,7 @@ TEST_SUITE("DialogueStep") {
     }
 
     TEST_CASE("A part that isn't there has its own line, and leaves nothing out") {
-        const ReadList read("- Say: Hi\n  Go: Shpo\n- Set: { A: 1 }\n  Visit: Strat\n");
+        const ReadList read("- Say: Hi\n  Go: Shpo\n- Say: Ho\n  Visit: Strat\n");
         CHECK(read.Mistakes.empty());
         CHECK(read.Steps.size() == 2);
         REQUIRE(read.WrongNames.size() == 2);

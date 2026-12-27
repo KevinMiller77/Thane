@@ -27,7 +27,9 @@ namespace Thane {
         bool AreTrue(const FindValue& findValue) const;
         bool AreAlwaysTrue() const;
 
-        std::vector<FileMistake> FindMistakes(const std::map<std::string, std::optional<Variables::Value>>& valuesByKnownName) const;
+        using KnownNames = std::map<std::string, std::optional<Variables::Value>>;
+        std::vector<FileMistake> FindMistakes(const KnownNames& valuesByKnownName) const;
+        static std::string DescribeUnknown(const std::string& name, const KnownNames& valuesByKnownName);
 
         void Save(YAML::Node& data) const;
         void Load(const YAML::Node& data);

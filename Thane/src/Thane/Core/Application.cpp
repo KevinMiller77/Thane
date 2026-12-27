@@ -20,6 +20,7 @@
 #include <Debugging/DebugVariables.h>
 #include <Debugging/FrameCapture.h>
 #include <Debugging/Instrumentor.h>
+#include <Dialogue/Dialogues.h>
 #include <Graphics/Font.h>
 #include <Graphics/Renderer.h>
 #include <Scene/ComponentTypes.h>
@@ -379,6 +380,7 @@ namespace Thane {
         Storage::Shutdown();
         m_TimedCalls.StopAll();
         Tables::Forget();
+        Dialogues::Forget();
     }
 
     void Application::Run()

@@ -9,6 +9,8 @@
 #include <Asset/AssetFile.h>
 #include <Asset/AssetManager.h>
 #include <Dialogue/Dialogue.h>
+#include <Dialogue/Dialogues.h>
+#include <Storage/KnownVariables.h>
 #include <Utils/StringOps.h>
 #include <Utils/TextYAML.h>
 
@@ -36,6 +38,10 @@ namespace Thane {
     LogStr( InDialogue,       " in the dialogue " );
     LogStr( NoDialogue,       "there is no dialogue with the ID " );
     LogStr( TalkEnds,         ", so the talk ends there" );
+    LogStr( IsQuestion,       " is a question to the game, so it can't be changed" );
+    LogStr( Is,               " is " );
+    LogStr( CantSet,          ", and can't be set to " );
+    LogStr( CantAdd,          ", and can't be added to with " );
     LogStr( NoSpeaker,        " isn't a row in the table of the speakers" );
     LogStr( SharedName,       " is already the Name of another one that remembers something, and they would share it" );
 
@@ -174,8 +180,44 @@ namespace Thane {
             m_WrongNames.push_back({ line, LogStr::NoPart + target.Part + (other ? LogStr::InDialogue + other->Path : "") + LogStr::TalkEnds + SuggestClosest(target.Part, names) });
     }
 
+    void DialogueChecker::CheckEffects(const std::vector<VariableEffect>& effects, bool isAdded) {
+        for (const VariableEffect& effect : effects) {
+            const auto known = m_KnownVariables->find(effect.Name);
+
+            std::string problem;
+            if (known == m_KnownVariables->end())
+                problem = Conditions::DescribeUnknown(effect.Name, *m_KnownVariables);
+            else if (Dialogues::IsQuestion(effect.Name))
+                problem = effect.Name + LogStr::IsQuestion;
+            else if (known->second && !KnownVariables::ConvertToKind(effect.Value, *known->second))
+                problem = effect.Name + LogStr::Is + Variables::DescribeKind(*known->second) + (isAdded ? LogStr::CantAdd : LogStr::CantSet) + Variables::DescribeKind(effect.Value);
+
+            if (!problem.empty())
+                m_WrongNames.push_back({ effect.Line, problem });
+        }
+    }
+
+    // The names are only asked for when a step uses one, because this can load every data table
+    void DialogueChecker::CheckVariables(const StepOrAnswer& checked) {
+        const bool usesVariables = FindWord(checked, Str::If) || !checked.Set.empty() || !checked.Add.empty();
+        if (!usesVariables)
+            return;
+
+        if (!std::exchange(m_HasAskedForVariables, true))
+            m_KnownVariables = Dialogues::GetKnownNames();
+        if (!m_KnownVariables)
+            return;
+
+        const std::vector<FileMistake> mistakes = checked.If.FindMistakes(*m_KnownVariables);
+        m_WrongNames.insert(m_WrongNames.end(), mistakes.begin(), mistakes.end());
+
+        CheckEffects(checked.Set, false);
+        CheckEffects(checked.Add, true);
+    }
+
     // A wrong name leaves nothing out
     void DialogueChecker::CheckNames(const StepOrAnswer& checked) {
+        CheckVariables(checked);
         if (checked.Go)
             CheckTarget(*checked.Go, GetLineOfWord(checked, Str::Go));
         if (checked.Visit)

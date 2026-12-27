@@ -1,0 +1,24 @@
+#pragma once
+
+#include <map>
+#include <optional>
+#include <string>
+
+#include <Core/ThaneInternal.h>
+#include <Scene/OwnedFunction.h>
+#include <Storage/Variables.h>
+
+namespace Thane {
+    class Talk;
+
+    class Dialogues {
+    public:
+        static void AddQuestion(const std::string& name, const OwnedFunction<Variables::Value(const Talk& talk)>& question);
+
+    THANE_INTERNAL:
+        static bool IsQuestion(const std::string& name);
+        static std::optional<std::map<std::string, std::optional<Variables::Value>>> GetKnownNames();
+
+        static void Forget();
+    };
+}

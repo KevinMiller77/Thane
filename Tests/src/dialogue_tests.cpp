@@ -2,6 +2,7 @@
 
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <Thane.h>
@@ -34,6 +35,36 @@ namespace {
         REQUIRE(log.Errors.size() == 1);
         CAPTURE(log.Errors[0]);
         CHECK(log.Errors[0].find(expected) != std::string::npos);
+    }
+
+    // A project with a list of variables. Without questions at its end
+    struct FactsFolder {
+        TempFolder Folder;
+
+        void Open(const std::string& rows) {
+            AssetTypes::RegisterEngineTypes();
+            REQUIRE(SaveFile(Folder / "assets/Facts.thebble", "Thebble: 1\nType: DataTable\nId: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23\nTypeVersion: 1\nData:\n  Row: KnownVariable\n  Rows:\n" + rows));
+            REQUIRE(AssetManager::Open(Folder.Path(), "raw"));
+        }
+
+        void Close() {
+            Dialogues::Forget();
+            AssetManager::Open(Folder / "missing", "raw");
+        }
+
+        ~FactsFolder() { Close(); }
+    };
+
+    void CheckVariables(const std::string& step, const std::string& problem) {
+        CAPTURE(step);
+        const LoadedDialogue file("  Parts:\n    Start:\n      - { Say: Hi, " + step + " }\n");
+        REQUIRE(file.Loaded);
+        CHECK(file.Loaded->GetParts()[0].Steps.size() == 1);
+        CHECK(AssetFile::Save(*file.Loaded, file.Folder / "Copy.thebble"));
+        if (problem.empty())
+            CHECK(file.Log.Errors.empty());
+        else
+            CheckOnly(file.Log, "line 9: " + problem);
     }
 }
 
@@ -204,6 +235,84 @@ TEST_SUITE("Dialogue") {
         CheckOnly(LoadedDialogue("  Speakers: Cast" + lines).Log, "line 7: Speakers needs the ID of a data table");
         CheckOnly(LoadedDialogue("  Speakers:" + lines).Log, "line 7: Speakers needs the ID of a data table");
         CheckOnly(LoadedDialogue("  RemembersLines: maybe\n  Parts: { Start: [] }\n").Log, "line 7: RemembersLines is true or false");
+    }
+
+    TEST_CASE("Variables have to be listed, and a question can only be asked") {
+        FactsFolder facts;
+        facts.Open("    Gold: { Default: 0 }\n    BestLap: { Default: 0.0 }\n    Job: { Default: Open }\n    Broken: {}\n    Listed: { Default: 1 }\n");
+
+        {
+            const ErrorLog log;
+            Dialogues::AddQuestion("LapsLeft", [](const Talk&) { return 3; });
+            Dialogues::AddQuestion("Listed", [](const Talk&) { return true; });
+            CHECK(log.Errors.empty());
+        }
+        for (const auto& [name, problem] : { std::pair("LapsLeft", "two questions with the name LapsLeft. The first one is used"), std::pair("", "needs a name and a function") }) {
+            const ErrorLog log;
+            Dialogues::AddQuestion(name, [](const Talk&) { return true; });
+            CheckOnly(log, problem);
+        }
+        {
+            const LoadedDialogue first("  Parts: { Start: [{ Say: Hi, Set: { Listed: 2 } }] }\n");
+            REQUIRE(first.Log.Errors.size() == 2);
+            CHECK(first.Log.Errors[0].find("Broken") != std::string::npos);
+            CHECK(first.Log.Errors[1].find("Listed is a variable, so it can't be a question too. Files use the variable") != std::string::npos);
+        }
+
+        const std::string known = "If: { Gold: \">= 20\", LapsLeft: 3, Broken: 1, Listed: 1 }, Set: { Gold: 5.0, BestLap: 5, Job: Done, Broken: 1, Listed: 2 }, Add: { Gold: -20, BestLap: 0.5 }";
+        CheckVariables(known, "");
+        CheckVariables("If: { Gld: 20 }", "Gld isn't a known variable. Did you mean Gold?");
+        CheckVariables("If: { Gold: many }", "Gold is a whole number, and can't be compared with a text");
+        CheckVariables("If: { Listed: true }", "Listed is a whole number, and can't be compared with true or false");
+        CheckVariables("Set: { Lapsleft: 20 }", "Lapsleft isn't a known variable. Did you mean LapsLeft?");
+        CheckVariables("Set: { LapsLeft: 20 }", "LapsLeft is a question to the game, so it can't be changed");
+        CheckVariables("Add: { LapsLeft: 1 }", "LapsLeft is a question");
+        CheckVariables("Set: { Gold: many }", "Gold is a whole number, and can't be set to a text");
+        CheckVariables("Add: { Gold: 0.5 }", "Gold is a whole number, and can't be added to with a number");
+        CheckVariables("Add: { Job: 1 }", "Job is a text, and can't be added to with a whole number");
+
+        CheckOnly(LoadedDialogue("  Parts:\n    Start:\n      - Say: Hi\n        Set:\n          Gold: 5\n          Glod: 6\n").Log, "line 12: Glod isn't a known variable");
+        CheckOnly(LoadedDialogue("  Parts:\n    Start:\n      - Answers:\n          - { Say: Hi, If: { Gld: 3 } }\n").Log, "line 10: Gld isn't a known variable");
+        CheckOnly(LoadedDialogue("  Parts:\n    Start:\n      - Answers:\n          - { Say: Hi, Add: { Gld: 3 } }\n").Log, "line 10: Gld isn't a known variable");
+    }
+
+    TEST_CASE("Without a list the error says where names come from, and with a broken one nothing false is told") {
+        FactsFolder facts;
+        facts.Open("    Gold: { Default: 0 }\n    Job:\n");
+        const LoadedDialogue file("  Parts: { Start: [{ Say: Hi, If: { Job: Open, Nobody: 3 } }] }\n");
+        CheckOnly(file.Log, "Job needs its fields");
+
+        facts.Close();
+        CheckVariables("If: { Gold: 20 }", "Gold isn't a known variable. Files can only use what a data table with Row: KnownVariable lists, and what Dialogues::AddQuestion adds");
+    }
+
+    TEST_CASE("The question of a script ends with it, and then its name is free") {
+        struct Asks : NativeScript {
+            void OnCreate() override { Dialogues::AddQuestion("LapsLeft", [this](const Talk&) { return 3; }); }
+        };
+
+        const Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
+        scene->OnPlay();
+        const auto addAsking = [&] {
+            Entity entity = scene->CreateEntity();
+            entity.AddComponent<NativeScriptComponent>().Bind<Asks>();
+            scene->OnFixedUpdateRuntime(0.1f);
+            return entity;
+        };
+
+        const ErrorLog log;
+        const Entity first = addAsking();
+        CHECK(Dialogues::IsQuestion("LapsLeft"));
+        scene->RemoveEntity(first);
+        CHECK_FALSE(Dialogues::IsQuestion("LapsLeft"));
+        CHECK_FALSE(Dialogues::GetKnownNames()->contains("LapsLeft"));
+
+        addAsking();
+        CHECK(Dialogues::IsQuestion("LapsLeft"));
+        CHECK(log.Errors.empty());
+
+        scene->OnStop();
+        Dialogues::Forget();
     }
 
     TEST_CASE("Without parts that can be read there is no dialogue") {
