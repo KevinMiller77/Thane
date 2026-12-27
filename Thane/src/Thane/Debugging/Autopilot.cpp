@@ -10,6 +10,7 @@
 
 #include <Actions/Actions.h>
 #include <Core/Application.h>
+#include <Core/AppStates.h>
 #include <Core/Input.h>
 #include <Core/Layer.h>
 #include <Debugging/DebugVariables.h>
@@ -293,7 +294,6 @@ namespace Thane {
 
         void Run(const Command& command) {
             Application* app = Application::Get();
-            Ref<Window> window = app->GetWindow();
 
             switch (command.Type) {
                 case Op::KeyDown:
@@ -348,10 +348,14 @@ namespace Thane {
                     app->InjectEvent(event);
                     break;
                 }
-                case Op::Focus:      Actions::SetFocus(command.Code == 1); break;
-                case Op::Resize:     window->SetWindowSize((uint32)command.A, (uint32)command.B); break;
-                case Op::Fullscreen: window->ToggleFullscreen(); break;
-                case Op::Maximize:   window->MaximizeWindow(); break;
+                case Op::Focus:
+                    Actions::SetFocus(command.Code == 1);
+                    if (command.Code != 1)
+                        AppStates::LetGoOfMouse();
+                    break;
+                case Op::Resize:     app->GetWindow()->SetWindowSize((uint32)command.A, (uint32)command.B); break;
+                case Op::Fullscreen: app->GetWindow()->ToggleFullscreen(); break;
+                case Op::Maximize:   app->GetWindow()->MaximizeWindow(); break;
                 case Op::Capture: {
                     if (FrameCapture::IsEnabled())
                         FrameCapture::RequestCapture();
@@ -518,6 +522,19 @@ namespace Thane {
                     s_Record.flush();
             }
         };
+    }
+
+    // Without its frames and pauses. Only what changes the window or sends an input needs an app
+    bool Autopilot::PlayAtOnce(const std::string& line) {
+        std::vector<Command> commands;
+        std::istringstream in(line);
+        if (!ParseLine(in, commands))
+            return false;
+
+        for (const Command& command : commands)
+            Run(command);
+
+        return true;
     }
 
     void Autopilot::Init() {

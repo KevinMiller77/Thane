@@ -34,6 +34,7 @@ namespace Thane {
         static void OnEvent(Event& event);
         static void OnImGuiRender();
 
+        static void LetGoOfMouse();
         static void PointAtScreens();
         static void UpdateScreens(float ts);
         static void LayOutScreens(const Vec2f& windowInRealPixels, float realPixelsPerPoint);

@@ -11,11 +11,13 @@ namespace Thane {
     class Screen;
     class Widget;
 
+    enum class MouseHeldBy { Nobody, Screens, Others };
+
     class ScreenMouse {
     public:
         explicit ScreenMouse(Screen& screen) : m_Screen(screen) {}
 
-        bool MoveTo(const std::optional<Vec2f>& place, bool isCovered);
+        bool MoveTo(const std::optional<Vec2f>& place, bool isCovered, MouseHeldBy heldBy = MouseHeldBy::Nobody);
 
         bool Press(MouseCode button);
         void Release(MouseCode button);
@@ -40,6 +42,7 @@ namespace Thane {
 
         bool IsUnderMouse(const Widget& widget) const;
         void LeaveOutOthers(std::vector<Widget*>& under) const;
+        void LeaveOutNew(const std::vector<Widget*>& before);
         void TellHovered(const std::vector<Widget*>& before);
         void MoveDragged(const std::optional<Vec2f>& place);
         void UpdateFocus();

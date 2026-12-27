@@ -36,7 +36,7 @@ namespace Thane {
     }
 
     void ScreenList::CloseThoseOf(const NativeScript& script) {
-        for (const Ref<Screen>& screen : m_Screens) {
+        for (const Ref<Screen>& screen : GetFromBack()) {
             if (screen->m_Script == &script)
                 screen->Close();
         }
@@ -111,15 +111,15 @@ namespace Thane {
     }
 
     // Compared with the last layout, which is what the player sees. True if one of these screens takes it, or something above them did
-    bool ScreenList::MoveMouse(const std::optional<Vec2f>& realPixelsFromTopLeft, bool isCovered, bool isHeld) {
+    bool ScreenList::MoveMouse(const std::optional<Vec2f>& realPixelsFromTopLeft, bool isCovered, MouseHeldBy heldBy) {
         std::optional<Vec2f> place;
         if (realPixelsFromTopLeft)
             place = Vec2f(realPixelsFromTopLeft->X / m_RealPixelsPerUIPixel, m_SizeInUIPixels.Y - realPixelsFromTopLeft->Y / m_RealPixelsPerUIPixel);
 
         for (const Ref<Screen>& screen : GetFromFront()) {
             ScreenMouse& mouse = screen->GetMouse();
-            const bool isHeldElsewhere = isHeld && !mouse.HoldsMouse();
-            isCovered |= mouse.MoveTo(place, isCovered || isHeldElsewhere);
+            const bool isHeldElsewhere = heldBy == MouseHeldBy::Screens && !mouse.HoldsMouse();
+            isCovered |= mouse.MoveTo(place, isCovered || isHeldElsewhere, heldBy);
         }
 
         return isCovered;
@@ -138,6 +138,13 @@ namespace Thane {
     void ScreenList::CancelPresses() {
         for (const Ref<Screen>& screen : GetFromFront())
             screen->GetMouse().CancelPresses();
+    }
+
+    void ScreenList::CancelPressesOf(const NativeScript& script) {
+        for (const Ref<Screen>& screen : GetFromFront()) {
+            if (screen->m_Script == &script)
+                screen->GetMouse().CancelPresses();
+        }
     }
 
     bool ScreenList::HoldsMouse() const {

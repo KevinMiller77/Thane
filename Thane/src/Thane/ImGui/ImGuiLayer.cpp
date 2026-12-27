@@ -50,6 +50,7 @@ namespace Thane{
                     event.Handle();
                 break;
 
+            case EventType::MouseMoved:
             case EventType::MouseButtonPressed:
             case EventType::MouseScrolled:
                 if (io.WantCaptureMouse)

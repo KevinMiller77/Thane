@@ -11,6 +11,7 @@
 namespace Thane {
     class NativeScript;
     class Screen;
+    enum class MouseHeldBy;
 
     class ScreenList {
     public:
@@ -30,10 +31,11 @@ namespace Thane {
         void LayOut(const Vec2f& windowInRealPixels);
         void Draw() const;
 
-        bool MoveMouse(const std::optional<Vec2f>& realPixelsFromTopLeft, bool isCovered, bool isHeld);
+        bool MoveMouse(const std::optional<Vec2f>& realPixelsFromTopLeft, bool isCovered, MouseHeldBy heldBy);
         bool PressMouse(MouseCode button);
         void ReleaseMouse(MouseCode button);
         void CancelPresses();
+        void CancelPressesOf(const NativeScript& script);
         bool HoldsMouse() const;
 
         std::vector<Ref<Screen>> GetFromBack() const;

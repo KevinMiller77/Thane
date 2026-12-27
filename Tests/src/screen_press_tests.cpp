@@ -1,9 +1,12 @@
 #include <doctest/doctest.h>
 
 #include <functional>
+#include <string>
 #include <utility>
 
 #include <Thane.h>
+#include <Debugging/Autopilot.h>
+#include <ImGui/ImGuiLayer.h>
 
 #include "app_frame.h"
 
@@ -19,11 +22,17 @@ namespace {
         int DragEnds = 0;
         bool TakesDrag = false;
         std::function<void()> WhenPressed;
+        std::function<void()> WhenLetGo;
 
     protected:
         bool CanFocus() const override { return true; }
         bool OnDrag(const Vec2f&) override { return TakesDrag; }
-        void OnDragEnd() override { DragEnds++; }
+
+        void OnDragEnd() override {
+            DragEnds++;
+            if (WhenLetGo)
+                WhenLetGo();
+        }
 
         void OnPress() override {
             Presses++;
@@ -47,13 +56,42 @@ namespace {
             Events++;
             if (TakesEvents)
                 event.Handle();
+            if (WhenPressed && event.GetEventType() == EventType::MouseButtonPressed)
+                WhenPressed();
+        }
+
+        void OnDetach() override {
+            if (WhenGone)
+                WhenGone();
         }
 
         int Events = 0;
         bool TakesEvents = false;
+        std::function<void()> WhenPressed;
+        std::function<void()> WhenGone;
     };
 
-    class HalfSecond : public SceneTransition {
+    class DebugWindows : public ImGuiLayer {
+    public:
+        void OnAttach() override {}
+        void OnDetach() override {}
+        void ShowDockSpace() override {}
+        void Begin() override {}
+        void End() override {}
+        void OnUpdate() override {}
+    };
+
+    class Shop : public NativeScript {
+    public:
+        using NativeScript::AddScreen;
+
+        std::function<void()> WhenGone;
+
+    protected:
+        void OnDestroy() override { WhenGone(); }
+    };
+
+    class HalfSecond: public SceneTransition {
     public:
         HalfSecond() { OutSeconds = InSeconds = 0.5f; }
 
@@ -181,6 +219,201 @@ TEST_SUITE("Presses on screens") {
         CHECK(game.SceneKey->Presses == 0);
     }
 
+    TEST_CASE("A menu that opens during a plain press ends that one too") {
+        Game game;
+        Game::MoveTo(10.0f, 10.0f);
+        Game::Press();
+        const Ref<Page> menu = Game::Push();
+        Game::RunFrame();
+        menu->Close();
+        Game::RunFrame();
+        Game::Release();
+        CHECK(game.SceneKey->Presses == 0);
+        CHECK(Game::Click());
+        CHECK(game.SceneKey->Presses == 1);
+    }
+
+    TEST_CASE("Closing a state, a screen or a scene ends what is held on it, while the game can still hear it") {
+        Game game;
+        const Ref<Page> page = Game::Push();
+        Key& key = page->AddKey();
+        key.TakesDrag = true;
+        std::string told;
+        key.WhenLetGo = [&] { told += "Let go "; };
+        page->WhenGone = [&] { told += "Gone "; };
+        Game::RunFrame();
+        Game::MoveTo(10.0f, 10.0f);
+        Game::Press();
+
+        SUBCASE("Popped") {
+            page->Close();
+            AppStates::ApplyChanges();
+            CHECK(told == "Let go Gone ");
+        }
+        SUBCASE("Swapped") {
+            AppStates::Swap(page, CreateRef<Page>());
+            AppStates::ApplyChanges();
+            CHECK(told == "Let go Gone ");
+        }
+        SUBCASE("Its screen") {
+            page->GetScreens().GetFromBack()[0]->Close();
+            CHECK(told == "Let go ");
+        }
+        SUBCASE("The scene") {
+            page->Close();
+            AppStates::ApplyChanges();
+            Game::Release();
+            game.SceneKey->TakesDrag = true;
+            game.SceneKey->WhenLetGo = [&] { told = "Scene"; };
+            Game::MoveTo(10.0f, 10.0f);
+            Game::Press();
+            Scenes::GetCurrent()->OnStop();
+            CHECK(told == "Scene");
+        }
+    }
+
+    TEST_CASE("What is held on the screen of a script ends before OnDestroy") {
+        Game game;
+        Entity entity = Scenes::GetCurrent()->CreateEntity();
+        entity.AddComponent<NativeScriptComponent>().Bind<Shop>();
+        Game::RunFrame();
+        std::string told;
+        Shop& shop = *entity.GetScript<Shop>();
+        shop.WhenGone = [&] { told += "Gone "; };
+        Key& key = shop.AddScreen().Add<Key>();
+        key.Place = Place::BottomRight;
+        key.Width = key.Height = 100.0f;
+        key.TakesDrag = true;
+        key.WhenLetGo = [&] { told += "Let go "; };
+        Game::RunFrame();
+
+        Game::MoveTo(950.0f, 530.0f);
+        CHECK(Game::Press());
+        Scenes::GetCurrent()->RemoveEntity(entity);
+        CHECK(told == "Let go Gone ");
+    }
+
+    TEST_CASE("In a window of another size than DesignSize a click lands where the widget is drawn") {
+        UISettings settings;
+        float edge = 0.0f;
+        SUBCASE("Smaller") {
+            settings.DesignSize = { 3840, 2160 };
+            edge = 25.0f;
+        }
+        SUBCASE("Bigger") {
+            settings.DesignSize = { 768, 432 };
+            edge = 125.0f;
+        }
+        SUBCASE("Whole steps") {
+            settings.DesignSize = { 768, 432 };
+            settings.WholeSteps = true;
+            edge = 100.0f;
+        }
+        REQUIRE(UISettings::Use(settings));
+
+        Game game;
+        CHECK(Game::Click(edge - 1.0f, edge - 1.0f));
+        CHECK_FALSE(Game::Click(edge + 1.0f, 1.0f));
+        CHECK_FALSE(Game::Click(1.0f, edge + 1.0f));
+        CHECK(game.SceneKey->Presses == 1);
+        UISettings::Use({});
+    }
+
+    TEST_CASE("Of two screens the one in front is pressed, and while one is held the other isn't hovered") {
+        Game game;
+        const Ref<Page> page = Game::Push();
+        Key& first = page->AddKey();
+        Key& second = page->AddKey();
+        bool isFirstInFront = false;
+        SUBCASE("The one that was added later") {}
+        SUBCASE("The one with the higher Layer") {
+            page->GetScreens().GetFromBack()[0]->Layer = 1;
+            isFirstInFront = true;
+        }
+        Key& front = isFirstInFront ? first : second;
+        Key& back = isFirstInFront ? second : first;
+        back.Offset = { 50.0f, 0.0f };
+        Game::RunFrame();
+        Game::Click(40.0f, 10.0f);
+        CHECK(front.Presses == 1);
+        CHECK(back.Presses == 0);
+
+        int hovers = 0;
+        back.OnHover = [&](bool) { hovers++; };
+        Game::MoveTo(10.0f, 10.0f);
+        Game::Press();
+        Game::MoveTo(60.0f, 10.0f);
+        CHECK(hovers == 0);
+        Game::Release();
+        Game::MoveTo(60.0f, 10.0f);
+        Game::RunFrame();
+        CHECK(hovers == 1);
+    }
+
+    TEST_CASE("Whoever took the press keeps the mouse, so what the game drags across a button doesn't light it up") {
+        Game game;
+        int hovers = 0;
+        game.SceneKey->OnHover = [&](bool) { hovers++; };
+        Game::MoveTo(500.0f, 10.0f);
+        CHECK_FALSE(Game::Press());
+        Game::MoveTo(10.0f, 10.0f);
+        Game::RunFrame();
+        CHECK(hovers == 0);
+
+        Game::Release();
+        CHECK(hovers == 1);
+        CHECK(game.SceneKey->Presses == 0);
+        CHECK(Game::Click());
+    }
+
+    TEST_CASE("A press on a panel or on what is off leaves that hovered, and lights nothing else up") {
+        Game game;
+        int pressed = 0, other = 0;
+        const Ref<Page> page = Game::Push();
+        Key& key = page->AddKey();
+        key.IsEnabled = false;
+        key.OnHover = [&](bool) { pressed++; };
+        SUBCASE("Off") {}
+        SUBCASE("A panel") {
+            key.IsShown = false;
+            Panel& panel = page->AddScreen().Add<Panel>();
+            panel.Width = panel.Height = 100.0f;
+            panel.Back.Color = Vec4f(1.0f);
+            panel.OnHover = [&](bool) { pressed++; };
+        }
+        Key& beside = page->AddKey();
+        beside.Offset = { 100.0f, 0.0f };
+        beside.OnHover = [&](bool) { other++; };
+        Game::RunFrame();
+
+        Game::MoveTo(10.0f, 10.0f);
+        CHECK(Game::Press());
+        Game::RunFrame();
+        Game::Release();
+        Game::RunFrame();
+        CHECK(pressed == 1);
+
+        Game::Press();
+        Game::MoveTo(60.0f, 10.0f);
+        Game::RunFrame();
+        CHECK(pressed == 2);
+        CHECK(other == 0);
+        Game::Release();
+        CHECK(other == 1);
+        CHECK(beside.Presses == 0);
+    }
+
+    TEST_CASE("A press in which a dialog of the system opens is over, though its release never comes") {
+        Game game;
+        const Ref<Page> page = Game::Push(ActionBlocks::Nothing);
+        page->WhenPressed = [] { Game::Send<WindowLostFocusEvent>(); };
+        Game::MoveTo(500.0f, 10.0f);
+        Game::Press();
+        page->WhenPressed = nullptr;
+        CHECK(Game::Click());
+        CHECK(game.SceneKey->Presses == 1);
+    }
+
     TEST_CASE("While something is held, moves of the mouse are for nobody else") {
         Game game;
         game.SceneKey->TakesDrag = true;
@@ -222,6 +455,48 @@ TEST_SUITE("Presses on screens") {
         Game::Release();
         CHECK(game.SceneKey->Presses == 0);
         CHECK(Game::Click());
+    }
+
+    TEST_CASE("A lost focus ends a drag, but not while a script plays, whose own focus counts then") {
+        Game game;
+        game.SceneKey->TakesDrag = true;
+        Game::MoveTo(10.0f, 10.0f);
+        Game::Press();
+        Input::Init();
+        Input::SetScripted(true);
+        Game::Send<WindowLostFocusEvent>();
+        CHECK(game.SceneKey->DragEnds == 0);
+
+        Autopilot::PlayAtOnce("focus lost");
+        CHECK(game.SceneKey->DragEnds == 1);
+        Input::SetScripted(false);
+
+        Game::MoveTo(10.0f, 10.0f);
+        Game::Press();
+        Game::Send<WindowLostFocusEvent>();
+        CHECK(game.SceneKey->DragEnds == 2);
+    }
+
+    TEST_CASE("Over a debug window the mouse is over none of the screens") {
+        Game game;
+        ImGuiContext* context = ImGui::CreateContext();
+        int hovers = 0;
+        game.SceneKey->OnHover = [&](bool) { hovers++; };
+        DebugWindows debug;
+        const auto move = [&](bool isOverWindow) {
+            ImGui::GetIO().WantCaptureMouse = isOverWindow;
+            MouseMovedEvent moved(Vec2f(10.0f, 10.0f));
+            debug.OnPlatformEvent(moved);
+            AppStates::OnEvent(moved);
+            Game::RunFrame();
+        };
+        move(true);
+        CHECK(hovers == 0);
+        move(false);
+        CHECK(hovers == 1);
+        move(true);
+        CHECK(hovers == 2);
+        ImGui::DestroyContext(context);
     }
 
     TEST_CASE("Opening a state in a click, and closing the one the button is on, both work") {

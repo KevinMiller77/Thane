@@ -216,6 +216,7 @@ namespace Thane {
 
 	void Scene::OnStop()
 	{
+		m_Screens.CancelPresses();
 		m_Playing = false;
 		m_IsLeft = true;
 
@@ -411,6 +412,8 @@ namespace Thane {
 	{
 		const std::vector<NativeScript*> scripts = GetRunningScripts({ entity, this });
 		m_ScriptDepth++;
+		for (const NativeScript* script : scripts)
+			m_Screens.CancelPressesOf(*script);
 
 		// The slots stay filled until the end, so scripts can still find each other in OnDestroy
 		RunScripts(scripts, [this](NativeScript& script)

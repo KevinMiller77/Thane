@@ -3,12 +3,15 @@
 #include <deque>
 #include <functional>
 #include <optional>
+#include <set>
 #include <utility>
 
 #include <Actions/Actions.h>
+#include <Core/Input.h>
 #include <Events/MouseEvent.h>
 #include <Graphics/Renderer2D.h>
 #include <Scene/Scenes.h>
+#include <UI/Screen.h>
 #include <Utils/Logging.h>
 #include <Utils/UsedNames.h>
 
@@ -22,6 +25,7 @@ namespace Thane {
         std::deque<std::function<void()>> Changes;
 
         std::optional<Vec2f> MouseInPoints;
+        std::set<MouseCode> HeldButtons;
         float RealPixelsPerPoint = 1.0f;
     };
 
@@ -70,6 +74,7 @@ namespace Thane {
         }
 
         Ref<AppState> removed = s_AppStates.FromBottom[index];
+        removed->GetScreens().CancelPresses();
         removed->RunDetach();
         Actions::RemoveGroup(state);
         s_AppStates.FromBottom.erase(s_AppStates.FromBottom.begin() + index);
@@ -83,6 +88,7 @@ namespace Thane {
             return;
         }
 
+        from->GetScreens().CancelPresses();
         from->RunDetach();
         MakeStateNameUnique(*to);
         s_AppStates.FromBottom[index] = to;
@@ -187,8 +193,11 @@ namespace Thane {
         return all;
     }
 
-    static bool IsMouseHeld(const std::vector<ScreensInOrder>& all) {
-        return std::any_of(all.begin(), all.end(), [](const ScreensInOrder& one) { return one.Screens->HoldsMouse(); });
+    static MouseHeldBy FindWhoHoldsMouse(const std::vector<ScreensInOrder>& all) {
+        if (std::any_of(all.begin(), all.end(), [](const ScreensInOrder& one) { return one.Screens->HoldsMouse(); }))
+            return MouseHeldBy::Screens;
+
+        return s_AppStates.HeldButtons.empty() ? MouseHeldBy::Nobody : MouseHeldBy::Others;
     }
 
     // Once a frame too, because a screen can change under a mouse that stands still
@@ -199,30 +208,37 @@ namespace Thane {
                 one.Screens->CancelPresses();
         }
 
+        const MouseHeldBy heldBy = FindWhoHoldsMouse(all);
         std::optional<Vec2f> mouse;
         if (s_AppStates.MouseInPoints)
             mouse = *s_AppStates.MouseInPoints * s_AppStates.RealPixelsPerPoint;
 
         bool isCovered = false;
-        const bool isHeld = IsMouseHeld(all);
         for (const ScreensInOrder& one : all)
-            isCovered = one.Screens->MoveMouse(mouse, isCovered || !one.IsReachable, isHeld);
+            isCovered = one.Screens->MoveMouse(mouse, isCovered || !one.IsReachable, heldBy);
+    }
+
+    // Another window gets the moves and the releases now
+    void AppStates::LetGoOfMouse() {
+        s_AppStates.MouseInPoints.reset();
+        s_AppStates.HeldButtons.clear();
+        for (const ScreensInOrder& one : ListScreensFromTop())
+            one.Screens->CancelPresses();
     }
 
     // While a screen holds the mouse, its moves are for nobody else. One that debug tools took is over none of the screens
     static void FollowMouse(Event& event) {
-        const std::vector<ScreensInOrder> all = ListScreensFromTop();
         if (event.GetEventType() == EventType::MouseMoved) {
-            const bool isHeld = IsMouseHeld(all);
+            const bool isHeld = FindWhoHoldsMouse(ListScreensFromTop()) == MouseHeldBy::Screens;
             s_AppStates.MouseInPoints = static_cast<MouseMovedEvent&>(event).getPos();
             if (event.IsHandled() && !isHeld)
                 s_AppStates.MouseInPoints.reset();
             if (isHeld)
                 event.Handle();
-        } else if (event.GetEventType() == EventType::WindowLostFocus) {
-            s_AppStates.MouseInPoints.reset();
-            for (const ScreensInOrder& one : all)
-                one.Screens->CancelPresses();
+        } else if (event.GetEventType() == EventType::MouseButtonReleased) {
+            s_AppStates.HeldButtons.erase(static_cast<MouseButtonReleasedEvent&>(event).GetButton());
+        } else if (event.GetEventType() == EventType::WindowLostFocus && !Input::IsScripted()) {
+            AppStates::LetGoOfMouse();
         }
     }
 
@@ -236,11 +252,13 @@ namespace Thane {
             event.Handle();
     }
 
-    // From the top down, for each state first its screens and then itself
+    // From the top down, for each state first its screens and then itself. A press is noted before, because a game can open a dialog of the system in it, which gets the release
     void AppStates::OnEvent(Event& event) {
         FollowMouse(event);
         if (event.IsInCategory(EventCategoryMouseButton))
             PointAtScreens();
+        if (event.GetEventType() == EventType::MouseButtonPressed)
+            s_AppStates.HeldButtons.insert(static_cast<MouseButtonPressedEvent&>(event).GetButton());
 
         for (const ScreensInOrder& one : ListScreensFromTop()) {
             TellScreens(one, event);

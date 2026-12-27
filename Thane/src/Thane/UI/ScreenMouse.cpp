@@ -99,13 +99,21 @@ namespace Thane {
             m_Focused = pressed->second.Pressed;
     }
 
+    // A press that no widget holds, such as one on a button that is off, leaves hovered what was, but nothing new lights up
+    void ScreenMouse::LeaveOutNew(const std::vector<Widget*>& before) {
+        std::erase_if(m_Under, [&](Widget* widget) { return std::find(before.begin(), before.end(), widget) == before.end(); });
+        m_IsTaken = std::any_of(m_Under.begin(), m_Under.end(), [](const Widget* widget) { return widget->CanFocus() || widget->KeepsMouse(); });
+    }
+
     // True if this screen takes the mouse, so that nothing below it does
-    bool ScreenMouse::MoveTo(const std::optional<Vec2f>& place, bool isCovered) {
+    bool ScreenMouse::MoveTo(const std::optional<Vec2f>& place, bool isCovered, MouseHeldBy heldBy) {
         const std::vector<Widget*> before = std::exchange(m_Under, {});
         m_Place = place;
 
         m_IsTaken = place && !isCovered && AddUnder(m_Screen, *place, m_Under);
         LeaveOutOthers(m_Under);
+        if (heldBy == MouseHeldBy::Others)
+            LeaveOutNew(before);
 
         const bool isTaken = m_IsTaken;
         TellHovered(before);
