@@ -241,6 +241,8 @@ namespace Thane {
                 s_AppStates.MouseInPoints.reset();
             if (isHeld)
                 event.Handle();
+        } else if (event.GetEventType() == EventType::MouseGone) {
+            s_AppStates.MouseInPoints.reset();
         } else if (event.GetEventType() == EventType::MouseButtonReleased) {
             s_AppStates.HeldButtons.erase(static_cast<MouseButtonReleasedEvent&>(event).GetButton());
         } else if (event.GetEventType() == EventType::WindowLostFocus && !Input::IsScripted()) {

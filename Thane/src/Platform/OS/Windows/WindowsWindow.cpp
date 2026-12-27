@@ -52,7 +52,13 @@ namespace Thane{
         return key != WindowsInput::KeyCodeByScanCode.end() ? std::optional(key->second) : std::nullopt;
     }
 
-    // While a button is held, Windows also tells us about the mouse outside the window
+    // Windows tells it once for each time it is asked, and at once if the mouse is outside already
+    static void AskWhenMouseLeaves(HWND hWnd) {
+        TRACKMOUSEEVENT whenItLeaves = { sizeof(TRACKMOUSEEVENT), TME_LEAVE, hWnd, 0 };
+        TrackMouseEvent(&whenItLeaves);
+    }
+
+    // While a button is held, Windows also tells us about the mouse outside the window. One that is let go there has left, and no move comes to say so
     static void CaptureMouse(HWND hWnd, UINT msg, WPARAM wParam) {
         constexpr WPARAM AnyButton = MK_LBUTTON | MK_RBUTTON | MK_MBUTTON | MK_XBUTTON1 | MK_XBUTTON2;
 
@@ -72,9 +78,28 @@ namespace Thane{
                     ReleaseCapture();
                 break;
 
+            case WM_CAPTURECHANGED:
+                AskWhenMouseLeaves(hWnd);
+                break;
+
             default:
                 break;
         }
+    }
+
+    static void SendMousePlace(HWND hWnd, LPARAM lParam) {
+        AskWhenMouseLeaves(hWnd);
+
+        MouseMovedEvent event(Vec2f((float)GET_X_LPARAM(lParam), (float)GET_Y_LPARAM(lParam)));
+        winRef->data.EventCallback(event);
+    }
+
+    // The place goes first, because a window that gets the focus back can be clicked without a move before it
+    static void SendMousePress(HWND hWnd, LPARAM lParam, MouseCode button) {
+        SendMousePlace(hWnd, lParam);
+
+        MouseButtonPressedEvent event(button);
+        winRef->data.EventCallback(event);
     }
 
     LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
@@ -115,23 +140,19 @@ namespace Thane{
             }
             case WM_XBUTTONDOWN: {
                 MouseCode xButton = (wParam >> 16) == 0x0001 ? MouseCode::ButtonLast : MouseCode::ButtonNext;
-                MouseButtonPressedEvent event(xButton);
-                winRef->data.EventCallback(event);
-                break; 
+                SendMousePress(hWnd, lParam, xButton);
+                break;
             }
             case WM_LBUTTONDOWN: {
-                MouseButtonPressedEvent event(MouseCode::ButtonLeft);
-                winRef->data.EventCallback(event);
+                SendMousePress(hWnd, lParam, MouseCode::ButtonLeft);
                 break;
             }
             case WM_MBUTTONDOWN: {
-                MouseButtonPressedEvent event(MouseCode::ButtonMiddle);
-                winRef->data.EventCallback(event);
+                SendMousePress(hWnd, lParam, MouseCode::ButtonMiddle);
                 break;
             }
             case WM_RBUTTONDOWN: {
-                MouseButtonPressedEvent event(MouseCode::ButtonRight);
-                winRef->data.EventCallback(event);
+                SendMousePress(hWnd, lParam, MouseCode::ButtonRight);
                 break;
             }
 
@@ -158,7 +179,15 @@ namespace Thane{
             }
             
             case WM_MOUSEMOVE: {
-                MouseMovedEvent event(Vec2f((float)GET_X_LPARAM(lParam), (float)GET_Y_LPARAM(lParam)));
+                SendMousePlace(hWnd, lParam);
+                break;
+            }
+            case WM_MOUSELEAVE: {
+                const bool isHeld = GetCapture() == hWnd;
+                if (isHeld)
+                    break;
+
+                MouseGoneEvent event;
                 winRef->data.EventCallback(event);
                 break;
             }

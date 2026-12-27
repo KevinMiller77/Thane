@@ -18,6 +18,13 @@ namespace Thane{
         EVENT_CLASS_CATEGORY(EventCategoryMouse | EventCategoryInput)
     };
 
+    class MouseGoneEvent : public Event
+    {
+    public:
+        EVENT_CLASS_TYPE(MouseGone)
+        EVENT_CLASS_CATEGORY(EventCategoryMouse | EventCategoryInput)
+    };
+
     class MouseScrolledEvent : public Event
     {
     protected:

@@ -18,7 +18,7 @@ namespace Thane{
         None = 0,
         WindowClose, WindowResize, WindowFocus, WindowLostFocus, WindowMoved,
         KeyPressed, KeyReleased, KeyHeld, KeyTyped,
-        MouseButtonPressed, MouseButtonReleased, MouseMoved, MouseScrolled,
+        MouseButtonPressed, MouseButtonReleased, MouseMoved, MouseGone, MouseScrolled,
         GamepadInput, GamepadFound, GamepadLost
     };
 

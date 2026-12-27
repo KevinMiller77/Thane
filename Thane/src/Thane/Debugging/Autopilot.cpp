@@ -45,6 +45,7 @@ namespace Thane {
         Str( down       );
         Str( up         );
         Str( move       );
+        Str( gone       );
 
         Str( tap        );
         Str( click      );
@@ -56,7 +57,7 @@ namespace Thane {
 
         enum class Op {
             Frames, Wait,
-            KeyDown, KeyUp, MouseMove, MouseDown, MouseUp, Scroll, Pad, PadFound, PadLost, Focus,
+            KeyDown, KeyUp, MouseMove, MouseGone, MouseDown, MouseUp, Scroll, Pad, PadFound, PadLost, Focus,
             Resize, Fullscreen, Maximize,
             Capture, Quit, Seed
         };
@@ -209,6 +210,10 @@ namespace Thane {
                 in >> action >> target;
                 action = ToLowercase(action);
 
+                if (word == Str::mouse && action == Str::gone) {
+                    out.push_back({ Op::MouseGone });
+                    return true;
+                }
                 if (word == Str::mouse && action == Str::move) {
                     float y = 0.0f;
                     char* end = nullptr;
@@ -325,6 +330,11 @@ namespace Thane {
                 case Op::MouseMove: {
                     Input::InjectMousePos(Vec2f(command.A, command.B));
                     MouseMovedEvent event(Vec2f(command.A, command.B));
+                    app->InjectEvent(event);
+                    break;
+                }
+                case Op::MouseGone: {
+                    MouseGoneEvent event;
                     app->InjectEvent(event);
                     break;
                 }
@@ -476,6 +486,9 @@ namespace Thane {
                         std::snprintf(line, sizeof(line), "%s %s %.9g %.9g\n", Str::mouse, Str::move, pos.X, pos.Y);
                         break;
                     }
+                    case EventType::MouseGone:
+                        std::snprintf(line, sizeof(line), "%s %s\n", Str::mouse, Str::gone);
+                        break;
                     case EventType::MouseScrolled: {
                         MouseScrolledEvent& scroll = (MouseScrolledEvent&)event;
                         std::snprintf(line, sizeof(line), "%s %.9g %.9g\n", Str::scroll, scroll.GetXOffset(), scroll.GetYOffset());

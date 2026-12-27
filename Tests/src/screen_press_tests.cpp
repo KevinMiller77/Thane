@@ -477,6 +477,24 @@ TEST_SUITE("Presses on screens") {
         CHECK(game.SceneKey->DragEnds == 2);
     }
 
+    TEST_CASE("When the mouse leaves the window nothing is hovered, but what is dragged is still held") {
+        Game game;
+        int hovers = 0;
+        game.SceneKey->OnHover = [&](bool) { hovers++; };
+        game.SceneKey->TakesDrag = true;
+        Game::MoveTo(10.0f, 10.0f);
+        Game::RunFrame();
+        CHECK(hovers == 1);
+
+        Game::Press();
+        Game::Send<MouseGoneEvent>();
+        Game::RunFrame();
+        CHECK(hovers == 2);
+        CHECK(game.SceneKey->DragEnds == 0);
+        Game::Release();
+        CHECK(game.SceneKey->DragEnds == 1);
+    }
+
     TEST_CASE("Over a debug window the mouse is over none of the screens") {
         Game game;
         ImGuiContext* context = ImGui::CreateContext();
