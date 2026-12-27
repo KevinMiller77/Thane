@@ -7,6 +7,8 @@
 #include "Path.h"
 
 namespace Thane {
+    class PathComponent;
+
     class PathMove : public EntityMove {
     public:
         static Ref<EntityMove> Create(const Entity& entity, const Path& path, const MoveAlongOptions& options, const Ref<ScriptOwner>& owner = nullptr);
@@ -38,9 +40,11 @@ namespace Thane {
         float GetSpeed() const;
 
         void BeginWayToGoal(const Vec3f& place);
+        void FindStart();
         void PlaceStart();
         Vec3f GetStop(const Vec3f& place) const;
 
+        static bool IsFlat(const PathComponent& component);
         void TakePathOf(const Entity& pathEntity);
         bool UpdatePath();
         void KeepDistance(float fromStart);
@@ -75,6 +79,7 @@ namespace Thane {
         bool m_IsFirstWay = true;
         bool m_IsWayBack = false;
 
+        bool m_HasStart = false;
         bool m_HasSetOut = false;
         bool m_IsOnPath = false;
         std::optional<Vec3f> m_LastOnPath;

@@ -64,6 +64,11 @@ namespace Thane {
         m_OnPoint = OwnedFunction<void(int)>();
     }
 
+    // While its entity has no size. A path that is one point by itself isn't
+    bool PathMove::IsFlat(const PathComponent& component) {
+        return component.GetPath().GetLength() == 0.0f && component.GetPathFromEntity().GetLength() > 0.0f;
+    }
+
     // The path of an entity can move, get larger and be replaced meanwhile. False if it is gone.
     // Its own path would run away from it, so that is only the line it was
     bool PathMove::UpdatePath() {
@@ -81,18 +86,23 @@ namespace Thane {
         if (component.GetPlacedVersion() == m_PlacedVersion)
             return true;
 
-        const bool isAnother = component.GetVersion() != m_PathVersion;
-        const float length = m_Path.GetLength(), larger = length > 0.0f ? path.GetLength() / length : 1.0f;
         m_FlatPlace.reset();
-        if (!isAnother && larger == 0.0f) {
+        if (IsFlat(component)) {
             m_FlatPlace = path.GetPoint(0.0f);
             return true;
         }
 
+        const bool isAnother = component.GetVersion() != m_PathVersion;
+        const float length = m_Path.GetLength(), larger = length > 0.0f ? path.GetLength() / length : 1.0f;
         const float fromStart = m_IsWayBack ? GetWayLength() - GetDone() : GetDone();
         TakePathOf(m_PathEntity);
         m_PlacedVersion = component.GetPlacedVersion();
-        if (isAnother) {
+        if (!m_HasStart) {
+            FindStart();
+            if (!m_Options.Seconds)
+                m_LastOnPath.reset();
+        }
+        else if (isAnother) {
             KeepDistance(fromStart);
         }
         else {
@@ -142,18 +152,29 @@ namespace Thane {
         return GetEntity().GetPlaceInWorld(*m_LastOnPath);
     }
 
-    // From here on it is carried along. The path can have moved since it was given
+    // From here on it is carried along. The path can have moved since it was given.
+    // On something without a size it begins once that has one
     void PathMove::Begin() {
-        if (m_PathEntity.HasComponent<PathComponent>())
+        if (m_PathEntity.HasComponent<PathComponent>()) {
+            if (IsFlat(m_PathEntity.GetComponent<PathComponent>()))
+                return;
+
             TakePathOf(m_PathEntity);
+        }
+
         if (m_Path.GetPoints().empty())
             return;
 
+        FindStart();
+        SetLastOnPath(GetPlaceAt(GetDistance()));
+    }
+
+    void PathMove::FindStart() {
         if (m_Options.StartsAt == Path::Nearest)
             m_Options.StartsAt = m_Path.GetClosestDistance(GetPlace());
 
         PlaceStart();
-        SetLastOnPath(GetPlaceAt(GetDistance()));
+        m_HasStart = true;
     }
 
     void PathMove::BeginWayToGoal(const Vec3f& place) {
@@ -177,8 +198,11 @@ namespace Thane {
 
     // At the end of the path as it is now. Without one it stays where it is
     void PathMove::RunToEnd() {
-        if (GetEntity().IsValid() && !UpdatePath())
+        if (GetEntity().IsValid() && !UpdatePath()) {
             m_Path = Path({ GetPlace() });
+            m_FlatPlace.reset();
+        }
+
         if (m_Options.Times != Forever)
             GoToLastWay();
 
@@ -202,7 +226,7 @@ namespace Thane {
 
     // Round a closed path it always is all of it, wherever it starts
     float PathMove::GetWayLength() const {
-        const bool isCut = m_IsFirstWay && !m_Path.IsClosed();
+        const bool isCut = m_HasStart && m_IsFirstWay && !m_Path.IsClosed();
         return m_Path.GetLength() - (isCut ? m_Options.StartsAt : 0.0f);
     }
 
@@ -362,6 +386,8 @@ namespace Thane {
             return place;
         if (m_Goal && !m_HasSetOut)
             return GetStop(place);
+        if (m_FlatPlace)
+            return *m_FlatPlace;
         if (m_Path.IsClosed())
             return m_Path.GetPoint(m_Options.StartsAt);
 

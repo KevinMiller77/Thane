@@ -154,6 +154,43 @@ TEST_SUITE("Who is carried by a path") {
         CHECK(ship.Done == 1);
     }
 
+    TEST_CASE("On a ship that has no size yet they wait, and begin once it has one") {
+        for (bool hasSeconds : { false, true }) {
+            Ship ship;
+            ship.Hull.GetComponent<TransformComponent>().Scale = {};
+            Entity sailor = ship.Add({ 1.0f, 0.0f, 0.0f });
+            MoveAlongOptions options = { .StartsAt = 1.0f, .OnDone = ship.CountDone() };
+            (hasSeconds ? options.Seconds : options.Speed) = hasSeconds ? 1.5f : 2.0f;
+            ship.Area->MoveAlong(sailor, ship.GetPath(), options);
+            ship.Run(3);
+            CHECK(ship.Done == 0);
+            CHECK(IsNear(GetPlace(sailor), { hasSeconds ? 0.0f : 1.0f, 0.0f, 0.0f }));
+
+            ship.Hull.GetComponent<TransformComponent>().Scale = { 1.0f, 1.0f, 1.0f };
+            ship.Run(1);
+            CHECK(IsNear(GetPlace(sailor), { 1.25f, 0.0f, 0.0f }));
+            ship.Run(10);
+            CHECK(ship.Done == 0);
+            ship.Run(1);
+            CHECK(ship.Done == 1);
+            CHECK(IsNear(GetPlace(sailor), { 4.0f, 0.0f, 0.0f }));
+        }
+    }
+
+    TEST_CASE("Finished while the ship has no size, they are where it is") {
+        for (int steps : { 0, 4 }) {
+            Ship ship;
+            Entity sailor = ship.Add({});
+            TimeHandle move = ship.Area->MoveAlong(sailor, ship.GetPath(), { .Speed = 2.0f, .OnDone = ship.CountDone() });
+            ship.Run(steps);
+            ship.GetHullPlace().Y = 30.0f;
+            ship.Hull.GetComponent<TransformComponent>().Scale = {};
+            move.Finish();
+            CHECK(ship.Done == 1);
+            CHECK(IsNear(GetPlace(sailor), { 0.0f, 30.0f, 0.0f }));
+        }
+    }
+
     TEST_CASE("Who gets another parent on the way, or none any more, goes on from where they are") {
         for (bool isLeaving : { false, true }) {
             Yard yard;
