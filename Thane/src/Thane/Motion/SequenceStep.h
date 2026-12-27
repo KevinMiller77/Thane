@@ -2,9 +2,12 @@
 
 #include <functional>
 #include <limits>
+#include <string>
 
 #include <Events/Listener.h>
 #include <Scene/OwnedFunction.h>
+
+#include "ValueChange.h"
 
 namespace Thane {
     class SequenceStep {
@@ -23,6 +26,7 @@ namespace Thane {
 
         virtual bool IsDone() const = 0;
         virtual double GetSecondsLeft() const = 0;
+        virtual double GetSecondsUntilDue() const { return GetSecondsLeft(); }
     };
 
     class DoStep : public SequenceStep {
@@ -105,5 +109,30 @@ namespace Thane {
         ListenTo m_Listen;
         Listener m_Listener;
         bool m_WasHeard = false;
+    };
+
+    class ChangeStep : public SequenceStep {
+    public:
+        ChangeStep(const char* name, const Ref<ValueChange>& pattern) : m_Name(name), m_Pattern(pattern), m_Target(pattern->GetTarget()) {}
+
+        const char* GetName() const override { return m_Name; }
+        bool HasLostFunction() const override { return m_Pattern->HasLostFunction(); }
+
+        void Begin(bool isFrameOver) override;
+        void Advance(double seconds, bool isFrameOver) override;
+        void FinishNow(bool hasBegun) override;
+        void LetGo() override;
+
+        bool IsDone() const override { return !m_Running || !m_Running->IsRunning(); }
+        double GetSecondsLeft() const override;
+        double GetSecondsUntilDue() const override;
+
+    private:
+        bool WarnsThatItIsGone(const ValueChange& change) const;
+
+        const char* m_Name;
+        Ref<ValueChange> m_Pattern;
+        std::string m_Target;
+        Ref<ValueChange> m_Running;
     };
 }

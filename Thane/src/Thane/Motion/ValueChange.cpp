@@ -117,9 +117,15 @@ namespace Thane {
         }
 
         if (IsRunning())
-            m_OnDone();
+            CallOnDone();
 
         LetGoOfFunctions();
+    }
+
+    // Once. When its last value finishes the sequence it is in, that calls it before the steps that follow
+    void ValueChange::CallOnDone() {
+        const OwnedFunction<void()> onDone = std::exchange(m_OnDone, OwnedFunction<void()>());
+        onDone();
     }
 
     float ValueChange::GetPart() const {

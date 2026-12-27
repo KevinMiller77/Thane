@@ -9,6 +9,10 @@
 #include "FieldChanges.h"
 
 namespace Thane {
+    LogStr( The,      "the " );
+    LogStr( Of,       " of " );
+    LogStr( NoEntity, "an entity that isn't there" );
+
     ComponentChange::ComponentChange(const Entity& entity, const AnimateOptions& options, const Ref<ScriptOwner>& owner)
         : ValueChange(options, owner), m_Entity(entity) {
         if (entity.IsValid())
@@ -37,9 +41,17 @@ namespace Thane {
         return true;
     }
 
+    bool ComponentChange::IsGone() const {
+        return m_FieldChanges.expired() || !HasComponent();
+    }
+
+    std::string ComponentChange::GetTarget() const {
+        return LogStr::The + GetComponentName() + LogStr::Of + (m_Entity.IsValid() ? m_Entity.GetName() : LogStr::NoEntity);
+    }
+
     // Asked again on the way, because what it needs can go and a mover can be added
     bool ComponentChange::CanShow() const {
-        return !m_FieldChanges.expired() && HasComponent() && !RefusesToMoveMover();
+        return !IsGone() && !RefusesToMoveMover();
     }
 
     void ComponentChange::ReportThatItCannotTurn() {

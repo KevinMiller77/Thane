@@ -151,9 +151,13 @@ namespace Thane {
         return Add(change);
     }
 
+    Sequence TimedCalls::StartSequence(const SequenceOptions& options) {
+        return StartSequence(options, {});
+    }
+
     // It has no steps yet. They are added until the next update, which begins with the first
-    Sequence TimedCalls::StartSequence(const SequenceOptions& options, const Ref<ScriptOwner>& owner, const std::optional<ScriptOwners>& functionOwners) {
-        const Ref<SequenceTask> sequence = CreateRef<SequenceTask>(options, owner, functionOwners);
+    Sequence TimedCalls::StartSequence(const SequenceOptions& options, const SequenceOwner& owner) {
+        const Ref<SequenceTask> sequence = CreateRef<SequenceTask>(options, owner);
         Add(sequence);
 
         return Sequence(sequence);

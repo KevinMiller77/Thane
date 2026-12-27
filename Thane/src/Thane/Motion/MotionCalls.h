@@ -2,6 +2,7 @@
 
 namespace Thane {
     namespace MotionCalls {
-        inline constexpr char Change[] = "Change";
+        inline constexpr char Change[]  = "Change";
+        inline constexpr char Animate[] = "Animate";
     }
 }

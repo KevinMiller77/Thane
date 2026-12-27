@@ -9,8 +9,8 @@
 namespace Thane {
     static int s_Count = 0;
 
-    SequenceTask::SequenceTask(const SequenceOptions& options, const Ref<ScriptOwner>& owner, const std::optional<ScriptOwners>& functionOwners)
-        : ListedTask(options.UsesAppTime, owner), m_FunctionOwners(functionOwners), m_Number(++s_Count) {}
+    SequenceTask::SequenceTask(const SequenceOptions& options, const SequenceOwner& owner)
+        : ListedTask(options.UsesAppTime, owner.Script), m_SequenceOwner(owner), m_Number(++s_Count) {}
 
     void SequenceTask::Add(const Ref<SequenceStep>& step) {
         m_Steps.push_back(step);
@@ -35,7 +35,7 @@ namespace Thane {
         if (frameSeconds <= 0.0f)
             return 0.0;
 
-        const double seconds = m_HasBegunStep ? std::min(m_Steps[m_Current]->GetSecondsLeft(), m_SecondsLeftOfFrame) : 0.0;
+        const double seconds = m_HasBegunStep ? std::min(m_Steps[m_Current]->GetSecondsUntilDue(), m_SecondsLeftOfFrame) : 0.0;
         return 1.0 - (m_SecondsLeftOfFrame - seconds) / frameSeconds;
     }
 
@@ -62,7 +62,7 @@ namespace Thane {
         if (step->IsDone())
             GoToNext();
         else
-            m_HasRunThisFrame = m_SecondsLeftOfFrame <= 0.0 && step->GetSecondsLeft() > 0.0;
+            m_HasRunThisFrame = m_SecondsLeftOfFrame <= 0.0 && step->GetSecondsUntilDue() > 0.0;
     }
 
     bool SequenceTask::CanRun(const SequenceStep& step) {
@@ -84,7 +84,7 @@ namespace Thane {
             return;
         }
 
-        const double seconds = std::min(step.GetSecondsLeft(), m_SecondsLeftOfFrame);
+        const double seconds = std::min(step.GetSecondsUntilDue(), m_SecondsLeftOfFrame);
         m_SecondsLeftOfFrame -= seconds;
         step.Advance(seconds, m_SecondsLeftOfFrame <= 0.0);
     }

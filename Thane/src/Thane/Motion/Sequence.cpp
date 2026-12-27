@@ -6,6 +6,7 @@
 #include <Scene/RunningScript.h>
 #include <Utils/Logging.h>
 
+#include "MotionCalls.h"
 #include "SequenceTask.h"
 
 namespace Thane {
@@ -26,17 +27,21 @@ namespace Thane {
     }
 
     // As with After, a function given to the sequence of a script belongs to that script, whoever calls
+    void Sequence::RunAsOwner(const std::function<void()>& run) const {
+        const std::optional<ScriptOwners>& owners = m_Sequence->GetSequenceOwner().OfFunctions;
+        if (!owners) {
+            run();
+            return;
+        }
+
+        const RunningScript asOwner(*owners);
+        run();
+    }
+
     template<typename Signature>
     OwnedFunction<Signature> Sequence::Own(const std::function<Signature>& function, const char* step) const {
         OwnedFunction<Signature> owned;
-        if (const std::optional<ScriptOwners>& owners = m_Sequence->GetFunctionOwners()) {
-            const RunningScript asOwner(*owners);
-            owned = function;
-        }
-        else {
-            owned = function;
-        }
-
+        RunAsOwner([&] { owned = function; });
         if (!owned)
             LOG_ERR("[Motion] The function of %s can't be called, so the sequence goes on without this step. Either there is none, or the script that gave it is gone\n", step);
 
@@ -84,5 +89,35 @@ namespace Thane {
             m_Sequence->Add(CreateRef<UntilEventStep>(listen));
 
         return *this;
+    }
+
+    // Made here and not at its turn, because now it is known whose function OnDone is
+    Sequence& Sequence::AddChange(const char* step, bool usesAppTime, const std::function<Ref<ValueChange>()>& make) {
+        if (!CanAdd(step))
+            return *this;
+
+        if (usesAppTime)
+            LOG_ERR("[Motion] %s in a sequence is given UsesAppTime, but a step has the time of its sequence. Give it to StartSequence\n", step);
+
+        Ref<ValueChange> change;
+        RunAsOwner([&] { change = make(); });
+        if (change)
+            m_Sequence->Add(CreateRef<ChangeStep>(step, change));
+
+        return *this;
+    }
+
+    Sequence& Sequence::Animate(const std::function<void(float)>& function, const AnimateOptions& options) {
+        if (!CanAdd(MotionCalls::Animate))
+            return *this;
+
+        const OwnedFunction<void(float)> owned = Own(function, MotionCalls::Animate);
+        if (!owned)
+            return *this;
+
+        return AddChange(MotionCalls::Animate, options.UsesAppTime, [&]() -> Ref<ValueChange> {
+            const std::optional<AnimateOptions> checked = ValueChange::CheckOptions(options, MotionCalls::Animate);
+            return checked ? CreateRef<AnimatedFunction>(owned, *checked, nullptr) : nullptr;
+        });
     }
 }

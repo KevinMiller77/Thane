@@ -1,6 +1,7 @@
 #include "Layer.h"
 
 #include <Core/ThaneCommon.h>
+#include <Motion/SequenceTask.h>
 #include <Scene/RunningScript.h>
 #include <Utils/Logging.h>
 
@@ -72,7 +73,7 @@ namespace Thane {
     // The functions of its steps belong to no script either, although they are given later
     Sequence Layer::StartSequence(const SequenceOptions& options) {
         Sequence sequence;
-        StartOwn(Str::StartSequence, [&](TimedCalls& calls) { return sequence = calls.StartSequence(options, nullptr, ScriptOwners()); });
+        StartOwn(Str::StartSequence, [&](TimedCalls& calls) { return sequence = calls.StartSequence(options, SequenceOwner { .OfFunctions = ScriptOwners() }); });
 
         return sequence;
     }

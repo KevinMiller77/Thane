@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <optional>
+#include <string>
 
 #include <Scene/OwnedFunction.h>
 
@@ -51,17 +52,26 @@ namespace Thane {
 
         bool IsDue() const override { return !m_HasRunThisFrame && m_SecondsPassed >= 0.0; }
         double GetPartOfFrame(float frameSeconds) const override;
+
+        virtual Ref<ValueChange> Copy() const = 0;
+        virtual bool CanStart() const { return true; }
+        virtual bool IsGone() const { return false; }
+        virtual std::string GetTarget() const { return {}; }
+        virtual bool HasLostFunction() const { return false; }
+
+        void AddTime(float seconds) override;
         void RunWhenDue() override;
         void LetGoOfFunctions() override { m_OnDone = OwnedFunction<void()>(); }
 
     THANE_INTERNAL:
+        double GetSecondsUntilDue() const { return m_HasBegun ? GetSecondsLeft() : -m_SecondsPassed; }
         void BeginWithoutDelay();
+        void CallOnDone();
 
     protected:
         virtual bool Begin() { return true; }
         virtual void Show(float part) = 0;
 
-        void AddTime(float seconds) override;
         void RunToEnd() override;
 
     private:
@@ -88,6 +98,9 @@ namespace Thane {
     public:
         AnimatedFunction(const OwnedFunction<void(float)>& function, const AnimateOptions& options, const Ref<ScriptOwner>& owner)
             : ValueChange(options, owner), m_Function(function) {}
+
+        Ref<ValueChange> Copy() const override { return CreateRef<AnimatedFunction>(*this); }
+        bool HasLostFunction() const override { return !m_Function; }
 
         void EndIfFunctionIsGone() override;
         void LetGoOfFunctions() override;

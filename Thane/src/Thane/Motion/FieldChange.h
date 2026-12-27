@@ -53,7 +53,10 @@ namespace Thane {
 
         const Entity& GetEntity() const { return m_Entity; }
 
-        bool CanStart() const;
+        bool CanStart() const override;
+        bool IsGone() const override;
+        std::string GetTarget() const override;
+
         virtual bool HasSameField(const ComponentChange& other) const = 0;
         virtual bool ChangesTransform() const = 0;
 
@@ -82,6 +85,8 @@ namespace Thane {
     public:
         FieldChange(const Entity& entity, T Component::* field, const T& to, const ChangeOptions<T>& options, const AnimateOptions& timing, const Ref<ScriptOwner>& owner)
             : ComponentChange(entity, timing, owner), m_Field(field), m_GivenFrom(options.From), m_TakesShortestTurn(options.ShortestTurn), m_From(to), m_To(to) {}
+
+        Ref<ValueChange> Copy() const override { return CreateRef<FieldChange>(*this); }
 
         bool HasSameField(const ComponentChange& other) const override {
             const auto* same = dynamic_cast<const FieldChange*>(&other);
@@ -139,15 +144,28 @@ namespace Thane {
     };
 
     template<typename Component, typename T>
-    TimeHandle TimedCalls::Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options, const Ref<ScriptOwner>& owner) {
+    Ref<ComponentChange> MakeFieldChange(const Entity& entity, T Component::* field, const T& to, const ChangeOptions<T>& options, const Ref<ScriptOwner>& owner = nullptr) {
         static_assert(Changeable<T>, "Change needs an int, a float, a Vec2f, Vec3f or Vec4f, or a type with +, - and * float. For anything else there is Animate");
 
         if constexpr (Changeable<T>) {
             if (options.ShortestTurn && !Turnable<T>)
                 ComponentChange::ReportThatItCannotTurn();
 
-            const std::optional<AnimateOptions> timing = ValueChange::CheckOptions(options.GetTiming(), MotionCalls::Change);
-            return timing ? Start(CreateRef<FieldChange<Component, T>>(entity, field, to, options, *timing, owner)) : TimeHandle();
+            if (const std::optional<AnimateOptions> timing = ValueChange::CheckOptions(options.GetTiming(), MotionCalls::Change))
+                return CreateRef<FieldChange<Component, T>>(entity, field, to, options, *timing, owner);
         }
+
+        return nullptr;
+    }
+
+    template<typename Component, typename T>
+    TimeHandle TimedCalls::Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options, const Ref<ScriptOwner>& owner) {
+        const Ref<ComponentChange> change = MakeFieldChange(entity, field, to, options, owner);
+        return change ? Start(change) : TimeHandle();
+    }
+
+    template<typename Component, typename T>
+    Sequence& Sequence::Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options) {
+        return AddChange(MotionCalls::Change, options.UsesAppTime, [&] { return MakeFieldChange(entity, field, to, options); });
     }
 }

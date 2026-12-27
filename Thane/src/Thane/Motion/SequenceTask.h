@@ -12,14 +12,19 @@
 #include "SequenceStep.h"
 
 namespace Thane {
+    struct SequenceOwner {
+        Ref<ScriptOwner> Script;
+        std::optional<ScriptOwners> OfFunctions;
+    };
+
     class SequenceTask : public ListedTask {
     public:
-        SequenceTask(const SequenceOptions& options, const Ref<ScriptOwner>& owner, const std::optional<ScriptOwners>& functionOwners);
+        SequenceTask(const SequenceOptions& options, const SequenceOwner& owner);
 
         void Add(const Ref<SequenceStep>& step);
 
         int GetStep() const { return IsRunning() ? (int)m_Current + 1 : 0; }
-        const std::optional<ScriptOwners>& GetFunctionOwners() const { return m_FunctionOwners; }
+        const SequenceOwner& GetSequenceOwner() const { return m_SequenceOwner; }
 
         float GetProgress() const override;
         float GetSecondsLeft() const override;
@@ -38,7 +43,7 @@ namespace Thane {
         void RunStep(SequenceStep& step);
         void GoToNext();
 
-        std::optional<ScriptOwners> m_FunctionOwners;
+        SequenceOwner m_SequenceOwner;
         std::vector<Ref<SequenceStep>> m_Steps;
         size_t m_StepCount = 0;
 

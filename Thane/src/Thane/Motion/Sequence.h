@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <type_traits>
 
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
@@ -8,8 +9,10 @@
 #include <Scene/OwnedFunction.h>
 
 #include "TimeHandle.h"
+#include "ValueChange.h"
 
 namespace Thane {
+    class Entity;
     class SequenceTask;
 
     struct SequenceOptions {
@@ -31,6 +34,10 @@ namespace Thane {
             });
         }
 
+        template<typename Component, typename T>
+        Sequence& Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options);
+        Sequence& Animate(const std::function<void(float)>& function, const AnimateOptions& options);
+
         int GetStep() const;
 
     THANE_INTERNAL:
@@ -40,7 +47,10 @@ namespace Thane {
         using ListenTo = std::function<Listener(const std::function<void()>&)>;
 
         Sequence& AddUntilEvent(const ListenTo& listen);
+        Sequence& AddChange(const char* step, bool usesAppTime, const std::function<Ref<ValueChange>()>& make);
+
         bool CanAdd(const char* step) const;
+        void RunAsOwner(const std::function<void()>& run) const;
 
         template<typename Signature>
         OwnedFunction<Signature> Own(const std::function<Signature>& function, const char* step) const;

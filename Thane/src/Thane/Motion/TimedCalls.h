@@ -16,6 +16,7 @@
 namespace Thane {
     class ComponentChange;
     class Entity;
+    struct SequenceOwner;
 
     struct AfterOptions {
         bool UsesAppTime = false;
@@ -72,7 +73,8 @@ namespace Thane {
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options, const Ref<ScriptOwner>& owner = nullptr);
-        Sequence StartSequence(const SequenceOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr, const std::optional<ScriptOwners>& functionOwners = std::nullopt);
+        Sequence StartSequence(const SequenceOptions& options = {});
+        Sequence StartSequence(const SequenceOptions& options, const SequenceOwner& owner);
         void StopAll();
 
         size_t CountRunningTimers(const Ref<ScriptOwner>& owner) const;
