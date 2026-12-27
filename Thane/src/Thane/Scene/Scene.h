@@ -66,7 +66,6 @@ namespace Thane{
         // Scripts and sounds added while playing start on the next update
         void OnPlay();
 
-        void SetPaused(bool isPaused);
         bool IsPaused() const { return m_IsPaused; }
         double GetSecondsPlayed() const { return m_SecondsPlayed; }
 
@@ -108,6 +107,7 @@ namespace Thane{
         void RemovePostEffect(const Ref<Material>& effect);
 
     THANE_INTERNAL:
+        void SetPaused(bool isPaused);
         float GetFixedAlpha() const;
         const Ref<FieldAnimations>& GetFieldAnimations() const { return m_FieldAnimations; }
         EntityMoves& GetEntityMoves() { return *m_EntityMoves; }
