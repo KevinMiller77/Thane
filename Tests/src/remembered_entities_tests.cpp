@@ -964,15 +964,39 @@ TEST_SUITE("Remembered entities") {
         key.SetParent(chest);
         CHECK(log.Warnings.empty());
 
-        Entity ring = Scenes::GetCurrent()->CreateEntity("Ring");
-        ring.AddComponent<Unregistered>();
-        ring.SetParent(key);
+        for (Entity parent : { chest, key }) {
+            Entity ring = Scenes::GetCurrent()->CreateEntity(parent == chest ? "ChestRing" : "KeyRing"), stone = Scenes::GetCurrent()->CreateEntity(parent == chest ? "ChestStone" : "KeyStone");
+            for (Entity part : { ring, stone }) {
+                part.AddComponent<Door>();
+                part.AddComponent<TextComponent>("Shiny");
+                part.AddComponent<Unregistered>();
+                part.GetComponent<TransformComponent>().Translation.X = 2.0f;
+            }
+            ring.SetParent(parent);
+            stone.SetParent(ring);
+        }
+
         Game::LeaveAndReturn();
-        for (const char* name : { "Chest", Str::Key }) {
+        for (const char* name : { "Chest", Str::Key, "ChestRing", "ChestStone", "KeyRing", "KeyStone" }) {
+            CAPTURE(name);
             CHECK_FALSE(Game::Find(name).HasComponent<Door>());
             CHECK(Game::Find(name).HasComponent<TextComponent>());
         }
 
+        for (const char* name : { "ChestRing", "ChestStone", "KeyRing", "KeyStone" })
+            CHECK(Game::Find(name).GetComponent<TransformComponent>().Translation.X == (std::string(name).find("Key") == 0 ? 2.0f : 0.0f));
+        CHECK(log.Warnings.empty());
+    }
+
+    TEST_CASE("Without Keep and Forget, a part of something that was made warns about what isn't registered") {
+        WarningLog log;
+        Game game;
+        Entity chest = Scenes::GetCurrent()->CreateEntity("Chest"), ring = Scenes::GetCurrent()->CreateEntity("Ring");
+        chest.AddComponent<PersistentComponent>();
+        ring.AddComponent<Unregistered>();
+        ring.SetParent(chest);
+
+        Game::LeaveAndReturn();
         REQUIRE(log.Warnings.size() == 1);
         CHECK(log.Warnings[0].find("Ring") != std::string::npos);
     }

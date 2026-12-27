@@ -762,13 +762,17 @@ namespace Thane {
         return changes;
     }
 
+    // That of its parent if it has none
+    const PersistentComponent& RememberedEntities::FindRule(Entity entity) const {
+        return (IsRemembered(entity) ? entity : FindKeptParent(entity)).GetComponent<PersistentComponent>();
+    }
+
     // It goes back into a parent that is kept, unless it comes along without it. Without one, it is where it stood in the world
     YAML::Node RememberedEntities::SaveWhole(Entity entity) const {
         EntityFilter filter;
         filter.KeepsChild = [this](Entity child) { return IsRemembered(child) ? IsStoredInParent(child) : !WasMovedFromItsParent(child); };
-        filter.KeepsComponent = [](Entity part, const ComponentType& type) {
-            return IsOutsideKeepAndForget(type) || !part.HasComponent<PersistentComponent>() || part.GetComponent<PersistentComponent>().Keeps(type.Name);
-        };
+        filter.KeepsComponent = [this](Entity part, const ComponentType& type) { return IsOutsideKeepAndForget(type) || FindRule(part).Keeps(type.Name); };
+        filter.FindRule = [this](Entity part) -> const PersistentComponent& { return FindRule(part); };
 
         YAML::Node saved = SceneSerializer::SaveEntity(entity, &filter);
         YAML::Node transform = saved[Str::Components][Str::Transform];

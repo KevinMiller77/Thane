@@ -18,6 +18,7 @@ namespace Thane {
     struct EntityFilter {
         std::function<bool(Entity)> KeepsChild;
         std::function<bool(Entity, const ComponentType&)> KeepsComponent;
+        std::function<const PersistentComponent&(Entity)> FindRule;
     };
 
     class SceneSerializer {

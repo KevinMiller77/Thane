@@ -131,8 +131,12 @@ namespace Thane {
         }
         saved[Str::Components] = components;
 
-        if (!filter || !entity.HasComponent<PersistentComponent>())
+        if (!filter) {
             WarnAboutUnregistered(entity);
+        } else if (!entity.HasComponent<PersistentComponent>()) {
+            if (const PersistentComponent& rule = filter->FindRule(entity); rule.KeepsUnlisted())
+                WarnAboutUnregistered(entity, &rule);
+        }
 
         if (entity.HasComponent<ChildrenComponent>()) {
             for (Entity child : entity.GetComponent<ChildrenComponent>().Children) {

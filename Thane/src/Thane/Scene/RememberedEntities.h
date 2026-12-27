@@ -137,6 +137,7 @@ namespace Thane {
         static ComponentData SaveComponents(Entity entity, const PersistentComponent& rule);
         bool WasRemoved(const ComponentType& type, const Remembered& remembered, const PersistentComponent& rule) const;
         YAML::Node FindChanges(const Remembered& remembered, const PersistentComponent& rule) const;
+        const PersistentComponent& FindRule(Entity entity) const;
         YAML::Node SaveWhole(Entity entity) const;
 
         void GiveBackNames(const std::vector<Remembered*>& built) const;
