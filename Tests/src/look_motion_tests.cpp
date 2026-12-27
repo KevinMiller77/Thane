@@ -22,6 +22,10 @@ namespace {
         using Widget::GetLook;
     };
 
+    struct Icon : Picture {
+        using Widget::GetLook;
+    };
+
     Look MakeTagLook(float seconds) {
         Look look;
         look.Back.Color = s_Black;
@@ -82,6 +86,74 @@ TEST_SUITE("Looks over time") {
         page.RunFrame(2.0f);
         CHECK(page.Shown.GetColor() == s_White);
         CHECK(page.Text.GetLook().TextSize == 30.0f);
+    }
+
+    TEST_CASE("Text that only one of two looks has a color and a size for goes over as well, there and back") {
+        Look look = MakeTagLook(1.0f);
+        look.TextColor = std::nullopt;
+        look.TextSize = std::nullopt;
+        look.Disabled.TextColor = s_Black;
+        look.Disabled.TextSize = 64.0f;
+        Page page(look);
+        REQUIRE(page.Text.GetLook().TextColor == s_White);
+        REQUIRE(page.Text.GetLook().TextSize == 32.0f);
+
+        page.TurnOff();
+        CHECK(page.Text.GetLook().TextColor == s_White);
+        page.RunFrame(0.25f);
+        CHECK(page.Text.GetLook().TextColor == Vec4f(0.75f, 0.75f, 0.75f, 1.0f));
+        CHECK(page.Text.GetLook().TextSize == 40.0f);
+        page.RunFrame(1.0f);
+        CHECK(page.Text.GetLook().TextColor == s_Black);
+
+        page.Shown.IsEnabled = true;
+        page.RunFrame(0.0f);
+        CHECK(page.Text.GetLook().TextColor == s_Black);
+        page.RunFrame(0.25f);
+        CHECK(page.Text.GetLook().TextColor == Vec4f(0.25f, 0.25f, 0.25f, 1.0f));
+        CHECK(page.Text.GetLook().TextSize == 56.0f);
+    }
+
+    TEST_CASE("Text that is off already follows the button around it") {
+        Page page;
+        page.Text.IsEnabled = false;
+        page.RunFrame(0.0f);
+        page.RunFrame(2.0f);
+
+        page.TurnOff();
+        page.RunFrame(0.25f);
+        CHECK(page.Text.GetLook().TextColor == Vec4f(0.25f, 0.25f, 0.25f, 1.0f));
+    }
+
+    TEST_CASE("A part takes the time and the ease that its look doesn't have from the widget around it") {
+        Look look = MakeTagLook(1.0f);
+        look.Ease = Ease::InQuad;
+        Look part;
+        part.Fill.Color = s_White;
+        part.Disabled.Fill.Color = s_Black;
+
+        float seconds = 0.5f, shown = 0.75f;
+        SUBCASE("Neither") {}
+        SUBCASE("Its own ease") {
+            part.Ease = Ease::Linear;
+            shown = 0.5f;
+        }
+        SUBCASE("Its own time") {
+            part.ChangeSeconds = 2.0f;
+            seconds = 1.0f;
+        }
+        SUBCASE("At once") {
+            part.ChangeSeconds = 0.0f;
+            shown = 0.0f;
+        }
+
+        Page page(look);
+        page.Window.Style.Get()->SetLook("Icon", part);
+        const Icon& icon = page.Shown.Add<Icon>();
+        page.RunFrame(0.0f);
+        page.TurnOff();
+        page.RunFrame(seconds);
+        CHECK(icon.GetLook().Fill.Color == Vec4f(shown, shown, shown, 1.0f));
     }
 
     TEST_CASE("Back in the middle it turns around from the color that is seen") {
