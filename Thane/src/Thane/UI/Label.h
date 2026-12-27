@@ -15,6 +15,12 @@
 #include "Widget.h"
 
 namespace Thane {
+    struct Typewriter {
+        float LettersPerSecond = 0.0f;
+
+        Fields( LettersPerSecond );
+    };
+
     class Label : public Widget {
     public:
         Live<Thane::Text> Text;
@@ -32,9 +38,16 @@ namespace Thane {
         TextOverflow Overflow = TextOverflow::Grow;
         float MinSize = 0.0f;
 
+        Thane::Typewriter Typewriter;
+        OwnedFunction<void(char32_t)> OnLetter;
+        OwnedFunction<void()> OnTyped;
+
         Label(const Live<Thane::Text>& text = {}) : Text(text) {}
 
-        Fields( Text, Font, Size, Color, Align, RichText, PromptSize, Wraps, MaxLines, Overflow, MinSize );
+        Fields( Text, Font, Size, Color, Align, RichText, PromptSize, Wraps, MaxLines, Overflow, MinSize, Typewriter );
+
+        bool IsTyping() const;
+        void ShowAll();
 
     protected:
         Vec2f GetContentSize(const Vec2f& room) const override;
@@ -47,6 +60,7 @@ namespace Thane {
 
     private:
         bool LetsTextLookAroundWin() const override { return true; }
+        void UpdateInTime(float seconds) override;
 
         struct KeptLayout {
             TextParams Params;
@@ -61,6 +75,22 @@ namespace Thane {
             bool operator==(const Prompt& other) const = default;
         };
 
+        struct Typing {
+            std::optional<Thane::Text> Words;
+            std::string Language;
+
+            size_t Shown = 0;
+            float Seconds = 0.0f;
+            bool IsDone = false;
+            bool HasToTell = false;
+            bool IsPlaced = false;
+        };
+
+        bool IsNewText() const;
+        void StartTyping();
+        void ShowRest();
+        bool ShowNext(const TextLayout& layout);
+
         const TextLayout& FindLayout(const Vec2f& room) const;
         float FindHeightLimit(float room) const;
         TextParams GetParams(const Vec2f& room) const;
@@ -70,6 +100,7 @@ namespace Thane {
         void ForgetOldLayouts() const;
 
         Vec2f m_Room;
+        Typing m_Typing;
 
         mutable uint64_t m_CheckedIn = 0;
         mutable std::vector<KeptLayout> m_Kept;

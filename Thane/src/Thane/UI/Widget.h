@@ -145,6 +145,7 @@ namespace Thane {
         };
 
         virtual void UpdateParts() {}
+        virtual void UpdateInTime(float seconds) {}
         virtual const AABB2D* FindCut(const Widget& child) const { return nullptr; }
         virtual bool LetsTextLookAroundWin() const { return false; }
 
@@ -256,6 +257,7 @@ namespace Thane {
         float m_RealPixelsPerUIPixel = 1.0f;
 
         friend class HeldKey;
+        friend class Label;
         friend class List;
         friend class Screen;
         friend class ScreenFocus;

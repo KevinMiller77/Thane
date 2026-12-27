@@ -153,6 +153,8 @@ namespace Thane {
             m_UpdateListedValues(*this);
         if (m_Screen)
             OnUpdate(seconds);
+        if (m_Screen)
+            UpdateInTime(seconds);
         m_NeedsParts = false;
         if (m_Screen)
             UpdateParts();

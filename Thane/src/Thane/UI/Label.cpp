@@ -22,15 +22,85 @@ namespace Thane {
         return { std::max(children.X, text.X), std::max(children.Y, text.Y) };
     }
 
+    // A new text begins here too, or one that the game sets after the update would be seen whole for a frame
     void Label::PlaceChildren(const AABB2D& box) {
         m_Room = box.GetSize();
+        StartTyping();
+        m_Typing.IsPlaced = true;
         Widget::PlaceChildren(box);
+    }
+
+    bool Label::IsNewText() const { return !m_Typing.Words || !Text.Get().HasOnlyOtherNumbers(*m_Typing.Words); }
+
+    bool Label::IsTyping() const {
+        const bool isOn = Typewriter.LettersPerSecond > 0.0f && Text.Get() != Thane::Text();
+        return isOn && (IsNewText() || (!m_Typing.IsDone && m_Typing.Language == Languages::GetCurrent().Code));
+    }
+
+    void Label::ShowAll() {
+        StartTyping();
+        ShowRest();
+    }
+
+    void Label::ShowRest() {
+        m_Typing.HasToTell |= !m_Typing.IsDone;
+        m_Typing.IsDone = true;
+    }
+
+    // From the beginning for another text. The same one in another language was read already, so all of it is shown
+    void Label::StartTyping() {
+        const std::string& language = Languages::GetCurrent().Code;
+        if (IsNewText()) {
+            const bool isTyped = Typewriter.LettersPerSecond > 0.0f && Text.Get() != Thane::Text();
+            m_Typing = { .IsDone = !isTyped };
+        } else if (m_Typing.Language != language) {
+            ShowRest();
+        }
+
+        m_Typing.Words = Text.Get();
+        m_Typing.Language = language;
+    }
+
+    // False if there is no other letter, or it isn't time for it yet
+    bool Label::ShowNext(const TextLayout& layout) {
+        const bool isAtEnd = m_Typing.Shown >= layout.Letters.size();
+        const TypedLetter next = isAtEnd ? TypedLetter { .Wait = layout.WaitAtEnd } : layout.Letters[m_Typing.Shown];
+        const float needed = next.Wait + (isAtEnd ? 0.0f : 1.0f / (next.Speed * Typewriter.LettersPerSecond));
+        if (m_Typing.Seconds < needed)
+            return false;
+
+        m_Typing.Seconds -= needed;
+        if (isAtEnd) {
+            ShowRest();
+            return false;
+        }
+
+        m_Typing.Shown++;
+        OnLetter(next.Letter);
+
+        return true;
+    }
+
+    // It begins once it was laid out, because only then it is known which letters are shown. What it tells may remove it or change its text
+    void Label::UpdateInTime(float seconds) {
+        StartTyping();
+        if (!(Typewriter.LettersPerSecond > 0.0f))
+            ShowRest();
+
+        if (!m_Typing.IsDone && m_Typing.IsPlaced) {
+            const TextLayout layout = GetLayout();
+            m_Typing.Seconds += seconds;
+            while (m_Screen && !m_Typing.IsDone && !IsNewText() && ShowNext(layout)) {}
+        }
+
+        if (m_Screen && !IsNewText() && std::exchange(m_Typing.HasToTell, false))
+            OnTyped();
     }
 
     // Laid out in the exact room and only moved to whole pixels, or the words could break elsewhere than when they were measured
     void Label::OnDraw(const AABB2D& box) {
         const TextLayout& layout = GetLayout();
-        Renderer2D::DrawString(layout, { box.Min.X, box.Max.Y - layout.Bounds.Max.Y, 0.0f });
+        Renderer2D::DrawString(layout, { box.Min.X, box.Max.Y - layout.Bounds.Max.Y, 0.0f }, -1, Vec3f(), m_Typing.IsDone ? AllLetters : m_Typing.Shown);
     }
 
     Ref<Thane::Font> Label::FindFont() const {
