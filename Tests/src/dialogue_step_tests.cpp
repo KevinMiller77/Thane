@@ -74,7 +74,7 @@ TEST_SUITE("DialogueStep") {
     }
 
     TEST_CASE("It is saved as it was written") {
-        for (const char* step : { "{By: Smith, Say: Come in.}", "{Say: {ID: Welcome, Text: Come in.}}", "{Say: \"\"}", "{Say: \"~\"}", "{Say: \"!Go\"}", "{Say: \"{Gold}: a, b\"}", "{By: \"Null\", Say: Hi}",
+        for (const char* step : { "{By: Smith, Say: Come in., Notes: {Code: 007, Mood: Angry}}","{Say: {ID: Welcome, Text: Come in.}}", "{Say: \"\"}", "{Say: \"~\"}", "{Say: \"!Go\"}", "{Say: \"{Gold}: a, b\"}", "{By: \"Null\", Say: Hi}",
                                   "{Say: \"Team #1\"}", "{Say: \"[a\"}", "{Say: \"One\\nTwo: 2\"}", "{Say: \"Who?\"}" })
             CheckIsKept(step);
     }
@@ -88,6 +88,9 @@ TEST_SUITE("DialogueStep") {
         CheckIsLeftOut("{ Say: }", "Say has no value");
         CheckIsLeftOut("{ Say: [a] }", "a text is its words");
         CheckIsLeftOut("{ By: [a], Say: Hi }", "By needs a word");
+        CheckIsLeftOut("{ Say: Hi, Notes: Angry }", "Notes are a map of words");
+        CheckIsLeftOut("{ Say: Hi, Notes: { Mood: [a] } }", "Notes are a map of words");
+        CheckIsLeftOut("{ Say: Hi, Notes: { Mood: A, Mood: B } }", "Mood is in it twice");
     }
 
     TEST_CASE("A mistake inside the words of a text is found too") {

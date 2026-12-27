@@ -585,6 +585,12 @@ TEST_SUITE("ProjectCheck") {
         CHECK(camp.Check() == 0);
     }
 
+    TEST_CASE("Notes of a dialogue with the names Points and Tag aren't a shape") {
+        Camp camp;
+        camp.Add("Smith.thebble", "Dialogue", s_TreeID, "  Parts:\n    Start:\n      - { Say: Hi, Notes: { Points: 5, Tag: Boss } }\n");
+        CHECK(camp.Check() == 0);
+    }
+
     TEST_CASE("Texts with the IDs Points and Tag aren't a shape") {
         Camp camp;
         camp.Add("Menu.thebble", "TextTable", s_TreeID, "  Texts:\n    Points: { en: Points }\n    Tag: { en: Tag }\n");

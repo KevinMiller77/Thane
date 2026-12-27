@@ -10,6 +10,7 @@
 #include <Asset/TileMap.h>
 #include <Asset/TileSet.h>
 #include <Audio/Sound.h>
+#include <Dialogue/Dialogue.h>
 #include <Graphics/Material.h>
 #include <Graphics/Mesh.h>
 #include <Prompts/PromptSet.h>
@@ -43,5 +44,6 @@ namespace Thane {
 
         Register<TextTable>();
         Register<DataTable>();
+        Register<Dialogue>();
     }
 }

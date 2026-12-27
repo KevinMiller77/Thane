@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -17,6 +18,8 @@ namespace Thane {
         int Line = 0;
         std::vector<UsedWord> UsedWords;
         std::optional<FileMistake> Mistake;
+
+        std::map<std::string, std::string> Notes;
     };
 
     struct DialogueStep : StepOrAnswer {

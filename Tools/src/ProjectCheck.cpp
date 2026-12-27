@@ -18,6 +18,7 @@
 #include <Asset/TextureAsset.h>
 #include <Asset/TileSet.h>
 #include <Core/ThaneCommon.h>
+#include <Dialogue/Dialogue.h>
 #include <Graphics/Image.h>
 #include <Graphics/Material.h>
 #include <Prompts/InputPrompts.h>
@@ -367,7 +368,7 @@ namespace Thane {
                 LOG_ERR("[Check] %s needs an asset that is missing, with the ID %s\n", asset.Path.c_str(), link.ToString().c_str());
         }
 
-        const bool canHoldShapes = asset.Header.Type != DataTable::TypeName;
+        const bool canHoldShapes = asset.Header.Type != DataTable::TypeName && asset.Header.Type != Dialogue::TypeName;
         std::set<std::string> tags;
         if (canHoldShapes)
             FindShapeTags(data, tags);

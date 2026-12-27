@@ -12,6 +12,8 @@ namespace Thane {
             step.Say->Save(words);
             saved[Str::Say] = words;
         }
+        if (!step.Notes.empty())
+            saved[Str::Notes] = step.Notes;
 
         return saved;
     }

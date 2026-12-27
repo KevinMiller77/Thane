@@ -10,7 +10,7 @@
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_StepWords = { Str::By, Str::Say };
+    static const std::vector<std::string> s_StepWords = { Str::By, Str::Say, Str::Notes };
     static const std::vector<std::string> s_TextWords = { Str::ID, Str::Text, Str::Values };
 
     LogStr( NoMap,       "it isn't a map such as { Say: Hello }" );
@@ -20,6 +20,7 @@ namespace Thane {
     LogStr( NoValue,     " has no value" );
     LogStr( NoQuotes,    " needs quotes around words that begin with ! or {" );
     LogStr( NoWord,      " needs a word" );
+    LogStr( WrongNotes,  "Notes are a map of words, such as { Mood: Angry }" );
 
     static YAML::RepresentationException MakeMistake(const YAML::Node& where, const std::string& problem) {
         return YAML::RepresentationException(where.Mark(), problem);
@@ -67,9 +68,28 @@ namespace Thane {
         return words;
     }
 
+    std::map<std::string, std::string> ReadNotes(const YAML::Node& saved) {
+        if (!saved.IsMap())
+            throw MakeMistake(saved, LogStr::WrongNotes);
+
+        std::map<std::string, std::string> notes;
+        for (const auto& entry : saved) {
+            const std::string name = ReadText(entry.first);
+            if (name.empty() || !entry.second.IsScalar() || HasOwnTag(entry.first) || HasOwnTag(entry.second))
+                throw MakeMistake(entry.first, LogStr::WrongNotes);
+            if (!notes.insert({ name, ReadText(entry.second) }).second)
+                throw MakeMistake(entry.first, name + LogStr::Twice);
+        }
+
+        return notes;
+    }
+
     static void ReadShared(StepOrAnswer& read, const YAML::Node& saved) {
         for (const auto& entry : saved)
             read.UsedWords.push_back({ ReadText(entry.first), GetLineInFile(entry.first) });
+
+        if (saved[Str::Notes])
+            read.Notes = ReadNotes(saved[Str::Notes]);
     }
 
     static void ReadStep(DialogueStep& step, const YAML::Node& saved) {

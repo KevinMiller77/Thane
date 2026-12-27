@@ -1,0 +1,88 @@
+#include "Dialogue.h"
+
+#include <map>
+
+#include <yaml-cpp/yaml.h>
+
+#include <Utils/TextYAML.h>
+
+#include "DialogueChecker.h"
+#include "DialogueReader.h"
+#include "DialogueWords.h"
+#include "DialogueWriter.h"
+
+namespace Thane {
+    LogStr( NoData,  "the Data of a dialogue must be a map with Parts in it" );
+    LogStr( NoParts, "Parts must be a map from names to their steps" );
+    LogStr( NoSteps, " needs a list of steps, each with a - in front of it" );
+
+    std::string Dialogue::FindSaveProblem() const {
+        return m_Mistakes.DescribeSaveProblem();
+    }
+
+    void Dialogue::Serialize(YAML::Node& data) const {
+        if (!m_Notes.empty())
+            data[Str::Notes] = m_Notes;
+
+        YAML::Node parts(YAML::NodeType::Map);
+        for (const Part& part : m_Parts)
+            parts.force_insert(part.Name, WriteSteps(part.Steps));
+
+        data[Str::Parts] = parts;
+    }
+
+    void Dialogue::LoadNotes(const YAML::Node& data) {
+        const YAML::Node notes = FindFirstWithValue(data, Str::Notes);
+        try {
+            if (!IsMissing(notes))
+                m_Notes = ReadNotes(notes);
+        } catch (const YAML::Exception& error) {
+            m_Mistakes.Log({ error.mark.line + 1, error.msg });
+        }
+    }
+
+    // One that isn't a list doesn't hide another one with the same name below it
+    void Dialogue::LoadParts(const YAML::Node& parts) {
+        DialogueChecker checker;
+        std::map<std::string, int> linesByName;
+        for (const auto& entry : parts) {
+            const std::string name = ReadText(entry.first);
+            const auto first = linesByName.find(name);
+
+            if (name.empty()) {
+                m_Mistakes.LogNoID(entry.first);
+            } else if (first != linesByName.end()) {
+                m_Mistakes.LogTwice(entry.first, name, first->second);
+            } else if (!entry.second.IsSequence()) {
+                m_Mistakes.Log(entry.first, name + LogStr::NoSteps);
+            } else {
+                linesByName[name] = GetLineInFile(entry.first);
+
+                std::vector<DialogueStep> steps = ReadSteps(entry.second);
+                checker.LeaveOutMistakes(steps);
+                m_Parts.push_back({ name, steps });
+            }
+        }
+
+        for (const FileMistake& mistake : checker.GetMistakes())
+            m_Mistakes.Log(mistake);
+    }
+
+    bool Dialogue::Deserialize(const YAML::Node& data, uint32_t version) {
+        if (IsMissing(data))
+            return true;
+        if (!data.IsMap())
+            throw YAML::RepresentationException(data.Mark(), LogStr::NoData);
+
+        const YAML::Node parts = FindFirstWithValue(data, Str::Parts);
+        if (!IsMissing(parts) && !parts.IsMap())
+            throw YAML::RepresentationException(parts.Mark(), LogStr::NoParts);
+
+        m_Mistakes.LogWrongKeys(data, { Str::Notes, Str::Parts });
+
+        LoadNotes(data);
+        LoadParts(parts);
+
+        return true;
+    }
+}
