@@ -10,10 +10,10 @@
 #include <Core/ThaneInternal.h>
 #include <Utils/UsedNames.h>
 
-#include "Widget.h"
+#include "Panel.h"
 
 namespace Thane {
-    class Screen : public Widget {
+    class Screen : public Panel {
     public:
         Screen();
         ~Screen() override;
@@ -40,6 +40,7 @@ namespace Thane {
 
     THANE_INTERNAL:
         void Update();
+        void LayOut(const Vec2f& sizeInUIPixels);
 
     private:
         static Widget* FindWidget(const Widget& parent, const std::string& name);

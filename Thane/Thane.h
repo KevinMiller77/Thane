@@ -86,7 +86,10 @@
 #include <Prompts/PromptSet.h>
 
 #include <UI/Live.h>
+#include <UI/Panel.h>
+#include <UI/Place.h>
 #include <UI/Screen.h>
+#include <UI/Size.h>
 #include <UI/UISettings.h>
 #include <UI/Widget.h>
 

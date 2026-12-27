@@ -1,6 +1,8 @@
 #pragma once
 
+#include <array>
 #include <concepts>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -8,16 +10,30 @@
 #include <vector>
 
 #include <Core/Ref.h>
+#include <Math/AABB2D.h>
 #include <Utils/Fields.h>
 #include <Utils/TypeName.h>
 
 #include "Live.h"
+#include "Place.h"
+#include "Size.h"
 
 namespace Thane {
     class Screen;
 
     class Widget {
     public:
+        Size Width = Size::Content();
+        Size Height = Size::Content();
+
+        float MinWidth = 0.0f;
+        float MaxWidth = std::numeric_limits<float>::infinity();
+        float MinHeight = 0.0f;
+        float MaxHeight = std::numeric_limits<float>::infinity();
+
+        Thane::Place Place = Thane::Place::TopLeft;
+        Vec2f Offset;
+
         Live<bool> IsShown = true;
 
         Widget() = default;
@@ -40,6 +56,28 @@ namespace Thane {
 
         const std::string& SetName(const std::string& name);
         const std::string& GetName() const { return m_Name; }
+
+        const AABB2D& GetBox() const { return m_Box; }
+
+    protected:
+        static constexpr int X = 0;
+        static constexpr int Y = 1;
+
+        virtual Vec2f GetContentSize(const Vec2f& room) const;
+        virtual void PlaceChildren(const AABB2D& box);
+
+        virtual Size GetWantedSize(int axis) const { return axis == X ? Width : Height; }
+        virtual bool HasRoomToFill(int axis) const { return m_HasGivenSize[axis]; }
+
+        std::vector<Widget*> GetShownChildren() const;
+        Size GetUsableSize(const Widget& child, int axis) const;
+        Vec2f MeasureChild(const Widget& child, const Vec2f& room) const;
+        void PlaceChild(Widget& child, const AABB2D& box);
+
+        static float GetSmallest(const Widget& widget, int axis) { return axis == X ? widget.MinWidth : widget.MinHeight; }
+        static float GetLargest(const Widget& widget, int axis) { return axis == X ? widget.MaxWidth : widget.MaxHeight; }
+
+        const Widget* GetParent() const { return m_Parent; }
 
     private:
         template<typename T>
@@ -102,6 +140,9 @@ namespace Thane {
         void DeleteRemoved();
 
         void UpdateValues();
+        void TellGivenSizes(const Widget& child) const;
+        Vec2f FindSize(const Vec2f& room) const;
+        float LimitSize(int axis, float size) const;
 
         std::string m_Name;
         std::string_view m_TypeName;
@@ -111,6 +152,9 @@ namespace Thane {
         Screen* m_Screen = nullptr;
         std::vector<Scope<Widget>> m_Children;
         bool m_IsRemoved = false;
+
+        mutable std::array<bool, 2> m_HasGivenSize = { true, true };
+        AABB2D m_Box;
 
         friend class Screen;
     };

@@ -119,4 +119,74 @@ namespace Thane {
                 m_Children[i]->UpdateValues();
         }
     }
+
+    std::vector<Widget*> Widget::GetShownChildren() const {
+        std::vector<Widget*> shown;
+        for (const Scope<Widget>& child : m_Children) {
+            if (!child->m_IsRemoved && child->IsShown.Get())
+                shown.push_back(child.get());
+        }
+
+        return shown;
+    }
+
+    // Without room to fill, a child is as big as its content
+    Size Widget::GetUsableSize(const Widget& child, int axis) const {
+        const Size wanted = child.GetWantedSize(axis);
+        return wanted.Kind == SizeKind::Fill && !HasRoomToFill(axis) ? Size::Content() : wanted;
+    }
+
+    void Widget::TellGivenSizes(const Widget& child) const {
+        for (int axis : { X, Y })
+            child.m_HasGivenSize[axis] = GetUsableSize(child, axis).Kind != SizeKind::Content;
+    }
+
+    Vec2f Widget::MeasureChild(const Widget& child, const Vec2f& room) const {
+        TellGivenSizes(child);
+        return child.FindSize(room);
+    }
+
+    float Widget::LimitSize(int axis, float size) const {
+        return std::max({ std::min(size, GetLargest(*this, axis)), GetSmallest(*this, axis), 0.0f });
+    }
+
+    Vec2f Widget::FindSize(const Vec2f& room) const {
+        Vec2f size;
+        for (int axis : { X, Y }) {
+            const Size wanted = GetWantedSize(axis);
+            size[axis] = LimitSize(axis, wanted.Kind == SizeKind::Pixels ? wanted.Amount : room[axis]);
+        }
+
+        if (m_HasGivenSize[X] && m_HasGivenSize[Y])
+            return size;
+
+        const Vec2f content = GetContentSize(size);
+        for (int axis : { X, Y }) {
+            if (!m_HasGivenSize[axis])
+                size[axis] = LimitSize(axis, content[axis]);
+        }
+
+        return size;
+    }
+
+    Vec2f Widget::GetContentSize(const Vec2f& room) const {
+        Vec2f content;
+        for (const Widget* child : GetShownChildren()) {
+            const Vec2f size = MeasureChild(*child, room);
+            content = { std::max(content.X, size.X), std::max(content.Y, size.Y) };
+        }
+
+        return content;
+    }
+
+    void Widget::PlaceChildren(const AABB2D& box) {
+        for (Widget* child : GetShownChildren())
+            PlaceChild(*child, PlaceInBox(box, MeasureChild(*child, box.Max - box.Min), child->Place));
+    }
+
+    void Widget::PlaceChild(Widget& child, const AABB2D& box) {
+        TellGivenSizes(child);
+        child.m_Box = box.GetMoved(child.Offset);
+        child.PlaceChildren(child.m_Box);
+    }
 }

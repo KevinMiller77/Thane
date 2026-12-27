@@ -1,0 +1,166 @@
+#include <doctest/doctest.h>
+
+#include "widget_box.h"
+
+using namespace Thane;
+
+namespace {
+    const Vec2f s_Window = { 1000.0f, 500.0f };
+
+    class Wrapped : public Widget {
+    protected:
+        Vec2f GetContentSize(const Vec2f& room) const override {
+            const float width = std::min(room.X, 120.0f);
+            return { width, 120.0f / width * 10.0f };
+        }
+    };
+}
+
+TEST_SUITE("Panel") {
+    TEST_CASE("Each of the nine places, with the bottom left as zero") {
+        const std::pair<Place, Vec2f> places[] = {
+            { Place::TopLeft,    { 0.0f, 400.0f } }, { Place::Top,    { 400.0f, 400.0f } }, { Place::TopRight,    { 800.0f, 400.0f } },
+            { Place::Left,       { 0.0f, 200.0f } }, { Place::Center, { 400.0f, 200.0f } }, { Place::Right,       { 800.0f, 200.0f } },
+            { Place::BottomLeft, { 0.0f, 0.0f } },   { Place::Bottom, { 400.0f, 0.0f } },   { Place::BottomRight, { 800.0f, 0.0f } }
+        };
+
+        for (const auto& [place, corner] : places) {
+            Screen screen;
+            Block& block = screen.Add<Block>(Vec2f(200.0f, 100.0f));
+            block.Place = place;
+            screen.LayOut(s_Window);
+            CheckBox(block, corner.X, corner.Y, 200.0f, 100.0f);
+        }
+    }
+
+    TEST_CASE("Offset moves a widget with all that is in it, and nobody else") {
+        Screen screen;
+        Panel& moved = screen.Add<Panel>();
+        Block& inside = moved.Add<Block>(Vec2f(50.0f, 50.0f));
+        Block& other = screen.Add<Block>(Vec2f(50.0f, 50.0f));
+
+        moved.Offset = { 10.0f, -20.0f };
+        screen.LayOut(s_Window);
+        CheckBox(moved, 10.0f, 430.0f, 50.0f, 50.0f);
+        CheckBox(inside, 10.0f, 430.0f, 50.0f, 50.0f);
+        CheckBox(other, 0.0f, 450.0f, 50.0f, 50.0f);
+    }
+
+    TEST_CASE("The three sizes in a panel with a size of its own") {
+        Screen screen;
+        Panel& panel = screen.Add<Panel>();
+        panel.Width = 400.0f;
+        panel.Height = Size::Fill();
+        panel.Padding = { 20.0f, 10.0f };
+
+        Block& content = panel.Add<Block>(Vec2f(30.0f, 40.0f));
+        Block& number = panel.Add<Block>(Vec2f(30.0f, 40.0f));
+        number.Width = 100.0f;
+        number.Height = 200.0f;
+        Block& fill = panel.Add<Block>(Vec2f(30.0f, 40.0f));
+        fill.Width = Size::Fill();
+        fill.Height = Size::Fill(2.0f);
+
+        screen.LayOut(s_Window);
+        CheckBox(panel, 0.0f, 0.0f, 400.0f, 500.0f);
+        CheckBox(content, 20.0f, 450.0f, 30.0f, 40.0f);
+        CheckBox(number, 20.0f, 290.0f, 100.0f, 200.0f);
+        CheckBox(fill, 20.0f, 10.0f, 360.0f, 480.0f);
+
+        number.Width = -5.0f;
+        screen.LayOut(s_Window);
+        CheckBox(number, 20.0f, 290.0f, 0.0f, 200.0f);
+    }
+
+    TEST_CASE("A panel is as big as its largest children and its padding") {
+        Screen screen;
+        Panel& panel = screen.Add<Panel>();
+        panel.Padding = { 20.0f, 10.0f };
+        panel.Add<Block>(Vec2f(100.0f, 40.0f));
+        panel.Add<Block>(Vec2f(30.0f, 60.0f)).Offset = { 500.0f, 0.0f };
+
+        Panel& empty = screen.Add<Panel>();
+        empty.Padding = 8.0f;
+
+        screen.LayOut(s_Window);
+        CheckBox(panel, 0.0f, 420.0f, 140.0f, 80.0f);
+        CheckBox(empty, 0.0f, 484.0f, 16.0f, 16.0f);
+    }
+
+    TEST_CASE("The height comes from the width it gets") {
+        Screen screen;
+        Wrapped& wide = screen.Add<Wrapped>();
+        Wrapped& narrow = screen.Add<Wrapped>();
+        narrow.Width = 60.0f;
+        Panel& panel = screen.Add<Panel>();
+        panel.MaxWidth = 50.0f;
+        panel.Padding = 10.0f;
+        Wrapped& inside = panel.Add<Wrapped>();
+
+        screen.LayOut(s_Window);
+        CheckBox(wide, 0.0f, 490.0f, 120.0f, 10.0f);
+        CheckBox(narrow, 0.0f, 480.0f, 60.0f, 20.0f);
+        CheckBox(inside, 10.0f, 450.0f, 30.0f, 40.0f);
+    }
+
+    TEST_CASE("The smallest and largest size count for each kind of size, and the smallest wins") {
+        for (Size size : { Size::Content(), Size(300.0f), Size::Fill() }) {
+            Screen screen;
+            Block& block = screen.Add<Block>(Vec2f(300.0f, 300.0f));
+            block.Width = size;
+            block.Height = size;
+
+            block.MaxWidth = 200.0f;
+            block.MaxHeight = 150.0f;
+            screen.LayOut(s_Window);
+            CheckBox(block, 0.0f, 350.0f, 200.0f, 150.0f);
+
+            block.MinWidth = 250.0f;
+            block.MinHeight = 600.0f;
+            screen.LayOut(s_Window);
+            CheckBox(block, 0.0f, -100.0f, 250.0f, 600.0f);
+        }
+    }
+
+    TEST_CASE("A child that is bigger than its parent sticks out on the sides away from its place") {
+        Screen screen;
+        Panel& panel = screen.Add<Panel>();
+        panel.Width = 100.0f;
+        panel.Height = 100.0f;
+        panel.Place = Place::BottomLeft;
+
+        Block& corner = panel.Add<Block>(Vec2f(300.0f, 100.0f));
+        Block& center = panel.Add<Block>(Vec2f(300.0f, 100.0f));
+        center.Place = Place::Center;
+
+        screen.LayOut(s_Window);
+        CheckBox(panel, 0.0f, 0.0f, 100.0f, 100.0f);
+        CheckBox(corner, 0.0f, 0.0f, 300.0f, 100.0f);
+        CheckBox(center, -100.0f, 0.0f, 300.0f, 100.0f);
+    }
+
+    TEST_CASE("A hidden widget takes no room") {
+        Screen screen;
+        Panel& panel = screen.Add<Panel>();
+        panel.Add<Block>(Vec2f(100.0f, 100.0f)).IsShown = false;
+        panel.Add<Block>(Vec2f(20.0f, 20.0f));
+
+        screen.LayOut(s_Window);
+        CheckBox(panel, 0.0f, 480.0f, 20.0f, 20.0f);
+    }
+
+    TEST_CASE("A new size of the window counts at the next layout, and Offset moves the whole screen") {
+        Screen screen;
+        screen.Padding = 10.0f;
+        Block& block = screen.Add<Block>(Vec2f(20.0f, 20.0f));
+        block.Place = Place::TopRight;
+
+        screen.LayOut(s_Window);
+        CheckBox(block, 970.0f, 470.0f, 20.0f, 20.0f);
+
+        screen.Offset = { 0.0f, 50.0f };
+        screen.LayOut({ 200.0f, 100.0f });
+        CheckBox(screen, 0.0f, 50.0f, 200.0f, 100.0f);
+        CheckBox(block, 170.0f, 120.0f, 20.0f, 20.0f);
+    }
+}
