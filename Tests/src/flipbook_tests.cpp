@@ -26,6 +26,7 @@ namespace {
 
     Str( Blade     );
     Str( Feet      );
+    Str( Head      );
     Str( Colliders );
 
     struct Project {
@@ -241,6 +242,33 @@ TEST_SUITE("Flipbook") {
 
         sprite->ClearColliders();
         CHECK(ShapesOn(book, 0) == "Blade 7 Feet 1 ");
+    }
+
+    TEST_CASE("Shapes of a frame and those for all are cleared on their own, and those of the sprite stay") {
+        Ref<Sprite> sprite = CreateRef<Sprite>();
+        sprite->AddCollider(Dot(Str::Head, 5.0f));
+
+        Flipbook book;
+        book.AddFrame(sprite);
+        book.AddFrame(sprite);
+        book.AddCollider(0, Dot(Str::Blade, 6.0f));
+        book.AddCollider(1, Dot(Str::Blade, 7.0f));
+        book.AddColliderToAll(Dot(Str::Feet, 1.0f));
+        CHECK(ShapesOn(book, 0) == "Blade 6 Head 5 Feet 1 ");
+
+        book.ClearColliders(0);
+        CHECK(ShapesOn(book, 0) == "Head 5 Feet 1 ");
+        CHECK(ShapesOn(book, 1) == "Blade 7 Head 5 Feet 1 ");
+
+        book.ClearCollidersOfAll();
+        CHECK(ShapesOn(book, 0) == "Head 5 ");
+        CHECK(ShapesOn(book, 1) == "Blade 7 Head 5 ");
+        CHECK(book.GetSprite(0) == sprite);
+
+        ErrorLog errors;
+        book.ClearColliders(2);
+        REQUIRE(errors.Errors.size() == 1);
+        CHECK(errors.Errors[0].find("frame 2 has no shapes to clear") != std::string::npos);
     }
 
     TEST_CASE("A frame with shapes shows its sprite as it is, also after a change") {

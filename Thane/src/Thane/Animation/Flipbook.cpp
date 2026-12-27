@@ -182,6 +182,24 @@ namespace Thane {
         MarkDirty();
     }
 
+    // Only the frame's own. Those of its Sprite and those for all are still there
+    void Flipbook::ClearColliders(uint32_t frame) {
+        if (frame >= m_Frames.size()) {
+            LOG_ERR("[Flipbook] %s has %zu frames, counted from 0, so frame %u has no shapes to clear\n", GetCodeNameOrID().c_str(), m_Frames.size(), frame);
+            return;
+        }
+
+        m_Frames[frame].Colliders.clear();
+        m_ShownFrames.clear();
+        MarkDirty();
+    }
+
+    void Flipbook::ClearCollidersOfAll() {
+        m_CollidersOfAll.clear();
+        m_ShownFrames.clear();
+        MarkDirty();
+    }
+
     // For its pictures and tiles. A frame made from a Sprite keeps its own
     void Flipbook::SetPivot(const Vec2f& pivot) {
         m_Pivot = pivot;

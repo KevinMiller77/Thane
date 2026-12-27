@@ -48,6 +48,8 @@ namespace Thane {
 
         void AddCollider(uint32_t frame, const Collider2D& collider);
         void AddColliderToAll(const Collider2D& collider);
+        void ClearColliders(uint32_t frame);
+        void ClearCollidersOfAll();
 
         void SetPivot(const Vec2f& pivot);
         void SetPixelsPerUnit(float pixels);
