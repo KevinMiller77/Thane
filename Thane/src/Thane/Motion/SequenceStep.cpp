@@ -233,7 +233,7 @@ namespace Thane {
     void TogetherStep::NoteEndedMeanwhile() {
         for (Member& member : m_Members) {
             if (member.Ended == End::NotYet && member.HasBegun && member.Step->HasEnded())
-                member.Ended = member.Step->GetSecondsUntilDue() > 0.0 ? End::AtUnknownTime : End::InTime;
+                member.Ended = member.Step->EndsFrame() || member.Step->GetSecondsUntilDue() > 0.0 ? End::AtUnknownTime : End::InTime;
         }
     }
 

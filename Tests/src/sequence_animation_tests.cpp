@@ -279,11 +279,12 @@ TEST_SUITE("Animations in a sequence") {
         for (End end : { End::Event, End::OtherAnimation, End::EntityGone }) {
             for (bool isInStep : { true, false }) {
                 for (bool isOfState : { false, true }) {
-                    for (float beside : { 0.0f, 0.25f, 0.5f }) {
+                    for (auto [beside, isNested] : { std::pair(0.0f, false), std::pair(0.25f, false), std::pair(0.5f, false), std::pair(0.25f, true), std::pair(0.5f, true) }) {
                         CAPTURE(end);
                         CAPTURE(isInStep);
                         CAPTURE(isOfState);
                         CAPTURE(beside);
+                        CAPTURE(isNested);
                         Game game;
                         Scene& town = *Scenes::GetCurrent();
                         Entity street = town.CreateEntity("Street"), tower = town.CreateEntity("Tower");
@@ -301,7 +302,9 @@ TEST_SUITE("Animations in a sequence") {
                         };
                         bool isDone = false;
                         Sequence intro = isOfState ? menu->Start() : town.StartSequence();
-                        if (beside > 0.0f)
+                        if (isNested)
+                            intro.Together([&](Sequence& all) { all.Together([&](Sequence& inner) { addStep(inner); inner.Wait(0.25f); }).Wait(beside); });
+                        else if (beside > 0.0f)
                             intro.Together([&](Sequence& all) { addStep(all); all.Wait(beside); });
                         else
                             addStep(intro);

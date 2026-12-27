@@ -256,11 +256,14 @@ TEST_SUITE("Flipbook") {
         book.AddColliderToAll(Dot(Str::Feet, 1.0f));
         CHECK(ShapesOn(book, 0) == "Blade 6 Head 5 Feet 1 ");
 
+        const uint32_t version = book.GetVersion();
         book.ClearColliders(0);
+        CHECK(book.GetVersion() == version + 1);
         CHECK(ShapesOn(book, 0) == "Head 5 Feet 1 ");
         CHECK(ShapesOn(book, 1) == "Blade 7 Head 5 Feet 1 ");
 
         book.ClearCollidersOfAll();
+        CHECK(book.GetVersion() == version + 2);
         CHECK(ShapesOn(book, 0) == "Head 5 ");
         CHECK(ShapesOn(book, 1) == "Blade 7 Head 5 ");
         CHECK(book.GetSprite(0) == sprite);

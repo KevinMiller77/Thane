@@ -16,6 +16,8 @@ namespace {
     Str( Cave );
     Str( Lake );
 
+    struct BellRang {};
+
     class Guide : public NativeScript {
     public:
         Sequence Start(const SequenceOptions& options = {}) { return StartSequence(options); }
@@ -317,6 +319,32 @@ TEST_SUITE("Talk in a sequence") {
         }
 
         CHECK_FALSE(intro.IsRunning());
+    }
+
+    TEST_CASE("In a Together inside another, what ends at an unknown time leaves nothing of that frame to what follows") {
+        for (bool isNested : { false, true }) {
+            CAPTURE(isNested);
+            Game game;
+            const auto addSteps = [](Sequence& all) { all.UntilEvent<BellRang>().Talk(Make(Say("Hi"))); };
+            game.Start()
+                .Together([&](Sequence& all) {
+                    if (isNested)
+                        all.Together(addSteps);
+                    else
+                        addSteps(all);
+                    all.Wait(0.25f);
+                })
+                .Wait(0.5f)
+                .Do(game.Note("b"));
+            CHECK(game.RunFrame(0.125f) == "start Hi ");
+
+            Scenes::GetCurrent()->After(0.5f, [&] { game.Box.Last.Stop(); });
+            game.Box.Heard.clear();
+            RunAppFrame(1.0f, 1.0f, 1, [](float) { Events::Send(BellRang()); });
+            CHECK(game.Box.Heard.find("b") == std::string::npos);
+            CHECK(game.RunFrame().find("b") == std::string::npos);
+            CHECK(game.RunFrame().find("b") != std::string::npos);
+        }
     }
 
     TEST_CASE("With Repeat it comes again in each round") {
