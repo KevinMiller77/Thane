@@ -681,6 +681,169 @@ TEST_SUITE("Remembered entities") {
         }
     }
 
+    TEST_CASE("A part that gets a component of its own has what the rule of its parent leaves out, also if it gets it only now and then") {
+        for (bool isOnEntry : { false, true }) {
+            CAPTURE(isOnEntry);
+            s_AddMore = [](Scene& scene) {
+                Entity chest = scene.CreateEntity("Chest"), lid = scene.CreateEntity("Lid");
+                chest.AddComponent<PersistentComponent>().Keep<Gift>();
+                lid.AddComponent<Door>();
+                lid.AddComponent<Gift>();
+                lid.SetParent(chest);
+            };
+
+            bool joins = true;
+            const auto join = [&] {
+                if (joins && Scenes::GetCurrentName() == Str::Temple)
+                    Game::Find("Lid").AddComponent<PersistentComponent>();
+            };
+            Listener joining = Events::Listen<SceneEntered>([&](const SceneEntered&) {
+                if (isOnEntry)
+                    join();
+            });
+            const auto visit = [&] {
+                Game::LeaveAndReturn();
+                if (!isOnEntry)
+                    join();
+                Scenes::GetCurrent()->OnUpdateRuntime(0.0f);
+            };
+
+            Game game;
+            visit();
+            Game::Find("Lid").GetComponent<Door>().IsOpen = true;
+            Game::Find("Lid").GetComponent<Gift>().IsGiven = true;
+            visit();
+            CHECK(Game::Find("Lid").GetComponent<Door>().IsOpen);
+
+            joins = false;
+            visit();
+            CHECK_FALSE(Game::Find("Lid").GetComponent<Door>().IsOpen);
+            CHECK(Game::Find("Lid").GetComponent<Gift>().IsGiven);
+            Game::Find("Lid").GetComponent<Gift>().IsGiven = false;
+
+            joins = true;
+            visit();
+            CHECK(Game::Find("Lid").GetComponent<Door>().IsOpen);
+            CHECK_FALSE(Game::Find("Lid").GetComponent<Gift>().IsGiven);
+        }
+    }
+
+    TEST_CASE("What is on a part that gets a component of its own follows that one, and not the parent of both") {
+        s_AddMore = [](Scene& scene) {
+            Entity chest = scene.CreateEntity("Chest"), lid = scene.CreateEntity("Lid"), knob = scene.CreateEntity("Knob");
+            chest.AddComponent<PersistentComponent>().Keep<Gift>();
+            lid.SetParent(chest);
+            knob.AddComponent<Door>();
+            knob.SetParent(lid);
+        };
+        const auto join = [] {
+            Game::Find("Lid").AddComponent<PersistentComponent>();
+            Scenes::GetCurrent()->OnUpdateRuntime(0.0f);
+        };
+
+        Game game;
+        join();
+        Game::Find("Knob").GetComponent<Door>().IsOpen = true;
+        for (int visit = 0; visit < 3; visit++) {
+            Game::LeaveAndReturn();
+            Storage::TakeSnapshot(Lifetime::Playthrough);
+            CHECK_FALSE(Game::Find("Knob").GetComponent<Door>().IsOpen);
+            join();
+            CHECK(Game::Find("Knob").GetComponent<Door>().IsOpen);
+        }
+
+        Game::Find("Knob").GetComponent<Door>().IsOpen = false;
+        Game::LeaveAndReturn();
+        join();
+        CHECK_FALSE(Game::Find("Knob").GetComponent<Door>().IsOpen);
+    }
+
+    TEST_CASE("A part that is kept longer than its parent keeps its state, also while it is only a part") {
+        s_AddMore = [](Scene& scene) {
+            Entity chest = scene.CreateEntity("Chest"), lid = scene.CreateEntity("Lid");
+            chest.AddComponent<PersistentComponent>();
+            lid.AddComponent<Door>();
+            lid.SetParent(chest);
+        };
+        const auto join = [] {
+            Game::Find("Lid").AddComponent<PersistentComponent>("", Reach::ThisScene, Lifetime::Profile);
+            Scenes::GetCurrent()->OnUpdateRuntime(0.0f);
+        };
+
+        Game game;
+        join();
+        Game::Find("Lid").GetComponent<Door>().IsOpen = true;
+        for (int visit = 0; visit < 3; visit++) {
+            Game::LeaveAndReturn();
+            Storage::TakeSnapshot(Lifetime::Playthrough);
+            if (visit == 1)
+                continue;
+
+            join();
+            CHECK(Game::Find("Lid").GetComponent<Door>().IsOpen);
+        }
+    }
+
+    TEST_CASE("What this version doesn't know is stored as it was, however often it is stored") {
+        s_AddMore = [](Scene& scene) {
+            Entity chest = scene.CreateEntity("Chest"), lid = scene.CreateEntity("Lid");
+            chest.AddComponent<PersistentComponent>().Keep<Gift>();
+            lid.AddComponent<Gift>();
+            lid.SetParent(chest);
+        };
+
+        Game game;
+        const std::string id = Game::Find("Lid").GetComponent<IdentityComponent>().ID.ToString();
+        Game::GoTo(Str::Town);
+        REQUIRE(Storage::GetForScene(Str::Temple, Lifetime::Playthrough).Load(YAML::Load("Changed: { " + id + ": { Components: { Magic: { Power: 3 } }, RemovedComponents: [Curse] } }")));
+        for (int visit = 0; visit < 3; visit++) {
+            Game::GoTo(Str::Temple);
+            Game::Find("Lid").GetComponent<Gift>().IsGiven = visit == 1;
+            Storage::TakeSnapshot(Lifetime::Playthrough);
+            Game::GoTo(Str::Town);
+
+            const YAML::Node stored = Game::Stored()["Changed"][id];
+            CHECK(stored["Components"]["Magic"]["Power"].as<int>() == 3);
+            CHECK(stored["Components"].size() == (visit == 1 ? 2 : 1));
+            CHECK(stored["RemovedComponents"].size() == 1);
+        }
+    }
+
+    TEST_CASE("A part that gets a component with a name, or loses its own, is as it was left") {
+        s_AddMore = [](Scene& scene) {
+            Entity chest = scene.CreateEntity("Chest"), lid = scene.CreateEntity("Lid");
+            chest.AddComponent<PersistentComponent>();
+            lid.AddComponent<Door>();
+            lid.SetParent(chest);
+        };
+
+        Game game;
+        Game::Find("Lid").GetComponent<Door>().IsOpen = true;
+        Game::LeaveAndReturn();
+        CHECK(Game::Find("Lid").GetComponent<Door>().IsOpen);
+
+        SUBCASE("With a name") {
+            Game::Find("Lid").AddComponent<PersistentComponent>("Cover");
+            Scenes::GetCurrent()->OnUpdateRuntime(0.0f);
+            Game::Find("Lid").GetComponent<Door>().IsOpen = false;
+            Game::LeaveAndReturn();
+            CHECK_FALSE(Game::Find("Lid").GetComponent<Door>().IsOpen);
+        }
+
+        SUBCASE("Lost again") {
+            for (const char* name : { "", "Cover" }) {
+                CAPTURE(name);
+                Game::Find("Lid").AddComponent<PersistentComponent>(name);
+                Scenes::GetCurrent()->OnUpdateRuntime(0.0f);
+                Game::Find("Lid").RemoveComponent<PersistentComponent>();
+                Game::Find("Lid").GetComponent<Door>().Paint = "gold";
+                Game::LeaveAndReturn();
+                CHECK(Game::Find("Lid").GetComponent<Door>().IsOpen);
+                CHECK(Game::Find("Lid").GetComponent<Door>().Paint == "gold");
+            }
+        }
+    }
+
     TEST_CASE("What was put into something the scene builds is still in it, and moves with it") {
         Game game;
         Entity key = Scenes::GetCurrent()->CreateEntity(Str::Key);
