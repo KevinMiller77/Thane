@@ -4,11 +4,13 @@
 #include <Core/PlatformInfo.h>
 #include <Graphics/TextLayout.h>
 
+#include "placed_words.h"
+
 using namespace Thane;
 
 namespace {
     struct Page {
-        Font Letters;
+        Ref<Font> Letters = CreateRef<Font>();
         TextParams Params;
 
         Page(TextOverflow overflow = TextOverflow::Grow, uint32_t maxLines = 0, float maxWidth = 0.0f) {
@@ -19,17 +21,11 @@ namespace {
             Params.MaxWidth = maxWidth;
         }
 
-        TextLayout Lay(const std::string& text) const { return LayoutText(text, Letters, Params); }
+        TextLayout Lay(const std::string& text) const { return LayoutText(text, *Letters, Params); }
 
         size_t CountPictures(const std::string& text) const { return Lay(text).Prompts.size(); }
 
-        std::string GetWords(const std::string& text) const {
-            std::string words;
-            for (const PlacedGlyph& glyph : Lay(text).Glyphs)
-                words += (char)(' ' + (glyph.Glyph - Letters.GetGlyph(' ')));
-
-            return words;
-        }
+        std::string GetWords(const std::string& text) const { return GetPlacedWords(Lay(text), *Letters); }
     };
 }
 
@@ -229,12 +225,14 @@ TEST_SUITE("Text layout") {
 
 TEST_SUITE("Text layout on the Mac") {
     struct PageWithLetters : Page {
-        PageWithLetters(TextOverflow overflow = TextOverflow::Grow, uint32_t maxLines = 0, float maxWidth = 0.0f) : Page(overflow, maxLines, maxWidth) { Letters = *Font::GetDefault(); }
+        PageWithLetters(TextOverflow overflow = TextOverflow::Grow, uint32_t maxLines = 0, float maxWidth = 0.0f) : Page(overflow, maxLines, maxWidth) { Letters = Font::GetDefault(); }
+
+        float GetKerning(char left, char right) const { return Letters->GetKerning(left, right); }
 
         float Measure(const std::string& letters) const {
             float width = 0.0f;
             for (size_t i = 0; i < letters.size(); i++)
-                width += Letters.GetGlyph(letters[i])->Advance + (i > 0 ? Letters.GetKerning(letters[i - 1], letters[i]) : 0.0f);
+                width += Letters->GetGlyph(letters[i])->Advance + (i > 0 ? GetKerning(letters[i - 1], letters[i]) : 0.0f);
 
             return width * Params.Size;
         }
@@ -254,9 +252,9 @@ TEST_SUITE("Text layout on the Mac") {
         page.Params.Size = 20.0f;
 
         AABB2D one = page.Lay("word").Bounds;
-        CHECK(one.Max.Y == doctest::Approx(page.Letters.GetAscent() * 20.0f));
+        CHECK(one.Max.Y == doctest::Approx(page.Letters->GetAscent() * 20.0f));
         CHECK(one.GetSize().Y == doctest::Approx(20.0f));
-        CHECK(page.Lay("word\nword").Bounds.GetSize().Y == doctest::Approx((1.0f + page.Letters.GetLineHeight()) * 20.0f));
+        CHECK(page.Lay("word\nword").Bounds.GetSize().Y == doctest::Approx((1.0f + page.Letters->GetLineHeight()) * 20.0f));
     }
 
     TEST_CASE("Letters stay in the box for each alignment, whatever spaces follow") {
@@ -275,7 +273,7 @@ TEST_SUITE("Text layout on the Mac") {
 
     TEST_CASE("Around a letter the font doesn't have, the drawn width is the measured one") {
         PageWithLetters page;
-        REQUIRE(page.Letters.GetKerning('A', 'V') != 0.0f);
+        REQUIRE(page.GetKerning('A', 'V') != 0.0f);
 
         TextLayout layout = page.Lay("A\xc3V");
         CHECK(layout.Glyphs[1].Pen.X == doctest::Approx(page.Measure("A")));

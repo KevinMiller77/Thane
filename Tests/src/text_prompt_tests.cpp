@@ -5,13 +5,14 @@
 #include <Graphics/TextLayout.h>
 
 #include "error_log.h"
+#include "placed_words.h"
 #include "test_keys.h"
 
 using namespace Thane;
 
 namespace {
     struct Sign {
-        Font Letters;
+        Ref<Font> Letters = CreateRef<Font>();
         TextParams Params;
 
         Sign() {
@@ -30,15 +31,9 @@ namespace {
 
         ~Sign() { Actions::Reset(); }
 
-        std::vector<PlacedPrompt> Place(const std::string& text) const { return LayoutText(text, Letters, Params).Prompts; }
+        std::vector<PlacedPrompt> Place(const std::string& text) const { return LayoutText(text, *Letters, Params).Prompts; }
 
-        std::string GetWords(const std::string& text) const {
-            std::string words;
-            for (const PlacedGlyph& glyph : LayoutText(text, Letters, Params).Glyphs)
-                words += (char)(' ' + (glyph.Glyph - Letters.GetGlyph(' ')));
-
-            return words;
-        }
+        std::string GetWords(const std::string& text) const { return GetPlacedWords(LayoutText(text, *Letters, Params), *Letters); }
     };
 }
 
