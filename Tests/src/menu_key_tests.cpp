@@ -1,0 +1,106 @@
+#include <doctest/doctest.h>
+
+#include <Thane.h>
+
+#include "played_menu.h"
+
+using namespace Thane;
+
+namespace {
+    struct TwoButtons : PlayedMenu {
+        TwoButtons() {
+            Menu.OnBack = [this] { Page->Close(); };
+            High.OnClick = [this] { HighClicks++; };
+            Low.OnClick = [this] { LowClicks++; };
+            RunFrame(2);
+        }
+
+        Ref<MenuPage> Page = Push();
+        Screen& Menu = Page->AddScreen();
+        Button& High = MenuPage::AddButton(Menu, "High", 100.0f);
+        Button& Low = MenuPage::AddButton(Menu, "Low", 0.0f);
+        int HighClicks = 0, LowClicks = 0;
+    };
+}
+
+TEST_SUITE("Keys in menus") {
+    TEST_CASE("A menu is used with the keyboard alone") {
+        TwoButtons game;
+        CHECK_FALSE(game.HasHighlight(game.Menu, "High"));
+        game.PressKey(KeyCode::Down);
+        CHECK(game.HasHighlight(game.Menu, "High"));
+        game.PressKey(KeyCode::Enter);
+        game.PressKey(KeyCode::Down);
+        CHECK(game.HasHighlight(game.Menu, "Low"));
+
+        game.HoldKey(KeyCode::Enter);
+        CHECK(game.Menu.GetFocus().IsPressed(game.Low));
+        game.LetGoOfKey(KeyCode::Enter);
+        CHECK_FALSE(game.Menu.GetFocus().IsPressed(game.Low));
+        CHECK(game.HighClicks == 1);
+        CHECK(game.LowClicks == 1);
+
+        game.PressKey(KeyCode::Tab);
+        CHECK(game.HasHighlight(game.Menu, "Low"));
+        game.PressKey(KeyCode::Escape);
+        CHECK(AppStates::GetFromBottom().empty());
+    }
+
+    TEST_CASE("With a gamepad in use, a menu shows the highlight as soon as it opens") {
+        PlayedMenu game;
+        game.PressGamepad(GamepadCode::North);
+        const Ref<MenuPage> page = game.Push();
+        Screen& screen = page->AddScreen();
+        screen.OnBack = [&] { page->Close(); };
+        MenuPage::AddButton(screen, "High", 100.0f);
+        MenuPage::AddButton(screen, "Low", 0.0f);
+        game.RunFrame(2);
+        CHECK(game.HasHighlight(screen, "High"));
+
+        SUBCASE("Stick") { game.MoveGamepad(GamepadCode::LeftStick, { 0.0f, -1.0f }); }
+        SUBCASE("Shoulder button") { game.PressGamepad(GamepadCode::RightShoulder); }
+        CHECK(game.HasHighlight(screen, "Low"));
+        game.PressGamepad(GamepadCode::East);
+        CHECK(AppStates::GetFromBottom().empty());
+    }
+
+    TEST_CASE("While a key is held a slider goes on after a while, and OnRelease comes when it is let go") {
+        PlayedMenu game;
+        const Ref<MenuPage> page = game.Push();
+        Slider& volume = page->AddScreen().Add<Slider>();
+        int changes = 0, releases = 0;
+        volume.OnChange = [&](float) { changes++; };
+        volume.OnRelease = [&] { releases++; };
+        game.RunFrame(2);
+
+        game.PressKey(KeyCode::Right);
+        game.HoldKey(KeyCode::Right);
+        CHECK(changes == 1);
+        game.RunFrame(60);
+        CHECK(changes > 4);
+        CHECK(releases == 0);
+        game.LetGoOfKey(KeyCode::Right);
+        CHECK(releases == 1);
+    }
+
+    TEST_CASE("What is held when a menu opens counts only after it was let go") {
+        PlayedMenu game;
+        game.HoldKey(KeyCode::Enter);
+        game.MoveGamepad(GamepadCode::LeftStick, { 0.0f, -1.0f });
+        const Ref<MenuPage> page = game.Push();
+        Screen& screen = page->AddScreen();
+        int clicks = 0;
+        MenuPage::AddButton(screen, "High", 100.0f).OnClick = [&] { clicks++; };
+        MenuPage::AddButton(screen, "Low", 0.0f);
+        game.RunFrame(60);
+        CHECK(clicks == 0);
+        CHECK(game.HasHighlight(screen, "High"));
+
+        game.LetGoOfKey(KeyCode::Enter);
+        game.PressKey(KeyCode::Enter);
+        CHECK(clicks == 1);
+        game.MoveGamepad(GamepadCode::LeftStick, { 0.0f, 0.0f });
+        game.MoveGamepad(GamepadCode::LeftStick, { 0.0f, -1.0f });
+        CHECK(game.HasHighlight(screen, "Low"));
+    }
+}

@@ -34,6 +34,13 @@ namespace Thane {
         static void OnEvent(Event& event);
         static void OnImGuiRender();
 
+        struct ScreensInOrder {
+            ScreenList* Screens = nullptr;
+            Ref<AppState> State;
+            bool IsReachable = true;
+        };
+
+        static std::vector<ScreensInOrder> ListScreensFromTop();
         static void LetGoOfMouse();
         static void PointAtScreens();
         static void UpdateScreens(float ts);

@@ -15,8 +15,12 @@
 #include <Utils/Logging.h>
 #include <Utils/UsedNames.h>
 
+#include "ScreenKeys.h"
+
 namespace Thane {
     Str( AppState );
+
+    using ScreensInOrder = AppStates::ScreensInOrder;
 
     static constexpr int s_MaxChangesInFrame = 32;
 
@@ -27,12 +31,6 @@ namespace Thane {
         std::optional<Vec2f> MouseInPoints;
         std::set<MouseCode> HeldButtons;
         float RealPixelsPerPoint = 1.0f;
-    };
-
-    struct ScreensInOrder {
-        ScreenList* Screens = nullptr;
-        Ref<AppState> State;
-        bool IsReachable = true;
     };
 
     static AppStatesState s_AppStates;
@@ -79,6 +77,7 @@ namespace Thane {
         Actions::RemoveGroup(state);
         s_AppStates.FromBottom.erase(s_AppStates.FromBottom.begin() + index);
         removed->GetScreens().Clear();
+        ScreenKeys::Forget(state);
     }
 
     static void ReplaceState(const Ref<AppState>& from, const Ref<AppState>& to) {
@@ -94,6 +93,7 @@ namespace Thane {
         s_AppStates.FromBottom[index] = to;
         Actions::ReplaceGroup(from.get(), to.get(), to->Blocks, to->ActionSets);
         from->GetScreens().Clear();
+        ScreenKeys::Forget(from.get());
         to->RunAttach();
     }
 
@@ -177,8 +177,8 @@ namespace Thane {
         }
     }
 
-    // Each state with its screens, then the scene's. Below a state that hides or blocks everything, the mouse reaches none
-    static std::vector<ScreensInOrder> ListScreensFromTop() {
+    // Each state with its screens, then the scene's. Below a state that hides or blocks everything, the mouse and keys reach none
+    std::vector<ScreensInOrder> AppStates::ListScreensFromTop() {
         std::vector<ScreensInOrder> all;
         bool isReachable = true;
         const std::vector<Ref<AppState>>& states = s_AppStates.FromBottom;
@@ -231,7 +231,7 @@ namespace Thane {
     // While a screen holds the mouse, its moves are for nobody else. One that debug tools took is over none of the screens
     static void FollowMouse(Event& event) {
         if (event.GetEventType() == EventType::MouseMoved) {
-            const bool isHeld = FindWhoHoldsMouse(ListScreensFromTop()) == MouseHeldBy::Screens;
+            const bool isHeld = FindWhoHoldsMouse(AppStates::ListScreensFromTop()) == MouseHeldBy::Screens;
             const Vec2f place = static_cast<MouseMovedEvent&>(event).getPos();
             if (s_AppStates.MouseInPoints != place)
                 ScreenMouse::SetHasMoved(true);
@@ -291,6 +291,8 @@ namespace Thane {
         s_AppStates.RealPixelsPerPoint = realPixelsPerPoint;
         for (const Ref<AppState>& state : s_AppStates.FromBottom)
             state->GetScreens().LayOut(windowInRealPixels);
+
+        ScreenKeys::Refresh();
     }
 
     void AppStates::Draw() {
@@ -320,14 +322,18 @@ namespace Thane {
         RemoveAllStates();
         s_AppStates = {};
         ScreenMouse::SetHasMoved(false);
+        ScreenKeys::Reset();
     }
 
     void AppState::Close() { AppStates::Pop(this); }
 
     // Not in its constructor. A script may have made the state, and all functions given there would end with that script
     Screen& AppState::AddScreen(const std::string& name) {
-        if (IsStateOn(this))
-            return m_Screens.Add(name);
+        if (IsStateOn(this)) {
+            Screen& screen = m_Screens.Add(name);
+            screen.TakesFocus = true;
+            return screen;
+        }
 
         LOG_ERR("[App] The state %s adds a screen while it isn't on, such as in its constructor, so the screen isn't shown. Use OnAttach\n", GetName().c_str());
         return m_Screens.AddNotShown(name);

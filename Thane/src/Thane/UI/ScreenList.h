@@ -39,10 +39,9 @@ namespace Thane {
         bool HoldsMouse() const;
 
         std::vector<Ref<Screen>> GetFromBack() const;
-
-    private:
         std::vector<Ref<Screen>> GetFromFront() const;
 
+    private:
         std::vector<Ref<Screen>> m_Screens;
         std::vector<Ref<Screen>> m_NotShown;
 

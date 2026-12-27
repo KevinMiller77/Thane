@@ -24,6 +24,9 @@ namespace Thane {
         int Layer = 0;
         bool UsesAppTime = false;
 
+        bool TakesFocus = false;
+        OwnedFunction<void()> OnBack;
+
         Screen();
         ~Screen() override;
 
