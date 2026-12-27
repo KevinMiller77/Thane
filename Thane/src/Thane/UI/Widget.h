@@ -21,6 +21,7 @@
 
 #include "Live.h"
 #include "LivePaint.h"
+#include "LookMotion.h"
 #include "Place.h"
 #include "Side.h"
 #include "Size.h"
@@ -215,7 +216,11 @@ namespace Thane {
         std::vector<Widget*> GetSeenChildren() const;
         LookState FindLookState() const;
         LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const;
+        LookTiming FindLookTiming(const std::vector<Ref<UIStyle>>& styles) const;
         void UpdateLook(const std::vector<Ref<UIStyle>>& styles);
+        void ChangeLook(const std::vector<Ref<UIStyle>>& styles, bool isAtOnce);
+        void ShowLookMotion();
+        bool WasSeen() const;
         void Draw(float parentOpacity, float realPixelsPerUIPixel);
 
         void TellGivenSizes(const Widget& child) const;
@@ -249,6 +254,7 @@ namespace Thane {
         LookPart m_Look;
         std::string m_LookName;
         LookState m_LookState;
+        Scope<LookMotion> m_LookMotion;
         uint64_t m_LookChanges = 0;
         uint64_t m_ParentLookChanges = 0;
         uint64_t m_StyleChanges = 0;
@@ -257,6 +263,7 @@ namespace Thane {
         std::array<bool, 2> m_HasWarnedAboutFill = { false, false };
         AABB2D m_Box;
         uint64_t m_PlacedIn = 0;
+        uint64_t m_PlacedSince = 0;
         float m_RealPixelsPerUIPixel = 1.0f;
 
         friend class HeldKey;

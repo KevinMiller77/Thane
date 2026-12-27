@@ -77,7 +77,7 @@ namespace Thane {
         void ReportUnusedNext(const Widget& from, const std::string& name);
         void ReportNoNext(const Widget& from, const std::string& name, const Widget* found);
 
-        void ClearRemoved();
+        void BeginFrame(float appSeconds);
         void UpdateLooks();
         void CheckLookName(const Widget& widget, std::vector<Ref<UIStyle>> styles);
 
@@ -86,6 +86,8 @@ namespace Thane {
         std::vector<Ref<UIStyle>> m_Styles;
         std::vector<uint64_t> m_StyleRevisions;
         uint64_t m_StyleChanges = 1;
+        double m_LookSeconds = 0.0;
+        uint64_t m_LastSeen = 0;
         std::set<std::string> m_ReportedLooks;
 
         bool m_NeedsAnotherLayout = false;

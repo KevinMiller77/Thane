@@ -48,7 +48,7 @@ namespace Thane {
     // What changes with time comes first, so a function that is asked now sees where it is. Its OnDone may close the screen, and then nothing is asked any more
     void Screen::Update(float seconds, float appSeconds) {
         THN_PROFILE_FUNCTION();
-        ClearRemoved();
+        BeginFrame(appSeconds);
         m_TimedCalls.Update(seconds, appSeconds);
         if (IsOpen())
             UpdateValues(seconds);
@@ -56,13 +56,16 @@ namespace Thane {
 
     // What goes on in a pause is only what was given UsesAppTime
     void Screen::StandStill(float appSeconds) {
-        ClearRemoved();
+        BeginFrame(appSeconds);
         m_TimedCalls.UpdateInPause(appSeconds);
     }
 
-    // What was removed goes also while nothing is asked, or it would pile up
-    void Screen::ClearRemoved() {
+    // What was removed goes also while nothing is asked, or it would pile up. Looks have the time of the app, so a button in a pause still lights up
+    void Screen::BeginFrame(float appSeconds) {
+        m_LookSeconds += appSeconds;
+        m_LastSeen = m_PlacedIn;
         m_Focus.BeginFrame();
+
         DeleteRemoved();
         for (const Scope<Widget>& standIn : m_StandIns)
             standIn->DeleteRemoved();

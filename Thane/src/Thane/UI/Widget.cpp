@@ -264,7 +264,7 @@ namespace Thane {
             look.Fill.Color = look.Fill.Color.value_or(Vec4f(1.0f)) * *dim;
     }
 
-    // What says nothing about text takes it from the widget around it
+    // What says nothing about text takes it from the widget around it. While that goes over, it is the text it will have, as this one goes over too
     LookPart Widget::FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const {
         const std::vector<LookPart Look::*> states = state.ListParts();
         std::vector<std::string> names = ListLookNames();
@@ -284,7 +284,7 @@ namespace Thane {
                 names.push_back(std::string(m_TypeName));
             text = UIStyle::CombineWithEngineStyle(styles, names, states);
         }
-        text.TakeMissingTextFrom(m_Parent->m_Look);
+        text.TakeMissingTextFrom(m_Parent->m_LookMotion ? m_Parent->m_LookMotion->GetGoal() : m_Parent->m_Look);
         text.TakeMissingTextFrom(look);
 
         look.Font = text.Font;
@@ -294,23 +294,71 @@ namespace Thane {
         return look;
     }
 
+    // In the picture of the last frame. What was added or shown since then has no look to come from
+    bool Widget::WasSeen() const {
+        const uint64_t lastSeen = m_Screen->m_LastSeen;
+        return lastSeen > 0 && m_PlacedIn == m_Screen->m_PlacedIn && m_PlacedSince <= lastSeen;
+    }
+
+    // A part goes over together with the widget around it, unless its own look says otherwise
+    LookTiming Widget::FindLookTiming(const std::vector<Ref<UIStyle>>& styles) const {
+        const std::vector<std::string> names = ListLookNames();
+        LookTiming timing = UIStyle::FindTiming(styles, names);
+        timing.TakeMissingFrom(UIStyle::FindTiming({ UIStyle::GetEngineStyle() }, names));
+        if (m_Parent && !CanFocus())
+            timing.TakeMissingFrom(m_Parent->FindLookTiming(styles));
+
+        return timing;
+    }
+
+    // Its own state begins a new way, from what is seen now, and so does the widget around it, whose text it can have
+    void Widget::ChangeLook(const std::vector<Ref<UIStyle>>& styles, bool isAtOnce) {
+        const LookState state = FindLookState();
+        const bool followsAround = m_Parent && m_Parent->m_LookMotion;
+        if (isAtOnce || !WasSeen()) {
+            m_LookMotion = nullptr;
+        } else if (m_LookState != state || followsAround) {
+            LookTiming timing = FindLookTiming(styles);
+            if (followsAround)
+                timing.TakeMissingFrom(m_Parent->FindLookTiming(styles));
+
+            const float seconds = timing.Seconds.value_or(0.0f);
+            m_LookMotion = seconds > 0.0f ? CreateScope<LookMotion>(m_Look, m_Screen->m_LookSeconds, seconds, timing.Ease.value_or(Ease())) : nullptr;
+        }
+
+        m_LookState = state;
+        m_LookChanges++;
+
+        const LookPart look = FindLook(styles, state);
+        if (m_LookMotion)
+            m_LookMotion->SetGoal(look);
+        else
+            m_Look = look;
+    }
+
+    // Its last value is the look itself, also when the ease ends somewhere else
+    void Widget::ShowLookMotion() {
+        const double now = m_Screen->m_LookSeconds;
+        m_Look = m_LookMotion->GetShown(now);
+        if (m_LookMotion->IsOver(now))
+            m_LookMotion = nullptr;
+    }
+
     // A look is only put together again when something about it has changed
     void Widget::UpdateLook(const std::vector<Ref<UIStyle>>& styles) {
-        const LookState state = FindLookState();
         const uint64_t parentLookChanges = m_Parent ? m_Parent->m_LookChanges : 0;
-        const bool isSame = m_StyleChanges == m_Screen->m_StyleChanges && m_LookName == Style && m_LookState == state && m_ParentLookChanges == parentLookChanges;
-        if (!isSame) {
-            const bool canBeUnknown = m_StyleChanges != m_Screen->m_StyleChanges || m_LookName != Style;
-            if (canBeUnknown)
-                m_Screen->CheckLookName(*this, styles);
+        const bool hasOtherStyle = m_StyleChanges != m_Screen->m_StyleChanges || m_LookName != Style;
+        if (hasOtherStyle)
+            m_Screen->CheckLookName(*this, styles);
 
-            m_StyleChanges = m_Screen->m_StyleChanges;
-            m_LookName = Style;
-            m_LookState = state;
-            m_ParentLookChanges = parentLookChanges;
-            m_Look = FindLook(styles, state);
-            m_LookChanges++;
-        }
+        const bool isSame = !hasOtherStyle && m_LookState == FindLookState() && m_ParentLookChanges == parentLookChanges;
+        m_StyleChanges = m_Screen->m_StyleChanges;
+        m_LookName = Style;
+        m_ParentLookChanges = parentLookChanges;
+        if (!isSame)
+            ChangeLook(styles, hasOtherStyle);
+        if (m_LookMotion)
+            ShowLookMotion();
 
         for (Widget* child : GetShownChildren())
             child->UpdateLook(styles);
@@ -513,6 +561,10 @@ namespace Thane {
             child.m_HasGivenSize[axis] |= GetSmallest(child, axis) > 0.0f;
             WarnNoRoomToFill(child, axis);
         }
+
+        const bool wasJustPlaced = child.m_PlacedIn == m_PlacedIn || child.m_PlacedIn + 1 == m_PlacedIn;
+        if (!wasJustPlaced)
+            child.m_PlacedSince = m_PlacedIn;
 
         child.m_PlacedIn = m_PlacedIn;
         child.m_Box = box.GetMoved(child.Offset);
