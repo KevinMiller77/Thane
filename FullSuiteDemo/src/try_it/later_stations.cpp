@@ -3,26 +3,8 @@
 namespace Demo {
     std::vector<StationPart> ListLaterParts() {
         return {
-            { "3. Scroll and lists", {
-                { "LongText", "A long text" },
-                { "ManyItems", "1000 items" },
-                { "ItemsOff", "Long runs of items that are off" },
-                { "ItemsChange", "Items that come, go and change their height" },
-                { "ListInScroll", "A list in a scroll, beside another list" }
-            } },
-            { "4. Letters", {
-                { "Typewriter", "Lines typed letter by letter" },
-                { "LiveValues", "A number that counts up, live values" },
-                { "NarrowBoxes", "Long words, narrow boxes, other scales" }
-            } },
-            { "5. Motion", {
-                { "OpenAndClose", "A screen opened and closed as fast as you can" },
-                { "CloseWhileOpening", "Closed while it still opens" },
-                { "EasedLooks", "Looks that ease" },
-                { "Animated", "Widgets that animate, and go on the way" },
-                { "Speeds", "Slow motion, pause and other speeds" }
-            } },
             { "6. Time and moving", {
+                { "Speeds", "Slow motion, pause and other speeds" },
                 { "Sequence", "A scene of a sequence" },
                 { "Moving", "Moving to, along and after something" },
                 { "SwitchMeanwhile", "Scenes switched in the middle of it" }

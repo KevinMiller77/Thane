@@ -45,6 +45,11 @@ namespace Demo {
         m_Station.Build(*this, area);
     }
 
+    void StationPage::OnDetach() {
+        if (OnLeave)
+            OnLeave();
+    }
+
     // What the game below the menus hears
     void StationPage::OnEvent(const ActionEvent& action) {
         const bool isOfGame = action.Is(Str::GameKey) || action.Is(Str::GameMove) || action.Is(Str::GameClick) || action.Is(Str::GameOtherClick) || action.Is(Str::GameWheel);

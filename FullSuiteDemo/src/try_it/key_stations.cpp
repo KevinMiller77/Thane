@@ -1,8 +1,8 @@
 #include <try_it/stations.h>
 
 #include <array>
-#include <cstdio>
 
+#include <try_it/controls.h>
 #include <try_it/opened_menu.h>
 #include <try_it/station_page.h>
 #include <try_it/try_it.h>
@@ -14,30 +14,9 @@ namespace Demo {
 
     static const std::array<std::string, 8> Fruits = { "Apple", "Banana", "Cherry", "Date", "Elderberry", "Fig", "Grape", "Honeydew" };
 
-    static constexpr float UsualGap = 12.0f;
-    static constexpr float ButtonWidth = 360.0f;
-    static constexpr float WordSize = 26.0f;
-
-    static const Vec4f White = { 1.0f, 1.0f, 1.0f, 1.0f };
-
-    static Column& AddMiddleColumn(Widget& parent) {
-        Column& column = parent.Add<Column>();
-        column.Place = Place::Center;
-        column.Gap = UsualGap;
-
-        return column;
-    }
-
     static void AddFruits(Widget& parent) {
         for (const std::string& fruit : Fruits)
             AddButton(parent, fruit).Width = ButtonWidth;
-    }
-
-    static std::string DescribeNumber(float number) {
-        char text[16] = {};
-        std::snprintf(text, sizeof(text), "%.2f", number);
-
-        return text;
     }
 
     static void BuildColumn(StationPage& page, Panel& area) {
@@ -82,20 +61,6 @@ namespace Demo {
         }
     }
 
-    static void AddSlider(Widget& parent, const std::string& name) {
-        Slider& slider = parent.Add<Slider>(name);
-        slider.OnChange = [name](float value) { TryIt::Saw(name + " is " + DescribeNumber(value)); };
-        slider.OnRelease = [name] { TryIt::Saw(name + " let go"); };
-    }
-
-    static Choice& AddChoice(Widget& parent, const std::string& name, const std::vector<Text>& options) {
-        Choice& choice = parent.Add<Choice>(name);
-        choice.Options = options;
-        choice.OnChange = [name, options](size_t option) { TryIt::Saw(name + " is " + options[option].Get()); };
-
-        return choice;
-    }
-
     static void BuildSliders(StationPage& page, Panel& area) {
         Column& column = AddMiddleColumn(area);
         AddButton(column, "Above");
@@ -134,7 +99,7 @@ namespace Demo {
         AddSlider(sliders, "Loud");
         AddSlider(sliders, "Bright");
 
-        AddWords(addPage(2), "This page has only words.", WordSize, White);
+        AddWords(addPage(2), "This page has only words.", WordSize, WordColor);
 
         Column& two = addPage(3);
         AddButton(two, "One");
@@ -155,7 +120,7 @@ namespace Demo {
         page.GetScreen().OnBack = [backs] { TryIt::Saw("Back in the menu behind, " + std::to_string(++*backs)); };
 
         Column& column = AddMiddleColumn(area);
-        AddWords(column, [backs] { return Text("Back came to this menu: " + std::to_string(*backs)); }, WordSize, White);
+        AddWords(column, [backs] { return Text("Back came to this menu: " + std::to_string(*backs)); }, WordSize, WordColor);
         AddButton(column, "Ask, with a way back", [] { AskQuestion(true); });
         AddButton(column, "Ask, without a way back", [] { AskQuestion(false); });
         AddButton(column, "Something else");
@@ -207,7 +172,7 @@ namespace Demo {
         static constexpr float Seconds = 2.0f;
 
         Column& column = AddMiddleColumn(area);
-        AddWords(column, "The menu behind", WordSize, White);
+        AddWords(column, "The menu behind", WordSize, WordColor);
         AddButton(column, "Open the menu in front", [] {
             OpenedMenu::Open("The menu in front", [](OpenedMenu& front, Column& menu) {
                 const Ref<bool> isOn = CreateRef<bool>(true);

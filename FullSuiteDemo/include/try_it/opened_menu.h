@@ -14,6 +14,7 @@ namespace Demo {
 
         static void Open(const std::string& name, const Fill& fill);
         void CloseOnBack();
+        Thane::Screen& GetScreen() { return *m_Screen; }
 
         using Layer::After;
         using Layer::Every;
