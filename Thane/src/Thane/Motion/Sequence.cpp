@@ -89,7 +89,7 @@ namespace Thane {
             LOG_ERR("[Motion] Wait is given %.2f seconds. A time can't be negative, so it is taken as 0\n", seconds);
 
         if (seconds > 0.0f)
-            m_Sequence->WarnIfItNeverEnds(WaitStep::Name);
+            m_Sequence->NoteThatItNeedsTime(WaitStep::Name, m_Group != nullptr);
         AddStep(CreateRef<WaitStep>(std::max(seconds, 0.0f)));
         return *this;
     }
@@ -125,7 +125,7 @@ namespace Thane {
             return *this;
 
         if (change->GetSecondsLeft() > 0.0f)
-            m_Sequence->WarnIfItNeverEnds(step);
+            m_Sequence->NoteThatItNeedsTime(step, m_Group != nullptr);
         AddStep(CreateRef<ChangeStep>(step, change));
 
         return *this;
@@ -167,12 +167,19 @@ namespace Thane {
         if (!CanAdd(RepeatStep::Name))
             return *this;
 
-        if (m_Group)
+        if (m_Group) {
             LOG_ERR("[Motion] Repeat is given to the steps of a Together, so it is left out. It goes back to the first step of the whole sequence\n");
-        else if (times < 1)
+            return *this;
+        }
+
+        if (times < 1) {
             LOG_ERR("[Motion] Repeat is given %d times, so it is left out. It has to be 1 or more\n", times);
-        else
-            AddStep(CreateRef<RepeatStep>(times));
+            return *this;
+        }
+
+        if (times > 1)
+            m_Sequence->NoteThatItRepeats();
+        AddStep(CreateRef<RepeatStep>(times));
 
         return *this;
     }
@@ -188,7 +195,7 @@ namespace Thane {
         }
 
         if (speed == 0.0f && !options.Seconds)
-            m_Sequence->NoteThatTimeStops();
+            m_Sequence->NoteThatTimeStops(m_Group != nullptr);
         AddStep(CreateRef<ChangeSpeedStep>(speed, options, *owner.SceneSpeeds, owner.Script));
 
         return *this;

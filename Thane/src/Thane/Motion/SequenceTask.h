@@ -24,8 +24,9 @@ namespace Thane {
         SequenceTask(const SequenceOptions& options, const SequenceOwner& owner);
 
         void Add(const Ref<SequenceStep>& step);
-        void NoteThatTimeStops() { m_StopsTime = !UsesAppTime(); }
-        void WarnIfItNeverEnds(const char* step);
+        void NoteThatItNeedsTime(const char* step, bool isInTogether);
+        void NoteThatTimeStops(bool isInTogether);
+        void NoteThatItRepeats();
 
         void Stop() override;
 
@@ -49,12 +50,16 @@ namespace Thane {
         void RunStep(SequenceStep& step);
         void GoToNext();
         void GoToFirst();
+        void WarnThatItNeverEnds();
 
         SequenceOwner m_SequenceOwner;
         std::vector<Ref<SequenceStep>> m_Steps;
         size_t m_StepCount = 0;
         AddedSteps m_Added;
+
         bool m_StopsTime = false;
+        const char* m_LastThatNeedsTime = nullptr;
+        std::optional<size_t> m_TogetherThatNeedsTime;
 
         size_t m_Current = 0;
         bool m_HasBegunStep = false;

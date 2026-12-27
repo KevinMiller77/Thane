@@ -17,10 +17,33 @@ namespace Thane {
         m_StepCount = m_Steps.size();
     }
 
-    // At speed 0 the time of the sequence stands still with the scene
-    void SequenceTask::WarnIfItNeverEnds(const char* step) {
-        if (std::exchange(m_StopsTime, false))
-            LOG_WRN("[Motion] %s in a sequence never ends, because ChangeSpeed(0) before it stops the time of the scene. Give the ChangeSpeed Seconds, or the sequence UsesAppTime\n", step);
+    // At speed 0 the time of the sequence stands still with the scene. A Together is added once it has all its steps, so until then the count is its place
+    void SequenceTask::NoteThatItNeedsTime(const char* step, bool isInTogether) {
+        m_LastThatNeedsTime = step;
+        if (isInTogether)
+            m_TogetherThatNeedsTime = m_Steps.size();
+
+        if (m_StopsTime)
+            WarnThatItNeverEnds();
+    }
+
+    // Those in the same Together run at the same time, so there it doesn't matter which one is first
+    void SequenceTask::NoteThatTimeStops(bool isInTogether) {
+        m_StopsTime = !UsesAppTime();
+        if (m_StopsTime && isInTogether && m_TogetherThatNeedsTime == m_Steps.size())
+            WarnThatItNeverEnds();
+    }
+
+    // The speed goes on into the next round, and there it comes before all steps
+    void SequenceTask::NoteThatItRepeats() {
+        if (m_StopsTime && m_LastThatNeedsTime)
+            WarnThatItNeverEnds();
+    }
+
+    // Once for each speed
+    void SequenceTask::WarnThatItNeverEnds() {
+        m_StopsTime = false;
+        LOG_WRN("[Motion] %s in a sequence never ends, because its ChangeSpeed(0) stops the time of the scene. Give the ChangeSpeed Seconds, or the sequence UsesAppTime\n", m_LastThatNeedsTime);
     }
 
     // Now and not in the next update, or a speed would last one more frame

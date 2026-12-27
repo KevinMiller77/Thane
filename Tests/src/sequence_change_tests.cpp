@@ -327,6 +327,33 @@ TEST_SUITE("Changes in a sequence") {
         CHECK(warnings.Warnings[1].find("The last step of a sequence is ChangeSpeed") != std::string::npos);
     }
 
+    TEST_CASE("The warning comes also when the step that needs time is added first, but runs at the same time or in a second round") {
+        Game game;
+        Scene& town = *Scenes::GetCurrent();
+        WarningLog warnings;
+        size_t warned = 1;
+
+        SUBCASE("In the same Together") {
+            town.StartSequence().Together([](Sequence& all) { all.Wait(1.0f).ChangeSpeed(0.0f); }).Until([] { return false; });
+        }
+        SUBCASE("In a Together within it") {
+            town.StartSequence().Together([](Sequence& all) { all.Wait(1.0f).Together([](Sequence& inner) { inner.ChangeSpeed(0.0f); }); });
+        }
+        SUBCASE("In a second round") { town.StartSequence().Wait(1.0f).ChangeSpeed(0.0f).Do([] {}).Repeat(2); }
+        SUBCASE("In a Together before that of the speed") {
+            town.StartSequence().Together([](Sequence& all) { all.Wait(1.0f); }).Together([](Sequence& all) { all.ChangeSpeed(0.0f); }).Until([] { return false; });
+            warned = 0;
+        }
+        SUBCASE("In the only round") {
+            town.StartSequence().Wait(1.0f).ChangeSpeed(0.0f).Do([] {}).Repeat(1);
+            warned = 0;
+        }
+
+        REQUIRE(warnings.Warnings.size() == warned);
+        if (warned > 0)
+            CHECK(warnings.Warnings[0].find("Wait in a sequence never ends") != std::string::npos);
+    }
+
     TEST_CASE("What a step can't have is an error, and the sequence goes on") {
         Game game;
         Ref<Menu> menu = CreateRef<Menu>();
