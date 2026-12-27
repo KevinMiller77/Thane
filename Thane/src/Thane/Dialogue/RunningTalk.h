@@ -21,9 +21,21 @@ namespace Thane {
         std::string SceneName;
     };
 
+    struct TalkDialogue {
+        std::string Name;
+        std::deque<Dialogue::Part> Parts;
+
+        const Dialogue::Part* FindPart(const std::string& name) const;
+    };
+
+    enum class EffectsToRun { All, WithoutWay, OnlyWay };
+
     struct TalkFrame {
         const std::vector<DialogueStep>* Steps = nullptr;
         const StepOrAnswer* EffectsAfter = nullptr;
+        EffectsToRun Which = EffectsToRun::All;
+
+        const TalkDialogue* From = nullptr;
         const Dialogue::Part* Part = nullptr;
 
         size_t Next = 0;
@@ -62,14 +74,18 @@ namespace Thane {
         void OfferAnswersAfterLine();
         void WaitForGame();
 
-        void RunEffects(const StepOrAnswer& effects);
+        void RunEffects(const StepOrAnswer& effects, EffectsToRun which = EffectsToRun::All);
+        void ChangeAndSend(const StepOrAnswer& effects);
         void Send(const DialogueMessage& message);
-        const std::string& GetPartName() const;
+
+        void GoTo(const DialogueTarget& target, bool comesBack);
+        const TalkDialogue& FindOrLoad(const GUID& id);
+        const TalkFrame& GetPartFrame() const;
 
         void End(bool wasStopped);
 
         std::string m_Name;
-        std::deque<Dialogue::Part> m_Parts;
+        std::map<GUID, TalkDialogue> m_Dialogues;
         std::map<std::string, std::string> m_Notes;
 
         TalkOwner m_Owner;

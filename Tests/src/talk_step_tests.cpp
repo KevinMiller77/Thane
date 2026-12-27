@@ -178,6 +178,120 @@ TEST_SUITE("Talk steps") {
         CHECK(log.Warnings[0].find("Smith sends OpenShp in the part Start, and nobody asks for it with Is(\"OpenShp\")") != std::string::npos);
     }
 
+    TEST_CASE("JumpTo stays in the other part, and Visit comes back, also after a JumpTo in between") {
+        Game game;
+        CHECK(RunThrough(Say("A").JumpTo(Str::Shop).Say("Never"), Say("S")) == "start A S end ");
+        CHECK(RunThrough(Say("A").Visit(Str::Shop).Say("B"), Say("S")) == "start A S B end ");
+
+        const Ref<Dialogue> dialogue = CreateRef<Dialogue>();
+        dialogue->AddPart("Start").Then(DialogueSteps().Visit("One").Say("Inside")).Say("Last");
+        dialogue->AddPart("One").Say("One").JumpTo("Two").Say("Never");
+        dialogue->AddPart("Two").Visit("Three").Say("Two");
+        dialogue->AddPart("Three").Say("Three");
+
+        TalkBox box;
+        Talk talk = Scenes::GetCurrent()->StartDialogue(dialogue);
+        do RunTalkFrame();
+        while (talk.NextLine());
+        CHECK(box.Heard == "start One Three Two Inside Last end ");
+    }
+
+    TEST_CASE("The steps of an answer come before its JumpTo, and a list of questions comes back until none is left") {
+        Game game;
+        const DialogueSteps steps = Read(R"(
+- Answers:
+    - { Say: "Who?", If: { Job: Open }, Set: { Job: Done }, Then: [{ Say: Smith }] }
+    - { Say: Buy, If: { Gold: 0 }, Add: { Gold: 1 }, Then: [{ Say: Here }], Visit: Shop }
+  JumpTo: Start
+- Say: Bye
+)");
+
+        TalkBox box;
+        const Talk talk = StartTalk(steps, Say("Sold"));
+        do RunTalkFrame();
+        while (talk.Pick(0) || talk.NextLine());
+        CHECK(box.Heard == "start  ?Who? ?Buy Smith Smith ?Buy Here Sold Bye end ");
+    }
+
+    TEST_CASE("JumpTo is the last that a step does, and an answer can have its own") {
+        Game game;
+        TalkBox box;
+        const Listener changed = Events::Listen<VariableChanged>([&](const VariableChanged& change) { box.Heard += change.Name + " "; });
+        const Listener sent = Events::Listen<DialogueSent>([&](const DialogueSent& message) { box.Heard += message.Is("Bell") ? "bell " : ""; });
+
+        const Talk talk = StartTalk(Read("- Answers: [{ Say: In, JumpTo: Shop, Send: Bell, Set: { Gold: 1 } }]\n- Say: Never\n"), Read("- { JumpTo: Start, Send: Bell, Set: { Gold: 2 } }\n- Say: Never\n"));
+        RunTalkFrame();
+        CHECK(talk.Pick(0));
+        RunTalkFrame();
+        CHECK(box.Heard == "start  ?In Gold bell Gold bell  ?In ");
+    }
+
+    TEST_CASE("Only the steps of one frame count as a circle") {
+        Game game;
+        DialogueSteps steps;
+        for (const char* line : { "One", "Two" }) {
+            for (int i = 0; i < 6000; i++)
+                steps.Set("Job", line);
+            steps.Say(line);
+        }
+
+        const ErrorLog log;
+        CHECK(RunThrough(steps) == "start One Two end ");
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("A missing part and a circle are an error with the part, and the talk ends there") {
+        Game game;
+        {
+            const ErrorLog log;
+            CHECK(RunThrough(Say("A").JumpTo("Shpo").Say("Never")) == "start A end ");
+            REQUIRE(log.Errors.size() == 1);
+            CHECK(log.Errors[0].find("Smith has no part Shpo, so the talk ends in the part Start") != std::string::npos);
+        }
+
+        const ErrorLog log;
+        CHECK(RunThrough(DialogueSteps().JumpTo(Str::Shop), DialogueSteps().JumpTo(Str::Shop)) == "start end ");
+        CHECK(RunThrough(DialogueSteps().Visit("Start")) == "start end ");
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("Smith ran 10000 steps without a line or an answer, and is now in the part Shop") != std::string::npos);
+    }
+
+    TEST_CASE("In another dialogue its own parts count, and it can go back to the first one") {
+        Game game;
+        const std::string ids[] = { "11111111-3b54-4a86-9e0d-5c1b8a7f6e23", "22222222-3b54-4a86-9e0d-5c1b8a7f6e23" };
+        const auto save = [&](const std::string& name, const std::string& id, const std::string& parts) {
+            REQUIRE(SaveFile(game.Folder / ("assets/" + name + ".thebble"), "Thebble: 1\nType: Dialogue\nId: " + id + "\nTypeVersion: 1\nCodeName: " + name + "\nData:\n  Parts:\n" + parts));
+        };
+        save("Smith", ids[0], "    Start: [{ Visit: { Dialogue: " + ids[1] + ", Part: Chat } }, { Say: Back }]\n    Tea: [{ Say: Tea }]\n");
+        save("Chat", ids[1], "    Start: []\n    Chat: [{ Say: Rain }, { Visit: Tea }, { JumpTo: { Dialogue: " + ids[0] + ", Part: Tea } }]\n    Tea: [{ Say: Coffee }]\n");
+        REQUIRE(AssetManager::Open(game.Folder.Path(), "raw"));
+
+        const ErrorLog log;
+        TalkBox box;
+        Talk talk = Scenes::GetCurrent()->StartDialogue("Smith");
+        do RunTalkFrame();
+        while (talk.NextLine());
+        CHECK(box.Heard == "start Rain Coffee Tea Back end ");
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("Another dialogue that changes while the talk runs counts for the next talk") {
+        Game game;
+        const std::string id = "22222222-3b54-4a86-9e0d-5c1b8a7f6e23";
+        REQUIRE(SaveFile(game.Folder / "assets/Chat.thebble", "Thebble: 1\nType: Dialogue\nId: " + id + "\nTypeVersion: 1\nCodeName: Chat\nData:\n  Parts:\n    Chat: [{ Say: Rain }]\n"));
+        REQUIRE(AssetManager::Open(game.Folder.Path(), "raw"));
+
+        const std::string visit = "- Visit: { Dialogue: " + id + ", Part: Chat }\n";
+        const Ref<Dialogue> chat = AssetManager::Load<Dialogue>("Chat");
+        const Talk talk = StartTalk(Read((visit + visit).c_str()));
+        TalkBox box;
+        RunTalkFrame();
+        chat->AddPart("Chat").Say("Sun");
+        while (talk.NextLine())
+            RunTalkFrame();
+        CHECK(box.Heard == "start Rain Rain end ");
+    }
+
     TEST_CASE("A question is asked when a step needs it, with the talk, and can stop it") {
         Game game;
         int asked = 0;

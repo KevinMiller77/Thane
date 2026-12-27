@@ -4,6 +4,7 @@
 #include <set>
 #include <utility>
 
+#include <Asset/AssetManager.h>
 #include <Dialogue/Dialogues.h>
 #include <Events/Events.h>
 #include <Storage/KnownVariables.h>
@@ -12,14 +13,20 @@
 #include "DialogueWords.h"
 
 namespace Thane {
+    static constexpr int s_MostSteps = 10000;
     static const std::vector<DialogueStep> s_NoSteps;
 
     // With its own copy of the parts, because a change of the dialogue counts for the next talk
     RunningTalk::RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options)
-        : m_Name(dialogue.GetCodeNameOrID()), m_Parts(dialogue.GetParts()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(options.OnDone) {
-        const auto start = std::find_if(m_Parts.begin(), m_Parts.end(), [](const Dialogue::Part& part) { return part.Name == Str::Start; });
-        if (start != m_Parts.end())
-            m_Frames.push_back({ .Steps = &start->Steps.GetAll(), .Part = &*start });
+        : m_Name(dialogue.GetCodeNameOrID()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(options.OnDone) {
+        const TalkDialogue& own = m_Dialogues[dialogue.GetID()] = { m_Name, dialogue.GetParts() };
+        if (const Dialogue::Part* start = own.FindPart(Str::Start))
+            m_Frames.push_back({ .Steps = &start->Steps.GetAll(), .From = &own, .Part = start });
+    }
+
+    const Dialogue::Part* TalkDialogue::FindPart(const std::string& name) const {
+        const auto found = std::find_if(Parts.begin(), Parts.end(), [&](const Dialogue::Part& part) { return part.Name == name; });
+        return found != Parts.end() ? &*found : nullptr;
     }
 
     bool RunningTalk::IsOwnerThere() const {
@@ -56,8 +63,15 @@ namespace Thane {
         }
 
         m_HasSaid = false;
-        while (IsRunning() && !m_IsWaiting && !m_HasSaid)
+        for (int steps = 0; IsRunning() && !m_IsWaiting && !m_HasSaid; steps++) {
+            if (steps == s_MostSteps) {
+                LOG_ERR("[Dialogue] %s ran %d steps without a line or an answer, and is now in the part %s. It goes round in a circle, so the talk ends\n", m_Name.c_str(), steps, GetPartFrame().Part->Name.c_str());
+                End(false);
+                return;
+            }
+
             RunNext();
+        }
 
         if (!m_HasEnded && !IsRunning())
             End(true);
@@ -85,7 +99,7 @@ namespace Thane {
     }
 
     static bool HasEffects(const StepOrAnswer& words) {
-        return !words.Set.empty() || !words.Add.empty() || words.Send;
+        return !words.Set.empty() || !words.Add.empty() || words.Send || words.JumpTo || words.Visit;
     }
 
     // Leaves the lists that are over. Null at the end of the talk, or if effects come first
@@ -126,9 +140,9 @@ namespace Thane {
 
         const bool isAtEffects = !step && !m_Frames.empty();
         if (isAtEffects) {
-            const StepOrAnswer& effects = *m_Frames.back().EffectsAfter;
+            const TalkFrame over = m_Frames.back();
             m_Frames.pop_back();
-            RunEffects(effects);
+            RunEffects(*over.EffectsAfter, over.Which);
         } else if (!step || step->Ends) {
             End(false);
         } else if (step->Say) {
@@ -142,7 +156,19 @@ namespace Thane {
     }
 
     // Each one is heard at once, and who hears it can stop the talk. Then the rest doesn't happen
-    void RunningTalk::RunEffects(const StepOrAnswer& effects) {
+    void RunningTalk::RunEffects(const StepOrAnswer& effects, EffectsToRun which) {
+        if (which != EffectsToRun::OnlyWay)
+            ChangeAndSend(effects);
+        if (which == EffectsToRun::WithoutWay || !IsRunning())
+            return;
+
+        if (effects.JumpTo)
+            GoTo(*effects.JumpTo, false);
+        else if (effects.Visit)
+            GoTo(*effects.Visit, true);
+    }
+
+    void RunningTalk::ChangeAndSend(const StepOrAnswer& effects) {
         for (const VariableEffect& effect : effects.Set) {
             if (IsRunning())
                 KnownVariables::SetValue(effect.Name, m_Owner.SceneName, effect.Value);
@@ -163,12 +189,43 @@ namespace Thane {
 
         static std::set<std::pair<std::string, std::string>> s_Reported;
         if (!sent.WasAskedFor() && s_Reported.insert({ m_Name, message.Name }).second)
-            LOG_WRN("[Dialogue] %s sends %s in the part %s, and nobody asks for it with Is(\"%s\")\n", m_Name.c_str(), message.Name.c_str(), GetPartName().c_str(), message.Name.c_str());
+            LOG_WRN("[Dialogue] %s sends %s in the part %s, and nobody asks for it with Is(\"%s\")\n", m_Name.c_str(), message.Name.c_str(), GetPartFrame().Part->Name.c_str(), message.Name.c_str());
     }
 
-    const std::string& RunningTalk::GetPartName() const {
-        const auto frame = std::find_if(m_Frames.rbegin(), m_Frames.rend(), [](const TalkFrame& other) { return other.Part != nullptr; });
-        return frame->Part->Name;
+    // The one that runs now is the uppermost
+    const TalkFrame& RunningTalk::GetPartFrame() const {
+        return *std::find_if(m_Frames.rbegin(), m_Frames.rend(), [](const TalkFrame& frame) { return frame.Part != nullptr; });
+    }
+
+    // Without an ID it is the one of the part that runs, which can be another one than at the start
+    const TalkDialogue& RunningTalk::FindOrLoad(const GUID& id) {
+        if (!id.IsValid())
+            return *GetPartFrame().From;
+        if (const auto known = m_Dialogues.find(id); known != m_Dialogues.end())
+            return known->second;
+
+        const Ref<Dialogue> loaded = AssetManager::Load<Dialogue>(id);
+        return m_Dialogues[id] = { loaded->CouldNotBeLoaded() ? id.ToString() : loaded->GetCodeNameOrID(), loaded->GetParts() };
+    }
+
+    // JumpTo leaves the part that runs, but not the one that visits it
+    void RunningTalk::GoTo(const DialogueTarget& target, bool comesBack) {
+        const TalkDialogue& dialogue = FindOrLoad(target.Dialogue);
+        const Dialogue::Part* part = dialogue.FindPart(target.Part);
+        if (!part) {
+            LOG_ERR("[Dialogue] %s has no part %s, so the talk ends in the part %s\n", dialogue.Name.c_str(), target.Part.c_str(), GetPartFrame().Part->Name.c_str());
+            End(false);
+            return;
+        }
+
+        if (!comesBack) {
+            while (!m_Frames.back().Part)
+                m_Frames.pop_back();
+
+            m_Frames.pop_back();
+        }
+
+        m_Frames.push_back({ .Steps = &part->Steps.GetAll(), .From = &dialogue, .Part = part });
     }
 
     void RunningTalk::Say(const DialogueStep& step) {
@@ -231,7 +288,7 @@ namespace Thane {
         return IsRunning() && m_Answers.empty() && std::exchange(m_IsWaiting, false);
     }
 
-    // The last one that is added runs first: its effects, its steps, and then the effects of the step with the answers
+    // The last one that is added runs first: its effects, its steps, its JumpTo or Visit, and then the effects of the step with the answers
     bool RunningTalk::Pick(int number) {
         if (!IsRunning() || !m_IsWaiting)
             return false;
@@ -245,10 +302,8 @@ namespace Thane {
         const DialogueAnswer& answer = *m_OfferedAnswers[number];
         if (HasEffects(*m_AnswersStep))
             m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = m_AnswersStep });
-        if (!answer.Then.empty())
-            m_Frames.push_back({ .Steps = &answer.Then });
-        if (HasEffects(answer))
-            m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = &answer });
+        m_Frames.push_back({ .Steps = &answer.Then, .EffectsAfter = &answer, .Which = EffectsToRun::OnlyWay });
+        m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = &answer, .Which = EffectsToRun::WithoutWay });
 
         m_Answers.clear();
         m_IsWaiting = false;
