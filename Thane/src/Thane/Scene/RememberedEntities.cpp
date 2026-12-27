@@ -118,22 +118,29 @@ namespace Thane {
         return false;
     }
 
-    // Unless it is kept for another time, or goes to the next scene and its parent doesn't
-    bool RememberedEntities::IsStoredInParent(Entity entity) const {
-        const StorageHome home = entity.GetComponent<PersistentComponent>().GetHome();
+    // The closest one that is kept. What is between them is kept with it, unless it was moved there
+    Entity RememberedEntities::FindKeptParent(Entity entity) const {
         Entity child = entity;
         for (Entity parent = entity.GetParent(); parent; parent = parent.GetParent()) {
             if (!IsRemembered(child) && WasMovedFromItsParent(child))
-                return false;
-            if (IsRemembered(parent)) {
-                const StorageHome parentHome = FindHome(parent);
-                return IsStoredWhole(parent) && parentHome.Lifetime == home.Lifetime && (home.Reach == Reach::ThisScene || parentHome.Reach == Reach::EveryScene);
-            }
+                return {};
+            if (IsRemembered(parent))
+                return parent;
 
             child = parent;
         }
 
-        return false;
+        return {};
+    }
+
+    // Unless it is kept for another time, or goes to the next scene and its parent doesn't
+    bool RememberedEntities::IsStoredInParent(Entity entity) const {
+        const Entity parent = FindKeptParent(entity);
+        if (!parent || !IsStoredWhole(parent))
+            return false;
+
+        const StorageHome home = entity.GetComponent<PersistentComponent>().GetHome(), parentHome = FindHome(parent);
+        return parentHome.Lifetime == home.Lifetime && (home.Reach == Reach::ThisScene || parentHome.Reach == Reach::EveryScene);
     }
 
     static bool IsOfEveryScene(Entity entity) {
@@ -348,13 +355,14 @@ namespace Thane {
         for (entt::entity handle : m_Scene.GetView<IdentityComponent>())
             entityByID[Entity(handle, &m_Scene).GetComponent<IdentityComponent>().ID] = { handle, &m_Scene };
 
-        for (const YAML::Node& saved : std::exchange(m_WaitForParents, {})) {
+        for (const WaitingForParent& waiting : std::exchange(m_WaitForParents, {})) {
+            const YAML::Node& saved = waiting.Saved;
             Entity entity;
             try {
                 entity = entityByID[GUID::FromString(ReadText(saved[Str::Id]))];
                 Entity parent = entityByID[GUID::FromString(ReadText(saved[Str::Parent][Str::Id]))];
                 if (!parent)
-                    m_WaitForParents.push_back(saved);
+                    m_WaitForParents.push_back(waiting);
                 else if (entity && !entity.GetParent())
                     PutBackIntoParent(entity, parent, saved);
             } catch (const YAML::Exception& error) {
@@ -384,6 +392,8 @@ namespace Thane {
             for (const YAML::Node& entity : stored.Added) {
                 entities.push_back(entity);
                 AddIDs(entity, returning);
+                if (entity[Str::Parent])
+                    m_WaitForParents.push_back({ entity, home->first.Reach });
             }
 
             for (const std::string& id : stored.Removed)
@@ -404,18 +414,15 @@ namespace Thane {
             return free ? m_Scene.CreateEntityAt(free.mapped(), "") : m_Scene.CreateEntity();
         };
 
-        std::vector<Entity> arrived;
-        for (Entity returned : SceneSerializer::AddEntities(m_Scene, entities, create)) {
-            m_ReturnedEntities.insert(returned);
-            bool isArrival = !returned.GetParent() && IsOfEveryScene(returned);
-            if (isArrival)
-                arrived.push_back(returned);
-        }
+        const std::vector<Entity> returned = SceneSerializer::AddEntities(m_Scene, entities, create);
+        m_ReturnedEntities.insert(returned.begin(), returned.end());
 
         GiveBackToNew();
 
-        std::copy_if(entities.begin(), entities.end(), std::back_inserter(m_WaitForParents), [](const YAML::Node& saved) { return (bool)saved[Str::Parent]; });
         PutBackIntoParents();
+
+        std::vector<Entity> arrived;
+        std::copy_if(returned.begin(), returned.end(), std::back_inserter(arrived), [](Entity entity) { return !entity.GetParent() && IsOfEveryScene(entity); });
 
         return arrived;
     }
@@ -603,7 +610,7 @@ namespace Thane {
         return changes;
     }
 
-    // It goes back into a parent that is kept, unless it comes along. Without one, it is where it stood in the world
+    // It goes back into a parent that is kept, unless it comes along without it. Without one, it is where it stood in the world
     YAML::Node RememberedEntities::SaveWhole(Entity entity) const {
         EntityFilter filter;
         filter.KeepsChild = [this](Entity child) { return IsRemembered(child) ? IsStoredInParent(child) : !WasMovedFromItsParent(child); };
@@ -614,9 +621,11 @@ namespace Thane {
         YAML::Node saved = SceneSerializer::SaveEntity(entity, &filter);
         YAML::Node transform = saved[Str::Components][Str::Transform];
 
-        Entity parent = entity.GetParent();
-        if (parent && IsRemembered(parent) && !IsOfEveryScene(entity)) {
-            saved[Str::Parent][Str::Id] = parent.GetComponent<IdentityComponent>().ID.ToString();
+        const Entity keptParent = FindKeptParent(entity);
+        if (const WaitingForParent* waiting = FindWaitingForCarrier(entity)) {
+            saved[Str::Parent] = YAML::Clone(waiting->Saved[Str::Parent]);
+        } else if (keptParent && FindHome(keptParent).Reach == FindHome(entity).Reach) {
+            saved[Str::Parent][Str::Id] = entity.GetParent().GetComponent<IdentityComponent>().ID.ToString();
             if (transform)
                 saved[Str::Parent][Str::Transform] = YAML::Clone(transform);
         }
@@ -627,15 +636,25 @@ namespace Thane {
         return saved;
     }
 
-    // One that is inside something else goes where the outermost one goes
+    // It came along with its parent, and that isn't in this scene, such as a title without the hero. Null once it is in something else
+    const RememberedEntities::WaitingForParent* RememberedEntities::FindWaitingForCarrier(Entity entity) const {
+        if (entity.GetParent())
+            return nullptr;
+
+        const std::string id = entity.GetComponent<IdentityComponent>().ID.ToString();
+        const auto waiting = std::find_if(m_WaitForParents.begin(), m_WaitForParents.end(), [&](const WaitingForParent& other) {
+            return other.Reach == Reach::EveryScene && ReadText(other.Saved[Str::Id]) == id;
+        });
+
+        return waiting != m_WaitForParents.end() ? &*waiting : nullptr;
+    }
+
+    // What is inside something that comes along comes along too, and is kept as long as it says itself
     StorageHome RememberedEntities::FindHome(Entity entity) const {
         StorageHome home = entity.GetComponent<PersistentComponent>().GetHome();
-        for (Entity parent = entity.GetParent(); parent && IsStoredInParent(entity); parent = parent.GetParent()) {
-            if (IsRemembered(parent)) {
-                entity = parent;
-                home.Reach = parent.GetComponent<PersistentComponent>().Reach;
-            }
-        }
+        const Entity parent = FindKeptParent(entity);
+        if (FindWaitingForCarrier(entity) || (parent && FindHome(parent).Reach == Reach::EveryScene))
+            home.Reach = Reach::EveryScene;
 
         return home;
     }

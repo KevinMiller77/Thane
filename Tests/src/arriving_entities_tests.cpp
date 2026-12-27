@@ -130,7 +130,7 @@ namespace {
 
         void OnEvent(const SceneEntered& entered) override {
             Arrived.clear();
-            HeroX = Find(Str::Hero).GetComponent<TransformComponent>().Translation.X;
+            HeroX = Find(Str::Hero) ? GetX(Str::Hero) : 0.0f;
             for (Entity entity : entered.Arrived)
                 Arrived.push_back(entity.GetName());
         }
@@ -602,6 +602,85 @@ TEST_SUITE("Arriving entities") {
             CHECK(game.Arrived == Names { Str::Hero, Str::Wolf });
             CHECK(Game::Find(Str::Owl).GetParent() == Game::Find(Str::Wolf));
             CHECK(Game::CountEntities() == 4);
+        }
+    }
+
+    TEST_CASE("What a hero carries comes along in its place, however long it is kept") {
+        for (Reach reach : { Reach::ThisScene, Reach::EveryScene }) {
+            for (bool isInHand : { false, true }) {
+                CAPTURE((int)reach);
+                CAPTURE(isInHand);
+                Game game;
+                Entity medal = Scenes::GetCurrent()->CreateEntity("Medal"), parent = Game::Find(Str::Hero);
+                if (isInHand) {
+                    parent = Scenes::GetCurrent()->CreateEntity("Hand");
+                    parent.SetParent(Game::Find(Str::Hero));
+                }
+                medal.AddComponent<PersistentComponent>("Medal", reach, Lifetime::Profile);
+                medal.SetParent(parent);
+                medal.GetComponent<TransformComponent>().Translation.X = 0.5f;
+
+                for (const char* scene : { Str::Clearing, Str::Forest, Str::Town }) {
+                    game.GoTo(scene);
+                    CHECK(game.Arrived == Names { Str::Hero, Str::Wolf, Str::Owl });
+                    REQUIRE(Game::Find("Medal"));
+                    CHECK(Game::Find("Medal").GetParent().GetName() == (isInHand ? "Hand" : Str::Hero));
+                    CHECK(Game::GetX("Medal") == 0.5f);
+                }
+            }
+        }
+    }
+
+    TEST_CASE("What the scene builds inside the hero and is kept longer is there after a new playthrough too") {
+        Game game;
+        Game::Find(Str::Hat).GetComponent<PersistentComponent>().Lifetime = Lifetime::Profile;
+        Game::Find(Str::Hat).AddComponent<Health>().Now = 5;
+        game.GoTo(Str::Forest);
+        CHECK(Game::Find(Str::Hat).GetParent() == Game::Find(Str::Hero));
+
+        Storage::Reset(Lifetime::Playthrough);
+        game.GoTo(Str::Town);
+        CHECK(Game::CountEntities() == 4);
+        CHECK(Game::Find(Str::Hat).GetParent() == Game::Find(Str::Hero));
+        CHECK(Game::GetHealth(Str::Hat) == 5);
+
+        game.GoTo(Str::Forest);
+        Game::Find(Str::Hat).ClearParent();
+        game.GoTo(Str::Town);
+        CHECK_FALSE(Game::Find(Str::Hat));
+        game.GoTo(Str::Forest);
+        CHECK(Game::GetHealth(Str::Hat) == 5);
+    }
+
+    TEST_CASE("What a hero carries waits for the next hero through a scene without one") {
+        for (Reach reach : { Reach::ThisScene, Reach::EveryScene }) {
+            CAPTURE((int)reach);
+            Game game;
+            Entity medal = Scenes::GetCurrent()->CreateEntity("Medal");
+            medal.AddComponent<PersistentComponent>("Medal", reach, Lifetime::Profile);
+            medal.AddComponent<Health>().Now = 5;
+            medal.SetParent(Game::Find(Str::Hero));
+            medal.GetComponent<TransformComponent>().Translation.X = 0.5f;
+            game.GoTo(Str::Forest);
+
+            REQUIRE(Scenes::Switch(Str::Clearing, { .NewPlaythrough = true }));
+            Scenes::ApplySwitch();
+            CHECK_FALSE(Game::Find(Str::Hero));
+            REQUIRE(Game::Find("Medal"));
+            CHECK_FALSE(Game::Find("Medal").GetParent());
+
+            for (const char* scene : { Str::Den, Str::Town, Str::Forest }) {
+                game.GoTo(scene);
+                REQUIRE(Game::Find("Medal"));
+                CHECK(Game::GetHealth("Medal") == 5);
+                CHECK(Game::Find("Medal").GetParent() == Game::Find(Str::Hero));
+                CHECK((scene == Str::Den || Game::GetX("Medal") == 0.5f));
+            }
+
+            Game::Find("Medal").ClearParent();
+            Game::Find("Medal").GetComponent<PersistentComponent>().Reach = Reach::ThisScene;
+            game.GoTo(Str::Town);
+            CHECK_FALSE(Game::Find("Medal"));
         }
     }
 

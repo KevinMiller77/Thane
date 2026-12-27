@@ -62,12 +62,18 @@ namespace Thane {
             std::set<entt::id_type> Components;
         };
 
+        struct WaitingForParent {
+            YAML::Node Saved;
+            Thane::Reach Reach;
+        };
+
         void OnAdded(entt::registry& registry, entt::entity entity) { m_HasNew = true; }
 
         bool WasMadeWhilePlaying(Entity entity) const;
         bool IsRemembered(Entity entity) const;
         bool WasMovedFromItsParent(Entity entity) const;
         bool IsStoredWhole(Entity entity) const;
+        Entity FindKeptParent(Entity entity) const;
         bool IsStoredInParent(Entity entity) const;
 
         GUID FindLastingID(Entity entity);
@@ -89,6 +95,7 @@ namespace Thane {
         StoredEntities& GetStored(const StorageHome& home) const { return *GetStorage(home).m_Entities; }
         bool WasReset(const StorageHome& home) const { return GetStorage(home).m_ResetCount != m_ResetCounts.at(home); }
 
+        const WaitingForParent* FindWaitingForCarrier(Entity entity) const;
         StorageHome FindHome(Entity entity) const;
 
         void ForgetStored(const Remembered& remembered) const;
@@ -114,7 +121,7 @@ namespace Thane {
         std::map<entt::entity, Entity> m_OwnersOfTakenIDs;
 
         std::set<entt::entity> m_ReturnedEntities;
-        std::vector<YAML::Node> m_WaitForParents;
+        std::vector<WaitingForParent> m_WaitForParents;
 
         bool m_HasNew = true;
         std::set<entt::entity> m_Seen;
