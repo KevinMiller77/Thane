@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <Thane.h>
@@ -186,6 +187,40 @@ TEST_SUITE("Moves in a sequence") {
             CHECK(IsNear(GetPlace(guard), {}));
             REQUIRE(warnings.Warnings.size() == 1);
             CHECK(warnings.Warnings[0].find("ends at step 2 of 2") != std::string::npos);
+        }
+    }
+
+    TEST_CASE("A script can remove itself in the OnDone of its own move, and the next one comes. Only another round ends with the warning") {
+        const std::vector<std::function<void(Sequence&, Entity, const std::function<void()>&)>> cases = {
+            [](Sequence& tour, Entity visitor, const std::function<void()>& leave) { tour.MoveTo(visitor, { 0.5f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = leave }); },
+            [](Sequence& tour, Entity visitor, const std::function<void()>& leave) { tour.MoveAlong(visitor, Path({ {}, { 0.5f, 0.0f, 0.0f } }), { .Speed = 4.0f, .OnDone = leave }); }
+        };
+
+        for (size_t i = 0; i < cases.size(); i++) {
+            for (bool isAgain : { false, true }) {
+                CAPTURE(i);
+                CAPTURE(isAgain);
+                Watch watch;
+                Entity visitor = watch.Add({ 0.0f, 0.0f, 0.0f }), guard = watch.Add({ 0.0f, 0.0f, 0.0f });
+                Sequence tour = watch.Area->StartSequence().Wait(Step);
+                visitor.AddComponent<NativeScriptComponent>().Bind<Visitor>();
+                watch.Run(1);
+                bool hasAdded = false;
+                visitor.GetScript<Visitor>()->OnEachUpdate = [&] {
+                    if (!std::exchange(hasAdded, true))
+                        cases[i](tour, visitor, [&] { watch.Area->RemoveEntity(visitor); });
+                };
+                watch.Area->OnUpdateRuntime(0.0f);
+                tour.MoveTo(guard, { 0.0f, 0.5f, 0.0f }, { .Speed = 4.0f }).Do(watch.Note('a')).Repeat(isAgain ? 2 : 1);
+
+                WarningLog warnings;
+                watch.RunFrames(12);
+                CHECK_FALSE(visitor.IsValid());
+                CHECK(IsNear(GetPlace(guard), { 0.0f, 0.5f, 0.0f }));
+                CHECK(watch.Heard == "a");
+                CHECK_FALSE(tour.IsRunning());
+                CHECK(warnings.Warnings.size() == (isAgain ? 1 : 0));
+            }
         }
     }
 

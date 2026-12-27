@@ -170,7 +170,7 @@ namespace Thane {
         explicit MoveStep(const Ref<EntityMove>& pattern);
 
         const char* GetName() const override { return m_Pattern->GetName(); }
-        bool HasLostFunction() const override { return m_Pattern->HasLostFunction(); }
+        bool HasLostFunction() const override { return !(m_Running && IsDone()) && m_Pattern->HasLostFunction(); }
         Entity GetMoved() const override { return m_Pattern->IsGone() ? Entity() : m_Pattern->GetEntity(); }
         Entity GetCarrier() const override { return m_Pattern->IsGone() ? Entity() : m_Pattern->GetCarrier(); }
 

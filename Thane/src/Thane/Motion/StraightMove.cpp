@@ -43,9 +43,8 @@ namespace Thane {
         return IsRunning() && GetEntity().IsValid() ? GetDistanceLeft(GetPlace()) / m_Speed : 0.0f;
     }
 
-    // Straight from where it is now, so what was pushed aside doesn't go back first.
-    // The last step may be a tiny bit longer, or a rounding would need a step of its own.
-    // What it is a child of can take it along right after this, so it goes from there, and as much less
+    // Straight from where its parent will have taken it right after this, so what was pushed aside doesn't go back first.
+    // The last step may be a tiny bit longer, or a rounding would need a step of its own
     std::optional<Vec3f> StraightMove::FindNextPlace(const Vec3f& place, float dt) {
         const Vec3f ahead = GetWayInPhysics({}), taken = place - ahead;
         const float left = GetDistanceLeft(taken), step = m_Speed * dt;
