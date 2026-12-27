@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <filesystem>
-#include <utility>
 
 #include <yaml-cpp/yaml.h>
 
@@ -49,13 +48,12 @@ namespace Thane {
         return s_Style;
     }
 
-    // Button.Danger, then Button, then the type
-    static std::vector<std::string> ListNames(const std::string& name, const std::string& typeName) {
+    // Button.Danger, then Button
+    std::vector<std::string> UIStyle::ListNames(const std::string& name) {
         std::vector<std::string> names;
         for (size_t end = name.size(); end != std::string::npos && end > 0; end = name.rfind('.', end - 1))
             names.push_back(name.substr(0, end));
 
-        names.push_back(typeName);
         return names;
     }
 
@@ -86,24 +84,33 @@ namespace Thane {
         }
     }
 
-    // The state counts first, then the name, then the style. So Button.Focused comes before Button.Danger, and a red button still shows that it has the focus
-    LookPart UIStyle::CombineLooks(const std::vector<Ref<UIStyle>>& styles, const std::string& name, const std::string& typeName, LookPart Look::* state) {
-        std::vector<NamedPart> inState, usual;
-        const std::vector<std::string> names = ListNames(name, typeName);
+    struct NamedLook {
+        const Look* Found = nullptr;
+        size_t Name = 0;
+    };
+
+    static std::vector<NamedLook> FindLooks(const std::vector<Ref<UIStyle>>& styles, const std::vector<std::string>& names) {
+        std::vector<NamedLook> looks;
         for (size_t i = 0; i < names.size(); i++) {
             for (const Ref<UIStyle>& style : styles) {
-                const auto found = style->m_Looks.find(names[i]);
-                if (found == style->m_Looks.end())
-                    continue;
-
-                usual.push_back({ &found->second, i });
-                if (state)
-                    inState.push_back({ &(found->second.*state), i });
+                if (const auto found = style->GetLooks().find(names[i]); found != style->GetLooks().end())
+                    looks.push_back({ &found->second, i });
             }
         }
 
-        std::vector<NamedPart> parts = std::move(inState);
-        parts.insert(parts.end(), usual.begin(), usual.end());
+        return looks;
+    }
+
+    // The state counts first, then the name, then the style. So Button.Focused comes before Button.Danger, and a red button still shows that it has the focus
+    static LookPart Combine(const std::vector<NamedLook>& looks, const std::vector<LookPart Look::*>& states) {
+        std::vector<NamedPart> parts;
+        for (LookPart Look::* state : states) {
+            for (const NamedLook& look : looks)
+                parts.push_back({ &(look.Found->*state), look.Name });
+        }
+
+        for (const NamedLook& look : looks)
+            parts.push_back({ look.Found, look.Name });
 
         LookPart combined;
         for (const NamedPart& part : parts)
@@ -111,6 +118,26 @@ namespace Thane {
 
         TakeColor(combined.Back, parts, &LookPart::Back);
         TakeColor(combined.Fill, parts, &LookPart::Fill);
+
+        return combined;
+    }
+
+    LookPart UIStyle::CombineLooks(const std::vector<Ref<UIStyle>>& styles, const std::vector<std::string>& names, const std::vector<LookPart Look::*>& states) {
+        return Combine(FindLooks(styles, names), states);
+    }
+
+    // The engine's own style comes after all others. But a game that only has a look for Button.Danger gets the engine's Button as if it were its own, so its red button shows the focus too
+    LookPart UIStyle::CombineWithEngineStyle(const std::vector<Ref<UIStyle>>& styles, const std::vector<std::string>& names, const std::vector<LookPart Look::*>& states) {
+        const std::vector<NamedLook> ofEngine = FindLooks({ GetEngineStyle() }, names);
+        std::vector<NamedLook> looks = FindLooks(styles, names);
+        const size_t firstMissing = looks.empty() ? 0 : looks.back().Name + 1;
+        for (const NamedLook& look : ofEngine) {
+            if (look.Name >= firstMissing)
+                looks.push_back(look);
+        }
+
+        LookPart combined = Combine(looks, states);
+        combined.TakeMissingFrom(Combine(ofEngine, states));
 
         return combined;
     }

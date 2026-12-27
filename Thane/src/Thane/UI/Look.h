@@ -36,6 +36,7 @@ namespace Thane {
         AssetRef<Thane::Sound> Sound;
 
         void TakeMissingFrom(const LookPart& weaker);
+        void TakeMissingTextFrom(const LookPart& weaker);
 
         Fields( Back, Fill, Padding, Size, Font, TextSize, TextColor, Sound );
     };

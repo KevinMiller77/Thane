@@ -43,10 +43,14 @@ namespace Thane {
         TakeIfMissing(Padding, weaker.Padding);
         TakeIfMissing(Size, weaker.Size);
 
+        TakeMissingTextFrom(weaker);
+
+        TakeIfMissing(Sound, weaker.Sound);
+    }
+
+    void LookPart::TakeMissingTextFrom(const LookPart& weaker) {
         TakeIfMissing(Font, weaker.Font);
         TakeIfMissing(TextSize, weaker.TextSize);
         TakeIfMissing(TextColor, weaker.TextColor);
-
-        TakeIfMissing(Sound, weaker.Sound);
     }
 }

@@ -76,6 +76,17 @@ namespace {
         }
     }
 
+    LookPart Combine(const std::vector<Ref<UIStyle>>& styles, const std::string& name, const std::string& typeName, LookPart Look::* state = nullptr) {
+        std::vector<std::string> names = UIStyle::ListNames(name);
+        names.push_back(typeName);
+
+        std::vector<LookPart Look::*> states;
+        if (state)
+            states.push_back(state);
+
+        return UIStyle::CombineLooks(styles, names, states);
+    }
+
     std::string Write(const LookPart& part) { return YAML::Dump(SaveValue(part)); }
 }
 
@@ -168,11 +179,11 @@ TEST_SUITE("UIStyle") {
         danger.Back.Sprite = broken;
         style->SetLook("Button", button);
         style->SetLook("Button.Danger", danger);
-        CHECK(UIStyle::CombineLooks({ style }, "Button.Danger", "Button").Back.Sprite.Get() == frame);
+        CHECK(Combine({ style }, "Button.Danger", "Button").Back.Sprite.Get() == frame);
 
         button.Back.Sprite = broken;
         style->SetLook("Button", button);
-        CHECK_FALSE(UIStyle::CombineLooks({ style }, "Button.Danger", "Button").Back.Sprite.Get());
+        CHECK_FALSE(Combine({ style }, "Button.Danger", "Button").Back.Sprite.Get());
     }
 
     TEST_CASE("A color tints a sprite of a weaker look, but not one of a stronger look") {
@@ -220,12 +231,12 @@ TEST_SUITE("UIStyle") {
         LookPart found;
         SUBCASE("A sprite on the widget itself") {
             found.Back.Sprite = found.Fill.Sprite = own;
-            found.TakeMissingFrom(UIStyle::CombineLooks({ style }, "", "Button", &Look::Disabled));
+            found.TakeMissingFrom(Combine({ style }, "", "Button", &Look::Disabled));
         }
-        SUBCASE("A named look with only a sprite") { found = UIStyle::CombineLooks({ style }, "Button.Danger", "Button", &Look::Disabled); }
+        SUBCASE("A named look with only a sprite") { found = Combine({ style }, "Button.Danger", "Button", &Look::Disabled); }
         SUBCASE("A type made from another one") {
-            found = UIStyle::CombineLooks({ style }, "", "ShopButton", &Look::Disabled);
-            found.TakeMissingFrom(UIStyle::CombineLooks({ style }, "", "Button", &Look::Disabled));
+            found = Combine({ style }, "", "ShopButton", &Look::Disabled);
+            found.TakeMissingFrom(Combine({ style }, "", "Button", &Look::Disabled));
         }
 
         for (const Paint& paint : { found.Back, found.Fill }) {
@@ -242,7 +253,7 @@ TEST_SUITE("UIStyle") {
         Ref<UIStyle> style = CreateRef<UIStyle>();
         style->SetLook("Button", button);
         style->SetLook("Button.Danger", danger);
-        CHECK_FALSE(UIStyle::CombineLooks({ style }, "Button.Danger", "Button", &Look::Disabled).Back.Color);
+        CHECK_FALSE(Combine({ style }, "Button.Danger", "Button", &Look::Disabled).Back.Color);
     }
 
     TEST_CASE("A name with nothing after it sets nothing, and everything else stays") {
@@ -293,14 +304,14 @@ TEST_SUITE("UIStyle") {
         style->SetLook("Title", title);
         style->SetLook("Title.Red.Old", MakeLook(s_Blue));
 
-        LookPart found = UIStyle::CombineLooks({ style }, "Title.Red.Old", "Label");
+        LookPart found = Combine({ style }, "Title.Red.Old", "Label");
         CHECK(found.Back.Color == s_Blue);
         CHECK(found.TextSize == 40.0f);
         CHECK(found.TextColor == s_Red);
         CHECK_FALSE(found.Padding);
 
-        CHECK(UIStyle::CombineLooks({ style }, "", "Label").TextSize == 20.0f);
-        CHECK_FALSE(UIStyle::CombineLooks({ style }, "", "Bar").TextSize);
+        CHECK(Combine({ style }, "", "Label").TextSize == 20.0f);
+        CHECK_FALSE(Combine({ style }, "", "Bar").TextSize);
     }
 
     TEST_CASE("A state only changes what differs, and the first style wins without hiding a state of the next") {
@@ -312,8 +323,8 @@ TEST_SUITE("UIStyle") {
         button.Focused.Back.Color = s_Blue;
         second->SetLook("Button", button);
 
-        CHECK(UIStyle::CombineLooks({ first, second }, "", "Button").Back.Color == s_Red);
-        LookPart focused = UIStyle::CombineLooks({ first, second }, "", "Button", &Look::Focused);
+        CHECK(Combine({ first, second }, "", "Button").Back.Color == s_Red);
+        LookPart focused = Combine({ first, second }, "", "Button", &Look::Focused);
         CHECK(focused.Back.Color == s_Blue);
         CHECK(focused.TextSize == 20.0f);
     }
@@ -327,16 +338,34 @@ TEST_SUITE("UIStyle") {
             Ref<UIStyle> style = CreateRef<UIStyle>();
             style->SetLook("Button", button);
             style->SetLook("Button.Danger", danger);
-            CHECK(UIStyle::CombineLooks({ style }, "Button.Danger", "Button").Back.Color == s_Red);
+            CHECK(Combine({ style }, "Button.Danger", "Button").Back.Color == s_Red);
 
-            const LookPart found = UIStyle::CombineLooks({ style }, "Button.Danger", "Button", state);
+            const LookPart found = Combine({ style }, "Button.Danger", "Button", state);
             CHECK(found.Back.Color == s_Blue);
             CHECK(found.TextColor == s_Red);
 
             (danger.*state).Back.Color = s_Green;
             style->SetLook("Button.Danger", danger);
-            CHECK(UIStyle::CombineLooks({ style }, "Button.Danger", "Button", state).Back.Color == s_Green);
+            CHECK(Combine({ style }, "Button.Danger", "Button", state).Back.Color == s_Green);
         }
+    }
+
+    TEST_CASE("Of several states the first one wins, also when a later style has it, and each adds what the others leave out") {
+        Look on, off;
+        on.Chosen.Back.Color = s_Green;
+        on.Chosen.TextSize = 20.0f;
+        off.Disabled.Back.Color = s_Blue;
+        off.TextColor = s_Red;
+
+        Ref<UIStyle> first = CreateRef<UIStyle>(), second = CreateRef<UIStyle>();
+        first->SetLook("Toggle", on);
+        second->SetLook("Toggle", off);
+
+        const LookPart both = UIStyle::CombineLooks({ first, second }, { "Toggle" }, { &Look::Disabled, &Look::Chosen });
+        CHECK(both.Back.Color == s_Blue);
+        CHECK(both.TextSize == 20.0f);
+        CHECK(both.TextColor == s_Red);
+        CHECK(UIStyle::CombineLooks({ first, second }, { "Toggle" }, { &Look::Chosen, &Look::Disabled }).Back.Color == s_Green);
     }
 
     TEST_CASE("Every change gives a style another revision, and no two styles share one") {

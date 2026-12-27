@@ -22,13 +22,15 @@ namespace Thane {
 
         uint64_t GetRevision() const { return m_Revision; }
 
-        static LookPart CombineLooks(const std::vector<Ref<UIStyle>>& styles, const std::string& name, const std::string& typeName, LookPart Look::* state = nullptr);
+        static std::vector<std::string> ListNames(const std::string& name);
+        static LookPart CombineLooks(const std::vector<Ref<UIStyle>>& styles, const std::vector<std::string>& names, const std::vector<LookPart Look::*>& states = {});
 
         void Serialize(YAML::Node& data) const override;
         bool Deserialize(const YAML::Node& data, uint32_t version) override;
 
     THANE_INTERNAL:
         static const Ref<UIStyle>& GetEngineStyle();
+        static LookPart CombineWithEngineStyle(const std::vector<Ref<UIStyle>>& styles, const std::vector<std::string>& names, const std::vector<LookPart Look::*>& states);
 
     private:
         static uint64_t MakeRevision();

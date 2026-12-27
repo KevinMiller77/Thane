@@ -26,6 +26,27 @@ namespace {
         using Widget::GetLook;
     };
 
+    struct Switch : Tag {
+        bool IsOn = false;
+
+    protected:
+        bool CanFocus() const override { return true; }
+        bool IsChosen() const override { return IsOn; }
+    };
+
+    struct Words : Label {
+        using Widget::GetLook;
+    };
+
+    struct Title : Words {};
+
+    Look MakeTextLook(float size, const Vec4f& color) {
+        Look look;
+        look.TextSize = size;
+        look.TextColor = color;
+        return look;
+    }
+
     Ref<UIStyle> MakeStyle(const std::string& name, const Vec4f& back, const Vec4f& backWhenOff = s_Blue) {
         Look look;
         look.Back.Color = back;
@@ -106,6 +127,104 @@ TEST_SUITE("Looks") {
         isEnabled = true;
         ui.RunFrame();
         CHECK(inside.GetBackColor() == s_Red);
+    }
+
+    TEST_CASE("What is chosen gives that state to its parts, but not to a widget that has a state of its own") {
+        Styled ui;
+        Look look;
+        look.Back.Color = s_Red;
+        look.Chosen.Back.Color = s_Green;
+        look.Disabled.Back.Color = s_Blue;
+        for (const char* name : { "Switch", "Tag" })
+            UISettings::GetCurrent().Style.Get()->SetLook(name, look);
+
+        Switch& button = ui.Window.Add<Switch>();
+        Tag& part = button.Add<Tag>();
+        Switch& other = button.Add<Switch>();
+        ui.RunFrame();
+        CHECK(part.GetBackColor() == s_Red);
+
+        button.IsOn = true;
+        ui.RunFrame();
+        CHECK(button.GetBackColor() == s_Green);
+        CHECK(part.GetBackColor() == s_Green);
+        CHECK(other.GetBackColor() == s_Red);
+
+        button.IsEnabled = false;
+        ui.RunFrame();
+        CHECK(button.GetBackColor() == s_Blue);
+        CHECK(other.GetBackColor() == s_Blue);
+    }
+
+    TEST_CASE("A label takes the text look of the widget around it, also in its state") {
+        Styled ui;
+        Ref<UIStyle> style = CreateRef<UIStyle>();
+        Look button = MakeTextLook(20.0f, s_Red);
+        button.Disabled.TextColor = s_Blue;
+        style->SetLook("Tag", button);
+        style->SetLook("Label", MakeTextLook(10.0f, s_Green));
+        ui.Window.Style = style;
+
+        Words& inside = ui.First.Add<Row>().Add<Words>();
+        Words& beside = ui.Window.Add<Words>();
+        ui.RunFrame();
+        CHECK(inside.GetLook().TextSize == 20.0f);
+        CHECK(inside.GetLook().TextColor == s_Red);
+        CHECK(beside.GetLook().TextColor == s_Green);
+
+        ui.First.IsEnabled = false;
+        ui.RunFrame();
+        CHECK(inside.GetLook().TextSize == 20.0f);
+        CHECK(inside.GetLook().TextColor == s_Blue);
+
+        ui.First.IsEnabled = true;
+        style->SetLook("Tag", MakeTextLook(30.0f, s_Blue));
+        ui.RunFrame();
+        CHECK(inside.GetLook().TextSize == 30.0f);
+        CHECK(inside.GetLook().TextColor == s_Blue);
+    }
+
+    TEST_CASE("A label's own Style and own type win over the text look around it, but the plain Label below them doesn't") {
+        Styled ui;
+        Ref<UIStyle> style = CreateRef<UIStyle>();
+        style->SetLook("Tag", MakeTextLook(20.0f, s_Red));
+        style->SetLook("Label", MakeTextLook(10.0f, s_Green));
+        Look large;
+        large.TextSize = 40.0f;
+        style->SetLook("Label.Large", large);
+        style->SetLook("Title", large);
+        ui.Window.Style = style;
+
+        Words& named = ui.First.Add<Words>();
+        named.Style = "Label.Large";
+        Title& title = ui.First.Add<Title>();
+        ui.RunFrame();
+        for (const Words* label : { &named, (Words*)&title }) {
+            CHECK(label->GetLook().TextSize == 40.0f);
+            CHECK(label->GetLook().TextColor == s_Red);
+        }
+
+        named.Style = "Label";
+        ui.RunFrame();
+        CHECK(named.GetLook().TextSize == 10.0f);
+        CHECK(named.GetLook().TextColor == s_Green);
+    }
+
+    TEST_CASE("The font comes from the widget around it too") {
+        Styled ui;
+        Look around, label;
+        around.Font = CreateRef<FontAsset>();
+        label.Font = CreateRef<FontAsset>();
+        const Ref<UIStyle> style = CreateRef<UIStyle>();
+        style->SetLook("Tag", around);
+        style->SetLook("Label", label);
+        ui.Window.Style = style;
+
+        Words& inside = ui.First.Add<Words>();
+        Words& beside = ui.Window.Add<Words>();
+        ui.RunFrame();
+        CHECK(inside.GetLook().Font.Get() == around.Font.Get());
+        CHECK(beside.GetLook().Font.Get() == label.Font.Get());
     }
 
     TEST_CASE("The style of a screen lies over the one of the game, and both can change while it is shown") {

@@ -106,7 +106,20 @@ namespace Thane {
 
         virtual std::string_view GetEngineTypeName() const { return {}; }
 
+        virtual bool CanFocus() const { return false; }
+        virtual bool IsChosen() const { return false; }
+
     private:
+        struct LookState {
+            bool IsEnabled = true;
+            bool IsChosen = false;
+
+            bool operator==(const LookState& other) const = default;
+            std::vector<LookPart Look::*> ListParts() const;
+        };
+
+        virtual bool LetsTextLookAroundWin() const { return false; }
+
         template<typename T, typename... Args>
         static Scope<T> MakeWidget(Args&&... args) {
             LiveFinder finder;
@@ -162,8 +175,9 @@ namespace Thane {
 
         void UpdateValues(float seconds);
         void UpdateNewValues();
-        LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, LookPart Look::* state) const;
-        void UpdateLook(const std::vector<Ref<UIStyle>>& styles, bool isParentEnabled);
+        LookState FindLookState() const;
+        LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const;
+        void UpdateLook(const std::vector<Ref<UIStyle>>& styles);
         void Draw(float parentOpacity, float realPixelsPerUIPixel);
 
         void TellGivenSizes(const Widget& child) const;
@@ -191,7 +205,9 @@ namespace Thane {
 
         LookPart m_Look;
         std::string m_LookName;
-        bool m_IsLookEnabled = true;
+        LookState m_LookState;
+        uint64_t m_LookChanges = 0;
+        uint64_t m_ParentLookChanges = 0;
         uint64_t m_StyleChanges = 0;
 
         mutable std::array<bool, 2> m_HasGivenSize = { true, true };

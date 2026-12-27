@@ -77,7 +77,7 @@ namespace Thane {
             m_StyleChanges++;
         }
 
-        UpdateLook(styles, true);
+        UpdateLook(styles);
     }
 
     void Screen::CheckLookName(const Widget& widget, std::vector<Ref<UIStyle>> styles) {

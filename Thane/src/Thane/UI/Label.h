@@ -46,6 +46,8 @@ namespace Thane {
         virtual TextLayout MakeLayout(const std::string& words, const Thane::Font& font, const TextParams& params) const;
 
     private:
+        bool LetsTextLookAroundWin() const override { return true; }
+
         struct KeptLayout {
             TextParams Params;
             TextLayout Layout;

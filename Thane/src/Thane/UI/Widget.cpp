@@ -151,23 +151,66 @@ namespace Thane {
         }
     }
 
-    // The one in Style first, then that of its type, then that of the engine's widget it is made from. The engine's own style comes after all others
-    LookPart Widget::FindLook(const std::vector<Ref<UIStyle>>& styles, LookPart Look::* state) const {
-        const std::string typeName(m_TypeName), engineTypeName(GetEngineTypeName());
+    // Several can be true at once, such as pointing at a tab that is chosen. The first one wins
+    std::vector<LookPart Look::*> Widget::LookState::ListParts() const {
+        std::vector<LookPart Look::*> parts;
+        if (!IsEnabled)
+            parts.push_back(&Look::Disabled);
+        if (IsChosen)
+            parts.push_back(&Look::Chosen);
 
-        LookPart look;
-        for (const std::vector<Ref<UIStyle>>& group : { styles, { UIStyle::GetEngineStyle() } }) {
-            look.TakeMissingFrom(UIStyle::CombineLooks(group, Style, typeName, state));
-            look.TakeMissingFrom(UIStyle::CombineLooks(group, {}, engineTypeName, state));
+        return parts;
+    }
+
+    // Who is off turns off all that is in it. What can't have the focus itself is a part of the widget around it, and has its states
+    Widget::LookState Widget::FindLookState() const {
+        const LookState around = m_Parent ? m_Parent->m_LookState : LookState();
+        const bool isPart = !CanFocus();
+
+        LookState state;
+        state.IsEnabled = around.IsEnabled && IsEnabled.Get();
+        state.IsChosen = IsChosen() || (isPart && around.IsChosen);
+
+        return state;
+    }
+
+    // The one in Style first, then that of its type, then that of the engine's widget it is made from. What says nothing about text takes it from the widget around it
+    LookPart Widget::FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const {
+        const std::string engineTypeName(GetEngineTypeName());
+        const std::vector<LookPart Look::*> states = state.ListParts();
+
+        std::vector<std::string> names = UIStyle::ListNames(Style);
+        names.push_back(std::string(m_TypeName));
+        names.push_back(engineTypeName);
+
+        LookPart look = UIStyle::CombineWithEngineStyle(styles, names, states);
+        if (!m_Parent)
+            return look;
+
+        LookPart text = look;
+        if (LetsTextLookAroundWin()) {
+            names = UIStyle::ListNames(Style);
+            if (Style != GetEngineTypeName())
+                std::erase(names, std::string(GetEngineTypeName()));
+            if (m_TypeName != GetEngineTypeName())
+                names.push_back(std::string(m_TypeName));
+            text = UIStyle::CombineWithEngineStyle(styles, names, states);
         }
+        text.TakeMissingTextFrom(m_Parent->m_Look);
+        text.TakeMissingTextFrom(look);
+
+        look.Font = text.Font;
+        look.TextSize = text.TextSize;
+        look.TextColor = text.TextColor;
 
         return look;
     }
 
-    // Who is off turns off all that is in it. A look is only put together again when something about it has changed
-    void Widget::UpdateLook(const std::vector<Ref<UIStyle>>& styles, bool isParentEnabled) {
-        const bool isEnabled = isParentEnabled && IsEnabled.Get();
-        const bool isSame = m_StyleChanges == m_Screen->m_StyleChanges && m_LookName == Style && m_IsLookEnabled == isEnabled;
+    // A look is only put together again when something about it has changed
+    void Widget::UpdateLook(const std::vector<Ref<UIStyle>>& styles) {
+        const LookState state = FindLookState();
+        const uint64_t parentLookChanges = m_Parent ? m_Parent->m_LookChanges : 0;
+        const bool isSame = m_StyleChanges == m_Screen->m_StyleChanges && m_LookName == Style && m_LookState == state && m_ParentLookChanges == parentLookChanges;
         if (!isSame) {
             const bool canBeUnknown = m_StyleChanges != m_Screen->m_StyleChanges || m_LookName != Style;
             if (canBeUnknown)
@@ -175,12 +218,14 @@ namespace Thane {
 
             m_StyleChanges = m_Screen->m_StyleChanges;
             m_LookName = Style;
-            m_IsLookEnabled = isEnabled;
-            m_Look = FindLook(styles, isEnabled ? nullptr : &Look::Disabled);
+            m_LookState = state;
+            m_ParentLookChanges = parentLookChanges;
+            m_Look = FindLook(styles, state);
+            m_LookChanges++;
         }
 
         for (Widget* child : GetShownChildren())
-            child->UpdateLook(styles, isEnabled);
+            child->UpdateLook(styles);
     }
 
     // An edge between two real pixels would be blurred. What is thinner than one of them still gets one, or it would be gone in a small window
