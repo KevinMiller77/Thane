@@ -4,6 +4,7 @@
 #include <iterator>
 #include <utility>
 
+#include <Asset/UnsavedLinks.h>
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
 #include <Scene/Components.h>
@@ -50,6 +51,24 @@ namespace Thane {
             type.Save(entity, data);
 
         return YAML::Clone(data);
+    }
+
+    static std::vector<std::string> FindFieldsWithUnsavedLink(const YAML::Node& data, const UnsavedLinks& links) {
+        std::vector<std::string> names;
+        if (data.IsMap()) {
+            for (const auto& field : data) {
+                if (links.Contains(field.second))
+                    names.push_back(field.first.Scalar());
+            }
+        }
+
+        return names;
+    }
+
+    // An empty field would take away what the scene built. Without the field, it stays
+    static void RemoveFields(YAML::Node data, const std::vector<std::string>& names) {
+        for (const std::string& name : names)
+            data.remove(name);
     }
 
     RememberedEntities::RememberedEntities(Scene& scene, const std::string& sceneName)
@@ -500,6 +519,7 @@ namespace Thane {
         }
     }
 
+    // While madeByScene is there, a link to something that the scene's code made is found by its ID
     void RememberedEntities::GiveBackComponent(Remembered& remembered, const std::string& name, const YAML::Node& changes) {
         const ComponentType* type = ComponentTypes::Find(name);
         if (!type) {
@@ -514,6 +534,7 @@ namespace Thane {
         auto built = remembered.Built.find(name);
         bool wasBuilt = built != remembered.Built.end();
         bool wasThere = type->Has(entity);
+        UnsavedLinks madeByScene;
         const YAML::Node before = wasThere ? SaveComponent(*type, entity) : YAML::Node();
         if (HasMissingField(changes))
             type->Reset(entity);
@@ -545,6 +566,7 @@ namespace Thane {
     }
 
     YAML::Node RememberedEntities::FindChanges(const Remembered& remembered) const {
+        UnsavedLinks links;
         const ComponentData components = SaveComponents(remembered.Entity);
 
         YAML::Node changes(YAML::NodeType::Map);
@@ -557,6 +579,14 @@ namespace Thane {
                 changes[Str::Components][name] = data;
             else if (std::optional<YAML::Node> fields = FindChangedFields(built->second, data))
                 changes[Str::Components][name] = *fields;
+            else
+                continue;
+
+            YAML::Node saved = changes[Str::Components][name];
+            const std::vector<std::string> unsaved = FindFieldsWithUnsavedLink(saved, links);
+            SceneSerializer::RemoveUnsavedLinks(links, remembered.Entity, name, saved);
+            if (built != remembered.Built.end())
+                RemoveFields(saved, unsaved);
         }
 
         for (const auto& [name, data] : remembered.Unknown)

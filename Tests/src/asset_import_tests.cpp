@@ -2,10 +2,13 @@
 
 #include <Asset/AssetHandle.h>
 #include <Asset/AssetManager.h>
+#include <Asset/AssetRefYAML.h>
 #include <Asset/AssetTypes.h>
 #include <Asset/CopiedFileAsset.h>
+#include <Core/ThaneCommon.h>
 #include <Utils/FileIO.h>
 
+#include "error_log.h"
 #include "temp_folder.h"
 
 using namespace Thane;
@@ -13,6 +16,8 @@ using namespace Thane;
 namespace fs = std::filesystem;
 
 namespace {
+    Str( Cover );
+
     class Note : public CopiedFileAsset {
     public:
         static constexpr const char* TypeName = "Note";
@@ -35,10 +40,15 @@ namespace {
             return fs::is_directory(folder);
         }
 
-        void Serialize(YAML::Node& data) const override {}
+        void Serialize(YAML::Node& data) const override {
+            if (Cover.Get())
+                data[Str::Cover] = Cover;
+        }
+
         bool Deserialize(const YAML::Node& data, uint32_t version) override { return true; }
 
         static inline int Imports = 0;
+        AssetRef<Note> Cover;
     };
 
     class LateNote : public Note {
@@ -285,6 +295,25 @@ TEST_SUITE("AssetHandle") {
         AssetHandle<Note> tree { "Tree", "notes/pine.txt" };
         project.Start();
         CHECK(tree.Load()->GetText() == "oak");
+    }
+
+    TEST_CASE("An import that uses an asset without a file leaves the old one alone") {
+        Project project;
+        project.Start();
+        Ref<FileList> list = CreateRef<FileList>();
+        REQUIRE(AssetManager::Import(list, project.Folder / "raw/notes", "Notes.thebble"));
+
+        std::string before, after;
+        REQUIRE(LoadFile(project.Folder / "assets/Notes.thebble", before));
+        list->Cover = Ref<Note>(CreateRef<Note>());
+        list->MarkDirty();
+
+        ErrorLog log;
+        CHECK_FALSE(AssetManager::Import(list, project.Folder / "raw/notes"));
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Couldn't save Notes.thebble, because it uses a Note without a file") != std::string::npos);
+        REQUIRE(LoadFile(project.Folder / "assets/Notes.thebble", after));
+        CHECK(after == before);
     }
 
     TEST_CASE("A file from outside the project is imported to the chosen place") {

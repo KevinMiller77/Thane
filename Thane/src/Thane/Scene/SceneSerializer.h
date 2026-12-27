@@ -12,6 +12,7 @@ namespace YAML {
 
 namespace Thane {
     class PersistentComponent;
+    class UnsavedLinks;
     struct ComponentType;
 
     struct EntityFilter {
@@ -28,6 +29,7 @@ namespace Thane {
         static std::vector<Entity> AddEntities(Scene& scene, const YAML::Node& entities, const std::function<Entity(const YAML::Node&)>& create = nullptr);
 
         static void ThrowIfEntitiesBroken(const YAML::Node& entities);
+        static void RemoveUnsavedLinks(const UnsavedLinks& links, Entity entity, const std::string& component, YAML::Node data);
         static void WarnAboutUnregistered(Entity entity, const PersistentComponent* forgets = nullptr);
     };
 }

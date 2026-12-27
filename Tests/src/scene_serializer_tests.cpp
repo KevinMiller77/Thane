@@ -7,6 +7,7 @@
 #include <Math/MathYAML.h>
 
 #include "error_log.h"
+#include "temp_folder.h"
 
 using namespace Thane;
 
@@ -50,6 +51,31 @@ namespace {
     Entity Same(const Ref<Scene>& scene, Entity entity) {
         return scene->FindEntity(entity.GetComponent<IdentityComponent>().ID);
     }
+
+    struct AssetProject {
+        TempFolder Folder;
+
+        AssetProject() {
+            AssetTypes::RegisterEngineTypes();
+            REQUIRE(AssetManager::Open(Folder.Path(), "raw"));
+        }
+
+        ~AssetProject() { AssetManager::Open(Folder / "missing", "raw"); }
+
+        template<typename T>
+        Ref<T> Make(const std::string& name) {
+            Ref<T> asset = CreateRef<T>();
+            REQUIRE(AssetManager::Save(asset, name + ".thebble"));
+            return asset;
+        }
+    };
+
+    struct Inventory {
+        std::vector<AssetRef<Sprite>> Pictures;
+        std::map<std::string, AssetRef<Sprite>> ByName;
+
+        Fields( Pictures, ByName );
+    };
 
     struct Follow {
         Entity Target;
@@ -187,11 +213,12 @@ TEST_SUITE("SceneSerializer") {
     }
 
     TEST_CASE("The clear color and post effects are saved") {
+        AssetProject project;
         NewScene();
         RenderPassSpecification spec;
         spec.ClearColor = { 0.25f, 0.5f, 0.75f, 1.0f };
         Ref<Scene> scene = CreateRef<Scene>(spec);
-        Ref<Material> fade = CreateRef<Material>();
+        Ref<Material> fade = project.Make<Material>("Fade");
         scene->AddPostEffect(fade);
 
         YAML::Node data = Saved(scene);
@@ -204,11 +231,12 @@ TEST_SUITE("SceneSerializer") {
     }
 
     TEST_CASE("A sprite keeps its links and look") {
+        AssetProject project;
         Ref<Scene> scene = NewScene();
         Entity entity = scene->CreateEntity("Tree");
         auto& sprite = entity.AddComponent<SpriteRendererComponent>();
-        Ref<Sprite> tree = CreateRef<Sprite>();
-        Ref<Material> sway = CreateRef<Material>();
+        Ref<Sprite> tree = project.Make<Sprite>("Tree");
+        Ref<Material> sway = project.Make<Material>("Sway");
         sprite.Sprite = tree;
         sprite.Material = sway;
         sprite.FlipX = true;
@@ -224,6 +252,56 @@ TEST_SUITE("SceneSerializer") {
         CHECK(loaded.SortLayer == -2);
         CHECK_FALSE(loaded.YSort);
         CHECK(loaded.SortOffset == 0.5f);
+    }
+
+    TEST_CASE("A link to something without a file is left out, and all else is saved") {
+        AssetProject project;
+        ComponentTypes::Register<Inventory>("Inventory");
+        Ref<Scene> scene = NewScene();
+        Ref<Sprite> tree = project.Make<Sprite>("Tree"), loose = CreateRef<Sprite>();
+
+        std::vector<Entity> slimes = { scene->CreateEntity("Slime"), scene->CreateEntity("Slime") };
+        for (Entity entity : slimes) {
+            auto& slime = entity.AddComponent<SpriteRendererComponent>();
+            slime.Sprite = tree;
+            slime.Material = CreateRef<Material>();
+            slime.SortLayer = 3;
+        }
+
+        Entity bag = scene->CreateEntity("Bag");
+        bag.AddComponent<Inventory>().Pictures = { loose, tree };
+        bag.GetComponent<Inventory>().ByName = { { "Loose", loose }, { "Tree", tree } };
+        scene->AddPostEffect(Ref<Material>(CreateRef<Material>()));
+
+        ErrorLog log;
+        Ref<Scene> loaded = SceneSerializer::Deserialize(Saved(scene));
+        REQUIRE(log.Errors.size() == 3);
+        CHECK(log.Errors[0].find("A post effect uses a Material without a file") != std::string::npos);
+        CHECK(log.Errors[1].find("The SpriteRenderer of Slime uses a Material without a file") != std::string::npos);
+        CHECK(log.Errors[2].find("The Inventory of Bag uses a Sprite without a file") != std::string::npos);
+
+        for (Entity entity : slimes) {
+            const auto& slime = Same(loaded, entity).GetComponent<SpriteRendererComponent>();
+            CHECK(slime.Sprite.GetID() == tree->GetID());
+            CHECK_FALSE(slime.Material.Get());
+            CHECK(slime.SortLayer == 3);
+        }
+
+        const auto& pictures = Same(loaded, bag).GetComponent<Inventory>();
+        REQUIRE(pictures.Pictures.size() == 2);
+        CHECK_FALSE(pictures.Pictures[0].Get());
+        CHECK(pictures.Pictures[1].GetID() == tree->GetID());
+        CHECK_FALSE(pictures.ByName.at("Loose").Get());
+        CHECK(pictures.ByName.at("Tree").GetID() == tree->GetID());
+    }
+
+    TEST_CASE("A link whose file is gone keeps its ID") {
+        Ref<Scene> scene = NewScene();
+        Thane::GUID id = Thane::GUID::Generate();
+        scene->CreateEntity("Tree").AddComponent<SpriteRendererComponent>().Sprite = AssetRef<Sprite>(id);
+
+        YAML::Node saved = Saved(scene)[Str::Entities][0][Str::Components][Str::SpriteRenderer];
+        CHECK(saved["Sprite"].as<std::string>() == id.ToString());
     }
 
     TEST_CASE("The main camera stays the main one") {
@@ -288,10 +366,11 @@ TEST_SUITE("SceneSerializer") {
     }
 
     TEST_CASE("Sounds and meshes are saved as links") {
+        AssetProject project;
         Ref<Scene> scene = NewScene();
         Entity entity = scene->CreateEntity("Birds");
-        Ref<Sound> birds = CreateRef<Sound>();
-        Ref<Mesh> tree = CreateRef<Mesh>();
+        Ref<Sound> birds = project.Make<Sound>("Birds");
+        Ref<Mesh> tree = project.Make<Mesh>("Tree");
         entity.AddComponent<SoundPlayerComponent>().Player = SoundPlayer::Create(birds, false, true, 0.5f);
         entity.GetComponent<SoundPlayerComponent>().PlaysWhilePaused = true;
         entity.AddComponent<MeshComponent>().Mesh = tree;
@@ -344,10 +423,11 @@ TEST_SUITE("SceneSerializer") {
     }
 
     TEST_CASE("Animators, tile maps and text are saved") {
+        AssetProject project;
         Ref<Scene> scene = NewScene();
-        Ref<AnimStateMachine> machine = CreateRef<AnimStateMachine>();
-        Ref<TileMap> map = CreateRef<TileMap>();
-        Ref<FontAsset> font = CreateRef<FontAsset>();
+        Ref<AnimStateMachine> machine = project.Make<AnimStateMachine>("Player");
+        Ref<TileMap> map = project.Make<TileMap>("Ground");
+        Ref<FontAsset> font = project.Make<FontAsset>("Sign");
 
         Entity player = scene->CreateEntity("Player");
         player.AddComponent<SpriteAnimatorComponent>(machine).Animator->SetFacingAngle(90.0f);

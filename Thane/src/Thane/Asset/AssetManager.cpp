@@ -10,6 +10,7 @@
 #include <Asset/AssetHandle.h>
 #include <Asset/AssetRegistry.h>
 #include <Asset/AssetTypes.h>
+#include <Asset/UnsavedLinks.h>
 #include <Core/ThaneCommon.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
@@ -124,6 +125,15 @@ namespace Thane {
                  std::filesystem::u8path(path).lexically_normal().generic_u8string() };
     }
 
+    static std::optional<AssetContent> GetContentWithSavedLinks(const Asset& asset, const std::string& path) {
+        UnsavedLinks links;
+        std::optional<AssetContent> content = AssetFile::GetContent(asset);
+        for (const Ref<Asset>& linked : links.GetAssets())
+            LOG_ERR("[Asset] Couldn't save %s, because it uses a %s without a file. Save that one first\n", path.c_str(), linked->GetTypeName());
+
+        return links.GetAssets().empty() ? content : std::nullopt;
+    }
+
     static AssetSaveResult SaveAsset(const Ref<Asset>& asset, const AssetContent& content, const AssetEntry& entry) {
         AssetSaveResult result = AssetFile::SaveIfChanged(*asset, content, s_Data.Folder / std::filesystem::u8path(entry.Path));
         if (result == AssetSaveResult::Failed)
@@ -191,7 +201,7 @@ namespace Thane {
         if (!IsFreePlace(entry))
             return false;
 
-        std::optional<AssetContent> content = AssetFile::GetContent(*asset);
+        std::optional<AssetContent> content = GetContentWithSavedLinks(*asset, path);
         if (!content)
             return false;
 
@@ -292,7 +302,7 @@ namespace Thane {
             if (!CanBeSavedAt(*asset, path) || !IsFreePlace(MakeEntry(*asset, path)))
                 return false;
 
-            std::optional<AssetContent> content = AssetFile::GetContent(*asset);
+            std::optional<AssetContent> content = GetContentWithSavedLinks(*asset, path);
             if (!content || SaveAsset(asset, *content, MakeEntry(*asset, path)) == AssetSaveResult::Failed)
                 return false;
 
@@ -507,6 +517,10 @@ namespace Thane {
 
     void AssetManager::KeepShippedFiles() {
         s_Data.KeepsShippedFiles = true;
+    }
+
+    bool AssetManager::HasFile(const Asset& asset) {
+        return s_Data.Registry.Find(asset.GetID()) != nullptr;
     }
 
     bool AssetManager::Copy(const std::string& from, const std::string& to) {

@@ -44,6 +44,7 @@ namespace Thane {
     THANE_INTERNAL:
         static void ImportChangedSources(const std::string& type);
         static void KeepShippedFiles();
+        static bool HasFile(const Asset& asset);
 
     private:
         static Ref<Asset> LoadByName(const std::string& type, const std::string& codeName);

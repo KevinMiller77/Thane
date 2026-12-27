@@ -8,6 +8,7 @@
 #include <yaml-cpp/yaml.h>
 
 #include <Asset/AssetRefYAML.h>
+#include <Asset/UnsavedLinks.h>
 #include <Core/ThaneCommon.h>
 #include <Graphics/Material.h>
 #include <Math/MathYAML.h>
@@ -32,6 +33,10 @@ namespace Thane {
     LogStr( EntitiesNotAList,  "Entities and Children should be a list" );
     LogStr( EntityNotAMap,     "An entity should have fields, such as Name and Components" );
     LogStr( ComponentsNotAMap, "Components should be names with their data" );
+
+    LogStr( The,               "The " );
+    LogStr( Of,                " of " );
+    LogStr( APostEffect,       "A post effect" );
 
     // Saved again as they were, so a scene can be edited without the game's code
     struct UnknownComponents {
@@ -61,6 +66,11 @@ namespace Thane {
 
         if (missing > 0)
             LOG_WRN("[Scene] %s has %zu components that aren't registered, so they aren't saved\n", entity.GetName().c_str(), missing);
+    }
+
+    void SceneSerializer::RemoveUnsavedLinks(const UnsavedLinks& links, Entity entity, const std::string& component, YAML::Node data) {
+        if (!links.GetAssets().empty())
+            links.RemoveFrom(data, LogStr::The + component + LogStr::Of + entity.GetComponent<IdentityComponent>().WantedName);
     }
 
     static UnknownComponents& GetUnknown(Entity entity) {
@@ -107,9 +117,11 @@ namespace Thane {
             if (!type.Has(entity) || (filter && !filter->KeepsComponent(entity, type)))
                 continue;
 
+            UnsavedLinks links;
             YAML::Node data;
             if (type.Save)
                 type.Save(entity, data);
+            RemoveUnsavedLinks(links, entity, type.Name, data);
             components[type.Name] = data;
         }
 
@@ -134,8 +146,13 @@ namespace Thane {
 
     void SceneSerializer::Serialize(Scene& scene, YAML::Node& data) {
         data[Str::ClearColor] = scene.m_RenderPass->GetSpecification().ClearColor;
-        for (const AssetRef<Material>& effect : scene.m_PostEffects)
-            data[Str::PostEffects].push_back(effect);
+        for (const AssetRef<Material>& effect : scene.m_PostEffects) {
+            UnsavedLinks links;
+            YAML::Node saved(effect);
+            links.RemoveFrom(saved, LogStr::APostEffect);
+            if (!saved.IsNull())
+                data[Str::PostEffects].push_back(saved);
+        }
 
         // The view lists newest first, and entities draw in creation order
         auto roots = scene.m_Registry.view<RootEntityComponent>();

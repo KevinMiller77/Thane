@@ -1,5 +1,6 @@
 #include "Storage.h"
 
+#include <Asset/UnsavedLinks.h>
 #include <Core/ThaneCommon.h>
 #include <Scene/Scenes.h>
 #include <Storage/StorageSnapshot.h>
@@ -123,8 +124,12 @@ namespace Thane {
             saved[Str::Values] = m_Values.Save();
 
         std::map<std::string, YAML::Node> dataByName = m_UnclaimedData;
-        for (const auto& [type, part] : m_Parts)
-            dataByName[part.Name] = part.Save(part.Object.get());
+        for (const auto& [type, part] : m_Parts) {
+            UnsavedLinks links;
+            YAML::Node data = part.Save(part.Object.get());
+            links.RemoveFrom(data, part.Name);
+            dataByName[part.Name] = data;
+        }
 
         for (const auto& [name, data] : dataByName)
             saved[Str::Parts][name] = YAML::Clone(data);

@@ -175,6 +175,61 @@ TEST_SUITE("Remembered entities") {
         CHECK(Game::Find(Str::KeyDoor).GetComponent<Door>().IsOpen);
     }
 
+    TEST_CASE("A change that needs an asset without a file is left out, and the others are kept") {
+        TempFolder folder;
+        AssetTypes::RegisterEngineTypes();
+        REQUIRE(AssetManager::Open(folder.Path(), "raw"));
+        static Ref<Sprite> s_Shut = CreateRef<Sprite>();
+        REQUIRE(AssetManager::Save(s_Shut, "Shut.thebble"));
+        static Ref<Material> s_Glow;
+
+        s_AddMore = [](Scene&) {
+            auto& sprite = Game::Find(Str::KeyDoor).AddComponent<SpriteRendererComponent>();
+            sprite.Sprite = s_Shut;
+            s_Glow = CreateRef<Material>();
+            sprite.Material = s_Glow;
+        };
+
+        ErrorLog log;
+        Game game;
+        Game::Find(Str::KeyDoor).GetComponent<SpriteRendererComponent>().FlipX = true;
+        Game::LeaveAndReturn();
+        CHECK(log.Errors.empty());
+
+        Game::Find(Str::KeyDoor).GetComponent<SpriteRendererComponent>().Sprite = CreateRef<Sprite>();
+        Game::LeaveAndReturn();
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("The SpriteRenderer of KeyDoor uses a Sprite without a file") != std::string::npos);
+
+        const auto& sprite = Game::Find(Str::KeyDoor).GetComponent<SpriteRendererComponent>();
+        CHECK(sprite.Sprite.GetID() == s_Shut->GetID());
+        CHECK(sprite.Material.Get() == s_Glow);
+        CHECK(sprite.FlipX);
+
+        s_Shut = nullptr;
+        s_Glow = nullptr;
+        AssetManager::Open(folder / "missing", "raw");
+    }
+
+    TEST_CASE("A component that is forgotten may use an asset without a file") {
+        s_AddMore = [](Scene& scene) {
+            Entity slime = scene.CreateEntity("Slime");
+            slime.AddComponent<SpriteRendererComponent>();
+            slime.AddComponent<PersistentComponent>("Slime").Forget<SpriteRendererComponent>();
+        };
+        Game game;
+
+        Entity added = Scenes::GetCurrent()->CreateEntity("Added");
+        added.AddComponent<PersistentComponent>("Added").Forget<SpriteRendererComponent>();
+        added.AddComponent<SpriteRendererComponent>().Material = CreateRef<Material>();
+        Game::Find("Slime").GetComponent<SpriteRendererComponent>().Material = CreateRef<Material>();
+
+        ErrorLog log;
+        Game::LeaveAndReturn();
+        CHECK(log.Errors.empty());
+        CHECK(Game::Find("Added"));
+    }
+
     TEST_CASE("A taken coin stays gone, with its children") {
         s_AddMore = [](Scene& scene) { scene.CreateEntity("Shine").SetParent(Game::Find(Str::Coin)); };
         Game game;

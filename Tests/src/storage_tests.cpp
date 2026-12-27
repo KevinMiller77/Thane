@@ -5,6 +5,7 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include <Asset/Sprite.h>
 #include <Core/ThaneCommon.h>
 #include <Storage/Storage.h>
 
@@ -18,6 +19,11 @@ namespace Shop {
     };
 }
 
+namespace {
+    Str( Picture );
+    Str( Width   );
+}
+
 namespace StorageTests {
     struct Garage {
         std::vector<std::string> Cars;
@@ -27,6 +33,33 @@ namespace StorageTests {
     struct Bag {
         int Gold = 0;
         std::vector<std::string> Items;
+    };
+
+    struct Frame {
+        AssetRef<Sprite> Picture;
+        int Width = 0;
+
+        void Save(YAML::Node& data) const {
+            data[Str::Picture] = Picture;
+            data[Str::Width] = Width;
+        }
+
+        void Load(const YAML::Node& data) {
+            Picture = data[Str::Picture].as<AssetRef<Sprite>>();
+            Width = data[Str::Width].as<int>();
+        }
+    };
+
+    struct Poster {
+        AssetRef<Sprite> Picture;
+
+        void Save(YAML::Node& data) const { data = Picture; }
+        void Load(const YAML::Node& data) { Picture = data.as<AssetRef<Sprite>>(); }
+    };
+
+    struct Album {
+        AssetRef<Sprite> Cover;
+        int Pages = 0;
     };
 }
 
@@ -182,6 +215,39 @@ TEST_SUITE("Storage") {
 
         storage.Reset();
         CHECK(storage.Save().size() == 0);
+    }
+
+    TEST_CASE("A part leaves out a link to something without a file, and says so") {
+        EmptyStorage empty;
+        Album& album = Storage::Get(Lifetime::Run).GetPart<Album>();
+        album.Cover = Ref<Sprite>(CreateRef<Sprite>());
+        album.Pages = 3;
+
+        ErrorLog log;
+        const YAML::Node saved = Storage::Get(Lifetime::Run).Save()[Str::Parts].begin()->second;
+        CHECK(log.Errors.size() == 1);
+        CHECK(saved["Cover"].IsNull());
+        CHECK(saved["Pages"].as<int>() == 3);
+    }
+
+    TEST_CASE("A part with its own Save and Load survives a link to something without a file") {
+        EmptyStorage empty;
+        Storage& storage = Storage::Get(Lifetime::Run);
+        storage.GetPart<Frame>().Picture = Ref<Sprite>(CreateRef<Sprite>());
+        storage.GetPart<Frame>().Width = 3;
+        storage.GetPart<Poster>().Picture = Ref<Sprite>(CreateRef<Sprite>());
+
+        ErrorLog log;
+        const YAML::Node saved = YAML::Load(YAML::Dump(storage.Save()));
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("StorageTests.Frame uses a Sprite without a file") != std::string::npos);
+        CHECK(log.Errors[1].find("StorageTests.Poster uses a Sprite without a file") != std::string::npos);
+
+        REQUIRE(storage.Load(saved));
+        CHECK(log.Errors.size() == 2);
+        CHECK(storage.GetPart<Frame>().Width == 3);
+        CHECK_FALSE(storage.GetPart<Frame>().Picture.Get());
+        CHECK_FALSE(storage.GetPart<Poster>().Picture.Get());
     }
 
     TEST_CASE("A part this version doesn't know is saved again") {
