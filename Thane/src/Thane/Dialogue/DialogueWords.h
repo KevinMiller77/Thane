@@ -12,5 +12,10 @@ namespace Thane {
     Str( Text   );
     Str( Values );
 
+    Str( Set    );
+    Str( Add    );
+    Str( Send   );
+    Str( Waits  );
+
     Str( Notes  );
 }

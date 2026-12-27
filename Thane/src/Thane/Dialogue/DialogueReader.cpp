@@ -4,13 +4,14 @@
 #include <set>
 
 #include <Asset/FileMistakes.h>
+#include <Storage/VariablesYAML.h>
 #include <Utils/StringOps.h>
 #include <Utils/TextYAML.h>
 
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_StepWords = { Str::By, Str::Say, Str::Notes };
+    static const std::vector<std::string> s_StepWords = { Str::By, Str::Say, Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::Notes };
     static const std::vector<std::string> s_TextWords = { Str::ID, Str::Text, Str::Values };
 
     LogStr( NoMap,       "it isn't a map such as { Say: Hello }" );
@@ -20,6 +21,8 @@ namespace Thane {
     LogStr( NoValue,     " has no value" );
     LogStr( NoQuotes,    " needs quotes around words that begin with ! or {" );
     LogStr( NoWord,      " needs a word" );
+    LogStr( TrueOrFalse, " is true or false" );
+    LogStr( NoEffects,   " needs names and values, such as { Gold: 20 }" );
     LogStr( WrongNotes,  "Notes are a map of words, such as { Mood: Angry }" );
 
     static YAML::RepresentationException MakeMistake(const YAML::Node& where, const std::string& problem) {
@@ -68,6 +71,45 @@ namespace Thane {
         return words;
     }
 
+    static std::vector<VariableEffect> ReadEffects(const YAML::Node& saved, const std::string& word) {
+        if (!saved.IsMap() || saved.size() == 0)
+            throw MakeMistake(saved, word + LogStr::NoEffects);
+
+        std::vector<VariableEffect> effects;
+        std::set<std::string> names;
+        for (const auto& entry : saved) {
+            const std::string name = ReadWord(entry.first, word);
+            const std::optional<Variables::Value> value = ReadVariable(entry.second);
+            if (HasOwnTag(entry.first) || HasOwnTag(entry.second))
+                throw MakeMistake(entry.first, name + LogStr::NoQuotes);
+            if (!value)
+                throw MakeMistake(entry.first, name + LogStr::NoValue);
+            if (!names.insert(name).second)
+                throw MakeMistake(entry.first, name + LogStr::Twice);
+
+            effects.push_back({ name, *value, GetLineInFile(entry.first) });
+        }
+
+        return effects;
+    }
+
+    static DialogueMessage ReadMessage(const YAML::Node& saved) {
+        DialogueMessage message;
+        message.Name = ReadWord(saved[Str::Send], Str::Send);
+
+        if (saved[Str::Values]) {
+            for (const VariableEffect& value : ReadEffects(saved[Str::Values], Str::Values))
+                message.Values.Set(value.Name, value.Value);
+        }
+
+        const YAML::Node waits = saved[Str::Waits];
+        const bool isTrueOrFalse = waits && waits.IsScalar() && YAML::convert<bool>::decode(waits, message.Waits);
+        if (waits && !isTrueOrFalse)
+            throw MakeMistake(waits, std::string(Str::Waits) + LogStr::TrueOrFalse);
+
+        return message;
+    }
+
     std::map<std::string, std::string> ReadNotes(const YAML::Node& saved) {
         if (!saved.IsMap())
             throw MakeMistake(saved, LogStr::WrongNotes);
@@ -88,6 +130,12 @@ namespace Thane {
         for (const auto& entry : saved)
             read.UsedWords.push_back({ ReadText(entry.first), GetLineInFile(entry.first) });
 
+        if (saved[Str::Set])
+            read.Set = ReadEffects(saved[Str::Set], Str::Set);
+        if (saved[Str::Add])
+            read.Add = ReadEffects(saved[Str::Add], Str::Add);
+        if (saved[Str::Send])
+            read.Send = ReadMessage(saved);
         if (saved[Str::Notes])
             read.Notes = ReadNotes(saved[Str::Notes]);
     }

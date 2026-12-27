@@ -1,19 +1,51 @@
 #include "DialogueWriter.h"
 
+#include <Storage/VariablesYAML.h>
+
 #include "DialogueWords.h"
 
 namespace Thane {
+    static YAML::Node WriteEffects(const std::vector<VariableEffect>& effects) {
+        YAML::Node saved(YAML::NodeType::Map);
+        for (const VariableEffect& effect : effects)
+            saved[effect.Name] = effect.Value;
+
+        return saved;
+    }
+
+    static void WriteShared(YAML::Node& saved, const StepOrAnswer& written) {
+        if (!written.Set.empty())
+            saved[Str::Set] = WriteEffects(written.Set);
+        if (!written.Add.empty())
+            saved[Str::Add] = WriteEffects(written.Add);
+
+        if (written.Send) {
+            saved[Str::Send] = written.Send->Name;
+            if (!written.Send->Values.IsEmpty())
+                saved[Str::Values] = written.Send->Values.Save();
+            if (written.Send->Waits)
+                saved[Str::Waits] = true;
+        }
+
+        if (!written.Notes.empty())
+            saved[Str::Notes] = written.Notes;
+    }
+
+    static YAML::Node WriteWords(const Text& words) {
+        YAML::Node saved;
+        words.Save(saved);
+
+        return saved;
+    }
+
     static YAML::Node WriteStep(const DialogueStep& step) {
         YAML::Node saved(YAML::NodeType::Map);
         if (!step.By.empty())
             saved[Str::By] = step.By;
-        if (step.Say) {
-            YAML::Node words;
-            step.Say->Save(words);
-            saved[Str::Say] = words;
-        }
-        if (!step.Notes.empty())
-            saved[Str::Notes] = step.Notes;
+        if (step.Say)
+            saved[Str::Say] = WriteWords(*step.Say);
+
+        WriteShared(saved, step);
 
         return saved;
     }

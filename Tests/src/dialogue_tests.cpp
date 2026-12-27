@@ -59,6 +59,30 @@ TEST_SUITE("Dialogue") {
         CHECK(file.Log.Errors.empty());
     }
 
+    TEST_CASE("AssetManager writes the file again if variables are set in another order, and leaves it alone if only the words of a step are") {
+        TempFolder folder;
+        const std::filesystem::path path = folder / "assets/Smith.thebble";
+        const auto makeText = [](const std::string& step) { return s_Header + "  Parts:\n    Start:\n      - " + step + "\n"; };
+        const std::string byHand = makeText("{ Say: Hi, By: Smith, Set: { Gold: 1, Job: Done } }");
+
+        const auto saveOver = [&](const std::string& step) {
+            AssetTypes::RegisterEngineTypes();
+            REQUIRE(SaveFile(path, byHand));
+            REQUIRE(AssetManager::Open(folder.Path(), "raw"));
+            REQUIRE(SaveFile(folder / "New.thebble", makeText(step)));
+            CHECK(AssetManager::Save(AssetFile::Load<Dialogue>(folder / "New.thebble"), "Smith.thebble"));
+
+            std::string written;
+            REQUIRE(LoadFile(path, written));
+            return written;
+        };
+
+        CHECK(saveOver("{ By: Smith, Say: Hi, Set: { Gold: 1, Job: Done } }") == byHand);
+        const std::string saved = saveOver("{ By: Smith, Say: Hi, Set: { Job: Done, Gold: 1 } }");
+        CHECK(saved.find("Job:") < saved.find("Gold:"));
+        AssetManager::Open(folder / "missing", "raw");
+    }
+
     TEST_CASE("A mistake is an error with the file and the line, and it can't be saved then") {
         const LoadedDialogue file("  Parts:\n    Start:\n      - { Say: Hello }\n      - { Saay: Come in. }\n");
         CheckOnly(file.Log, "Smith.thebble, line 10: a step is left out, because Saay isn't known in it. Did you mean Say?");

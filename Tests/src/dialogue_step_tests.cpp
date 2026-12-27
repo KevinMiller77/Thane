@@ -73,16 +73,41 @@ TEST_SUITE("DialogueStep") {
         CHECK(read.Mistakes.empty());
     }
 
+    TEST_CASE("Variables are set in the order of the file, and the game is told") {
+        const ReadList read("- { Set: { PitStop: true, Job: Done }, Add: { Gold: -20 }, Send: OpenShop, Values: { Page: 2 }, Waits: true }\n- { Say: Hi, Send: Wave, Waits: false }\n");
+        CHECK(read.Mistakes.empty());
+        REQUIRE(read.Steps.size() == 2);
+        const DialogueStep& step = read.Steps[0];
+        CHECK_FALSE(step.Say);
+
+        REQUIRE(step.Set.size() == 2);
+        CHECK(step.Set[0].Name == "PitStop");
+        CHECK(step.Set[0].Value == Variables::Value(true));
+        CHECK(step.Set[1].Name == "Job");
+        CHECK(step.Set[1].Value == Variables::Value(std::string("Done")));
+        REQUIRE(step.Add.size() == 1);
+        CHECK(step.Add[0].Value == Variables::Value(-20));
+
+        REQUIRE(step.Send);
+        CHECK(step.Send->Name == "OpenShop");
+        CHECK(step.Send->Values.Get("Page", 0) == 2);
+        CHECK(step.Send->Waits);
+        CHECK_FALSE(read.Steps[1].Send->Waits);
+    }
+
     TEST_CASE("It is saved as it was written") {
         for (const char* step : { "{By: Smith, Say: Come in., Notes: {Code: 007, Mood: Angry}}","{Say: {ID: Welcome, Text: Come in.}}", "{Say: \"\"}", "{Say: \"~\"}", "{Say: \"!Go\"}", "{Say: \"{Gold}: a, b\"}", "{By: \"Null\", Say: Hi}",
-                                  "{Say: \"Team #1\"}", "{Say: \"[a\"}", "{Say: \"One\\nTwo: 2\"}", "{Say: \"Who?\"}" })
+                                  "{Say: \"Team #1\"}", "{Say: \"[a\"}", "{Say: \"One\\nTwo: 2\"}", "{Say: \"Who?\"}",
+                                  "{Set: {PitStop: true, Job: Done, Code: !<tag:yaml.org,2002:str> 12, Lap: 2.0, Place: [1, 2]}}", "{Say: Hi, Add: {Gold: -20}}", "{Send: OpenShop, Values: {Page: 2}, Waits: true}" })
             CheckIsKept(step);
     }
 
     TEST_CASE("One with a mistake is left out as a whole, and the others are kept") {
         CheckIsLeftOut("Hello", "it isn't a map such as { Say: Hello }");
         CheckIsLeftOut("!Not { Say: Hi }", "it isn't a map such as { Say: Hello }");
-        CheckIsLeftOut("{ By: Smith }", "it needs a Say");
+        CheckIsLeftOut("{}", "it does nothing. It needs a word such as Say, Set or Send");
+        CheckIsLeftOut("{ Notes: { Mood: Angry } }", "it does nothing");
+        CheckIsLeftOut("{ By: Smith, Set: { A: 1 } }", "By needs Say");
         CheckIsLeftOut("{ say: Hi }", "say isn't known in it. Did you mean Say?");
         CheckIsLeftOut("{ Say: Hi, Say: Ho }", "Say is in it twice");
         CheckIsLeftOut("{ Say: }", "Say has no value");
@@ -91,6 +116,21 @@ TEST_SUITE("DialogueStep") {
         CheckIsLeftOut("{ Say: Hi, Notes: Angry }", "Notes are a map of words");
         CheckIsLeftOut("{ Say: Hi, Notes: { Mood: [a] } }", "Notes are a map of words");
         CheckIsLeftOut("{ Say: Hi, Notes: { Mood: A, Mood: B } }", "Mood is in it twice");
+    }
+
+    TEST_CASE("An effect with a mistake leaves its step out") {
+        CheckIsLeftOut("{ Say: Hi, Sendd: OpenShop }", "Sendd isn't known in it. Did you mean Send?");
+        CheckIsLeftOut("{ Set: PitStop }", "Set needs names and values, such as { Gold: 20 }");
+        CheckIsLeftOut("{ Set: {} }", "Set needs names and values");
+        CheckIsLeftOut("{ Set: { PitStop: } }", "PitStop has no value");
+        CheckIsLeftOut("{ Set: { Job: [Open, Done] } }", "Job has no value");
+        CheckIsLeftOut("{ Set: { Gold: 1, Gold: 2 } }", "Gold is in it twice");
+        CheckIsLeftOut("{ Set: { !Not PitStop: true } }", "PitStop needs quotes");
+        CheckIsLeftOut("{ Add: { Gold: many } }", "Gold can only be added to with a number");
+        CheckIsLeftOut("{ Send: [a] }", "Send needs a word");
+        CheckIsLeftOut("{ Set: { A: 1 }, Values: { Page: 2 } }", "Values needs Send");
+        CheckIsLeftOut("{ Set: { A: 1 }, Waits: true }", "Waits needs Send");
+        CheckIsLeftOut("{ Send: A, Waits: maybe }", "Waits is true or false");
     }
 
     TEST_CASE("A mistake inside the words of a text is found too") {
@@ -104,9 +144,13 @@ TEST_SUITE("DialogueStep") {
         CheckMistake("- By: Smith\n  Sya: Hi\n", 2, "a step is left out, because Sya isn't known in it");
         CheckMistake("- By: Smith\n  Say: Hi\n  Say: Ho\n", 3, "a step is left out, because Say is in it twice");
         CheckMistake("- By: Smith\n  Say:\n    ID: Welcome\n    Text: !Go away\n", 4, "a step is left out, because Text needs quotes");
+        CheckMistake("- Add:\n    Gold: 5\n    Lap: many\n", 3, "a step is left out, because Lap can only be added to with a number");
+        CheckMistake("- Set:\n    Gold: 5\n    Lap: [a, b]\n", 3, "a step is left out, because Lap has no value");
+        CheckMistake("- Say: Hi\n  Waits: true\n", 2, "a step is left out, because Waits needs Send");
     }
 
     TEST_CASE("Words that need quotes are named") {
+        CheckIsLeftOut("{ Set: { Job: !Open } }", "Job needs quotes");
         CheckIsLeftOut("{ Say: Yes, please. }", "please. isn't known in it. Words with a comma in them need quotes around them");
         CheckIsLeftOut("{ Say: !Go away }", "Say needs quotes around words that begin with ! or {");
         CheckIsLeftOut("{ Say: {Gold} }", "Say needs quotes around words that begin with ! or {");

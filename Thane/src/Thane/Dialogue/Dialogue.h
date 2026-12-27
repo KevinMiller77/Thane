@@ -29,6 +29,7 @@ namespace Thane {
 
     private:
         std::string FindSaveProblem() const override;
+        bool HasSameOrder(const YAML::Node& data, const YAML::Node& other) const override;
 
         void LoadNotes(const YAML::Node& data);
         void LoadParts(const YAML::Node& parts);
