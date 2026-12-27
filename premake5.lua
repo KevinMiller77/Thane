@@ -58,8 +58,12 @@ project "FullSuiteDemo"
 
     externalincludedirs { "FullSuiteDemo/include" }
 
-local TemplateDir = 'THANE_TEMPLATE_DIR="' .. path.getabsolute("Tools/templates/game") .. '"'
-local TestAssetDir = 'THANE_TEST_ASSET_DIR="' .. path.getabsolute("Tests/assets") .. '"'
+local function DefineTemplateFolder()
+    filter "files:**/NewGame.cpp"
+        defines { 'THANE_TEMPLATE_DIR="' .. path.getabsolute("Tools/templates/game") .. '"' }
+
+    filter {}
+end
 
 project "Thane"
     kind "ConsoleApp"
@@ -69,13 +73,13 @@ project "Thane"
     objdir ("bin-int/" .. outputdir .. "/%{prj.name}")
     location ("build")
 
-    defines { TemplateDir }
-
     files
     {
         "Tools/src/**.h",
         "Tools/src/**.cpp"
     }
+
+    DefineTemplateFolder()
 
 project "Tests"
     kind "ConsoleApp"
@@ -85,9 +89,16 @@ project "Tests"
     objdir ("bin-int/" .. outputdir .. "/%{prj.name}")
     location ("build")
 
-    defines { "THN_ENGINE", TemplateDir, TestAssetDir }
+    defines { "THN_ENGINE" }
 
     files { "Tests/src/**.cpp", "Tools/src/**.cpp" }
     removefiles { "Tools/src/main.cpp" }
 
     externalincludedirs { "Thane/ext/doctest", "Tools/src" }
+
+    DefineTemplateFolder()
+
+    filter "files:**/command_tests.cpp"
+        defines { 'THANE_TEST_ASSET_DIR="' .. path.getabsolute("Tests/assets") .. '"' }
+
+    filter {}
