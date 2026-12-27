@@ -104,6 +104,10 @@ namespace Thane{
 		void SetWorldTranslation(const Vec3f& place) const;
 		void SetWorldRotation(const Vec3f& rotation) const;
 
+		Vec3f GetPlaceSeenFromParent(const Vec3f& placeInWorld) const;
+		Vec3f GetPlaceInWorld(const Vec3f& seenFromParent) const;
+		bool IsPartOf(const Entity& whole) const;
+
 	private:
 		UsedNames& GetSiblingNames() const;
 		void TakeFreeName(const std::string& wanted);

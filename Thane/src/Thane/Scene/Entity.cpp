@@ -65,20 +65,31 @@ namespace Thane{
 	}
 
 	// Along an axis in which the parent has no size, it stays where it is
-	static Vec3f GetPlaceSeenFromParent(Entity entity, const Vec3f& placeInWorld)
+	Vec3f Entity::GetPlaceSeenFromParent(const Vec3f& placeInWorld) const
 	{
-		Entity parent = entity.GetParent();
+		Entity parent = GetParent();
 		if (!parent)
 			return placeInWorld;
 
 		const TransformComponent& around = parent.GetComponent<TransformComponent>();
-		Vec3f place = Quat(around.Rotation).Conjugate().Rotate(GetPlaceSeenFromParent(parent, placeInWorld) - around.Translation);
+		Vec3f place = Quat(around.Rotation).Conjugate().Rotate(parent.GetPlaceSeenFromParent(placeInWorld) - around.Translation);
 
-		const TransformComponent& own = entity.GetComponent<TransformComponent>();
+		const TransformComponent& own = GetComponent<TransformComponent>();
 		for (int i = 0; i < 3 && own.InheritScale; i++)
 			place[i] = around.Scale[i] != 0.0f ? place[i] / around.Scale[i] : own.Translation[i];
 
 		return place;
+	}
+
+	Vec3f Entity::GetPlaceInWorld(const Vec3f& seenFromParent) const
+	{
+		if (!GetParent())
+			return seenFromParent;
+
+		TransformComponent world;
+		world.SetTransformation(GetParentSpace(*this, &GetTransform) * Mat4f::translation(seenFromParent));
+
+		return world.Translation;
 	}
 
     Entity::Entity(entt::entity handle, Thane::Scene* scene)
@@ -178,7 +189,7 @@ namespace Thane{
 
 	void Entity::SetWorldTranslation(const Vec3f& place) const
 	{
-		GetComponent<TransformComponent>().Translation = GetPlaceSeenFromParent(*this, place);
+		GetComponent<TransformComponent>().Translation = GetPlaceSeenFromParent(place);
 	}
 
 	void Entity::SetWorldRotation(const Vec3f& rotation) const
@@ -208,6 +219,18 @@ namespace Thane{
 			root = parent;
 
 		return root;
+	}
+
+	// Also of itself
+	bool Entity::IsPartOf(const Entity& whole) const
+	{
+		for (Entity entity = *this; entity; entity = entity.GetParent())
+		{
+			if (entity == whole)
+				return true;
+		}
+
+		return false;
 	}
 
 }
