@@ -224,6 +224,8 @@ namespace Demo {
         s_TryIt->m_MarkedNow.clear();
 
         Saw("Station " + station.Name);
+        if (station.Below == StationBelow::GameKeys)
+            AppStates::Push(CreateRef<GameBelow>());
         AppStates::Push(CreateRef<StationPage>(station));
     }
 

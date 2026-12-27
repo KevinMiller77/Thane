@@ -19,10 +19,21 @@ namespace Demo {
     static const Vec4f White = { 1.0f, 1.0f, 1.0f, 1.0f };
     static const Vec4f Gray = { 0.75f, 0.75f, 0.75f, 1.0f };
 
+    // A state of its own, because the sets of a state itself win over its menus
+    GameBelow::GameBelow() : AppState("GameBelow") {
+        ActionSets = { AssetManager::Load<ActionSet>(Str::GameBelowActionSet) };
+    }
+
+    void GameBelow::OnEvent(const ActionEvent& action) {
+        const bool isOfGame = action.Is(Str::GameKey) || action.Is(Str::GameMove) || action.Is(Str::GameClick) || action.Is(Str::GameOtherClick) || action.Is(Str::GameWheel);
+        if (isOfGame && action.Moment == ActionMoment::Started)
+            TryIt::Saw("The game below heard " + action.Name);
+    }
+
     StationPage::StationPage(const Station& station) : TryState(station.Name), m_Station(station) {
         PausesBelow = HidesBelow = station.Below != StationBelow::Scene;
         if (station.Below == StationBelow::GameKeys)
-            ActionSets.insert(ActionSets.begin(), AssetManager::Load<ActionSet>(Str::GameBelowActionSet));
+            Blocks = ActionBlocks::SameInputs;
     }
 
     void StationPage::BuildScreens() {
@@ -48,12 +59,5 @@ namespace Demo {
     void StationPage::OnDetach() {
         if (OnLeave)
             OnLeave();
-    }
-
-    // What the game below the menus hears
-    void StationPage::OnEvent(const ActionEvent& action) {
-        const bool isOfGame = action.Is(Str::GameKey) || action.Is(Str::GameMove) || action.Is(Str::GameClick) || action.Is(Str::GameOtherClick) || action.Is(Str::GameWheel);
-        if (isOfGame && action.Moment == ActionMoment::Started)
-            TryIt::Saw("The game below heard " + action.Name);
     }
 }
