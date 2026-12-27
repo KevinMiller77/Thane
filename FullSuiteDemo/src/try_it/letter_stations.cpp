@@ -121,7 +121,7 @@ namespace Demo {
     StationPart MakeLetterStations() {
         return { "4. Letters", {
             { "Typewriter", "Lines typed letter by letter",
-              "Go through all lines. Say one again, show all of it early, and go on in the middle. Change the speed meanwhile.",
+              "Go through all lines. Say one again, show all of it early, and go on in the middle. Change the speed meanwhile, also to all at once.",
               "No word jumps to the next line while it is typed. No tag can be read. Each line that you let finish, or show at once, counts one.",
               KeysAndMouse, BuildTypewriter },
             { "LiveValues", "A number that counts up, live values",

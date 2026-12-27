@@ -16,6 +16,7 @@ namespace Demo {
         OpenedMenu::Open(name, [motion, onOpen](OpenedMenu& opened, Column& menu) {
             opened.GetScreen().Opening = opened.GetScreen().Closing = motion;
             AddButton(menu, "Counts").Width = ButtonWidth;
+            AddSlider(menu, "Hold me").Width = ButtonWidth;
             AddButton(menu, "Close", [&opened] { opened.Close(); }).Width = ButtonWidth;
             opened.CloseOnBack();
             if (onOpen)
@@ -44,6 +45,40 @@ namespace Demo {
         });
         AddButton(column, "Is swapped while it opens", [&page] {
             OpenMoving("Is swapped", Slowly, [](OpenedMenu& opened) { opened.After(Soon, [&opened] { opened.Close(); OpenMoving("Came instead", Slowly); }); });
+        });
+    }
+
+    static void OpenSettings(const std::function<void()>& onClose = nullptr) {
+        OpenedMenu::Open("Settings over everything", [onClose](OpenedMenu& settings, Column& menu) {
+            settings.HidesBelow = true;
+            AddButton(menu, "Close", [&settings, onClose] {
+                if (onClose)
+                    onClose();
+                settings.Close();
+            }).Width = ButtonWidth;
+            settings.CloseOnBack();
+        });
+    }
+
+    static void BuildHiddenWhileClosing(StationPage& page, Panel& area) {
+        static constexpr float Soon = 0.5f;
+        static const ScreenMotion Slowly = { .Seconds = 3.0f, .Offset = { 0.0f, -500.0f }, .Opacity = 0.0f };
+
+        Column& column = AddMiddleColumn(area);
+        AddButton(column, "Settings open while a menu closes", [&page] {
+            OpenedMenu::Open("Closes slowly", [&page](OpenedMenu& opened, Column& menu) {
+                opened.GetScreen().Closing = Slowly;
+                AddButton(menu, "Close", [&page, &opened] {
+                    opened.Close();
+                    page.After(Soon, [] { OpenSettings(); });
+                }).Width = ButtonWidth;
+            });
+        });
+        AddButton(column, "A menu closes below the settings", [] {
+            OpenedMenu::Open("Goes below them", [](OpenedMenu& opened, Column& menu) {
+                opened.GetScreen().Closing = Slowly;
+                AddButton(menu, "Settings", [&opened] { OpenSettings([&opened] { opened.Close(); }); }).Width = ButtonWidth;
+            });
         });
     }
 
@@ -112,16 +147,20 @@ namespace Demo {
     StationPart MakeMotionStations() {
         return { "5. Motion", {
             { "OpenAndClose", "A screen opened and closed as fast as you can",
-              "Open and close each one as fast as you can, with Enter and Escape, or by mouse. Press Counts while it still moves.",
-              "No picture stays behind. Each press counts, also while it moves.",
+              "Open and close each one as fast as you can, with Enter and Escape, or by mouse. Press Counts and hold the slider while it still moves, with the mouse standing still.",
+              "No picture stays behind. A press counts where you see the button, also when it moves on before you let go. The slider only changes when the mouse moves.",
               KeysAndMouse, BuildOpenAndClose },
             { "CloseWhileOpening", "Closed while it still opens",
               "Try all four. Open them again while the old picture still goes away.",
-              "It turns around from where it is. There are never two of the same, and nothing jumps.",
+              "One that closes early goes away from where it is. Opened again, its old picture is gone at once and it comes in from the start. One that comes instead lies above the one that goes.",
               KeysAndMouse, BuildCloseWhileOpening },
+            { "HiddenWhileClosing", "A menu that is hidden while it closes",
+              "Try both. In the first, close the menu and wait for the settings. Close them quickly, within two seconds, and once later.",
+              "When the settings go, there is only this page. The menu before them never shows up again, not even for a moment.",
+              KeysAndMouse, BuildHiddenWhileClosing },
             { "EasedLooks", "Looks that ease",
               "Move over them quickly, press and let go. Every third one goes off and on by itself.",
-              "Colors go over softly. When you stop, only one is yellow, and each has the color of how it is now.",
+              "Colors go over softly, the letters together with the button around them, so all words can be read. When you stop, only one is yellow, and each has the color of how it is now.",
               KeysAndMouse, BuildEasedLooks },
             { "Animated", "Widgets that animate, and go on the way",
               "Use the buttons below at any moment, several times quickly.",
