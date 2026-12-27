@@ -65,6 +65,23 @@ TEST_SUITE("Talk memory") {
         CHECK(RunThrough(steps) == "start Talk Ever Hi end ");
     }
 
+    TEST_CASE("In code an effect belongs to the line before it, and Step begins one that is there every time") {
+        Game game;
+        std::string bells;
+        const Listener hears = Events::Listen<DialogueSent>([&](const DialogueSent& sent) { bells += sent.Is("Bell") ? "bell " : ""; });
+
+        const DialogueSteps together = Say("Hello").Once(Once::Run).Send("Bell").Say("Bye");
+        CHECK(RunThrough(together) == "start Hello Bye end ");
+        CHECK(RunThrough(together) == "start Bye end ");
+        CHECK(bells == "bell ");
+
+        bells.clear();
+        const DialogueSteps apart = Say("Hi").Once(Once::Run).Step().Send("Bell").Say("Bye");
+        CHECK(RunThrough(apart) == "start Hi Bye end ");
+        CHECK(RunThrough(apart) == "start Bye end ");
+        CHECK(bells == "bell bell ");
+    }
+
     TEST_CASE("It is in a save, and a new step above or another dialogue doesn't change it") {
         Game game;
         CHECK(RunThrough(Say("Play").Once(Once::Playthrough)) == "start Play end ");

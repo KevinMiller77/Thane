@@ -53,14 +53,14 @@ namespace Thane {
 
     template<typename T>
     T& StepWords<T>::Set(const std::string& name, const Variables::Value& value) {
-        UseAgain(GetThis().GetForEffect(), Str::Set).Set.push_back({ name, value });
+        UseAgain(GetThis().GetLast(), Str::Set).Set.push_back({ name, value });
         return GetThis();
     }
 
     // A file has each name once, so equal ones are added up
     template<typename T>
     T& StepWords<T>::Add(const std::string& name, const Variables::Value& value) {
-        std::vector<VariableEffect>& added = UseAgain(GetThis().GetForEffect(), Str::Add).Add;
+        std::vector<VariableEffect>& added = UseAgain(GetThis().GetLast(), Str::Add).Add;
         const auto known = std::find_if(added.begin(), added.end(), [&](const VariableEffect& effect) { return effect.Name == name; });
         if (const std::optional<Variables::Value> sum = known != added.end() ? Variables::AddUp(known->Value, value) : std::nullopt)
             known->Value = *sum;
@@ -72,25 +72,31 @@ namespace Thane {
 
     template<typename T>
     T& StepWords<T>::Send(const std::string& name, const Variables& values) {
-        Use(GetThis().GetForEffect(), Str::Send).Send = DialogueMessage { name, values };
+        Use(GetThis().GetLast(), Str::Send).Send = DialogueMessage { name, values };
         return GetThis();
     }
 
     template<typename T>
     T& StepWords<T>::SendAndWait(const std::string& name, const Variables& values) {
-        Use(GetThis().GetForEffect(), Str::Send).Send = DialogueMessage { name, values, true };
+        Use(GetThis().GetLast(), Str::Send).Send = DialogueMessage { name, values, true };
         return GetThis();
     }
 
     template<typename T>
     T& StepWords<T>::JumpTo(const std::string& part, const GUID& dialogue) {
-        Use(GetThis().GetForEffect(), Str::JumpTo).JumpTo = DialogueTarget { dialogue, part };
+        Use(GetThis().GetLast(), Str::JumpTo).JumpTo = DialogueTarget { dialogue, part };
         return GetThis();
     }
 
     template<typename T>
     T& StepWords<T>::Visit(const std::string& part, const GUID& dialogue) {
-        Use(GetThis().GetForEffect(), Str::Visit).Visit = DialogueTarget { dialogue, part };
+        Use(GetThis().GetLast(), Str::Visit).Visit = DialogueTarget { dialogue, part };
+        return GetThis();
+    }
+
+    template<typename T>
+    T& StepWords<T>::End() {
+        Use(GetThis().GetLast(), Str::End).Ends = true;
         return GetThis();
     }
 
@@ -103,17 +109,23 @@ namespace Thane {
     DialogueSteps& DialogueSteps::operator=(const DialogueSteps& other) = default;
     DialogueSteps::~DialogueSteps() = default;
 
-    // For words such as If and Once, which belong to the step before them. Without one they make a step that does nothing, and that is a mistake
+    // One that Step has begun is still empty
+    DialogueStep& DialogueSteps::AddStep() {
+        return !m_Steps.empty() && m_Steps.back().UsedWords.empty() ? m_Steps.back() : m_Steps.emplace_back();
+    }
+
+    // For words such as If and Set, which belong to the step before them, as in a file
     DialogueStep& DialogueSteps::GetLast() {
         return m_Steps.empty() ? m_Steps.emplace_back() : m_Steps.back();
     }
 
-    DialogueStep& DialogueSteps::GetForEffect() {
-        return m_Steps.emplace_back();
+    DialogueSteps& DialogueSteps::Step() {
+        AddStep();
+        return *this;
     }
 
     DialogueSteps& DialogueSteps::Say(const Text& words) {
-        Use(m_Steps.emplace_back(), Str::Say).Say = words;
+        Use(AddStep(), Str::Say).Say = words;
         return *this;
     }
 
@@ -125,7 +137,7 @@ namespace Thane {
     }
 
     DialogueSteps& DialogueSteps::Answers(const std::vector<Answer>& answers) {
-        DialogueStep& step = Use(m_Steps.emplace_back(), Str::Answers);
+        DialogueStep& step = Use(AddStep(), Str::Answers);
         for (const Answer& answer : answers)
             step.Answers.push_back(*answer.m_Answer);
 
@@ -139,7 +151,7 @@ namespace Thane {
 
     DialogueSteps& DialogueSteps::Then(const DialogueSteps& steps) {
         const std::vector<DialogueStep> inside = steps.GetAll();
-        Use(m_Steps.emplace_back(), Str::Then).Then = inside;
+        Use(AddStep(), Str::Then).Then = inside;
 
         return *this;
     }
@@ -152,16 +164,11 @@ namespace Thane {
     }
 
     DialogueSteps& DialogueSteps::OneOf(const std::vector<DialogueSteps>& lists, PickOrder order) {
-        DialogueStep& step = Use(m_Steps.emplace_back(), Str::OneOf);
+        DialogueStep& step = Use(AddStep(), Str::OneOf);
         step.Pick = order;
         for (const DialogueSteps& steps : lists)
             step.OneOf.push_back(steps.GetAll());
 
-        return *this;
-    }
-
-    DialogueSteps& DialogueSteps::End() {
-        Use(m_Steps.emplace_back(), Str::End).Ends = true;
         return *this;
     }
 

@@ -377,14 +377,14 @@ TEST_SUITE("Dialogue") {
         made->SetRemembersLines(true);
 
         DialogueSteps& start = made->AddPart("Start");
-        made->AddPart("Shop").Send("OpenShop", { { "Page", 2 } }).SendAndWait("WalkOver").End();
+        made->AddPart("Shop").Send("OpenShop", { { "Page", 2 } }).Step().SendAndWait("WalkOver").Step().End();
         start.Say("Engineer", "Box, box.").Once(Once::Run).Seconds(2.5f)
             .Answers({ Answer("I come in.").Set("PitStop", true).Set("Job", "Done").Then(DialogueSteps().Say("Good.")), Answer("I stay out.").If("Laps", Compare::Less, 3).If("Rain", false).If("Laps", Compare::Greater, 0).Reason("No tires left."),
                        Answer("Pay.").Name("Pay").Once(Once::ThisTalk).Notes({ { "Icon", "Coin" } }).Add("Gold", -5).Add("Gold", -5).Send("Paid", { { "Sum", 10 } }).JumpTo("Shop", madeID), Answer("Wait.").SendAndWait("Sit").Visit("Shop") })
             .Then(DialogueSteps().Say("Rich!")).Else(DialogueSteps().Say("Poor.")).If("Job", "Done")
-            .OneOf({ DialogueSteps().Say("A"), DialogueSteps().Say("B").JumpTo("Shop") }, PickOrder::Next).Name("Hints")
+            .OneOf({ DialogueSteps().Say("A"), DialogueSteps().Say("B").Step().JumpTo("Shop") }, PickOrder::Next).Name("Hints")
             .OneOf({ DialogueSteps().Say("C"), DialogueSteps() });
-        made->AddPart("Start").Add("Gold", -20).Notes({ { "Mood", "Angry" } }).Set("Job", "Open").JumpTo("Shop").If("Gold", 3).Visit("Shop");
+        made->AddPart("Start").Step().Add("Gold", -20).Notes({ { "Mood", "Angry" } }).Step().Set("Job", "Open").Step().JumpTo("Shop").If("Gold", 3).Step().Visit("Shop");
 
         const LoadedDialogue file(R"(  RemembersLines: true
   Notes: { Box: Radio }
@@ -443,6 +443,8 @@ TEST_SUITE("Dialogue") {
             { DialogueSteps().Answers({ Answer("A").Set("Gold", 1).Set("Gold", 2) }), "Gold is in it twice" },
             { DialogueSteps().Answers({ Answer("A").Add("Gold", 1).Add("Gold", "two") }), "Gold can only be added to with a number" },
             { DialogueSteps().Say(hi).Once(Once::Run).Once(Once::Profile), "Once is in it twice" },
+            { DialogueSteps().Say(hi).Send("One").Send("Two"), "Send is in it twice. In code a new step begins with Step()" },
+            { DialogueSteps().Say(hi).Step(), "step 2: a step is left out, because it does nothing" },
             { DialogueSteps().Say(hi).If("", 3), "the name of a variable is a word" },
             { DialogueSteps().Say(hi).Name(""), "Name needs a word" },
             { DialogueSteps().Set("", 1), "Set needs a word" },

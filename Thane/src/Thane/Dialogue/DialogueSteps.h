@@ -31,6 +31,7 @@ namespace Thane {
         T& SendAndWait(const std::string& name, const Variables& values = {});
         T& JumpTo(const std::string& part, const GUID& dialogue = {});
         T& Visit(const std::string& part, const GUID& dialogue = {});
+        T& End();
 
     private:
         T& GetThis() { return static_cast<T&>(*this); }
@@ -53,15 +54,15 @@ namespace Thane {
         DialogueSteps& Then(const DialogueSteps& steps);
         DialogueSteps& Else(const DialogueSteps& steps);
         DialogueSteps& OneOf(const std::vector<DialogueSteps>& lists, PickOrder order = PickOrder::Random);
-        DialogueSteps& End();
+        DialogueSteps& Step();
 
     THANE_INTERNAL:
         explicit DialogueSteps(const std::vector<DialogueStep>& steps);
         const std::vector<DialogueStep>& GetAll() const { return m_Steps; }
 
     private:
+        DialogueStep& AddStep();
         DialogueStep& GetLast();
-        DialogueStep& GetForEffect();
 
         std::vector<DialogueStep> m_Steps;
 
@@ -80,7 +81,6 @@ namespace Thane {
 
     private:
         DialogueAnswer& GetLast() { return *m_Answer; }
-        DialogueAnswer& GetForEffect() { return *m_Answer; }
 
         Scope<DialogueAnswer> m_Answer;
 

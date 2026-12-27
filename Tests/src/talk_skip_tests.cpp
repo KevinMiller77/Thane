@@ -79,7 +79,7 @@ TEST_SUITE("Talk skip") {
 
     TEST_CASE("Done ends the wait of its own message, and not that of a later one or of a line") {
         Game game;
-        const Talk talk = game.Start(DialogueSteps().SendAndWait("Walk").SendAndWait("Walk").Say("Here"));
+        const Talk talk = game.Start(DialogueSteps().SendAndWait("Walk").Step().SendAndWait("Walk").Say("Here"));
         game.RunFrame();
         const DialogueSent first = *game.Walk;
         CHECK(first.Done());
@@ -127,7 +127,7 @@ TEST_SUITE("Talk skip") {
 
     TEST_CASE("Skip runs on to the next answers, which come with the line above them") {
         Game game;
-        const Talk talk = game.Start(Say("A").Seconds(5.0f).Say("B").Seconds(5.0f).Send("Bell").SendAndWait("Walk").Say("C").Answers({ Answer("In") }).Say("Bye"));
+        const Talk talk = game.Start(Say("A").Seconds(5.0f).Say("B").Seconds(5.0f).Send("Bell").Step().SendAndWait("Walk").Say("C").Answers({ Answer("In") }).Say("Bye"));
         game.RunFrame();
         CHECK(talk.Skip());
         CHECK(game.Box.Heard == "start A ");
@@ -146,7 +146,7 @@ TEST_SUITE("Talk skip") {
         Game game;
         const WarningLog log;
         game.OnWalk = [](const DialogueSent& sent) { CHECK(sent.Done()); };
-        CHECK(game.Start(DialogueSteps().SendAndWait("Wlak").SendAndWait("Walk").Say("A").Send("Bell")).Skip());
+        CHECK(game.Start(DialogueSteps().SendAndWait("Wlak").Step().SendAndWait("Walk").Say("A").Send("Bell")).Skip());
         CHECK(game.RunFrame() == "start walk! ");
         CHECK(game.RunFrame() == "bell! end ");
     }

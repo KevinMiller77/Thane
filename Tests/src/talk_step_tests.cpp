@@ -263,7 +263,7 @@ TEST_SUITE("Talk steps") {
         DialogueSteps steps;
         for (const char* line : { "One", "Two" }) {
             for (int i = 0; i < 6000; i++)
-                steps.Set("Job", line);
+                steps.Step().Set("Job", line);
             steps.Say(line);
         }
 
@@ -278,7 +278,7 @@ TEST_SUITE("Talk steps") {
             const ErrorLog log;
             CHECK(RunThrough(Say("A").JumpTo("Shpo").Say("Never")) == "start A end ");
             REQUIRE(log.Errors.size() == 2);
-            CHECK(log.Errors[0].find("Smith, made in code: the part Start, step 2 (JumpTo): there is no part Shpo, so the talk ends there. Did you mean Shop?") != std::string::npos);
+            CHECK(log.Errors[0].find("Smith, made in code: the part Start, step 1 (Say, JumpTo): there is no part Shpo, so the talk ends there. Did you mean Shop?") != std::string::npos);
             CHECK(log.Errors[1].find("Smith has no part Shpo, so the talk ends in the part Start") != std::string::npos);
         }
 
@@ -370,7 +370,7 @@ TEST_SUITE("Talk steps") {
         Game game;
         const Ref<Dialogue> dialogue = CreateRef<Dialogue>();
         dialogue->SetCodeName("Radio");
-        dialogue->AddPart("Start").Say("Hi").If("Gld", Compare::NotEqual, 3).Set(Str::Gold, "many").Then(Say("Never")).Add("Job", "Done")
+        dialogue->AddPart("Start").Say("Hi").If("Gld", Compare::NotEqual, 3).Step().Set(Str::Gold, "many").Then(Say("Never")).Step().Add("Job", "Done")
             .Answers({ Answer("Never") }).If("Job", "Open").Else(Say("Never")).Say("Last");
 
         const ErrorLog log;

@@ -30,8 +30,8 @@ namespace Thane {
     LogStr( StepLeftOut,      "a step is left out, because " );
     LogStr( AnswerLeftOut,    "an answer is left out, because " );
     LogStr( DoesNothing,      "it does nothing. It needs a word such as Say, Set or JumpTo" );
-    LogStr( NothingInCode,    "it does nothing. Words such as If and Once come after the step they belong to" );
-    LogStr( Twice,            " is in it twice" );
+    LogStr( NothingInCode,    "it does nothing. Words such as If and Once come after the step they belong to, and Step() needs one behind it" );
+    LogStr( Twice,            " is in it twice. In code a new step begins with Step()" );
     LogStr( NoWord,           " needs a word" );
     LogStr( Needs,            " needs " );
     LogStr( OnlyNumbers,      " can only be added to with a number" );
