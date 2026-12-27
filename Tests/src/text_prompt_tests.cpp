@@ -106,6 +106,8 @@ TEST_SUITE("Prompts in text") {
         ErrorLog log;
         CHECK(sign.GetWords("{{Interact}") == "{Interact}");
         CHECK(sign.GetWords("{Interact") == "{Interact");
+        CHECK(sign.Place("{ {Interact} }").size() == 1);
+        CHECK(log.Errors.empty());
 
         sign.Params.RichText = false;
         CHECK(sign.GetWords("{Interact}") == "{Interact}");

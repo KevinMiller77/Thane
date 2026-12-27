@@ -231,6 +231,22 @@ namespace Thane {
         return digits;
     }
 
+    // addName gets what is in braces. If it answers no, only the brace is over, and what follows counts by itself
+    template<typename AddLetter, typename AddName>
+    static void ReadWords(const std::string& words, bool isRichText, const AddLetter& addLetter, const AddName& addName) {
+        for (size_t i = 0; i < words.size(); i++) {
+            const bool isDoubled = words.compare(i, 2, "{{") == 0 || (isRichText && words.compare(i, 2, "[[") == 0);
+            const size_t close = !isDoubled && words[i] == '{' ? words.find('}', i) : std::string::npos;
+
+            if (close == std::string::npos) {
+                addLetter(words[i], isDoubled);
+                i += isDoubled ? 1 : 0;
+            } else if (addName(words.substr(i + 1, close - i - 1))) {
+                i = close;
+            }
+        }
+    }
+
     // Words without values and without an ID stay exactly as they are
     std::string Text::FillIn(bool isRichText) const {
         if (m_ID.empty() && m_Values.empty())
@@ -239,20 +255,9 @@ namespace Thane {
             return isRichText ? DoubleSigns(m_ID) : m_ID;
 
         std::string filled;
-        for (size_t i = 0; i < m_Words.size(); i++) {
-            const bool isDoubled = m_Words.compare(i, 2, "{{") == 0 || (isRichText && m_Words.compare(i, 2, "[[") == 0);
-            if (isDoubled) {
-                filled.append(isRichText ? 2 : 1, m_Words[i++]);
-                continue;
-            }
+        const auto addLetter = [&](char letter, bool isDoubled) { filled.append(isDoubled && isRichText ? 2 : 1, letter); };
 
-            const size_t close = m_Words[i] == '{' ? m_Words.find('}', i) : std::string::npos;
-            if (close == std::string::npos) {
-                filled += m_Words[i];
-                continue;
-            }
-
-            const std::string inside = m_Words.substr(i + 1, close - i - 1);
+        const auto addName = [&](const std::string& inside) {
             std::string name = inside;
             const int digits = SplitOffDigits(name);
 
@@ -261,21 +266,56 @@ namespace Thane {
                     DoubleLastSign(filled);
 
                 filled += isRichText ? value->second.GetRichText(digits) : value->second.Get(digits);
-                i = close;
-
                 if (isRichText && IsFirstTime(name) && IsPrompt(name))
                     LOG_WRN("[Text] {%s} in \"%s\" is a value and also an action or input. The value is shown\n", name.c_str(), m_Words.c_str());
-            } else if (IsPrompt(name)) {
+
+                return true;
+            }
+
+            if (IsPrompt(name)) {
                 filled += "{" + inside + "}";
-                i = close;
-            } else {
-                filled.append(isRichText ? 2 : 1, '{');
-                if (name.find('{') == std::string::npos)
-                    ReportUnknownName(name);
+                return true;
+            }
+
+            filled.append(isRichText ? 2 : 1, '{');
+            if (name.find('{') == std::string::npos)
+                ReportUnknownName(name);
+
+            return false;
+        };
+
+        ReadWords(m_Words, isRichText, addLetter, addName);
+        return filled;
+    }
+
+    // Those in braces that have to be an action or an input, also in the texts among the values
+    std::vector<NameInText> Text::FindNamesWithoutValue() const {
+        std::vector<std::string> valueNames;
+        for (const auto& [name, value] : m_Values)
+            valueNames.push_back(name);
+
+        std::vector<NameInText> names;
+        ReadWords(m_Words, true, [](char, bool) {}, [&](const std::string& inside) {
+            std::string name = inside;
+            SplitOffDigits(name);
+            if (m_Values.count(name) > 0)
+                return true;
+
+            if (name.find('{') != std::string::npos)
+                return false;
+
+            names.push_back({ name, inside, valueNames });
+            return true;
+        });
+
+        for (const auto& [name, value] : m_Values) {
+            if (const Ref<Text>* text = std::get_if<Ref<Text>>(&value.m_Value)) {
+                const std::vector<NameInText> inValue = (*text)->FindNamesWithoutValue();
+                names.insert(names.end(), inValue.begin(), inValue.end());
             }
         }
 
-        return filled;
+        return names;
     }
 
     void Text::ReportUnknownName(const std::string& name) const {

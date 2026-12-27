@@ -54,6 +54,10 @@ TEST_SUITE("Text") {
         const Text text("{ {Lap} [b]{Key.E}[/b] }", { { Str::Lap, 3 } });
         CHECK(text.Get() == "{ 3 [b]{Key.E}[/b] }");
         CHECK(text.GetRichText() == "{{ 3 [b]{Key.E}[/b] }");
+
+        const Text doubled("{a {{b} [[ { {Lap}", { { Str::Lap, 3 } });
+        CHECK(doubled.Get() == "{a {b} [[ { 3");
+        CHECK(doubled.GetRichText() == "{{a {{b} [[ {{ 3");
         CHECK(log.Errors.empty());
     }
 

@@ -429,8 +429,9 @@ namespace Thane {
             }
 
             if (text[i] == '{') {
-                size_t close = text.find('}', i);
-                if (close != std::string::npos && AddPrompt(text.substr(i + 1, close - i - 1), { '\0', colors.back(), bold > 0 }, promptCount + 1, chars)) {
+                size_t close = text.find_first_of("{}", i + 1);
+                bool isName = close != std::string::npos && text[close] == '}';
+                if (isName && AddPrompt(text.substr(i + 1, close - i - 1), { '\0', colors.back(), bold > 0 }, promptCount + 1, chars)) {
                     promptCount++;
                     i = close;
                     continue;
@@ -466,27 +467,6 @@ namespace Thane {
         }
 
         return chars;
-    }
-
-    std::vector<std::string> FindPromptNames(const std::string& richText)
-    {
-        std::vector<std::string> names;
-
-        for (size_t open = richText.find('{'); open != std::string::npos; open = richText.find('{', open)) {
-            if (richText.compare(open, 2, "{{") == 0) {
-                open += 2;
-                continue;
-            }
-
-            size_t close = richText.find('}', open);
-            if (close == std::string::npos)
-                break;
-
-            names.push_back(richText.substr(open + 1, close - open - 1));
-            open = close;
-        }
-
-        return names;
     }
 
     static float FindLineStart(float width, const TextParams& params)

@@ -1,6 +1,7 @@
 #include "ProjectCheck.h"
 
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <set>
 
@@ -18,11 +19,11 @@
 #include <Core/ThaneCommon.h>
 #include <Graphics/Image.h>
 #include <Graphics/Material.h>
-#include <Graphics/TextLayout.h>
 #include <Prompts/InputPrompts.h>
 #include <Prompts/PromptSet.h>
 #include <Scene/SceneAsset.h>
 #include <Storage/FieldsYAML.h>
+#include <Text/Text.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
@@ -53,7 +54,10 @@ namespace Thane {
     LogStr( TileSetNeeds, "a TileSize above zero, and no Margin, Spacing or Tile below zero" );
     LogStr( SpriteNeeds,  "PixelsPerUnit above zero, a Region with a size, and no side of the Border below zero" );
 
-    LogStr( ProjectIcon,    "The project's icon" );
+    LogStr( OrDidYouMean, ". Or did you mean {" );
+    LogStr( EndOfGuess,   "}?" );
+
+    LogStr( ProjectIcon,  "The project's icon" );
     LogStr( ProjectScene,   "The project's start scene" );
     LogStr( ProjectSet,     "A set in the project's ActionSets" );
     LogStr( ProjectPrompts, "A set in the project's Prompts" );
@@ -130,33 +134,68 @@ namespace Thane {
         }
     }
 
-    static void FindTextPrompts(const YAML::Node& node, std::set<std::string>& names) {
-        if (node.IsMap() && node[Str::Text] && node[Str::Text].IsScalar() && node[Str::RichText] && node[Str::RichText].as<bool>(false)) {
-            for (const std::string& name : FindPromptNames(node[Str::Text].Scalar()))
-                names.insert(name);
+    static void VisitComponents(const YAML::Node& entities, const char* name, const std::function<void(const YAML::Node&)>& visit) {
+        if (!entities || !entities.IsSequence())
+            return;
+
+        for (const YAML::Node& entity : entities) {
+            if (!entity.IsMap())
+                continue;
+
+            const YAML::Node components = entity[Str::Components];
+            if (components && components.IsMap() && components[name])
+                visit(components[name]);
+
+            VisitComponents(entity[Str::Children], name, visit);
+        }
+    }
+
+    // Broken where the game would find it broken. The names count only in a rich text
+    static std::vector<NameInText> FindTextPrompts(const YAML::Node& component, const std::string& path) {
+        try {
+            Text text;
+            text.Load(component[Str::Text]);
+
+            const bool isRichText = component[Str::RichText] && component[Str::RichText].as<bool>();
+            return isRichText ? text.FindNamesWithoutValue() : std::vector<NameInText>();
+        } catch (const YAML::Exception& error) {
+            LOG_ERR("[Check] %s: a text is broken: %s\n", path.c_str(), error.what());
+            return {};
+        }
+    }
+
+    static void ReportUnknownPrompt(const std::string& name, const std::vector<std::string>& values, const std::string& path, const std::vector<std::string>& actions) {
+        if (actions.empty()) {
+            const std::string closest = FindClosest(name, values);
+            const std::string hint = closest.empty() ? "" : LogStr::OrDidYouMean + closest + LogStr::EndOfGuess;
+            LOG_WRN("[Check] %s: a text has {%s}, and no action set in the asset folder has it. That is fine if the game makes its actions in code%s\n", path.c_str(), name.c_str(), hint.c_str());
+            return;
         }
 
-        for (const auto& item : node)
-            FindTextPrompts(node.IsMap() ? item.second : item, names);
+        std::vector<std::string> known = actions;
+        known.insert(known.end(), values.begin(), values.end());
+        LOG_ERR("[Check] %s: a text has {%s}, which is no value, action or input. Did you mean {%s}?\n", path.c_str(), name.c_str(), InputPrompts::FindSimilarName(name, known).c_str());
     }
 
     static void CheckTextPrompts(const std::filesystem::path& folder, const AssetRegistry& registry, const std::vector<std::string>& actions) {
         for (const AssetEntry& entry : registry.GetAll()) {
             YAML::Node data;
-            if (entry.Header.Type != SceneAsset::TypeName || !AssetFile::ReadData(folder / std::filesystem::u8path(entry.Path), data))
+            if (entry.Header.Type != SceneAsset::TypeName || !AssetFile::ReadData(folder / std::filesystem::u8path(entry.Path), data) || !data.IsMap())
                 continue;
 
-            std::set<std::string> names;
-            FindTextPrompts(data, names);
-            for (const std::string& name : names) {
-                if (InputCode::FromName(name).IsKnown() || std::find(actions.begin(), actions.end(), name) != actions.end())
-                    continue;
+            const auto isPrompt = [&](const std::string& name) { return InputCode::FromName(name).IsKnown() || std::find(actions.begin(), actions.end(), name) != actions.end(); };
 
-                if (actions.empty())
-                    LOG_WRN("[Check] %s: a text has {%s}, and no action set in the asset folder has it. That is fine if the game makes its actions in code\n", entry.Path.c_str(), name.c_str());
-                else
-                    LOG_ERR("[Check] %s: a text has {%s}, which is no action or input. Did you mean {%s}?\n", entry.Path.c_str(), name.c_str(), InputPrompts::FindSimilarName(name, actions).c_str());
-            }
+            std::set<std::string> reported;
+            VisitComponents(data[Str::Entities], Str::Text, [&](const YAML::Node& component) {
+                for (const NameInText& found : FindTextPrompts(component, entry.Path)) {
+                    if (isPrompt(found.NameWithDigits))
+                        continue;
+
+                    const std::string& name = isPrompt(found.Name) ? found.NameWithDigits : found.Name;
+                    if (reported.insert(name).second)
+                        ReportUnknownPrompt(name, found.ValuesBeside, entry.Path, actions);
+                }
+            });
         }
     }
 
@@ -302,19 +341,10 @@ namespace Thane {
     }
 
     static size_t CountDefaultEntryPoints(const YAML::Node& entities) {
-        if (!entities || !entities.IsSequence())
-            return 0;
-
         size_t count = 0;
-        for (const YAML::Node& entity : entities) {
-            if (!entity.IsMap())
-                continue;
-
-            const YAML::Node components = entity[Str::Components];
-            const YAML::Node entryPoint = components.IsDefined() && components.IsMap() ? components[Str::EntryPoint] : YAML::Node();
-            count += entryPoint.IsDefined() && entryPoint.IsMap() && entryPoint[Str::IsDefault].as<bool>(false);
-            count += CountDefaultEntryPoints(entity[Str::Children]);
-        }
+        VisitComponents(entities, Str::EntryPoint, [&](const YAML::Node& entryPoint) {
+            count += entryPoint.IsMap() && entryPoint[Str::IsDefault].as<bool>(false);
+        });
 
         return count;
     }

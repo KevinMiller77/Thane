@@ -6,6 +6,7 @@
 #include <string>
 #include <type_traits>
 #include <variant>
+#include <vector>
 
 #include <Core/Ref.h>
 
@@ -57,6 +58,13 @@ namespace Thane {
 
     using TextValues = std::map<std::string, TextValue>;
 
+    struct NameInText {
+        std::string Name;
+        std::string NameWithDigits;
+
+        std::vector<std::string> ValuesBeside;
+    };
+
     class Text {
     public:
         Text() = default;
@@ -66,6 +74,7 @@ namespace Thane {
         std::string Get() const { return FillIn(false); }
         std::string GetRichText() const { return FillIn(true); }
         const std::string& GetID() const { return m_ID; }
+        std::vector<NameInText> FindNamesWithoutValue() const;
 
         bool operator==(const Text& other) const = default;
 

@@ -63,6 +63,4 @@ namespace Thane {
 
     TextLayout LayoutText(const std::string& text, const Font& font, const TextParams& params);
 
-    std::vector<std::string> FindPromptNames(const std::string& richText);
-
 }

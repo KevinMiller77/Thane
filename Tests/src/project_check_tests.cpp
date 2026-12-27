@@ -52,6 +52,14 @@ namespace {
             REQUIRE(SaveFile(Folder / ("assets/" + name), MakeText(name, type, id, data, version)));
         }
 
+        void AddTown(const std::vector<std::string>& components) {
+            std::string entities = "  Entities:\n";
+            for (const std::string& component : components)
+                entities += "    - Components:\n        " + component + "\n";
+
+            Add("Town.thicket", "Scene", s_ShaderID, entities);
+        }
+
         void AddTexture(const std::string& data, const std::string& picture) {
             const std::string text = MakeText("Icons.thebble", "Texture", s_TreeID, data);
             REQUIRE(SaveFile(Folder / "assets/Icons.thebble", BinaryAssetFile::Write(text, { { "File", { picture.begin(), picture.end() } } })));
@@ -237,6 +245,71 @@ TEST_SUITE("ProjectCheck") {
 
         camp.Add("Town.thicket", "Scene", s_ShaderID, "  Entities:\n    - Components:\n        Text: {Text: \"{Intract}\"}\n");
         CHECK(camp.Check() == 0);
+    }
+
+    TEST_CASE("A prompt is found in every form a text is saved in, but a value isn't one") {
+        Camp camp;
+        camp.Add("World.thebble", "ActionSet", s_TreeID, "  Actions:\n    - {Name: Interact, Inputs: [Key.E]}\n");
+
+        const std::pair<std::string, size_t> texts[] = {
+            { "{ID: Open, Text: \"Press {Interact} or {Intract}\"}", 1 },
+            { "{Text: \"{Interact} {Lap} {Seconds:1} {Intract}\", Values: {Lap: 3, Seconds: 1.5}}", 1 },
+            { "{Text: \"{ {Lap} {Interact} }\", Values: {Lap: 3}}", 0 },
+            { "{Text: \"{Item}\", Values: {Item: {Text: \"{Intract} {Lap}\", Values: {Lap: 3}}}}", 1 },
+            { "{Text: \"{Item}\", Values: {Item: \"{Intract}\"}}", 0 },
+            { "{Text: \"{a {{b} {Interact}\", Values: {Lap: 3}}", 0 },
+            { "\"{ {Interact} }\"", 0 },
+            { "\"{ {Intract} }\"", 1 },
+            { "{Text: \"{Interact:1}\", Values: {Lap: 3}}", 1 },
+            { "{ID: Open}", 0 }
+        };
+        for (const auto& [text, problems] : texts) {
+            CAPTURE(text);
+            camp.AddTown({ "Text: {Text: " + text + ", RichText: true}" });
+            CHECK(camp.Check() == problems);
+        }
+    }
+
+    TEST_CASE("A misspelled value is compared with the values beside it") {
+        Camp camp;
+        camp.AddTown({ "Text: {Text: {Text: \"{Lapp:1}\", Values: {Lap: 3}}, RichText: true}" });
+        CHECK(camp.Check() == 0);
+        CHECK(camp.HasWarning("a text has {Lapp}, "));
+        CHECK(camp.HasWarning("did you mean {Lap}?"));
+
+        camp.Add("World.thebble", "ActionSet", s_TreeID, "  Actions:\n    - {Name: Interact, Inputs: [Key.E]}\n");
+        CHECK(camp.Check() == 1);
+        CHECK(camp.HasError("a text has {Lapp}, "));
+        CHECK(camp.HasError("Did you mean {Lap}?"));
+    }
+
+    TEST_CASE("Each broken text is a problem with its line, and what comes after it is still checked") {
+        Camp camp;
+        camp.Add("World.thebble", "ActionSet", s_TreeID, "  Actions:\n    - {Name: Interact, Inputs: [Key.E]}\n");
+
+        const std::string broken = "{Text: Lap, Valeus: {Lap: 3}}";
+        camp.AddTown({ "Text: {Text: " + broken + ", RichText: true}" });
+        CHECK(camp.Check() == 1);
+        CHECK(camp.HasError("Did you mean Values"));
+        CHECK(camp.HasError("line 9"));
+
+        const std::pair<std::vector<std::string>, size_t> towns[] = {
+            { { "Text: {Text: " + broken + ", RichText: true}", "Text: {Text: \"{Intract}\", RichText: true}" }, 2 },
+            { { "Text: {Text: " + broken + ", RichText: true}", "Text: {Text: " + broken + ", RichText: true}" }, 2 },
+            { { "Text: {Text: " + broken + ", RichText: false}" }, 1 },
+            { { "Text: {Text: " + broken + "}" }, 1 },
+            { { "Text: {Text: \"{Intract}\", RichText: treu}" }, 1 },
+            { { "Text: {Text: Lap, RichText: [true]}" }, 1 },
+            { { "Sign: {Text: {Title: Inn}, RichText: true}" }, 0 }
+        };
+        for (const auto& [components, problems] : towns) {
+            CAPTURE(components[0]);
+            camp.AddTown(components);
+            CHECK(camp.Check() == problems);
+        }
+
+        camp.Add("Town.thicket", "Scene", s_ShaderID, "  Entities:\n    - Children:\n        - Components:\n            Text: {Text: \"{Intract}\", RichText: true}\n");
+        CHECK(camp.Check() == 1);
     }
 
     TEST_CASE("No start scene is a warning, because the game may set it in code") {
