@@ -3,9 +3,11 @@
 #include <functional>
 
 #include <Thane.h>
+#include <Core/AppFrame.h>
 #include <Core/AppSteps.h>
 
 inline void RunAppFrame(float ts, float step, uint32 maxSteps, const std::function<void(float dt)>& runLayers) {
+    const Thane::AppFrame frame;
     Thane::Actions::Update(ts);
     Thane::AppSteps::Run(ts, step, maxSteps, runLayers);
 

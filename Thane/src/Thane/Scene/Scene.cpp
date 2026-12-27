@@ -182,6 +182,7 @@ namespace Thane {
 	void Scene::OnPlay()
 	{
 		m_Playing = true;
+		m_IsLeft = false;
 		m_HasNewScripts = true;
 		m_Physics->Reset();
 		if (m_Remembered)
@@ -213,6 +214,7 @@ namespace Thane {
 	void Scene::OnStop()
 	{
 		m_Playing = false;
+		m_IsLeft = true;
 
 		auto scripted = m_Registry.view<NativeScriptComponent>();
 		for (entt::entity entity : std::vector<entt::entity>(scripted.begin(), scripted.end()))
@@ -230,6 +232,7 @@ namespace Thane {
 
 		m_Speeds.StopAll();
 		m_FrameSpeed = 1.0f;
+		m_TimedCalls.StopAll();
 	}
 
 	// Gives back those that came along
@@ -809,6 +812,17 @@ namespace Thane {
 		return m_Speeds.Add(speed, options);
 	}
 
+	// Ends with the scene, and also with the script that gives the function. While the whole scene is left, nobody would see it
+	TimeHandle Scene::After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options)
+	{
+		return IsGivenWhileLeaving(function) ? TimeHandle() : m_TimedCalls.After(seconds, function, options);
+	}
+
+	TimeHandle Scene::Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options)
+	{
+		return IsGivenWhileLeaving(function) ? TimeHandle() : m_TimedCalls.Every(seconds, function, options);
+	}
+
 	// Slower means fewer steps of the same length. In a pause they wait, so it goes on at the same time between two of them, or everything would jump
 	void Scene::AddFrame(float ts, float step, uint32 maxSteps)
 	{
@@ -901,6 +915,7 @@ namespace Thane {
 		THN_PROFILE_FUNCTION();
 		if (m_IsPaused)
 		{
+			m_TimedCalls.UpdateInPause(appSeconds);
 			WarnWithoutCamera();
 			return;
 		}
@@ -914,6 +929,7 @@ namespace Thane {
 
 		m_Physics->BeginFrame(ts, GetFixedAlpha());
 
+		m_TimedCalls.Update(ts, appSeconds);
 		UpdateScriptsAndAnimators(ts);
 
 		UpdateCameras(ts);

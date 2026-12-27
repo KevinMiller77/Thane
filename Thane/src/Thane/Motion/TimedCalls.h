@@ -5,6 +5,7 @@
 #include <vector>
 
 #include <Core/Ref.h>
+#include <Core/ThaneCommon.h>
 #include <Core/ThaneInternal.h>
 #include <Scene/OwnedFunction.h>
 
@@ -35,8 +36,12 @@ namespace Thane {
         bool IsDue() const { return m_SecondsLeft <= 0.0; }
         double GetPartOfFrame(float frameSeconds) const;
 
+        bool HasStartedInThisFrame() const;
+
         void AddTime(float seconds) { m_SecondsLeft -= seconds; }
         void RunWhenDue();
+
+        void EndIfFunctionIsGone();
         void LetGoOfFunction() { m_Function = OwnedFunction<void()>(); }
 
     protected:
@@ -51,6 +56,7 @@ namespace Thane {
 
         double m_SecondsLeft;
         int m_TimesLeft;
+        uint64 m_StartFrame;
     };
 
     class TimedCalls {

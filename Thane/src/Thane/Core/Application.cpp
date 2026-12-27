@@ -10,6 +10,7 @@
 #include <Asset/AssetTypes.h>
 #include <Asset/TextureAsset.h>
 #include <Audio/AudioCore.h>
+#include <Core/AppFrame.h>
 #include <Core/AppStates.h>
 #include <Core/AppSteps.h>
 #include <Core/EngineAssets.h>
@@ -387,6 +388,7 @@ namespace Thane {
             {
                 THN_PROFILE_SCOPE("RunLoop");
                 float ts = window->GetTime();
+                const AppFrame frame;
 
                 float avg = FPSTick(ts);
                 fpsNumber = avg;

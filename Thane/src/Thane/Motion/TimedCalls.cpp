@@ -6,6 +6,7 @@
 #include <tuple>
 #include <utility>
 
+#include <Core/AppFrame.h>
 #include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
 
@@ -28,7 +29,7 @@ namespace Thane {
     }
 
     TimedCall::TimedCall(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options, const Ref<ScriptOwner>& owner)
-        : TimedTask(owner), m_Seconds(seconds), m_Function(function), m_Options(options), m_SecondsLeft(options.StartsAtOnce ? 0.0f : seconds), m_TimesLeft(options.Times) {}
+        : TimedTask(owner), m_Seconds(seconds), m_Function(function), m_Options(options), m_SecondsLeft(options.StartsAtOnce ? 0.0f : seconds), m_TimesLeft(options.Times), m_StartFrame(AppFrame::GetNumber()) {}
 
     // Until the next time it calls. How often it still does isn't in it
     float TimedCall::GetProgress() const {
@@ -42,6 +43,20 @@ namespace Thane {
     // When in this frame it is due, from 0 to 1. Scenes and the app have frames of different lengths, and this fits both
     double TimedCall::GetPartOfFrame(float frameSeconds) const {
         return frameSeconds > 0.0f ? 1.0 + m_SecondsLeft / frameSeconds : 0.0;
+    }
+
+    // The time of this frame had passed before the call started, so it doesn't count for it
+    bool TimedCall::HasStartedInThisFrame() const {
+        return m_StartFrame != 0 && m_StartFrame == AppFrame::GetNumber();
+    }
+
+    // Otherwise a long one would look as if it runs until its time is over. Calling the function says who is gone
+    void TimedCall::EndIfFunctionIsGone() {
+        if (!IsRunning() || m_Function)
+            return;
+
+        m_Function();
+        Stop();
     }
 
     void TimedCall::CallOnce() {
@@ -133,6 +148,7 @@ namespace Thane {
     void TimedCalls::RemoveEnded() {
         std::vector<Ref<TimedCall>> ended;
         std::erase_if(m_Calls, [&](const Ref<TimedCall>& call) {
+            call->EndIfFunctionIsGone();
             if (call->IsRunning())
                 return false;
 
@@ -152,7 +168,7 @@ namespace Thane {
         for (size_t i = 0; i < m_Calls.size(); i++) {
             const Ref<TimedCall>& call = m_Calls[i];
             const std::optional<float> frameSeconds = call->UsesAppTime() ? appSeconds : seconds;
-            if (!frameSeconds)
+            if (!frameSeconds || call->HasStartedInThisFrame())
                 continue;
 
             call->AddTime(*frameSeconds);

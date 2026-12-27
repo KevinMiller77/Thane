@@ -18,6 +18,7 @@
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
 #include <Motion/SpeedChanges.h>
+#include <Motion/TimedCalls.h>
 #include <Utils/UsedNames.h>
 
 
@@ -66,6 +67,9 @@ namespace Thane{
 
         TimeHandle ChangeSpeed(float speed, const SpeedOptions& options = {});
         float GetSpeed() const { return m_Speeds.GetSpeed(); }
+
+        TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {});
+        TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {});
 
         void OnFixedUpdateRuntime(float dt);
         void OnUpdateRuntime(float appSeconds);
@@ -117,6 +121,8 @@ namespace Thane{
             QueuedKind Kind;
             int TileLayer;
         };
+
+        bool IsGivenWhileLeaving(const OwnedFunction<void()>& function) const { return m_IsLeft && !function; }
 
         void AddFrame(float ts, float step, uint32 maxSteps);
         bool RunNextStep();
@@ -175,12 +181,14 @@ namespace Thane{
         Scope<RememberedEntities> m_Remembered;
 
         bool m_Playing = false;
+        bool m_IsLeft = false;
         bool m_IsPaused = false;
         double m_SecondsPlayed = 0.0;
         FixedSteps m_Steps;
 
         SpeedChanges m_Speeds;
         float m_FrameSpeed = 1.0f;
+        TimedCalls m_TimedCalls;
 
         uint32 m_FramesTooFast = 0;
         bool m_HasWarnedAboutSpeed = false;

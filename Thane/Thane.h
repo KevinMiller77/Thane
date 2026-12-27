@@ -85,6 +85,7 @@
 #include <Motion/Path.h>
 #include <Motion/PathComponent.h>
 #include <Motion/SpeedChanges.h>
+#include <Motion/TimedCalls.h>
 #include <Motion/TimeHandle.h>
 
 #include <Physics/ColliderComponent2D.h>
