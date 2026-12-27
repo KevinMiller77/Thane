@@ -80,6 +80,7 @@ namespace Thane {
         if (!m_Focused || !IsListed(*m_Focused)) {
             const std::vector<Widget*> all = ListAll();
             m_Focused = nullptr;
+            m_IsReplaced = m_HadOne;
             if (!all.empty())
                 m_Focused = m_HadOne ? FindNearest(all) : FindFirst(all);
         }
@@ -88,29 +89,89 @@ namespace Thane {
             m_HadOne = true;
             m_LastBox = m_Focused->m_Box;
         }
+        if (m_Pressed != m_Focused)
+            Release();
     }
 
-    // For the mouse too, so that keys go on from the one it points at
-    void ScreenFocus::Remember(Widget& widget) {
+    // The mouse points at the arrow of a Choice, but the whole of it has the focus
+    Widget& ScreenFocus::FindOutermost(Widget& widget) {
         Widget* outermost = &widget;
         for (Widget* around = &widget; around; around = around->m_Parent) {
             if (around->CanFocus())
                 outermost = around;
         }
 
-        m_Focused = outermost;
+        return *outermost;
+    }
+
+    // Also the one the mouse points at, so that keys go on from there
+    void ScreenFocus::Remember(Widget& widget) {
+        m_Focused = &widget;
         m_HadOne = true;
-        m_LastBox = outermost->m_Box;
+        m_IsReplaced = false;
+        m_LastBox = widget.m_Box;
+    }
+
+    void ScreenFocus::SetActive(bool isActive) {
+        m_IsActive = isActive;
+        if (!isActive)
+            Release();
     }
 
     // There is only one highlight, so on all other screens nothing has it
     bool ScreenFocus::IsHighlighted(const Widget& widget) const {
-        return s_IsByKeys ? m_IsActive && m_Focused == &widget : m_Screen.GetMouse().HasFocus(widget);
+        if (s_IsByKeys)
+            return m_IsActive && m_Focused == &widget;
+
+        Widget* pointed = m_Screen.GetMouse().GetPointed();
+        return pointed && (pointed == &widget || &FindOutermost(*pointed) == &widget);
+    }
+
+    const Widget* ScreenFocus::FindHighlighted() const {
+        Widget* pointed = s_IsByKeys ? m_Focused : m_Screen.GetMouse().GetPointed();
+        return pointed ? &FindOutermost(*pointed) : nullptr;
+    }
+
+    // The next one after a button that has just gone or was turned off, before any frame has shown it
+    bool ScreenFocus::IsUnseen() const { return m_IsReplaced && !m_Focused->m_LookState.IsFocused; }
+
+    // A key only shows where the focus is, unless the player has already seen it there. While a button of the mouse is held, keys do nothing
+    bool ScreenFocus::ShowsAlready() {
+        if (m_Screen.GetMouse().HoldsMouse())
+            return false;
+
+        const Widget* highlighted = FindHighlighted();
+        UseKeys();
+        Refresh();
+        if (!m_Focused)
+            return false;
+        if (highlighted == m_Focused && !IsUnseen())
+            return true;
+
+        m_Focused->PlayLookSound(&Look::Focused);
+        return false;
+    }
+
+    // At once and not when it is let go, as with keys everywhere
+    void ScreenFocus::Press() {
+        if (!ShowsAlready())
+            return;
+
+        Widget& widget = *m_Focused;
+        const bool isUsable = widget.IsUsable();
+        widget.PlayLookSound(isUsable ? &Look::Pressed : &Look::Disabled);
+        if (!isUsable)
+            return;
+
+        m_Pressed = &widget;
+        widget.OnPress();
     }
 
     // Before it is deleted. Its place is kept, and the nearest to that comes next
     void ScreenFocus::Forget(const Widget& widget) {
         if (m_Focused == &widget)
             m_Focused = nullptr;
+        if (m_Pressed == &widget)
+            m_Pressed = nullptr;
     }
 }

@@ -9,16 +9,6 @@
 
 using namespace Thane;
 
-namespace {
-    struct ThreeButtons : FocusedPage {
-        ThreeButtons() { RunFrame(); }
-
-        Button& Low = AddButton("Low", 0.0f, 0.0f);
-        Button& Middle = AddButton("Middle", 0.0f, 100.0f);
-        Button& High = AddButton("High", 0.0f, 250.0f);
-    };
-}
-
 TEST_SUITE("Focus on a screen") {
     TEST_CASE("The first one has it, or the one that says so") {
         FocusedPage page;

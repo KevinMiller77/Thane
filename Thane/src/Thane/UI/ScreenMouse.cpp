@@ -79,18 +79,30 @@ namespace Thane {
         }
     }
 
-    // Used with the mouse, the one it points at has the focus. A press keeps it. It is only heard when the mouse has gone there, and not when a menu opens under it
-    void ScreenMouse::UpdateFocus() {
+    // A press keeps it. After keys were used, only a mouse that really moves takes the highlight back, and only that is heard, not a screen that changes under it
+    void ScreenMouse::UpdatePointed() {
         const auto pressed = m_Pressed.find(MouseCode::ButtonLeft);
         const auto found = std::find_if(m_Under.begin(), m_Under.end(), [](const Widget* widget) { return widget->CanFocus(); });
 
-        const Widget* before = m_Focused;
-        m_Focused = found != m_Under.end() && (*found)->IsUsable() ? *found : nullptr;
+        Widget* now = found != m_Under.end() && ScreenFocus::CanHave(**found) ? *found : nullptr;
         if (pressed != m_Pressed.end())
-            m_Focused = pressed->second.Pressed;
+            now = pressed->second.Pressed;
 
-        if (s_HasMoved && m_Focused && m_Focused != before)
-            m_Focused->PlayLookSound(&Look::Focused);
+        ScreenFocus& focus = m_Screen.GetFocus();
+        Widget* outermost = now ? &ScreenFocus::FindOutermost(*now) : nullptr;
+        const bool wasHighlighted = outermost && focus.IsHighlighted(*outermost);
+        m_Pointed = now;
+        if (!now)
+            return;
+
+        if (s_HasMoved || pressed != m_Pressed.end())
+            ScreenFocus::UseMouse();
+        if (ScreenFocus::IsByKeys())
+            return;
+
+        focus.Remember(*outermost);
+        if (s_HasMoved && !wasHighlighted)
+            outermost->PlayLookSound(&Look::Focused);
     }
 
     // A press that no widget holds, such as one on a button that is off, leaves hovered what was, but nothing new lights up
@@ -112,7 +124,7 @@ namespace Thane {
         const bool isTaken = m_IsTaken;
         TellHovered(before);
         MoveDragged(place);
-        UpdateFocus();
+        UpdatePointed();
 
         return isTaken;
     }
@@ -135,7 +147,7 @@ namespace Thane {
         const bool isDragged = isLeft && widget.OnDrag(*m_Place);
         if (auto press = m_Pressed.find(button); press != m_Pressed.end())
             press->second.IsDragged = isDragged;
-        UpdateFocus();
+        UpdatePointed();
 
         return true;
     }
@@ -157,14 +169,14 @@ namespace Thane {
             widget.OnOtherClick(button);
 
         EndDrag(press);
-        UpdateFocus();
+        UpdatePointed();
     }
 
     void ScreenMouse::CancelPresses() {
         for (const auto& [button, press] : std::exchange(m_Pressed, {}))
             EndDrag(press);
 
-        UpdateFocus();
+        UpdatePointed();
     }
 
     bool ScreenMouse::IsPressed(const Widget& widget) const {
@@ -176,7 +188,7 @@ namespace Thane {
     void ScreenMouse::Forget(const Widget& widget) {
         std::erase(m_Under, &widget);
         std::erase_if(m_Pressed, [&](const auto& press) { return press.second.Pressed == &widget; });
-        if (m_Focused == &widget)
-            m_Focused = nullptr;
+        if (m_Pointed == &widget)
+            m_Pointed = nullptr;
     }
 }

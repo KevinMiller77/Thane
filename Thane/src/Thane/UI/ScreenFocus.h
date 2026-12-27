@@ -17,13 +17,18 @@ namespace Thane {
         static bool IsByKeys() { return s_IsByKeys; }
 
         static bool CanHave(const Widget& widget);
+        static Widget& FindOutermost(Widget& widget);
 
-        void SetActive(bool isActive) { m_IsActive = isActive; }
+        void SetActive(bool isActive);
         void Refresh();
         void Remember(Widget& widget);
         Widget* Get() const { return m_Focused; }
 
         bool IsHighlighted(const Widget& widget) const;
+        bool IsPressed(const Widget& widget) const { return m_Pressed == &widget; }
+
+        void Press();
+        void Release() { m_Pressed = nullptr; }
 
         void Forget(const Widget& widget);
 
@@ -35,14 +40,20 @@ namespace Thane {
         Widget* FindFirst(const std::vector<Widget*>& all) const;
         Widget* FindNearest(const std::vector<Widget*>& all) const;
 
+        const Widget* FindHighlighted() const;
+        bool IsUnseen() const;
+        bool ShowsAlready();
+
         inline static bool s_IsByKeys = false;
 
         Screen& m_Screen;
         bool m_IsActive = false;
 
         Widget* m_Focused = nullptr;
+        Widget* m_Pressed = nullptr;
 
         bool m_HadOne = false;
+        bool m_IsReplaced = false;
         AABB2D m_LastBox;
     };
 }

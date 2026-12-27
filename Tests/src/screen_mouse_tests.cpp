@@ -274,7 +274,7 @@ TEST_SUITE("Mouse on a screen") {
         page.PointAt(10.0f);
         page.Press();
         page.PointAt(150.0f);
-        CHECK_FALSE(page.Window.GetMouse().HasFocus(other));
+        CHECK(page.Window.GetMouse().GetPointed() != &other);
         CHECK(page.Window.GetMouse().IsPressed(key));
         page.PointAt(50.0f, true);
         CHECK(key.Drags == std::vector<float> { 10.0f, 150.0f, 50.0f });

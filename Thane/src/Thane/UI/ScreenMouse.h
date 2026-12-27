@@ -26,7 +26,7 @@ namespace Thane {
         void CancelPresses();
         bool HoldsMouse() const { return !m_Pressed.empty(); }
 
-        bool HasFocus(const Widget& widget) const { return m_Focused == &widget; }
+        Widget* GetPointed() const { return m_Pointed; }
         bool IsPressed(const Widget& widget) const;
 
         void Forget(const Widget& widget);
@@ -46,7 +46,7 @@ namespace Thane {
         void LeaveOutNew(const std::vector<Widget*>& before);
         void TellHovered(const std::vector<Widget*>& before);
         void MoveDragged(const std::optional<Vec2f>& place);
-        void UpdateFocus();
+        void UpdatePointed();
 
         inline static bool s_HasMoved = false;
 
@@ -57,6 +57,6 @@ namespace Thane {
         bool m_IsTaken = false;
 
         std::map<MouseCode, PressedWidget> m_Pressed;
-        Widget* m_Focused = nullptr;
+        Widget* m_Pointed = nullptr;
     };
 }

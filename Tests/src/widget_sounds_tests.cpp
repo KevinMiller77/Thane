@@ -122,6 +122,28 @@ TEST_SUITE("Sounds of widgets") {
         AppStates::Shutdown();
     }
 
+    TEST_CASE("A choice is lit up and heard as one, whichever of its parts the mouse goes to") {
+        PageWithSounds page;
+        Look look;
+        look.Focused.Sound = page.Focus;
+        page.Styles->SetLook("Choice", look);
+        page.Styles->SetLook("Button", look);
+        Choice& quality = page.Window.Add<Choice>("Quality");
+        quality.Options = { "Low", "High" };
+        quality.Place = Place::Center;
+        page.RunFrame();
+        page.MoveMouse(quality.GetBox().Min + Vec2f(5.0f, 5.0f));
+        CHECK(page.TakePlaying() == Sounds{ page.Focus });
+
+        const Button& arrow = page.Window.Get<Button>("ChoiceArrow1");
+        page.MoveMouse(arrow);
+        CHECK(page.Window.GetFocus().IsHighlighted(quality));
+        CHECK(page.Window.GetFocus().IsHighlighted(arrow));
+        page.MoveMouse(quality.GetBox().Min + Vec2f(5.0f, 5.0f));
+        CHECK(page.TakePlaying().empty());
+        CHECK_FALSE(page.Window.GetFocus().IsHighlighted(arrow));
+    }
+
     TEST_CASE("The look in Style comes first, and what it doesn't say is that of the type") {
         PageWithSounds page;
         Look usual, danger;

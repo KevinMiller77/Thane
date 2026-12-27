@@ -37,3 +37,11 @@ struct FocusedPage : ClickedPage {
 
     bool IsHighlighted(const Thane::Widget& widget) { return Window.GetFocus().IsHighlighted(widget); }
 };
+
+struct ThreeButtons : FocusedPage {
+    ThreeButtons() { RunFrame(); }
+
+    Thane::Button& Low = AddButton("Low", 0.0f, 0.0f);
+    Thane::Button& Middle = AddButton("Middle", 0.0f, 100.0f);
+    Thane::Button& High = AddButton("High", 0.0f, 250.0f);
+};
