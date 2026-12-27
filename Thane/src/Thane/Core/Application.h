@@ -21,7 +21,7 @@
 namespace Thane{
     struct ApplicationSpecification
     {
-        bool ImGui = true;
+        bool ImGui = false;
 
         float FixedStep = 1.0f / 60.0f;
         uint32 MaxFixedSteps = 5;
@@ -67,8 +67,6 @@ namespace Thane{
         virtual ~Application();
 
         inline static Application* Get() { return curEngine; }
-        // Null when ApplicationSpecification::ImGui is off
-        inline Ref<ImGuiLayer> GetImGuiLayer() { return Get()->imGuiLayer; }
         inline Ref<Window> GetWindow() { return window; }
         const ProjectSettings& GetProject() const { return m_Project; }
 

@@ -2,15 +2,9 @@
 
 using namespace Thane;
 
-static ApplicationSpecification DemoSpec() {
-    ApplicationSpecification spec;
-    spec.ImGui = false;
-    return spec;
-}
-
 class FullSuiteDemoApp : public Application {
 public:
-    FullSuiteDemoApp() : Application(Demo::GetProject(), DemoSpec()) {
+    FullSuiteDemoApp() : Application(Demo::GetProject()) {
         PushLayer(CreateRef<Demo::Director>());
     }
 };

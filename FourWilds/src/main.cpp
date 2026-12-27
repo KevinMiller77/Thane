@@ -57,15 +57,9 @@ public:
     }
 };
 
-static ApplicationSpecification GameSpec() {
-    ApplicationSpecification spec;
-    spec.ImGui = false;
-    return spec;
-}
-
 class FourWildsApp : public Application {
 public:
-    FourWildsApp() : Application(THN_PROJECT_FILE, GameSpec()) {
+    FourWildsApp() : Application(THN_PROJECT_FILE) {
         RegisterTypes<Title::Fade>();
         RegisterTypes<Chest::Lid, Exit::Goal, Exit::Leave>();
         RegisterTypes<Player::EPlayer, Player::MovementInfo, Player::Movement, Player::Animation, Player::Footsteps, Player::Attack, Player::Hands>();

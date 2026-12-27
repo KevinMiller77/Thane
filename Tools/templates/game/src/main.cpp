@@ -29,15 +29,9 @@ static ProjectSettings GameProject() {
     return project;
 }
 
-static ApplicationSpecification GameSpec() {
-    ApplicationSpecification spec;
-    spec.ImGui = false;
-    return spec;
-}
-
 class Game : public Application {
 public:
-    Game() : Application(GameProject(), GameSpec()) {}
+    Game() : Application(GameProject()) {}
 };
 
 Application* CreateApplication() {
