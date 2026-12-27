@@ -1,5 +1,6 @@
 #pragma once
 
+#include <deque>
 #include <map>
 #include <optional>
 #include <string>
@@ -9,7 +10,7 @@
 #include <Asset/AssetRef.h>
 #include <Asset/FileMistakes.h>
 #include <Core/ThaneInternal.h>
-#include <Dialogue/DialogueStep.h>
+#include <Dialogue/DialogueSteps.h>
 #include <Tables/DataTable.h>
 
 namespace Thane {
@@ -18,16 +19,20 @@ namespace Thane {
         static constexpr const char* TypeName = "Dialogue";
         const char* GetTypeName() const override { return TypeName; }
 
+        DialogueSteps& AddPart(const std::string& name);
+        void SetNotes(const std::map<std::string, std::string>& notes);
+        void SetRemembersLines(bool remembersLines);
+
         void Serialize(YAML::Node& data) const override;
         bool Deserialize(const YAML::Node& data, uint32_t version) override;
 
     THANE_INTERNAL:
         struct Part {
             std::string Name;
-            std::vector<DialogueStep> Steps;
+            DialogueSteps Steps;
         };
 
-        const std::vector<Part>& GetParts() const { return m_Parts; }
+        const std::deque<Part>& GetParts() const { return m_Parts; }
         const std::map<std::string, std::string>& GetNotes() const { return m_Notes; }
         const AssetRef<DataTable>& GetSpeakers() const { return m_Speakers; }
         bool RemembersLines() const { return m_RemembersLines; }
@@ -41,7 +46,7 @@ namespace Thane {
         void LoadParts(const YAML::Node& parts);
         std::optional<std::vector<std::string>> FindSpeakerNames() const;
 
-        std::vector<Part> m_Parts;
+        std::deque<Part> m_Parts;
         std::map<std::string, std::string> m_Notes;
         AssetRef<DataTable> m_Speakers;
         bool m_RemembersLines = false;

@@ -74,6 +74,15 @@ namespace Thane {
         return m_OneOf.empty() || std::any_of(m_OneOf.begin(), m_OneOf.end(), [](const AllOf& all) { return all.empty(); });
     }
 
+    // It has to be true too, beside each of those that are there
+    void Conditions::Add(const std::string& name, Compare op, const Variables::Value& value) {
+        if (m_OneOf.empty())
+            m_OneOf.emplace_back();
+
+        for (AllOf& all : m_OneOf)
+            all.push_back({ name, op, value });
+    }
+
     std::string Conditions::DescribeUnknown(const std::string& name, const KnownNames& valuesByKnownName) {
         std::vector<std::string> names;
         for (const auto& [known, value] : valuesByKnownName)

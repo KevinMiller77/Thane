@@ -20,6 +20,24 @@ namespace Thane {
     LogStr( WrongSpeakers,  "Speakers needs the ID of a data table" );
     LogStr( WrongRemembers, "RemembersLines is true or false" );
 
+    // Goes on with the part if it is there already. What it gave before stays valid
+    DialogueSteps& Dialogue::AddPart(const std::string& name) {
+        MarkDirty();
+
+        const auto known = std::find_if(m_Parts.begin(), m_Parts.end(), [&](const Part& part) { return part.Name == name; });
+        return known != m_Parts.end() ? known->Steps : m_Parts.emplace_back(Part { name, {} }).Steps;
+    }
+
+    void Dialogue::SetNotes(const std::map<std::string, std::string>& notes) {
+        m_Notes = notes;
+        MarkDirty();
+    }
+
+    void Dialogue::SetRemembersLines(bool remembersLines) {
+        m_RemembersLines = remembersLines;
+        MarkDirty();
+    }
+
     std::string Dialogue::FindSaveProblem() const {
         return m_Mistakes.DescribeSaveProblem();
     }
@@ -53,7 +71,7 @@ namespace Thane {
 
         YAML::Node parts(YAML::NodeType::Map);
         for (const Part& part : m_Parts)
-            parts.force_insert(part.Name, WriteSteps(part.Steps));
+            parts.force_insert(part.Name, WriteSteps(part.Steps.GetAll()));
 
         data[Str::Parts] = parts;
     }
@@ -123,7 +141,7 @@ namespace Thane {
 
                 std::vector<DialogueStep> steps = ReadSteps(entry.second);
                 checker.LeaveOutMistakes(steps);
-                m_Parts.push_back({ name, steps });
+                m_Parts.push_back({ name, DialogueSteps(steps) });
             }
         }
 

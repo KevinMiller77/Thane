@@ -5,8 +5,10 @@
 #include <utility>
 #include <vector>
 
+#include <yaml-cpp/yaml.h>
+
 #include <Thane.h>
-#include <Dialogue/Dialogue.h>
+#include <Dialogue/DialogueStep.h>
 #include <Utils/FileIO.h>
 
 #include "error_log.h"
@@ -37,6 +39,12 @@ namespace {
         CHECK(log.Errors[0].find(expected) != std::string::npos);
     }
 
+    std::string Write(const Dialogue& dialogue) {
+        YAML::Node data;
+        dialogue.Serialize(data);
+        return YAML::Dump(data);
+    }
+
     // A project with a list of variables. Without questions at its end
     struct FactsFolder {
         TempFolder Folder;
@@ -59,7 +67,7 @@ namespace {
         CAPTURE(step);
         const LoadedDialogue file("  Parts:\n    Start:\n      - { Say: Hi, " + step + " }\n");
         REQUIRE(file.Loaded);
-        CHECK(file.Loaded->GetParts()[0].Steps.size() == 1);
+        CHECK(file.Loaded->GetParts()[0].Steps.GetAll().size() == 1);
         CHECK(AssetFile::Save(*file.Loaded, file.Folder / "Copy.thebble"));
         if (problem.empty())
             CHECK(file.Log.Errors.empty());
@@ -81,11 +89,11 @@ TEST_SUITE("Dialogue") {
             const auto& parts = dialogue->GetParts();
             REQUIRE(parts.size() == 2);
             CHECK(parts[0].Name == "Start");
-            REQUIRE(parts[0].Steps.size() == 2);
-            CHECK(parts[0].Steps[0].Notes == Notes { { "Mood", "Angry" } });
-            CHECK(parts[0].Steps[1].Say == Text("Come in."));
+            REQUIRE(parts[0].Steps.GetAll().size() == 2);
+            CHECK(parts[0].Steps.GetAll()[0].Notes == Notes { { "Mood", "Angry" } });
+            CHECK(parts[0].Steps.GetAll()[1].Say == Text("Come in."));
             CHECK(parts[1].Name == "Shop");
-            CHECK(parts[1].Steps.empty());
+            CHECK(parts[1].Steps.GetAll().empty());
         }
         CHECK(file.Log.Errors.empty());
     }
@@ -122,7 +130,7 @@ TEST_SUITE("Dialogue") {
         const LoadedDialogue file("  Parts:\n    Start:\n      - { Say: Hello }\n      - { Saay: Come in. }\n");
         CheckOnly(file.Log, "Smith.thebble, line 10: a step is left out, because Saay isn't known in it. Did you mean Say?");
         REQUIRE(file.Loaded);
-        CHECK(file.Loaded->GetParts()[0].Steps.size() == 1);
+        CHECK(file.Loaded->GetParts()[0].Steps.GetAll().size() == 1);
         CHECK_FALSE(AssetFile::Save(*file.Loaded, file.Folder / "Copy.thebble"));
     }
 
@@ -134,12 +142,12 @@ TEST_SUITE("Dialogue") {
         const LoadedDialogue twice("  Parts:\n    Start: [{ Say: First }]\n    Start: [{ Say: Second }]\n");
         CheckOnly(twice.Log, "line 9: Start is there twice. The first one is used, in line 8");
         REQUIRE(twice.Loaded->GetParts().size() == 1);
-        CHECK(twice.Loaded->GetParts()[0].Steps[0].Say == Text("First"));
+        CHECK(twice.Loaded->GetParts()[0].Steps.GetAll()[0].Say == Text("First"));
 
         const LoadedDialogue emptyFirst("  Parts:\n    Start:\n    Start: [{ Say: Second }]\n");
         CheckOnly(emptyFirst.Log, "line 8: Start needs a list of steps");
         REQUIRE(emptyFirst.Loaded->GetParts().size() == 1);
-        CHECK(emptyFirst.Loaded->GetParts()[0].Steps[0].Say == Text("Second"));
+        CHECK(emptyFirst.Loaded->GetParts()[0].Steps.GetAll()[0].Say == Text("Second"));
 
         CheckOnly(LoadedDialogue("  Parts:\n    Start: &start\n      - Answers:\n          - Say: Again\n            Then: *start\n").Log, "line 9: a step is left out, because it stands in itself");
         CheckOnly(LoadedDialogue("  Note: { Box: Radio }\n  Parts: { Start: [] }\n").Log, "line 7: Note isn't known in a Dialogue. Did you mean Notes?");
@@ -150,7 +158,7 @@ TEST_SUITE("Dialogue") {
     TEST_CASE("A part that isn't there is an error, and the file can still be saved") {
         const LoadedDialogue file("  Parts:\n    Start:\n      - { Say: Hi, JumpTo: Shpo }\n    Shop: []\n");
         CheckOnly(file.Log, "line 9: there is no part Shpo, so the talk ends there. Did you mean Shop?");
-        CHECK(file.Loaded->GetParts()[0].Steps[0].JumpTo->Part == "Shpo");
+        CHECK(file.Loaded->GetParts()[0].Steps.GetAll()[0].JumpTo->Part == "Shpo");
         CHECK(AssetFile::Save(*file.Loaded, file.Folder / "Copy.thebble"));
 
         CheckOnly(LoadedDialogue("  Parts: { Shop: [] }\n").Log, "line 7: there is no part Start, and a dialogue begins with it");
@@ -219,7 +227,7 @@ TEST_SUITE("Dialogue") {
         const ErrorLog log;
         const Ref<Dialogue> dialogue = AssetManager::Load<Dialogue>("Smith");
         CheckOnly(log, "line 13: Smth isn't a row in the table of the speakers. Did you mean Smith?");
-        CHECK(dialogue->GetParts()[0].Steps.size() == 3);
+        CHECK(dialogue->GetParts()[0].Steps.GetAll().size() == 3);
         CHECK(dialogue->RemembersLines());
 
         REQUIRE(AssetFile::Save(*dialogue, folder / "assets/Smith.thebble"));
@@ -351,6 +359,74 @@ TEST_SUITE("Dialogue") {
 
         AppStates::Shutdown();
         Dialogues::Forget();
+    }
+
+    TEST_CASE("Made in code it is the same as from a file, and comes back from its own file, with every word") {
+        FactsFolder facts;
+        facts.Open("    PitStop: { Default: false }\n    Gold: { Default: 0 }\n    Laps: { Default: 0 }\n    Rain: { Default: false }\n    Job: { Default: Open }\n");
+
+        const Ref<Dialogue> made = CreateRef<Dialogue>();
+        REQUIRE(AssetManager::Save(made, "Made.thebble"));
+        const Thane::GUID madeID = made->GetID();
+        made->SetNotes({ { "Box", "Radio" } });
+        made->SetRemembersLines(true);
+
+        DialogueSteps& start = made->AddPart("Start");
+        made->AddPart("Shop").Send("OpenShop", { { "Page", 2 } }).SendAndWait("WalkOver").End();
+        start.Say("Engineer", "Box, box.").Once(Once::Run).Seconds(2.5f)
+            .Answers({ Answer("I come in.").Set("PitStop", true).Set("Job", "Done").Then(DialogueSteps().Say("Good.")), Answer("I stay out.").If("Laps", Compare::Less, 3).If("Rain", false).Reason("No tires left."),
+                       Answer("Pay.").Name("Pay").Once(Once::ThisTalk).Notes({ { "Icon", "Coin" } }).Add("Gold", -5).Add("Gold", -5).Send("Paid", { { "Sum", 10 } }).JumpTo("Shop", madeID), Answer("Wait.").SendAndWait("Sit").Visit("Shop") })
+            .Then(DialogueSteps().Say("Rich!")).Else(DialogueSteps().Say("Poor.")).If("Job", "Done")
+            .OneOf({ DialogueSteps().Say("A"), DialogueSteps().Say("B").JumpTo("Shop") }, PickOrder::Next).Name("Hints")
+            .OneOf({ DialogueSteps().Say("C"), DialogueSteps() });
+        made->AddPart("Start").Add("Gold", -20).Notes({ { "Mood", "Angry" } }).Set("Job", "Open").JumpTo("Shop").If("Gold", 3).Visit("Shop");
+
+        const LoadedDialogue file(R"(  RemembersLines: true
+  Notes: { Box: Radio }
+  Parts:
+    Start:
+      - { By: Engineer, Say: "Box, box.", Once: Run, Seconds: 2.5 }
+      - Answers:
+          - { Say: I come in., Set: { PitStop: true, Job: Done }, Then: [{ Say: Good. }] }
+          - { Say: I stay out., If: { Laps: "< 3", Rain: false }, Reason: No tires left. }
+          - { Name: Pay, Once: ThisTalk, Say: Pay., Add: { Gold: -10 }, Send: Paid, Values: { Sum: 10 }, JumpTo: { Dialogue: )" + madeID.ToString() + R"(, Part: Shop }, Notes: { Icon: Coin } }
+          - { Say: Wait., Send: Sit, Waits: true, Visit: Shop }
+      - { If: { Job: Done }, Then: [{ Say: Rich! }], Else: [{ Say: Poor. }] }
+      - { Name: Hints, Pick: Next, OneOf: [{ Say: A }, [{ Say: B }, { JumpTo: Shop }]] }
+      - { OneOf: [{ Say: C }, []] }
+      - { Add: { Gold: -20 }, Notes: { Mood: Angry } }
+      - { Set: { Job: Open } }
+      - { If: { Gold: 3 }, JumpTo: Shop }
+      - { Visit: Shop }
+    Shop:
+      - { Send: OpenShop, Values: { Page: 2 } }
+      - { Send: WalkOver, Waits: true }
+      - { End: true }
+)");
+        REQUIRE(file.Loaded);
+        CHECK(Write(*made) == Write(*file.Loaded));
+
+        CHECK(file.Log.Errors.empty());
+
+        REQUIRE(AssetManager::Save(made, "Made.thebble"));
+        const ErrorLog log;
+        const Ref<Dialogue> loaded = AssetFile::Load<Dialogue>(facts.Folder / "assets/Made.thebble");
+        REQUIRE(loaded);
+        CHECK(Write(*loaded) == Write(*made));
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("Steps can be put into themselves, because each call takes a copy") {
+        DialogueSteps steps;
+        steps.Say("Hi").Then(steps).If("Gold", 3).Else(steps);
+        REQUIRE(steps.GetAll().size() == 2);
+        CHECK(steps.GetAll()[1].Then.size() == 1);
+        CHECK(steps.GetAll()[1].Else.size() == 2);
+
+        const Answer answer = Answer("One").Then(steps);
+        Answer other = answer;
+        other.JumpTo("Shop");
+        CHECK_FALSE(DialogueSteps().Answers({ answer }).GetAll()[0].Answers[0].JumpTo);
     }
 
     TEST_CASE("Without parts that can be read there is no dialogue") {

@@ -31,6 +31,8 @@ namespace Thane {
         std::vector<FileMistake> FindMistakes(const KnownNames& valuesByKnownName) const;
         static std::string DescribeUnknown(const std::string& name, const KnownNames& valuesByKnownName);
 
+        void Add(const std::string& name, Compare op, const Variables::Value& value);
+
         void Save(YAML::Node& data) const;
         void Load(const YAML::Node& data);
 

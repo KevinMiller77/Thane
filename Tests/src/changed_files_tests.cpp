@@ -6,6 +6,7 @@
 #include <utility>
 
 #include <Dialogue/Dialogue.h>
+#include <Dialogue/DialogueStep.h>
 #include <Thane.h>
 #include <Utils/FileIO.h>
 
@@ -51,7 +52,7 @@ namespace {
 
     size_t CountSteps() {
         const Ref<Dialogue> smith = AssetManager::Load<Dialogue>("Smith");
-        return smith->GetParts().empty() ? 0 : smith->GetParts()[0].Steps.size();
+        return smith->GetParts().empty() ? 0 : smith->GetParts()[0].Steps.GetAll().size();
     }
 
     void CheckOnly(const ErrorLog& log, const std::string& expected) {

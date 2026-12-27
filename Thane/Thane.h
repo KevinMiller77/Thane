@@ -38,6 +38,7 @@
 #include <Debugging/PathOutlines.h>
 #include <Debugging/ShapeOutlines.h>
 
+#include <Dialogue/Dialogue.h>
 #include <Dialogue/Dialogues.h>
 
 #include <Events/Event.h>
