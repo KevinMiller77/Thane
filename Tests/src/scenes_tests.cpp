@@ -20,6 +20,10 @@ namespace {
 
     std::string s_Heard;
 
+    struct TableHolder {
+        Ref<DataTable> Table;
+    };
+
     class Person : public NativeScript {
     protected:
         void OnCreate() override { s_Heard += "OnCreate "; }
@@ -29,6 +33,14 @@ namespace {
             CHECK(Scenes::GetCurrent() == GetScene());
             s_Heard += "OnDestroy ";
         }
+    };
+
+    class TableUser : public NativeScript {
+    public:
+        inline static std::weak_ptr<DataTable> Old;
+
+    protected:
+        void OnCreate() override { s_Heard += Old.lock() == AssetManager::Load<DataTable>("Tires") ? "Same " : "Another "; }
     };
 
     class SceneLog : public EventListener<SceneLeaving, SceneEntered> {
@@ -107,6 +119,27 @@ TEST_SUITE("Scenes") {
         Scenes::Start();
         Game::RunFrame();
         CHECK(Scenes::GetCurrent() == nullptr);
+    }
+
+    TEST_CASE("What the old scene uses is still loaded while the new one starts, and then goes") {
+        Game game;
+        AssetTypes::RegisterEngineTypes();
+        REQUIRE(AssetManager::Save(CreateRef<DataTable>(), "Tires.thebble"));
+        const auto buildTown = [](Scene& scene) {
+            const Ref<DataTable> tires = AssetManager::Load<DataTable>("Tires");
+            TableUser::Old = tires;
+            scene.CreateEntity(Str::Person).AddComponent<TableHolder>().Table = tires;
+        };
+        const auto buildHouse = [](Scene& scene) { scene.CreateEntity(Str::Person).AddComponent<NativeScriptComponent>().Bind<TableUser>(); };
+        Scenes::Use({ { Str::Town, buildTown }, { Str::House, buildHouse } }, Scenes::GetID(Str::Town));
+        AssetManager::KeepShippedFiles();
+        Scenes::Start();
+        s_Heard.clear();
+
+        REQUIRE(Scenes::Switch(Str::House));
+        Scenes::ApplySwitch();
+        CHECK(s_Heard == "Same ");
+        CHECK(TableUser::Old.expired());
     }
 
     TEST_CASE("A switch waits for the end of the frame, then everyone hears it in order") {
