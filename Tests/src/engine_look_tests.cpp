@@ -63,7 +63,7 @@ TEST_SUITE("The engine's looks") {
     }
 
     TEST_CASE("The focus is seen on everything that can have it, whatever else is true of it") {
-        const std::vector<Names> all = { { "Button" }, { "Toggle" }, { "Slider" }, { "Choice" }, s_Arrow, s_Tab };
+        const std::vector<Names> all = { { "Button" }, { "Toggle" }, { "Slider" }, { "Choice" }, { "ListItem" }, s_Arrow, s_Tab };
         const std::vector<States> others = { {}, { &Look::Disabled }, { &Look::Chosen }, { &Look::Disabled, &Look::Chosen } };
         for (const Names& names : all) {
             for (const States& without : others) {

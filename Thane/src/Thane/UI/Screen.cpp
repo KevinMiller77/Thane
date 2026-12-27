@@ -13,6 +13,8 @@
 namespace Thane {
     Str( Screen );
 
+    static constexpr int s_MostLayouts = 4;
+
     LogStr( DidYouMean, ". Did you mean " );
 
     Screen::Screen() {
@@ -53,13 +55,21 @@ namespace Thane {
             standIn->DeleteRemoved();
     }
 
+    // Again when a list has found out how much of it is seen. What it asks the game for then may close the screen
     void Screen::LayOut(const Vec2f& sizeInUIPixels) {
         THN_PROFILE_FUNCTION();
-        UpdateLooks();
+        for (int i = 0; i < s_MostLayouts && IsOpen(); i++) {
+            m_NeedsAnotherLayout = false;
+            UpdateLooks();
 
-        m_PlacedIn++;
-        m_Box = AABB2D { Vec2f(), sizeInUIPixels }.GetMoved(Offset);
-        PlaceChildren(GetBoxInside(m_Box));
+            m_PlacedIn++;
+            m_Box = AABB2D { Vec2f(), sizeInUIPixels }.GetMoved(Offset);
+            PlaceChildren(GetBoxInside(m_Box));
+            if (!m_NeedsAnotherLayout)
+                return;
+
+            UpdateNewValues();
+        }
     }
 
     // In the same frame, or a menu would be seen for a moment without its focus, and the one behind it with two

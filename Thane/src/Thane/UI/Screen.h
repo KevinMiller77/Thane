@@ -85,6 +85,8 @@ namespace Thane {
         uint64_t m_StyleChanges = 1;
         std::set<std::string> m_ReportedLooks;
 
+        bool m_NeedsAnotherLayout = false;
+
         ScreenMouse m_Mouse { *this };
         ScreenFocus m_Focus { *this };
 

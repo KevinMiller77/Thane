@@ -44,4 +44,5 @@ namespace {
     static_assert(!OpensLayer<Layer>);
     static_assert(!OpensScrollArea<ScrollArea>);
     static_assert(!OpensScrollArea<Scroll>);
+    static_assert(!OpensScrollArea<List>);
 }

@@ -200,6 +200,7 @@ namespace Thane {
         void LeaveScreen();
         void DeleteRemoved();
 
+        void AskForParts();
         void UpdateValues(float seconds);
         void UpdateNewValues();
         std::vector<std::string> ListLookNames() const;
@@ -233,6 +234,7 @@ namespace Thane {
 
         bool m_IsNew = true;
         bool m_HasValues = false;
+        bool m_NeedsParts = false;
 
         LookPart m_Look;
         std::string m_LookName;
@@ -247,6 +249,7 @@ namespace Thane {
         uint64_t m_PlacedIn = 0;
         float m_RealPixelsPerUIPixel = 1.0f;
 
+        friend class List;
         friend class Screen;
         friend class ScreenFocus;
         friend class ScreenMouse;

@@ -112,6 +112,13 @@ namespace Thane {
         LOG_ERR("[UI] %s has a Live value that isn't in its Fields( ... ), so a function in it is never asked. List all of them there, also those of the class it is made from\n", std::string(m_TypeName).c_str());
     }
 
+    // For one that knows only after a layout what it needs. The screen is then laid out once more in this frame
+    void Widget::AskForParts() {
+        m_NeedsParts = true;
+        if (m_Screen)
+            m_Screen->m_NeedsAnotherLayout = true;
+    }
+
     // By index, because a function that is asked here may add widgets. It may also remove this one
     void Widget::UpdateValues(float seconds) {
         m_IsNew = false;
@@ -131,6 +138,7 @@ namespace Thane {
             m_UpdateListedValues(*this);
         if (m_Screen)
             OnUpdate(seconds);
+        m_NeedsParts = false;
         if (m_Screen)
             UpdateParts();
 
@@ -150,6 +158,8 @@ namespace Thane {
 
         if (!IsShown.Get())
             return;
+        if (std::exchange(m_NeedsParts, false))
+            UpdateParts();
 
         for (size_t i = 0; i < m_Children.size() && m_Screen; i++) {
             if (!m_Children[i]->m_IsRemoved)
