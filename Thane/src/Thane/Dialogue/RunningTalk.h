@@ -47,6 +47,10 @@ namespace Thane {
         const Dialogue::Part* Part = nullptr;
     };
 
+    enum class TalkStage { New, Running, Stopping, Over };
+
+    enum class TalkWait { Nothing, Line, Answers, Message };
+
     class RunningTalk : public std::enable_shared_from_this<RunningTalk> {
     public:
         RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options);
@@ -58,8 +62,8 @@ namespace Thane {
         void Stop();
         void Forget();
 
-        bool IsRunning() const { return !m_HasEnded && IsOwnerThere(); }
-        bool HasEnded() const { return m_HasEnded; }
+        bool IsRunning() const { return (m_Stage == TalkStage::New || m_Stage == TalkStage::Running) && !IsScriptGone(); }
+        bool HasEnded() const { return m_Stage == TalkStage::Over; }
         TalkLine GetLine() const;
         const std::vector<TalkAnswer>& GetAnswers() const { return m_Answers; }
         float GetSecondsLeft() const { return m_SecondsLeft.value_or(0.0f); }
@@ -70,7 +74,7 @@ namespace Thane {
         void ForgetEntitiesOf(const Scene& scene);
 
     private:
-        bool IsOwnerThere() const;
+        bool IsScriptGone() const { return m_Owner.Script && !m_Owner.Script->IsThere(); }
 
         float TakeSecondsOfOwner(float appSeconds);
         void CountDown(float seconds);
@@ -91,15 +95,15 @@ namespace Thane {
         const DialogueStep* PeekNextStep();
         const DialogueStep* FindNextStep();
         void GoInside(const TalkFrame& frame, const std::string& repeated);
-        void RunNext();
-        void Say(const DialogueStep& step);
+        bool RunNextAndTellWait();
+        bool Say(const DialogueStep& step);
         bool OfferAnswers(const DialogueStep& step);
         void OfferAnswersAfterLine();
         void WaitForGame(const DialogueStep& step);
 
-        void RunEffects();
+        bool RunEffects();
         void ChangeVariables(const StepOrAnswer& effects);
-        void Send(const DialogueMessage& message);
+        bool Send(const DialogueMessage& message);
 
         void GoTo(const DialogueTarget& target, bool comesBack);
         const TalkDialogue& FindOrLoad(const GUID& id);
@@ -138,11 +142,8 @@ namespace Thane {
         std::vector<const DialogueAnswer*> m_OfferedAnswers;
         std::vector<TalkAnswer> m_Answers;
 
-        bool m_HasStarted = false;
-        bool m_IsWaiting = false;
-        bool m_HasWaited = false;
+        TalkStage m_Stage = TalkStage::New;
+        TalkWait m_Wait = TalkWait::Nothing;
         bool m_IsSkipping = false;
-        bool m_HasEnded = false;
-        bool m_IsOwnerGone = false;
     };
 }

@@ -44,11 +44,6 @@ namespace Thane {
         return found != Parts.end() ? &*found : nullptr;
     }
 
-    bool RunningTalk::IsOwnerThere() const {
-        const bool isScriptGone = m_Owner.Script && !m_Owner.Script->IsThere();
-        return !m_IsOwnerGone && !isScriptGone;
-    }
-
     // Without the speaker's entity if it was removed since the line was said
     TalkLine RunningTalk::GetLine() const {
         TalkLine line = m_Line;
@@ -60,8 +55,12 @@ namespace Thane {
 
     // Only noted, because this can be called while the scene is taken apart. DialogueEnded comes with the next update
     void RunningTalk::NoteOwnerGone(const void* owner) {
-        if (m_Owner.Object == owner)
-            m_IsOwnerGone = true;
+        if (m_Owner.Object != owner)
+            return;
+
+        m_OnDone = nullptr;
+        if (!HasEnded())
+            m_Stage = m_Stage == TalkStage::New ? TalkStage::Over : TalkStage::Stopping;
     }
 
     void RunningTalk::ForgetEntitiesOf(const Scene& scene) {
@@ -95,31 +94,31 @@ namespace Thane {
 
         m_Answers.clear();
         m_SecondsLeft.reset();
-        m_IsWaiting = false;
+        m_Wait = TalkWait::Nothing;
     }
 
     // Until it waits. A NextLine from a listener counts in the next frame
     void RunningTalk::Update(float appSeconds) {
-        if (IsRunning() && !m_HasStarted) {
-            m_HasStarted = true;
+        if (IsRunning() && m_Stage == TalkStage::New) {
+            m_Stage = TalkStage::Running;
             Events::Send(DialogueStarted { Talk(shared_from_this()) });
         }
         if (IsRunning())
             CountDown(TakeSecondsOfOwner(appSeconds));
 
-        m_HasWaited = false;
         m_StepsInFrame = 0;
-        while (IsRunning() && !m_IsWaiting && !m_HasWaited) {
+        bool hasWaited = false;
+        while (IsRunning() && m_Wait == TalkWait::Nothing && !hasWaited) {
             if (m_StepsInFrame >= s_MostSteps) {
                 LOG_ERR("[Dialogue] %s ran %d steps %s, and is now in the part %s. It goes round in a circle, so the talk ends\n", m_Name.c_str(), m_StepsInFrame, m_IsSkipping ? LogStr::WhileSkipping : LogStr::WithoutAnyWait, GetPartFrame().Part->Name.c_str());
                 End(false);
                 return;
             }
 
-            RunNext();
+            hasWaited = RunNextAndTellWait();
         }
 
-        if (!m_HasEnded && !IsRunning())
+        if (!HasEnded() && !IsRunning())
             End(true);
     }
 
@@ -360,43 +359,50 @@ namespace Thane {
         return { .Kind = TalkFrameKind::Effects, .Steps = &s_NoSteps, .Effects = &step, .Left = FindLeft(step) };
     }
 
-    // Notes the place of a line before it is said, because the answers that come with it leave its step
-    void RunningTalk::RunNext() {
+    // Notes the place of a line before it is said, because the answers that come with it leave its step.
+    // True if it came to a wait, also if a listener has ended that already
+    bool RunningTalk::RunNextAndTellWait() {
         m_FramesAtLine.clear();
         m_BeganAt = {};
         const DialogueStep* step = FindNextStep();
         if (!IsRunning())
-            return;
+            return false;
         if (step && (step->Say || !step->Answers.empty()))
             m_FramesAtLine = m_Frames;
 
         const bool isAtEffects = !step && !m_Frames.empty();
-        if (isAtEffects) {
-            RunEffects();
-        } else if (!step || step->Ends) {
+        if (isAtEffects)
+            return RunEffects();
+        if (step && step->Say)
+            return Say(*step);
+
+        if (!step || step->Ends) {
             End(false);
-        } else if (step->Say) {
-            Say(*step);
-        } else if (!step->Answers.empty()) {
-            if (OfferAnswers(*step))
-                WaitForGame(*step);
-        } else {
+        } else if (step->Answers.empty()) {
             m_Frames.push_back(MakeEffectsFrame(*step));
+        } else if (OfferAnswers(*step)) {
+            WaitForGame(*step);
+            return true;
         }
+
+        return false;
     }
 
     // Those that come next. They aren't left any more when they begin, because who hears them can stop the talk or wait
-    void RunningTalk::RunEffects() {
+    bool RunningTalk::RunEffects() {
         TalkFrame& frame = m_Frames.back();
         const StepOrAnswer& effects = *frame.Effects;
         const EffectsLeft next = std::exchange(frame.Left, FindLeft(effects, (EffectsLeft)((int)frame.Left - 1)));
 
+        if (next == EffectsLeft::Send)
+            return Send(*effects.Send);
+
         if (next == EffectsLeft::All)
             ChangeVariables(effects);
-        else if (next == EffectsLeft::Send)
-            Send(*effects.Send);
         else
             GoTo(effects.JumpTo ? *effects.JumpTo : *effects.Visit, !effects.JumpTo);
+
+        return false;
     }
 
     // Each one is heard at once, and who hears it can stop the talk. Then the rest doesn't happen
@@ -414,20 +420,20 @@ namespace Thane {
 
     // It waits before it sends, so whoever hears it can go on at once. If nobody asks for it, nobody would ever go on.
     // A skipped talk waits for it too, because a walk or a save can't be left out
-    void RunningTalk::Send(const DialogueMessage& message) {
-        m_IsWaiting = message.Waits;
+    bool RunningTalk::Send(const DialogueMessage& message) {
+        m_Wait = message.Waits ? TalkWait::Message : TalkWait::Nothing;
         const DialogueSent sent(Talk(shared_from_this()), message.Name, message.Values, m_IsSkipping);
         Events::Send(sent);
 
-        if (sent.WasAskedFor()) {
-            m_HasWaited = message.Waits;
-            return;
-        }
+        if (sent.WasAskedFor())
+            return message.Waits;
 
-        m_IsWaiting = false;
+        m_Wait = TalkWait::Nothing;
         static std::set<std::pair<std::string, std::string>> s_Reported;
         if (s_Reported.insert({ m_Name, message.Name }).second)
             LOG_WRN("[Dialogue] %s sends %s in the part %s, and nobody asks for it with Is(\"%s\")\n", m_Name.c_str(), message.Name.c_str(), GetPartFrame().Part->Name.c_str(), message.Name.c_str());
+
+        return false;
     }
 
     // The one that runs now is the uppermost
@@ -466,13 +472,13 @@ namespace Thane {
         m_Frames.push_back(MakePartFrame(dialogue, *part));
     }
 
-    void RunningTalk::Say(const DialogueStep& step) {
+    bool RunningTalk::Say(const DialogueStep& step) {
         const auto speaker = m_Speakers.find(step.By);
         const bool hasEntity = speaker != m_Speakers.end() && speaker->second.IsValid();
 
         m_Line = { FillIn(*step.Say), step.By, hasEntity ? speaker->second : Entity(), step.Notes };
         if (!IsRunning())
-            return;
+            return false;
 
         const TalkDialogue& dialogue = *GetPartFrame().From;
         const std::string& mark = GetMark(step);
@@ -485,12 +491,13 @@ namespace Thane {
 
         const bool isShown = !m_IsSkipping || !m_Answers.empty();
         if (!IsRunning() || !isShown)
-            return;
+            return false;
 
         if (dialogue.RemembersLines)
             AddMark(Storage::Get(Lifetime::Playthrough).GetPart<DialogueMemory>().SaidLines, dialogue.Name, mark);
 
         WaitForGame(step);
+        return true;
     }
 
     // If there are answers, their time counts and not that of the line, because they are what is waited for
@@ -500,8 +507,7 @@ namespace Thane {
             LOG_WRN("[Dialogue] %s waits at a line, but nothing hears DialogueSaid, so nobody sees it or goes on\n", m_Name.c_str());
 
         m_SecondsLeft = m_Answers.empty() ? step.Seconds : m_AnswersStep->Seconds;
-        m_IsWaiting = true;
-        m_HasWaited = true;
+        m_Wait = m_Answers.empty() ? TalkWait::Line : TalkWait::Answers;
         m_IsSkipping = false;
         Events::Send(DialogueSaid { Talk(shared_from_this()), GetLine(), m_Answers });
     }
@@ -552,7 +558,8 @@ namespace Thane {
 
     // While answers wait it does nothing, so one button can go on and pick
     bool RunningTalk::NextLine() {
-        if (!IsRunning() || !m_IsWaiting || !m_Answers.empty())
+        const bool canGoOn = m_Wait == TalkWait::Line || m_Wait == TalkWait::Message;
+        if (!IsRunning() || !canGoOn)
             return false;
 
         StopWaiting();
@@ -562,11 +569,10 @@ namespace Thane {
     // Also before the first line. While answers wait it does nothing, because nobody chooses for the player.
     // While a message waits it goes on once that wait is over
     bool RunningTalk::Skip() {
-        if (!IsRunning() || !m_Answers.empty())
+        if (!IsRunning() || m_Wait == TalkWait::Answers)
             return false;
 
-        const bool isMessageWaiting = m_IsWaiting && m_FramesAtLine.empty();
-        if (!isMessageWaiting)
+        if (m_Wait == TalkWait::Line)
             StopWaiting();
 
         m_IsSkipping = true;
@@ -576,7 +582,7 @@ namespace Thane {
 
     // The last one that is added runs first, so what stands beside the answers comes after the picked one
     bool RunningTalk::Pick(int number) {
-        if (!IsRunning() || !m_IsWaiting)
+        if (!IsRunning() || m_Wait == TalkWait::Nothing)
             return false;
 
         const bool isThere = number >= 0 && number < (int)m_Answers.size();
@@ -636,7 +642,7 @@ namespace Thane {
 
         if (!m_FramesAtLine.empty())
             place.Levels.back().IsAgain = true;
-        else if (m_IsWaiting)
+        else if (m_Wait == TalkWait::Message)
             place.Levels.back().Left = EffectsLeft::Send;
 
         return TalkPlace(place);
@@ -772,18 +778,18 @@ namespace Thane {
 
     // When the game closes. Nobody hears of it any more
     void RunningTalk::Forget() {
-        m_HasEnded = true;
+        m_Stage = TalkStage::Over;
         m_OnDone = nullptr;
     }
 
     // The function can hold what holds this talk, so it is let go. Who hears the end can remove the owner
     void RunningTalk::End(bool wasStopped) {
-        m_HasEnded = true;
-        const OwnedFunction<void()> onDone = std::exchange(m_OnDone, nullptr);
-
-        if (m_HasStarted)
+        const bool hasStarted = std::exchange(m_Stage, TalkStage::Over) != TalkStage::New;
+        if (hasStarted)
             Events::Send(DialogueEnded { Talk(shared_from_this()), wasStopped });
-        if (!wasStopped && IsOwnerThere())
+
+        const OwnedFunction<void()> onDone = std::exchange(m_OnDone, nullptr);
+        if (!wasStopped && !IsScriptGone())
             onDone();
     }
 }
