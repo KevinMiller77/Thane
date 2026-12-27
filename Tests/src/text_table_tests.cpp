@@ -85,6 +85,7 @@ TEST_SUITE("TextTable") {
             { "Broken: { en: Laps, de: !Los jetzt }", laps, "line 7: de of Broken is left out. Words that begin with {, [ or ! need quotes" },
             { "Broken: { en: Laps, de: !Los }", laps, "line 7: de of Broken is left out" },
             { "Broken: { en: Laps, done }", laps, "line 7: done of Broken has no words, so it is left out. Write \"\" for an empty text, and put quotes around words with a comma" },
+            { "Broken: { en: Laps, de: Null }", laps, "and around the word Null" },
             { "Broken: { en: Laps, COUT: Laps }", laps, "line 7: COUT of Broken isn't a language. Did you mean Count?" },
             { "Broken: { en: Laps, Note: [a] }", laps, "line 7: Broken has a Note that isn't a text" },
             { "Broken: { en: Laps, [a]: b }", laps, "line 7: Broken has a language that isn't a word" },
@@ -111,22 +112,38 @@ TEST_SUITE("TextTable") {
     TEST_CASE("After a broken first one, the second one is used") {
         TempFolder folder;
         ErrorLog log;
-        const Ref<TextTable> table = LoadTable(folder, "  Texts:\n    Go: Weiter\n    Go: { en: Go }\n    Stop:\n      de:\n      de: Halt\n");
+        const Ref<TextTable> table = LoadTable(folder, "  Texts:\n    Go: Weiter\n    Go: { en: Go }\n    Stop:\n      de:\n      de: Halt\n    Wait: { en: }\n    Wait: { en: Wait }\n    Lost: { en: }\n    Halt: { Note: Button, en: }\n    Halt: { en: Halt }\n");
         REQUIRE(table);
-        REQUIRE(table->GetTexts().size() == 2);
+        REQUIRE(table->GetTexts().size() == 5);
         CHECK(table->GetTexts()[0].Translations == Words { { "en", "Go" } });
         CHECK(table->GetTexts()[1].Translations == Words { { "de", "Halt" } });
+        CHECK(table->GetTexts()[2].Translations == Words { { "en", "Wait" } });
+        CHECK(table->GetTexts()[3].ID == "Lost");
+        CHECK(table->GetTexts()[3].Translations.empty());
+        CHECK(table->GetTexts()[4].Translations == Words { { "en", "Halt" } });
 
-        REQUIRE(log.Errors.size() == 2);
+        REQUIRE(log.Errors.size() == 5);
         CHECK(log.Errors[0].find("line 7: Go needs its languages") != std::string::npos);
         CHECK(log.Errors[1].find("line 10: de of Stop has no words") != std::string::npos);
+        CHECK(log.Errors[2].find("line 12: en of Wait has no words") != std::string::npos);
+    }
+
+    TEST_CASE("The code of a language with a region is no typo") {
+        TempFolder folder;
+        ErrorLog log;
+        const Ref<TextTable> table = LoadTable(folder, "  Texts:\n    Go: { co-IT: Avanti, no-SE: Fremad }\n    Later: {}\n");
+        REQUIRE(table);
+        REQUIRE(table->GetTexts().size() == 2);
+        CHECK(table->GetTexts()[0].Translations == Words { { "co-IT", "Avanti" }, { "no-SE", "Fremad" } });
+        CHECK(log.Errors.empty());
     }
 
     TEST_CASE("A text without a word as its ID or without languages is left out") {
         TempFolder folder;
         const std::pair<const char*, const char*> mistakes[] = {
             { "Broken: Weiter", "line 7: Broken needs its languages, such as { en: Continue }" },
-            { "[a]: { en: Laps }", "line 7: an ID is a word" }
+            { "[a]: { en: Laps }", "line 7: an ID is a word" },
+            { "Null: { en: Zero }", "line 7: an ID is a word. The word Null needs quotes around it" }
         };
         for (const auto& [text, problem] : mistakes) {
             CAPTURE(problem);
@@ -186,6 +203,16 @@ TEST_SUITE("TextTable") {
         CHECK(log.Errors[0].find("line 6") != std::string::npos);
         CHECK(log.Errors[0].find("Texts must be a map from IDs to their languages") != std::string::npos);
         log.Errors.clear();
+
+        CHECK_FALSE(LoadTable(folder, "  Texts: [Go]\n  Texts:\n    Go: { en: Go }\n"));
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Texts must be a map from IDs to their languages") != std::string::npos);
+        log.Errors.clear();
+
+        const Ref<TextTable> second = LoadTable(folder, "  Texts:\n  Texts:\n    Go: { en: Go }\n");
+        REQUIRE(second);
+        CHECK(second->GetTexts().size() == 1);
+        CHECK(log.Errors.empty());
 
         const Ref<TextTable> empty = LoadTable(folder, "  Texts:\n");
         REQUIRE(empty);

@@ -34,7 +34,7 @@ namespace Thane {
         std::string FindSaveProblem() const override;
 
         void LogProblem(const YAML::Node& where, const std::string& problem);
-        TranslatedText LoadText(const std::string& id, const YAML::Node& saved);
+        bool LoadText(TranslatedText& text, const YAML::Node& saved);
         bool LoadEntry(TranslatedText& text, const std::string& key, const YAML::Node& where, const YAML::Node& words);
 
         std::vector<TranslatedText> m_Texts;

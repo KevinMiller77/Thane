@@ -308,7 +308,7 @@ namespace Thane {
         try {
             return ParseHeader(YAML::Load(*text), path);
         } catch (const YAML::Exception& error) {
-            LogError(path, error.what());
+            LogError(path, DescribeWithHint(error));
             return std::nullopt;
         }
     }

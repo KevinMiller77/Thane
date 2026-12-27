@@ -163,6 +163,15 @@ TEST_SUITE("TextTables") {
         CHECK(errors.Errors.empty());
     }
 
+    TEST_CASE("A text that lost its words to a mistake is still known") {
+        Project project("    Go: { en: }\n");
+        ErrorLog log;
+        CHECK(TextID("Go").Get() == "Go");
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("en of Go has no words") != std::string::npos);
+        CHECK(log.Errors[1].find("Go in texts/Menu.thebble has no words in en, the main language") != std::string::npos);
+    }
+
     TEST_CASE("Words beside an ID win over those of the main language in a table, also when another language is on") {
         Project project("    OnlyMain: { en: In the table }\n");
         WarningLog log;

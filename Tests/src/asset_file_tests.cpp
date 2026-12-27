@@ -293,7 +293,14 @@ TEST_SUITE("AssetFile") {
             CHECK(log.Errors[2].find(hint) != std::string::npos);
         }
 
+        TempFolder headerFolder;
         ErrorLog log;
+        REQUIRE(SaveFile(headerFolder / s_RockFile, Replaced(s_Rock, "Boulder", "Again: two")));
+        CHECK_FALSE(AssetFile::ReadHeader(headerFolder / s_RockFile));
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find(hint) != std::string::npos);
+        log.Errors.clear();
+
         CHECK_FALSE(LoadRock(Replaced(s_Rock, "TypeVersion: 2", "TypeVersion: two")));
         CHECK_FALSE(LoadRock(Replaced(s_Rock, "2.5", "heavy")));
         REQUIRE(log.Errors.size() == 2);
