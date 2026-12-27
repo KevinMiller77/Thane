@@ -87,6 +87,11 @@ namespace Thane {
         return Start(AssetManager::Load<Dialogue>(name), owner, options);
     }
 
+    // A game can hold one whose file was changed and read again since
+    static Ref<Dialogue> GetCurrent(const Ref<Dialogue>& dialogue) {
+        return AssetManager::HasFile(*dialogue) ? AssetManager::Load<Dialogue>(dialogue->GetID()) : dialogue;
+    }
+
     // The first line comes with the next update, so whoever starts it has its Talk by then
     Talk Dialogues::Start(const Ref<Dialogue>& dialogue, const TalkOwner& owner, const TalkOptions& options) {
         if (!dialogue) {
@@ -94,16 +99,17 @@ namespace Thane {
             return {};
         }
 
-        const std::deque<Dialogue::Part>& parts = dialogue->GetParts();
+        const Ref<Dialogue> current = GetCurrent(dialogue);
+        const std::deque<Dialogue::Part>& parts = current->GetParts();
         const bool hasStart = std::any_of(parts.begin(), parts.end(), [](const Dialogue::Part& part) { return part.Name == Str::Start; });
         if (!hasStart) {
-            if (!dialogue->CouldNotBeLoaded())
-                LOG_ERR("[Dialogue] %s has no part %s, so it doesn't start\n", dialogue->GetCodeNameOrID().c_str(), Str::Start);
+            if (!current->CouldNotBeLoaded())
+                LOG_ERR("[Dialogue] %s has no part %s, so it doesn't start\n", current->GetCodeNameOrID().c_str(), Str::Start);
 
             return {};
         }
 
-        const Ref<RunningTalk> talk = CreateRef<RunningTalk>(*dialogue, owner, options);
+        const Ref<RunningTalk> talk = CreateRef<RunningTalk>(*current, owner, options);
         s_Talks.push_back(talk);
 
         return Talk(talk);

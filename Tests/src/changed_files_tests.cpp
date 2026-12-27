@@ -7,10 +7,12 @@
 
 #include <Dialogue/Dialogue.h>
 #include <Dialogue/DialogueStep.h>
+#include <Dialogue/RunningTalk.h>
 #include <Thane.h>
 #include <Utils/FileIO.h>
 
 #include "error_log.h"
+#include "talk_box.h"
 #include "temp_folder.h"
 
 using namespace Thane;
@@ -86,6 +88,29 @@ TEST_SUITE("ChangedFiles") {
         CHECK(go.Get() == "Go on");
         CHECK(CountSteps() == 2);
         CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("A talk that starts with a dialogue the game holds is the changed one, and one that runs goes on as it was") {
+        Project project;
+        const Ref<Dialogue> held = AssetManager::Load<Dialogue>("Smith");
+        TalkBox box;
+        const Talk before = Dialogues::Start(held, {}, {});
+        RunTalkFrame();
+
+        project.Write("Smith", "Dialogue", "  Parts:\n    Start:\n      - { Say: Come in. }\n");
+        AssetManager::ReadChangedFiles();
+        const Talk after = Dialogues::Start(held, {}, {});
+        RunTalkFrame();
+        CHECK(box.Heard == "start Hello start Come in. ");
+        CHECK(before.IsRunning());
+
+        const Ref<Dialogue> fromCode = CreateRef<Dialogue>();
+        fromCode->AddPart("Start").Say("Hm.");
+        Dialogues::Start(fromCode, {}, {});
+        RunTalkFrame();
+        CHECK(box.Heard == "start Hello start Come in. start Hm. ");
+        Dialogues::Shutdown();
+        Storage::Shutdown();
     }
 
     TEST_CASE("Of a file that is broken now the old one stays, with one error, until it is right again") {
