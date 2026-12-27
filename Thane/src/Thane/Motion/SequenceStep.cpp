@@ -205,7 +205,11 @@ namespace Thane {
         return longest;
     }
 
+    // Its last step can have ended between two frames, and then the whole next one is for what follows
     double TogetherStep::GetSecondsUntilDue() const {
+        if (IsDone())
+            return 0.0;
+
         double next = Unknown;
         for (const Member& member : m_Members)
             if (!member.IsDone())

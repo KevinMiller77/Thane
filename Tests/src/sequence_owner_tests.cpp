@@ -163,6 +163,32 @@ TEST_SUITE("Sequence of each owner") {
         CHECK(warnings.Warnings[0].find("ends at step 3 of 4, Do") != std::string::npos);
     }
 
+    TEST_CASE("That of a scene ends with a warning too when it is the script of an OnDone that is gone") {
+        Game game;
+        Entity guide = Game::Add<Guide>("Guide"), lamp = Scenes::GetCurrent()->CreateEntity("Lamp");
+        Sequence intro = Scenes::GetCurrent()->StartSequence().Wait(0.5f);
+        std::function<void()> add;
+        SUBCASE("Of a Change") {
+            add = [&] { intro.Change(lamp, &TransformComponent::Scale, 2.0f, { .Seconds = 1.0f, .OnDone = Note('b') }); };
+        }
+        SUBCASE("Of an Animate") {
+            add = [&] { intro.Animate([](float) {}, { .Seconds = 1.0f, .OnDone = Note('b') }); };
+        }
+
+        guide.GetScript<Guide>()->OnEachUpdate = [&] {
+            add();
+            Scenes::GetCurrent()->RemoveEntity(guide);
+        };
+        Game::RunFrame(0.0f);
+        intro.Do(Note('c'));
+
+        WarningLog warnings;
+        CHECK(Game::RunFrame(2.0f).empty());
+        CHECK_FALSE(intro.IsRunning());
+        REQUIRE(warnings.Warnings.size() == 1);
+        CHECK(warnings.Warnings[0].find("ends at step 2 of 3") != std::string::npos);
+    }
+
     TEST_CASE("That of a scene ends with the scene, and that of a state when it is popped") {
         Game game;
         Ref<Menu> menu = CreateRef<Menu>();

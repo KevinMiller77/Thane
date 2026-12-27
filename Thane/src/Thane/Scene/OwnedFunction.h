@@ -5,6 +5,7 @@
 #include <utility>
 
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 
 #include "RunningScript.h"
 
@@ -47,6 +48,9 @@ namespace Thane {
 
             return CallAsOwners(std::forward<Args>(args)...);
         }
+
+    THANE_INTERNAL:
+        bool HasLostOwner() const { return m_Given && !m_Given->Owners.AreAllThere(); }
 
     private:
         struct GivenFunction {

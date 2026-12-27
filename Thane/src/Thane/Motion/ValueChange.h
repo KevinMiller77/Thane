@@ -57,7 +57,7 @@ namespace Thane {
         virtual bool CanStart() const { return true; }
         virtual bool IsGone() const { return false; }
         virtual std::string GetTarget() const { return {}; }
-        virtual bool HasLostFunction() const { return false; }
+        virtual bool HasLostFunction() const;
 
         void AddTime(float seconds) override;
         void RunWhenDue() override;
@@ -100,7 +100,7 @@ namespace Thane {
             : ValueChange(options, owner), m_Function(function) {}
 
         Ref<ValueChange> Copy() const override { return CreateRef<AnimatedFunction>(*this); }
-        bool HasLostFunction() const override { return !m_Function; }
+        bool HasLostFunction() const override { return !m_Function || ValueChange::HasLostFunction(); }
 
         void EndIfFunctionIsGone() override;
         void LetGoOfFunctions() override;

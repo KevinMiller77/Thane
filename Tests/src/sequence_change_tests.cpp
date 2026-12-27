@@ -15,6 +15,8 @@ using namespace Thane;
 namespace {
     Str( Town );
 
+    struct LampLit {};
+
     struct Lamp {
         float Light = 0.0f;
         int Moths = 0;
@@ -175,6 +177,30 @@ TEST_SUITE("Changes in a sequence") {
         CHECK(warnings.Warnings.size() == warned);
     }
 
+    TEST_CASE("What ends between two frames leaves the whole next one to what follows, also in a Together") {
+        Night night;
+        const std::function<void(Sequence&)> addChange = [&](Sequence& steps) { steps.Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }); };
+        const std::function<void(Sequence&)> addEvent = [](Sequence& steps) { steps.UntilEvent<LampLit>(); };
+        for (const auto& add : { addChange, addEvent }) {
+            for (bool isTogether : { false, true }) {
+                CAPTURE(isTogether);
+                night.Heard.clear();
+                Sequence intro = night.Calls.StartSequence();
+                if (isTogether)
+                    intro.Together([&](Sequence& all) { add(all); all.Wait(0.25f); });
+                else
+                    add(intro);
+                intro.Wait(0.5f).Do(night.Note('a'));
+                night.RunFrame(0.5f);
+
+                night.Calls.Change(night.Street, &Lamp::Light, 0.0f, { .Seconds = 0.0f });
+                Events::Send(LampLit());
+                night.RunFrame(0.5f);
+                CHECK(night.Heard == "a");
+            }
+        }
+    }
+
     TEST_CASE("In a long frame, a step with a delay begins at its time, in order with timers") {
         Night night;
         night.Calls.StartSequence().Change(night.Street, &Lamp::Light, 4.0f, { .Seconds = 1.0f, .Delay = 0.5f });
@@ -256,6 +282,29 @@ TEST_SUITE("Changes in a sequence") {
         }
 
         CHECK_FALSE(intro.IsRunning());
+    }
+
+    TEST_CASE("The speeds of two sequences are multiplied, and each ends with its own") {
+        Game game;
+        Scene& town = *Scenes::GetCurrent();
+        Sequence first = town.StartSequence({ .UsesAppTime = true }).ChangeSpeed(0.5f).Wait(1.0f);
+        Sequence second = town.StartSequence({ .UsesAppTime = true }).ChangeSpeed(0.25f).Wait(2.0f);
+        Game::RunFrame(0.5f);
+        CHECK(town.GetSpeed() == 0.125f);
+
+        SUBCASE("Done") {
+            Game::RunFrame(0.5f);
+            CHECK(town.GetSpeed() == 0.25f);
+            Game::RunFrame(1.0f);
+        }
+
+        SUBCASE("Stopped, the later one first") {
+            second.Stop();
+            CHECK(town.GetSpeed() == 0.5f);
+            first.Stop();
+        }
+
+        CHECK(town.GetSpeed() == 1.0f);
     }
 
     TEST_CASE("A speed of 0 before a step that needs time, and a speed as the last step, are a warning") {

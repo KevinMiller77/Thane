@@ -115,6 +115,7 @@ namespace Thane {
 
         bool IsDone() const override { return m_WasHeard; }
         double GetSecondsLeft() const override { return Unknown; }
+        double GetSecondsUntilDue() const override { return IsDone() ? 0.0 : Unknown; }
 
     private:
         ListenTo m_Listen;
@@ -165,6 +166,7 @@ namespace Thane {
         bool IsDone() const override { return !m_Options.Seconds || !m_Change.IsRunning(); }
         bool EndsWithSequence() const override { return !m_Options.Seconds; }
         double GetSecondsLeft() const override { return m_Options.Seconds ? Unknown : 0.0; }
+        double GetSecondsUntilDue() const override { return IsDone() ? 0.0 : Unknown; }
 
     private:
         float m_Speed;

@@ -52,6 +52,11 @@ namespace Thane {
         : ListedTask(options.UsesAppTime, owner), m_Seconds(options.Seconds.Value), m_Delay(options.Delay), m_Ease(options.Ease), m_Times(options.Times),
           m_GoesBack(options.GoesBack), m_OnDone(options.OnDone), m_SecondsPassed(-(double)options.Delay) {}
 
+    // One that was never given isn't lost
+    bool ValueChange::HasLostFunction() const {
+        return m_OnDone.HasLostOwner();
+    }
+
     // Of all of it, with the delay. One without an end gives that of the time it is in
     float ValueChange::GetProgress() const {
         if (!HasEnd())
