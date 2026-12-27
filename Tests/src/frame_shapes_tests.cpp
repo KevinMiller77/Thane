@@ -46,7 +46,7 @@ namespace {
         return book;
     }
 
-    Ref<AnimSequence> Sequence(const Ref<Flipbook>& book, bool loops = false) {
+    Ref<AnimSequence> MakeSequence(const Ref<Flipbook>& book, bool loops = false) {
         Ref<AnimSequence> sequence = CreateRef<AnimSequence>();
         sequence->SetFlipbook(book);
         sequence->SetFramesPerSecond(1.0f / FrameTime);
@@ -139,7 +139,7 @@ TEST_SUITE("Shapes on frames") {
         Arena arena;
         Ref<Flipbook> book = BookWithBlade(5, { 1 }, tiles);
         book->AddCollider(2, { CollisionShape2D::Box({ 36.0f, 4.0f }, { 24.0f, 24.0f }), CollisionTags::Trigger, Str::Blade });
-        arena.Add(Sequence(book));
+        arena.Add(MakeSequence(book));
 
         CHECK(arena.StepAndHear() == Heard());
         CHECK(arena.ShowNextFrame() == Heard { "appeared Blade" });
@@ -151,7 +151,7 @@ TEST_SUITE("Shapes on frames") {
 
     TEST_CASE("The shape stays while the animation stands still at its end") {
         Arena arena;
-        arena.Add(Sequence(BookWithBlade(2, { 1 })));
+        arena.Add(MakeSequence(BookWithBlade(2, { 1 })));
 
         CHECK(arena.ShowNextFrame() == Heard { "appeared Blade" });
         for (int i = 0; i < 5; i++)
@@ -181,7 +181,7 @@ TEST_SUITE("Shapes on frames") {
 
     TEST_CASE("Everybody who uses the flipbook has its shapes") {
         Arena arena;
-        Ref<AnimSequence> swing = Sequence(BookWithBlade(2, { 1 }));
+        Ref<AnimSequence> swing = MakeSequence(BookWithBlade(2, { 1 }));
         arena.Add(swing);
         arena.Add(swing, { 0.1f, 0.0f });
 
@@ -192,7 +192,7 @@ TEST_SUITE("Shapes on frames") {
         Arena arena;
         Ref<Flipbook> closing = BookWithBlade(2, {});
         closing->AddCollider(1, { CollisionShape2D::Box({ 0.0f, 0.0f }, { 36.0f, 32.0f }), CollisionTags::Solid, Str::Door });
-        arena.Add(Sequence(closing), { 0.3f, 0.0f });
+        arena.Add(MakeSequence(closing), { 0.3f, 0.0f });
 
         arena.StepAndHear();
         CHECK(arena.GetMonsterX() == doctest::Approx(1.0f));
@@ -206,7 +206,7 @@ TEST_SUITE("Shapes on frames") {
             Arena arena;
             Ref<Flipbook> book = BookWithBlade(6, { 1 });
             book->AddCollider(2, { CollisionShape2D::Circle({ 40.0f, 16.0f }, 8.0f), CollisionTags::Trigger, Str::Blade });
-            arena.Add(Sequence(book));
+            arena.Add(MakeSequence(book));
 
             Heard all;
             for (int step = 0; step < 90; step++) {
@@ -222,7 +222,7 @@ TEST_SUITE("Shapes on frames") {
 
     TEST_CASE("Frames that a fast screen shows between two steps count, and only for one step") {
         Arena arena;
-        arena.Add(Sequence(BookWithBlade(5, { 1 })));
+        arena.Add(MakeSequence(BookWithBlade(5, { 1 })));
 
         for (int i = 0; i < 3; i++)
             arena.UpdateAnimatorsWithoutTextures(FrameTime);
@@ -237,7 +237,7 @@ TEST_SUITE("Shapes on frames") {
         Ref<Flipbook> book = BookWithBlade(5, { 1 });
         book->AddCollider(2, { CollisionShape2D::Box({ -32.0f, 0.0f }, { 32.0f, 32.0f }), CollisionTags::Trigger, Str::Blade });
         book->AddCollider(3, { CollisionShape2D::Box({ 36.0f, 0.0f }, { 28.0f, 32.0f }), CollisionTags::Trigger, Str::Blade });
-        arena.Add(Sequence(book));
+        arena.Add(MakeSequence(book));
         arena.AddMonster({ -1.0f, 0.0f });
 
         arena.UpdateAnimatorsWithoutTextures(4.0f * FrameTime);
@@ -251,7 +251,7 @@ TEST_SUITE("Shapes on frames") {
             Arena arena;
             Ref<Flipbook> book = BookWithBlade(4, { 2 });
             book->AddCollider(1, { CollisionShape2D::Circle({ 0.0f, 0.0f }, 1.0f), CollisionTags::Trigger, Str::Blade });
-            arena.Add(Sequence(book));
+            arena.Add(MakeSequence(book));
 
             Heard all;
             for (int i = 0; i < updates; i++) {
@@ -267,7 +267,7 @@ TEST_SUITE("Shapes on frames") {
 
     TEST_CASE("A swing that a script plays counts from its first frame, in the direction it is shown") {
         Arena arena;
-        Entity hero = arena.Add(Sequence(BookWithBlade(1, {}), true));
+        Entity hero = arena.Add(MakeSequence(BookWithBlade(1, {}), true));
         AnimInstance& animator = *hero.GetComponent<SpriteAnimatorComponent>().Animator;
         arena.StepAndHear();
 
@@ -293,8 +293,8 @@ TEST_SUITE("Shapes on frames") {
 
     TEST_CASE("A frame that was there in a step doesn't count again after it") {
         Arena arena;
-        Entity hero = arena.Add(Sequence(BookWithBlade(1, {}), true));
-        hero.GetComponent<SpriteAnimatorComponent>().Animator->PlayOverride(Sequence(BookWithBlade(3, { 0 })));
+        Entity hero = arena.Add(MakeSequence(BookWithBlade(1, {}), true));
+        hero.GetComponent<SpriteAnimatorComponent>().Animator->PlayOverride(MakeSequence(BookWithBlade(3, { 0 })));
 
         CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
         CHECK(arena.ShowNextFrame() == Heard { "end Blade" });
@@ -316,7 +316,7 @@ TEST_SUITE("Shapes on frames") {
         for (uint32_t frameWithBlade : { 0u, 1u }) {
             CAPTURE(frameWithBlade);
             Arena arena;
-            Ref<AnimStateMachine> machine = MoveAndSwing(Sequence(BookWithBlade(2, {}), true), Sequence(BookWithBlade(4, { frameWithBlade })));
+            Ref<AnimStateMachine> machine = MoveAndSwing(MakeSequence(BookWithBlade(2, {}), true), MakeSequence(BookWithBlade(4, { frameWithBlade })));
             machine->AddTransition(Str::Move, Str::Swing).OnTrigger(Str::Swing);
             AnimInstance& animator = *arena.Add(machine).GetComponent<SpriteAnimatorComponent>().Animator;
             for (int i = 0; i < 20; i++)
@@ -333,11 +333,11 @@ TEST_SUITE("Shapes on frames") {
 
     TEST_CASE("What an override covers hits nobody") {
         Arena arena;
-        Entity hero = arena.Add(Sequence(BookWithBlade(8, { 1, 5 }), true));
+        Entity hero = arena.Add(MakeSequence(BookWithBlade(8, { 1, 5 }), true));
         AnimInstance& animator = *hero.GetComponent<SpriteAnimatorComponent>().Animator;
         arena.StepAndHear();
 
-        animator.PlayOverride(Sequence(BookWithBlade(3, {})));
+        animator.PlayOverride(MakeSequence(BookWithBlade(3, {})));
         SUBCASE("Only covered") {
             arena.UpdateAnimatorsWithoutTextures(4.5f * FrameTime);
             CHECK(arena.StepAndHear() == Heard());
@@ -351,7 +351,7 @@ TEST_SUITE("Shapes on frames") {
 
     TEST_CASE("A state that follows itself counts from its first frame again") {
         Arena arena;
-        Ref<AnimStateMachine> machine = MoveAndSwing(Sequence(BookWithBlade(2, { 0 }), true), Sequence(BookWithBlade(1, {})));
+        Ref<AnimStateMachine> machine = MoveAndSwing(MakeSequence(BookWithBlade(2, { 0 }), true), MakeSequence(BookWithBlade(1, {})));
         machine->AddTransition(Str::Move, Str::Move).AfterSequenceEnds();
         AnimInstance& animator = *arena.Add(machine).GetComponent<SpriteAnimatorComponent>().Animator;
         CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
@@ -359,19 +359,19 @@ TEST_SUITE("Shapes on frames") {
         CHECK(arena.StepAndHear() == Heard { "end Blade" });
 
         arena.UpdateAnimatorsWithoutTextures(FrameTime);
-        animator.PlayOverride(Sequence(BookWithBlade(3, {})));
+        animator.PlayOverride(MakeSequence(BookWithBlade(3, {})));
         arena.UpdateAnimatorsWithoutTextures(FrameTime);
         CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
     }
 
     TEST_CASE("An override counts from its first frame when the state under it changes") {
         Arena arena;
-        Ref<AnimStateMachine> machine = MoveAndSwing(Sequence(BookWithBlade(1, {}), true), Sequence(BookWithBlade(1, {}), true));
+        Ref<AnimStateMachine> machine = MoveAndSwing(MakeSequence(BookWithBlade(1, {}), true), MakeSequence(BookWithBlade(1, {}), true));
         machine->AddTransition(Str::Move, Str::Swing).OnTrigger(Str::Swing);
         AnimInstance& animator = *arena.Add(machine).GetComponent<SpriteAnimatorComponent>().Animator;
         arena.StepAndHear();
 
-        animator.PlayOverride(Sequence(BookWithBlade(3, { 0 })));
+        animator.PlayOverride(MakeSequence(BookWithBlade(3, { 0 })));
         animator.SetTrigger(Str::Swing);
         arena.UpdateAnimatorsWithoutTextures(2.0f * FrameTime);
         CHECK(animator.GetStateName() == Str::Swing);
@@ -382,10 +382,10 @@ TEST_SUITE("Shapes on frames") {
         Arena arena;
         Ref<Flipbook> book = BookWithBlade(4, { 1 });
         book->SetHoldTicks(1, 2);
-        AnimInstance& animator = *arena.Add(Sequence(book)).GetComponent<SpriteAnimatorComponent>().Animator;
+        AnimInstance& animator = *arena.Add(MakeSequence(book)).GetComponent<SpriteAnimatorComponent>().Animator;
         arena.StepAndHear();
 
-        animator.PlayOverride(Sequence(BookWithBlade(2, {})));
+        animator.PlayOverride(MakeSequence(BookWithBlade(2, {})));
         arena.UpdateAnimatorsWithoutTextures(4.5f * FrameTime);
         CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
     }
@@ -399,7 +399,7 @@ TEST_SUITE("Shapes on frames") {
         swing->SetDirection(Direction::East, BookWithBlade(3, { 0 }));
         swing->SetDirection(Direction::West, BookWithBlade(3, { 0 }), true);
 
-        Ref<AnimStateMachine> machine = MoveAndSwing(Sequence(BookWithBlade(1, {})), swing);
+        Ref<AnimStateMachine> machine = MoveAndSwing(MakeSequence(BookWithBlade(1, {})), swing);
         machine->AddState(Str::Door, Str::Move);
         machine->AddTransition(Str::Move, Str::Swing).AfterSequenceEnds();
         machine->AddTransition(Str::Swing, Str::Door).OnTrigger(Str::Door);
@@ -427,7 +427,7 @@ TEST_SUITE("Shapes on frames") {
 
     TEST_CASE("What was shown before the physics starts over doesn't count") {
         Arena arena;
-        arena.Add(Sequence(BookWithBlade(5, { 1 })));
+        arena.Add(MakeSequence(BookWithBlade(5, { 1 })));
         arena.UpdateAnimatorsWithoutTextures(3.0f * FrameTime);
 
         arena.Area->GetPhysics().Reset();
@@ -450,14 +450,14 @@ TEST_SUITE("Shapes on frames") {
         SUBCASE("The last one stays") {
             addDoor(2, 36.0f);
             addDoor(4, 20.0f);
-            arena.Add(Sequence(closing));
+            arena.Add(MakeSequence(closing));
             arena.UpdateAnimatorsWithoutTextures(4.0f * FrameTime);
             CHECK(arena.StepAndHear() == Heard { "blocked by Door" });
             CHECK(arena.GetMonsterX() == doctest::Approx(1.125f).epsilon(0.02));
             return;
         }
 
-        arena.Add(Sequence(closing));
+        arena.Add(MakeSequence(closing));
         arena.UpdateAnimatorsWithoutTextures(4.0f * FrameTime);
         CHECK(arena.StepAndHear() == Heard { "blocked by Door" });
         CHECK(arena.GetMonsterX() == 1.0f);
@@ -468,7 +468,7 @@ TEST_SUITE("Shapes on frames") {
         Arena arena;
         Ref<Flipbook> book = BookWithBlade(3, {});
         book->AddCollider(1, { RightOfPicture, CollisionTags::Body });
-        Entity hero = arena.Add(Sequence(book), { 0.0f, 5.0f });
+        Entity hero = arena.Add(MakeSequence(book), { 0.0f, 5.0f });
         hero.AddComponent<MoverComponent2D>();
         hero.AddComponent<NativeScriptComponent>().Bind<TouchListener>();
         Entity wall = arena.Area->CreateEntity("Wall");
@@ -482,7 +482,7 @@ TEST_SUITE("Shapes on frames") {
 
     TEST_CASE("A question between two steps doesn't end a touch that goes on") {
         Arena arena;
-        arena.Add(Sequence(BookWithBlade(5, { 1, 3 })));
+        arena.Add(MakeSequence(BookWithBlade(5, { 1, 3 })));
         CHECK(arena.ShowNextFrame() == Heard { "appeared Blade" });
 
         arena.UpdateAnimatorsWithoutTextures(FrameTime);
@@ -560,7 +560,7 @@ TEST_SUITE("Collision events") {
 
     TEST_CASE("Two shapes with one name are still the same two when both are back") {
         Arena arena;
-        Entity trap = arena.Add(Sequence(BookWithBlade(1, { 0 })), { 0.0f, 3.0f });
+        Entity trap = arena.Add(MakeSequence(BookWithBlade(1, { 0 })), { 0.0f, 3.0f });
         trap.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Circle({ 1.0f, -3.0f }, 0.2f), CollisionTags::Trigger, Str::Blade });
         CHECK(arena.StepAndHear() == Heard { "appeared Blade" });
 
