@@ -236,14 +236,14 @@ namespace Thane {
     void DialogueChecker::CheckTarget(const DialogueTarget& target, int line) {
         const OtherDialogue* other = target.Dialogue.IsValid() ? FindOther(target.Dialogue) : nullptr;
         if (target.Dialogue.IsValid() && !other) {
-            Report(m_WrongNames, { line, LogStr::NoDialogue + target.Dialogue.ToString() + LogStr::TalkEnds });
+            Report(m_WrongNamesOfProject, { line, LogStr::NoDialogue + target.Dialogue.ToString() + LogStr::TalkEnds });
             return;
         }
 
         const std::vector<std::string>& names = other ? other->PartNames : *m_PartNames;
         const bool isThere = names.empty() || std::find(names.begin(), names.end(), target.Part) != names.end();
         if (!isThere)
-            Report(m_WrongNames, { line, LogStr::NoPart + target.Part + (other ? LogStr::InDialogue + other->Path : "") + LogStr::TalkEnds + SuggestClosest(target.Part, names) });
+            Report(other ? m_WrongNamesOfProject : m_WrongNames, { line, LogStr::NoPart + target.Part + (other ? LogStr::InDialogue + other->Path : "") + LogStr::TalkEnds + SuggestClosest(target.Part, names) });
     }
 
     void DialogueChecker::CheckEffects(const std::vector<VariableEffect>& effects, const Conditions::KnownNames& known, const char* cant) {
@@ -259,7 +259,7 @@ namespace Thane {
                 problem = effect.Name + LogStr::Is + Variables::DescribeKind(*found->second) + cant + Variables::DescribeKind(effect.Value);
 
             if (!problem.empty())
-                Report(m_WrongNames, { effect.Line, problem });
+                Report(m_WrongNamesOfProject, { effect.Line, problem });
         }
     }
 
@@ -277,7 +277,7 @@ namespace Thane {
             return;
 
         for (const FileMistake& mistake : checked.If.FindMistakes(*known))
-            Report(m_WrongNames, mistake);
+            Report(m_WrongNamesOfProject, mistake);
 
         CheckEffects(checked.Set, *known, LogStr::CantSet);
         CheckEffects(checked.Add, *known, LogStr::CantAdd);
@@ -360,7 +360,7 @@ namespace Thane {
         const bool hadAnswers = !step.Answers.empty();
         const bool isUnknown = m_Speakers && !step.By.empty() && std::find(m_Speakers->begin(), m_Speakers->end(), step.By) == m_Speakers->end();
         if (isUnknown)
-            Report(m_WrongNames, { GetLineOfWord(step, Str::By), step.By + LogStr::NoSpeaker + SuggestClosest(step.By, *m_Speakers) });
+            Report(m_WrongNamesOfProject, { GetLineOfWord(step, Str::By), step.By + LogStr::NoSpeaker + SuggestClosest(step.By, *m_Speakers) });
 
         KeepRightOnes(step.Answers, LogStr::AnswerNumber, LogStr::AnswerLeftOut);
         LeaveOutInside(Str::Then, step.Then);

@@ -23,6 +23,7 @@ namespace Thane {
 
         const std::vector<FileMistake>& GetMistakes() const { return m_Mistakes; }
         const std::vector<FileMistake>& GetWrongNames() const { return m_WrongNames; }
+        const std::vector<FileMistake>& GetWrongNamesOfProject() const { return m_WrongNamesOfProject; }
 
     private:
         struct OtherDialogue {
@@ -57,5 +58,6 @@ namespace Thane {
 
         std::vector<FileMistake> m_Mistakes;
         std::vector<FileMistake> m_WrongNames;
+        std::vector<FileMistake> m_WrongNamesOfProject;
     };
 }

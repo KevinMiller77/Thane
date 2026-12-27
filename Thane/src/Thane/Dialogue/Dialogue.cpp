@@ -97,7 +97,7 @@ namespace Thane {
         }
 
         static std::set<std::string> s_Reported;
-        for (const std::vector<FileMistake>* mistakes : { &checker.GetMistakes(), &checker.GetWrongNames() }) {
+        for (const std::vector<FileMistake>* mistakes : { &checker.GetMistakes(), &checker.GetWrongNames(), &checker.GetWrongNamesOfProject() }) {
             for (const FileMistake& mistake : *mistakes) {
                 const std::string problem = GetCodeNameOrID() + LogStr::MadeInCode + mistake.Problem;
                 if (mistake.Line == 0 && s_Reported.insert(problem).second)
@@ -188,10 +188,16 @@ namespace Thane {
         }
     }
 
+    // Without one, as in a tool, nobody knows the variables, the speakers and the other dialogues
+    static bool IsProjectOpen() {
+        return !AssetManager::GetAssetFolder().empty();
+    }
+
     void Dialogue::LoadSpeakers(const YAML::Node& data) {
         const YAML::Node speakers = FindFirstWithValue(data, Str::Speakers);
-        if (GUID::FromString(ReadText(speakers)).IsValid())
-            m_Speakers = speakers.as<AssetRef<DataTable>>();
+        const GUID id = GUID::FromString(ReadText(speakers));
+        if (id.IsValid())
+            m_Speakers = IsProjectOpen() ? speakers.as<AssetRef<DataTable>>() : AssetRef<DataTable>::WithoutLoading(id);
         else if (!IsMissing(speakers))
             m_Mistakes.Log(speakers, LogStr::WrongSpeakers);
 
@@ -250,6 +256,8 @@ namespace Thane {
         for (const FileMistake& mistake : checker.GetMistakes())
             m_Mistakes.Log(mistake);
         for (const FileMistake& mistake : checker.GetWrongNames())
+            m_Mistakes.LogButKeep(mistake);
+        for (const FileMistake& mistake : IsProjectOpen() ? checker.GetWrongNamesOfProject() : std::vector<FileMistake>())
             m_Mistakes.LogButKeep(mistake);
     }
 

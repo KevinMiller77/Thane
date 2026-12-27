@@ -312,8 +312,19 @@ TEST_SUITE("Dialogue") {
         const LoadedDialogue file("  Parts: { Start: [{ Say: Hi, If: { Job: Open, Nobody: 3 } }] }\n");
         CheckOnly(file.Log, "Job needs its fields");
 
-        facts.Close();
+        const TempFolder noList;
+        REQUIRE(AssetManager::Open(noList.Path(), "raw"));
         CheckVariables("If: { Gold: 20 }", "Gold isn't a known variable. Files can only use what a data table with Row: KnownVariable lists, and what Dialogues::AddQuestion adds");
+    }
+
+    TEST_CASE("Without a project only what the file itself says is checked") {
+        const std::string unknown = "      - { By: Nobody, Say: Hi, If: { Gold: 20 }, Set: { Gold: 3 } }\n      - JumpTo: { Dialogue: 11111111-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Bye }\n";
+        const std::string start = "  Speakers: 22222222-3b54-4a86-9e0d-5c1b8a7f6e23\n  Parts:\n    Start:\n" + unknown;
+        const LoadedDialogue alone(start);
+        CHECK(alone.Log.Errors.empty());
+        CHECK(alone.Loaded->GetSpeakers().GetID().ToString() == "22222222-3b54-4a86-9e0d-5c1b8a7f6e23");
+        CheckOnly(LoadedDialogue(start + "      - JumpTo: Shpo\n    Shop: []\n").Log, "line 12: there is no part Shpo, so the talk ends there. Did you mean Shop?");
+        CheckOnly(LoadedDialogue(start + "      - { Say: A, Once: Run, Name: Hi }\n      - { Say: B, Once: Run, Name: Hi }\n").Log, "line 13: Hi is already the Name of another one");
     }
 
     TEST_CASE("The question of a script ends with it, and then its name is free") {
