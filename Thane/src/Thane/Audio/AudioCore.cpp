@@ -166,7 +166,7 @@ namespace Thane {
             ma_sound_set_pitch(m_Voice, std::min(m_Pitch * m_Speed, s_HighestPitch));
 
         if (std::exchange(m_IsFrozen, false))
-            Start();
+            GoOn();
     }
 
     bool SoundPlayer::IsTooSlowToHear() const {
@@ -179,10 +179,23 @@ namespace Thane {
             return false;
 
         ma_sound_stop(m_Voice);
-        return !ma_sound_at_end(m_Voice);
+        m_WasInterrupted = true;
+
+        return !IsOver();
+    }
+
+    // The voice may still reach its end just after it was told to stop. If the game itself plays it again, that end is forgotten
+    bool SoundPlayer::IsOver() const {
+        return m_WasInterrupted && ma_sound_at_end(m_Voice);
+    }
+
+    void SoundPlayer::GoOn() {
+        if (!IsOver())
+            Start();
     }
 
     void SoundPlayer::Play() {
+        m_WasInterrupted = false;
         m_IsPaused = false;
         m_IsFrozen = IsTooSlowToHear();
 
@@ -208,7 +221,7 @@ namespace Thane {
 
     // A sound that its scene's speed froze isn't over, so it counts too
     bool SoundPlayer::IsPlaying() const {
-        return m_Voice && s_Engine && (m_IsFrozen || ma_sound_is_playing(m_Voice));
+        return m_Voice && s_Engine && ((m_IsFrozen && !IsOver()) || ma_sound_is_playing(m_Voice));
     }
 
     void SoundPlayer::Pause() {
@@ -218,7 +231,11 @@ namespace Thane {
 
     // Only a sound that was playing when it was paused goes on
     void SoundPlayer::Resume() {
-        if (m_IsPaused)
-            Play();
+        if (!std::exchange(m_IsPaused, false))
+            return;
+
+        m_IsFrozen = IsTooSlowToHear();
+        if (!m_IsFrozen)
+            GoOn();
     }
 }

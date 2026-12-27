@@ -140,6 +140,30 @@ TEST_SUITE("Sound speed") {
         CHECK_FALSE(shot.Player->IsPlaying());
     }
 
+    TEST_CASE("A sound that is over plays again if the game wants it to, also in a freeze after a pause") {
+        SoundScene game;
+        Ref<SoundPlayer> shot = game.Add(true, false).Player;
+        shot->SetPitch(50.0f);
+        game.RunFrame();
+        shot->Pause();
+        shot->Resume();
+        for (int i = 0; i < 200 && shot->IsPlaying(); i++)
+            Wait(10);
+        REQUIRE_FALSE(shot->IsPlaying());
+
+        TimeHandle freeze = game.Scene.ChangeSpeed(0.0f);
+        game.RunFrame();
+        shot->Play();
+        CHECK(shot->IsPlaying());
+
+        shot->SetPitch(1.0f);
+        freeze.Stop();
+        game.RunFrame();
+        WaitUntilPlayed(shot, 0.01f);
+        CHECK(shot->IsPlaying());
+        CHECK(shot->GetPlayedSeconds() < shot->GetLengthSeconds() * 0.9f);
+    }
+
     TEST_CASE("A pitch that is set in slow motion or a freeze is multiplied with the speed") {
         SoundScene game;
         Ref<SoundPlayer> engine = game.Add(true).Player;

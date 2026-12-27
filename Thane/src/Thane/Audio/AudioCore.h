@@ -48,6 +48,8 @@ namespace Thane {
     private:
         void Start();
         bool Interrupt();
+        void GoOn();
+        bool IsOver() const;
         void MatchPitch();
         bool IsTooSlowToHear() const;
 
@@ -60,6 +62,7 @@ namespace Thane {
         bool m_Loop = false;
         bool m_IsPaused = false;
         bool m_IsFrozen = false;
+        bool m_WasInterrupted = false;
         float m_Gain = 1.0f;
         float m_Pitch = 1.0f;
         float m_Speed = 1.0f;
