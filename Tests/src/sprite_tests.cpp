@@ -18,6 +18,7 @@ namespace fs = std::filesystem;
 
 namespace {
     Str( Texture );
+    Str( Border  );
 
     constexpr char s_BrokenID[] = "12345";
 
@@ -81,12 +82,56 @@ TEST_SUITE("Sprite") {
         CHECK(log.Errors[1].find("Tree, Collider") != std::string::npos);
     }
 
+    TEST_CASE("A border must leave something of the picture in the middle") {
+        ErrorLog log;
+        Ref<Sprite> sprite = Sprite::Create(nullptr, Recti { 0, 0, 32, 16 });
+        sprite->SetCodeName("Frame");
+        CHECK(sprite->GetBorder() == SpriteBorder());
+
+        SpriteBorder border { 20, 11, 4, 5, BorderMiddle::Repeat };
+        sprite->SetBorder(border);
+        CHECK(sprite->GetBorder() == border);
+        CHECK(log.Errors.empty());
+
+        SUBCASE("Left and right meet") { sprite->SetBorder({ 20, 12, 4, 5 }); }
+        SUBCASE("Bottom and top meet") { sprite->SetBorder({ 20, 11, 8, 8 }); }
+        SUBCASE("The region got smaller") { sprite->SetRegion(Recti { 0, 0, 31, 16 }); }
+
+        CHECK(sprite->GetBorder() == SpriteBorder());
+        sprite->GetBorder();
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Frame") != std::string::npos);
+
+        sprite->SetRegion(Recti { 0, 0, 64, 64 });
+        CHECK(sprite->GetBorder().Left == 20);
+        CHECK(log.Errors.size() == 1);
+    }
+
+    TEST_CASE("A border below zero changes nothing") {
+        ErrorLog log;
+        Ref<Sprite> sprite = Sprite::Create(nullptr, Recti { 0, 0, 32, 32 });
+        sprite->SetBorder({ 1, 2, 3, 4 });
+
+        for (const SpriteBorder& broken : { SpriteBorder { -1, 0, 0, 0 }, SpriteBorder { 0, -1, 0, 0 }, SpriteBorder { 0, 0, -1, 0 }, SpriteBorder { 0, 0, 0, -1 } })
+            sprite->SetBorder(broken);
+
+        CHECK(sprite->GetBorder() == SpriteBorder { 1, 2, 3, 4 });
+        CHECK(log.Errors.size() == 4);
+    }
+
+    TEST_CASE("A sprite without a border has none in its file") {
+        YAML::Node data;
+        Sprite().Serialize(data);
+        CHECK_FALSE(data[Str::Border]);
+    }
+
     TEST_CASE("Everything in a sprite is saved") {
         Project project;
         Ref<Sprite> sprite = Sprite::Create(project.Texture, Recti { 1, 2, 30, 40 });
         sprite->SetCodeName("Tree");
         sprite->SetPivot({ 15.5f, 0.0f });
         sprite->SetPixelsPerUnit(16.0f);
+        sprite->SetBorder({ 1, 2, 3, 4, BorderMiddle::Repeat });
         sprite->AddCollider({ CollisionShape2D::Box({ 10.0f, 0.0f }, { 8.0f, 4.0f }), "Solid" });
         sprite->AddCollider({ CollisionShape2D::Circle({ 15.0f, 30.0f }, 9.5f), "Leaves", "Crown" });
         sprite->AddCollider({ CollisionShape2D::Capsule({ 15.0f, 4.0f }, { 15.0f, 20.0f }, 3.0f), "Solid", "", false });
@@ -98,6 +143,7 @@ TEST_SUITE("Sprite") {
         CHECK(loaded->GetRegion() == Recti { 1, 2, 30, 40 });
         CHECK(loaded->GetPivot() == Vec2f(15.5f, 0.0f));
         CHECK(loaded->GetPixelsPerUnit() == 16.0f);
+        CHECK(loaded->GetBorder() == SpriteBorder { 1, 2, 3, 4, BorderMiddle::Repeat });
 
         REQUIRE(loaded->GetColliders().size() == 3);
         const CollisionShape2D& box = loaded->GetColliders()[0].Shape;
@@ -157,6 +203,7 @@ TEST_SUITE("Sprite") {
         Project project;
         Ref<Sprite> sprite = Sprite::Create(project.Texture, Recti { 0, 0, 32, 32 });
         sprite->SetCodeName("Tree");
+        sprite->SetBorder({ 7, 7, 7, 7 });
         sprite->AddCollider({ CollisionShape2D::Circle({ 1.0f, 1.0f }, 5.0f), "Solid" });
         REQUIRE(AssetManager::Save(sprite, "Sprite.thebble"));
         std::string good = ReadText(project.Folder / "assets/Sprite.thebble");
@@ -173,6 +220,7 @@ TEST_SUITE("Sprite") {
         CHECK(isRefused("PixelsPerUnit: 32", "PixelsPerUnit: 0"));
         CHECK(isRefused("[0, 0, 32, 32]", "[0, 0, 32]"));
         CHECK(isRefused("[0, 0, 32, 32]", "[0, 0, -32, 32]"));
+        CHECK(isRefused("Bottom: 7", "Bottom: -7"));
         CHECK(isRefused("Radius: 5", "Radius: 0"));
         CHECK(isRefused("Type: Circle", "Type: Capsule"));
         CHECK(isRefused("Type: Circle", "Type: Star"));

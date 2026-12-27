@@ -5,6 +5,7 @@
 #include <Asset/AssetRefYAML.h>
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
+#include <Storage/FieldsYAML.h>
 #include <Utils/Logging.h>
 
 namespace Thane {
@@ -12,10 +13,19 @@ namespace Thane {
     Str( Region        );
     Str( Pivot         );
     Str( PixelsPerUnit );
+    Str( Border        );
     Str( Colliders     );
 
     static bool FitsInTexture(const Recti& region, const Ref<Texture2D>& texture) {
         return region.Left >= 0 && region.Bottom >= 0 && region.Left + region.Width <= (int)texture->GetWidth() && region.Bottom + region.Height <= (int)texture->GetHeight();
+    }
+
+    static bool HasNegativeSide(const SpriteBorder& border) {
+        return border.Left < 0 || border.Right < 0 || border.Bottom < 0 || border.Top < 0;
+    }
+
+    static bool LeavesMiddle(const SpriteBorder& border, const Vec2f& pixelSize) {
+        return border.Left < pixelSize.X - border.Right && border.Bottom < pixelSize.Y - border.Top;
     }
 
     Ref<Sprite> Sprite::Create(const Ref<TextureAsset>& texture, const std::optional<Recti>& region) {
@@ -29,6 +39,7 @@ namespace Thane {
     void Sprite::SetRegion(const std::optional<Recti>& region) {
         m_Region = region;
         m_RegionTexture = nullptr;
+        m_FittingBorder.reset();
         MarkDirty();
     }
 
@@ -44,6 +55,34 @@ namespace Thane {
     void Sprite::SetPixelsPerUnit(float pixels) {
         m_PixelsPerUnit = pixels;
         MarkDirty();
+    }
+
+    void Sprite::SetBorder(const SpriteBorder& border) {
+        if (HasNegativeSide(border)) {
+            LOG_ERR("[Sprite] %s can't have a border below zero, so it keeps the one it has\n", GetCodeNameOrID().c_str());
+            return;
+        }
+
+        m_Border = border;
+        m_FittingBorder.reset();
+        MarkDirty();
+    }
+
+    // None if the border is as wide as the picture. A missing picture has no size to compare with.
+    const SpriteBorder& Sprite::GetBorder() const {
+        if (m_FittingBorder)
+            return *m_FittingBorder;
+
+        if (m_Border == SpriteBorder() || (!m_Region && !GetTexture()->IsValid()))
+            return m_Border;
+
+        m_FittingBorder = m_Border;
+        if (!LeavesMiddle(m_Border, GetPixelSize())) {
+            LOG_ERR("[Sprite] The border of %s leaves nothing of its picture in the middle, so it isn't used\n", GetCodeNameOrID().c_str());
+            m_FittingBorder = SpriteBorder();
+        }
+
+        return *m_FittingBorder;
     }
 
     void Sprite::AddCollider(const Collider2D& collider) {
@@ -99,6 +138,8 @@ namespace Thane {
         if (m_Pivot)
             data[Str::Pivot] = *m_Pivot;
         data[Str::PixelsPerUnit] = m_PixelsPerUnit;
+        if (m_Border != SpriteBorder())
+            data[Str::Border] = SaveValue(m_Border);
 
         if (!m_Colliders.empty())
             data[Str::Colliders] = m_Colliders;
@@ -117,6 +158,12 @@ namespace Thane {
 
         if (data[Str::Pivot])
             m_Pivot = data[Str::Pivot].as<Vec2f>();
+
+        if (data[Str::Border]) {
+            LoadValue(data[Str::Border], m_Border);
+            if (HasNegativeSide(m_Border))
+                return false;
+        }
 
         if (data[Str::Colliders])
             m_Colliders = data[Str::Colliders].as<std::vector<Collider2D>>();

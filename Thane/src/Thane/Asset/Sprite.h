@@ -12,6 +12,17 @@
 #include <Physics/Collider2D.h>
 
 namespace Thane {
+    enum class BorderMiddle { Stretch, Repeat };
+
+    struct SpriteBorder {
+        int Left = 0, Right = 0;
+        int Bottom = 0, Top = 0;
+
+        BorderMiddle Middle = BorderMiddle::Stretch;
+
+        bool operator==(const SpriteBorder& other) const = default;
+    };
+
     class Sprite : public Asset {
     public:
         static constexpr const char* TypeName = "Sprite";
@@ -29,6 +40,9 @@ namespace Thane {
 
         void SetPixelsPerUnit(float pixels);
         float GetPixelsPerUnit() const { return m_PixelsPerUnit; }
+
+        void SetBorder(const SpriteBorder& border);
+        const SpriteBorder& GetBorder() const;
 
         void AddCollider(const Collider2D& collider);
         void ClearColliders();
@@ -52,8 +66,11 @@ namespace Thane {
         std::optional<Vec2f> m_Pivot;
         float m_PixelsPerUnit = DefaultPixelsPerUnit;
 
+        SpriteBorder m_Border;
+
         std::vector<Collider2D> m_Colliders;
 
         mutable Ref<Texture2D> m_RegionTexture;
+        mutable std::optional<SpriteBorder> m_FittingBorder;
     };
 }

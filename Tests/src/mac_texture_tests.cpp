@@ -8,6 +8,8 @@
 #include <Asset/TextureAsset.h>
 #include <Graphics/Texture.h>
 
+#include "error_log.h"
+
 using namespace Thane;
 
 TEST_SUITE("Texture on the Mac") {
@@ -50,6 +52,15 @@ TEST_SUITE("Texture on the Mac") {
 
         AABB2D onePixel = texture->GetSubTexture(4, 1, 1, 1)->GetSampleLimits(1.0f);
         CHECK(onePixel.Min == onePixel.Max);
+    }
+
+    TEST_CASE("The border of a sprite whose picture is missing isn't called too wide") {
+        ErrorLog log;
+        Ref<Sprite> sprite = Sprite::Create(nullptr);
+        sprite->SetBorder({ 4, 4, 4, 4 });
+
+        CHECK(sprite->GetBorder() == SpriteBorder { 4, 4, 4, 4 });
+        CHECK(std::none_of(log.Errors.begin(), log.Errors.end(), [](const std::string& error) { return error.find("border") != std::string::npos; }));
     }
 }
 
