@@ -103,13 +103,53 @@ namespace Thane {
         throw MakeMistake(saved, word + LogStr::NoChoice + ReadText(saved) + SuggestClosest(ReadText(saved), names));
     }
 
+    static std::vector<YAML::Node> s_OpenNodes;
+
+    struct OpenNodeScope {
+        explicit OpenNodeScope(const YAML::Node& node) { s_OpenNodes.push_back(node); }
+        ~OpenNodeScope() { s_OpenNodes.pop_back(); }
+    };
+
+    // With & and * a file can put a step or a text into itself
+    static bool IsInItself(const YAML::Node& saved) {
+        return std::any_of(s_OpenNodes.begin(), s_OpenNodes.end(), [&](const YAML::Node& open) { return open.is(saved); });
+    }
+
+    // Text itself takes the first of two values with one name and drops a tag, both without a word. A value can be a text too
+    static void CheckText(const YAML::Node& saved) {
+        if (!saved.IsMap())
+            return;
+        if (IsInItself(saved))
+            throw MakeMistake(saved, LogStr::InItself);
+
+        const OpenNodeScope scope(saved);
+        CheckWords(saved, s_TextWords);
+
+        const YAML::Node values = saved[Str::Values];
+        if (!values || !values.IsMap())
+            return;
+
+        std::set<std::string> names;
+        for (const auto& entry : values) {
+            const std::string name = ReadWord(entry.first, Str::Values);
+            if (HasOwnTag(entry.first) || HasOwnTag(entry.second))
+                throw MakeMistake(entry.first, name + LogStr::NoQuotes);
+            if (IsMissing(entry.second))
+                throw MakeMistake(entry.first, name + LogStr::NoValue);
+            if (!names.insert(name).second)
+                throw MakeMistake(entry.first, name + LogStr::Twice);
+
+            CheckText(entry.second);
+        }
+    }
+
     // For YAML, {Gold} without quotes is a map in which Gold has no value
     static Text ReadSpokenWords(const YAML::Node& saved, const std::string& word) {
         const bool isNameInBraces = saved.IsMap() && saved.size() == 1 && IsMissing(saved.begin()->second);
         if (isNameInBraces && ReadText(saved.begin()->first) != Str::ID)
             throw MakeMistake(saved, word + LogStr::NoQuotes);
-        if (saved.IsMap())
-            CheckWords(saved, s_TextWords);
+
+        CheckText(saved);
 
         Text words;
         words.Load(saved);
@@ -265,18 +305,6 @@ namespace Thane {
         step.Ends = saved[Str::End] && ReadBool(saved[Str::End], Str::End);
         if (saved[Str::End] && !step.Ends)
             throw MakeMistake(saved[Str::End], LogStr::NotFalse);
-    }
-
-    static std::vector<YAML::Node> s_OpenNodes;
-
-    struct OpenNodeScope {
-        explicit OpenNodeScope(const YAML::Node& node) { s_OpenNodes.push_back(node); }
-        ~OpenNodeScope() { s_OpenNodes.pop_back(); }
-    };
-
-    // With & and * a file can put a step into itself
-    static bool IsInItself(const YAML::Node& saved) {
-        return std::any_of(s_OpenNodes.begin(), s_OpenNodes.end(), [&](const YAML::Node& open) { return open.is(saved); });
     }
 
     // One that can't be read keeps its mistake, so that DialogueChecker finds all of them in their order

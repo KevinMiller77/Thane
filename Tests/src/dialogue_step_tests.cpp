@@ -276,7 +276,7 @@ TEST_SUITE("DialogueStep") {
                                   "{Set: {PitStop: true, Job: Done, Code: !<tag:yaml.org,2002:str> 12, Lap: 2.0, Place: [1, 2]}}", "{Say: Hi, Add: {Gold: -20}}", "{Send: OpenShop, Values: {Page: 2}, Waits: true}",
                                   "{Say: Hi, Go: Shop}", "{Visit: {Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat}}", "{End: true}",
                                   "{Answers: [{Say: I come in., Set: {PitStop: true}, Then: [{By: Engineer, Say: Good.}, {End: true}]}, {Say: I stay out.}], Go: Shop}",
-                                  "{Name: Hint, If: {Gold: \">= 20\", PitStop: false}, Once: Playthrough, Set: {Hinted: true}}", "{By: Smith, Say: Hi, Seconds: 2.5}", "{If: [{Gold: 3}, {IsFriend: true}], Then: [{Say: Hi}], Else: [{Say: Ho}]}",
+                                  "{Name: Hint, If: {Gold: \">= 20\", PitStop: false}, Once: Playthrough, Set: {Hinted: true}}", "{By: Smith, Say: Hi, Seconds: 2.5}", "{Say: Hi, Seconds: 0.1}", "{Say: {ID: Laps, Values: {Lap: 3, Track: {ID: Oval}}}}", "{If: [{Gold: 3}, {IsFriend: true}], Then: [{Say: Hi}], Else: [{Say: Ho}]}",
                                   "{Answers: [{If: {Gold: 20}, Once: ThisTalk, Say: Fix it., Reason: You need 20 coins.}], Seconds: 5}" })
             CheckIsKept(step);
     }
@@ -327,6 +327,12 @@ TEST_SUITE("DialogueStep") {
         CheckIsLeftOut("{ Say: { ID: Welcome, ID: Bye } }", "ID is in it twice");
         CheckIsLeftOut("{ Say: { ID: } }", "ID has no value");
         CheckIsLeftOut("{ Say: { ID: Welcome, Txt: Hi } }", "Txt isn't known in it. Did you mean Text?");
+        CheckIsLeftOut("{ Say: { ID: Laps, Values: { Lap: 3, Lap: 4 } } }", "Lap is in it twice");
+        CheckIsLeftOut("{ Say: { ID: Laps, Values: { Lap: !Not 3 } } }", "Lap needs quotes");
+        CheckIsLeftOut("{ Say: { ID: Laps, Values: { !Not Lap: 3 } } }", "Lap needs quotes");
+        CheckIsLeftOut("{ Say: { ID: Laps, Values: { Lap: } } }", "Lap has no value");
+        CheckIsLeftOut("{ Say: { ID: Laps, Values: { Track: { ID: Oval, Values: { Lap: 3, Lap: 4 } } } } }", "Lap is in it twice");
+        CheckIsLeftOut("{ Say: &say { ID: Laps, Values: { Track: *say } } }", "it stands in itself");
     }
 
     TEST_CASE("The line is that of the mistake, not that of the step") {

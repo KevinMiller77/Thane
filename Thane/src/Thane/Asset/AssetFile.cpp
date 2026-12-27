@@ -26,7 +26,7 @@ namespace Thane {
 
     Str( Data        );
 
-    LogStr( QuotesHint, ". A text with \": \" in it, one between { and } with a ? or [ in it, or one that begins with a sign such as { [ * or ', needs quotes around it" );
+    LogStr( QuotesHint, ". A text with \": \" in it, one between { and } with a ? [ or { in it, or one that begins with a sign such as { [ * or ', needs quotes around it" );
 
     namespace GitMergeMarkers {
         constexpr char Ours[]   = "<<<<<<< ";

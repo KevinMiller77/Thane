@@ -93,8 +93,9 @@ TEST_SUITE("Dialogue") {
     TEST_CASE("AssetManager writes the file again if variables are set in another order, and leaves it alone if only the words of a step are") {
         TempFolder folder;
         const std::filesystem::path path = folder / "assets/Smith.thebble";
-        const auto makeText = [](const std::string& step) { return s_Header + "  Parts:\n    Start:\n      - " + step + "\n"; };
-        const std::string byHand = makeText("{ Say: Hi, By: Smith, Set: { Gold: 1, Job: Done } }");
+        const auto makeText = [](const std::string& step) { return s_Header + "  Parts:\n    Start:\n      - " + step + "\n    Add: [{ Say: Ho }]\n"; };
+        const std::string byHand = makeText("{ Say: Hi, By: Smith, Set: { Gold: 1, Job: Done, Set: [1, 2] } }");
+        const ErrorLog log;
 
         const auto saveOver = [&](const std::string& step) {
             AssetTypes::RegisterEngineTypes();
@@ -108,9 +109,12 @@ TEST_SUITE("Dialogue") {
             return written;
         };
 
-        CHECK(saveOver("{ By: Smith, Say: Hi, Set: { Gold: 1, Job: Done } }") == byHand);
-        const std::string saved = saveOver("{ By: Smith, Say: Hi, Set: { Job: Done, Gold: 1 } }");
+        CHECK(saveOver("{ By: Smith, Say: Hi, Set: { Gold: 1, Job: Done, Set: [1, 2] } }") == byHand);
+        const std::string saved = saveOver("{ By: Smith, Say: Hi, Set: { Job: Done, Gold: 1, Set: [1, 2] } }");
         CHECK(saved.find("Job:") < saved.find("Gold:"));
+        for (const std::string& error : log.Errors)
+            CHECK(error.find("isn't a known variable") != std::string::npos);
+
         AssetManager::Open(folder / "missing", "raw");
     }
 

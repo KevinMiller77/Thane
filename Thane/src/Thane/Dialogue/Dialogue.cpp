@@ -24,7 +24,8 @@ namespace Thane {
         return m_Mistakes.DescribeSaveProblem();
     }
 
-    // Each variable is heard at once, so the order of Set and Add counts, and of the parts as a person reads them
+    // Each variable is heard at once, so the order of Set and Add counts, and of the parts as a person reads them.
+    // A part or a variable can have such a name too, and then there is a list behind it
     bool Dialogue::HasSameOrder(const YAML::Node& data, const YAML::Node& other) const {
         const auto isSame = [](const auto& entry, const auto& otherEntry) { return entry.first.Scalar() == otherEntry.first.Scalar(); };
 
@@ -36,7 +37,7 @@ namespace Thane {
         return std::all_of(data.begin(), data.end(), [&](const auto& entry) {
             const std::string word = entry.first.Scalar();
             const YAML::Node otherValue = other[word];
-            const bool hasOrder = word == Str::Set || word == Str::Add || word == Str::Parts;
+            const bool hasOrder = entry.second.IsMap() && (word == Str::Set || word == Str::Add || word == Str::Parts);
             const bool isInOrder = !hasOrder || std::equal(entry.second.begin(), entry.second.end(), otherValue.begin(), otherValue.end(), isSame);
             return isInOrder && HasSameOrder(entry.second, otherValue);
         });
