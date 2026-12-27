@@ -1,83 +1,33 @@
 #include "ScreenFocus.h"
 
 #include <algorithm>
-#include <cmath>
 #include <iterator>
 #include <optional>
 #include <string>
-#include <tuple>
 #include <utility>
 
 #include "Choice.h"
+#include "FocusWay.h"
 #include "Screen.h"
 #include "ScrollArea.h"
 
 namespace Thane {
-    static constexpr float s_AcrossCounts = 2.0f;
-    static constexpr float s_Touches = 0.01f;
+    static std::vector<AABB2D> GetBoxes(const std::vector<Widget*>& all) {
+        std::vector<AABB2D> boxes;
+        for (const Widget* widget : all)
+            boxes.push_back(widget->GetBox());
 
-    static float GetGap(float firstMin, float firstMax, float secondMin, float secondMax) {
-        return std::max({ secondMin - firstMax, firstMin - secondMax, 0.0f });
+        return boxes;
     }
 
-    // Between their edges, and then between their middles, because boxes beside each other can be equally close
-    static std::pair<float, float> GetDistance(const AABB2D& first, const AABB2D& second) {
-        const float gapX = GetGap(first.Min.X, first.Max.X, second.Min.X, second.Max.X);
-        const float gapY = GetGap(first.Min.Y, first.Max.Y, second.Min.Y, second.Max.Y);
-        const Vec2f middles = (second.Min + second.Max - first.Min - first.Max) * 0.5f;
+    static Widget* GetOne(const std::vector<Widget*>& all, std::optional<size_t> index) { return index ? all[*index] : nullptr; }
 
-        return { std::hypot(gapX, gapY), std::hypot(middles.X, middles.Y) };
+    static Widget* FindNearestThatWay(const AABB2D& from, Side side, const std::vector<Widget*>& all) {
+        return GetOne(all, FocusWay::FindNearestThatWay(from, side, GetBoxes(all)));
     }
 
-    struct SideSpan {
-        float Start;
-        float End;
-    };
-
-    static bool IsSideways(Side side) { return side == Side::Left || side == Side::Right; }
-
-    // Turned so that it always goes up in that direction
-    static SideSpan GetSpan(const AABB2D& box, Side side) {
-        const int axis = IsSideways(side) ? 0 : 1;
-        const bool isBackwards = side == Side::Left || side == Side::Bottom;
-        return isBackwards ? SideSpan { -box.Max[axis], -box.Min[axis] } : SideSpan { box.Min[axis], box.Max[axis] };
-    }
-
-    // Seen from the side, one is at least partly in front of the other. Two rows without a gap only touch
-    static bool IsStraightAhead(const AABB2D& from, const AABB2D& to, Side side) {
-        const Side across = IsSideways(side) ? Side::Top : Side::Right;
-        const SideSpan here = GetSpan(from, across), there = GetSpan(to, across);
-        return std::min(here.End, there.End) - std::max(here.Start, there.Start) > s_Touches;
-    }
-
-    // Beside the straight way counts more. Of those that overlap or touch, as cards in a hand do, the one that begins first. Nothing if it isn't in that direction
-    static std::optional<std::tuple<float, float, float>> GetDistanceThatWay(const AABB2D& from, const AABB2D& to, Side side) {
-        const SideSpan here = GetSpan(from, side), there = GetSpan(to, side);
-        const Side across = IsSideways(side) ? Side::Top : Side::Right;
-        const SideSpan hereAcross = GetSpan(from, across), thereAcross = GetSpan(to, across);
-
-        const float toMiddle = ((there.Start - here.Start) + (there.End - here.End)) * 0.5f;
-        const bool overlaps = there.Start < here.End - s_Touches;
-        if (toMiddle <= 0.0f || (overlaps && !IsStraightAhead(from, to, side)))
-            return std::nullopt;
-
-        const bool hasGap = there.Start > here.End + s_Touches;
-        const float gapAcross = GetGap(hereAcross.Start, hereAcross.End, thereAcross.Start, thereAcross.End);
-        const float betweenMiddles = std::abs(thereAcross.Start + thereAcross.End - hereAcross.Start - hereAcross.End) * 0.5f;
-
-        return std::tuple { std::max(there.Start - here.End, 0.0f) + gapAcross * s_AcrossCounts, hasGap ? 0.0f : there.Start - here.Start, betweenMiddles };
-    }
-
-    // As an area counts, with down as plus
-    static Vec2f GetWay(Side side) {
-        const float way = side == Side::Right || side == Side::Bottom ? 1.0f : -1.0f;
-        return IsSideways(side) ? Vec2f(way, 0.0f) : Vec2f(0.0f, way);
-    }
-
-    static AABB2D MoveBefore(const AABB2D& box, const AABB2D& all, Side side) {
-        const float distance = GetSpan(all, side).Start - GetSpan(box, side).End;
-        const float moved = side == Side::Left || side == Side::Bottom ? -distance : distance;
-        return box.GetMoved(IsSideways(side) ? Vec2f(moved, 0.0f) : Vec2f(0.0f, moved));
+    static Widget* FindStraightAhead(const AABB2D& from, Side side, const std::vector<Widget*>& all) {
+        return GetOne(all, FocusWay::FindStraightAhead(from, side, GetBoxes(all)));
     }
 
     bool ScreenFocus::CanHave(const Widget& widget) {
@@ -154,11 +104,7 @@ namespace Thane {
         return wanted != all.end() ? *wanted : all.front();
     }
 
-    Widget* ScreenFocus::FindNearest(const std::vector<Widget*>& all) const {
-        return *std::min_element(all.begin(), all.end(), [&](const Widget* first, const Widget* second) {
-            return GetDistance(m_LastBox, first->m_Box) < GetDistance(m_LastBox, second->m_Box);
-        });
-    }
+    Widget* ScreenFocus::FindNearest(const std::vector<Widget*>& all) const { return GetOne(all, FocusWay::FindNearest(m_LastBox, GetBoxes(all))); }
 
     // The one from SetNext, if it can have the focus right now
     Widget* ScreenFocus::FindNamed(Side side, const std::vector<Widget*>& all) const {
@@ -171,26 +117,6 @@ namespace Thane {
             m_Screen.ReportNoNext(*m_Focused, wanted->second, named);
 
         return std::find(all.begin(), all.end(), named) != all.end() ? named : nullptr;
-    }
-
-    Widget* ScreenFocus::FindNearestThatWay(const AABB2D& from, Side side, const std::vector<Widget*>& all) {
-        Widget* nearest = nullptr;
-        std::optional<std::tuple<float, float, float>> shortest;
-        for (Widget* widget : all) {
-            const auto distance = GetDistanceThatWay(from, widget->m_Box, side);
-            if (!distance || (shortest && *shortest <= *distance))
-                continue;
-
-            nearest = widget;
-            shortest = distance;
-        }
-
-        return nearest;
-    }
-
-    Widget* ScreenFocus::FindStraightAhead(const AABB2D& from, Side side, std::vector<Widget*> all) {
-        std::erase_if(all, [&](const Widget* widget) { return !IsStraightAhead(from, widget->m_Box, side); });
-        return FindNearestThatWay(from, side, all);
     }
 
     bool ScreenFocus::IsInside(const Widget& widget, const Widget& parent) {
@@ -215,11 +141,7 @@ namespace Thane {
                 continue;
 
             const std::vector<Widget*> inside = FindInside(*parent, all);
-            AABB2D box = m_Focused->m_Box;
-            for (const Widget* widget : inside)
-                box = box.GetUnion(widget->m_Box);
-
-            Widget* found = FindStraightAhead(MoveBefore(m_Focused->m_Box, box, side), side, inside);
+            Widget* found = FindStraightAhead(FocusWay::MoveBeforeAll(m_Focused->m_Box, side, GetBoxes(inside)), side, inside);
             if (found && found != m_Focused)
                 return found;
         }
@@ -283,11 +205,6 @@ namespace Thane {
     bool ScreenFocus::IsScrolledByKeys() const { return m_Focused && !m_ScrolledByKeys.empty() && m_ScrolledByKeys == ListScrolled(*m_Focused); }
     void ScreenFocus::NoteScrolledByKeys() { m_ScrolledByKeys = ListScrolled(*m_Focused); }
 
-    // Keys have scrolled on past the focus, and one leads back to it
-    static bool IsAheadOfView(const AABB2D& box, const AABB2D& view, Side side) {
-        return GetSpan(box, side).Start >= GetSpan(view, side).End;
-    }
-
     // In an area what is in it comes first, and it scrolls to its end before it is left or goes around, so also words at the end can be read. One that isn't straight ahead comes last, for the holes in a grid
     void ScreenFocus::GoThatWay(Side side) {
         const std::vector<Widget*> all = ListAll();
@@ -296,21 +213,21 @@ namespace Thane {
 
         const std::vector<Widget*> reachable = FindReachable(all);
         for (ScrollArea* area = FindAreaAround(*m_Focused); area; area = FindAreaAround(*area)) {
-            if (!area->ScrollsAlong(IsSideways(side) ? 0 : 1))
+            if (!area->ScrollsAlong(FocusWay::IsSideways(side) ? 0 : 1))
                 continue;
 
             const std::vector<Widget*> inside = FindInside(*area, reachable);
             Widget* ahead = FindStraightAhead(m_Focused->m_Box, side, inside);
             Widget* around = ahead ? nullptr : FindAtOtherEnd(side, FindInside(*area, all), area);
             Widget* next = ahead || around ? ahead : FindNearestThatWay(m_Focused->m_Box, side, inside);
-            if (next && !IsAheadOfView(m_Focused->m_Box, area->GetView(), side))
+            if (next && !FocusWay::IsPastView(m_Focused->m_Box, area->GetView(), side))
                 return Enter(next, all, side);
-            if (area->ScrollBy(GetWay(side) * area->WheelStep)) {
+            if (area->ScrollBy(FocusWay::GetScrollWay(side) * area->WheelStep)) {
                 NoteScrolledByKeys();
                 return;
             }
 
-            if (area->GoesAround && !IsSideways(side))
+            if (area->GoesAround && !FocusWay::IsSideways(side))
                 around = FindEndIn(*area, side == Side::Bottom, around);
             if (!m_Focused)
                 return;
@@ -322,7 +239,7 @@ namespace Thane {
             return Enter(ahead, all, side);
 
         Widget* around = FindAtOtherEnd(side, all);
-        ScrollArea* entered = around && !IsSideways(side) ? FindAreaAround(*around) : nullptr;
+        ScrollArea* entered = around && !FocusWay::IsSideways(side) ? FindAreaAround(*around) : nullptr;
         if (entered && !IsInside(*m_Focused, *entered))
             around = FindEndIn(*entered, side == Side::Bottom, around);
         if (m_Focused)
@@ -552,12 +469,12 @@ namespace Thane {
 
     // The widget is asked first, because a slider changes by it. While the key that led to it is still held it doesn't, or the volume would jump
     void ScreenFocus::Move(Side side) {
-        const bool wouldChange = m_Focused && IsSideways(side) && m_Focused->ChangesSideways();
+        const bool wouldChange = m_Focused && FocusWay::IsSideways(side) && m_Focused->ChangesSideways();
         if (!ShowsAlready(!wouldChange))
             return;
 
         Widget& widget = *m_Focused;
-        const bool isChanged = IsSideways(side) && widget.IsUsable() && widget.ChangesSideways();
+        const bool isChanged = FocusWay::IsSideways(side) && widget.IsUsable() && widget.ChangesSideways();
         if (isChanged && widget.m_Next.contains(side))
             m_Screen.ReportUnusedNext(widget, widget.m_Next.at(side));
         if (isChanged && m_CameBy == side)
