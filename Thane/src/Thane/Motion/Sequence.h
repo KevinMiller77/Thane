@@ -14,7 +14,9 @@
 
 namespace Thane {
     class Entity;
+    class SequenceStep;
     class SequenceTask;
+    class TogetherStep;
 
     struct SequenceOptions {
         bool UsesAppTime = false;
@@ -40,6 +42,8 @@ namespace Thane {
         Sequence& Animate(const std::function<void(float)>& function, const AnimateOptions& options);
         Sequence& ChangeSpeed(float speed, const SpeedOptions& options = {});
 
+        Sequence& Together(const std::function<void(Sequence&)>& addSteps);
+
         int GetStep() const;
 
     THANE_INTERNAL:
@@ -52,11 +56,13 @@ namespace Thane {
         Sequence& AddChange(const char* step, bool usesAppTime, const std::function<Ref<ValueChange>()>& make);
 
         bool CanAdd(const char* step) const;
+        void AddStep(const Ref<SequenceStep>& step);
         void RunAsOwner(const std::function<void()>& run) const;
 
         template<typename Signature>
         OwnedFunction<Signature> Own(const std::function<Signature>& function, const char* step) const;
 
         Ref<SequenceTask> m_Sequence;
+        Ref<TogetherStep> m_Group;
     };
 }

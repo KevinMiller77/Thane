@@ -1,5 +1,6 @@
 #include "SequenceStep.h"
 
+#include <algorithm>
 #include <utility>
 
 #include <Utils/Logging.h>
@@ -106,5 +107,87 @@ namespace Thane {
     void ChangeSpeedStep::Begin(bool isFrameOver) {
         m_Change.Stop();
         m_Change = m_Speeds.Add(m_Speed, m_Options, m_Owner);
+    }
+
+    bool TogetherStep::HasLostFunction() const {
+        return std::any_of(m_Members.begin(), m_Members.end(), [](const Member& member) { return !member.IsDone() && member.Step->HasLostFunction(); });
+    }
+
+    // A member can stop the sequence, and then the others don't come any more. It can also add one, so nothing here holds on to the list
+    void TogetherStep::RunMembers(const std::function<void(size_t member)>& run) {
+        const bool wasRunning = std::exchange(m_IsRunningMembers, true);
+        for (size_t i = 0; i < m_Members.size() && m_Sequence.IsRunning(); i++)
+            run(i);
+
+        m_IsRunningMembers = wasRunning;
+    }
+
+    void TogetherStep::Begin(bool isFrameOver) {
+        m_HasBegun = true;
+        for (Member& member : m_Members)
+            member.HasBegun = false;
+
+        RunMembers([&](size_t i) {
+            const Ref<SequenceStep> step = m_Members[i].Step;
+            if (!std::exchange(m_Members[i].HasBegun, true))
+                step->Begin(isFrameOver);
+        });
+    }
+
+    // One that was added meanwhile begins now
+    void TogetherStep::Advance(double seconds, bool isFrameOver) {
+        RunMembers([&](size_t i) {
+            const Ref<SequenceStep> step = m_Members[i].Step;
+            if (!std::exchange(m_Members[i].HasBegun, true))
+                step->Begin(isFrameOver);
+            else if (!step->IsDone())
+                step->Advance(seconds, isFrameOver);
+        });
+    }
+
+    void TogetherStep::FinishNow(bool hasBegun) {
+        m_HasBegun = true;
+        for (Member& member : m_Members)
+            member.HasBegun = member.HasBegun && hasBegun;
+
+        RunMembers([&](size_t i) {
+            const Ref<SequenceStep> step = m_Members[i].Step;
+            const bool isDone = m_Members[i].IsDone();
+            const bool memberHasBegun = std::exchange(m_Members[i].HasBegun, true);
+            if (!isDone)
+                step->FinishNow(memberHasBegun);
+        });
+    }
+
+    void TogetherStep::Stop() {
+        for (const Member& member : m_Members)
+            member.Step->Stop();
+    }
+
+    // The members go too, because a function of one can have captured the group itself
+    void TogetherStep::LetGo() {
+        for (const Member& member : std::exchange(m_Members, {}))
+            member.Step->LetGo();
+    }
+
+    bool TogetherStep::IsDone() const {
+        return std::all_of(m_Members.begin(), m_Members.end(), [](const Member& member) { return member.IsDone(); });
+    }
+
+    double TogetherStep::GetSecondsLeft() const {
+        double longest = 0.0;
+        for (const Member& member : m_Members)
+            longest = std::max(longest, member.IsDone() ? 0.0 : member.Step->GetSecondsLeft());
+
+        return longest;
+    }
+
+    double TogetherStep::GetSecondsUntilDue() const {
+        double next = Unknown;
+        for (const Member& member : m_Members)
+            if (!member.IsDone())
+                next = std::min(next, member.HasBegun ? member.Step->GetSecondsUntilDue() : 0.0);
+
+        return next;
     }
 }

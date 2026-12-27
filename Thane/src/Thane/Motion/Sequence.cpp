@@ -22,8 +22,21 @@ namespace Thane {
     bool Sequence::CanAdd(const char* step) const {
         if (m_Sequence && !m_Sequence->IsRunning())
             LOG_ERR("[Motion] %s is added to a sequence that is over, so it never comes. Start a new one\n", step);
+        if (!m_Sequence || !m_Sequence->IsRunning())
+            return false;
 
-        return m_Sequence && m_Sequence->IsRunning();
+        const bool isTooLate = m_Group && m_Group->IsOver();
+        if (isTooLate)
+            LOG_ERR("[Motion] %s is added to a Together that is over, so it never comes. Add it to the sequence\n", step);
+
+        return !isTooLate;
+    }
+
+    void Sequence::AddStep(const Ref<SequenceStep>& step) {
+        if (m_Group)
+            m_Group->Add(step);
+        else
+            m_Sequence->Add(step);
     }
 
     // As with After, a function given to the sequence of a script belongs to that script, whoever calls
@@ -53,7 +66,7 @@ namespace Thane {
             return *this;
 
         if (const OwnedFunction<void()> owned = Own(function, DoStep::Name))
-            m_Sequence->Add(CreateRef<DoStep>(owned));
+            AddStep(CreateRef<DoStep>(owned));
 
         return *this;
     }
@@ -72,7 +85,7 @@ namespace Thane {
 
         if (seconds > 0.0f)
             m_Sequence->WarnIfItNeverEnds(WaitStep::Name);
-        m_Sequence->Add(CreateRef<WaitStep>(std::max(seconds, 0.0f)));
+        AddStep(CreateRef<WaitStep>(std::max(seconds, 0.0f)));
         return *this;
     }
 
@@ -81,14 +94,14 @@ namespace Thane {
             return *this;
 
         if (const OwnedFunction<bool()> owned = Own(isTrue, UntilStep::Name))
-            m_Sequence->Add(CreateRef<UntilStep>(owned));
+            AddStep(CreateRef<UntilStep>(owned));
 
         return *this;
     }
 
     Sequence& Sequence::AddUntilEvent(const ListenTo& listen) {
         if (CanAdd(UntilEventStep::Name))
-            m_Sequence->Add(CreateRef<UntilEventStep>(listen));
+            AddStep(CreateRef<UntilEventStep>(listen));
 
         return *this;
     }
@@ -108,7 +121,7 @@ namespace Thane {
 
         if (change->GetSecondsLeft() > 0.0f)
             m_Sequence->WarnIfItNeverEnds(step);
-        m_Sequence->Add(CreateRef<ChangeStep>(step, change));
+        AddStep(CreateRef<ChangeStep>(step, change));
 
         return *this;
     }
@@ -127,6 +140,24 @@ namespace Thane {
         });
     }
 
+    // Called at once, and what it adds runs at the same time when its turn comes
+    Sequence& Sequence::Together(const std::function<void(Sequence&)>& addSteps) {
+        if (!CanAdd(TogetherStep::Name))
+            return *this;
+
+        if (!addSteps) {
+            LOG_ERR("[Motion] Together is given no function that adds steps, so the sequence goes on without it\n");
+            return *this;
+        }
+
+        Sequence group = *this;
+        group.m_Group = CreateRef<TogetherStep>(*m_Sequence);
+        addSteps(group);
+        AddStep(group.m_Group);
+
+        return *this;
+    }
+
     Sequence& Sequence::ChangeSpeed(float speed, const SpeedOptions& options) {
         if (!CanAdd(ChangeSpeedStep::Name))
             return *this;
@@ -139,7 +170,7 @@ namespace Thane {
 
         if (speed == 0.0f && !options.Seconds)
             m_Sequence->NoteThatTimeStops();
-        m_Sequence->Add(CreateRef<ChangeSpeedStep>(speed, options, *owner.SceneSpeeds, owner.Script));
+        AddStep(CreateRef<ChangeSpeedStep>(speed, options, *owner.SceneSpeeds, owner.Script));
 
         return *this;
     }

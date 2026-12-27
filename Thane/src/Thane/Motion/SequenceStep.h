@@ -3,6 +3,7 @@
 #include <functional>
 #include <limits>
 #include <string>
+#include <vector>
 
 #include <Events/Listener.h>
 #include <Scene/OwnedFunction.h>
@@ -164,5 +165,44 @@ namespace Thane {
         Ref<ScriptOwner> m_Owner;
 
         TimeHandle m_Change;
+    };
+
+    class TogetherStep : public SequenceStep {
+    public:
+        static constexpr char Name[] = "Together";
+
+        explicit TogetherStep(const TimedTask& sequence) : m_Sequence(sequence) {}
+
+        void Add(const Ref<SequenceStep>& step) { m_Members.push_back({ step }); }
+        bool IsOver() const { return m_HasBegun && !m_IsRunningMembers && IsDone(); }
+
+        const char* GetName() const override { return Name; }
+        bool HasLostFunction() const override;
+
+        void Begin(bool isFrameOver) override;
+        void Advance(double seconds, bool isFrameOver) override;
+        void FinishNow(bool hasBegun) override;
+        void Stop() override;
+        void LetGo() override;
+
+        bool IsDone() const override;
+        double GetSecondsLeft() const override;
+        double GetSecondsUntilDue() const override;
+
+    private:
+        struct Member {
+            Ref<SequenceStep> Step;
+            bool HasBegun = false;
+
+            bool IsDone() const { return HasBegun && Step->IsDone(); }
+        };
+
+        void RunMembers(const std::function<void(size_t member)>& run);
+
+        const TimedTask& m_Sequence;
+        std::vector<Member> m_Members;
+
+        bool m_HasBegun = false;
+        bool m_IsRunningMembers = false;
     };
 }
