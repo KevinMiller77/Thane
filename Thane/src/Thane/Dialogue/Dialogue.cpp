@@ -16,6 +16,7 @@ namespace Thane {
     LogStr( NoData,  "the Data of a dialogue must be a map with Parts in it" );
     LogStr( NoParts, "Parts must be a map from names to their steps" );
     LogStr( NoSteps, " needs a list of steps, each with a - in front of it" );
+    LogStr( NoStart, "there is no part Start, and a dialogue begins with it" );
 
     std::string Dialogue::FindSaveProblem() const {
         return m_Mistakes.DescribeSaveProblem();
@@ -62,7 +63,11 @@ namespace Thane {
 
     // One that isn't a list doesn't hide another one with the same name below it
     void Dialogue::LoadParts(const YAML::Node& parts) {
-        DialogueChecker checker;
+        std::vector<std::string> names;
+        for (const auto& entry : parts)
+            names.push_back(ReadText(entry.first));
+
+        DialogueChecker checker(names);
         std::map<std::string, int> linesByName;
         for (const auto& entry : parts) {
             const std::string name = ReadText(entry.first);
@@ -85,19 +90,22 @@ namespace Thane {
 
         for (const FileMistake& mistake : checker.GetMistakes())
             m_Mistakes.Log(mistake);
+        for (const FileMistake& mistake : checker.GetWrongNames())
+            m_Mistakes.LogButKeep(mistake);
     }
 
     bool Dialogue::Deserialize(const YAML::Node& data, uint32_t version) {
-        if (IsMissing(data))
-            return true;
-        if (!data.IsMap())
+        if (!IsMissing(data) && !data.IsMap())
             throw YAML::RepresentationException(data.Mark(), LogStr::NoData);
 
         const YAML::Node parts = FindFirstWithValue(data, Str::Parts);
         if (!IsMissing(parts) && !parts.IsMap())
             throw YAML::RepresentationException(parts.Mark(), LogStr::NoParts);
 
-        m_Mistakes.LogWrongKeys(data, { Str::Notes, Str::Parts });
+        const bool isMisspelled = m_Mistakes.LogWrongKeys(data, { Str::Notes, Str::Parts }) && IsMissing(parts);
+        const bool hasStart = std::any_of(parts.begin(), parts.end(), [](const auto& entry) { return ReadText(entry.first) == Str::Start; });
+        if (!hasStart && !isMisspelled)
+            m_Mistakes.LogButKeep({ GetLineInFile(IsMissing(parts) ? data : parts), LogStr::NoStart });
 
         LoadNotes(data);
         LoadParts(parts);

@@ -1,18 +1,37 @@
 #pragma once
 
+#include <map>
+#include <string>
 #include <vector>
 
 #include <Asset/FileMistakes.h>
 #include <Dialogue/DialogueStep.h>
+#include <Utils/GUID.h>
 
 namespace Thane {
     class DialogueChecker {
     public:
+        explicit DialogueChecker(const std::vector<std::string>& partNames) : m_PartNames(partNames) {}
+
         void LeaveOutMistakes(std::vector<DialogueStep>& steps);
 
         const std::vector<FileMistake>& GetMistakes() const { return m_Mistakes; }
+        const std::vector<FileMistake>& GetWrongNames() const { return m_WrongNames; }
 
     private:
+        struct OtherDialogue {
+            std::string Path;
+            std::vector<std::string> PartNames;
+        };
+
+        void CheckNames(const StepOrAnswer& checked);
+        void CheckTarget(const DialogueTarget& target, int line);
+        const OtherDialogue* FindOther(const GUID& id);
+
+        std::vector<std::string> m_PartNames;
+        std::map<GUID, OtherDialogue> m_OthersByID;
+
         std::vector<FileMistake> m_Mistakes;
+        std::vector<FileMistake> m_WrongNames;
     };
 }

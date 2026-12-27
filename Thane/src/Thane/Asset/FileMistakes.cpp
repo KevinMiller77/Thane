@@ -34,11 +34,18 @@ namespace Thane {
     }
 
     void FileMistakes::Log(const FileMistake& mistake) {
-        const std::string described = m_Owner.GetFilePath().u8string() + LogStr::OnLine + std::to_string(mistake.Line) + ": " + mistake.Problem;
-        LOG_ERR("[Asset] %s\n", described.c_str());
-
+        LogButKeep(mistake);
         if (m_First.empty())
-            m_First = described;
+            m_First = Describe(mistake);
+    }
+
+    // Nothing was left out, such as with a name that nobody has, so the file can still be saved
+    void FileMistakes::LogButKeep(const FileMistake& mistake) {
+        LOG_ERR("[Asset] %s\n", Describe(mistake).c_str());
+    }
+
+    std::string FileMistakes::Describe(const FileMistake& mistake) const {
+        return m_Owner.GetFilePath().u8string() + LogStr::OnLine + std::to_string(mistake.Line) + ": " + mistake.Problem;
     }
 
     void FileMistakes::LogNoID(const YAML::Node& where) {

@@ -111,6 +111,62 @@ TEST_SUITE("Dialogue") {
         CheckOnly(LoadedDialogue("  Parts: { Start: [], ~: [] }\n").Log, "line 7: an ID is a word");
     }
 
+    TEST_CASE("A part that isn't there is an error, and the file can still be saved") {
+        const LoadedDialogue file("  Parts:\n    Start:\n      - { Say: Hi, Go: Shpo }\n    Shop: []\n");
+        CheckOnly(file.Log, "line 9: there is no part Shpo, so the talk ends there. Did you mean Shop?");
+        CHECK(file.Loaded->GetParts()[0].Steps[0].Go->Part == "Shpo");
+        CHECK(AssetFile::Save(*file.Loaded, file.Folder / "Copy.thebble"));
+
+        CheckOnly(LoadedDialogue("  Parts: { Shop: [] }\n").Log, "line 7: there is no part Start, and a dialogue begins with it");
+        CheckOnly(LoadedDialogue("").Log, "there is no part Start");
+        CheckOnly(LoadedDialogue("  Prats: { Start: [] }\n").Log, "Prats isn't known in a Dialogue. Did you mean Parts?");
+    }
+
+    TEST_CASE("Parts of another dialogue are checked too, also if both visit each other") {
+        TempFolder folder;
+        AssetTypes::RegisterEngineTypes();
+        const std::string chatID = "7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23", missingID = "11111111-3b54-4a86-9e0d-5c1b8a7f6e23";
+        const std::string visit = "  Parts:\n    Start:\n      - Visit: { Dialogue: ";
+        REQUIRE(SaveFile(folder / "assets/Smith.thebble", s_Header + visit + chatID + ", Part: Bye }\n      - Visit: { Dialogue: " + chatID + ", Part: By }\n      - Go: { Dialogue: " + missingID + ", Part: Bye }\n"));
+        REQUIRE(SaveFile(folder / "assets/Chat.thebble", "Thebble: 1\nType: Dialogue\nId: " + chatID + "\nTypeVersion: 1\nCodeName: Chat\nData:\n" + visit + "2b81d0c4-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Start }\n    Bye: []\n"));
+        REQUIRE(AssetManager::Open(folder.Path(), "raw"));
+
+        const ErrorLog log;
+        CHECK(AssetManager::Load<Dialogue>("Smith")->GetParts().size() == 1);
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("line 10: there is no part By in the dialogue Chat.thebble, so the talk ends there. Did you mean Bye?") != std::string::npos);
+        CHECK(log.Errors[1].find("line 11: there is no dialogue with the ID " + missingID) != std::string::npos);
+
+        CHECK(AssetManager::Load<Dialogue>("Chat")->GetParts().size() == 2);
+        CHECK(log.Errors.size() == 2);
+        AssetManager::Open(folder / "missing", "raw");
+    }
+
+    TEST_CASE("A broken dialogue has its own errors, and what goes there gets none. Another type of asset is no dialogue") {
+        const std::string otherID = "7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23";
+        const auto findErrors = [&](const std::string& type, const std::string& data) {
+            TempFolder folder;
+            AssetTypes::RegisterEngineTypes();
+            REQUIRE(SaveFile(folder / "assets/Smith.thebble", s_Header + "  Parts:\n    Start:\n      - Go: { Dialogue: " + otherID + ", Part: Bye }\n"));
+            REQUIRE(SaveFile(folder / "assets/Other.thebble", "Thebble: 1\nType: " + type + "\nId: " + otherID + "\nTypeVersion: 1\nCodeName: Other\nData:\n" + data));
+            REQUIRE(AssetManager::Open(folder.Path(), "raw"));
+
+            const ErrorLog log;
+            REQUIRE(AssetManager::Load<Dialogue>("Smith"));
+            const std::vector<std::string> errors = log.Errors;
+            AssetManager::Open(folder / "missing", "raw");
+            return errors;
+        };
+
+        CHECK(findErrors("Dialogue", "  Parts: { Bye: [] }\n").empty());
+        CHECK(findErrors("Dialogue", "  Parts: [Bye]\n").empty());
+        CHECK(findErrors("Dialogue", "  [Bye]\n").empty());
+
+        const std::vector<std::string> errors = findErrors("TextTable", "  Parts: { Bye: [] }\n");
+        REQUIRE(errors.size() == 1);
+        CHECK(errors[0].find("there is no dialogue with the ID " + otherID) != std::string::npos);
+    }
+
     TEST_CASE("Without parts that can be read there is no dialogue") {
         for (const char* data : { "  [a]\n", "  Parts: [a]\n", "  Parts:\n    Start:\n      - { Say: Wolves again: two of them }\n", "  Parts:\n    Start:\n      - { Say: Who are you? }\n" }) {
             CAPTURE(data);

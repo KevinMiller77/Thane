@@ -11,8 +11,9 @@
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_StepWords = { Str::By, Str::Say, Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::Notes };
+    static const std::vector<std::string> s_StepWords = { Str::By, Str::Say, Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::Go, Str::Visit, Str::End, Str::Notes };
     static const std::vector<std::string> s_TextWords = { Str::ID, Str::Text, Str::Values };
+    static const std::vector<std::string> s_TargetWords = { Str::Dialogue, Str::Part };
 
     LogStr( NoMap,       "it isn't a map such as { Say: Hello }" );
     LogStr( UnknownWord, " isn't known in it" );
@@ -23,6 +24,8 @@ namespace Thane {
     LogStr( NoWord,      " needs a word" );
     LogStr( TrueOrFalse, " is true or false" );
     LogStr( NoEffects,   " needs names and values, such as { Gold: 20 }" );
+    LogStr( WrongTarget, " needs the name of a part, or { Dialogue: <its ID>, Part: Shop }" );
+    LogStr( NotFalse,    "End can't be false. Leave it out" );
     LogStr( WrongNotes,  "Notes are a map of words, such as { Mood: Angry }" );
 
     static YAML::RepresentationException MakeMistake(const YAML::Node& where, const std::string& problem) {
@@ -55,6 +58,14 @@ namespace Thane {
             throw MakeMistake(saved, word + LogStr::NoWord);
 
         return text;
+    }
+
+    static bool ReadBool(const YAML::Node& saved, const std::string& word) {
+        bool isTrue = false;
+        if (!saved.IsScalar() || !YAML::convert<bool>::decode(saved, isTrue))
+            throw MakeMistake(saved, word + LogStr::TrueOrFalse);
+
+        return isTrue;
     }
 
     // For YAML, {Gold} without quotes is a map in which Gold has no value
@@ -102,12 +113,22 @@ namespace Thane {
                 message.Values.Set(value.Name, value.Value);
         }
 
-        const YAML::Node waits = saved[Str::Waits];
-        const bool isTrueOrFalse = waits && waits.IsScalar() && YAML::convert<bool>::decode(waits, message.Waits);
-        if (waits && !isTrueOrFalse)
-            throw MakeMistake(waits, std::string(Str::Waits) + LogStr::TrueOrFalse);
+        if (saved[Str::Waits])
+            message.Waits = ReadBool(saved[Str::Waits], Str::Waits);
 
         return message;
+    }
+
+    static DialogueTarget ReadTarget(const YAML::Node& saved, const std::string& word) {
+        if (!saved.IsMap())
+            return { GUID(), ReadWord(saved, word) };
+
+        CheckWords(saved, s_TargetWords);
+        const DialogueTarget target { GUID::FromString(ReadText(saved[Str::Dialogue])), ReadText(saved[Str::Part]) };
+        if (!target.Dialogue.IsValid() || target.Part.empty())
+            throw MakeMistake(saved, word + LogStr::WrongTarget);
+
+        return target;
     }
 
     std::map<std::string, std::string> ReadNotes(const YAML::Node& saved) {
@@ -136,6 +157,10 @@ namespace Thane {
             read.Add = ReadEffects(saved[Str::Add], Str::Add);
         if (saved[Str::Send])
             read.Send = ReadMessage(saved);
+        if (saved[Str::Go])
+            read.Go = ReadTarget(saved[Str::Go], Str::Go);
+        if (saved[Str::Visit])
+            read.Visit = ReadTarget(saved[Str::Visit], Str::Visit);
         if (saved[Str::Notes])
             read.Notes = ReadNotes(saved[Str::Notes]);
     }
@@ -148,6 +173,10 @@ namespace Thane {
             step.By = ReadWord(saved[Str::By], Str::By);
         if (saved[Str::Say])
             step.Say = ReadSpokenWords(saved[Str::Say], Str::Say);
+
+        step.Ends = saved[Str::End] && ReadBool(saved[Str::End], Str::End);
+        if (saved[Str::End] && !step.Ends)
+            throw MakeMistake(saved[Str::End], LogStr::NotFalse);
     }
 
     // One that can't be read keeps its mistake, so that DialogueChecker finds all of them in their order

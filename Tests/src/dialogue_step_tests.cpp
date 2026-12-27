@@ -15,12 +15,14 @@ namespace {
     struct ReadList {
         std::vector<DialogueStep> Steps;
         std::vector<FileMistake> Mistakes;
+        std::vector<FileMistake> WrongNames;
 
         explicit ReadList(const std::string& text) {
-            DialogueChecker checker;
+            DialogueChecker checker({ "Start", "Shop" });
             Steps = ReadSteps(YAML::Load(text));
             checker.LeaveOutMistakes(Steps);
             Mistakes = checker.GetMistakes();
+            WrongNames = checker.GetWrongNames();
         }
     };
 
@@ -95,17 +97,40 @@ TEST_SUITE("DialogueStep") {
         CHECK_FALSE(read.Steps[1].Send->Waits);
     }
 
+    TEST_CASE("The talk goes to another part, comes back, or ends") {
+        const ReadList read("- { Say: Hi, Go: Shop }\n- Visit: { Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat }\n- End: true\n");
+        CHECK(read.Mistakes.empty());
+        REQUIRE(read.Steps.size() == 3);
+        CHECK(read.Steps[0].Go->Part == "Shop");
+        CHECK_FALSE(read.Steps[0].Go->Dialogue.IsValid());
+        CHECK_FALSE(read.Steps[0].Ends);
+        CHECK(read.Steps[1].Visit->Part == "Chat");
+        CHECK(read.Steps[1].Visit->Dialogue.ToString() == "7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23");
+        CHECK(read.Steps[2].Ends);
+    }
+
+    TEST_CASE("A part that isn't there has its own line, and leaves nothing out") {
+        const ReadList read("- Say: Hi\n  Go: Shpo\n- Set: { A: 1 }\n  Visit: Strat\n");
+        CHECK(read.Mistakes.empty());
+        CHECK(read.Steps.size() == 2);
+        REQUIRE(read.WrongNames.size() == 2);
+        CHECK(read.WrongNames[0].Line == 2);
+        CHECK(read.WrongNames[0].Problem == "there is no part Shpo, so the talk ends there. Did you mean Shop?");
+        CHECK(read.WrongNames[1].Line == 4);
+    }
+
     TEST_CASE("It is saved as it was written") {
         for (const char* step : { "{By: Smith, Say: Come in., Notes: {Code: 007, Mood: Angry}}","{Say: {ID: Welcome, Text: Come in.}}", "{Say: \"\"}", "{Say: \"~\"}", "{Say: \"!Go\"}", "{Say: \"{Gold}: a, b\"}", "{By: \"Null\", Say: Hi}",
                                   "{Say: \"Team #1\"}", "{Say: \"[a\"}", "{Say: \"One\\nTwo: 2\"}", "{Say: \"Who?\"}",
-                                  "{Set: {PitStop: true, Job: Done, Code: !<tag:yaml.org,2002:str> 12, Lap: 2.0, Place: [1, 2]}}", "{Say: Hi, Add: {Gold: -20}}", "{Send: OpenShop, Values: {Page: 2}, Waits: true}" })
+                                  "{Set: {PitStop: true, Job: Done, Code: !<tag:yaml.org,2002:str> 12, Lap: 2.0, Place: [1, 2]}}", "{Say: Hi, Add: {Gold: -20}}", "{Send: OpenShop, Values: {Page: 2}, Waits: true}",
+                                  "{Say: Hi, Go: Shop}", "{Visit: {Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat}}", "{End: true}" })
             CheckIsKept(step);
     }
 
     TEST_CASE("One with a mistake is left out as a whole, and the others are kept") {
         CheckIsLeftOut("Hello", "it isn't a map such as { Say: Hello }");
         CheckIsLeftOut("!Not { Say: Hi }", "it isn't a map such as { Say: Hello }");
-        CheckIsLeftOut("{}", "it does nothing. It needs a word such as Say, Set or Send");
+        CheckIsLeftOut("{}", "it does nothing. It needs a word such as Say, Set or Go");
         CheckIsLeftOut("{ Notes: { Mood: Angry } }", "it does nothing");
         CheckIsLeftOut("{ By: Smith, Set: { A: 1 } }", "By needs Say");
         CheckIsLeftOut("{ say: Hi }", "say isn't known in it. Did you mean Say?");
@@ -131,6 +156,16 @@ TEST_SUITE("DialogueStep") {
         CheckIsLeftOut("{ Set: { A: 1 }, Values: { Page: 2 } }", "Values needs Send");
         CheckIsLeftOut("{ Set: { A: 1 }, Waits: true }", "Waits needs Send");
         CheckIsLeftOut("{ Send: A, Waits: maybe }", "Waits is true or false");
+    }
+
+    TEST_CASE("A way with a mistake leaves its step out") {
+        CheckIsLeftOut("{ Go: [a] }", "Go needs a word");
+        CheckIsLeftOut("{ Go: { Dialogue: Smith, Part: Shop } }", "Go needs the name of a part, or { Dialogue: <its ID>, Part: Shop }");
+        CheckIsLeftOut("{ Visit: { Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23 } }", "Visit needs the name of a part");
+        CheckIsLeftOut("{ Go: Start, Visit: Start }", "nothing comes back from Go");
+        CheckIsLeftOut("{ Say: Bye, End: true }", "End needs a step of its own");
+        CheckIsLeftOut("{ End: false }", "End can't be false");
+        CheckIsLeftOut("{ End: maybe }", "End is true or false");
     }
 
     TEST_CASE("A mistake inside the words of a text is found too") {

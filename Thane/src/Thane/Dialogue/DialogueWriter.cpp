@@ -13,6 +13,17 @@ namespace Thane {
         return saved;
     }
 
+    static YAML::Node WriteTarget(const DialogueTarget& target) {
+        if (!target.Dialogue.IsValid())
+            return YAML::Node(target.Part);
+
+        YAML::Node saved(YAML::NodeType::Map);
+        saved[Str::Dialogue] = target.Dialogue.ToString();
+        saved[Str::Part] = target.Part;
+
+        return saved;
+    }
+
     static void WriteShared(YAML::Node& saved, const StepOrAnswer& written) {
         if (!written.Set.empty())
             saved[Str::Set] = WriteEffects(written.Set);
@@ -26,6 +37,11 @@ namespace Thane {
             if (written.Send->Waits)
                 saved[Str::Waits] = true;
         }
+
+        if (written.Go)
+            saved[Str::Go] = WriteTarget(*written.Go);
+        if (written.Visit)
+            saved[Str::Visit] = WriteTarget(*written.Visit);
 
         if (!written.Notes.empty())
             saved[Str::Notes] = written.Notes;
@@ -46,6 +62,8 @@ namespace Thane {
             saved[Str::Say] = WriteWords(*step.Say);
 
         WriteShared(saved, step);
+        if (step.Ends)
+            saved[Str::End] = true;
 
         return saved;
     }

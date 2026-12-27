@@ -8,6 +8,7 @@
 #include <Asset/FileMistakes.h>
 #include <Storage/Variables.h>
 #include <Text/Text.h>
+#include <Utils/GUID.h>
 
 namespace Thane {
     struct UsedWord {
@@ -29,6 +30,11 @@ namespace Thane {
         bool Waits = false;
     };
 
+    struct DialogueTarget {
+        GUID Dialogue;
+        std::string Part;
+    };
+
     struct StepOrAnswer {
         int Line = 0;
         std::vector<UsedWord> UsedWords;
@@ -37,6 +43,8 @@ namespace Thane {
         std::vector<VariableEffect> Set;
         std::vector<VariableEffect> Add;
         std::optional<DialogueMessage> Send;
+        std::optional<DialogueTarget> Go;
+        std::optional<DialogueTarget> Visit;
 
         std::map<std::string, std::string> Notes;
     };
@@ -44,5 +52,7 @@ namespace Thane {
     struct DialogueStep : StepOrAnswer {
         std::string By;
         std::optional<Text> Say;
+
+        bool Ends = false;
     };
 }
