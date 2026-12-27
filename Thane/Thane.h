@@ -84,6 +84,7 @@
 #include <Graphics/Framebuffer.h>
 #include <Graphics/Font.h>
 
+#include <Motion/Ease.h>
 #include <Motion/Path.h>
 #include <Motion/PathComponent.h>
 #include <Motion/SpeedChanges.h>
