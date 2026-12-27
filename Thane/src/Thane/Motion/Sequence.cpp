@@ -39,18 +39,28 @@ namespace Thane {
             m_Sequence->Add(step);
     }
 
+    // Also when somebody else has called it
+    bool Sequence::IsGivenByItsScript() const {
+        const std::optional<ScriptOwners>& ofSequence = m_Sequence->GetSequenceOwner().OfFunctions;
+        return ofSequence && RunningScript::GetOwners().HasAllOf(*ofSequence);
+    }
+
+    // A script in its constructor or destructor owns nothing, so nobody would notice when it is gone
+    bool Sequence::IsGivenByUnreadyScript() const {
+        return !IsGivenByItsScript() && !RunningScript::FindUnreadyScript().empty();
+    }
+
     // As with After, what the script of the sequence gives belongs to that script, whoever has called it. What another one adds belongs to both
     void Sequence::RunAsOwner(const std::function<void()>& run) const {
         const std::optional<ScriptOwners>& ofSequence = m_Sequence->GetSequenceOwner().OfFunctions;
-        if (!ofSequence) {
+        if (!ofSequence || IsGivenByUnreadyScript()) {
             run();
             return;
         }
 
         ScriptOwners owners = *ofSequence;
-        const ScriptOwners running = RunningScript::GetOwners();
-        if (!running.HasAllOf(*ofSequence))
-            owners.AddAll(running);
+        if (!IsGivenByItsScript())
+            owners.AddAll(RunningScript::GetOwners());
 
         const RunningScript asOwner(owners);
         run();
@@ -58,6 +68,9 @@ namespace Thane {
 
     template<typename Signature>
     OwnedFunction<Signature> Sequence::Own(const std::function<Signature>& function, const char* step) const {
+        if (IsGivenByUnreadyScript() && RunningScript::RefuseUnreadyScript())
+            return {};
+
         OwnedFunction<Signature> owned;
         RunAsOwner([&] { owned = function; });
         if (!owned)

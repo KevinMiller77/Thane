@@ -58,6 +58,8 @@ namespace Thane {
 
         bool CanAdd(const char* step) const;
         void AddStep(const Ref<SequenceStep>& step);
+        bool IsGivenByItsScript() const;
+        bool IsGivenByUnreadyScript() const;
         void RunAsOwner(const std::function<void()>& run) const;
 
         template<typename Signature>

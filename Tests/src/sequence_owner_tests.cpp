@@ -70,6 +70,13 @@ namespace {
         TooEarly() { StartSequence().Do(Note('x')).Wait(1.0f); }
     };
 
+    std::function<void()> s_DoInConstructor;
+
+    class EarlyVisitor : public NativeScript {
+    public:
+        EarlyVisitor() { s_DoInConstructor(); }
+    };
+
     class Menu : public AppState {
     public:
         Sequence Start() { return StartSequence(); }
@@ -164,6 +171,42 @@ TEST_SUITE("Sequence of each owner") {
                 CHECK(warnings.Warnings.size() == (gone == Gone::Visitor ? 1 : 0));
             }
         }
+    }
+
+    TEST_CASE("In its constructor a script can't add a function to another one's, but it can call one that starts its own") {
+        Game game;
+        Entity guide = Game::Add<Guide>("Guide");
+        Sequence ofScript = guide.GetScript<Guide>()->Start().Wait(1.0f), ofScene = Scenes::GetCurrent()->StartSequence().Wait(1.0f);
+        ErrorLog errors;
+        std::string expected;
+        size_t errorCount = 1;
+        SUBCASE("A Do for that of a script") {
+            s_DoInConstructor = [&] { ofScript.Do(Note('x')); };
+        }
+        SUBCASE("A Do for that of a scene") {
+            s_DoInConstructor = [&] { ofScene.Do(Note('x')); };
+        }
+        SUBCASE("An OnDone") {
+            s_DoInConstructor = [&] { ofScript.Animate([](float) {}, { .Seconds = 0.5f, .OnDone = Note('x') }); };
+        }
+        SUBCASE("An OnDone without another function, which is told twice") {
+            s_DoInConstructor = [&] { ofScript.Change(guide, &TransformComponent::Scale, 2.0f, { .Seconds = 0.5f, .OnDone = Note('x') }); };
+            errorCount = 2;
+        }
+        SUBCASE("The guide starts its own") {
+            s_DoInConstructor = [&] { guide.GetScript<Guide>()->Tell(); };
+            expected = "ab";
+            errorCount = 0;
+        }
+
+        Game::Add<EarlyVisitor>("Visitor");
+        REQUIRE(errors.Errors.size() == errorCount);
+        if (errorCount > 0)
+            CHECK(errors.Errors[0].find("EarlyVisitor gives a function in its constructor") != std::string::npos);
+        std::string heard = Game::RunFrame(0.5f);
+        heard += Game::RunFrame(2.0f);
+        CHECK(heard == expected);
+        CHECK_FALSE(ofScript.IsRunning());
     }
 
     TEST_CASE("That of a scene ends with a warning when the script that gave a function is gone") {
