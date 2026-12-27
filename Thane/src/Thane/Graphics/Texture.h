@@ -23,6 +23,12 @@ namespace Thane{
 		Repeat = 2
 	};
 
+	enum class Enlarged
+	{
+		Sharp,
+		Smooth
+	};
+
     class Texture
 	{
 	public:
@@ -57,10 +63,16 @@ namespace Thane{
 
 		virtual Ref<Texture2D> GetSubTexture(int xPosPixels, int yPosPixels, int xSizePixels, int yTileSize) = 0;
 
+		virtual void SetEnlarged(Enlarged enlarged) { *m_Enlarged = enlarged; }
+		Enlarged GetEnlarged() const { return *m_Enlarged; }
+
+		AABB2D GetSampleLimits(float tilingFactor) const;
+
 		inline bool IsValid() { return m_Valid; } 
 
 	protected:
 		bool m_Valid = true;
+		Ref<Enlarged> m_Enlarged = CreateRef<Enlarged>(Enlarged::Sharp);
 	};
 
     class TextureCube : public Texture

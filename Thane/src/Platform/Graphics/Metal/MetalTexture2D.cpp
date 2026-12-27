@@ -35,6 +35,8 @@ namespace Thane{
 		: m_Path(parent.m_Path), m_Width(width), m_Height(height), m_Texture(parent.m_Texture), m_TextureCoords(textureCoords)
 	{
 		m_Valid = parent.m_Valid;
+		m_Enlarged = parent.m_Enlarged;
+
 		if (m_Texture)
 			m_Texture->retain();
 	}
@@ -42,6 +44,7 @@ namespace Thane{
 	MetalTexture2D::MetalTexture2D(MTL::Texture* texture, const Mat42f& textureCoords)
 		: m_Width((uint32_t)texture->width()), m_Height((uint32_t)texture->height()), m_Texture(texture), m_TextureCoords(textureCoords)
 	{
+		*m_Enlarged = Enlarged::Smooth;
 		m_Texture->retain();
 	}
 

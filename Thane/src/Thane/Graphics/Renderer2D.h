@@ -25,6 +25,8 @@ namespace Thane{
 		float TexIndex;
 		float TilingFactor;
         int   EntityID;
+		Vec4f TexLimits;
+		float Smooth;
 	};
 
 	struct LineVertex

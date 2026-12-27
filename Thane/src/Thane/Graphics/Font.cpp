@@ -220,6 +220,7 @@ namespace Thane {
             atlas[i] = atlas[i + 1] = atlas[i + 2] = 255;
 
         font->m_Atlas = Texture2D::Create(AtlasSize, AtlasSize);
+        font->m_Atlas->SetEnlarged(Enlarged::Smooth);
 
         for (const stbrp_rect& rect : rects) {
             const GlyphBitmap& bitmap = bitmaps[rect.id];

@@ -51,6 +51,8 @@ TEST_SUITE("Framebuffer on the Mac") {
         Ref<Texture2D> picture = framebuffer->GetColorTexture();
         size_t memoryOfPicture = (size_t)picture->GetWidth() * picture->GetHeight() * 4;
 
+        CHECK(picture->GetEnlarged() == Enlarged::Smooth);
+
         framebuffer = nullptr;
         CHECK(device->currentAllocatedSize() >= before + memoryOfPicture);
         CHECK(device->currentAllocatedSize() < before + memoryOfPicture * 2);

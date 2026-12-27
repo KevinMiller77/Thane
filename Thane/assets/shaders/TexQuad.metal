@@ -12,6 +12,8 @@ struct VertexInput
     float TexIndex      [[attribute(6)]];
     float TilingFactor  [[attribute(7)]];
     int EntityID        [[attribute(8)]];
+    float4 TexLimits    [[attribute(9)]];
+    float Smooth        [[attribute(10)]];
 };
 
 struct VertexOutput
@@ -22,6 +24,8 @@ struct VertexOutput
     float  TexIndex      [[shared]];
     float  TilingFactor [[shared]];
     int    EntityID     [[shared]];
+    float4 TexLimits    [[flat]];
+    float  Smooth       [[flat]];
 };
 
 struct FragmentOutput {
@@ -64,6 +68,8 @@ vertex VertexOutput vertexMain(VertexInput input [[stage_in]], constant float4x4
 	Output.TexIndex = input.TexIndex;
 	Output.TilingFactor = input.TilingFactor;
     Output.EntityID = input.EntityID;
+    Output.TexLimits = input.TexLimits;
+    Output.Smooth = input.Smooth;
     
 	float4x4 scaleAsMat4 = toScaleMatrix(input.Scale);
     
@@ -86,8 +92,13 @@ fragment FragmentOutput fragmentMain(VertexOutput input [[stage_in]], array<text
     float tilingFactor = input.TilingFactor;
     int entityID = input.EntityID;
 
-    constexpr sampler spriteSampler(coord::normalized, address::repeat, min_filter::linear, mag_filter::nearest, mip_filter::linear);
-    float4 texColor = u_Textures[int(texIndex)].sample(spriteSampler, texCoord * tilingFactor);
+    constexpr sampler sharpSampler(coord::normalized, address::repeat, min_filter::linear, mag_filter::nearest, mip_filter::linear);
+    constexpr sampler smoothSampler(coord::normalized, address::repeat, min_filter::linear, mag_filter::linear, mip_filter::linear);
+
+    float2 place = clamp(texCoord * tilingFactor, input.TexLimits.xy, input.TexLimits.zw);
+    float4 texColor = input.Smooth > 0.5
+        ? u_Textures[int(texIndex)].sample(smoothSampler, place)
+        : u_Textures[int(texIndex)].sample(sharpSampler, place);
 
     FragmentOutput Output = {0};
     Output.Color = color * texColor;

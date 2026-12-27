@@ -10,7 +10,7 @@ namespace Thane{
 		: Width(width), Height(height)
 	{
 		THN_PROFILE_FUNCTION();
-		Allocate(GL_LINEAR, 1);
+		Allocate(1);
 	}
 
 	GLTexture2D::GLTexture2D(const Image& image, const std::string& path, bool hasMipMaps)
@@ -20,7 +20,7 @@ namespace Thane{
 		m_Valid = image.Loaded;
 
 		uint32_t levels = hasMipMaps ? CalculateMipMapCount(Width, Height) : 1;
-		Allocate(GL_NEAREST, levels);
+		Allocate(levels);
 		SetData(image.Pixels.data(), (uint32_t)image.Pixels.size());
 
 		Image smaller = image;
@@ -35,14 +35,16 @@ namespace Thane{
 		: Path(parent.Path), Width(width), Height(height), ID(parent.ID), TextureCoords(textureCoords)
 	{
 		m_Valid = parent.m_Valid;
+		m_Enlarged = parent.m_Enlarged;
 	}
 
 	GLTexture2D::GLTexture2D(uint32_t id, uint32_t width, uint32_t height)
 		: Width(width), Height(height), ID(CreateRef<uint32_t>(id))
 	{
+		*m_Enlarged = Enlarged::Smooth;
 	}
 
-	void GLTexture2D::Allocate(GLenum magnifyFilter, uint32_t levels)
+	void GLTexture2D::Allocate(uint32_t levels)
 	{
 		ID = Ref<uint32_t>(new uint32_t(0), [](uint32_t* id) {
 			glDeleteTextures(1, id);
@@ -53,7 +55,7 @@ namespace Thane{
 		glTextureStorage2D(*ID, levels, GL_RGBA8, Width, Height);
 
 		glTextureParameteri(*ID, GL_TEXTURE_MIN_FILTER, levels > 1 ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
-		glTextureParameteri(*ID, GL_TEXTURE_MAG_FILTER, magnifyFilter);
+		glTextureParameteri(*ID, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
 		glTextureParameteri(*ID, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTextureParameteri(*ID, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -75,6 +77,12 @@ namespace Thane{
 	void GLTexture2D::Bind(uint32_t slot) const
 	{
 		glBindTextureUnit(slot, *ID);
+	}
+
+	void GLTexture2D::SetEnlarged(Enlarged enlarged)
+	{
+		Texture2D::SetEnlarged(enlarged);
+		glTextureParameteri(*ID, GL_TEXTURE_MAG_FILTER, enlarged == Enlarged::Smooth ? GL_LINEAR : GL_NEAREST);
 	}
 
 	//	Pixel counts in

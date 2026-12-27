@@ -1,17 +1,23 @@
 #include <doctest/doctest.h>
 
+#include <yaml-cpp/yaml.h>
+
 #include <Asset/AssetFile.h>
 #include <Asset/AssetTypes.h>
 #include <Asset/TextureAsset.h>
 #include <Asset/TextureCubeAsset.h>
+#include <Core/ThaneCommon.h>
 #include <Graphics/Image.h>
 #include <Utils/FileIO.h>
 
 #include "temp_folder.h"
+#include "warning_log.h"
 
 using namespace Thane;
 
 namespace {
+    Str( Enlarged );
+
     const std::string s_RedAboveBlue = "P6 1 2 255\n" + std::string("\xff\0\0\0\0\xff", 6);
     const std::string s_Taller       = "P6 1 3 255\n" + std::string(9, '\x10');
 
@@ -53,6 +59,23 @@ TEST_SUITE("TextureAsset") {
         CHECK(clearWhite.ShrinkToHalf().Pixels == std::vector<uint8_t> { 255, 255, 255, 0 });
     }
 
+    TEST_CASE("Transparent pixels take the color of the visible ones around them") {
+        Image image { 4, 2, {
+            255, 255, 255, 255,   0,   0,   0,   0,   0,   0,   0,   0,   9,   9,   9,   0,
+            255, 255, 255, 255,   0,   0,   0,   0, 200, 100,   0,  85,   9,   9,   9,   0
+        }, true };
+        image.ColorTransparentPixels();
+
+        CHECK(image.Pixels == std::vector<uint8_t> {
+            255, 255, 255, 255, 247, 233, 219,   0, 200, 100,   0,   0, 200, 100,   0,   0,
+            255, 255, 255, 255, 247, 233, 219,   0, 200, 100,   0,  85, 200, 100,   0,   0
+        });
+
+        Image clear { 1, 1, { 9, 9, 9, 0 }, true };
+        clear.ColorTransparentPixels();
+        CHECK(clear.Pixels == std::vector<uint8_t> { 9, 9, 9, 0 });
+    }
+
     TEST_CASE("An imported picture no longer needs its source") {
         TempFolder folder;
         AssetTypes::Register<TextureAsset>();
@@ -90,6 +113,56 @@ TEST_SUITE("TextureAsset") {
         CHECK_FALSE(texture.Import(folder / "notes.txt"));
         CHECK_FALSE(texture.Import(folder / "missing.png"));
         CHECK(SavedPicture(texture) == std::vector<uint8_t>(s_Taller.begin(), s_Taller.end()));
+    }
+
+    TEST_CASE("A picture that is smooth when enlarged stays so") {
+        TempFolder folder;
+        AssetTypes::Register<TextureAsset>();
+        REQUIRE(SaveFile(folder / "tree.ppm", s_RedAboveBlue));
+        REQUIRE(SaveFile(folder / "taller.ppm", s_Taller));
+
+        TextureAsset texture;
+        REQUIRE(texture.Import(folder / "tree.ppm"));
+        CHECK(texture.GetEnlarged() == Enlarged::Sharp);
+
+        REQUIRE(AssetFile::Save(texture, folder / "Tree.thebble"));
+        texture.SetEnlarged(Enlarged::Smooth);
+        CHECK(texture.IsDirty());
+
+        REQUIRE(texture.Import(folder / "taller.ppm"));
+        CHECK(texture.GetEnlarged() == Enlarged::Smooth);
+
+        REQUIRE(AssetFile::Save(texture, folder / "Tree.thebble"));
+        Ref<TextureAsset> loaded = AssetFile::Load<TextureAsset>(folder / "Tree.thebble");
+        REQUIRE(loaded);
+        CHECK(loaded->GetEnlarged() == Enlarged::Smooth);
+    }
+
+    TEST_CASE("Only what differs from the usual is in the file of a texture") {
+        YAML::Node data(YAML::NodeType::Map);
+        TextureAsset texture;
+        texture.Serialize(data);
+        CHECK(data.size() == 0);
+
+        TextureAsset loaded;
+        REQUIRE(loaded.Deserialize(data, 1));
+        CHECK(loaded.GetEnlarged() == Enlarged::Sharp);
+
+        texture.SetEnlarged(Enlarged::Smooth);
+        texture.Serialize(data);
+        CHECK(data[Str::Enlarged].Scalar() == "Smooth");
+    }
+
+    TEST_CASE("A word that is neither sharp nor smooth is reported, and the picture still loads") {
+        WarningLog log;
+        YAML::Node data;
+        data[Str::Enlarged] = "Smoth";
+
+        TextureAsset texture;
+        REQUIRE(texture.Deserialize(data, 1));
+        CHECK(texture.GetEnlarged() == Enlarged::Sharp);
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("Smoth") != std::string::npos);
     }
 }
 

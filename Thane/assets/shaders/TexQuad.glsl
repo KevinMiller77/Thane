@@ -10,6 +10,7 @@ layout(location = 5) in vec2 a_TexCoord;
 layout(location = 6) in float a_TexIndex;
 layout(location = 7) in float a_TilingFactor;
 layout(location = 8) in int a_EntityID;
+layout(location = 9) in vec4 a_TexLimits;
 
 layout (binding = 0) uniform Camera
 {
@@ -26,6 +27,7 @@ struct VertexOutput
 
 layout (location = 0) out VertexOutput Output;
 layout (location = 4) out flat int f_EntityID;
+layout (location = 5) out flat vec4 f_TexLimits;
 
 mat4 rotationMatrix(vec3 axis, float angle)
 {
@@ -61,6 +63,7 @@ void main()
 	Output.TexIndex = a_TexIndex;
 	Output.TilingFactor = a_TilingFactor;
     f_EntityID = a_EntityID;
+    f_TexLimits = a_TexLimits;
 	mat4 scaleAsMat4 = toScaleMatrix(a_Scale);
     mat4 rotAsMat4 = rotationMatrix(vec3(1, 0, 0), a_Rotation.x) * rotationMatrix(vec3(0, 1, 0), a_Rotation.y) * rotationMatrix(vec3(0, 0, 1), a_Rotation.z);
     mat4 transAsMat4 = toTranslationMatrix(a_Translation);
@@ -83,12 +86,14 @@ struct VertexOutput
 
 layout (location = 0) in VertexOutput Input;
 layout (location = 4) flat in int f_EntityID;
+layout (location = 5) flat in vec4 f_TexLimits;
 
 layout (binding = 0) uniform sampler2D u_Textures[32];
 
 void main()
 {
-    vec4 texColor = texture(u_Textures[int(Input.TexIndex)], Input.TexCoord * Input.TilingFactor) * Input.Color; 
+    vec2 place = clamp(Input.TexCoord * Input.TilingFactor, f_TexLimits.xy, f_TexLimits.zw);
+    vec4 texColor = texture(u_Textures[int(Input.TexIndex)], place) * Input.Color; 
 	color = texColor;
     if (texColor.w == 0.0) {
         o_EntityID = -1;

@@ -14,6 +14,9 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
+#include <algorithm>
+#include <limits>
+
 namespace Thane{
 
     uint32_t Texture::GetBPP(TextureFormat format)
@@ -85,6 +88,22 @@ namespace Thane{
 	Ref<Texture2D> Texture2D::CreateWithMipMaps(const Image& image)
 	{
 		return CreateFromImage(image, std::string(), true);
+	}
+
+	// In texture coordinates. Smooth sampling stays between the centers of the outer pixels, or it would mix in what lies beside this part of the texture.
+	AABB2D Texture2D::GetSampleLimits(float tilingFactor) const
+	{
+		constexpr float NoLimit = std::numeric_limits<float>::max();
+		bool isTiled = tilingFactor != 1.0f;
+		if (GetEnlarged() == Enlarged::Sharp || isTiled)
+			return { Vec2f(-NoLimit), Vec2f(NoLimit) };
+
+		Mat42f corners = GetTexCoords();
+		Vec2f min = { std::min(corners[0].X, corners[2].X), std::min(corners[0].Y, corners[2].Y) };
+		Vec2f max = { std::max(corners[0].X, corners[2].X), std::max(corners[0].Y, corners[2].Y) };
+		Vec2f halfPixel = { (max.X - min.X) * 0.5f / GetWidth(), (max.Y - min.Y) * 0.5f / GetHeight() };
+
+		return { min + halfPixel, max - halfPixel };
 	}
 
     Ref<TextureCube> TextureCube::Create(TextureFormat format, uint32_t width, uint32_t height)

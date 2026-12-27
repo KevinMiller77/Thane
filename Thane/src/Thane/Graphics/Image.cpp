@@ -69,4 +69,33 @@ namespace Thane {
 
         return half;
     }
+
+    // Fully transparent pixels get the color of the visible ones around them. Smooth sampling mixes both, so an edge would get a rim in a color nobody sees.
+    void Image::ColorTransparentPixels() {
+        const std::vector<uint8_t> before = Pixels;
+
+        for (uint32_t y = 0; y < Height; y++) {
+            for (uint32_t x = 0; x < Width; x++) {
+                uint8_t* pixel = &Pixels[((size_t)y * Width + x) * s_Channels];
+                if (pixel[3] > 0)
+                    continue;
+
+                uint32_t color[3] = {};
+                uint32_t alpha = 0;
+
+                for (uint32_t row = y > 0 ? y - 1 : 0; row <= std::min(y + 1, Height - 1); row++) {
+                    for (uint32_t column = x > 0 ? x - 1 : 0; column <= std::min(x + 1, Width - 1); column++) {
+                        const uint8_t* neighbor = &before[((size_t)row * Width + column) * s_Channels];
+
+                        for (int channel = 0; channel < 3; channel++)
+                            color[channel] += neighbor[channel] * neighbor[3];
+                        alpha += neighbor[3];
+                    }
+                }
+
+                for (int channel = 0; channel < 3 && alpha > 0; channel++)
+                    pixel[channel] = (uint8_t)((color[channel] + alpha / 2) / alpha);
+            }
+        }
+    }
 }

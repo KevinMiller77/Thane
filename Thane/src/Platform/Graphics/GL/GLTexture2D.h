@@ -32,12 +32,14 @@ namespace Thane{
 
 		virtual void Bind(uint32_t slot = 0) const override;
 
+		virtual void SetEnlarged(Enlarged enlarged) override;
+
 		virtual bool operator==(const Texture& other) const override
 		{
 			return *ID == *((GLTexture2D&)other).ID;
 		}
 	private:
-		void Allocate(GLenum magnifyFilter, uint32_t levels);
+		void Allocate(uint32_t levels);
 
 		std::string Path;
 		uint32_t Width, Height;

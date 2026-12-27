@@ -9,6 +9,11 @@
 namespace Thane{
 	static Renderer2DData s_2DData;
 
+	static Vec4f PackLimits(const AABB2D& limits)
+	{
+		return { limits.Min.X, limits.Min.Y, limits.Max.X, limits.Max.Y };
+	}
+
 	static Ref<Pipeline> CreateAlphaPipeline(const Ref<Shader>& shader, const BufferLayout& layout, bool depthTest)
 	{
 		PipelineSpecification spec;
@@ -58,7 +63,9 @@ namespace Thane{
 			{ ShaderDataType::Float2, "TexCoord" },
 			{ ShaderDataType::Float, "TexIndex" },
 			{ ShaderDataType::Float, "TilingFactor" },
-            { ShaderDataType::Int, "EntityID" }
+            { ShaderDataType::Int, "EntityID" },
+			{ ShaderDataType::Float4, "TexLimits" },
+			{ ShaderDataType::Float, "Smooth" }
 		});
 		s_2DData.QuadVertexArray->AddVertexBuffer(s_2DData.QuadVertexBuffer);
 		s_2DData.QuadVertexBufferBase = new QuadVertex[s_2DData.MaxQuadVertices];
@@ -355,6 +362,7 @@ namespace Thane{
 		const float textureIndex = 0.0f; // White Texture
 		Vec2f textureCoords[4] = { Vec2f( 0.0f, 0.0f ), Vec2f( 1.0f, 0.0f ), Vec2f( 1.0f, 1.0f ), Vec2f( 0.0f, 1.0f ) };
 		const float tilingFactor = 1.0f;
+		const Vec4f texLimits = PackLimits(s_2DData.WhiteTexture->GetSampleLimits(tilingFactor));
 
 		if (s_2DData.QuadIndexCount >= Renderer2DData::MaxQuadIndices)
 			FlushAndReset();
@@ -369,6 +377,8 @@ namespace Thane{
 			s_2DData.QuadVertexBufferPtr->TexCoord = textureCoords[i];
 			s_2DData.QuadVertexBufferPtr->TexIndex = textureIndex;
 			s_2DData.QuadVertexBufferPtr->TilingFactor = tilingFactor;
+			s_2DData.QuadVertexBufferPtr->TexLimits = texLimits;
+			s_2DData.QuadVertexBufferPtr->Smooth = 0.0f;
             s_2DData.QuadVertexBufferPtr->QuadIndexPos = s_2DData.QuadVertexPositions[i];
 			s_2DData.QuadVertexBufferPtr++;
 		}
@@ -421,6 +431,9 @@ namespace Thane{
 			s_2DData.TextureSlotIndex++;
 		}
 
+		bool isSmooth = texture->GetEnlarged() == Enlarged::Smooth;
+		Vec4f texLimits = PackLimits(texture->GetSampleLimits(tilingFactor));
+
 		for (size_t i = 0; i < quadVertexCount; i++)
 		{
             s_2DData.QuadVertexBufferPtr->EntityID = entityID;
@@ -431,6 +444,8 @@ namespace Thane{
 			s_2DData.QuadVertexBufferPtr->TexCoord = texCoords[i];
 			s_2DData.QuadVertexBufferPtr->TexIndex = textureIndex;
 			s_2DData.QuadVertexBufferPtr->TilingFactor = tilingFactor;
+			s_2DData.QuadVertexBufferPtr->TexLimits = texLimits;
+			s_2DData.QuadVertexBufferPtr->Smooth = isSmooth ? 1.0f : 0.0f;
             s_2DData.QuadVertexBufferPtr->QuadIndexPos = s_2DData.QuadVertexPositions[i];
 
 			s_2DData.QuadVertexBufferPtr++;
