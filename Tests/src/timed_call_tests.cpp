@@ -169,4 +169,104 @@ TEST_SUITE("Timed calls") {
         CHECK_FALSE(clock.Calls.After(1.0f, nullptr).IsRunning());
         CHECK(errors.Errors.size() == 2);
     }
+
+    TEST_CASE("Every calls again and again, the first time after its seconds") {
+        Clock clock;
+        const TimeHandle steps = clock.Calls.Every(1.0f, clock.Note('a'));
+        CHECK(clock.RunFrame(0.75f).empty());
+        CHECK(clock.RunFrame(0.75f) == "a");
+        CHECK(steps.GetProgress() == 0.5f);
+        CHECK(steps.GetSecondsLeft() == 0.5f);
+        CHECK(clock.RunFrame(0.5f) == "a");
+    }
+
+    TEST_CASE("A long frame that passes several times calls each, in the order of all") {
+        Clock clock;
+        clock.Calls.Every(1.0f, clock.Note('a'));
+        clock.Calls.Every(1.5f, clock.Note('b'));
+        clock.Calls.After(2.25f, clock.Note('c'));
+        CHECK(clock.RunFrame(3.5f) == "abacab");
+        CHECK(clock.RunFrame(0.5f) == "a");
+    }
+
+    TEST_CASE("It never drifts, also when no frame ends where it is due") {
+        Clock clock;
+        int calls = 0;
+        clock.Calls.Every(0.25f, [&] { calls++; });
+        for (int i = 0; i < 1000; i++)
+            clock.RunFrame(0.0625f * 3.0f);
+
+        CHECK(calls == 750);
+    }
+
+    TEST_CASE("Times says how often, and StartsAtOnce makes the next update the first time") {
+        Clock clock;
+        const TimeHandle poison = clock.Calls.Every(1.0f, clock.Note('a'), { .Times = 2 });
+        const TimeHandle siren = clock.Calls.Every(1.0f, clock.Note('b'), { .Times = 2, .StartsAtOnce = true });
+        CHECK(clock.Heard.empty());
+        CHECK(clock.RunFrame(0.0f) == "b");
+        CHECK(clock.RunFrame(1.0f) == "ab");
+        CHECK_FALSE(siren.IsRunning());
+        CHECK(poison.IsRunning());
+        CHECK(clock.RunFrame(5.0f) == "a");
+        CHECK_FALSE(poison.IsRunning());
+        CHECK(poison.GetProgress() == 1.0f);
+    }
+
+    TEST_CASE("Its own function can end it in a long frame, and the rest of the function runs") {
+        for (bool isStopped : { true, false }) {
+            Clock clock;
+            TimeHandle own;
+            own = clock.Calls.Every(1.0f, [&] {
+                clock.Heard += '(';
+                isStopped ? own.Stop() : own.Finish();
+                clock.Heard += ')';
+            }, { .Times = 3 });
+
+            CHECK(clock.RunFrame(10.0f) == (isStopped ? "()" : "(()())"));
+            CHECK_FALSE(own.IsRunning());
+        }
+    }
+
+    TEST_CASE("Finished, it calls as often as it still would, and one without an end just ends") {
+        Clock clock;
+        TimeHandle poison = clock.Calls.Every(1.0f, clock.Note('a'), { .Times = 4 });
+        TimeHandle siren = clock.Calls.Every(1.0f, clock.Note('b'));
+        CHECK(clock.RunFrame(1.0f) == "ab");
+        clock.Heard.clear();
+        poison.Finish();
+        siren.Finish();
+        CHECK(clock.Heard == "aaa");
+        CHECK_FALSE(siren.IsRunning());
+        CHECK(clock.RunFrame(5.0f).empty());
+    }
+
+    TEST_CASE("In a pause it only calls with the app's time") {
+        Clock clock;
+        clock.Calls.Every(1.0f, clock.Note('s'));
+        clock.Calls.Every(1.0f, clock.Note('a'), { .UsesAppTime = true });
+        clock.Calls.UpdateInPause(2.0f);
+        CHECK(clock.Heard == "aa");
+    }
+
+    TEST_CASE("Every 0 seconds or below, too short to count, without an end or not even once, is an error and never calls") {
+        Clock clock;
+        ErrorLog errors;
+        for (float seconds : { 0.0f, -1.0f, 1e-8f, std::numeric_limits<float>::infinity(), std::numeric_limits<float>::quiet_NaN() })
+            clock.Calls.Every(seconds, clock.Note('a'));
+        clock.Calls.Every(1.0f, clock.Note('a'), { .Times = 0 });
+        clock.Calls.Every(1.0f, nullptr);
+        CHECK(errors.Errors.size() == 7);
+        CHECK(errors.Errors.front().find("at least 0.0001") != std::string::npos);
+        CHECK(clock.RunFrame(5.0f).empty());
+    }
+
+    TEST_CASE("The shortest Every that can be counted comes to an end in a long frame") {
+        Clock clock;
+        int calls = 0;
+        clock.Calls.Every(0.0001f, [&] { calls++; });
+        clock.RunFrame(0.5f);
+        CHECK(calls >= 4999);
+        CHECK(calls <= 5001);
+    }
 }

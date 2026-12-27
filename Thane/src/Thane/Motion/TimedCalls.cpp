@@ -11,21 +11,26 @@
 
 namespace Thane {
     Str( After );
+    Str( Every );
 
     namespace {
+        constexpr float s_ShortestSeconds = 0.0001f;
+
         struct DueCall {
             double PartOfFrame;
             size_t Order;
 
             Ref<TimedCall> Call;
+            float FrameSeconds;
 
             bool operator>(const DueCall& other) const { return std::tie(PartOfFrame, Order) > std::tie(other.PartOfFrame, other.Order); }
         };
     }
 
-    TimedCall::TimedCall(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options, const Ref<ScriptOwner>& owner)
-        : TimedTask(owner), m_Seconds(seconds), m_Function(function), m_Options(options), m_SecondsLeft(seconds) {}
+    TimedCall::TimedCall(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options, const Ref<ScriptOwner>& owner)
+        : TimedTask(owner), m_Seconds(seconds), m_Function(function), m_Options(options), m_SecondsLeft(options.StartsAtOnce ? 0.0f : seconds), m_TimesLeft(options.Times) {}
 
+    // Until the next time it calls. How often it still does isn't in it
     float TimedCall::GetProgress() const {
         return m_Seconds > 0.0f ? 1.0f - GetSecondsLeft() / m_Seconds : 1.0f;
     }
@@ -39,9 +44,34 @@ namespace Thane {
         return frameSeconds > 0.0f ? 1.0 + m_SecondsLeft / frameSeconds : 0.0;
     }
 
-    void TimedCall::RunToEnd() {
-        m_SecondsLeft = 0.0;
+    void TimedCall::CallOnce() {
+        if (m_TimesLeft != Forever)
+            m_TimesLeft--;
+
         m_Function();
+    }
+
+    // The next one counts from when this one should have been, so it never drifts
+    void TimedCall::RunWhenDue() {
+        if (m_TimesLeft == 1) {
+            Finish();
+            return;
+        }
+
+        m_SecondsLeft += m_Seconds;
+        CallOnce();
+        if (!m_Function)
+            Stop();
+    }
+
+    // All that is left is called now, as if the time had passed. One without an end just ends
+    void TimedCall::RunToEnd() {
+        if (m_TimesLeft != Forever) {
+            m_SecondsLeft = 0.0;
+            while (m_TimesLeft > 0 && IsRunning())
+                CallOnce();
+        }
+
         LetGoOfFunction();
     }
 
@@ -65,8 +95,30 @@ namespace Thane {
         if (seconds < 0.0f)
             LOG_ERR("[Motion] After is given %.2f seconds. A time can't be negative, so it is taken as 0\n", seconds);
 
-        m_Calls.push_back(CreateRef<TimedCall>(std::max(seconds, 0.0f), function, options, owner));
-        return TimeHandle(m_Calls.back());
+        const EveryOptions once { .Times = 1, .UsesAppTime = options.UsesAppTime };
+        return Add(CreateRef<TimedCall>(std::max(seconds, 0.0f), function, once, owner));
+    }
+
+    TimeHandle TimedCalls::Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options, const Ref<ScriptOwner>& owner) {
+        if (!CanCall(function, Str::Every))
+            return {};
+
+        if (!std::isfinite(seconds) || seconds < s_ShortestSeconds) {
+            LOG_ERR("[Motion] Every is given %g seconds, so it never calls. It needs at least %g. For each frame there is OnUpdate\n", seconds, s_ShortestSeconds);
+            return {};
+        }
+
+        if (options.Times < 1) {
+            LOG_ERR("[Motion] Times of an Every is %d, so it never calls. It has to be 1 or more, and without an end leave it out\n", options.Times);
+            return {};
+        }
+
+        return Add(CreateRef<TimedCall>(seconds, function, options, owner));
+    }
+
+    TimeHandle TimedCalls::Add(const Ref<TimedCall>& call) {
+        m_Calls.push_back(call);
+        return TimeHandle(call);
     }
 
     // A kept handle keeps the call. Its function goes here, with all that it has captured
@@ -105,13 +157,18 @@ namespace Thane {
 
             call->AddTime(*frameSeconds);
             if (call->IsDue())
-                due.push({ call->GetPartOfFrame(*frameSeconds), i, call });
+                due.push({ call->GetPartOfFrame(*frameSeconds), i, call, *frameSeconds });
         }
 
         while (!due.empty()) {
-            const Ref<TimedCall> call = due.top().Call;
+            const DueCall next = due.top();
             due.pop();
-            call->Finish();
+            if (!next.Call->IsRunning())
+                continue;
+
+            next.Call->RunWhenDue();
+            if (next.Call->IsRunning() && next.Call->IsDue())
+                due.push({ next.Call->GetPartOfFrame(next.FrameSeconds), next.Order, next.Call, next.FrameSeconds });
         }
 
         RemoveEnded();

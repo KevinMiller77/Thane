@@ -1,5 +1,6 @@
 #pragma once
 
+#include <limits>
 #include <optional>
 #include <vector>
 
@@ -11,13 +12,21 @@
 #include "TimedTask.h"
 
 namespace Thane {
+    inline constexpr int Forever = std::numeric_limits<int>::max();
+
     struct AfterOptions {
+        bool UsesAppTime = false;
+    };
+
+    struct EveryOptions {
+        int Times = Forever;
+        bool StartsAtOnce = false;
         bool UsesAppTime = false;
     };
 
     class TimedCall : public TimedTask {
     THANE_INTERNAL:
-        TimedCall(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options, const Ref<ScriptOwner>& owner);
+        TimedCall(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options, const Ref<ScriptOwner>& owner);
 
         float GetProgress() const override;
         float GetSecondsLeft() const override;
@@ -27,17 +36,21 @@ namespace Thane {
         double GetPartOfFrame(float frameSeconds) const;
 
         void AddTime(float seconds) { m_SecondsLeft -= seconds; }
+        void RunWhenDue();
         void LetGoOfFunction() { m_Function = OwnedFunction<void()>(); }
 
     protected:
         void RunToEnd() override;
 
     private:
+        void CallOnce();
+
         float m_Seconds;
         OwnedFunction<void()> m_Function;
-        AfterOptions m_Options;
+        EveryOptions m_Options;
 
         double m_SecondsLeft;
+        int m_TimesLeft;
     };
 
     class TimedCalls {
@@ -50,12 +63,15 @@ namespace Thane {
 
     THANE_INTERNAL:
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
+        TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
         void StopAll();
 
         void Update(float seconds, float appSeconds) { Run(seconds, appSeconds); }
         void UpdateInPause(float appSeconds) { Run(std::nullopt, appSeconds); }
 
     private:
+        TimeHandle Add(const Ref<TimedCall>& call);
+
         void Run(std::optional<float> seconds, float appSeconds);
         void RemoveEnded();
 
