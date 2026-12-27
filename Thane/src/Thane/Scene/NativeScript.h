@@ -11,6 +11,7 @@
 #include <Utils/MethodTraits.h>
 
 #include "Entity.h"
+#include "ScriptOwners.h"
 
 namespace Thane {
 
@@ -111,7 +112,7 @@ namespace Thane {
 		Entity AttachedEntity;
 		std::string_view m_TypeName;
 		std::vector<Listener> m_Listeners;
-		Ref<NativeScript*> m_AsOwner;
+		Ref<ScriptOwner> m_AsOwner;
 		bool m_IsCreated = false;
 		bool m_IsRemoved = false;
 

@@ -30,24 +30,27 @@ namespace Thane {
             if (!run || RunningScript::RefuseUnreadyScript())
                 return;
 
-            m_Run = CreateRef<std::function<Result(Args...)>>(std::move(run));
-            m_Owner = RunningScript::GetOwner();
+            m_Given = CreateRef<GivenFunction>(GivenFunction { std::move(run), RunningScript::GetOwners() });
         }
 
-        explicit operator bool() const { return m_Run && (!m_Owner || *m_Owner); }
+        explicit operator bool() const { return m_Given && m_Given->Owners.AreAllThere(); }
 
         Result operator()(Args... args) const {
             if (!*this)
                 return Result();
 
-            const Ref<std::function<Result(Args...)>> keptWhileItRuns = m_Run;
-            RunningScript running(m_Owner ? *m_Owner : nullptr);
+            const Ref<GivenFunction> keptWhileItRuns = m_Given;
+            RunningScript running(keptWhileItRuns->Owners);
 
-            return (*keptWhileItRuns)(std::forward<Args>(args)...);
+            return keptWhileItRuns->Run(std::forward<Args>(args)...);
         }
 
     private:
-        Ref<std::function<Result(Args...)>> m_Run;
-        Ref<NativeScript*> m_Owner;
+        struct GivenFunction {
+            std::function<Result(Args...)> Run;
+            ScriptOwners Owners;
+        };
+
+        Ref<GivenFunction> m_Given;
     };
 }

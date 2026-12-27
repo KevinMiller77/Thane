@@ -328,7 +328,7 @@ namespace Thane {
 			script.m_IsRemoved = true;
 			script.m_Listeners.clear();
 			if (script.m_AsOwner)
-				*script.m_AsOwner = nullptr;
+				script.m_AsOwner->Script = nullptr;
 
 			ListUpdates(script);
 

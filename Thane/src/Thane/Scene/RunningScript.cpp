@@ -8,48 +8,71 @@
 #include "Scene.h"
 
 namespace Thane {
-    static NativeScript* s_Running = nullptr;
-    static std::string_view s_Unready;
+    static const RunningScript* s_Innermost = nullptr;
 
-    RunningScript::RunningScript(NativeScript* script, std::string_view unreadyScript)
-        : m_Scene(script ? script->GetScene() : nullptr), m_Before(s_Running), m_UnreadyBefore(s_Unready) {
-        s_Running = script;
-        s_Unready = unreadyScript;
+    RunningScript::RunningScript(NativeScript* script, const RunningScript* around, std::string_view unreadyScript)
+        : m_Script(script), m_Scene(script ? script->GetScene() : nullptr), m_UnreadyScript(unreadyScript), m_Around(around), m_Before(s_Innermost) {
+        s_Innermost = this;
 
         if (m_Scene)
             m_Scene->m_ScriptDepth++;
     }
 
+    // A function runs as all of its owners, so none of them is deleted before it ends
+    RunningScript::RunningScript(const ScriptOwners& owners)
+        : m_Owners(&owners), m_Before(s_Innermost) {
+        s_Innermost = this;
+
+        for (const Ref<ScriptOwner>& owner : owners.GetAll())
+            owner->ParentScene->m_ScriptDepth++;
+    }
+
     // While its constructor or destructor runs, a script can't own functions
     RunningScript RunningScript::BlockFunctions(std::string_view unreadyScript) {
-        return RunningScript(nullptr, unreadyScript);
+        return RunningScript(nullptr, nullptr, unreadyScript);
     }
 
     RunningScript::~RunningScript() {
-        s_Running = m_Before;
-        s_Unready = m_UnreadyBefore;
+        s_Innermost = m_Before;
 
         if (m_Scene)
             m_Scene->EndScripts();
+
+        if (!m_Owners)
+            return;
+
+        for (const Ref<ScriptOwner>& owner : m_Owners->GetAll())
+            owner->ParentScene->EndScripts();
     }
 
     bool RunningScript::RefuseUnreadyScript() {
-        if (s_Unready.empty())
-            return false;
+        for (const RunningScript* running = s_Innermost; running; running = running->m_Around) {
+            if (running->m_UnreadyScript.empty())
+                continue;
 
-        LOG_ERR("[Scripts] %s gives a function in its constructor, its destructor or where a field is declared. It isn't kept, because the script doesn't run there. Use OnCreate\n", std::string(s_Unready).c_str());
-        return true;
+            LOG_ERR("[Scripts] %s gives a function in its constructor, its destructor or where a field is declared. It isn't kept, because the script doesn't run there. Use OnCreate\n", std::string(running->m_UnreadyScript).c_str());
+            return true;
+        }
+
+        return false;
     }
 
-    // Null once the script is removed
-    Ref<NativeScript*> RunningScript::GetOwner() {
-        if (!s_Running)
-            return nullptr;
+    ScriptOwners RunningScript::GetOwners() {
+        ScriptOwners owners;
+        for (const RunningScript* running = s_Innermost; running; running = running->m_Around) {
+            if (NativeScript* script = running->m_Script) {
+                if (!script->m_AsOwner)
+                    script->m_AsOwner = CreateRef<ScriptOwner>(ScriptOwner { script->m_IsRemoved ? nullptr : script, running->m_Scene });
 
-        Ref<NativeScript*>& owner = s_Running->m_AsOwner;
-        if (!owner)
-            owner = CreateRef<NativeScript*>(s_Running->m_IsRemoved ? nullptr : s_Running);
+                owners.Add(script->m_AsOwner);
+            }
 
-        return owner;
+            if (running->m_Owners) {
+                for (const Ref<ScriptOwner>& owner : running->m_Owners->GetAll())
+                    owners.Add(owner);
+            }
+        }
+
+        return owners;
     }
 }

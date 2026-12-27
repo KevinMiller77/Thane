@@ -2,12 +2,9 @@
 
 #include <string_view>
 
-#include <Core/Ref.h>
+#include "ScriptOwners.h"
 
 namespace Thane {
-    class NativeScript;
-    class Scene;
-
     class RunningScript {
     public:
         ~RunningScript();
@@ -16,15 +13,21 @@ namespace Thane {
         RunningScript& operator=(const RunningScript&) = delete;
 
     private:
-        explicit RunningScript(NativeScript* script, std::string_view unreadyScript = {});
+        explicit RunningScript(NativeScript* script, const RunningScript* around = nullptr, std::string_view unreadyScript = {});
+        explicit RunningScript(const ScriptOwners& owners);
 
         static RunningScript BlockFunctions(std::string_view unreadyScript);
-        static bool RefuseUnreadyScript();
-        static Ref<NativeScript*> GetOwner();
 
+        static bool RefuseUnreadyScript();
+        static ScriptOwners GetOwners();
+
+        NativeScript* m_Script = nullptr;
         Scene* m_Scene = nullptr;
-        NativeScript* m_Before = nullptr;
-        std::string_view m_UnreadyBefore;
+        const ScriptOwners* m_Owners = nullptr;
+        std::string_view m_UnreadyScript;
+
+        const RunningScript* m_Around = nullptr;
+        const RunningScript* m_Before = nullptr;
 
         friend class Events;
         friend class LayerStack;
