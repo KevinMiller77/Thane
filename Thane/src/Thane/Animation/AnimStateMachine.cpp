@@ -6,6 +6,7 @@
 #include <Core/ThaneCommon.h>
 #include <Utils/EnumNames.h>
 #include <Utils/Logging.h>
+#include <Utils/StringOps.h>
 #include <Utils/UsedNames.h>
 
 namespace Thane {
@@ -122,7 +123,7 @@ namespace Thane {
         transition.To = FindState(to);
 
         if (transition.To == NoState || transition.From == NoState)
-            LOG_ERR("[AnimStateMachine] Transition %s -> %s names a missing state\n", from.c_str(), to.c_str());
+            LOG_ERR("[AnimStateMachine] Transition %s -> %s names a missing state%s\n", from.c_str(), to.c_str(), SuggestState(transition.To == NoState ? to : from).c_str());
 
         m_Transitions.push_back(transition);
         MarkDirty();
@@ -131,8 +132,22 @@ namespace Thane {
     }
 
     void AnimStateMachine::SetEntryState(const std::string& name) {
-        m_EntryState = FindState(name);
+        const uint32_t state = FindState(name);
+        if (state == NoState) {
+            LOG_ERR("[AnimStateMachine] %s can't be the entry state, because there is no such state%s\n", name.c_str(), SuggestState(name).c_str());
+            return;
+        }
+
+        m_EntryState = state;
         MarkDirty();
+    }
+
+    std::string AnimStateMachine::SuggestState(const std::string& name) const {
+        std::vector<std::string> names;
+        for (const AnimState& state : m_States)
+            names.push_back(state.Name);
+
+        return SuggestClosest(name, names);
     }
 
     uint32_t AnimStateMachine::FindState(const std::string& name) const {
@@ -178,8 +193,12 @@ namespace Thane {
         for (const YAML::Node& saved : data[Str::States])
             AddState(saved[Str::Name].as<std::string>(), saved[Str::Sequence].as<std::string>(), saved[Str::PlayRate].as<float>(1.0f));
 
-        if (data[Str::EntryState])
-            SetEntryState(data[Str::EntryState].as<std::string>());
+        if (data[Str::EntryState]) {
+            const std::string entry = data[Str::EntryState].as<std::string>();
+            SetEntryState(entry);
+            if (FindState(entry) == NoState)
+                return false;
+        }
 
         for (const YAML::Node& saved : data[Str::Transitions]) {
             AnimTransition& transition = AddTransition(saved[Str::From].as<std::string>(), saved[Str::To].as<std::string>());
@@ -192,6 +211,6 @@ namespace Thane {
             }
         }
 
-        return m_EntryState != NoState;
+        return true;
     }
 }

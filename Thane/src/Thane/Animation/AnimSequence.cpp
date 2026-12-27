@@ -75,6 +75,17 @@ namespace Thane {
         return entry->Book.Get();
     }
 
+    // Of the direction that has the most
+    uint32_t AnimSequence::GetFrameCount() const {
+        uint32_t most = 0;
+        for (const DirectionEntry& direction : m_Directions) {
+            if (const Ref<Flipbook>& book = direction.Book.Get())
+                most = std::max(most, book->GetFrameCount());
+        }
+
+        return most;
+    }
+
     float AnimSequence::GetLength(float angle) const {
         const Ref<Flipbook>& book = GetFlipbook(angle);
 

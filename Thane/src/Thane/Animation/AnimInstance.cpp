@@ -2,16 +2,58 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
+#include <tuple>
 #include <utility>
 
 #include <Debugging/Instrumentor.h>
+#include <Utils/EnumNames.h>
 #include <Utils/Logging.h>
+#include <Utils/StringOps.h>
 
 namespace Thane {
     AnimInstance::AnimInstance(const AssetRef<AnimStateMachine>& stateMachine)
         : m_StateMachine(stateMachine) {
         if (m_StateMachine.Get() && m_StateMachine.Get()->GetStateCount() > 0)
             EnterState(m_StateMachine.Get()->GetEntryState(), false);
+    }
+
+    void AnimInstance::SetFloat(const std::string& name, float value) {
+        const bool isNew = m_Floats.insert_or_assign(name, value).second;
+        if (isNew)
+            WarnIfNobodyAsksFor(name, AnimCondition::Kind::Float);
+    }
+
+    void AnimInstance::SetBool(const std::string& name, bool value) {
+        const bool isNew = m_Bools.insert_or_assign(name, value).second;
+        if (isNew)
+            WarnIfNobodyAsksFor(name, AnimCondition::Kind::Bool);
+    }
+
+    void AnimInstance::SetTrigger(const std::string& name) {
+        const bool isNew = m_Triggers.insert(name).second;
+        if (isNew)
+            WarnIfNobodyAsksFor(name, AnimCondition::Kind::Trigger);
+    }
+
+    // Once for each name in each state machine
+    void AnimInstance::WarnIfNobodyAsksFor(const std::string& name, AnimCondition::Kind kind) const {
+        if (!m_StateMachine.Get())
+            return;
+
+        std::vector<std::string> known;
+        for (const AnimTransition& transition : m_StateMachine.Get()->GetTransitions()) {
+            for (const AnimCondition& condition : transition.Conditions) {
+                if (condition.Type == kind)
+                    known.push_back(condition.Param);
+            }
+        }
+
+        static std::set<std::tuple<std::string, std::string, AnimCondition::Kind>> s_Reported;
+        const bool isKnown = std::find(known.begin(), known.end(), name) != known.end();
+        const std::string machine = m_StateMachine.Get()->GetCodeNameOrID();
+        if (!isKnown && s_Reported.insert({ machine, name, kind }).second)
+            LOG_WRN("[AnimInstance] No transition of %s asks for a %s named %s%s\n", machine.c_str(), GetEnumNames<AnimCondition::Kind>().at(kind).c_str(), name.c_str(), SuggestClosest(name, known).c_str());
     }
 
     float AnimInstance::GetFloat(const std::string& name) const {
@@ -37,7 +79,7 @@ namespace Thane {
         const Ref<AnimStateMachine>& machine = m_StateMachine.Get();
         uint32_t state = machine ? machine->FindState(name) : AnimStateMachine::NoState;
         if (state == AnimStateMachine::NoState) {
-            LOG_ERR("[AnimInstance] No state named %s\n", name.c_str());
+            LOG_ERR("[AnimInstance] No state named %s%s\n", name.c_str(), machine ? machine->SuggestState(name).c_str() : "");
             return;
         }
 
@@ -49,8 +91,10 @@ namespace Thane {
         m_OverrideRate = playRate;
         m_OverrideTime = 0.0f;
 
-        if (m_Override)
+        if (m_Override) {
+            WarnAboutNotifies(*m_Override);
             CollectNotifies(*m_Override, -1.0f, 0.0f, false);
+        }
     }
 
     void AnimInstance::EnterState(uint32_t state, bool isCovered) {
@@ -58,8 +102,27 @@ namespace Thane {
         m_StateTime = 0.0f;
 
         const AnimSequence* sequence = GetActiveSequence();
-        if (sequence && !isCovered)
+        if (sequence && !isCovered) {
+            WarnAboutNotifies(*sequence);
             CollectNotifies(*sequence, -1.0f, 0.0f, sequence->IsLooping());
+        }
+    }
+
+    // Once for each notify. The directions can have different lengths, so the others are only looked at when this one is too short
+    void AnimInstance::WarnAboutNotifies(const AnimSequence& sequence) const {
+        const Ref<Flipbook>& book = sequence.GetFlipbook(m_FacingAngle);
+        if (!book)
+            return;
+
+        for (const AnimNotify& notify : sequence.GetNotifies()) {
+            if (notify.Frame < book->GetFrameCount() || notify.Frame < sequence.GetFrameCount())
+                continue;
+
+            static std::set<std::tuple<std::string, std::string, uint32_t>> s_Reported;
+            const std::string owner = sequence.GetCodeNameOrID();
+            if (s_Reported.insert({ owner, notify.Name, notify.Frame }).second)
+                LOG_WRN("[AnimInstance] %s has the notify %s at frame %u, but only %u frames, counted from 0. It never comes\n", owner.c_str(),notify.Name.c_str(), notify.Frame, sequence.GetFrameCount());
+        }
     }
 
     bool AnimInstance::ConditionHolds(const AnimCondition& condition) const {

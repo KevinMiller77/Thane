@@ -24,9 +24,9 @@ namespace Thane {
 
         const AssetRef<AnimStateMachine>& GetStateMachine() const { return m_StateMachine; }
 
-        void SetFloat(const std::string& name, float value) { m_Floats[name] = value; }
-        void SetBool(const std::string& name, bool value) { m_Bools[name] = value; }
-        void SetTrigger(const std::string& name) { m_Triggers.insert(name); }
+        void SetFloat(const std::string& name, float value);
+        void SetBool(const std::string& name, bool value);
+        void SetTrigger(const std::string& name);
 
         float GetFloat(const std::string& name) const;
         bool GetBool(const std::string& name) const;
@@ -55,6 +55,9 @@ namespace Thane {
         std::vector<FlippedPicture> TakePassedPictures();
 
     private:
+        void WarnIfNobodyAsksFor(const std::string& name, AnimCondition::Kind kind) const;
+        void WarnAboutNotifies(const AnimSequence& sequence) const;
+
         bool ConditionHolds(const AnimCondition& condition) const;
         const AnimTransition* FindTransition() const;
         void FollowTransition(const AnimTransition& transition, bool isCovered);

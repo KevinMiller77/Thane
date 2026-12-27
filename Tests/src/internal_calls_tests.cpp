@@ -31,7 +31,9 @@ namespace {
     template<typename T> concept OpensLayer       = requires(T& layer) { layer.RunUpdate(0.0f); };
     template<typename T> concept OpensUIStyle     = requires { T::GetEngineStyle(); };
     template<typename T> concept OpensScrollArea  = requires(T& area) { area.ScrollBy(Vec2f()); } || requires(T& area) { area.GetView(); };
+    template<typename T> concept OpensStateMachine = requires(T& machine) { machine.SuggestState(std::string()); };
 
+    static_assert(!OpensStateMachine<AnimStateMachine>);
     static_assert(!OpensUIStyle<UIStyle>);
     static_assert(!OpensActions<Actions>);
     static_assert(!OpensApplication<Application>);

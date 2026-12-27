@@ -4,6 +4,9 @@
 
 #include <Animation/AnimInstance.h>
 
+#include "error_log.h"
+#include "warning_log.h"
+
 using namespace Thane;
 
 namespace {
@@ -103,6 +106,82 @@ TEST_SUITE("AnimStateMachine") {
         animator.Update(0.1f);
         CHECK(animator.GetStateName() == "Idle");
         CHECK_FALSE(Saved(*machine)["Transitions"]);
+    }
+
+    TEST_CASE("A name that no transition asks for is reported once, with the closest one") {
+        Ref<AnimStateMachine> machine = CreateRef<AnimStateMachine>(MakeAnimSet());
+        machine->AddState("Idle", "Idle");
+        machine->AddState("Walk", "Walk");
+        machine->AddTransition("Idle", "Walk").When("Pace", Compare::Greater, 0.1f).When("Height", Compare::Less, 1.0f).OnTrigger("Leap");
+        WarningLog log;
+        AnimInstance animator(machine);
+        AnimInstance other(machine);
+
+        animator.SetFloat("Pace", 1.0f);
+        CHECK(log.Warnings.empty());
+
+        for (int frame = 0; frame < 3; frame++) {
+            animator.SetFloat("Pcae", 1.0f);
+            other.SetFloat("Pcae", 1.0f);
+            animator.Update(0.1f);
+        }
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("asks for a Float named Pcae. Did you mean Pace?") != std::string::npos);
+
+        animator.SetBool("Leap", true);
+        REQUIRE(log.Warnings.size() == 2);
+        CHECK(log.Warnings[1].find("asks for a Bool named Leap\n") != std::string::npos);
+
+        animator.SetTrigger("leap");
+        REQUIRE(log.Warnings.size() == 3);
+        CHECK(log.Warnings[2].find("Did you mean Leap?") != std::string::npos);
+
+        Ref<AnimStateMachine> chest = CreateRef<AnimStateMachine>(MakeAnimSet());
+        chest->AddState("Idle", "Idle");
+        AnimInstance(chest).SetFloat("Pcae", 1.0f);
+        CHECK(log.Warnings.size() == 4);
+    }
+
+    TEST_CASE("A wrong entry state is an error, and the one before stays") {
+        Ref<AnimStateMachine> machine = CreateRef<AnimStateMachine>(MakeAnimSet());
+        machine->AddState("Idle", "Idle");
+        machine->AddState("Walk", "Walk");
+        machine->SetEntryState("Walk");
+        ErrorLog log;
+        machine->SetEntryState("Idel");
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Did you mean Idle?") != std::string::npos);
+        CHECK(AnimInstance(machine).GetStateName() == "Walk");
+
+        AnimInstance(machine).JumpToState("walks");
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[1].find("Did you mean Walk?") != std::string::npos);
+    }
+
+    TEST_CASE("A notify at a frame that no direction has is reported once") {
+        Ref<Flipbook> shortBook = CreateRef<Flipbook>(), longBook = CreateRef<Flipbook>();
+        shortBook->AddFrame(Ref<Texture2D>());
+        for (int i = 0; i < 3; i++)
+            longBook->AddFrame(Ref<Texture2D>());
+        Ref<AnimSequence> swing = CreateRef<AnimSequence>(2);
+        swing->SetDirection(0.0f, shortBook);
+        swing->SetDirection(180.0f, longBook);
+        swing->AddNotify(2, "HitsLast");
+        swing->AddNotify(3, "HitsAfterLast");
+
+        WarningLog log;
+        AnimInstance animator(CreateRef<AnimStateMachine>());
+        animator.SetFacingAngle(0.0f);
+        animator.PlayOverride(swing);
+        animator.PlayOverride(swing);
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("the notify HitsAfterLast at frame 3, but only 3 frames") != std::string::npos);
+
+        Ref<AnimSequence> stab = CreateRef<AnimSequence>(1);
+        stab->SetDirection(0.0f, shortBook);
+        stab->AddNotify(3, "HitsAfterLast");
+        animator.PlayOverride(stab);
+        CHECK(log.Warnings.size() == 2);
     }
 
     TEST_CASE("Files that name missing things are refused") {

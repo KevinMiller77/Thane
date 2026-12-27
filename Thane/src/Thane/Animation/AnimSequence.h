@@ -40,6 +40,7 @@ namespace Thane {
         const std::vector<AnimNotify>& GetNotifies() const { return m_Notifies; }
 
         const Ref<Flipbook>& GetFlipbook(float angle, bool* flipX = nullptr) const;
+        uint32_t GetFrameCount() const;
         float GetLength(float angle) const;
         int64_t GetTickAt(float time) const;
         bool HasEndedAt(float time, float angle) const;
