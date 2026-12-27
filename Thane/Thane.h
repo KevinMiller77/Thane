@@ -85,9 +85,11 @@
 #include <Prompts/InputPrompts.h>
 #include <Prompts/PromptSet.h>
 
+#include <UI/Column.h>
 #include <UI/Live.h>
 #include <UI/Panel.h>
 #include <UI/Place.h>
+#include <UI/Row.h>
 #include <UI/Screen.h>
 #include <UI/Size.h>
 #include <UI/UISettings.h>
