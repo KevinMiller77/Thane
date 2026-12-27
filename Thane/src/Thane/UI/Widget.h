@@ -141,6 +141,7 @@ namespace Thane {
 
         void UpdateValues();
         void TellGivenSizes(const Widget& child) const;
+        void WarnNoRoomToFill(Widget& child, int axis) const;
         Vec2f FindSize(const Vec2f& room) const;
         float LimitSize(int axis, float size) const;
 
@@ -154,6 +155,7 @@ namespace Thane {
         bool m_IsRemoved = false;
 
         mutable std::array<bool, 2> m_HasGivenSize = { true, true };
+        std::array<bool, 2> m_HasWarnedAboutFill = { false, false };
         AABB2D m_Box;
 
         friend class Screen;

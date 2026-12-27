@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include "warning_log.h"
 #include "widget_box.h"
 
 using namespace Thane;
@@ -137,6 +138,78 @@ TEST_SUITE("Panel") {
         CheckBox(panel, 0.0f, 0.0f, 100.0f, 100.0f);
         CheckBox(corner, 0.0f, 0.0f, 300.0f, 100.0f);
         CheckBox(center, -100.0f, 0.0f, 300.0f, 100.0f);
+    }
+
+    TEST_CASE("Fill in a parent as big as its content is as big as its own, and a warning says what to do") {
+        Screen screen;
+        Panel& menu = screen.Add<Panel>();
+        menu.SetName("Menu");
+        menu.Height = 100.0f;
+        Panel& inner = menu.Add<Panel>();
+        inner.SetName("Inner");
+        inner.Width = Size::Fill();
+        inner.Height = Size::Fill();
+        Block& deep = inner.Add<Block>(Vec2f(30.0f, 40.0f));
+        deep.Width = Size::Fill();
+
+        WarningLog log;
+        screen.LayOut(s_Window);
+        screen.LayOut(s_Window);
+        CheckBox(inner, 0.0f, 400.0f, 30.0f, 100.0f);
+        CheckBox(deep, 0.0f, 460.0f, 30.0f, 40.0f);
+
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("Inner wants all the room that is left, but Menu has no Width of its own. Give it a number or Fill") != std::string::npos);
+
+        menu.Width = 200.0f;
+        screen.LayOut(s_Window);
+        CheckBox(deep, 0.0f, 460.0f, 200.0f, 40.0f);
+        CHECK(log.Warnings.size() == 1);
+    }
+
+    TEST_CASE("Each side has a warning of its own") {
+        Screen screen;
+        Panel& menu = screen.Add<Panel>();
+        menu.Width = 100.0f;
+        Block& block = menu.Add<Block>(Vec2f(30.0f, 40.0f));
+        block.Width = Size::Fill();
+        block.Height = Size::Fill();
+
+        WarningLog log;
+        screen.LayOut(s_Window);
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("has no Height of its own") != std::string::npos);
+
+        menu.Width = Size::Content();
+        menu.Height = 100.0f;
+        screen.LayOut(s_Window);
+        REQUIRE(log.Warnings.size() == 2);
+        CHECK(log.Warnings[1].find("has no Width of its own") != std::string::npos);
+    }
+
+    TEST_CASE("Fill uses the room that the smallest size of its parent gives") {
+        Screen screen;
+        Panel& menu = screen.Add<Panel>();
+        menu.MinWidth = 200.0f;
+        menu.MinHeight = 100.0f;
+        menu.Padding = 10.0f;
+        Panel& inner = menu.Add<Panel>();
+        inner.Width = Size::Fill();
+        inner.Height = Size::Fill();
+        Block& deep = inner.Add<Block>(Vec2f(30.0f, 40.0f));
+        deep.Width = Size::Fill();
+
+        WarningLog log;
+        screen.LayOut(s_Window);
+        CheckBox(menu, 0.0f, 400.0f, 200.0f, 100.0f);
+        CheckBox(inner, 10.0f, 410.0f, 180.0f, 80.0f);
+        CheckBox(deep, 10.0f, 450.0f, 180.0f, 40.0f);
+
+        deep.Content.X = 300.0f;
+        screen.LayOut(s_Window);
+        CheckBox(menu, 0.0f, 400.0f, 320.0f, 100.0f);
+        CheckBox(deep, 10.0f, 450.0f, 300.0f, 40.0f);
+        CHECK(log.Warnings.empty());
     }
 
     TEST_CASE("A hidden widget takes no room") {

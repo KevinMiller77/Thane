@@ -3,11 +3,15 @@
 #include <algorithm>
 #include <utility>
 
+#include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
 
 #include "Screen.h"
 
 namespace Thane {
+    Str( Width  );
+    Str( Height );
+
     // Emptied first, because the destructor of a child may still use this list
     Widget::~Widget() {
         const std::vector<Scope<Widget>> deleted = std::move(m_Children);
@@ -184,9 +188,26 @@ namespace Thane {
             PlaceChild(*child, PlaceInBox(box, MeasureChild(*child, box.Max - box.Min), child->Place));
     }
 
+    // At this point the size of the child is known, so its smallest size is room for its own children too
     void Widget::PlaceChild(Widget& child, const AABB2D& box) {
         TellGivenSizes(child);
+        for (int axis : { X, Y }) {
+            child.m_HasGivenSize[axis] |= GetSmallest(child, axis) > 0.0f;
+            WarnNoRoomToFill(child, axis);
+        }
+
         child.m_Box = box.GetMoved(child.Offset);
         child.PlaceChildren(child.m_Box);
+    }
+
+    // Only the outermost one is named, because with room for that one the ones in it have room too
+    void Widget::WarnNoRoomToFill(Widget& child, int axis) const {
+        const bool hasRoom = HasRoomToFill(axis) || child.GetWantedSize(axis).Kind != SizeKind::Fill;
+        if (hasRoom || GetWantedSize(axis).Kind == SizeKind::Fill || child.m_HasWarnedAboutFill[axis])
+            return;
+
+        child.m_HasWarnedAboutFill[axis] = true;
+        LOG_WRN("[UI] %s wants all the room that is left, but %s has no %s of its own. Give it a number or Fill\n",
+            child.m_Name.c_str(), m_Name.c_str(), axis == X ? Str::Width : Str::Height);
     }
 }
