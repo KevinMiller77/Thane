@@ -75,13 +75,22 @@ namespace Thane {
         return 1.0 - (m_SecondsLeftOfFrame - seconds) / frameSeconds;
     }
 
+    // Before the physics steps, so the current step can tell what they end from what had ended before
+    void SequenceTask::StartFrame() {
+        m_HasStartedFrame = true;
+        if (m_HasBegunStep)
+            m_Steps[m_Current]->StartFrame();
+    }
+
+    // A list that is updated without the app has no physics steps, and there the frame starts with its time
     void SequenceTask::AddTime(float seconds) {
+        if (!m_HasStartedFrame)
+            StartFrame();
+
+        m_HasStartedFrame = false;
         m_SecondsLeftOfFrame = seconds;
         m_HasRunThisFrame = false;
         m_Added.CountAnew();
-
-        if (m_HasBegunStep)
-            m_Steps[m_Current]->StartFrame();
     }
 
     // One step or the part of it that is in this frame. The list asks again until the frame is over, so timers in between come in order

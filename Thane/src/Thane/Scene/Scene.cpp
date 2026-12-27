@@ -893,6 +893,7 @@ namespace Thane {
 	// Slower means fewer steps of the same length. In a pause they wait, so it goes on at the same time between two of them, or everything would jump
 	void Scene::AddFrame(float ts, float step, uint32 maxSteps)
 	{
+		m_TimedCalls.StartFrame();
 		BeginSpeeds(true);
 		if (m_IsPaused)
 		{

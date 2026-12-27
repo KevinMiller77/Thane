@@ -20,6 +20,7 @@ namespace Thane{
         // Detaches every layer, then every overlay, each from the top down
         void Clear();
 
+        void StartFrame() const;
         void RunFixedUpdate(float dt) const;
         void RunUpdate(float ts) const;
 

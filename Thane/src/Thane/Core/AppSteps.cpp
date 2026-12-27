@@ -9,6 +9,7 @@ namespace Thane {
 
     // The scene counts its own steps, so it can have more or fewer than the layers and states
     void AppSteps::Run(float ts, float step, uint32 maxSteps, const std::function<void(float dt)>& runLayers) {
+        AppStates::StartFrame();
         s_AppSteps.AddFrame(ts, step, maxSteps);
         Scenes::AddFrame(ts, step, maxSteps);
 

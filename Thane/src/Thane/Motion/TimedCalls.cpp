@@ -203,6 +203,13 @@ namespace Thane {
         return std::count_if(m_Tasks.begin(), m_Tasks.end(), [&](const Ref<ListedTask>& task) { return task->IsTimer() && task->BelongsTo(owner) && task->IsRunning(); });
     }
 
+    void TimedCalls::StartFrame() {
+        for (const Ref<ListedTask>& task : m_Tasks) {
+            if (task->IsRunning())
+                task->StartFrame();
+        }
+    }
+
     // Out of the list first, because what a function has captured can start something when it goes
     void TimedCalls::RemoveEnded() {
         std::vector<Ref<ListedTask>> ended;

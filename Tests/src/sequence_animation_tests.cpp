@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <string>
+#include <utility>
 
 #include <Thane.h>
 #include <Core/AppSteps.h>
@@ -41,6 +42,17 @@ namespace {
     class Guide : public NativeScript {
     public:
         Sequence Start() { return StartSequence(); }
+    };
+
+    class Clockwork : public NativeScript {
+    public:
+        std::function<void()> InNextStep;
+
+    protected:
+        void OnFixedUpdate(float dt) override {
+            if (const std::function<void()> run = std::exchange(InNextStep, nullptr))
+                run();
+        }
     };
 
     class Menu : public AppState {
@@ -197,6 +209,128 @@ TEST_SUITE("Animations in a sequence") {
                 Events::Send(LampLit());
                 night.RunFrame(0.5f);
                 CHECK(night.Heard == "a");
+            }
+        }
+    }
+
+    TEST_CASE("What a timer ends during a frame leaves nothing of it to what follows, also in a Together and in another round") {
+        const std::function<void(Sequence&, Entity)> addAnimation = [](Sequence& steps, Entity street) { steps.AnimateValue(street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }); };
+        const std::function<void(Sequence&, Entity)> addEvent = [](Sequence& steps, Entity street) { steps.UntilEvent<LampLit>(); };
+        for (const auto& add : { addAnimation, addEvent }) {
+            for (bool isTogether : { false, true }) {
+                CAPTURE(isTogether);
+                Night night;
+                Sequence intro = night.Calls.StartSequence();
+                if (isTogether)
+                    intro.Together([&](Sequence& all) { add(all, night.Street); all.Wait(0.25f); });
+                else
+                    add(intro, night.Street);
+                intro.Wait(0.5f).Do(night.Note('a')).Repeat(3);
+
+                const auto end = [&] {
+                    night.Calls.AnimateValue(night.Street, &Lamp::Light, 0.0f, { .Seconds = 0.0f });
+                    Events::Send(LampLit());
+                };
+                night.Calls.After(0.875f, end);
+                night.RunFrame(1.0f);
+                CHECK(night.Heard.empty());
+                night.RunFrame(0.25f);
+                CHECK(night.Heard.empty());
+                night.RunFrame(0.25f);
+                CHECK(night.Heard == "a");
+
+                end();
+                night.Calls.After(0.875f, end);
+                night.RunFrame(1.0f);
+                CHECK(night.Heard == "aa");
+                night.RunFrame(0.25f);
+                CHECK(night.Heard == "aa");
+                night.RunFrame(0.25f);
+                CHECK(night.Heard == "aaa");
+            }
+        }
+    }
+
+    TEST_CASE("When a timer removes the entity during a frame, nothing of it is left to what follows either") {
+        for (bool isTogether : { false, true }) {
+            CAPTURE(isTogether);
+            Night night;
+            const auto addAnimation = [&](Sequence& steps) { steps.AnimateValue(night.Street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }); };
+            Sequence intro = night.Calls.StartSequence();
+            if (isTogether)
+                intro.Together([&](Sequence& all) { addAnimation(all); all.Wait(0.25f); });
+            else
+                addAnimation(intro);
+            intro.Wait(0.5f).Do(night.Note('a'));
+
+            WarningLog warnings;
+            night.Calls.After(0.875f, [&] { night.World->RemoveEntity(night.Street); });
+            night.RunFrame(1.0f);
+            night.RunFrame(0.25f);
+            CHECK(night.Heard.empty());
+            night.RunFrame(0.25f);
+            CHECK(night.Heard == "a");
+            CHECK(warnings.Warnings.size() == 1);
+        }
+    }
+
+    TEST_CASE("What a physics step ends leaves nothing of that frame to what follows, but what ended before the frame leaves all of it") {
+        enum class End { Event, OtherAnimation, EntityGone };
+        for (End end : { End::Event, End::OtherAnimation, End::EntityGone }) {
+            for (bool isInStep : { true, false }) {
+                for (bool isOfState : { false, true }) {
+                    for (bool isTogether : { false, true }) {
+                        CAPTURE(end);
+                        CAPTURE(isInStep);
+                        CAPTURE(isOfState);
+                        CAPTURE(isTogether);
+                        Game game;
+                        Scene& town = *Scenes::GetCurrent();
+                        Entity street = town.CreateEntity("Street"), tower = town.CreateEntity("Tower");
+                        street.AddComponent<Lamp>();
+                        tower.AddComponent<NativeScriptComponent>().Bind<Clockwork>();
+                        Ref<Menu> menu = CreateRef<Menu>();
+                        AppStates::Push(menu);
+                        Game::RunFrame(0.0f);
+
+                        const auto addStep = [&](Sequence& steps) {
+                            if (end == End::Event)
+                                steps.UntilEvent<LampLit>();
+                            else
+                                steps.AnimateValue(street, &Lamp::Light, 1.0f, { .Seconds = 10.0f });
+                        };
+                        bool isDone = false;
+                        Sequence intro = isOfState ? menu->Start() : town.StartSequence();
+                        if (isTogether)
+                            intro.Together([&](Sequence& all) { addStep(all); all.Wait(0.25f); });
+                        else
+                            addStep(intro);
+                        intro.Wait(0.5f).Do([&] { isDone = true; });
+                        Game::RunFrame(0.25f);
+
+                        const auto endStep = [&] {
+                            if (end == End::Event)
+                                Events::Send(LampLit());
+                            else if (end == End::OtherAnimation)
+                                town.AnimateValue(street, &Lamp::Light, 0.0f, { .Seconds = 0.0f });
+                            else
+                                town.RemoveEntity(street);
+                        };
+                        if (isInStep) {
+                            tower.GetScript<Clockwork>()->InNextStep = endStep;
+                            Game::RunFrame(1.0f);
+                            CHECK_FALSE(isDone);
+                        }
+                        else {
+                            endStep();
+                        }
+
+                        Game::RunFrame(0.25f);
+                        CHECK_FALSE(isDone);
+                        Game::RunFrame(0.25f);
+                        CHECK(isDone);
+                    }
+                }
             }
         }
     }

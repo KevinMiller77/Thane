@@ -36,6 +36,7 @@ namespace Thane {
         float GetProgress() const override;
         float GetSecondsLeft() const override;
 
+        void StartFrame() override;
         bool IsDue() const override { return !m_HasRunThisFrame; }
         double GetPartOfFrame(float frameSeconds) const override;
         void RunWhenDue() override;
@@ -66,6 +67,7 @@ namespace Thane {
         double m_SecondsOfRound = 0.0;
 
         double m_SecondsLeftOfFrame = 0.0;
+        bool m_HasStartedFrame = false;
         bool m_HasRunThisFrame = false;
 
         int m_Number;

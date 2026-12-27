@@ -191,6 +191,9 @@ namespace Thane {
     {
         THN_PROFILE_FUNCTION();
 
+        m_TimedCalls.StartFrame();
+        EngLayerStack.StartFrame();
+
         AppSteps::Run(ts, m_Spec.FixedStep, m_Spec.MaxFixedSteps, [this](float dt)
         {
             EngLayerStack.RunFixedUpdate(dt);

@@ -19,6 +19,7 @@ namespace Thane {
 
         virtual bool IsTimer() const { return false; }
 
+        virtual void StartFrame() {}
         virtual void AddTime(float seconds) = 0;
         virtual bool IsDue() const = 0;
         virtual double GetPartOfFrame(float frameSeconds) const = 0;

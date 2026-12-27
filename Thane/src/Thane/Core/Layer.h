@@ -29,6 +29,7 @@ namespace Thane {
 	THANE_INTERNAL:
 		void RunAttach();
 		void RunDetach();
+		void StartFrame();
 		void RunFixedUpdate(float dt);
 		void RunUpdate(float ts);
 		void RunUpdateInPause(float ts);

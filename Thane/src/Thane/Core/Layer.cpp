@@ -23,6 +23,10 @@ namespace Thane {
         OnDetach();
     }
 
+    void Layer::StartFrame() {
+        m_TimedCalls.StartFrame();
+    }
+
     // Another layer can have popped this one in the same frame
     void Layer::RunFixedUpdate(float dt) {
         if (m_IsOn)

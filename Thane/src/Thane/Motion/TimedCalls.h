@@ -86,6 +86,7 @@ namespace Thane {
 
         size_t CountRunningTimers(const Ref<ScriptOwner>& owner) const;
 
+        void StartFrame();
         void Update(float seconds, float appSeconds) { Run(seconds, appSeconds); }
         void UpdateInPause(float appSeconds) { Run(std::nullopt, appSeconds); }
 

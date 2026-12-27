@@ -36,6 +36,12 @@ namespace Thane {
             PopOverlay(layers.back());
     }
 
+    void LayerStack::StartFrame() const
+    {
+        for (const Ref<Layer>& layer : layers)
+            layer->StartFrame();
+    }
+
     // Over a copy, because a layer can push and pop in it, also itself
     void LayerStack::RunFixedUpdate(float dt) const
     {

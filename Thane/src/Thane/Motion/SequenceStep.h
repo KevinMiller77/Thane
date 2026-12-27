@@ -125,17 +125,19 @@ namespace Thane {
         const char* GetName() const override { return Name; }
 
         void Reset() override;
+        void StartFrame() override { m_WasHeardBeforeFrame = m_WasHeard; }
         void Begin(bool isFrameOver) override;
         void LetGo() override { m_Listener.Stop(); }
 
         bool IsDone() const override { return m_WasHeard; }
         double GetSecondsLeft() const override { return Unknown; }
-        double GetSecondsUntilDue() const override { return IsDone() ? 0.0 : Unknown; }
+        double GetSecondsUntilDue() const override { return m_WasHeardBeforeFrame ? 0.0 : Unknown; }
 
     private:
         ListenTo m_Listen;
         Listener m_Listener;
         bool m_WasHeard = false;
+        bool m_WasHeardBeforeFrame = false;
     };
 
     class AnimationStep : public SequenceStep {
@@ -147,6 +149,7 @@ namespace Thane {
         Entity GetMoved() const override { return m_Pattern->GetMoved(); }
 
         void Reset() override;
+        void StartFrame() override { m_HadEndedBeforeFrame = HasEnded(); }
         void Begin(bool isFrameOver) override;
         void Advance(double seconds, bool isFrameOver) override;
         void FinishNow(bool hasBegun) override;
@@ -157,12 +160,14 @@ namespace Thane {
         double GetSecondsUntilDue() const override;
 
     private:
+        bool HasEnded() const { return IsDone() || m_Running->IsGone(); }
         bool WarnsThatItIsGone(const ValueAnimation& animation);
 
         const char* m_Name;
         Ref<ValueAnimation> m_Pattern;
         std::string m_Target;
         Ref<ValueAnimation> m_Running;
+        bool m_HadEndedBeforeFrame = false;
         bool m_HasWarned = false;
     };
 

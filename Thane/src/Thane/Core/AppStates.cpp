@@ -136,6 +136,11 @@ namespace Thane {
         return { highest != states.rend() ? highest.base() - 1 : states.begin(), states.end() };
     }
 
+    void AppStates::StartFrame() {
+        for (const Ref<AppState>& state : s_AppStates.FromBottom)
+            state->StartFrame();
+    }
+
     void AppStates::OnFixedUpdate(float dt) {
         for (const Ref<AppState>& state : GetStatesFrom(&AppState::PausesBelow))
             state->RunFixedUpdate(dt);

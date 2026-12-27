@@ -46,7 +46,7 @@ namespace Thane {
     // It stops listening too, or an event before its next turn would count
     void UntilEventStep::Reset() {
         m_Listener.Stop();
-        m_WasHeard = false;
+        m_WasHeard = m_WasHeardBeforeFrame = false;
     }
 
     // Only from here on, so an event that came earlier doesn't count
@@ -65,7 +65,7 @@ namespace Thane {
         return true;
     }
 
-    // Another animation can have taken the field over, and then the rest of the frame is for the next step
+    // Another animation can have taken the field over, and then nothing is left of it
     double AnimationStep::GetSecondsLeft() const {
         if (!m_Running)
             return m_Pattern->GetSecondsLeft();
@@ -73,13 +73,18 @@ namespace Thane {
         return m_Running->IsRunning() ? m_Running->GetSecondsLeft() : 0.0;
     }
 
+    // If something else ended it during this frame, it isn't known when, so the frame is over with it
     double AnimationStep::GetSecondsUntilDue() const {
-        return IsDone() || m_Running->IsGone() ? 0.0 : m_Running->GetSecondsUntilDue();
+        if (HasEnded())
+            return m_HadEndedBeforeFrame ? 0.0 : Unknown;
+
+        return m_Running->GetSecondsUntilDue();
     }
 
     void AnimationStep::Reset() {
         LetGo();
         m_Running = nullptr;
+        m_HadEndedBeforeFrame = false;
     }
 
     // A copy each time, because with Repeat its turn comes again
