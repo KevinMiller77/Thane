@@ -11,6 +11,7 @@ namespace Thane {
         bool Copy(const std::filesystem::path& asset, const std::filesystem::path& to);
         bool Check(const std::filesystem::path& project);
         bool NameTexts();
+        bool WriteTexts(const std::string& language, const std::filesystem::path& file);
         bool TestInput(const std::filesystem::path& logFolder);
     }
 }

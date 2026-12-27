@@ -22,6 +22,7 @@
 #include "NewGame.h"
 #include "ProjectCheck.h"
 #include "TextNames.h"
+#include "Translating.h"
 
 namespace Thane {
     static const std::map<std::string, std::string> s_TypeByExtension = {
@@ -259,5 +260,16 @@ namespace Thane {
         registry.Scan(folder, {});
 
         return Thane::NameTexts(registry.GetAll(), folder);
+    }
+
+    static std::optional<TranslatedProject> OpenToTranslate() {
+        const std::optional<ProjectSettings> project = LoadProject({});
+        const bool isOpen = project && AssetManager::Open(project->Folder, project->RawFolder, project->AssetFolder);
+        return isOpen ? std::optional(TranslatedProject { project->Languages, AssetManager::GetAll(), AssetManager::GetAssetFolder() }) : std::nullopt;
+    }
+
+    bool Commands::WriteTexts(const std::string& language, const std::filesystem::path& file) {
+        const std::optional<TranslatedProject> project = OpenToTranslate();
+        return project && WriteTranslation(*project, language, file);
     }
 }
