@@ -6,15 +6,23 @@ namespace Thane {
     namespace LogStr {
         inline constexpr char NoSteps[]   = " needs a list of steps, each with a - in front of it";
         inline constexpr char NoAnswers[] = "Answers needs a list of them, each with a - in front of it";
+        inline constexpr char NoSeconds[] = "Seconds needs a number above 0";
     }
 
     Str( Parts    );
     Str( Start    );
 
+    Str( Name     );
+    Str( If       );
+    Str( Once     );
+
     Str( By       );
     Str( Say      );
     Str( Answers  );
+    Str( Seconds  );
+    Str( Reason   );
     Str( Then     );
+    Str( Else     );
 
     Str( ID       );
     Str( Text     );

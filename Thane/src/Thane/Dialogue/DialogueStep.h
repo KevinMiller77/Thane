@@ -6,6 +6,8 @@
 #include <vector>
 
 #include <Asset/FileMistakes.h>
+#include <Dialogue/DialogueEnums.h>
+#include <Storage/Conditions.h>
 #include <Storage/Variables.h>
 #include <Text/Text.h>
 #include <Utils/GUID.h>
@@ -40,6 +42,11 @@ namespace Thane {
         std::vector<UsedWord> UsedWords;
         std::optional<FileMistake> Mistake;
 
+        std::string Name;
+
+        Conditions If;
+        std::optional<Thane::Once> Once;
+
         std::vector<VariableEffect> Set;
         std::vector<VariableEffect> Add;
         std::optional<DialogueMessage> Send;
@@ -53,6 +60,7 @@ namespace Thane {
 
     struct DialogueAnswer : StepOrAnswer {
         Text Say;
+        std::optional<Text> Reason;
 
         std::vector<DialogueStep> Then;
     };
@@ -62,6 +70,10 @@ namespace Thane {
         std::optional<Text> Say;
 
         std::vector<DialogueAnswer> Answers;
+        std::optional<float> Seconds;
+
+        std::vector<DialogueStep> Then;
+        std::vector<DialogueStep> Else;
 
         bool Ends = false;
     };

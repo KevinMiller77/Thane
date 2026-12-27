@@ -1,6 +1,7 @@
 #include "DialogueWriter.h"
 
 #include <Storage/VariablesYAML.h>
+#include <Utils/EnumNames.h>
 
 #include "DialogueWords.h"
 
@@ -22,6 +23,19 @@ namespace Thane {
         saved[Str::Part] = target.Part;
 
         return saved;
+    }
+
+    static void WriteWhen(YAML::Node& saved, const StepOrAnswer& written) {
+        if (!written.Name.empty())
+            saved[Str::Name] = written.Name;
+
+        YAML::Node conditions;
+        written.If.Save(conditions);
+        if (conditions.size() > 0)
+            saved[Str::If] = conditions;
+
+        if (written.Once)
+            saved[Str::Once] = GetEnumNames<Once>().at(*written.Once);
     }
 
     static void WriteShared(YAML::Node& saved, const StepOrAnswer& written) {
@@ -56,7 +70,10 @@ namespace Thane {
 
     static YAML::Node WriteAnswer(const DialogueAnswer& answer) {
         YAML::Node saved(YAML::NodeType::Map);
+        WriteWhen(saved, answer);
         saved[Str::Say] = WriteWords(answer.Say);
+        if (answer.Reason)
+            saved[Str::Reason] = WriteWords(*answer.Reason);
 
         WriteShared(saved, answer);
         if (!answer.Then.empty())
@@ -67,12 +84,20 @@ namespace Thane {
 
     static YAML::Node WriteStep(const DialogueStep& step) {
         YAML::Node saved(YAML::NodeType::Map);
+        WriteWhen(saved, step);
         if (!step.By.empty())
             saved[Str::By] = step.By;
         if (step.Say)
             saved[Str::Say] = WriteWords(*step.Say);
         for (const DialogueAnswer& answer : step.Answers)
             saved[Str::Answers].push_back(WriteAnswer(answer));
+        if (step.Seconds)
+            saved[Str::Seconds] = *step.Seconds;
+
+        if (!step.Then.empty())
+            saved[Str::Then] = WriteSteps(step.Then);
+        if (!step.Else.empty())
+            saved[Str::Else] = WriteSteps(step.Else);
 
         WriteShared(saved, step);
         if (step.Ends)

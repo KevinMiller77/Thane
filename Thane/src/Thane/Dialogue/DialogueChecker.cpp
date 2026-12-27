@@ -1,6 +1,7 @@
 #include "DialogueChecker.h"
 
 #include <algorithm>
+#include <cmath>
 #include <optional>
 #include <string>
 #include <utility>
@@ -14,8 +15,9 @@
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_WordsThatDoSomething = { Str::Say, Str::Answers, Str::Set, Str::Add, Str::Send, Str::Go, Str::Visit, Str::End };
-    static const std::vector<std::pair<std::string, std::string>> s_NeededWords = { { Str::By, Str::Say }, { Str::Values, Str::Send }, { Str::Waits, Str::Send } };
+    static const std::vector<std::string> s_WordsThatDoSomething = { Str::Say, Str::Answers, Str::Then, Str::Else, Str::Set, Str::Add, Str::Send, Str::Go, Str::Visit, Str::End };
+    static const std::vector<std::string> s_WordsForOneStep = { Str::Then, Str::Else, Str::Answers, Str::Say };
+    static const std::vector<std::pair<std::string, std::string>> s_NeededWords = { { Str::By, Str::Say }, { Str::Else, Str::If }, { Str::Reason, Str::If }, { Str::Values, Str::Send }, { Str::Waits, Str::Send } };
 
     LogStr( StepLeftOut,      "a step is left out, because " );
     LogStr( AnswerLeftOut,    "an answer is left out, because " );
@@ -24,12 +26,16 @@ namespace Thane {
     LogStr( OnlyNumbers,      " can only be added to with a number" );
     LogStr( AfterGo,          "nothing comes back from Go, so Visit can't stand beside it" );
     LogStr( EndAlone,         "End needs a step of its own, after this one" );
-    LogStr( SayBesideAnswers, "Say can't stand in one step with Answers" );
+    LogStr( NotBeside,        " can't stand in one step with " );
+    LogStr( NoCondition,      "If needs a condition, such as { Gold: 3 }, and also each map in a list of them" );
+    LogStr( NoName,           "Once needs a Name beside it, because there are no words to know it by" );
+    LogStr( NoWait,           "Seconds needs Say or Answers" );
 
     LogStr( NoPart,           "there is no part " );
     LogStr( InDialogue,       " in the dialogue " );
     LogStr( NoDialogue,       "there is no dialogue with the ID " );
     LogStr( TalkEnds,         ", so the talk ends there" );
+    LogStr( SharedName,       " is already the Name of another one that remembers something, and they would share it" );
 
     static const UsedWord* FindWord(const StepOrAnswer& checked, const std::string& word) {
         const auto found = std::find_if(checked.UsedWords.begin(), checked.UsedWords.end(), [&](const UsedWord& used) { return used.Word == word; });
@@ -41,11 +47,21 @@ namespace Thane {
         return used ? used->Line : checked.Line;
     }
 
-    static std::optional<FileMistake> FindSharedMistake(const StepOrAnswer& checked) {
+    static std::optional<FileMistake> FindNeededWord(const StepOrAnswer& checked, const std::string& word, const std::string& needed) {
+        const bool isMissing = FindWord(checked, word) && !FindWord(checked, needed);
+        return isMissing ? std::optional(FileMistake { GetLineOfWord(checked, word), word + LogStr::Needs + needed }) : std::nullopt;
+    }
+
+    static std::optional<FileMistake> FindSharedMistake(const StepOrAnswer& checked, bool hasWords) {
         for (const auto& [word, needed] : s_NeededWords) {
-            if (FindWord(checked, word) && !FindWord(checked, needed))
-                return FileMistake { GetLineOfWord(checked, word), word + LogStr::Needs + needed };
+            if (const std::optional<FileMistake> mistake = FindNeededWord(checked, word, needed))
+                return mistake;
         }
+
+        if (FindWord(checked, Str::If) && checked.If.AreAlwaysTrue())
+            return FileMistake { GetLineOfWord(checked, Str::If), LogStr::NoCondition };
+        if (checked.Once && checked.Name.empty() && !hasWords)
+            return FileMistake { GetLineOfWord(checked, Str::Once), LogStr::NoName };
 
         for (const VariableEffect& effect : checked.Add) {
             if (!std::holds_alternative<int>(effect.Value) && !std::holds_alternative<float>(effect.Value))
@@ -54,6 +70,19 @@ namespace Thane {
 
         if (checked.Go && checked.Visit)
             return FileMistake { GetLineOfWord(checked, Str::Visit), LogStr::AfterGo };
+
+        return std::nullopt;
+    }
+
+    static std::optional<FileMistake> FindSecondAction(const DialogueStep& step) {
+        std::string first;
+        for (const std::string& word : s_WordsForOneStep) {
+            const bool isElseOfThen = word == Str::Else && first == Str::Then;
+            if (FindWord(step, word) && !first.empty() && !isElseOfThen)
+                return FileMistake { GetLineOfWord(step, word), word + LogStr::NotBeside + first };
+            if (FindWord(step, word))
+                first = word;
+        }
 
         return std::nullopt;
     }
@@ -67,16 +96,31 @@ namespace Thane {
             return FileMistake { step.Line, LogStr::DoesNothing };
         if (step.Ends && actions > 1)
             return FileMistake { GetLineOfWord(step, Str::End), LogStr::EndAlone };
-        if (step.Say && FindWord(step, Str::Answers))
-            return FileMistake { GetLineOfWord(step, Str::Say), LogStr::SayBesideAnswers };
+        if (const std::optional<FileMistake> mistake = FindSharedMistake(step, step.Say && *step.Say != Text()))
+            return mistake;
+        if (const std::optional<FileMistake> mistake = FindNeededWord(step, Str::Then, Str::If))
+            return mistake;
+        if (const std::optional<FileMistake> mistake = FindSecondAction(step))
+            return mistake;
+
         if (FindWord(step, Str::Answers) && step.Answers.empty())
             return FileMistake { GetLineOfWord(step, Str::Answers), LogStr::NoAnswers };
 
-        return FindSharedMistake(step);
+        const char* list = FindWord(step, Str::Then) ? Str::Then : Str::Else;
+        if (FindWord(step, list) && step.Then.empty() && step.Else.empty())
+            return FileMistake { GetLineOfWord(step, list), list + std::string(LogStr::NoSteps) };
+
+        const bool canWait = step.Say || FindWord(step, Str::Answers);
+        if (step.Seconds && !canWait)
+            return FileMistake { GetLineOfWord(step, Str::Seconds), LogStr::NoWait };
+        if (step.Seconds && (!std::isfinite(*step.Seconds) || *step.Seconds <= 0.0f))
+            return FileMistake { GetLineOfWord(step, Str::Seconds), LogStr::NoSeconds };
+
+        return std::nullopt;
     }
 
     static std::optional<FileMistake> FindMistake(const DialogueAnswer& answer) {
-        return answer.Mistake ? answer.Mistake : FindSharedMistake(answer);
+        return answer.Mistake ? answer.Mistake : FindSharedMistake(answer, answer.Say != Text());
     }
 
     // Reads only the names. Loading it could go round in a circle, because two dialogues may visit each other
@@ -131,6 +175,12 @@ namespace Thane {
             CheckTarget(*checked.Visit, GetLineOfWord(checked, Str::Visit));
     }
 
+    void DialogueChecker::CheckRemembersAlone(const StepOrAnswer& checked) {
+        const bool remembersByName = checked.Once && !checked.Name.empty();
+        if (remembersByName && !m_NamesThatRemember.insert(checked.Name).second)
+            m_WrongNames.push_back({ GetLineOfWord(checked, Str::Name), checked.Name + LogStr::SharedName });
+    }
+
     // One with a mistake is left out as a whole. Without its If or its Once it would do what nobody wanted
     template<typename T>
     void DialogueChecker::KeepRightOnes(std::vector<T>& list, const char* leftOut) {
@@ -142,6 +192,7 @@ namespace Thane {
             }
 
             CheckNames(checked);
+            CheckRemembersAlone(checked);
             CheckInside(checked);
             kept.push_back(std::move(checked));
         }
@@ -155,6 +206,8 @@ namespace Thane {
 
     void DialogueChecker::CheckInside(DialogueStep& step) {
         KeepRightOnes(step.Answers, LogStr::AnswerLeftOut);
+        LeaveOutMistakes(step.Then);
+        LeaveOutMistakes(step.Else);
     }
 
     void DialogueChecker::LeaveOutMistakes(std::vector<DialogueStep>& steps) {

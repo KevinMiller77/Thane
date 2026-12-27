@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -30,11 +31,13 @@ namespace Thane {
         void CheckInside(DialogueAnswer& answer);
 
         void CheckNames(const StepOrAnswer& checked);
+        void CheckRemembersAlone(const StepOrAnswer& checked);
         void CheckTarget(const DialogueTarget& target, int line);
         const OtherDialogue* FindOther(const GUID& id);
 
         std::vector<std::string> m_PartNames;
         std::map<GUID, OtherDialogue> m_OthersByID;
+        std::set<std::string> m_NamesThatRemember;
 
         std::vector<FileMistake> m_Mistakes;
         std::vector<FileMistake> m_WrongNames;

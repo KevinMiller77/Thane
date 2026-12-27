@@ -68,6 +68,11 @@ namespace Thane {
         });
     }
 
+    // Also if only one of several has nothing in it, because one that is true is enough
+    bool Conditions::AreAlwaysTrue() const {
+        return m_OneOf.empty() || std::any_of(m_OneOf.begin(), m_OneOf.end(), [](const AllOf& all) { return all.empty(); });
+    }
+
     // A known name without a value is one whose kind can't be told, so only its name is checked
     std::vector<FileMistake> Conditions::FindMistakes(const std::map<std::string, std::optional<Variables::Value>>& valuesByKnownName) const {
         std::vector<std::string> names;

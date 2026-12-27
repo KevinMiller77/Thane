@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <iterator>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -160,6 +161,69 @@ TEST_SUITE("DialogueStep") {
         CHECK(twice.Steps[1].Answers[1].Then.size() == 2);
     }
 
+    TEST_CASE("A step counts only sometimes, once, or for some seconds") {
+        const ReadList read("- { If: { Gold: \">= 20\" }, Once: Run, Say: Rich!, Seconds: 5 }\n- { If: { Gold: 3 }, Then: [{ Say: Three }], Else: [{ Say: Other }, { End: true }] }\n- Answers: [{ Say: Fix it., If: { Gold: 20 }, Reason: Too poor. }]\n");
+        CHECK(read.Mistakes.empty());
+        REQUIRE(read.Steps.size() == 3);
+
+        const auto hasGold = [](int gold) { return [gold](const std::string&) { return std::optional<Variables::Value>(gold); }; };
+        CHECK(read.Steps[0].If.AreTrue(hasGold(20)));
+        CHECK_FALSE(read.Steps[0].If.AreTrue(hasGold(19)));
+        CHECK(read.Steps[0].Once == Once::Run);
+        CHECK(read.Steps[0].Seconds == 5.0f);
+
+        CHECK(read.Steps[1].Then.size() == 1);
+        CHECK(read.Steps[1].Else.size() == 2);
+        CHECK_FALSE(read.Steps[1].Once);
+        CHECK(read.Steps[2].Answers[0].Reason == Text("Too poor."));
+        CHECK_FALSE(read.Steps[2].Answers[0].If.AreTrue(hasGold(19)));
+    }
+
+    TEST_CASE("A broken If never lets its step run") {
+        for (const char* condition : { "If:", "If: Gold", "If: { Gold: }", "If: { Gold: != 3 }", "If: { Gold: [a, b] }", "If: { Gold: 1, Gold: 2 }", "if: { Gold: 3 }", "Iff: { Gold: 3 }", "If: { Gold: 3 }, If: { Gold: 4 }", "If: [{ Gold: 3 }, Gold]",
+                                       "If: {}", "If: []", "If: [{}]", "If: [{ Gold: 3 }, {}]", "If: !{ Gold: 3 }", "If: !Not { Gold: 3 }", "If: { !Not Gold: 3 }" }) {
+            CheckIsLeftOut("{ Say: Hi, " + std::string(condition) + " }", "");
+            CheckIsLeftOut("{ " + std::string(condition) + ", Then: [{ Say: Hi }], Else: [{ Say: Ho }] }", "");
+
+            const ReadList answers("- Answers: [{ Say: Hi, " + std::string(condition) + " }, { Say: Ho }]");
+            CHECK(answers.Mistakes.size() == 1);
+            REQUIRE(answers.Steps.size() == 1);
+            REQUIRE(answers.Steps[0].Answers.size() == 1);
+            CHECK(answers.Steps[0].Answers[0].Say == Text("Ho"));
+        }
+
+        CheckIsLeftOut("{ Say: Hi, If: {} }", "If needs a condition, such as { Gold: 3 }");
+    }
+
+    TEST_CASE("Words that need another one") {
+        CheckIsLeftOut("{ Then: [{ Say: Hi }] }", "Then needs If");
+        CheckIsLeftOut("{ Else: [{ Say: Hi }] }", "Else needs If");
+        CheckIsLeftOut("{ If: { Gold: 3 } }", "it does nothing");
+        CheckIsLeftOut("{ If: { Gold: 3 }, Then: { Say: Hi } }", "Then needs a list of steps");
+        CheckIsLeftOut("{ If: { Gold: 3 }, Then: [] }", "Then needs a list of steps");
+        CheckIsLeftOut("{ If: { Gold: 3 }, Else: [] }", "Else needs a list of steps");
+        CheckIsLeftOut("{ If: { Gold: 3 }, Say: Hi, Then: [] }", "Say can't stand in one step with Then");
+        CheckIsLeftOut("{ If: { Gold: 3 }, Say: Hi, Else: [] }", "Say can't stand in one step with Else");
+        CheckIsLeftOut("{ Once: Run, Set: { A: 1 } }", "Once needs a Name beside it");
+        CheckIsLeftOut("{ Once: Run, Say: \"\" }", "Once needs a Name beside it");
+        CheckIsLeftOut("{ Once: Playthru, Say: Hi }", "Once can't be Playthru. Did you mean Playthrough?");
+        CheckIsLeftOut("{ Seconds: 5, Set: { A: 1 } }", "Seconds needs Say or Answers");
+        for (const char* seconds : { "0", "-1", ".inf", ".nan", "soon", "[5]" })
+            CheckIsLeftOut("{ Say: Hi, Seconds: " + std::string(seconds) + " }", "Seconds needs a number above 0");
+
+        CHECK(ReadList("- Answers: [{ Say: Hi, Reason: No }]").Mistakes[0].Problem == "an answer is left out, because Reason needs If");
+        CHECK(ReadList("- { Once: Run, Say: { ID: Hello } }\n- { Name: Hint, Once: Run, Set: { A: 1 } }").Mistakes.empty());
+        CheckMistake("- Say: Hi\n  Seconds: 0\n", 2, "a step is left out, because Seconds needs a number above 0");
+    }
+
+    TEST_CASE("Two that remember something can't have one Name") {
+        const ReadList read("- { Name: Hint, Once: Run, Say: One }\n- { Name: Hint, Say: Two }\n- Answers:\n    - Say: Three\n      Once: ThisTalk\n      Name: Hint\n");
+        CHECK(read.Mistakes.empty());
+        REQUIRE(read.WrongNames.size() == 1);
+        CHECK(read.WrongNames[0].Line == 6);
+        CHECK(read.WrongNames[0].Problem.find("Hint is already the Name of another one that remembers something") == 0);
+    }
+
     TEST_CASE("The talk goes to another part, comes back, or ends") {
         const ReadList read("- { Say: Hi, Go: Shop }\n- Visit: { Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat }\n- End: true\n");
         CHECK(read.Mistakes.empty());
@@ -187,7 +251,9 @@ TEST_SUITE("DialogueStep") {
                                   "{Say: \"Team #1\"}", "{Say: \"[a\"}", "{Say: \"One\\nTwo: 2\"}", "{Say: \"Who?\"}",
                                   "{Set: {PitStop: true, Job: Done, Code: !<tag:yaml.org,2002:str> 12, Lap: 2.0, Place: [1, 2]}}", "{Say: Hi, Add: {Gold: -20}}", "{Send: OpenShop, Values: {Page: 2}, Waits: true}",
                                   "{Say: Hi, Go: Shop}", "{Visit: {Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat}}", "{End: true}",
-                                  "{Answers: [{Say: I come in., Set: {PitStop: true}, Then: [{By: Engineer, Say: Good.}, {End: true}]}, {Say: I stay out.}], Go: Shop}" })
+                                  "{Answers: [{Say: I come in., Set: {PitStop: true}, Then: [{By: Engineer, Say: Good.}, {End: true}]}, {Say: I stay out.}], Go: Shop}",
+                                  "{Name: Hint, If: {Gold: \">= 20\", PitStop: false}, Once: Playthrough, Set: {Hinted: true}}", "{By: Smith, Say: Hi, Seconds: 2.5}", "{If: [{Gold: 3}, {IsFriend: true}], Then: [{Say: Hi}], Else: [{Say: Ho}]}",
+                                  "{Answers: [{If: {Gold: 20}, Once: ThisTalk, Say: Fix it., Reason: You need 20 coins.}], Seconds: 5}" })
             CheckIsKept(step);
     }
 

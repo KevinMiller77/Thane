@@ -5,15 +5,17 @@
 
 #include <Asset/FileMistakes.h>
 #include <Storage/VariablesYAML.h>
+#include <Utils/EnumNames.h>
 #include <Utils/StringOps.h>
 #include <Utils/TextYAML.h>
 
 #include "DialogueWords.h"
 
 namespace Thane {
-    static const std::vector<std::string> s_SharedWords = { Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::Go, Str::Visit, Str::Notes };
-    static const std::vector<std::string> s_OnlyInStep = { Str::By, Str::Say, Str::Answers, Str::End };
-    static const std::vector<std::string> s_OnlyInAnswer = { Str::Say, Str::Then };
+    static const std::vector<std::string> s_SharedWords = { Str::Name, Str::If, Str::Once, Str::Set, Str::Add, Str::Send, Str::Values, Str::Waits, Str::Go, Str::Visit, Str::Notes };
+    static const std::vector<std::string> s_InStep = { Str::Say, Str::Then };
+    static const std::vector<std::string> s_InAnswer = { Str::Say, Str::Reason, Str::Then };
+    static const std::vector<std::string> s_OnlyInStep = { Str::By, Str::Answers, Str::Seconds, Str::Else, Str::End };
 
     static const std::vector<std::string> s_TextWords = { Str::ID, Str::Text, Str::Values };
     static const std::vector<std::string> s_TargetWords = { Str::Dialogue, Str::Part };
@@ -28,7 +30,8 @@ namespace Thane {
     LogStr( NoValue,     " has no value" );
     LogStr( NoQuotes,    " needs quotes around words that begin with ! or {" );
     LogStr( NoWord,      " needs a word" );
-    LogStr( TrueOrFalse, " is true or false" );
+    LogStr( NoChoice,    " can't be " );
+    LogStr( TrueOrFalse," is true or false" );
     LogStr( NoEffects,   " needs names and values, such as { Gold: 20 }" );
     LogStr( WrongTarget, " needs the name of a part, or { Dialogue: <its ID>, Part: Shop }" );
     LogStr( NotFalse,    "End can't be false. Leave it out" );
@@ -77,6 +80,27 @@ namespace Thane {
             throw MakeMistake(saved, word + LogStr::TrueOrFalse);
 
         return isTrue;
+    }
+
+    static float ReadSeconds(const YAML::Node& saved) {
+        float seconds = 0.0f;
+        if (!YAML::convert<float>::decode(saved, seconds))
+            throw MakeMistake(saved, LogStr::NoSeconds);
+
+        return seconds;
+    }
+
+    template<typename T>
+    static T ReadChoice(const YAML::Node& saved, const std::string& word) {
+        T choice {};
+        if (FindByName(GetEnumNames<T>(), ReadText(saved), choice))
+            return choice;
+
+        std::vector<std::string> names;
+        for (const auto& [value, name] : GetEnumNames<T>())
+            names.push_back(name);
+
+        throw MakeMistake(saved, word + LogStr::NoChoice + ReadText(saved) + SuggestClosest(ReadText(saved), names));
     }
 
     // For YAML, {Gold} without quotes is a map in which Gold has no value
@@ -162,6 +186,13 @@ namespace Thane {
         for (const auto& entry : saved)
             read.UsedWords.push_back({ ReadText(entry.first), GetLineInFile(entry.first) });
 
+        if (saved[Str::Name])
+            read.Name = ReadWord(saved[Str::Name], Str::Name);
+        if (saved[Str::If])
+            read.If.Load(saved[Str::If]);
+        if (saved[Str::Once])
+            read.Once = ReadChoice<Once>(saved[Str::Once], Str::Once);
+
         if (saved[Str::Set])
             read.Set = ReadEffects(saved[Str::Set], Str::Set);
         if (saved[Str::Add])
@@ -189,27 +220,28 @@ namespace Thane {
     static void CheckHasNoStepWord(const YAML::Node& saved) {
         for (const auto& entry : saved) {
             const std::string word = ReadText(entry.first);
-            const bool isOnlyInStep = std::find(s_OnlyInStep.begin(), s_OnlyInStep.end(), word) != s_OnlyInStep.end() && word != Str::Say;
-            if (isOnlyInStep)
+            if (std::find(s_OnlyInStep.begin(), s_OnlyInStep.end(), word) != s_OnlyInStep.end())
                 throw MakeMistake(entry.first, word + LogStr::NotOnAnswer);
         }
     }
 
     static void ReadAnswer(DialogueAnswer& answer, const YAML::Node& saved) {
         CheckHasNoStepWord(saved);
-        CheckWords(saved, Join(s_OnlyInAnswer, s_SharedWords));
+        CheckWords(saved, Join(s_InAnswer, s_SharedWords));
         if (!saved[Str::Say])
             throw MakeMistake(saved, LogStr::NoSay);
 
         ReadShared(answer, saved);
         answer.Say = ReadSpokenWords(saved[Str::Say], Str::Say);
+        if (saved[Str::Reason])
+            answer.Reason = ReadSpokenWords(saved[Str::Reason], Str::Reason);
         answer.Then = ReadList(saved, Str::Then);
     }
 
     static std::vector<DialogueAnswer> ReadAnswers(const YAML::Node& saved);
 
     static void ReadStep(DialogueStep& step, const YAML::Node& saved) {
-        CheckWords(saved, Join(s_OnlyInStep, s_SharedWords));
+        CheckWords(saved, Join(Join(s_InStep, s_OnlyInStep), s_SharedWords));
         ReadShared(step, saved);
 
         if (saved[Str::By])
@@ -218,6 +250,11 @@ namespace Thane {
             step.Say = ReadSpokenWords(saved[Str::Say], Str::Say);
         if (saved[Str::Answers])
             step.Answers = ReadAnswers(saved[Str::Answers]);
+        if (saved[Str::Seconds])
+            step.Seconds = ReadSeconds(saved[Str::Seconds]);
+
+        step.Then = ReadList(saved, Str::Then);
+        step.Else = ReadList(saved, Str::Else);
 
         step.Ends = saved[Str::End] && ReadBool(saved[Str::End], Str::End);
         if (saved[Str::End] && !step.Ends)

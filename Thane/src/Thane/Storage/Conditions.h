@@ -25,6 +25,7 @@ namespace Thane {
         using FindValue = std::function<std::optional<Variables::Value>(const std::string& name)>;
 
         bool AreTrue(const FindValue& findValue) const;
+        bool AreAlwaysTrue() const;
 
         std::vector<FileMistake> FindMistakes(const std::map<std::string, std::optional<Variables::Value>>& valuesByKnownName) const;
 
