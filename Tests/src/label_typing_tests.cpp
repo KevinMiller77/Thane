@@ -133,6 +133,52 @@ TEST_SUITE("Letters of a label") {
         laps = 1000;
         page.Run(0.1f);
         CHECK_FALSE(page.Line.IsTyping());
+        CHECK(page.Ends == 1);
+    }
+
+    TEST_CASE("A line that is said again is typed again, also with another number, and says so again") {
+        TextProject project("    Left: { en: \"{Laps} laps\" }\n");
+        TypedLine page(TextID("Left", { { "Laps", 2 } }));
+        int ends = 2;
+        std::u32string words = U"2 laps";
+        SUBCASE("The same") { page.Run(1.0f); }
+        SUBCASE("Another number") {
+            page.Run(1.0f);
+            page.Line.Text = TextID("Left", { { "Laps", 3 } });
+            words = U"3 laps";
+        }
+        SUBCASE("In the middle of it") {
+            page.Run(0.25f);
+            ends = 1;
+        }
+        page.Take();
+        page.Line.TypeAgain();
+        CHECK(page.Line.IsTyping());
+        page.Run(1.0f);
+        CHECK(page.Told == words);
+        CHECK(page.Ends == ends);
+    }
+
+    TEST_CASE("In a pause of its owner it waits, unless its screen has the time of the app") {
+        for (bool usesAppTime : { false, true }) {
+            ScreenList screens;
+            Screen& screen = screens.Add("Talk");
+            screen.UsesAppTime = usesAppTime;
+            Label& line = screen.Add<Label>("Go on");
+            line.Typewriter = { .LettersPerSecond = 10.0f };
+            int letters = 0;
+            line.OnLetter = [&](char32_t) { letters++; };
+
+            const auto run = [&](bool standsStill) {
+                for (int i = 0; i < 26; i++) {
+                    screens.LayOut({ 1000.0f, 500.0f });
+                    screens.Update(0.01f, 0.01f, standsStill);
+                }
+                return letters;
+            };
+            CHECK(run(true) == (usesAppTime ? 2 : 0));
+            CHECK(run(false) == (usesAppTime ? 5 : 2));
+        }
     }
 
     TEST_CASE("It goes on also when the number takes another form of the text, with other words") {
@@ -166,7 +212,7 @@ TEST_SUITE("Letters of a label") {
         CHECK(page.Ends == 1);
     }
 
-    TEST_CASE("A hidden label waits, and without a speed or a text nothing is typed or told") {
+    TEST_CASE("A hidden label waits, without a speed only the end is told, and without a text nothing") {
         TypedLine page("Go on");
         SUBCASE("Hidden") {
             page.Line.IsShown = false;
@@ -190,7 +236,11 @@ TEST_SUITE("Letters of a label") {
             CHECK(page.Ends == 1);
             page.Line.Text = "Stop";
             page.Run(1.0f);
-            CHECK(page.Ends == 1);
+            CHECK(page.Told.empty());
+            CHECK(page.Ends == 2);
+            page.Line.TypeAgain();
+            page.Run(1.0f);
+            CHECK(page.Ends == 3);
         }
     }
 
@@ -204,6 +254,20 @@ TEST_SUITE("Letters of a label") {
             page.Run(2.0f);
             CHECK(page.Told == U"Go onStop");
             CHECK(page.Ends == 2);
+        }
+        SUBCASE("ShowAll") {
+            page.Line.OnLetter = [&](char32_t letter) {
+                page.Told += letter;
+                page.Line.ShowAll();
+            };
+            page.Line.OnTyped = [&] {
+                page.Ends++;
+                page.Line.ShowAll();
+            };
+            page.RunFrame(10.0f);
+            page.Run(1.0f);
+            CHECK(page.Told == U"G");
+            CHECK(page.Ends == 1);
         }
         SUBCASE("Another text in the middle") {
             page.Line.OnLetter = [&](char32_t letter) {

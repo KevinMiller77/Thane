@@ -47,12 +47,16 @@ namespace Thane {
         m_Typing.IsDone = true;
     }
 
-    // From the beginning for another text. The same one in another language was read already, so all of it is shown
+    // From the beginning for another text. The same one in another language was read already, so all of it is shown. A text that isn't typed is told too, for a player who wants all of it at once
     void Label::StartTyping() {
         const std::string& language = Languages::GetCurrent().Code;
+        if (m_Typing.Words == Text.Get() && m_Typing.Language == language)
+            return;
+
         if (IsNewText()) {
-            const bool isTyped = Typewriter.LettersPerSecond > 0.0f && Text.Get() != Thane::Text();
-            m_Typing = { .IsDone = !isTyped };
+            const bool isEmpty = Text.Get() == Thane::Text();
+            const bool isTyped = Typewriter.LettersPerSecond > 0.0f && !isEmpty;
+            m_Typing = { .IsDone = !isTyped, .HasToTell = !isTyped && !isEmpty };
         } else if (m_Typing.Language != language) {
             ShowRest();
         }
@@ -88,13 +92,14 @@ namespace Thane {
             ShowRest();
 
         if (!m_Typing.IsDone && m_Typing.IsPlaced) {
-            const TextLayout layout = GetLayout();
             m_Typing.Seconds += seconds;
-            while (m_Screen && !m_Typing.IsDone && !IsNewText() && ShowNext(layout)) {}
+            while (m_Screen && !m_Typing.IsDone && !IsNewText() && ShowNext(GetLayout())) {}
         }
 
-        if (m_Screen && !IsNewText() && std::exchange(m_Typing.HasToTell, false))
+        if (m_Screen && m_Typing.HasToTell && !IsNewText()) {
+            m_Typing.HasToTell = false;
             OnTyped();
+        }
     }
 
     // Laid out in the exact room and only moved to whole pixels, or the words could break elsewhere than when they were measured

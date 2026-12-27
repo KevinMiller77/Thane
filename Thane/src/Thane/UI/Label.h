@@ -48,6 +48,7 @@ namespace Thane {
 
         bool IsTyping() const;
         void ShowAll();
+        void TypeAgain() { m_Typing = {}; }
 
     protected:
         Vec2f GetContentSize(const Vec2f& room) const override;
