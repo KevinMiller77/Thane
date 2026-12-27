@@ -64,6 +64,8 @@ namespace Thane {
     THANE_INTERNAL:
         explicit Talk(const Ref<RunningTalk>& running) : m_Running(running) {}
 
+        bool EndWaitOfMessage(int number) const;
+
     private:
         Ref<RunningTalk> m_Running;
     };
@@ -81,17 +83,20 @@ namespace Thane {
     class DialogueSent {
     public:
         bool Is(const std::string& name) const;
+        bool Done() const;
 
         Thane::Talk Talk;
         Variables Values;
         bool IsSkipping = false;
 
     THANE_INTERNAL:
-        DialogueSent(const Thane::Talk& talk, const std::string& name, const Variables& values, bool isSkipping) : Talk(talk), Values(values), IsSkipping(isSkipping), m_Name(name) {}
+        DialogueSent(const Thane::Talk& talk, int number, const std::string& name, const Variables& values, bool isSkipping)
+            : Talk(talk), Values(values), IsSkipping(isSkipping), m_Number(number), m_Name(name) {}
 
         bool WasAskedFor() const { return m_WasAskedFor; }
 
     private:
+        int m_Number;
         std::string m_Name;
         mutable bool m_WasAskedFor = false;
     };

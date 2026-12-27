@@ -235,9 +235,13 @@ TEST_SUITE("Talk place") {
 
     TEST_CASE("A message that waits is sent again only if it still waited") {
         Game game;
+        std::optional<DialogueSent> walk;
         const Listener walks = Events::Listen<DialogueSent>([&](const DialogueSent& sent) {
-            if (sent.Is("Walk"))
-                game.Box.Heard += "walk ";
+            if (!sent.Is("Walk"))
+                return;
+
+            game.Box.Heard += "walk ";
+            walk = sent;
         });
         const Parts parts = { { "Start", "- { Say: A, Send: Walk, Waits: true, JumpTo: Shop }\n" }, { "Shop", "- Say: S\n" } };
         const Talk talk = Game::Start(parts);
@@ -245,11 +249,14 @@ TEST_SUITE("Talk place") {
         CHECK(talk.NextLine());
         CHECK(game.RunFrame() == "walk ");
         const TalkPlace waiting = SaveAndLoad(talk.GetPlace());
-        CHECK(talk.NextLine());
+        CHECK(walk->Done());
         const TalkPlace after = SaveAndLoad(talk.GetPlace());
         talk.Stop();
 
-        CHECK(game.RunOn(Game::Start(parts, waiting)) == "start walk S end ");
+        const Talk again = Game::Start(parts, waiting);
+        CHECK(game.RunFrame() == "start walk ");
+        CHECK(walk->Done());
+        CHECK(game.RunOn(again) == "S end ");
         CHECK(game.RunOn(Game::Start(parts, after)) == "start S end ");
     }
 
@@ -348,7 +355,7 @@ TEST_SUITE("Talk place") {
                 if (!sent.Is("SaveGame"))
                     return;
 
-                CHECK(sent.Talk.NextLine());
+                CHECK(sent.Done());
                 if (!isAtLine)
                     keep(sent.Talk);
             });

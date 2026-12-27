@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <functional>
+#include <optional>
 #include <string>
 
 #include <yaml-cpp/yaml.h>
@@ -19,6 +20,7 @@ namespace {
     struct Game {
         TalkBox Box;
         std::function<void(const DialogueSent&)> OnWalk = [](const DialogueSent&) {};
+        std::optional<DialogueSent> Walk;
         int Done = 0;
 
         Listener OnSent = Events::Listen<DialogueSent>([this](const DialogueSent& sent) {
@@ -27,8 +29,11 @@ namespace {
 
             Box.Heard += sent.Is("Walk") ? "walk" : "bell";
             Box.Heard += sent.IsSkipping ? "! " : " ";
-            if (sent.Is("Walk"))
-                OnWalk(sent);
+            if (!sent.Is("Walk"))
+                return;
+
+            Walk = sent;
+            OnWalk(sent);
         });
 
         ~Game() {
@@ -58,15 +63,37 @@ namespace {
 }
 
 TEST_SUITE("Talk skip") {
-    TEST_CASE("A message that waits holds all after it until NextLine, also its own JumpTo") {
+    TEST_CASE("A message that waits holds all after it until its Done, also its own JumpTo") {
         Game game;
         const Talk talk = game.Start(Read("- { Send: Walk, Waits: true, JumpTo: Shop }\n- Say: Never\n"));
         CHECK(game.RunFrame() == "start walk ");
         CHECK(game.RunFrame().empty());
         CHECK(talk.GetSecondsLeft() == 0.0f);
-        CHECK(talk.NextLine());
         CHECK_FALSE(talk.NextLine());
+        CHECK(game.RunFrame().empty());
+
+        CHECK(game.Walk->Done());
+        CHECK_FALSE(game.Walk->Done());
         CHECK(game.RunFrame() == "Shop ");
+    }
+
+    TEST_CASE("Done ends the wait of its own message, and not that of a later one or of a line") {
+        Game game;
+        const Talk talk = game.Start(DialogueSteps().SendAndWait("Walk").SendAndWait("Walk").Say("Here"));
+        game.RunFrame();
+        const DialogueSent first = *game.Walk;
+        CHECK(first.Done());
+        CHECK(game.RunFrame() == "walk ");
+        CHECK_FALSE(first.Done());
+
+        CHECK(game.Walk->Done());
+        CHECK(game.RunFrame() == "Here ");
+        CHECK_FALSE(game.Walk->Done());
+        CHECK(talk.IsRunning());
+
+        game.Start(DialogueSteps().Send("Walk").Say("There"));
+        game.RunFrame();
+        CHECK_FALSE(game.Walk->Done());
     }
 
     TEST_CASE("One on an answer holds the steps of the answer") {
@@ -75,7 +102,7 @@ TEST_SUITE("Talk skip") {
         game.RunFrame();
         CHECK(talk.Pick(0));
         CHECK(game.RunFrame() == "walk ");
-        CHECK(talk.NextLine());
+        CHECK(game.Walk->Done());
         CHECK(game.RunFrame() == "Here ");
         CHECK(talk.NextLine());
         CHECK(game.RunFrame() == "Bye ");
@@ -83,7 +110,7 @@ TEST_SUITE("Talk skip") {
 
     TEST_CASE("Whoever hears it can go on at once, and that counts in the next frame") {
         Game game;
-        game.OnWalk = [](const DialogueSent& sent) { CHECK(sent.Talk.NextLine()); };
+        game.OnWalk = [](const DialogueSent& sent) { CHECK(sent.Done()); };
         game.Start(DialogueSteps().SendAndWait("Walk").Say("Here"));
         CHECK(game.RunFrame() == "start walk ");
         CHECK(game.RunFrame() == "Here ");
@@ -106,7 +133,7 @@ TEST_SUITE("Talk skip") {
         CHECK(game.Box.Heard == "start A ");
         CHECK(game.RunFrame() == "bell! walk! ");
         CHECK(game.RunFrame().empty());
-        CHECK(talk.NextLine());
+        CHECK(game.Walk->Done());
         CHECK(game.RunFrame() == "C ?In ");
         CHECK(talk.GetSecondsLeft() == 0.0f);
 
@@ -118,7 +145,7 @@ TEST_SUITE("Talk skip") {
     TEST_CASE("Whoever hears a message in a skipped talk can end its wait at once, and one that nobody asks for doesn't wait") {
         Game game;
         const WarningLog log;
-        game.OnWalk = [](const DialogueSent& sent) { CHECK(sent.Talk.NextLine()); };
+        game.OnWalk = [](const DialogueSent& sent) { CHECK(sent.Done()); };
         CHECK(game.Start(DialogueSteps().SendAndWait("Wlak").SendAndWait("Walk").Say("A").Send("Bell")).Skip());
         CHECK(game.RunFrame() == "start walk! ");
         CHECK(game.RunFrame() == "bell! end ");
@@ -138,7 +165,7 @@ TEST_SUITE("Talk skip") {
         game.OnWalk = [](const DialogueSent& sent) { sent.Talk.Stop(); };
         const Talk talk = game.Start(Read("- { Send: Walk, Waits: true, JumpTo: Shop }\n"));
         CHECK(game.RunFrame() == "start walk stopped ");
-        CHECK_FALSE(talk.NextLine());
+        CHECK_FALSE(game.Walk->Done());
         CHECK(game.RunFrame().empty());
         CHECK(game.Done == 0);
     }
@@ -163,7 +190,7 @@ TEST_SUITE("Talk skip") {
         CHECK(game.RunFrame() == "walk ");
         CHECK(talk.Skip());
         CHECK(game.RunFrame().empty());
-        CHECK(talk.NextLine());
+        CHECK(game.Walk->Done());
         CHECK(game.RunFrame() == "end ");
     }
 

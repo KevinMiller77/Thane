@@ -422,7 +422,7 @@ namespace Thane {
     // A skipped talk waits for it too, because a walk or a save can't be left out
     bool RunningTalk::Send(const DialogueMessage& message) {
         m_Wait = message.Waits ? TalkWait::Message : TalkWait::Nothing;
-        const DialogueSent sent(Talk(shared_from_this()), message.Name, message.Values, m_IsSkipping);
+        const DialogueSent sent(Talk(shared_from_this()), ++m_SentCount, message.Name, message.Values, m_IsSkipping);
         Events::Send(sent);
 
         if (sent.WasAskedFor())
@@ -558,8 +558,16 @@ namespace Thane {
 
     // While answers wait it does nothing, so one button can go on and pick
     bool RunningTalk::NextLine() {
-        const bool canGoOn = m_Wait == TalkWait::Line || m_Wait == TalkWait::Message;
-        if (!IsRunning() || !canGoOn)
+        if (!IsRunning() || m_Wait != TalkWait::Line)
+            return false;
+
+        StopWaiting();
+        return true;
+    }
+
+    // The message that was sent last is the only one that can still wait
+    bool RunningTalk::EndWaitOfMessage(int number) {
+        if (!IsRunning() || m_Wait != TalkWait::Message || number != m_SentCount)
             return false;
 
         StopWaiting();

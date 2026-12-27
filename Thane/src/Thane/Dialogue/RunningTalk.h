@@ -57,6 +57,7 @@ namespace Thane {
 
         void Update(float appSeconds);
         bool NextLine();
+        bool EndWaitOfMessage(int number);
         bool Pick(int number);
         bool Skip();
         void Stop();
@@ -144,6 +145,7 @@ namespace Thane {
 
         TalkStage m_Stage = TalkStage::New;
         TalkWait m_Wait = TalkWait::Nothing;
+        int m_SentCount = 0;
         bool m_IsSkipping = false;
     };
 }

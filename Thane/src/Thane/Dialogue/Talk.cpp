@@ -11,6 +11,15 @@ namespace Thane {
         return isSame;
     }
 
+    // Ends the wait of this message, and never that of a later one. False if it doesn't wait or is done already
+    bool DialogueSent::Done() const {
+        return Talk.EndWaitOfMessage(m_Number);
+    }
+
+    bool Talk::EndWaitOfMessage(int number) const {
+        return m_Running && m_Running->EndWaitOfMessage(number);
+    }
+
     // Const like all that a Talk can do, because it is only a handle, and events have it as one
     bool Talk::NextLine() const {
         return m_Running && m_Running->NextLine();
