@@ -28,6 +28,22 @@ Data:
       Disabled:
         Back:
           Color: [0.2, 0.2, 0.23, 0.4]
+    Choice:
+      Padding: [12, 6]
+      Focused:
+        Back:
+          Color: [1, 1, 1, 0.12]
+    ChoiceArrow:
+      Padding: [14, 6]
+    ChoiceArrow.Left: ~
+    ChoiceArrow.Right: ~
+    ChoiceTab:
+      Chosen:
+        Back:
+          Color: [0.85, 0.85, 0.88, 1]
+        TextColor: [0.1, 0.1, 0.12, 1]
+      Disabled:
+        TextColor: [0.5, 0.5, 0.53, 1]
     Label:
       TextSize: 32
       TextColor: [1, 1, 1, 1]

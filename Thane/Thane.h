@@ -107,6 +107,7 @@
 
 #include <UI/Bar.h>
 #include <UI/Button.h>
+#include <UI/Choice.h>
 #include <UI/Column.h>
 #include <UI/Grid.h>
 #include <UI/Label.h>
