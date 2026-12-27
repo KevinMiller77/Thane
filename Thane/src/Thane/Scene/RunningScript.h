@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <string_view>
 
 #include "ScriptOwners.h"
@@ -19,6 +20,7 @@ namespace Thane {
         static RunningScript AddCall(NativeScript* called);
         static RunningScript BlockFunctions(std::string_view unreadyScript);
 
+        static std::string FindUnreadyScript();
         static bool RefuseUnreadyScript();
         static ScriptOwners GetOwners();
 
@@ -33,6 +35,7 @@ namespace Thane {
 
         friend class Events;
         friend class LayerStack;
+        friend class NativeScript;
         friend class Scene;
         friend class ScriptTypes;
 

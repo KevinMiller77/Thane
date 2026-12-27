@@ -7,6 +7,7 @@
 
 #include <Actions/Actions.h>
 #include <Events/Events.h>
+#include <Motion/SpeedChanges.h>
 #include <Physics/Contact2D.h>
 #include <Utils/MethodTraits.h>
 
@@ -77,6 +78,8 @@ namespace Thane {
 				RunSafely([&] { Call(function, event); });
 			}));
 		}
+
+		TimeHandle ChangeSpeed(float speed, const SpeedOptions& options = {});
 	private:
 		template<typename Function>
 		static auto GetMethod(Function function)

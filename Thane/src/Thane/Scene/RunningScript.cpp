@@ -50,16 +50,23 @@ namespace Thane {
             owner->ParentScene->EndScripts();
     }
 
-    bool RunningScript::RefuseUnreadyScript() {
+    // Empty if none of those that run is in its constructor or destructor
+    std::string RunningScript::FindUnreadyScript() {
         for (const RunningScript* running = s_Innermost; running; running = running->m_Around) {
-            if (running->m_UnreadyScript.empty())
-                continue;
-
-            LOG_ERR("[Scripts] %s gives a function in its constructor, its destructor or where a field is declared. It isn't kept, because the script doesn't run there. Use OnCreate\n", std::string(running->m_UnreadyScript).c_str());
-            return true;
+            if (!running->m_UnreadyScript.empty())
+                return std::string(running->m_UnreadyScript);
         }
 
-        return false;
+        return {};
+    }
+
+    bool RunningScript::RefuseUnreadyScript() {
+        const std::string unready = FindUnreadyScript();
+        if (unready.empty())
+            return false;
+
+        LOG_ERR("[Scripts] %s gives a function in its constructor, its destructor or where a field is declared. It isn't kept, because the script doesn't run there. Use OnCreate\n", unready.c_str());
+        return true;
     }
 
     ScriptOwners RunningScript::GetOwners() {

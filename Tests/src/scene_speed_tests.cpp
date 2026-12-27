@@ -8,6 +8,7 @@
 #include <Core/AppSteps.h>
 
 #include "app_frame.h"
+#include "error_log.h"
 #include "warning_log.h"
 
 using namespace Thane;
@@ -36,6 +37,8 @@ namespace {
 
     class Runner : public NativeScript {
     public:
+        TimeHandle Slow(float speed, const SpeedOptions& options = {}) { return ChangeSpeed(speed, options); }
+
         std::function<void()> OnEachUpdate;
         std::function<void()> OnEachStep;
 
@@ -60,6 +63,16 @@ namespace {
         }
 
         void OnNotify(const std::string& name) override { s_Seen.Notifies++; }
+    };
+
+    class Boss : public NativeScript {
+    protected:
+        void OnDestroy() override { ChangeSpeed(0.5f); }
+    };
+
+    class TooEarly : public NativeScript {
+    public:
+        TooEarly() { ChangeSpeed(0.5f); }
     };
 
     class Menu : public AppState {
@@ -311,6 +324,34 @@ TEST_SUITE("Scene speed") {
         CHECK(Scenes::GetCurrentName() == Str::House);
     }
 
+    TEST_CASE("What a script starts ends with the script, and what the scene starts doesn't") {
+        Game game;
+        TimeHandle own = Game::GetRunner().GetScript<Runner>()->Slow(0.5f);
+        TimeHandle ofScene = Game::GetScene().ChangeSpeed(0.5f);
+        CHECK(Game::GetScene().GetSpeed() == 0.25f);
+
+        Game::GetScene().RemoveEntity(Game::GetRunner());
+        CHECK_FALSE(own.IsRunning());
+        CHECK(ofScene.IsRunning());
+        CHECK(Game::GetScene().GetSpeed() == 0.5f);
+    }
+
+    TEST_CASE("A script that another one calls is the owner") {
+        Game game;
+        Entity caller = Game::GetScene().CreateEntity();
+        caller.AddComponent<NativeScriptComponent>().Bind<Runner>();
+        Game::RunFrame(0.0f);
+
+        TimeHandle slow;
+        caller.GetScript<Runner>()->OnEachUpdate = [&] {
+            slow = Game::GetRunner().GetScript<Runner>()->Slow(0.5f);
+            Game::GetScene().RemoveEntity(caller);
+        };
+        Game::RunFrame(0.0f);
+        CHECK_FALSE(caller.IsValid());
+        CHECK(slow.IsRunning());
+    }
+
     TEST_CASE("The next scene starts at 1") {
         Game game;
         TimeHandle slow = Game::GetScene().ChangeSpeed(0.5f);
@@ -319,6 +360,64 @@ TEST_SUITE("Scene speed") {
         CHECK(Scenes::GetCurrentName() == Str::House);
         CHECK(Game::GetScene().GetSpeed() == 1.0f);
         CHECK_FALSE(slow.IsRunning());
+    }
+
+    TEST_CASE("In a constructor there is no scene yet, so that is an error") {
+        Game game;
+        ErrorLog errors;
+        Game::GetScene().CreateEntity().AddComponent<NativeScriptComponent>().Bind<TooEarly>();
+        Game::RunFrame(0.0f);
+        REQUIRE(errors.Errors.size() == 1);
+        CHECK(errors.Errors[0].find("TooEarly calls ChangeSpeed in its constructor") != std::string::npos);
+        CHECK(errors.Errors[0].find("OnCreate") != std::string::npos);
+        CHECK(Game::GetScene().GetSpeed() == 1.0f);
+    }
+
+    TEST_CASE("A script that removes itself has its speed until the end of the frame, and then it is an error to ask for one") {
+        Game game;
+        ErrorLog errors;
+        Entity entity = Game::GetScene().CreateEntity("Bomb");
+        entity.AddComponent<NativeScriptComponent>().Bind<Runner>();
+        Game::RunFrame(0.0f);
+
+        TimeHandle before, after;
+        Runner* bomb = entity.GetScript<Runner>();
+        bomb->OnEachUpdate = [&] {
+            before = bomb->Slow(0.5f);
+            CHECK(Game::GetScene().GetSpeed() == 0.5f);
+
+            Game::GetScene().RemoveEntity(entity);
+            after = bomb->Slow(0.25f);
+        };
+        Game::RunFrame(s_Step);
+        CHECK_FALSE(before.IsRunning());
+        CHECK_FALSE(after.IsRunning());
+        CHECK(Game::GetScene().GetSpeed() == 1.0f);
+
+        REQUIRE(errors.Errors.size() == 1);
+        CHECK(errors.Errors[0].find("Runner calls ChangeSpeed when it is already removed") != std::string::npos);
+        CHECK(errors.Errors[0].find("GetScene()->ChangeSpeed") != std::string::npos);
+    }
+
+    TEST_CASE("In OnDestroy it is an error too, but not when the whole scene is left") {
+        Game game;
+        ErrorLog errors;
+        Entity boss = Game::GetScene().CreateEntity("Dragon");
+        boss.AddComponent<NativeScriptComponent>().Bind<Boss>();
+        Game::RunFrame(0.0f);
+
+        SUBCASE("Removed") {
+            Game::GetScene().RemoveEntity(boss);
+            REQUIRE(errors.Errors.size() == 1);
+            CHECK(errors.Errors[0].find("Boss on Dragon calls ChangeSpeed") != std::string::npos);
+        }
+
+        SUBCASE("The scene is left") {
+            Scenes::Switch(Str::House);
+            Game::RunFrame(0.0f);
+            CHECK(Scenes::GetCurrentName() == Str::House);
+            CHECK(errors.Errors.empty());
+        }
     }
 
     TEST_CASE("Animations and their notifies get slower") {

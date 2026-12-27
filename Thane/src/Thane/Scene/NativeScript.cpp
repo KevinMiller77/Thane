@@ -3,7 +3,9 @@
 #include <algorithm>
 
 #include <Core/ThaneCommon.h>
+#include <Utils/Logging.h>
 
+#include "RunningScript.h"
 #include "Scene.h"
 
 namespace Thane {
@@ -42,6 +44,23 @@ namespace Thane {
         m_Listeners.push_back(std::move(listener));
 
         return handle;
+    }
+
+    // Of the whole scene, until the script ends. Keep the result only to stop earlier. While the whole scene is left, nobody would see it
+    TimeHandle NativeScript::ChangeSpeed(float speed, const SpeedOptions& options) {
+        Scene* scene = GetScene();
+        if (!scene) {
+            LOG_ERR("[Scripts] %s calls ChangeSpeed in its constructor, where it has no scene yet, so nothing changes. Use OnCreate\n", RunningScript::FindUnreadyScript().c_str());
+            return {};
+        }
+
+        if (!m_IsRemoved)
+            return scene->m_Speeds.Add(speed, options, GetAsOwner());
+
+        if (scene->m_Playing)
+            LOG_ERR("[Scripts] %s calls ChangeSpeed when it is already removed. The speed would end with the script at once, so nothing changes. Use GetScene()->ChangeSpeed( ... )\n", GetFullName().c_str());
+
+        return {};
     }
 
     void NativeScript::RunSafely(const std::function<void()>& run) {
