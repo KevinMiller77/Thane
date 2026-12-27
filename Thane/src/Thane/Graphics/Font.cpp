@@ -291,11 +291,26 @@ namespace Thane {
 
     static std::vector<GUID> s_Fallbacks;
     static std::vector<Ref<FontAsset>> s_LoadedFallbacks;
+    static uint64_t s_FallbackRevision = 0;
 
     void Font::UseFallbacks(const std::vector<GUID>& fontAssets)
     {
         s_Fallbacks = fontAssets;
         s_LoadedFallbacks.clear();
+        s_FallbackRevision++;
+    }
+
+    // Who keeps a layout makes it again when this is another number
+    uint64_t Font::GetFallbackRevision()
+    {
+        return s_FallbackRevision;
+    }
+
+    void Font::NoticeChangedFile(const FontAsset& asset)
+    {
+        const bool isFallback = std::any_of(s_LoadedFallbacks.begin(), s_LoadedFallbacks.end(), [&](const Ref<FontAsset>& loaded) { return loaded.get() == &asset; });
+        if (isFallback)
+            s_FallbackRevision++;
     }
 
     // Each one is only loaded once no font before it has a letter, because a font with all Chinese letters is large.

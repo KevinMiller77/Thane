@@ -16,7 +16,7 @@ namespace Thane {
 
     protected:
         bool CanUse(const std::vector<uint8_t>& file) const override { return Font::IsFont(file); }
-        void OnFileChanged() override { m_Font = nullptr; }
+        void OnFileChanged() override;
 
     private:
         Ref<Font> m_Font;

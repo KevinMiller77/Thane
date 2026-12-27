@@ -91,6 +91,7 @@ namespace Thane {
 
         const Widget* GetParent() const { return m_Parent; }
         const LookPart& GetLook() const { return m_Look; }
+        uint64_t GetFrame() const;
         static void DrawPaint(const Paint& paint, const AABB2D& box, const std::optional<AABB2D>& shown = std::nullopt);
 
         template<typename T>

@@ -15,4 +15,9 @@ namespace Thane {
 
         return m_Font;
     }
+
+    void FontAsset::OnFileChanged() {
+        m_Font = nullptr;
+        Font::NoticeChangedFile(*this);
+    }
 }

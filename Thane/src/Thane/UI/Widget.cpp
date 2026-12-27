@@ -256,6 +256,11 @@ namespace Thane {
         return child.FindSize(room);
     }
 
+    // Another number each time its screen is laid out
+    uint64_t Widget::GetFrame() const {
+        return m_Screen ? m_Screen->m_PlacedIn : 0;
+    }
+
     float Widget::LimitSize(int axis, float size) const {
         return std::max({ std::min(size, GetLargest(*this, axis)), GetSmallest(*this, axis), 0.0f });
     }

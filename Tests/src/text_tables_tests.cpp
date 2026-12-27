@@ -6,10 +6,9 @@
 #include <yaml-cpp/yaml.h>
 
 #include <Thane.h>
-#include <Utils/FileIO.h>
 
 #include "error_log.h"
-#include "temp_folder.h"
+#include "text_project.h"
 #include "warning_log.h"
 
 using namespace Thane;
@@ -19,29 +18,6 @@ namespace {
     Str( Text );
 
     Str( Place );
-
-    struct Project {
-        TempFolder Folder;
-
-        explicit Project(const std::string& menu, const std::string& race = "") {
-            AssetTypes::RegisterEngineTypes();
-            WriteTable("Menu", menu);
-            WriteTable("Race", race);
-
-            REQUIRE(Languages::Use({ { "en", "English" }, { "de", "Deutsch" }, { "pl", "Polski" } }, "en"));
-            REQUIRE(AssetManager::Open(Folder.Path(), "raw"));
-        }
-
-        ~Project() {
-            AssetManager::Open(Folder / "missing", "raw");
-            Languages::Use({}, "");
-        }
-
-        void WriteTable(const std::string& name, const std::string& texts) {
-            const std::string header = "Thebble: 1\nType: TextTable\nId: " + Thane::GUID::Generate().ToString() + "\nTypeVersion: 1\nData:\n  Texts:\n";
-            REQUIRE(SaveFile(Folder / ("assets/texts/" + name + ".thebble"), header + texts));
-        }
-    };
 
     Text MakeWithWordsBeside(const std::string& id, const std::string& words) {
         YAML::Node saved;
@@ -62,7 +38,7 @@ namespace {
 
 TEST_SUITE("TextTables") {
     TEST_CASE("Texts of all tables are in the language that is on, and change with it") {
-        Project project("    Continue: { en: Continue, de: Weiter }\n    Empty: { en: \"\", de: \"\" }\n",
+        TextProject project("    Continue: { en: Continue, de: Weiter }\n    Empty: { en: \"\", de: \"\" }\n",
                         "    Finished: { en: \"You finished as number {Place}: {Item}\", de: \"Du bist Nummer {Place}: {Item}\" }\n");
         ErrorLog errors;
         WarningLog warnings;
@@ -87,7 +63,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("An ID that isn't there is shown, with one error and the closest one") {
-        Project project("    Continue: { en: Continue }\n", "    Finished: { en: Done }\n");
+        TextProject project("    Continue: { en: Continue }\n", "    Finished: { en: Done }\n");
         ErrorLog log;
         for (int i = 0; i < 2; i++)
             CHECK(TextID("Contineu[b]").GetRichText() == "Contineu[[b]");
@@ -97,7 +73,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("Without words in this language, those of the main language are shown, with one warning") {
-        Project project("    Continue: { en: Continue }\n");
+        TextProject project("    Continue: { en: Continue }\n");
         ErrorLog errors;
         WarningLog warnings;
         CHECK(TextID("Continue").Get() == "Continue");
@@ -121,7 +97,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("Without words in the main language either, the ID is shown, with one error") {
-        Project project("    Continue: { Note: For the menu }\n    Back: { de: Zurück }\n");
+        TextProject project("    Continue: { Note: For the menu }\n    Back: { de: Zurück }\n");
         Languages::Set("de");
         ErrorLog log;
         CHECK(TextID("Back").Get() == "Zurück");
@@ -133,7 +109,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("The same ID in two tables is an error that names both, and the first one by path is used") {
-        Project project("    Go: { en: First }\n", "    Go: { en: Second }\n    Stop: { en: Stop }\n");
+        TextProject project("    Go: { en: First }\n", "    Go: { en: Second }\n    Stop: { en: Stop }\n");
         ErrorLog log;
         CHECK(TextID("Go").Get() == "First");
         CHECK(TextID("Stop").Get() == "Stop");
@@ -141,7 +117,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("Words beside an ID are those of the main language, and only the others come from a table") {
-        Project project("    Go: { de: Los }\n    Both: { en: In the table, de: Beide }\n");
+        TextProject project("    Go: { de: Los }\n    Both: { en: In the table, de: Beide }\n");
         ErrorLog errors;
         WarningLog warnings;
         CHECK(MakeWithWordsBeside("Go", "Go on").Get() == "Go on");
@@ -164,7 +140,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("A text that lost its words to a mistake is still known") {
-        Project project("    Go: { en: }\n");
+        TextProject project("    Go: { en: }\n");
         ErrorLog log;
         CHECK(TextID("Go").Get() == "Go");
         REQUIRE(log.Errors.size() == 2);
@@ -173,7 +149,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("Words beside an ID win over those of the main language in a table, also when another language is on") {
-        Project project("    OnlyMain: { en: In the table }\n");
+        TextProject project("    OnlyMain: { en: In the table }\n");
         WarningLog log;
         Languages::Set("de");
         for (int i = 0; i < 2; i++)
@@ -185,7 +161,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("A misspelled value in one language is an error that names the ID") {
-        Project project("    Finished: { en: \"Number {Place}\", de: \"Nummer {Plaec}\" }\n");
+        TextProject project("    Finished: { en: \"Number {Place}\", de: \"Nummer {Plaec}\" }\n");
         ErrorLog log;
         const Text finished = TextID("Finished", { { Str::Place, 2 } });
         CHECK(finished.Get() == "Number 2");
@@ -197,7 +173,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("Another project has its own texts") {
-        Project first("    Go: { en: First }\n");
+        TextProject first("    Go: { en: First }\n");
         CHECK(TextID("Go").Get() == "First");
 
         TempFolder empty;
@@ -212,7 +188,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("Other languages for the same project read the tables again") {
-        Project project("    Go: { en: Go, de: Los, pl: Start, fr: Allez }\n");
+        TextProject project("    Go: { en: Go, de: Los, pl: Start, fr: Allez }\n");
         REQUIRE(Languages::Use({ { "en", "English" } }, "en"));
         CHECK(TextID("Go").Get() == "Go");
 
@@ -229,7 +205,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("The number decides which form is shown, by the rule of each language") {
-        Project project(R"(    LapsLeft:
+        TextProject project(R"(    LapsLeft:
       en: { One: "{Laps} lap left", Other: "{Laps} laps left" }
       pl: { One: "{Laps} okrążenie", Few: "{Laps} okrążenia", Many: "{Laps} okrążeń", Other: "{Laps} okrążenia" }
       ar: { Zero: "لا لفات", One: "لفة واحدة", Two: "لفتان", Few: "{Laps} لفات", Many: "{Laps} لفة", Other: "{Laps} من اللفات" }
@@ -257,7 +233,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("Count names the value that decides, and it counts with the digits that are shown") {
-        Project project(R"(    Found:
+        TextProject project(R"(    Found:
       Count: Coins
       en: { One: "{Player} found the last coin", Other: "{Player} found {Coins} coins" }
     Wait: { en: { One: "{Seconds} second", Other: "{Seconds:1} seconds" }, de: { Other: "{Seconds:0} Sekunden", One: "{Seconds:0} Sekunde" } }
@@ -275,7 +251,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("Forms without a number to decide are one error, and those of Other are shown") {
-        Project project(R"(    NoCount: { en: { One: "{A} {B} lap", Other: "{A} {B} laps" } }
+        TextProject project(R"(    NoCount: { en: { One: "{A} {B} lap", Other: "{A} {B} laps" } }
     WrongCount: { Count: Lasp, en: { One: "{Laps} lap", Other: "{Laps} laps" } }
     WordCount: { en: { One: "{Laps} lap", Other: "{Laps} laps" } }
 )");
@@ -293,7 +269,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("Without words in this language, the main one's own rule counts, and a form that no number takes is a warning") {
-        Project project("    Laps: { en: { Zero: No laps, One: \"{Laps} lap\", Other: \"{Laps} laps\" } }\n");
+        TextProject project("    Laps: { en: { Zero: No laps, One: \"{Laps} lap\", Other: \"{Laps} laps\" } }\n");
         WarningLog log;
         Languages::Set("pl");
         CHECK(TextID("Laps", { { "Laps", 1 } }).Get() == "1 lap");
@@ -305,7 +281,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("Capitals don't matter in the code of a language") {
-        Project project("    Go: { EN: Go, De: Los }\n");
+        TextProject project("    Go: { EN: Go, De: Los }\n");
         WarningLog log;
         Languages::Set("de");
         CHECK(TextID("Go").Get() == "Los");
@@ -313,7 +289,7 @@ TEST_SUITE("TextTables") {
     }
 
     TEST_CASE("A language that the project doesn't have is one warning for each table") {
-        Project project("    Go: { en: Go, dee: Los }\n    Stop: { en: Stop, dee: Halt }\n");
+        TextProject project("    Go: { en: Go, dee: Los }\n    Stop: { en: Stop, dee: Halt }\n");
         WarningLog log;
         CHECK(TextID("Go").Get() == "Go");
         CheckOnly(log.Warnings, "texts/Menu.thebble has words in dee, which isn't a language of the project. Did you mean de?");

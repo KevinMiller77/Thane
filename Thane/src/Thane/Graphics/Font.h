@@ -16,6 +16,7 @@
 namespace Thane {
 
     class Font;
+    class FontAsset;
     struct FontFile;
     struct AtlasPage;
 
@@ -65,6 +66,8 @@ namespace Thane {
 
     THANE_INTERNAL:
         static void UseFallbacks(const std::vector<GUID>& fontAssets);
+        static uint64_t GetFallbackRevision();
+        static void NoticeChangedFile(const FontAsset& asset);
         static bool UseSettings(int atlasSize, int sharpness);
 
         static std::vector<uint8_t> DrawDistances(const Glyph& glyph);

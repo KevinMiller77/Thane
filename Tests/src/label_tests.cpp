@@ -1,10 +1,14 @@
 #include <doctest/doctest.h>
 
 #include <string>
+#include <utility>
+#include <vector>
 
 #include <Thane.h>
 
+#include "error_log.h"
 #include "placed_words.h"
+#include "text_project.h"
 #include "widget_box.h"
 
 using namespace Thane;
@@ -18,13 +22,20 @@ namespace {
 
         std::string Read() const { return GetPlacedWords(GetLayout(), *Thane::Font::GetDefault()); }
         const Thane::Font* GetFont() const { return GetLayout().Glyphs.at(0).Glyph->Owner; }
+
+        TextLayout MakeLayout(const std::string& words, const Thane::Font& font, const TextParams& params) const override {
+            Made++;
+            return Label::MakeLayout(words, font, params);
+        }
+
+        mutable int Made = 0;
     };
 
     struct Page {
         ~Page() { UISettings::Use({}); }
 
-        Words& Add(const Live<Text>& text) {
-            return Window.Add<Words>(text);
+        Words& Add(const Live<Text>& text, Widget* parent = nullptr) {
+            return (parent ? *parent : Window).Add<Words>(text);
         }
 
         void RunFrame(float width = 1000.0f) {
@@ -32,7 +43,25 @@ namespace {
             Window.LayOut({ width, 500.0f });
         }
 
+        void DrawFrame(const Words& words, float width = 1000.0f) {
+            RunFrame(width);
+            words.GetLayout();
+        }
+
         Screen Window;
+    };
+
+    struct KnownActions {
+        ~KnownActions() { Actions::Reset(); }
+
+        void Use(const std::vector<Action>& actions) {
+            Ref<ActionSet> set = CreateRef<ActionSet>();
+            for (const Action& action : actions)
+                set->Add(action);
+
+            Actions::Reset();
+            Actions::AddKnownNames(set);
+        }
     };
 
     float GetWidth(const Widget& widget) { return widget.GetBox().GetSize().X; }
@@ -158,5 +187,213 @@ TEST_SUITE("Label") {
         words.Width = 0.0f;
         page.RunFrame();
         CHECK(words.Read().empty());
+    }
+
+    TEST_CASE("The layout is kept as long as nothing about it changes, also when the label moves") {
+        Page page;
+        int count = 7;
+        Column& column = page.Window.Add<Column>();
+        column.Place = Place::Center;
+        Words& words = page.Add([&] { return Text("{Count} fish swim here", { { "Count", count } }); }, &column);
+        words.Align = TextAlign::Center;
+        page.DrawFrame(words, 150.0f);
+        page.DrawFrame(words, 150.0f);
+        const int made = words.Made;
+
+        for (int frame = 0; frame < 20; frame++) {
+            column.Offset = { (float)frame * 0.37f, (float)frame * 1.13f };
+            page.DrawFrame(words, 150.0f);
+        }
+        CHECK(words.Made == made);
+
+        count = 8;
+        page.DrawFrame(words, 150.0f);
+        CHECK(words.Read().front() == '8');
+
+        words.Text = "9";
+        page.DrawFrame(words, 150.0f);
+        CHECK(words.Read() == "9");
+    }
+
+    TEST_CASE("Inside others, each asks with another room, and all of those are kept") {
+        Page page;
+        Column& column = page.Window.Add<Column>();
+        page.Add("A title that is wider than all below it", &column);
+        Column& narrow = column.Add<Column>();
+        page.Add("A title wider than the row", &narrow);
+        Row& row = narrow.Add<Row>();
+        Words& name = page.Add("Music", &row);
+        Words& value = page.Add("80 %", &row);
+
+        const auto drawFrame = [&](float width) {
+            page.DrawFrame(name, width);
+            value.GetLayout();
+        };
+
+        drawFrame(1000.0f);
+        const int made = name.Made;
+        CHECK(made > 3);
+        for (int frame = 0; frame < 5; frame++)
+            drawFrame(1000.0f);
+        CHECK(name.Made == made);
+    }
+
+    TEST_CASE("No limit and no room aren't the same") {
+        for (TextOverflow overflow : { TextOverflow::Dots, TextOverflow::Shrink }) {
+            CAPTURE((int)overflow);
+            Page page;
+            Words& words = page.Add("Donau Donau Donau");
+            words.Size = 20.0f;
+            words.Overflow = overflow;
+
+            const auto readFrame = [&](const Size& height) {
+                words.Height = height;
+                page.DrawFrame(words, 80.0f);
+                return std::pair(words.Read(), words.GetLayout().LetterSize);
+            };
+
+            const auto whole = readFrame(Size::Content());
+            const auto cut = readFrame(0.0f);
+            CHECK(cut != whole);
+            CHECK(readFrame(Size::Content()) == whole);
+            CHECK(readFrame(0.0f) == cut);
+        }
+    }
+
+    TEST_CASE("Without wrapping, the room still says where a line starts") {
+        Page page;
+        Words& words = page.Add("Donau");
+        words.Width = Size::Fill();
+        words.Wraps = false;
+        for (TextAlign align : { TextAlign::Center, TextAlign::Right }) {
+            words.Align = align;
+            page.DrawFrame(words, 300.0f);
+            const float start = words.GetLayout().Glyphs[0].Pen.X;
+            page.DrawFrame(words, 500.0f);
+            const float moved = align == TextAlign::Center ? 100.0f : 200.0f;
+            CHECK(words.GetLayout().Glyphs[0].Pen.X == doctest::Approx(start + moved));
+        }
+    }
+
+    TEST_CASE("A name in braces is a picture only in a rich text, and follows the player's gamepad") {
+        TextProject project("    Open: { en: \"Press {Pad.TouchpadPress}\", de: Tippen }\n");
+        for (const Text& text : { Text("Press {Pad.TouchpadPress}"), TextID("Open") }) {
+            Languages::Set("en");
+            Page page;
+            Words& words = page.Add(text);
+            page.DrawFrame(words);
+            CHECK(words.GetLayout().Prompts.empty());
+
+            words.RichText = true;
+            InputPrompts::SetGamepadKind(GamepadKind::PlayStation);
+            page.DrawFrame(words);
+            CHECK(words.GetLayout().Prompts.size() == 1);
+            const int made = words.Made;
+            page.DrawFrame(words);
+            CHECK(words.Made == made);
+
+            InputPrompts::SetGamepadKind(GamepadKind::Switch);
+            page.DrawFrame(words);
+            CHECK(words.Made > made);
+
+            InputPrompts::SetGamepadKind(GamepadKind::PlayStation);
+            Languages::Set("de");
+            page.DrawFrame(words);
+            CHECK(words.GetLayout().Prompts.empty() == !text.GetID().empty());
+            InputPrompts::SetGamepadKind(std::nullopt);
+        }
+    }
+
+    TEST_CASE("A key that is changed, or moves from one action to the next, is another picture") {
+        AssetTypes::RegisterEngineTypes();
+        KnownActions actions;
+        actions.Use({ { "Jump", { KeyCode::E } }, { "Use" } });
+
+        Page page;
+        Words& words = page.Add("{Jump} or {Use}");
+        words.RichText = true;
+        page.DrawFrame(words);
+        REQUIRE(words.GetLayout().Prompts.size() == 1);
+        CHECK(words.GetLayout().Prompts[0].Center.X < 20.0f);
+
+        actions.Use({ { "Jump" }, { "Use", { KeyCode::E } } });
+        page.DrawFrame(words);
+        REQUIRE(words.GetLayout().Prompts.size() == 1);
+        CHECK(words.GetLayout().Prompts[0].Center.X > 20.0f);
+
+        actions.Use({ { "Jump" }, { "Use", { KeyCode::Q } } });
+        page.DrawFrame(words);
+        CHECK(words.GetLayout().Prompts.at(0).Input == KeyCode::Q);
+    }
+
+    TEST_CASE("An action that is only known later becomes a picture then") {
+        AssetTypes::RegisterEngineTypes();
+        ErrorLog errors;
+        KnownActions actions;
+        Page page;
+        Words& words = page.Add(Text("{Later}: {Name}", { { "Name", "Ana" } }));
+        words.RichText = true;
+        page.DrawFrame(words);
+        CHECK(words.Read() == "{Later}: Ana");
+
+        actions.Use({ { "Later", { KeyCode::E } } });
+        page.DrawFrame(words);
+        CHECK(words.GetLayout().Prompts.size() == 1);
+        CHECK(words.Read() == ": Ana");
+    }
+
+    TEST_CASE("A text with an ID follows a change of language, also in a rich text") {
+        TextProject project("    Continue: { en: Continue, de: Weiter }\n");
+        for (bool isRichText : { false, true }) {
+            CAPTURE(isRichText);
+            Languages::Set("en");
+
+            Page page;
+            Words& words = page.Add(TextID("Continue"));
+            words.RichText = isRichText;
+            page.DrawFrame(words);
+            CHECK(words.Read() == "Continue");
+            const int made = words.Made;
+            page.DrawFrame(words);
+            CHECK(words.Made == made);
+
+            Languages::Set("de");
+            page.DrawFrame(words);
+            CHECK(words.Read() == "Weiter");
+        }
+    }
+
+    TEST_CASE("Other fallback fonts, or another file in one, are other letters") {
+        TextProject project("");
+        const auto fontFile = [](const std::string& name) {
+            std::vector<uint8_t> file;
+            REQUIRE(LoadFile(std::filesystem::u8path(EngineAssets::Path("../ext/imgui/misc/fonts/" + name)), file));
+            return file;
+        };
+
+        Ref<FontAsset> own = CreateRef<FontAsset>();
+        own->SetFile(fontFile("ProggyClean.ttf"));
+        Ref<FontAsset> fallback = CreateRef<FontAsset>();
+        fallback->SetFile(fontFile("DroidSans.ttf"));
+        REQUIRE(AssetManager::Save(fallback, "Fallback.thebble"));
+
+        Page page;
+        Words& words = page.Add("Ж");
+        words.Font = own;
+        page.DrawFrame(words);
+        CHECK(words.GetFont() == Thane::Font::GetDefault().get());
+
+        Thane::Font::UseFallbacks({ fallback->GetID() });
+        page.DrawFrame(words);
+        Ref<FontAsset> loaded = AssetManager::Load<FontAsset>(fallback->GetID());
+        CHECK(words.GetFont() == loaded->GetFont().get());
+        const int made = words.Made;
+        page.DrawFrame(words);
+        CHECK(words.Made == made);
+
+        loaded->SetFile(fontFile("Karla-Regular.ttf"));
+        page.DrawFrame(words);
+        CHECK(words.GetFont() == Thane::Font::GetDefault().get());
+        Thane::Font::UseFallbacks({});
     }
 }
