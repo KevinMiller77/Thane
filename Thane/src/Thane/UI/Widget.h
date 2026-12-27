@@ -86,6 +86,7 @@ namespace Thane {
         virtual Size GetWantedSize(int axis) const { return axis == X ? Width : Height; }
         virtual bool HasRoomToFill(int axis) const { return m_HasGivenSize[axis]; }
 
+        std::vector<Widget*> GetChildren() const;
         std::vector<Widget*> GetShownChildren() const;
         Size GetUsableSize(const Widget& child, int axis) const;
         Vec2f MeasureChild(const Widget& child, const Vec2f& room) const;
@@ -130,6 +131,7 @@ namespace Thane {
             std::vector<LookPart Look::*> ListParts() const;
         };
 
+        virtual void UpdateParts() {}
         virtual bool LetsTextLookAroundWin() const { return false; }
 
         template<typename T, typename... Args>

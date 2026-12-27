@@ -16,7 +16,7 @@ namespace {
     const Path s_Square({ {}, { 1.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { .IsClosed = true });
     std::function<void()> s_OnPressed;
 
-    class Button : public NativeScript {
+    class PressurePlate : public NativeScript {
     protected:
         void OnOverlapBegin(const Contact2D& contact) override {
             if (s_OnPressed)
@@ -129,7 +129,7 @@ TEST_SUITE("Moves at the edges") {
             Yard yard;
             Entity lift = yard.Add({}), star = yard.Add({ 0.0f, 9.0f, 0.0f }), hero = yard.AddMover({ 20.0f, 0.0f, 0.0f }), button = yard.Add({ 21.5f, 0.0f, 0.0f });
             button.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Box({ 0.0f, 0.0f }, { 1.0f, 1.0f }), CollisionTags::Trigger, "Top" });
-            button.AddComponent<NativeScriptComponent>().Bind<Button>();
+            button.AddComponent<NativeScriptComponent>().Bind<PressurePlate>();
             hero.GetComponent<MoverComponent2D>().Velocity = { 8.0f, 0.0f };
 
             TimeHandle ride;

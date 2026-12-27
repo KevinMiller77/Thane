@@ -128,6 +128,8 @@ namespace Thane {
             m_UpdateListedValues(*this);
         if (m_Screen)
             OnUpdate(seconds);
+        if (m_Screen)
+            UpdateParts();
 
         for (size_t i = 0; i < m_Children.size() && m_Screen; i++) {
             if (!m_Children[i]->m_IsRemoved)
@@ -301,12 +303,19 @@ namespace Thane {
         }
     }
 
-    std::vector<Widget*> Widget::GetShownChildren() const {
-        std::vector<Widget*> shown;
+    std::vector<Widget*> Widget::GetChildren() const {
+        std::vector<Widget*> children;
         for (const Scope<Widget>& child : m_Children) {
-            if (!child->m_IsRemoved && child->IsShown.Get())
-                shown.push_back(child.get());
+            if (!child->m_IsRemoved)
+                children.push_back(child.get());
         }
+
+        return children;
+    }
+
+    std::vector<Widget*> Widget::GetShownChildren() const {
+        std::vector<Widget*> shown = GetChildren();
+        std::erase_if(shown, [](const Widget* child) { return !child->IsShown.Get(); });
 
         return shown;
     }
