@@ -18,6 +18,17 @@ namespace Thane {
         std::string SourcePath;
     };
 
+    struct AssetContent {
+        std::string Text;
+        std::vector<BinaryAssetChunk> Chunks;
+    };
+
+    enum class AssetSaveResult {
+        Failed,
+        Unchanged,
+        Written
+    };
+
     class AssetFile {
     public:
         static constexpr uint32_t FormatVersion = 1;
@@ -25,6 +36,9 @@ namespace Thane {
         static bool HasExtension(const std::filesystem::path& path);
 
         static bool Save(Asset& asset, const std::filesystem::path& path);
+        static AssetSaveResult SaveIfChanged(Asset& asset, const AssetContent& content, const std::filesystem::path& path);
+        static std::optional<AssetContent> GetContent(const Asset& asset);
+
         static Ref<Asset> Load(const std::filesystem::path& path);
         template<typename T>
         static Ref<T> Load(const std::filesystem::path& path) { return std::dynamic_pointer_cast<T>(Load(path)); }

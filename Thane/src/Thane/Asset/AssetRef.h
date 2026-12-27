@@ -9,14 +9,14 @@ namespace Thane {
     class AssetRef {
     public:
         AssetRef() = default;
-        AssetRef(const Ref<T>& asset) : m_ID(asset ? asset->GetID() : GUID()), m_Asset(asset) {}
-        explicit AssetRef(const GUID& id) : m_ID(id), m_Asset(AssetManager::Load<T>(id)) {}
+        AssetRef(const Ref<T>& asset) : m_Asset(asset) {}
+        explicit AssetRef(const GUID& id) : m_SavedID(id), m_Asset(AssetManager::Load<T>(id)) {}
 
-        const GUID& GetID() const { return m_ID; }
+        const GUID& GetID() const { return m_SavedID.IsValid() || !m_Asset ? m_SavedID : m_Asset->GetID(); }
         const Ref<T>& Get() const { return m_Asset; }
 
     private:
-        GUID m_ID;
+        GUID m_SavedID;
         Ref<T> m_Asset;
     };
 }

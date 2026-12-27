@@ -1,6 +1,14 @@
 #include "Asset.h"
 
 namespace Thane {
+    void Asset::SetID(const GUID& id) {
+        if (id == m_ID)
+            return;
+
+        m_ID = id;
+        MarkDirty();
+    }
+
     void Asset::SetCodeName(const std::string& name) {
         if (name == m_CodeName)
             return;

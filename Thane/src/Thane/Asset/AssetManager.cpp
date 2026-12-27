@@ -32,6 +32,9 @@ namespace Thane {
 
         std::unordered_map<GUID, std::weak_ptr<Asset>> Loaded;
         std::vector<std::string> FilesBeingRead;
+
+        std::unordered_map<GUID, size_t> HashesSavedByCode;
+        bool KeepsShippedFiles = false;
     };
 
     static AssetManagerData s_Data;
@@ -79,43 +82,137 @@ namespace Thane {
         return asset;
     }
 
-    static bool SaveAsset(const Ref<Asset>& asset, const std::string& path) {
+    static bool CanBeSavedAt(const Asset& asset, const std::string& path) {
         if (s_Data.Folder.empty()) {
             LOG_ERR("[Asset] Open a project before saving %s\n", path.c_str());
             return false;
         }
 
         std::filesystem::path relative = std::filesystem::u8path(path).lexically_normal();
-        if (!IsAssetPath(relative) || relative.extension() != asset->GetExtension()) {
-            LOG_ERR("[Asset] %s isn't a path to a %s file inside the asset folder\n", path.c_str(), asset->GetExtension());
+        if (!IsAssetPath(relative) || relative.extension() != asset.GetExtension()) {
+            LOG_ERR("[Asset] %s isn't a path to a %s file inside the asset folder\n", path.c_str(), asset.GetExtension());
             return false;
         }
 
-        AssetEntry entry { { asset->GetTypeName(), asset->GetTypeVersion(), asset->GetID(), asset->GetCodeName(), asset->GetSourcePath() }, relative.generic_u8string() };
+        return true;
+    }
 
-        const AssetEntry* saved = s_Data.Registry.Find(asset->GetID());
+    static bool IsFreePlace(const AssetEntry& entry) {
+        const AssetEntry* saved = s_Data.Registry.Find(entry.Header.ID);
         if (saved && saved->Path != entry.Path) {
             LOG_ERR("[Asset] Couldn't save %s, because the asset is already in %s\n", entry.Path.c_str(), saved->Path.c_str());
             return false;
         }
 
-        std::error_code error;
-        if (!saved && std::filesystem::exists(s_Data.Folder / relative, error)) {
-            LOG_ERR("[Asset] Couldn't save %s, because another file is there\n", entry.Path.c_str());
-            return false;
-        }
-
         const AssetEntry* sameName = s_Data.Registry.Find(entry.Header.Type, entry.Header.CodeName);
-        if (sameName && sameName->Header.ID != asset->GetID()) {
+        if (sameName && sameName->Header.ID != entry.Header.ID) {
             LOG_ERR("[Asset] Couldn't save %s, because %s already has the code name %s\n", entry.Path.c_str(), sameName->Path.c_str(), entry.Header.CodeName.c_str());
             return false;
         }
 
-        if (!AssetFile::Save(*asset, s_Data.Folder / relative))
+        std::error_code error;
+        if (!saved && std::filesystem::exists(s_Data.Folder / std::filesystem::u8path(entry.Path), error)) {
+            LOG_ERR("[Asset] Couldn't save %s, because another file is there\n", entry.Path.c_str());
+            return false;
+        }
+
+        return true;
+    }
+
+    static AssetEntry MakeEntry(const Asset& asset, const std::string& path) {
+        return { { asset.GetTypeName(), asset.GetTypeVersion(), asset.GetID(), asset.GetCodeName(), asset.GetSourcePath() },
+                 std::filesystem::u8path(path).lexically_normal().generic_u8string() };
+    }
+
+    static AssetSaveResult SaveAsset(const Ref<Asset>& asset, const AssetContent& content, const AssetEntry& entry) {
+        AssetSaveResult result = AssetFile::SaveIfChanged(*asset, content, s_Data.Folder / std::filesystem::u8path(entry.Path));
+        if (result == AssetSaveResult::Failed)
+            return result;
+
+        if (result == AssetSaveResult::Written)
+            s_Data.Registry.Add(entry);
+        s_Data.Loaded[asset->GetID()] = asset;
+
+        return result;
+    }
+
+    static size_t HashContent(const AssetContent& content) {
+        std::string all = content.Text;
+        for (const BinaryAssetChunk& chunk : content.Chunks)
+            all.append(chunk.Name).append(chunk.Data.begin(), chunk.Data.end());
+
+        return std::hash<std::string>()(all);
+    }
+
+    // Code makes its assets again on each run. They stay the same ones by taking the ID of the file they wrote
+    static bool TakeSavedID(const Ref<Asset>& asset, const std::string& path) {
+        if (s_Data.Registry.Find(asset->GetID()))
+            return true;
+
+        const AssetEntry* saved = s_Data.Registry.Find(asset->GetTypeName(), asset->GetCodeName());
+        if (!saved && s_Data.KeepsShippedFiles) {
+            LOG_ERR("[Asset] There is no %s. Start a Debug build once to make it\n", path.c_str());
+            return false;
+        }
+
+        if (!saved) {
+            GUID id = GUID::FromName(asset->GetTypeName(), asset->GetCodeName());
+            if (!s_Data.Registry.Find(id))
+                asset->SetID(id);
+
+            return true;
+        }
+
+        bool isImported = saved->Path == path && !saved->Header.SourcePath.empty();
+        if (isImported) {
+            LOG_ERR("[Asset] Couldn't save %s, because it is imported from %s\n", path.c_str(), saved->Header.SourcePath.c_str());
+            return false;
+        }
+
+        if (saved->Path == path)
+            asset->SetID(saved->Header.ID);
+
+        return true;
+    }
+
+    static bool IsDifferentOneInUse(const Ref<Asset>& asset, const AssetContent& content) {
+        auto saved = s_Data.HashesSavedByCode.find(asset->GetID());
+        auto loaded = s_Data.Loaded.find(asset->GetID());
+        Ref<Asset> other = loaded != s_Data.Loaded.end() ? loaded->second.lock() : nullptr;
+
+        return saved != s_Data.HashesSavedByCode.end() && other && other != asset && saved->second != HashContent(content);
+    }
+
+    static bool SaveFromCode(const Ref<Asset>& asset, const std::string& path) {
+        if (!TakeSavedID(asset, path))
             return false;
 
-        s_Data.Registry.Add(entry);
+        AssetEntry entry = MakeEntry(*asset, path);
+        if (!IsFreePlace(entry))
+            return false;
+
+        std::optional<AssetContent> content = AssetFile::GetContent(*asset);
+        if (!content)
+            return false;
+
+        if (IsDifferentOneInUse(asset, *content)) {
+            LOG_ERR("[Asset] Couldn't save %s, because a different %s was saved there and is still in use\n", path.c_str(), asset->GetTypeName());
+            return false;
+        }
+
+        if (!s_Data.KeepsShippedFiles) {
+            AssetSaveResult result = SaveAsset(asset, *content, entry);
+            if (result == AssetSaveResult::Failed)
+                return false;
+
+            if (result == AssetSaveResult::Written) {
+                LOG_INF("[Asset] Saved %s\n", path.c_str());
+                s_Data.Registry.SaveIndex();
+            }
+        }
+
         s_Data.Loaded[asset->GetID()] = asset;
+        s_Data.HashesSavedByCode[asset->GetID()] = HashContent(*content);
 
         return true;
     }
@@ -192,7 +289,11 @@ namespace Thane {
             else if (path.empty())
                 path = NewAssetPath(source, asset->GetCodeName());
 
-            if (!SaveAsset(asset, path))
+            if (!CanBeSavedAt(*asset, path) || !IsFreePlace(MakeEntry(*asset, path)))
+                return false;
+
+            std::optional<AssetContent> content = AssetFile::GetContent(*asset);
+            if (!content || SaveAsset(asset, *content, MakeEntry(*asset, path)) == AssetSaveResult::Failed)
                 return false;
 
             LOG_INF("[Asset] Imported %s into %s\n", source.u8string().c_str(), path.c_str());
@@ -385,12 +486,27 @@ namespace Thane {
     }
 
     bool AssetManager::Save(const Ref<Asset>& asset, const std::string& path) {
-        if (!SaveAsset(asset, path))
+        if (!CanBeSavedAt(*asset, path))
             return false;
 
-        s_Data.Registry.SaveIndex();
+        GUID ownID = asset->GetID();
+        std::string ownName = asset->GetCodeName();
 
-        return true;
+        std::filesystem::path relative = std::filesystem::u8path(path).lexically_normal();
+        if (ownName.empty())
+            asset->SetCodeName(relative.stem().u8string());
+
+        if (SaveFromCode(asset, relative.generic_u8string()))
+            return true;
+
+        asset->SetID(ownID);
+        asset->SetCodeName(ownName);
+
+        return false;
+    }
+
+    void AssetManager::KeepShippedFiles() {
+        s_Data.KeepsShippedFiles = true;
     }
 
     bool AssetManager::Copy(const std::string& from, const std::string& to) {

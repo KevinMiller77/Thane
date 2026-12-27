@@ -128,6 +128,9 @@ namespace Thane {
         InputSettings::Use(project.Input);
 
         AssetManager::Open(project.Folder, project.RawFolder, project.AssetFolder);
+#ifndef THN_DEBUG
+        AssetManager::KeepShippedFiles();
+#endif
         Actions::Use(project.ActionSets);
         Scenes::Use(project.Scenes, project.StartScene);
         Saves::Use(FindSavesFolder(project));

@@ -1,5 +1,7 @@
 #include "AssetFile.h"
 
+#include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <sstream>
 
@@ -27,6 +29,9 @@ namespace Thane {
         constexpr char Ours[]   = "<<<<<<< ";
         constexpr char Theirs[] = ">>>>>>> ";
     }
+
+    static constexpr double s_RoundingTolerance = 0.00001;
+    static constexpr char s_FractionCharacters[] = ".eE";
 
     static constexpr char s_GitLFSPointer[] = "version https://git-lfs";
 
@@ -117,28 +122,70 @@ namespace Thane {
         return header;
     }
 
-    static bool WriteThebble(const std::filesystem::path& path, const YAML::Node& root, const std::vector<BinaryAssetChunk>& chunks) {
+    static std::optional<std::string> WriteText(const YAML::Node& root, const std::filesystem::path& path) {
         YAML::Emitter out;
         out << root;
         if (!out.good()) {
             LogError(path, "couldn't be saved: " + out.GetLastError());
-            return false;
+            return std::nullopt;
         }
 
-        std::string contents = std::string(out.c_str()) + '\n';
-        if (!chunks.empty())
-            contents = BinaryAssetFile::Write(contents, chunks);
+        return std::string(out.c_str()) + '\n';
+    }
 
-        return SaveFile(path, contents);
+    static bool WriteThebble(const std::filesystem::path& path, const AssetContent& content) {
+        return SaveFile(path, content.Chunks.empty() ? content.Text : BinaryAssetFile::Write(content.Text, content.Chunks));
+    }
+
+    static bool IsRoundedDifferently(const YAML::Node& one, const YAML::Node& other) {
+        bool hasFraction = (one.Scalar() + other.Scalar()).find_first_of(s_FractionCharacters) != std::string::npos;
+
+        double first = 0.0, second = 0.0;
+        if (!hasFraction || !YAML::convert<double>::decode(one, first) || !YAML::convert<double>::decode(other, second))
+            return false;
+
+        bool isTextThatLooksLikeNumbers = first == second;
+        return !isTextThatLooksLikeNumbers && std::abs(first - second) <= s_RoundingTolerance * std::max(std::abs(first), std::abs(second));
+    }
+
+    static bool IsSameData(const YAML::Node& one, const YAML::Node& other) {
+        if (one.Type() != other.Type() || one.size() != other.size())
+            return false;
+
+        if (one.IsScalar())
+            return one.Scalar() == other.Scalar() || IsRoundedDifferently(one, other);
+
+        if (one.IsSequence())
+            return std::equal(one.begin(), one.end(), other.begin(), [](const auto& item, const auto& otherItem) { return IsSameData(item, otherItem); });
+
+        return !one.IsMap() || std::all_of(one.begin(), one.end(), [&](const auto& field) {
+            const YAML::Node otherField = other[field.first.Scalar()];
+            return otherField && IsSameData(field.second, otherField);
+        });
+    }
+
+    static bool IsSameAsFile(const AssetContent& content, const std::filesystem::path& path) {
+        std::vector<BinaryAssetChunk> saved;
+        std::optional<std::string> text = ReadThebble(path, &saved);
+        bool hasSameChunks = text && std::equal(content.Chunks.begin(), content.Chunks.end(), saved.begin(), saved.end(), [](const BinaryAssetChunk& one, const BinaryAssetChunk& other) {
+            return one.Name == other.Name && one.Data == other.Data;
+        });
+        if (!hasSameChunks)
+            return false;
+
+        try {
+            return IsSameData(YAML::Load(content.Text), YAML::Load(*text));
+        } catch (const YAML::Exception& error) {
+            LogError(path, error.what());
+            return false;
+        }
     }
 
     bool AssetFile::HasExtension(const std::filesystem::path& path) {
         return path.extension() == AssetExtensions::Thebble || path.extension() == AssetExtensions::Thicket;
     }
 
-    bool AssetFile::Save(Asset& asset, const std::filesystem::path& path) {
-        asset.m_FilePath = path;
-
+    std::optional<AssetContent> AssetFile::GetContent(const Asset& asset) {
         YAML::Node data(YAML::NodeType::Map);
         asset.Serialize(data);
 
@@ -153,14 +200,39 @@ namespace Thane {
         root[Str::TypeVersion] = asset.GetTypeVersion();
         root[Str::Data] = data;
 
-        std::vector<BinaryAssetChunk> chunks;
-        asset.SerializeChunks(chunks);
-        if (!WriteThebble(path, root, chunks))
+        std::optional<std::string> text = WriteText(root, std::filesystem::u8path(asset.GetCodeNameOrID()));
+        if (!text)
+            return std::nullopt;
+
+        AssetContent content { *text, {} };
+        asset.SerializeChunks(content.Chunks);
+
+        return content;
+    }
+
+    bool AssetFile::Save(Asset& asset, const std::filesystem::path& path) {
+        asset.m_FilePath = path;
+
+        std::optional<AssetContent> content = GetContent(asset);
+        if (!content || !WriteThebble(path, *content))
             return false;
 
         asset.m_Dirty = false;
 
         return true;
+    }
+
+    AssetSaveResult AssetFile::SaveIfChanged(Asset& asset, const AssetContent& content, const std::filesystem::path& path) {
+        asset.m_FilePath = path;
+
+        std::error_code error;
+        bool isUnchanged = std::filesystem::exists(path, error) && IsSameAsFile(content, path);
+        if (!isUnchanged && !WriteThebble(path, content))
+            return AssetSaveResult::Failed;
+
+        asset.m_Dirty = false;
+
+        return isUnchanged ? AssetSaveResult::Unchanged : AssetSaveResult::Written;
     }
 
     Ref<Asset> AssetFile::Load(const std::filesystem::path& path) {
@@ -249,7 +321,8 @@ namespace Thane {
             if (root[Str::CodeName])
                 root[Str::CodeName] = codeName;
 
-            return WriteThebble(to, root, chunks);
+            std::optional<std::string> copy = WriteText(root, to);
+            return copy && WriteThebble(to, { *copy, chunks });
         } catch (const YAML::Exception& error) {
             LogError(from, error.what());
             return false;

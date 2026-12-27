@@ -6,6 +6,7 @@
 #include <vector>
 
 #include <Asset/BinaryAssetChunk.h>
+#include <Core/ThaneInternal.h>
 #include <Utils/GUID.h>
 
 namespace YAML {
@@ -49,6 +50,9 @@ namespace Thane {
 
         bool IsDirty() const { return m_Dirty; }
         void MarkDirty() { m_Dirty = true; }
+
+    THANE_INTERNAL:
+        void SetID(const GUID& id);
 
     private:
         GUID m_ID = GUID::Generate();
