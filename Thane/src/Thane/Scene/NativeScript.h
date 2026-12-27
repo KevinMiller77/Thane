@@ -92,6 +92,8 @@ namespace Thane {
 		{
 			return StartOwn(MotionCalls::Change, [&](TimedCalls& calls) { return calls.Change(entity, field, to, options, GetAsOwner()); });
 		}
+
+		Sequence StartSequence(const SequenceOptions& options = {});
 	private:
 		template<typename Function>
 		static auto GetMethod(Function function)

@@ -213,6 +213,11 @@ namespace Thane {
         return m_TimedCalls.Animate(function, options);
     }
 
+    Sequence Application::StartSequence(const SequenceOptions& options)
+    {
+        return m_TimedCalls.StartSequence(options);
+    }
+
     float Application::GetFixedAlpha() const
     {
         return AppSteps::GetAlpha();

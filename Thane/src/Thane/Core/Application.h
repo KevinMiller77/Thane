@@ -115,6 +115,8 @@ namespace Thane{
             return m_TimedCalls.Change(entity, field, to, options);
         }
 
+        Sequence StartSequence(const SequenceOptions& options = {});
+
     private:
         static Application* curEngine;
 

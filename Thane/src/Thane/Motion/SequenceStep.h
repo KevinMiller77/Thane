@@ -1,7 +1,9 @@
 #pragma once
 
+#include <functional>
 #include <limits>
 
+#include <Events/Listener.h>
 #include <Scene/OwnedFunction.h>
 
 namespace Thane {
@@ -81,5 +83,27 @@ namespace Thane {
         OwnedFunction<bool()> m_IsTrue;
         bool m_WasAskedThisFrame = false;
         bool m_IsDone = false;
+    };
+
+    class UntilEventStep : public SequenceStep {
+    public:
+        static constexpr char Name[] = "UntilEvent";
+
+        using ListenTo = std::function<Listener(const std::function<void()>&)>;
+
+        explicit UntilEventStep(const ListenTo& listen) : m_Listen(listen) {}
+
+        const char* GetName() const override { return Name; }
+
+        void Begin(bool isFrameOver) override;
+        void LetGo() override { m_Listener.Stop(); }
+
+        bool IsDone() const override { return m_WasHeard; }
+        double GetSecondsLeft() const override { return Unknown; }
+
+    private:
+        ListenTo m_Listen;
+        Listener m_Listener;
+        bool m_WasHeard = false;
     };
 }

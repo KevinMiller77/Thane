@@ -1,0 +1,235 @@
+#include <doctest/doctest.h>
+
+#include <functional>
+#include <string>
+
+#include <Thane.h>
+#include <Core/AppSteps.h>
+
+#include "app_frame.h"
+#include "error_log.h"
+#include "warning_log.h"
+
+using namespace Thane;
+
+namespace {
+    Str( Town  );
+    Str( House );
+
+    std::string s_Heard;
+
+    std::function<void()> Note(char letter) {
+        return [letter] { s_Heard += letter; };
+    }
+
+    struct GateOpened { int Gate = 0; };
+    struct DoorOpened {};
+
+    class Guide : public NativeScript {
+    public:
+        Sequence Start(const SequenceOptions& options = {}) { return StartSequence(options); }
+        void Tell() { StartSequence().Do(Note('a')).Wait(1.0f).Do(Note('b')); }
+
+        std::function<void()> OnEachUpdate, OnEnd;
+
+    protected:
+        void OnUpdate(float ts) override { Run(OnEachUpdate); }
+        void OnDestroy() override { Run(OnEnd); }
+
+    private:
+        static void Run(const std::function<void()>& function) {
+            if (function)
+                function();
+        }
+    };
+
+    class TooEarly : public NativeScript {
+    public:
+        TooEarly() { StartSequence().Do(Note('x')).Wait(1.0f); }
+    };
+
+    class Menu : public AppState {
+    public:
+        Sequence Start() { return StartSequence(); }
+    };
+
+    struct Game {
+        Game() {
+            AppSteps::Reset();
+            Actions::Reset();
+            Scenes::Use({ { Str::Town, [](Scene& scene) {} }, { Str::House, [](Scene& scene) {} } }, Scenes::GetID(Str::Town));
+            Scenes::Start();
+        }
+
+        ~Game() {
+            AppStates::Shutdown();
+            Scenes::Shutdown();
+            AppSteps::Reset();
+            Actions::Reset();
+        }
+
+        static std::string RunFrame(float ts) {
+            s_Heard.clear();
+            RunAppFrame(ts, 0.25f, 20, [](float dt) {});
+
+            return s_Heard;
+        }
+
+        template<typename Script>
+        static Entity Add(const char* name) {
+            Entity entity = Scenes::GetCurrent()->CreateEntity(name);
+            entity.AddComponent<NativeScriptComponent>().Bind<Script>();
+            RunFrame(0.0f);
+
+            return entity;
+        }
+    };
+}
+
+TEST_SUITE("Sequence of each owner") {
+    TEST_CASE("That of a script follows the scene's time and stops when the script goes") {
+        Game game;
+        Entity guide = Game::Add<Guide>("Guide");
+        Scenes::GetCurrent()->ChangeSpeed(0.5f);
+        const Sequence intro = guide.GetScript<Guide>()->Start().Wait(1.0f).Do(Note('a')).Wait(1.0f).Do(Note('b'));
+        CHECK(Game::RunFrame(1.0f).empty());
+        CHECK(Game::RunFrame(1.0f) == "a");
+
+        WarningLog warnings;
+        guide.RemoveComponent<NativeScriptComponent>();
+        CHECK_FALSE(intro.IsRunning());
+        CHECK(Game::RunFrame(5.0f).empty());
+        CHECK(warnings.Warnings.empty());
+    }
+
+    TEST_CASE("A script that is called starts its own, so it goes on when the caller is gone") {
+        Game game;
+        Entity guide = Game::Add<Guide>("Guide"), caller = Game::Add<Guide>("Caller");
+        caller.GetScript<Guide>()->OnEachUpdate = [&] {
+            guide.GetScript<Guide>()->Tell();
+            Scenes::GetCurrent()->RemoveEntity(caller);
+        };
+        WarningLog warnings;
+        Game::RunFrame(0.0f);
+        CHECK_FALSE(caller.IsValid());
+        CHECK(Game::RunFrame(1.0f) == "ab");
+        CHECK(warnings.Warnings.empty());
+    }
+
+    TEST_CASE("That of a scene ends with a warning when the script that gave a function is gone") {
+        Game game;
+        Entity guide = Game::Add<Guide>("Guide");
+        Sequence intro = Scenes::GetCurrent()->StartSequence().Do(Note('a')).Wait(1.0f);
+        guide.GetScript<Guide>()->OnEachUpdate = [&] {
+            intro.Do(Note('b'));
+            Scenes::GetCurrent()->RemoveEntity(guide);
+        };
+        CHECK(Game::RunFrame(0.0f) == "a");
+        intro.Do(Note('c'));
+
+        WarningLog warnings;
+        SUBCASE("In an update") { CHECK(Game::RunFrame(1.0f).empty()); }
+        SUBCASE("Finished") {
+            s_Heard.clear();
+            intro.Finish();
+            CHECK(s_Heard.empty());
+        }
+
+        CHECK_FALSE(intro.IsRunning());
+        REQUIRE(warnings.Warnings.size() == 1);
+        CHECK(warnings.Warnings[0].find("ends at step 3 of 4, Do") != std::string::npos);
+    }
+
+    TEST_CASE("That of a scene ends with the scene, and that of a state when it is popped") {
+        Game game;
+        Ref<Menu> menu = CreateRef<Menu>();
+        AppStates::Push(menu);
+        Game::RunFrame(0.0f);
+        const Sequence ofScene = Scenes::GetCurrent()->StartSequence().Wait(1.0f).Do(Note('s'));
+        const Sequence ofState = menu->Start().Wait(1.0f).Do(Note('m')).Wait(1.0f).Do(Note('n'));
+
+        Scenes::Switch(Str::House);
+        Game::RunFrame(0.0f);
+        CHECK_FALSE(ofScene.IsRunning());
+        CHECK(Game::RunFrame(1.0f) == "m");
+
+        AppStates::Pop(menu);
+        Game::RunFrame(0.0f);
+        CHECK_FALSE(ofState.IsRunning());
+        CHECK(Game::RunFrame(5.0f).empty());
+    }
+
+    TEST_CASE("What a script adds to the sequence of a state belongs to the state, so it comes when the script is gone") {
+        Game game;
+        Ref<Menu> menu = CreateRef<Menu>();
+        AppStates::Push(menu);
+        Entity guide = Game::Add<Guide>("Guide");
+        Sequence credits = menu->Start().Wait(1.0f);
+        guide.GetScript<Guide>()->OnEachUpdate = [&] {
+            credits.Do(Note('a'));
+            Scenes::GetCurrent()->RemoveEntity(guide);
+        };
+
+        WarningLog warnings;
+        CHECK(Game::RunFrame(0.0f).empty());
+        CHECK_FALSE(guide.IsValid());
+        CHECK(Game::RunFrame(1.0f) == "a");
+        CHECK(warnings.Warnings.empty());
+    }
+
+    TEST_CASE("In a constructor, in OnDestroy and before the state is on it is one error, however many steps it has") {
+        Game game;
+        Entity guide = Game::Add<Guide>("Guide");
+        ErrorLog errors;
+        SUBCASE("Constructor") { Game::Add<TooEarly>("Early"); }
+        SUBCASE("State") { CreateRef<Menu>()->Start().Do(Note('x')); }
+        SUBCASE("OnDestroy") {
+            guide.GetScript<Guide>()->OnEnd = [&] { guide.GetScript<Guide>()->Tell(); };
+            Scenes::GetCurrent()->RemoveEntity(guide);
+        }
+
+        CHECK(errors.Errors.size() == 1);
+        CHECK(Game::RunFrame(2.0f).empty());
+    }
+
+    TEST_CASE("In OnDestroy it is no error when the whole scene is left, because nobody would see it") {
+        Game game;
+        Entity guide = Game::Add<Guide>("Guide");
+        guide.GetScript<Guide>()->OnEnd = [&] {
+            guide.GetScript<Guide>()->Tell();
+            Scenes::GetCurrent()->StartSequence().Do(Note('x'));
+        };
+
+        ErrorLog errors;
+        Scenes::Switch(Str::House);
+        Game::RunFrame(0.0f);
+        CHECK(errors.Errors.empty());
+        CHECK(Game::RunFrame(2.0f).empty());
+    }
+
+    TEST_CASE("UntilEvent goes on when the event is heard, but not for one before its step") {
+        Game game;
+        Scenes::GetCurrent()->StartSequence().Wait(1.0f).UntilEvent<GateOpened>().Do(Note('a')).UntilEvent<GateOpened>().Do(Note('b'));
+        Events::Send(GateOpened());
+        CHECK(Game::RunFrame(1.0f).empty());
+        CHECK(Game::RunFrame(1.0f).empty());
+
+        Events::Send(DoorOpened());
+        CHECK(Game::RunFrame(1.0f).empty());
+        Events::Send(GateOpened());
+        CHECK(Game::RunFrame(1.0f) == "a");
+        CHECK(Game::RunFrame(1.0f).empty());
+        Events::Send(GateOpened());
+        CHECK(Game::RunFrame(1.0f) == "b");
+    }
+
+    TEST_CASE("Finished, UntilEvent isn't waited for") {
+        Game game;
+        Sequence intro = Scenes::GetCurrent()->StartSequence().UntilEvent<GateOpened>().Do(Note('a'));
+        Game::RunFrame(0.0f);
+        intro.Finish();
+        CHECK(s_Heard == "a");
+        Events::Send(GateOpened());
+        CHECK(Game::RunFrame(1.0f).empty());
+    }
+}

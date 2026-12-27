@@ -19,4 +19,10 @@ namespace Thane {
         if (isFrameOver && !std::exchange(m_WasAskedThisFrame, false))
             m_IsDone = m_IsTrue();
     }
+
+    // Only from here on, so an event that came earlier doesn't count
+    void UntilEventStep::Begin(bool isFrameOver) {
+        m_WasHeard = false;
+        m_Listener = m_Listen([this] { m_WasHeard = true; });
+    }
 }

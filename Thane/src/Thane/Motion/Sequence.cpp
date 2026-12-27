@@ -78,4 +78,11 @@ namespace Thane {
 
         return *this;
     }
+
+    Sequence& Sequence::AddUntilEvent(const ListenTo& listen) {
+        if (CanAdd(UntilEventStep::Name))
+            m_Sequence->Add(CreateRef<UntilEventStep>(listen));
+
+        return *this;
+    }
 }

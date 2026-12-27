@@ -9,10 +9,11 @@
 #include "Scene.h"
 
 namespace Thane {
-    Str( ChangeSpeed );
-    Str( After       );
-    Str( Every       );
-    Str( Animate     );
+    Str( ChangeSpeed   );
+    Str( After         );
+    Str( Every         );
+    Str( Animate       );
+    Str( StartSequence );
 
     LogStr( On,       " on " );
     LogStr( AskScene, "Use GetScene()->ChangeSpeed( ... )" );
@@ -103,6 +104,14 @@ namespace Thane {
 
     TimeHandle NativeScript::Animate(const std::function<void(float)>& function, const AnimateOptions& options) {
         return StartOwn(Str::Animate, [&](TimedCalls& calls) { return calls.Animate(function, options, GetAsOwner()); });
+    }
+
+    // The functions of its steps belong to this script too, although they are given later
+    Sequence NativeScript::StartSequence(const SequenceOptions& options) {
+        Sequence sequence;
+        StartOwn(Str::StartSequence, [&](TimedCalls& calls) { return sequence = calls.StartSequence(options, GetAsOwner(), RunningScript::GetOwners()); });
+
+        return sequence;
     }
 
     // Counting looks at all of the scene, so it waits until there can be too many

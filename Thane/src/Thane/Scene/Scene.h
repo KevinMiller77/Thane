@@ -79,6 +79,8 @@ namespace Thane{
             return m_IsLeft ? TimeHandle() : m_TimedCalls.Change(entity, field, to, options);
         }
 
+        Sequence StartSequence(const SequenceOptions& options = {});
+
         void OnFixedUpdateRuntime(float dt);
         void OnUpdateRuntime(float appSeconds);
         void OnDrawRuntime();

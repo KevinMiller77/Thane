@@ -4,6 +4,7 @@
 
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
+#include <Events/Events.h>
 #include <Scene/OwnedFunction.h>
 
 #include "TimeHandle.h"
@@ -23,12 +24,22 @@ namespace Thane {
         Sequence& Wait(float seconds);
         Sequence& Until(const std::function<bool()>& isTrue);
 
+        template<typename Event>
+        Sequence& UntilEvent() {
+            return AddUntilEvent([](const std::function<void()>& onEvent) {
+                return Events::Listen<Event>([onEvent](const Event&) { onEvent(); });
+            });
+        }
+
         int GetStep() const;
 
     THANE_INTERNAL:
         explicit Sequence(const Ref<SequenceTask>& task);
 
     private:
+        using ListenTo = std::function<Listener(const std::function<void()>&)>;
+
+        Sequence& AddUntilEvent(const ListenTo& listen);
         bool CanAdd(const char* step) const;
 
         template<typename Signature>

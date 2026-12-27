@@ -44,6 +44,8 @@ namespace Thane {
 			return StartOwn(MotionCalls::Change, [&](TimedCalls& calls) { return calls.Change(entity, field, to, options); });
 		}
 
+		Sequence StartSequence(const SequenceOptions& options = {});
+
 		std::string name;
 
 	private:

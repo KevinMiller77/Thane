@@ -5,9 +5,10 @@
 #include <Utils/Logging.h>
 
 namespace Thane {
-    Str( After   );
-    Str( Every   );
-    Str( Animate );
+    Str( After         );
+    Str( Every         );
+    Str( Animate       );
+    Str( StartSequence );
 
     void Layer::RunAttach() {
         m_IsOn = true;
@@ -66,5 +67,13 @@ namespace Thane {
 
     TimeHandle Layer::Animate(const std::function<void(float)>& function, const AnimateOptions& options) {
         return StartOwn(Str::Animate, [&](TimedCalls& calls) { return calls.Animate(function, options); });
+    }
+
+    // The functions of its steps belong to no script either, although they are given later
+    Sequence Layer::StartSequence(const SequenceOptions& options) {
+        Sequence sequence;
+        StartOwn(Str::StartSequence, [&](TimedCalls& calls) { return sequence = calls.StartSequence(options, nullptr, ScriptOwners()); });
+
+        return sequence;
     }
 }
