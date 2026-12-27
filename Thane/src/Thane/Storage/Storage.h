@@ -9,6 +9,7 @@
 #include <entt/entt.hpp>
 
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Storage/FieldsYAML.h>
 #include <Storage/SavedNames.h>
 #include <Storage/Variables.h>
@@ -38,7 +39,6 @@ namespace Thane {
         static void Restore(const StorageSnapshot& snapshot);
 
         static void Reset(Lifetime lifetime);
-        static void Shutdown();
 
         ~Storage();
 
@@ -63,7 +63,10 @@ namespace Thane {
 
         YAML::Node Save() const;
         bool Load(const YAML::Node& saved);
+
+    THANE_INTERNAL:
         static bool IsReadable(const YAML::Node& saved);
+        static void Shutdown();
 
     private:
         struct Part {

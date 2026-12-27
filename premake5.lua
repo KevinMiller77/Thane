@@ -84,7 +84,7 @@ project "Tests"
     objdir ("bin-int/" .. outputdir .. "/%{prj.name}")
     location ("build")
 
-    defines { TemplateDir }
+    defines { "THN_ENGINE", TemplateDir }
 
     files { "Tests/src/**.cpp", "Tools/src/**.cpp" }
     removefiles { "Tools/src/main.cpp" }

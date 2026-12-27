@@ -6,6 +6,7 @@
 
 #include <Core/AppState.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Events/Event.h>
 
 namespace Thane {
@@ -24,6 +25,7 @@ namespace Thane {
 
         static const std::vector<Ref<AppState>>& GetFromBottom();
 
+    THANE_INTERNAL:
         static bool HidesScene();
 
         static void OnFixedUpdate(float dt);

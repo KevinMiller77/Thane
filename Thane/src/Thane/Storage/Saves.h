@@ -5,6 +5,7 @@
 #include <string>
 
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 
 namespace Thane {
     class SceneTransition;
@@ -25,6 +26,7 @@ namespace Thane {
         static bool Remove(const std::string& slot);
         static bool Exists(const std::string& slot);
 
+    THANE_INTERNAL:
         static void Start(const std::string& slot);
         static void ApplyRequests();
         static void Shutdown();

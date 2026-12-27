@@ -119,6 +119,7 @@ project "ThaneEngine"
     defines {
         "_CRT_SECURE_NO_WARNINGS",
         "YAML_CPP_STATIC_DEFINE",
+        "THN_ENGINE",
         'THN_ENGINE_ASSET_DIR="' .. ThaneDir .. '/assets"',
     }
 

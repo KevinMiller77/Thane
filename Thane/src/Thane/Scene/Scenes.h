@@ -5,6 +5,7 @@
 #include <vector>
 
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Scene/Entity.h>
 #include <Scene/SceneEntry.h>
 #include <Scene/SceneEvents.h>
@@ -44,10 +45,12 @@ namespace Thane {
         static Entity GetEntryPoint();
         static void SetPlacesArrivals(bool placesArrivals);
 
+        static bool IsPaused();
+
+    THANE_INTERNAL:
         static void Start();
         static void OnFixedUpdate(float dt);
         static void OnUpdate(float ts);
-        static bool IsPaused();
 
         static void Draw();
         static void DrawTransition();
@@ -55,18 +58,14 @@ namespace Thane {
         static void ApplySwitch();
         static void Shutdown();
 
-    private:
-        friend class AppStates;
-        friend class Saves;
-        friend class Storage;
-
         static void SetPaused(bool isPaused);
         static void StoreCurrent();
 
-        static bool CanLoad(const std::string& name);
         static bool ReloadWithSnapshot(const StorageSnapshot& snapshot, const Ref<SceneTransition>& transition);
         static bool IsWaitingForSnapshot();
+        static bool CanLoad(const std::string& name);
 
+    private:
         static void EnterWithoutTransition(const WantedSwitch& wanted, const SceneSource& source);
         static void EnterScene(const SceneSource& source, const SceneEntry& entry, const std::optional<StorageSnapshot>& snapshot);
     };
