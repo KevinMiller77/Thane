@@ -221,10 +221,20 @@ namespace Thane {
                 run(i);
         }
 
-        for (Member& member : m_Members)
-            member.WasDone = member.IsDone();
+        for (Member& member : m_Members) {
+            if (member.Ended == End::NotYet && member.IsDone())
+                member.Ended = member.Step->EndsFrame() ? End::AtUnknownTime : End::InTime;
+        }
 
         m_IsRunningMembers = wasRunning;
+    }
+
+    // By something else than its time, such as an event or a physics step
+    void TogetherStep::NoteEndedMeanwhile() {
+        for (Member& member : m_Members) {
+            if (member.Ended == End::NotYet && member.HasBegun && member.Step->HasEnded())
+                member.Ended = member.Step->GetSecondsUntilDue() > 0.0 ? End::AtUnknownTime : End::InTime;
+        }
     }
 
     void TogetherStep::Reset() {
@@ -232,16 +242,19 @@ namespace Thane {
         m_Added = AddedSteps();
         m_HasBegun = false;
         for (Member& member : m_Members) {
-            member.HasBegun = member.IsFinishing = member.WasDone = false;
+            member.HasBegun = member.IsFinishing = false;
+            member.Ended = End::NotYet;
             member.Step->Reset();
         }
     }
 
     void TogetherStep::StartFrame() {
         m_Added.CountAnew();
-        for (const Member& member : m_Members) {
+        for (Member& member : m_Members) {
             if (member.HasBegun)
                 member.Step->StartFrame();
+            if (member.Ended == End::AtUnknownTime)
+                member.Ended = End::InTime;
         }
     }
 
@@ -272,6 +285,7 @@ namespace Thane {
         if (seconds >= ListedTask::ShortestSeconds)
             m_Added.CountAnew();
 
+        NoteEndedMeanwhile();
         RunMembers([&](size_t i) {
             const Ref<SequenceStep> step = m_Members[i].Step;
             if (!std::exchange(m_Members[i].HasBegun, true))
@@ -336,6 +350,11 @@ namespace Thane {
         return std::any_of(m_Members.begin(), m_Members.end(), [](const Member& member) { return member.Step->OutlastsFinish(); });
     }
 
+    // If one was ended by something else, such as an event, it isn't known when, so nothing of the frame is left for what follows
+    bool TogetherStep::EndsFrame() const {
+        return IsDone() && std::any_of(m_Members.begin(), m_Members.end(), [](const Member& member) { return member.Ended == End::AtUnknownTime; });
+    }
+
     double TogetherStep::GetSecondsLeft() const {
         double longest = 0.0;
         for (const Member& member : m_Members)
@@ -351,7 +370,7 @@ namespace Thane {
         for (const Member& member : m_Members) {
             if (!member.IsDone())
                 next = std::min(next, member.HasBegun ? member.Step->GetSecondsUntilDue() : 0.0);
-            else if (!member.WasDone)
+            else if (member.Ended == End::NotYet)
                 ofLastOnes = std::max(ofLastOnes, member.Step->GetSecondsUntilDue());
         }
 

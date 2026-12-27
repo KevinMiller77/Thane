@@ -46,9 +46,11 @@ namespace Thane {
         virtual void LetGo() {}
 
         virtual bool IsDone() const = 0;
+        virtual bool HasEnded() const { return IsDone(); }
         virtual bool EndsWithSequence() const { return false; }
         virtual bool GoesToFirst() const { return false; }
         virtual bool OutlastsFinish() const { return false; }
+        virtual bool EndsFrame() const { return false; }
 
         virtual double GetSecondsLeft() const = 0;
         virtual double GetSecondsUntilDue() const { return GetSecondsLeft(); }
@@ -158,11 +160,11 @@ namespace Thane {
         void LetGo() override;
 
         bool IsDone() const override { return !m_Running || !m_Running->IsRunning(); }
+        bool HasEnded() const override { return IsDone() || m_Running->IsGone(); }
         double GetSecondsLeft() const override;
         double GetSecondsUntilDue() const override;
 
     private:
-        bool HasEnded() const { return IsDone() || m_Running->IsGone(); }
         bool WarnsThatItIsGone(const ValueAnimation& animation);
 
         const char* m_Name;
@@ -190,6 +192,7 @@ namespace Thane {
         void LetGo() override;
 
         bool IsDone() const override { return !m_Running || ((!m_Running->IsRunning() || m_Running->IsGone()) && !IsLost()); }
+        bool HasEnded() const override { return IsDone() || m_Running->IsGone(); }
         double GetSecondsLeft() const override { return m_Running ? m_Running->GetSecondsLeft() : Unknown; }
         double GetSecondsUntilDue() const override { return Unknown; }
 
@@ -255,20 +258,24 @@ namespace Thane {
 
         bool IsDone() const override;
         bool OutlastsFinish() const override;
+        bool EndsFrame() const override;
         double GetSecondsLeft() const override;
         double GetSecondsUntilDue() const override;
 
     private:
+        enum class End { NotYet, InTime, AtUnknownTime };
+
         struct Member {
             Ref<SequenceStep> Step;
             bool HasBegun = false;
             bool IsFinishing = false;
-            bool WasDone = false;
+            End Ended = End::NotYet;
 
             bool IsDone() const { return HasBegun && (Step->IsDone() || (IsFinishing && !Step->OutlastsFinish())); }
         };
 
         void RunMembers(const std::function<void(size_t member)>& run);
+        void NoteEndedMeanwhile();
         void RemoveAdded();
         void FinishMember(size_t member);
 

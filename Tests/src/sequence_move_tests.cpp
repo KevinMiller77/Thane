@@ -272,6 +272,20 @@ TEST_SUITE("Moves in a sequence") {
         }
     }
 
+    TEST_CASE("One that arrived in an earlier frame of a Together takes no time from what follows") {
+        Watch watch;
+        Entity guard = watch.Add({});
+        watch.Area->StartSequence()
+            .Together([&](Sequence& both) { both.MoveTo(guard, { 0.5f, 0.0f, 0.0f }, { .Speed = 4.0f }).Wait(3.0f * Step); })
+            .Wait(Step)
+            .Do(watch.Note('a'));
+        watch.RunFrames(2);
+        CHECK(IsNear(GetPlace(guard), { 0.5f, 0.0f, 0.0f }));
+
+        watch.Area->OnUpdateRuntime(2.0f * Step);
+        CHECK(watch.Heard == "a");
+    }
+
     TEST_CASE("A script that removes itself in OnPoint or OnBlocked of its own move doesn't end the sequence. If it wasn't there yet, that is a warning") {
         struct Leaving {
             std::function<void(Watch&, Sequence&, Entity, const std::function<void()>&)> AddMove;

@@ -279,11 +279,11 @@ TEST_SUITE("Animations in a sequence") {
         for (End end : { End::Event, End::OtherAnimation, End::EntityGone }) {
             for (bool isInStep : { true, false }) {
                 for (bool isOfState : { false, true }) {
-                    for (bool isTogether : { false, true }) {
+                    for (float beside : { 0.0f, 0.25f, 0.5f }) {
                         CAPTURE(end);
                         CAPTURE(isInStep);
                         CAPTURE(isOfState);
-                        CAPTURE(isTogether);
+                        CAPTURE(beside);
                         Game game;
                         Scene& town = *Scenes::GetCurrent();
                         Entity street = town.CreateEntity("Street"), tower = town.CreateEntity("Tower");
@@ -301,8 +301,8 @@ TEST_SUITE("Animations in a sequence") {
                         };
                         bool isDone = false;
                         Sequence intro = isOfState ? menu->Start() : town.StartSequence();
-                        if (isTogether)
-                            intro.Together([&](Sequence& all) { addStep(all); all.Wait(0.25f); });
+                        if (beside > 0.0f)
+                            intro.Together([&](Sequence& all) { addStep(all); all.Wait(beside); });
                         else
                             addStep(intro);
                         intro.Wait(0.5f).Do([&] { isDone = true; });
@@ -324,6 +324,10 @@ TEST_SUITE("Animations in a sequence") {
                         else {
                             endStep();
                         }
+
+                        const bool waitsOn = !isInStep && beside > 0.25f;
+                        if (waitsOn)
+                            Game::RunFrame(0.25f);
 
                         Game::RunFrame(0.25f);
                         CHECK_FALSE(isDone);

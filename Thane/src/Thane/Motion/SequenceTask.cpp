@@ -163,6 +163,8 @@ namespace Thane {
             m_Added.CountAnew();
 
         step.Advance(seconds, m_SecondsLeftOfFrame <= 0.0);
+        if (step.EndsFrame())
+            m_SecondsOfRound += std::exchange(m_SecondsLeftOfFrame, 0.0);
     }
 
     void SequenceTask::GoToNext() {

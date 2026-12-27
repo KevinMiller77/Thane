@@ -18,7 +18,7 @@ namespace Thane {
             : m_Dialogue(dialogue), m_Owner(owner), m_Options(options), m_OnDone(onDone) {}
 
         const char* GetName() const override { return Name; }
-        bool HasLostFunction() const override { return !HasEnded() && m_OnDone.HasLostOwner(); }
+        bool HasLostFunction() const override { return !HasTalked() && m_OnDone.HasLostOwner(); }
 
         void Reset() override { m_Talk = {}; }
         void Begin(bool isFrameOver) override;
@@ -33,7 +33,7 @@ namespace Thane {
         double GetSecondsUntilDue() const override { return IsDone() ? 0.0 : Unknown; }
 
     private:
-        bool HasEnded() const { return m_Talk != Thane::Talk() && IsDone(); }
+        bool HasTalked() const { return m_Talk != Thane::Talk() && IsDone(); }
 
         Ref<Dialogue> m_Dialogue;
         TalkOwner m_Owner;
