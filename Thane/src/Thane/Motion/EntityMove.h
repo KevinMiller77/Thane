@@ -7,7 +7,7 @@
 #include <Scene/Entity.h>
 #include <Scene/OwnedFunction.h>
 
-#include "FieldChanges.h"
+#include "FieldAnimations.h"
 #include "ListedTask.h"
 #include "MoveBasics.h"
 #include "MoveOptions.h"
@@ -79,7 +79,7 @@ namespace Thane {
         void ReportWhenBlocked(const Vec3f& place, float dt);
 
         Entity m_Entity;
-        std::weak_ptr<FieldChanges> m_InScene;
+        std::weak_ptr<FieldAnimations> m_InScene;
 
         bool m_TurnsAlong;
         float m_TurnOffset;

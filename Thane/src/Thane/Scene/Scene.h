@@ -18,7 +18,7 @@
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
 #include <Motion/EntitySpeeds.h>
-#include <Motion/FieldChanges.h>
+#include <Motion/FieldAnimations.h>
 #include <Motion/SpeedChanges.h>
 #include <Motion/TimedCalls.h>
 #include <Utils/UsedNames.h>
@@ -76,9 +76,9 @@ namespace Thane{
         TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options);
 
         template<typename Component, typename T>
-        TimeHandle Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options)
+        TimeHandle AnimateValue(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const AnimateValueOptions<std::type_identity_t<T>>& options)
         {
-            return m_IsLeft ? TimeHandle() : m_TimedCalls.Change(entity, field, to, options);
+            return m_IsLeft ? TimeHandle() : m_TimedCalls.AnimateValue(entity, field, to, options);
         }
 
         TimeHandle MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);
@@ -121,7 +121,7 @@ namespace Thane{
 
     THANE_INTERNAL:
         float GetFixedAlpha() const;
-        const Ref<FieldChanges>& GetFieldChanges() const { return m_FieldChanges; }
+        const Ref<FieldAnimations>& GetFieldAnimations() const { return m_FieldAnimations; }
         EntityMoves& GetEntityMoves() { return *m_EntityMoves; }
         const EntitySpeeds& GetEntitySpeeds() const { return m_EntitySpeeds; }
 
@@ -212,7 +212,7 @@ namespace Thane{
         SpeedChanges m_Speeds;
         float m_FrameSpeed = 1.0f;
         EntitySpeeds m_EntitySpeeds;
-        Ref<FieldChanges> m_FieldChanges = CreateRef<FieldChanges>();
+        Ref<FieldAnimations> m_FieldAnimations = CreateRef<FieldAnimations>();
         TimedCalls m_TimedCalls;
         Scope<EntityMoves> m_EntityMoves;
 

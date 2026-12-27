@@ -26,13 +26,13 @@ namespace {
     class Gate : public NativeScript {
     public:
         TimeHandle Open(Entity gate, float height) {
-            return Change(gate, &TransformComponent::Translation, { 0.0f, height, 0.0f }, { .Seconds = 1.0f });
+            return AnimateValue(gate, &TransformComponent::Translation, { 0.0f, height, 0.0f }, { .Seconds = 1.0f });
         }
     };
 
     class Menu : public AppState {
     public:
-        TimeHandle Lift(Entity gate) { return Change(gate, &TransformComponent::Translation, { 0.0f, 2.0f, 0.0f }, { .Seconds = 1.0f }); }
+        TimeHandle Lift(Entity gate) { return AnimateValue(gate, &TransformComponent::Translation, { 0.0f, 2.0f, 0.0f }, { .Seconds = 1.0f }); }
     };
 
     struct Game {
@@ -66,18 +66,18 @@ namespace {
     }
 }
 
-TEST_SUITE("Change of each owner") {
+TEST_SUITE("AnimateValue of each owner") {
     TEST_CASE("That of a script, a scene and a state follow their time and end with them, and the gate stays there") {
         Game game;
         Entity gate = Game::Add("Gate");
-        TimeHandle change;
+        TimeHandle animation;
         std::function<void()> end;
 
         SUBCASE("A script") {
             Entity guard = Game::Add("Guard");
             guard.AddComponent<NativeScriptComponent>().Bind<Gate>();
             Game::RunFrame(0.0f);
-            change = guard.GetScript<Gate>()->Open(gate, 2.0f);
+            animation = guard.GetScript<Gate>()->Open(gate, 2.0f);
             end = [=] { Scenes::GetCurrent()->RemoveEntity(guard); };
         }
 
@@ -85,20 +85,20 @@ TEST_SUITE("Change of each owner") {
             Ref<Menu> menu = CreateRef<Menu>();
             AppStates::Push(menu);
             Game::RunFrame(0.0f);
-            change = menu->Lift(gate);
+            animation = menu->Lift(gate);
             end = [=] { AppStates::Pop(menu); };
         }
 
         SUBCASE("A scene") {
-            change = Scenes::GetCurrent()->Change(gate, &TransformComponent::Translation, { 0.0f, 2.0f, 0.0f }, { .Seconds = 1.0f });
-            end = [&] { change.Stop(); };
+            animation = Scenes::GetCurrent()->AnimateValue(gate, &TransformComponent::Translation, { 0.0f, 2.0f, 0.0f }, { .Seconds = 1.0f });
+            end = [&] { animation.Stop(); };
         }
 
         Game::RunFrame(0.5f);
         CHECK(GetHeight(gate) == 1.0f);
         end();
         Game::RunFrame(0.0f);
-        CHECK_FALSE(change.IsRunning());
+        CHECK_FALSE(animation.IsRunning());
         Game::RunFrame(0.5f);
         CHECK(GetHeight(gate) == 1.0f);
     }
@@ -128,8 +128,8 @@ TEST_SUITE("Change of each owner") {
         Scene& scene = *Scenes::GetCurrent();
 
         SUBCASE("The short way") {
-            scene.Change(clock, &Dial::Angle, 10.0f * Degree, { .Seconds = 1.0f, .ShortestTurn = true });
-            scene.Change(clock, &TransformComponent::Rotation, { 0.0f, 350.0f * Degree, 10.0f * Degree }, { .Seconds = 1.0f, .ShortestTurn = true });
+            scene.AnimateValue(clock, &Dial::Angle, 10.0f * Degree, { .Seconds = 1.0f, .ShortestTurn = true });
+            scene.AnimateValue(clock, &TransformComponent::Rotation, { 0.0f, 350.0f * Degree, 10.0f * Degree }, { .Seconds = 1.0f, .ShortestTurn = true });
             Game::RunFrame(0.5f);
             CHECK(dial.Angle == doctest::Approx(360.0f * Degree));
             CHECK(rotation.Y == doctest::Approx(0.0f));
@@ -137,7 +137,7 @@ TEST_SUITE("Change of each owner") {
         }
 
         SUBCASE("The short way and back") {
-            scene.Change(clock, &Dial::Angle, 10.0f * Degree, { .Seconds = 0.25f, .Times = 2, .GoesBack = true, .ShortestTurn = true });
+            scene.AnimateValue(clock, &Dial::Angle, 10.0f * Degree, { .Seconds = 0.25f, .Times = 2, .GoesBack = true, .ShortestTurn = true });
             Game::RunFrame(0.375f);
             CHECK(dial.Angle == doctest::Approx(360.0f * Degree));
             Game::RunFrame(0.125f);
@@ -146,7 +146,7 @@ TEST_SUITE("Change of each owner") {
         }
 
         SUBCASE("Without it the long way") {
-            scene.Change(clock, &Dial::Angle, 10.0f * Degree, { .Seconds = 1.0f });
+            scene.AnimateValue(clock, &Dial::Angle, 10.0f * Degree, { .Seconds = 1.0f });
             Game::RunFrame(0.5f);
             CHECK(dial.Angle == doctest::Approx(180.0f * Degree));
         }
@@ -160,7 +160,7 @@ TEST_SUITE("Change of each owner") {
         Entity clock = Game::Add("Clock");
         clock.AddComponent<Dial>();
         ErrorLog errors;
-        Scenes::GetCurrent()->Change(clock, &Dial::Number, 10, { .Seconds = 1.0f, .ShortestTurn = true });
+        Scenes::GetCurrent()->AnimateValue(clock, &Dial::Number, 10, { .Seconds = 1.0f, .ShortestTurn = true });
         CHECK(errors.Errors.size() == 1);
         Game::RunFrame(1.0f);
         CHECK(clock.GetComponent<Dial>().Number == 10);
@@ -171,10 +171,10 @@ TEST_SUITE("Change of each owner") {
         Entity hero = Game::AddBox("Hero");
         hero.AddComponent<MoverComponent2D>();
         ErrorLog errors;
-        CHECK_FALSE(Scenes::GetCurrent()->Change(hero, &TransformComponent::Translation, { 5.0f, 0.0f, 0.0f }, { .Seconds = 1.0f }).IsRunning());
+        CHECK_FALSE(Scenes::GetCurrent()->AnimateValue(hero, &TransformComponent::Translation, { 5.0f, 0.0f, 0.0f }, { .Seconds = 1.0f }).IsRunning());
         REQUIRE(errors.Errors.size() == 1);
         CHECK(errors.Errors[0].find("Hero has a mover") != std::string::npos);
-        CHECK(Scenes::GetCurrent()->Change(hero, &TransformComponent::Rotation, { 0.0f, 0.0f, 1.0f }, { .Seconds = 1.0f }).IsRunning());
+        CHECK(Scenes::GetCurrent()->AnimateValue(hero, &TransformComponent::Rotation, { 0.0f, 0.0f, 1.0f }, { .Seconds = 1.0f }).IsRunning());
         CHECK(errors.Errors.size() == 1);
     }
 
@@ -184,7 +184,7 @@ TEST_SUITE("Change of each owner") {
             Game game;
             Entity crate = Game::Add("Crate");
             bool isDone = false;
-            const TimeHandle change = Scenes::GetCurrent()->Change(crate, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f, .Delay = delay, .OnDone = [&] { isDone = true; } });
+            const TimeHandle animation = Scenes::GetCurrent()->AnimateValue(crate, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f, .Delay = delay, .OnDone = [&] { isDone = true; } });
             Game::RunFrame(0.25f);
             const float height = GetHeight(crate);
             crate.AddComponent<MoverComponent2D>();
@@ -193,7 +193,7 @@ TEST_SUITE("Change of each owner") {
             Game::RunFrame(0.5f);
             Game::RunFrame(1.0f);
             CHECK(errors.Errors.size() == 1);
-            CHECK_FALSE(change.IsRunning());
+            CHECK_FALSE(animation.IsRunning());
             CHECK_FALSE(isDone);
             CHECK(GetHeight(crate) == height);
         }
@@ -205,8 +205,8 @@ TEST_SUITE("Change of each owner") {
         rail.SetParent(lift);
         WarningLog warnings;
 
-        SUBCASE("By Change") {
-            Scenes::GetCurrent()->Change(lift, &TransformComponent::Translation, { 0.0f, 9.0f, 0.0f }, { .Seconds = 3.0f });
+        SUBCASE("By AnimateValue") {
+            Scenes::GetCurrent()->AnimateValue(lift, &TransformComponent::Translation, { 0.0f, 9.0f, 0.0f }, { .Seconds = 3.0f });
             for (int i = 0; i < 200; i++)
                 Game::RunFrame(Step);
 

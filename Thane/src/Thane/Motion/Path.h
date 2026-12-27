@@ -10,7 +10,7 @@
 #include <Math/Math.h>
 
 namespace Thane {
-    class FieldChanges;
+    class FieldAnimations;
     struct TransformComponent;
 
     struct PathOptions {
@@ -36,7 +36,7 @@ namespace Thane {
 
     THANE_INTERNAL:
         struct Source {
-            std::weak_ptr<FieldChanges> InScene;
+            std::weak_ptr<FieldAnimations> InScene;
             uint32_t EntityID = 0;
             uint32_t Version = 0;
         };

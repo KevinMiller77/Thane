@@ -11,7 +11,7 @@
 
 #include "EntityMove.h"
 #include "SpeedChanges.h"
-#include "ValueChange.h"
+#include "ValueAnimation.h"
 
 namespace Thane {
     class AddedSteps {
@@ -137,9 +137,9 @@ namespace Thane {
         bool m_WasHeard = false;
     };
 
-    class ChangeStep : public SequenceStep {
+    class AnimationStep : public SequenceStep {
     public:
-        ChangeStep(const char* name, const Ref<ValueChange>& pattern) : m_Name(name), m_Pattern(pattern), m_Target(pattern->GetTarget()) {}
+        AnimationStep(const char* name, const Ref<ValueAnimation>& pattern) : m_Name(name), m_Pattern(pattern), m_Target(pattern->GetTarget()) {}
 
         const char* GetName() const override { return m_Name; }
         bool HasLostFunction() const override { return m_Pattern->HasLostFunction(); }
@@ -156,12 +156,12 @@ namespace Thane {
         double GetSecondsUntilDue() const override;
 
     private:
-        bool WarnsThatItIsGone(const ValueChange& change);
+        bool WarnsThatItIsGone(const ValueAnimation& animation);
 
         const char* m_Name;
-        Ref<ValueChange> m_Pattern;
+        Ref<ValueAnimation> m_Pattern;
         std::string m_Target;
-        Ref<ValueChange> m_Running;
+        Ref<ValueAnimation> m_Running;
         bool m_HasWarned = false;
     };
 

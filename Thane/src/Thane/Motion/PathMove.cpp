@@ -34,8 +34,8 @@ namespace Thane {
         m_Options.OnDone = m_Options.OnBlocked = nullptr;
 
         const Path::Source& source = path.GetSource();
-        const Ref<FieldChanges> inScene = source.InScene.lock();
-        if (!inScene || !entity.IsValid() || entity.GetScene()->GetFieldChanges() != inScene)
+        const Ref<FieldAnimations> inScene = source.InScene.lock();
+        if (!inScene || !entity.IsValid() || entity.GetScene()->GetFieldAnimations() != inScene)
             return;
 
         const Entity pathEntity((entt::entity)source.EntityID, entity.GetScene());
@@ -313,7 +313,7 @@ namespace Thane {
         }
     }
 
-    // As Change does it: back on the same way, or from the start once more
+    // As AnimateValue does it: back on the same way, or from the start once more
     void PathMove::StartNextWay() {
         if (m_WaysLeft != Forever)
             m_WaysLeft--;

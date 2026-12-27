@@ -190,7 +190,7 @@ TEST_SUITE("Sequence of each owner") {
             s_DoInConstructor = [&] { ofScript.Animate([](float) {}, { .Seconds = 0.5f, .OnDone = Note('x') }); };
         }
         SUBCASE("An OnDone without another function, which is told twice") {
-            s_DoInConstructor = [&] { ofScript.Change(guide, &TransformComponent::Scale, 2.0f, { .Seconds = 0.5f, .OnDone = Note('x') }); };
+            s_DoInConstructor = [&] { ofScript.AnimateValue(guide, &TransformComponent::Scale, 2.0f, { .Seconds = 0.5f, .OnDone = Note('x') }); };
             errorCount = 2;
         }
         SUBCASE("The guide starts its own") {
@@ -238,8 +238,8 @@ TEST_SUITE("Sequence of each owner") {
         Entity guide = Game::Add<Guide>("Guide"), lamp = Scenes::GetCurrent()->CreateEntity("Lamp");
         Sequence intro = Scenes::GetCurrent()->StartSequence().Wait(0.5f);
         std::function<void()> add;
-        SUBCASE("Of a Change") {
-            add = [&] { intro.Change(lamp, &TransformComponent::Scale, 2.0f, { .Seconds = 1.0f, .OnDone = Note('b') }); };
+        SUBCASE("Of an AnimateValue") {
+            add = [&] { intro.AnimateValue(lamp, &TransformComponent::Scale, 2.0f, { .Seconds = 1.0f, .OnDone = Note('b') }); };
         }
         SUBCASE("Of an Animate") {
             add = [&] { intro.Animate([](float) {}, { .Seconds = 1.0f, .OnDone = Note('b') }); };

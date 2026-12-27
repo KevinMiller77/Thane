@@ -13,10 +13,10 @@
 #include "MoveOptions.h"
 #include "Sequence.h"
 #include "TimeHandle.h"
-#include "ValueChange.h"
+#include "ValueAnimation.h"
 
 namespace Thane {
-    class ComponentChange;
+    class ComponentAnimation;
     class Entity;
     class EntityMove;
     class Path;
@@ -71,7 +71,7 @@ namespace Thane {
         TimedCalls& operator=(const TimedCalls&) = delete;
 
         template<typename Component, typename T>
-        TimeHandle Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options, const Ref<ScriptOwner>& owner = nullptr);
+        TimeHandle AnimateValue(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const AnimateValueOptions<std::type_identity_t<T>>& options, const Ref<ScriptOwner>& owner = nullptr);
 
     THANE_INTERNAL:
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {}, const Ref<ScriptOwner>& owner = nullptr);
@@ -90,7 +90,7 @@ namespace Thane {
         void UpdateInPause(float appSeconds) { Run(std::nullopt, appSeconds); }
 
     private:
-        TimeHandle Start(const Ref<ComponentChange>& change);
+        TimeHandle Start(const Ref<ComponentAnimation>& animation);
         TimeHandle Start(const Ref<EntityMove>& move);
         TimeHandle Add(const Ref<ListedTask>& task);
 

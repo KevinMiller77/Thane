@@ -29,7 +29,7 @@ namespace Thane {
     };
 
     template<typename T>
-    struct ChangeOptions {
+    struct AnimateValueOptions {
         RequiredSeconds Seconds;
         Thane::Ease Ease;
         float Delay = 0.0f;
@@ -43,11 +43,11 @@ namespace Thane {
         AnimateOptions GetTiming() const { return { Seconds, Ease, Delay, Times, GoesBack, OnDone, UsesAppTime }; }
     };
 
-    class ValueChange : public ListedTask {
+    class ValueAnimation : public ListedTask {
     public:
         static std::optional<AnimateOptions> CheckOptions(AnimateOptions options, const char* name);
 
-        ValueChange(const AnimateOptions& options, const Ref<ScriptOwner>& owner);
+        ValueAnimation(const AnimateOptions& options, const Ref<ScriptOwner>& owner);
 
         float GetProgress() const override;
         float GetSecondsLeft() const override;
@@ -55,7 +55,7 @@ namespace Thane {
         bool IsDue() const override { return !m_HasRunThisFrame && m_SecondsPassed >= 0.0; }
         double GetPartOfFrame(float frameSeconds) const override;
 
-        virtual Ref<ValueChange> Copy() const = 0;
+        virtual Ref<ValueAnimation> Copy() const = 0;
         virtual bool CanStart() const { return true; }
         virtual bool IsGone() const { return false; }
         virtual std::string GetTarget() const { return {}; }
@@ -98,13 +98,13 @@ namespace Thane {
         bool m_HasRunThisFrame = false;
     };
 
-    class AnimatedFunction : public ValueChange {
+    class AnimatedFunction : public ValueAnimation {
     public:
         AnimatedFunction(const OwnedFunction<void(float)>& function, const AnimateOptions& options, const Ref<ScriptOwner>& owner)
-            : ValueChange(options, owner), m_Function(function) {}
+            : ValueAnimation(options, owner), m_Function(function) {}
 
-        Ref<ValueChange> Copy() const override { return CreateRef<AnimatedFunction>(*this); }
-        bool HasLostFunction() const override { return !m_Function || ValueChange::HasLostFunction(); }
+        Ref<ValueAnimation> Copy() const override { return CreateRef<AnimatedFunction>(*this); }
+        bool HasLostFunction() const override { return !m_Function || ValueAnimation::HasLostFunction(); }
 
         void EndIfFunctionIsGone() override;
         void LetGoOfFunctions() override;

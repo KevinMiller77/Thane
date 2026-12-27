@@ -58,7 +58,7 @@ namespace Thane {
             static uint32_t s_LastPlaced = 0;
 
             m_PathInWorld.PlaceFrom(m_Path, world);
-            m_PathInWorld.SetSource({ m_Entity.GetScene()->GetFieldChanges(), m_Entity.GetID(), m_Version });
+            m_PathInWorld.SetSource({ m_Entity.GetScene()->GetFieldAnimations(), m_Entity.GetID(), m_Version });
             m_PlacedVersion = ++s_LastPlaced;
             m_World = world;
             m_IsPlaced = true;

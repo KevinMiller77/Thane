@@ -134,7 +134,7 @@ TEST_SUITE("Moves") {
         CHECK(yard.Done == 0);
     }
 
-    TEST_CASE("Of a move and a Change of the place, the newest counts, and the other one ends without OnDone") {
+    TEST_CASE("Of a move and an AnimateValue of the place, the newest counts, and the other one ends without OnDone") {
         Yard yard;
         Entity lift = yard.Add({ 0.0f, 0.0f, 0.0f });
         const auto runFrames = [&](int frames) {
@@ -143,15 +143,15 @@ TEST_SUITE("Moves") {
                 yard.Area->OnUpdateRuntime(Step);
             }
         };
-        const auto change = [&](float delay) {
-            return yard.Area->Change(lift, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f, .Delay = delay, .OnDone = yard.CountDone() });
+        const auto animate = [&](float delay) {
+            return yard.Area->AnimateValue(lift, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f, .Delay = delay, .OnDone = yard.CountDone() });
         };
         const auto move = [&] { return yard.Area->MoveTo(lift, { 4.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = yard.CountDone() }); };
 
-        SUBCASE("The change comes later") {
+        SUBCASE("The animation comes later") {
             const TimeHandle first = move();
             runFrames(4);
-            const TimeHandle second = change(0.0f);
+            const TimeHandle second = animate(0.0f);
             CHECK_FALSE(first.IsRunning());
             runFrames(4);
             CHECK(IsNear(GetPlace(lift), { 1.0f, 2.0f, 0.0f }));
@@ -162,7 +162,7 @@ TEST_SUITE("Moves") {
         }
 
         SUBCASE("The move comes later") {
-            const TimeHandle first = change(0.0f);
+            const TimeHandle first = animate(0.0f);
             runFrames(4);
             const TimeHandle second = move();
             CHECK_FALSE(first.IsRunning());
@@ -174,9 +174,9 @@ TEST_SUITE("Moves") {
             CHECK(IsNear(GetPlace(lift), { 4.0f, 0.0f, 0.0f }));
         }
 
-        SUBCASE("A change with a delay takes over when that is over") {
+        SUBCASE("An animation with a delay takes over when that is over") {
             const TimeHandle first = move();
-            change(0.25f);
+            animate(0.25f);
             runFrames(1);
             CHECK(first.IsRunning());
             runFrames(1);
@@ -188,13 +188,13 @@ TEST_SUITE("Moves") {
         CHECK(yard.Done == 1);
     }
 
-    TEST_CASE("A Change of something else goes on beside a move, and so does one that a mover refuses") {
+    TEST_CASE("An AnimateValue of something else goes on beside a move, and so does one that a mover refuses") {
         Yard yard;
         Entity walker = yard.AddMover({ 0.0f, 0.0f, 0.0f });
-        const TimeHandle turn = yard.Area->Change(walker, &TransformComponent::Rotation, { 0.0f, 0.0f, 1.0f }, { .Seconds = 9.0f });
+        const TimeHandle turn = yard.Area->AnimateValue(walker, &TransformComponent::Rotation, { 0.0f, 0.0f, 1.0f }, { .Seconds = 9.0f });
         const TimeHandle walk = yard.Area->MoveTo(walker, { 4.0f, 0.0f, 0.0f }, { .Speed = 4.0f });
         ErrorLog errors;
-        yard.Area->Change(walker, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f });
+        yard.Area->AnimateValue(walker, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f });
         CHECK(errors.Errors.size() == 1);
         yard.Run(1);
         CHECK(turn.IsRunning());
@@ -206,7 +206,7 @@ TEST_SUITE("Moves") {
         Entity lift = yard.Add({ 0.0f, 0.0f, 0.0f });
         yard.Area->StartSequence().MoveTo(lift, { 90.0f, 0.0f, 0.0f }, { .Speed = 1.0f }).Do(yard.CountDone());
         yard.Area->OnUpdateRuntime(0.0f);
-        yard.Area->Change(lift, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f });
+        yard.Area->AnimateValue(lift, &TransformComponent::Translation, { 0.0f, 4.0f, 0.0f }, { .Seconds = 1.0f });
         yard.Area->OnUpdateRuntime(Step);
         CHECK(yard.Done == 1);
     }

@@ -102,7 +102,7 @@ namespace Thane {
     void PlacedShapes2D::FinishStep() {
         std::erase_if(m_Colliders, [&](const auto& collider) { return !HasCollider({ collider.first, &m_Scene }); });
 
-        const auto isMovedByEngine = [&](const Entity& owner) { return m_Scene.GetFieldChanges()->IsMoving(owner) || m_Scene.GetEntityMoves().IsMoving(owner); };
+        const auto isMovedByEngine = [&](const Entity& owner) { return m_Scene.GetFieldAnimations()->IsMoving(owner) || m_Scene.GetEntityMoves().IsMoving(owner); };
         for (auto& [entity, collider] : m_Colliders) {
             const bool isTeleport = collider.HasTeleported() && !IsMoving(collider.Owner) && !isMovedByEngine(collider.Owner);
             collider.TeleportsInARow = isTeleport ? collider.TeleportsInARow + 1 : 0;

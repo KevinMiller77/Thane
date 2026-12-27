@@ -34,7 +34,7 @@ namespace {
     class Clock : public NativeScript {
     public:
         TimeHandle Call(float seconds, const AfterOptions& options = {}) { return After(seconds, [this] { Calls++; }, options); }
-        TimeHandle Slide(const Entity& entity) { return Change(entity, &TransformComponent::Translation, { 8.0f, 0.0f, 0.0f }, { .Seconds = s_Step * 8.0f }); }
+        TimeHandle Slide(const Entity& entity) { return AnimateValue(entity, &TransformComponent::Translation, { 8.0f, 0.0f, 0.0f }, { .Seconds = s_Step * 8.0f }); }
 
         std::function<void()> OnEachUpdate;
 
@@ -193,7 +193,7 @@ TEST_SUITE("Speed of one thing") {
         CHECK(clock->Honks == 1);
     }
 
-    TEST_CASE("It counts from the next frame, and what is left of a timer or a change takes longer") {
+    TEST_CASE("It counts from the next frame, and what is left of a timer or an animation takes longer") {
         Game game;
         Entity entity = Game::Add(), lift = Game::GetScene().CreateEntity();
         Game::Run(1, 0.0f);
@@ -227,7 +227,7 @@ TEST_SUITE("Speed of one thing") {
         slow.AddComponent<SpeedComponent>(0.0f);
         int calls = 0;
         Game::GetScene().After(s_Step, [&] { calls++; });
-        Game::GetScene().Change(slow, &TransformComponent::Translation, { 1.0f, 0.0f, 0.0f }, { .Seconds = s_Step });
+        Game::GetScene().AnimateValue(slow, &TransformComponent::Translation, { 1.0f, 0.0f, 0.0f }, { .Seconds = s_Step });
         Game::Run(2);
         CHECK(calls == 1);
         CHECK(Game::GetX(slow) == 1.0f);
@@ -282,7 +282,7 @@ TEST_SUITE("Speed of one thing") {
         Entity entity = Game::Add();
         entity.AddComponent<SpeedComponent>();
         Game::Run(1, 0.0f);
-        Game::GetScene().Change(entity, &SpeedComponent::Speed, 0.0f, { .Seconds = s_Step * 10.0f, .Ease = Ease::OutBack });
+        Game::GetScene().AnimateValue(entity, &SpeedComponent::Speed, 0.0f, { .Seconds = s_Step * 10.0f, .Ease = Ease::OutBack });
 
         const auto clock = entity.GetScript<Clock>();
         float last = s_Step;

@@ -88,9 +88,9 @@ namespace Thane {
 		TimeHandle Animate(const std::function<void(float)>& function, const AnimateOptions& options);
 
 		template<typename Component, typename T>
-		TimeHandle Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options)
+		TimeHandle AnimateValue(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const AnimateValueOptions<std::type_identity_t<T>>& options)
 		{
-			return StartOwn(MotionCalls::Change, [&](TimedCalls& calls) { return calls.Change(entity, field, to, options, GetAsOwner()); });
+			return StartOwn(MotionCalls::AnimateValue, [&](TimedCalls& calls) { return calls.AnimateValue(entity, field, to, options, GetAsOwner()); });
 		}
 
 		TimeHandle MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);

@@ -10,7 +10,7 @@
 #include <Utils/Logging.h>
 
 #include "EntityMoves.h"
-#include "FieldChange.h"
+#include "FieldAnimation.h"
 #include "FollowMove.h"
 #include "PathMove.h"
 #include "SequenceTask.h"
@@ -140,17 +140,17 @@ namespace Thane {
         if (!CanCall(function, Str::Animate))
             return {};
 
-        const std::optional<AnimateOptions> checked = ValueChange::CheckOptions(options, Str::Animate);
+        const std::optional<AnimateOptions> checked = ValueAnimation::CheckOptions(options, Str::Animate);
         return checked ? Add(CreateRef<AnimatedFunction>(function, *checked, owner)) : TimeHandle();
     }
 
     // Without a delay it begins at once, so what is drawn this frame already has its first value
-    TimeHandle TimedCalls::Start(const Ref<ComponentChange>& change) {
-        if (!change->CanStart())
+    TimeHandle TimedCalls::Start(const Ref<ComponentAnimation>& animation) {
+        if (!animation->CanStart())
             return {};
 
-        change->BeginWithoutDelay();
-        return Add(change);
+        animation->BeginWithoutDelay();
+        return Add(animation);
     }
 
     // The scene of the entity moves it at each step. It is in this list too, so that it ends with who started it

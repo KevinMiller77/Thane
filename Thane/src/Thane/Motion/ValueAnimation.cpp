@@ -1,4 +1,4 @@
-#include "ValueChange.h"
+#include "ValueAnimation.h"
 
 #include <algorithm>
 #include <cmath>
@@ -27,7 +27,7 @@ namespace Thane {
     }
 
     // Gives them back as they are used, or nothing if they can't be
-    std::optional<AnimateOptions> ValueChange::CheckOptions(AnimateOptions options, const char* name) {
+    std::optional<AnimateOptions> ValueAnimation::CheckOptions(AnimateOptions options, const char* name) {
         if (!CheckTime(options.Seconds.Value, Str::Seconds, name) || !CheckTime(options.Delay, Str::Delay, name))
             return std::nullopt;
 
@@ -49,22 +49,22 @@ namespace Thane {
         return options;
     }
 
-    ValueChange::ValueChange(const AnimateOptions& options, const Ref<ScriptOwner>& owner)
+    ValueAnimation::ValueAnimation(const AnimateOptions& options, const Ref<ScriptOwner>& owner)
         : ListedTask(options.UsesAppTime, owner), m_Seconds(options.Seconds.Value), m_Delay(options.Delay), m_Ease(options.Ease), m_Times(options.Times),
           m_GoesBack(options.GoesBack), m_OnDone(options.OnDone), m_SecondsPassed(-(double)options.Delay) {}
 
     // One that was never given isn't lost
-    bool ValueChange::HasLostFunction() const {
+    bool ValueAnimation::HasLostFunction() const {
         return m_OnDone.HasLostOwner();
     }
 
     // Nobody, unless it changes where an entity is
-    Entity ValueChange::GetMoved() const {
+    Entity ValueAnimation::GetMoved() const {
         return {};
     }
 
     // Of all of it, with the delay. One without an end gives that of the time it is in
-    float ValueChange::GetProgress() const {
+    float ValueAnimation::GetProgress() const {
         if (!HasEnd())
             return m_SecondsPassed > 0.0 ? (float)(std::fmod(m_SecondsPassed, (double)m_Seconds) / m_Seconds) : 0.0f;
 
@@ -72,12 +72,12 @@ namespace Thane {
         return all > 0.0 ? (float)std::min((m_Delay + m_SecondsPassed) / all, 1.0) : 1.0f;
     }
 
-    float ValueChange::GetSecondsLeft() const {
+    float ValueAnimation::GetSecondsLeft() const {
         return HasEnd() ? (float)std::max(GetSecondsOfAll() - m_SecondsPassed, 0.0) : std::numeric_limits<float>::infinity();
     }
 
-    // It begins and ends when it is time, so both are in order with the timers and other changes. In between it shows where it is at the end of the frame
-    double ValueChange::GetPartOfFrame(float frameSeconds) const {
+    // It begins and ends when it is time, so both are in order with the timers and other animations. In between it shows where it is at the end of the frame
+    double ValueAnimation::GetPartOfFrame(float frameSeconds) const {
         if (frameSeconds <= 0.0f)
             return 0.0;
 
@@ -88,24 +88,24 @@ namespace Thane {
         return std::min(1.0 + (due - m_SecondsPassed) / frameSeconds, 1.0);
     }
 
-    void ValueChange::AddTime(float seconds) {
+    void ValueAnimation::AddTime(float seconds) {
         m_SecondsPassed += seconds;
         m_HasRunThisFrame = false;
     }
 
     // One that can't begin ends without OnDone
-    void ValueChange::BeginOnce() {
+    void ValueAnimation::BeginOnce() {
         if (!std::exchange(m_HasBegun, true) && !Begin())
             Stop();
     }
 
-    void ValueChange::BeginWithoutDelay() {
+    void ValueAnimation::BeginWithoutDelay() {
         if (m_Delay == 0.0f)
             BeginOnce();
     }
 
     // When it has begun, the list asks again for the rest of the frame
-    void ValueChange::RunWhenDue() {
+    void ValueAnimation::RunWhenDue() {
         if (!m_HasBegun) {
             BeginOnce();
             return;
@@ -119,7 +119,7 @@ namespace Thane {
     }
 
     // One without an end has no last value, so it stays where it is
-    void ValueChange::RunToEnd() {
+    void ValueAnimation::RunToEnd() {
         if (HasEnd()) {
             m_SecondsPassed = GetSecondsOfAll();
             BeginOnce();
@@ -137,18 +137,18 @@ namespace Thane {
     }
 
     // Once. When its last value finishes the sequence it is in, that calls it before the steps that follow
-    void ValueChange::CallOnDone() {
+    void ValueAnimation::CallOnDone() {
         const OwnedFunction<void()> onDone = std::exchange(m_OnDone, OwnedFunction<void()>());
         onDone();
     }
 
-    float ValueChange::GetPart() const {
+    float ValueAnimation::GetPart() const {
         const double time = std::floor(m_SecondsPassed / m_Seconds);
         return GetPartOfTime(time, (float)(m_SecondsPassed / m_Seconds - time));
     }
 
     // Each time eases for itself, also on the way back
-    float ValueChange::GetPartOfTime(double time, float part) const {
+    float ValueAnimation::GetPartOfTime(double time, float part) const {
         const bool isOnWayBack = m_GoesBack && std::fmod(time, 2.0) == 1.0;
         const float eased = m_Ease.Apply(part);
 
@@ -162,7 +162,7 @@ namespace Thane {
     }
 
     void AnimatedFunction::LetGoOfFunctions() {
-        ValueChange::LetGoOfFunctions();
+        ValueAnimation::LetGoOfFunctions();
         m_Function = OwnedFunction<void(float)>();
     }
 

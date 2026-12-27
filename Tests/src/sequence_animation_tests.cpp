@@ -68,13 +68,13 @@ namespace {
     };
 }
 
-TEST_SUITE("Changes in a sequence") {
-    TEST_CASE("The next step comes when a change is done, in a long frame too, and the next change goes on from there") {
+TEST_SUITE("Animations in a sequence") {
+    TEST_CASE("The next step comes when an animation is done, in a long frame too, and the next one goes on from there") {
         Night night;
         night.Calls.StartSequence()
-            .Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f, .OnDone = night.Note('a') })
+            .AnimateValue(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f, .OnDone = night.Note('a') })
             .Do(night.Note('b'))
-            .Change(night.Street, &Lamp::Light, 3.0f, { .Seconds = 1.0f, .Delay = 0.5f })
+            .AnimateValue(night.Street, &Lamp::Light, 3.0f, { .Seconds = 1.0f, .Delay = 0.5f })
             .Do(night.Note('c'));
         night.RunFrame(0.5f);
         CHECK(night.GetLamp().Light == 0.5f);
@@ -97,13 +97,13 @@ TEST_SUITE("Changes in a sequence") {
         CHECK(part == 0.25f);
     }
 
-    TEST_CASE("Finished, every value is at its end, and a change that goes on forever ends where it is") {
+    TEST_CASE("Finished, every value is at its end, and an animation that goes on forever ends where it is") {
         Night night;
         Sequence intro = night.Calls.StartSequence()
-            .Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f, .OnDone = night.Note('a') })
+            .AnimateValue(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f, .OnDone = night.Note('a') })
             .Do(night.Note('b'))
-            .Change(night.Street, &Lamp::Light, 5.0f, { .Seconds = 1.0f, .Times = Forever })
-            .Change(night.Street, &Lamp::Moths, 7, { .Seconds = 1.0f, .OnDone = night.Note('c') });
+            .AnimateValue(night.Street, &Lamp::Light, 5.0f, { .Seconds = 1.0f, .Times = Forever })
+            .AnimateValue(night.Street, &Lamp::Moths, 7, { .Seconds = 1.0f, .OnDone = night.Note('c') });
 
         SUBCASE("At its start") { night.RunFrame(0.25f); }
         SUBCASE("Before it began") {}
@@ -116,7 +116,7 @@ TEST_SUITE("Changes in a sequence") {
 
     TEST_CASE("Stopped, the values stay where they are, and the field is free") {
         Night night;
-        Sequence intro = night.Calls.StartSequence().Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f, .OnDone = night.Note('a') });
+        Sequence intro = night.Calls.StartSequence().AnimateValue(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f, .OnDone = night.Note('a') });
         night.RunFrame(0.5f);
         intro.Stop();
         night.RunFrame(1.0f);
@@ -124,11 +124,11 @@ TEST_SUITE("Changes in a sequence") {
         CHECK(night.Heard.empty());
     }
 
-    TEST_CASE("Another change of the field ends the step, and the sequence goes on") {
+    TEST_CASE("Another animation of the field ends the step, and the sequence goes on") {
         Night night;
-        night.Calls.StartSequence().Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }).Do(night.Note('a'));
+        night.Calls.StartSequence().AnimateValue(night.Street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }).Do(night.Note('a'));
         night.RunFrame(1.0f);
-        night.Calls.Change(night.Street, &Lamp::Light, 0.0f, { .Seconds = 0.5f });
+        night.Calls.AnimateValue(night.Street, &Lamp::Light, 0.0f, { .Seconds = 0.5f });
         night.RunFrame(0.5f);
         CHECK(night.Heard == "a");
         CHECK(night.GetLamp().Light == 0.0f);
@@ -136,7 +136,7 @@ TEST_SUITE("Changes in a sequence") {
 
     TEST_CASE("A step whose entity is gone is passed over with a warning") {
         Night night;
-        Sequence intro = night.Calls.StartSequence().Wait(1.0f).Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f }).Do(night.Note('a'));
+        Sequence intro = night.Calls.StartSequence().Wait(1.0f).AnimateValue(night.Street, &Lamp::Light, 1.0f, { .Seconds = 1.0f }).Do(night.Note('a'));
         WarningLog warnings;
         SUBCASE("The entity") { night.World->RemoveEntity(night.Street); }
         SUBCASE("The component") { night.Street.RemoveComponent<Lamp>(); }
@@ -149,13 +149,13 @@ TEST_SUITE("Changes in a sequence") {
         CHECK_FALSE(intro.IsRunning());
     }
 
-    TEST_CASE("One that ends in the middle, because its entity goes or another change takes over, leaves its time to the next step") {
+    TEST_CASE("One that ends in the middle, because its entity goes or another animation takes over, leaves its time to the next step") {
         Night night;
         Entity other = night.World->CreateEntity("Other");
         other.AddComponent<Lamp>();
         bool isFinished = false;
         size_t warned = 1;
-        Sequence intro = night.Calls.StartSequence().Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }).Change(other, &Lamp::Light, 4.0f, { .Seconds = 1.0f });
+        Sequence intro = night.Calls.StartSequence().AnimateValue(night.Street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }).AnimateValue(other, &Lamp::Light, 4.0f, { .Seconds = 1.0f });
         night.RunFrame(0.5f);
 
         WarningLog warnings;
@@ -164,8 +164,8 @@ TEST_SUITE("Changes in a sequence") {
             night.Street.RemoveComponent<Lamp>();
             isFinished = true;
         }
-        SUBCASE("Another change") {
-            night.Calls.Change(night.Street, &Lamp::Light, 0.0f, { .Seconds = 5.0f });
+        SUBCASE("Another animation") {
+            night.Calls.AnimateValue(night.Street, &Lamp::Light, 0.0f, { .Seconds = 5.0f });
             warned = 0;
         }
 
@@ -179,9 +179,9 @@ TEST_SUITE("Changes in a sequence") {
 
     TEST_CASE("What ends between two frames leaves the whole next one to what follows, also in a Together") {
         Night night;
-        const std::function<void(Sequence&)> addChange = [&](Sequence& steps) { steps.Change(night.Street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }); };
+        const std::function<void(Sequence&)> addAnimation = [&](Sequence& steps) { steps.AnimateValue(night.Street, &Lamp::Light, 1.0f, { .Seconds = 10.0f }); };
         const std::function<void(Sequence&)> addEvent = [](Sequence& steps) { steps.UntilEvent<LampLit>(); };
-        for (const auto& add : { addChange, addEvent }) {
+        for (const auto& add : { addAnimation, addEvent }) {
             for (bool isTogether : { false, true }) {
                 CAPTURE(isTogether);
                 night.Heard.clear();
@@ -193,7 +193,7 @@ TEST_SUITE("Changes in a sequence") {
                 intro.Wait(0.5f).Do(night.Note('a'));
                 night.RunFrame(0.5f);
 
-                night.Calls.Change(night.Street, &Lamp::Light, 0.0f, { .Seconds = 0.0f });
+                night.Calls.AnimateValue(night.Street, &Lamp::Light, 0.0f, { .Seconds = 0.0f });
                 Events::Send(LampLit());
                 night.RunFrame(0.5f);
                 CHECK(night.Heard == "a");
@@ -203,7 +203,7 @@ TEST_SUITE("Changes in a sequence") {
 
     TEST_CASE("In a long frame, a step with a delay begins at its time, in order with timers") {
         Night night;
-        night.Calls.StartSequence().Change(night.Street, &Lamp::Light, 4.0f, { .Seconds = 1.0f, .Delay = 0.5f });
+        night.Calls.StartSequence().AnimateValue(night.Street, &Lamp::Light, 4.0f, { .Seconds = 1.0f, .Delay = 0.5f });
         night.Calls.After(0.25f, [&] { night.GetLamp().Light = 2.0f; });
         night.RunFrame(1.0f);
         CHECK(night.GetLamp().Light == 3.0f);
@@ -220,7 +220,7 @@ TEST_SUITE("Changes in a sequence") {
         CHECK_FALSE(intro.IsRunning());
     }
 
-    TEST_CASE("A function can stop or finish the sequence in the middle of its change") {
+    TEST_CASE("A function can stop or finish the sequence in the middle of its animation") {
         Night night;
         Sequence intro;
         bool finishes = false;
@@ -367,8 +367,8 @@ TEST_SUITE("Changes in a sequence") {
         SUBCASE("The speed in a state") { menu->Start().ChangeSpeed(0.5f).Do([&] { isDone = true; }); }
         SUBCASE("A time of its own") { menu->Start().Animate([](float) {}, { .Seconds = 0.0f, .UsesAppTime = true }).Do([&] { isDone = true; }); }
         SUBCASE("No function") { menu->Start().Animate(nullptr, { .Seconds = 1.0f }).Do([&] { isDone = true; }); }
-        SUBCASE("Not a number of times") { menu->Start().Change(hero, &TransformComponent::Scale, 2.0f, { .Seconds = 1.0f, .Times = 0 }).Do([&] { isDone = true; }); }
-        SUBCASE("A mover") { menu->Start().Change(hero, &TransformComponent::Translation, 2.0f, { .Seconds = 1.0f }).Do([&] { isDone = true; }); }
+        SUBCASE("Not a number of times") { menu->Start().AnimateValue(hero, &TransformComponent::Scale, 2.0f, { .Seconds = 1.0f, .Times = 0 }).Do([&] { isDone = true; }); }
+        SUBCASE("A mover") { menu->Start().AnimateValue(hero, &TransformComponent::Translation, 2.0f, { .Seconds = 1.0f }).Do([&] { isDone = true; }); }
 
         Game::RunFrame(0.0f);
         CHECK(errors.Errors.size() == 1);

@@ -6,11 +6,11 @@
 #include <Scene/Scene.h>
 
 namespace Thane {
-    // An entity has one move, or a Change of its place. The old one ends without OnDone
+    // An entity has one move, or an AnimateValue of its place. The old one ends without OnDone
     void EntityMoves::Add(const Ref<EntityMove>& move) {
         const Entity& entity = move->GetEntity();
         Stop(entity);
-        entity.GetScene()->GetFieldChanges()->StopMoving(entity);
+        entity.GetScene()->GetFieldAnimations()->StopMoving(entity);
 
         m_ByEntity[entity.GetID()] = move;
         m_Moves.push_back(move);

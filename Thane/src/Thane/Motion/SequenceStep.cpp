@@ -55,8 +55,8 @@ namespace Thane {
     }
 
     // Once, because with Repeat its turn can come in each frame
-    bool ChangeStep::WarnsThatItIsGone(const ValueChange& change) {
-        if (!change.IsGone())
+    bool AnimationStep::WarnsThatItIsGone(const ValueAnimation& animation) {
+        if (!animation.IsGone())
             return false;
 
         if (!std::exchange(m_HasWarned, true))
@@ -65,25 +65,25 @@ namespace Thane {
         return true;
     }
 
-    // Another change can have taken the field over, and then the rest of the frame is for the next step
-    double ChangeStep::GetSecondsLeft() const {
+    // Another animation can have taken the field over, and then the rest of the frame is for the next step
+    double AnimationStep::GetSecondsLeft() const {
         if (!m_Running)
             return m_Pattern->GetSecondsLeft();
 
         return m_Running->IsRunning() ? m_Running->GetSecondsLeft() : 0.0;
     }
 
-    double ChangeStep::GetSecondsUntilDue() const {
+    double AnimationStep::GetSecondsUntilDue() const {
         return IsDone() || m_Running->IsGone() ? 0.0 : m_Running->GetSecondsUntilDue();
     }
 
-    void ChangeStep::Reset() {
+    void AnimationStep::Reset() {
         LetGo();
         m_Running = nullptr;
     }
 
     // A copy each time, because with Repeat its turn comes again
-    void ChangeStep::Begin(bool isFrameOver) {
+    void AnimationStep::Begin(bool isFrameOver) {
         if (WarnsThatItIsGone(*m_Pattern) || !m_Pattern->CanStart())
             return;
 
@@ -91,9 +91,9 @@ namespace Thane {
         m_Running->BeginWithoutDelay();
     }
 
-    // Its function can stop the sequence, which lets go of the change while it runs
-    void ChangeStep::Advance(double seconds, bool isFrameOver) {
-        const Ref<ValueChange> running = m_Running;
+    // Its function can stop the sequence, which lets go of the animation while it runs
+    void AnimationStep::Advance(double seconds, bool isFrameOver) {
+        const Ref<ValueAnimation> running = m_Running;
         if (!running->IsRunning())
             return;
 
@@ -112,11 +112,11 @@ namespace Thane {
             running->RunWhenDue();
     }
 
-    void ChangeStep::FinishNow(bool hasBegun) {
+    void AnimationStep::FinishNow(bool hasBegun) {
         if (!hasBegun)
             Begin(true);
 
-        const Ref<ValueChange> running = m_Running;
+        const Ref<ValueAnimation> running = m_Running;
         if (IsDone() || (hasBegun && WarnsThatItIsGone(*running)))
             return;
 
@@ -125,7 +125,7 @@ namespace Thane {
             running->CallOnDone();
     }
 
-    void ChangeStep::LetGo() {
+    void AnimationStep::LetGo() {
         if (!m_Running)
             return;
 

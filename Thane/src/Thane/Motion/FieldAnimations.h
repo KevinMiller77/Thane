@@ -7,18 +7,18 @@
 #include <Core/ThaneInternal.h>
 
 namespace Thane {
-    class ComponentChange;
+    class ComponentAnimation;
     class Entity;
 
-    class FieldChanges {
+    class FieldAnimations {
     THANE_INTERNAL:
-        void TakeOver(ComponentChange& next);
+        void TakeOver(ComponentAnimation& next);
         void StopMoving(const Entity& entity);
-        void Remove(ComponentChange& change);
+        void Remove(ComponentAnimation& animation);
 
         bool IsMoving(const Entity& entity) const;
 
     private:
-        std::unordered_map<uint32_t, std::vector<ComponentChange*>> m_ByEntity;
+        std::unordered_map<uint32_t, std::vector<ComponentAnimation*>> m_ByEntity;
     };
 }

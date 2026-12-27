@@ -172,7 +172,7 @@ TEST_SUITE("Ships in a sequence") {
                     flag.SetParent(ship.Hull);
                     const auto sail = [&](Sequence& both) {
                         if (isChange)
-                            both.Change(ship.Hull, &TransformComponent::Translation, { 0.0f, 50.0f, 0.0f }, { .Seconds = 9.0f });
+                            both.AnimateValue(ship.Hull, &TransformComponent::Translation, { 0.0f, 50.0f, 0.0f }, { .Seconds = 9.0f });
                         else
                             both.MoveTo(ship.Hull, { 0.0f, 50.0f, 0.0f }, { .Speed = 1.0f });
                     };

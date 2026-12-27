@@ -127,21 +127,21 @@ namespace Thane {
     }
 
     // Made here and not at its turn, because now it is known whose function OnDone is
-    Sequence& Sequence::AddChange(const char* step, bool usesAppTime, const std::function<Ref<ValueChange>()>& make) {
+    Sequence& Sequence::AddAnimation(const char* step, bool usesAppTime, const std::function<Ref<ValueAnimation>()>& make) {
         if (!CanAdd(step))
             return *this;
 
         if (usesAppTime)
             LOG_ERR("[Motion] %s in a sequence is given UsesAppTime, but a step has the time of its sequence. Give it to StartSequence\n", step);
 
-        Ref<ValueChange> change;
-        RunAsOwner([&] { change = make(); });
-        if (!change)
+        Ref<ValueAnimation> animation;
+        RunAsOwner([&] { animation = make(); });
+        if (!animation)
             return *this;
 
-        if (change->GetSecondsLeft() > 0.0f)
+        if (animation->GetSecondsLeft() > 0.0f)
             m_Sequence->NoteThatItNeedsTime(step, m_Group != nullptr);
-        AddStep(CreateRef<ChangeStep>(step, change));
+        AddStep(CreateRef<AnimationStep>(step, animation));
 
         return *this;
     }
@@ -154,8 +154,8 @@ namespace Thane {
         if (!owned)
             return *this;
 
-        return AddChange(MotionCalls::Animate, options.UsesAppTime, [&]() -> Ref<ValueChange> {
-            const std::optional<AnimateOptions> checked = ValueChange::CheckOptions(options, MotionCalls::Animate);
+        return AddAnimation(MotionCalls::Animate, options.UsesAppTime, [&]() -> Ref<ValueAnimation> {
+            const std::optional<AnimateOptions> checked = ValueAnimation::CheckOptions(options, MotionCalls::Animate);
             return checked ? CreateRef<AnimatedFunction>(owned, *checked, nullptr) : nullptr;
         });
     }

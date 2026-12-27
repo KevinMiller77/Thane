@@ -12,7 +12,7 @@
 #include "MoveOptions.h"
 #include "SpeedChanges.h"
 #include "TimeHandle.h"
-#include "ValueChange.h"
+#include "ValueAnimation.h"
 
 namespace Thane {
     class Entity;
@@ -42,7 +42,7 @@ namespace Thane {
         }
 
         template<typename Component, typename T>
-        Sequence& Change(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const ChangeOptions<std::type_identity_t<T>>& options);
+        Sequence& AnimateValue(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const AnimateValueOptions<std::type_identity_t<T>>& options);
         Sequence& Animate(const std::function<void(float)>& function, const AnimateOptions& options);
         Sequence& MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);
         Sequence& MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options);
@@ -60,7 +60,7 @@ namespace Thane {
         using ListenTo = std::function<Listener(const std::function<void()>&)>;
 
         Sequence& AddUntilEvent(const ListenTo& listen);
-        Sequence& AddChange(const char* step, bool usesAppTime, const std::function<Ref<ValueChange>()>& make);
+        Sequence& AddAnimation(const char* step, bool usesAppTime, const std::function<Ref<ValueAnimation>()>& make);
         Sequence& AddMove(const char* step, const std::function<Ref<EntityMove>()>& make);
 
         bool CanAdd(const char* step) const;

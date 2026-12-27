@@ -38,7 +38,7 @@ namespace {
 
     protected:
         void OnDestroy() override {
-            s_Fading = GetScene()->Change(s_Corpse, &Fuel::Liters, 1.0f, { .Seconds = 1.0f, .OnDone = [] { s_Corpse.GetScene()->RemoveEntity(s_Corpse); } });
+            s_Fading = GetScene()->AnimateValue(s_Corpse, &Fuel::Liters, 1.0f, { .Seconds = 1.0f, .OnDone = [] { s_Corpse.GetScene()->RemoveEntity(s_Corpse); } });
         }
     };
 
@@ -54,12 +54,12 @@ namespace {
     };
 }
 
-TEST_SUITE("Change of a field") {
+TEST_SUITE("AnimateValue") {
     TEST_CASE("It goes from where the value is to the given one, ends exactly there, and OnDone comes") {
         Town town;
         town.GetFuel().Liters = 2.0f;
         int done = 0;
-        const TimeHandle change = town.Calls.Change(town.Car, &Fuel::Liters, 0.1f, { .Seconds = 1.0f, .Ease = Ease::InQuad, .OnDone = [&] { done++; } });
+        const TimeHandle animation = town.Calls.AnimateValue(town.Car, &Fuel::Liters, 0.1f, { .Seconds = 1.0f, .Ease = Ease::InQuad, .OnDone = [&] { done++; } });
         CHECK(town.GetFuel().Liters == 2.0f);
         town.RunFrame(0.5f);
         CHECK(town.GetFuel().Liters == doctest::Approx(1.525f));
@@ -67,17 +67,17 @@ TEST_SUITE("Change of a field") {
         town.RunFrame(0.6f);
         CHECK(town.GetFuel().Liters == 0.1f);
         CHECK(done == 1);
-        CHECK_FALSE(change.IsRunning());
+        CHECK_FALSE(animation.IsRunning());
     }
 
     TEST_CASE("Vectors and types of the game change as a whole, and an int is rounded") {
         Town town;
         town.Car.AddComponent<Purse>().Inside = { 10.0f };
-        town.Calls.Change(town.Car, &Fuel::Place, { 4.0f, 8.0f }, { .Seconds = 1.0f });
-        town.Calls.Change(town.Car, &Fuel::Color, { 1.0f, 0.0f, 0.0f, 1.0f }, { .Seconds = 1.0f });
-        town.Calls.Change(town.Car, &Fuel::Coins, -3, { .Seconds = 1.0f });
-        town.Calls.Change(town.Car, &Purse::Inside, { 20.0f }, { .Seconds = 1.0f });
-        town.Calls.Change(town.Car, &TransformComponent::Translation, { 2.0f, 0.0f, 0.0f }, { .Seconds = 1.0f });
+        town.Calls.AnimateValue(town.Car, &Fuel::Place, { 4.0f, 8.0f }, { .Seconds = 1.0f });
+        town.Calls.AnimateValue(town.Car, &Fuel::Color, { 1.0f, 0.0f, 0.0f, 1.0f }, { .Seconds = 1.0f });
+        town.Calls.AnimateValue(town.Car, &Fuel::Coins, -3, { .Seconds = 1.0f });
+        town.Calls.AnimateValue(town.Car, &Purse::Inside, { 20.0f }, { .Seconds = 1.0f });
+        town.Calls.AnimateValue(town.Car, &TransformComponent::Translation, { 2.0f, 0.0f, 0.0f }, { .Seconds = 1.0f });
         town.RunFrame(0.25f);
         CHECK(town.GetFuel().Place == Vec2f(1.0f, 2.0f));
         CHECK(town.GetFuel().Color == Vec4f(0.25f, 0.0f, 0.0f, 0.25f));
@@ -91,21 +91,21 @@ TEST_SUITE("Change of a field") {
     }
 
     TEST_CASE("Another type doesn't compile") {
-        CHECK(Changeable<int>);
-        CHECK(Changeable<float>);
-        CHECK(Changeable<Vec3f>);
-        CHECK(Changeable<Money>);
+        CHECK(Animatable<int>);
+        CHECK(Animatable<float>);
+        CHECK(Animatable<Vec3f>);
+        CHECK(Animatable<Money>);
 
-        CHECK_FALSE(Changeable<bool>);
-        CHECK_FALSE(Changeable<Mood>);
-        CHECK_FALSE(Changeable<std::string>);
-        CHECK_FALSE(Changeable<Vec2i>);
-        CHECK_FALSE(Changeable<Fuel>);
+        CHECK_FALSE(Animatable<bool>);
+        CHECK_FALSE(Animatable<Mood>);
+        CHECK_FALSE(Animatable<std::string>);
+        CHECK_FALSE(Animatable<Vec2i>);
+        CHECK_FALSE(Animatable<Fuel>);
     }
 
     TEST_CASE("With From it is there at once, and with GoesBack it ends there") {
         Town town;
-        town.Calls.Change(town.Car, &Fuel::Liters, 3.0f, { .Seconds = 1.0f, .Times = 2, .GoesBack = true, .From = 1.0f });
+        town.Calls.AnimateValue(town.Car, &Fuel::Liters, 3.0f, { .Seconds = 1.0f, .Times = 2, .GoesBack = true, .From = 1.0f });
         CHECK(town.GetFuel().Liters == 1.0f);
         town.RunFrame(0.5f);
         CHECK(town.GetFuel().Liters == 2.0f);
@@ -115,8 +115,8 @@ TEST_SUITE("Change of a field") {
 
     TEST_CASE("With a delay it begins from where the value is by then, and so does From") {
         Town town;
-        SUBCASE("From where it is") { town.Calls.Change(town.Car, &Fuel::Liters, 5.0f, { .Seconds = 1.0f, .Delay = 1.0f }); }
-        SUBCASE("From a given value") { town.Calls.Change(town.Car, &Fuel::Liters, 5.0f, { .Seconds = 1.0f, .Delay = 1.0f, .From = 3.0f }); }
+        SUBCASE("From where it is") { town.Calls.AnimateValue(town.Car, &Fuel::Liters, 5.0f, { .Seconds = 1.0f, .Delay = 1.0f }); }
+        SUBCASE("From a given value") { town.Calls.AnimateValue(town.Car, &Fuel::Liters, 5.0f, { .Seconds = 1.0f, .Delay = 1.0f, .From = 3.0f }); }
 
         CHECK(town.GetFuel().Liters == 0.0f);
         town.RunFrame(0.5f);
@@ -125,22 +125,22 @@ TEST_SUITE("Change of a field") {
         CHECK(town.GetFuel().Liters == 4.0f);
     }
 
-    TEST_CASE("A second change of the field takes over from where the value is, and the first ends without OnDone") {
+    TEST_CASE("A second animation of the field takes over from where the value is, and the first ends without OnDone") {
         Town town;
         bool isFirstDone = false;
-        const TimeHandle first = town.Calls.Change(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .OnDone = [&] { isFirstDone = true; } });
-        const TimeHandle coins = town.Calls.Change(town.Car, &Fuel::Coins, 4, { .Seconds = 2.0f });
+        const TimeHandle first = town.Calls.AnimateValue(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .OnDone = [&] { isFirstDone = true; } });
+        const TimeHandle coins = town.Calls.AnimateValue(town.Car, &Fuel::Coins, 4, { .Seconds = 2.0f });
         town.RunFrame(0.5f);
 
         SUBCASE("At once") {
-            town.Calls.Change(town.Car, &Fuel::Liters, 0.0f, { .Seconds = 1.0f });
+            town.Calls.AnimateValue(town.Car, &Fuel::Liters, 0.0f, { .Seconds = 1.0f });
             CHECK_FALSE(first.IsRunning());
             town.RunFrame(0.5f);
             CHECK(town.GetFuel().Liters == 1.0f);
         }
 
         SUBCASE("After a delay, and until then the first goes on") {
-            town.Calls.Change(town.Car, &Fuel::Liters, 0.0f, { .Seconds = 1.0f, .Delay = 0.25f });
+            town.Calls.AnimateValue(town.Car, &Fuel::Liters, 0.0f, { .Seconds = 1.0f, .Delay = 0.25f });
             CHECK(first.IsRunning());
             town.RunFrame(0.25f);
             CHECK_FALSE(first.IsRunning());
@@ -150,7 +150,7 @@ TEST_SUITE("Change of a field") {
 
         SUBCASE("From the list of another owner") {
             TimedCalls others;
-            others.Change(town.Car, &Fuel::Liters, 0.0f, { .Seconds = 1.0f });
+            others.AnimateValue(town.Car, &Fuel::Liters, 0.0f, { .Seconds = 1.0f });
             CHECK_FALSE(first.IsRunning());
         }
 
@@ -162,8 +162,8 @@ TEST_SUITE("Change of a field") {
         Town town;
         Entity bus = town.World->CreateEntity("Bus");
         bus.AddComponent<Fuel>();
-        town.Calls.Change(town.Car, &Fuel::Liters, 1.0f, { .Seconds = 1.0f });
-        town.Calls.Change(bus, &Fuel::Liters, 2.0f, { .Seconds = 1.0f });
+        town.Calls.AnimateValue(town.Car, &Fuel::Liters, 1.0f, { .Seconds = 1.0f });
+        town.Calls.AnimateValue(bus, &Fuel::Liters, 2.0f, { .Seconds = 1.0f });
         town.RunFrame(1.0f);
         CHECK(town.GetFuel().Liters == 1.0f);
         CHECK(bus.GetComponent<Fuel>().Liters == 2.0f);
@@ -171,7 +171,7 @@ TEST_SUITE("Change of a field") {
 
     TEST_CASE("What a script sets meanwhile is written over in the next frame") {
         Town town;
-        town.Calls.Change(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f });
+        town.Calls.AnimateValue(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f });
         town.GetFuel().Liters = 100.0f;
         town.RunFrame(0.5f);
         CHECK(town.GetFuel().Liters == 2.0f);
@@ -179,16 +179,16 @@ TEST_SUITE("Change of a field") {
 
     TEST_CASE("Finished it has the last value now, also in its delay, and stopped it stays") {
         Town town;
-        TimeHandle change = town.Calls.Change(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .Delay = 0.5f });
+        TimeHandle animation = town.Calls.AnimateValue(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .Delay = 0.5f });
 
         SUBCASE("Finished in the delay") {
-            change.Finish();
+            animation.Finish();
             CHECK(town.GetFuel().Liters == 4.0f);
         }
 
         SUBCASE("Stopped") {
             town.RunFrame(1.0f);
-            change.Stop();
+            animation.Stop();
             town.RunFrame(1.0f);
             CHECK(town.GetFuel().Liters == 2.0f);
         }
@@ -210,14 +210,14 @@ TEST_SUITE("Change of a field") {
 
                     Town town;
                     bool isDone = false;
-                    TimeHandle change = town.Calls.Change(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .Delay = delay, .Times = times, .OnDone = [&] { isDone = true; } });
+                    TimeHandle animation = town.Calls.AnimateValue(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .Delay = delay, .Times = times, .OnDone = [&] { isDone = true; } });
                     remove(town);
                     if (isFinished)
-                        change.Finish();
+                        animation.Finish();
                     else
                         town.RunFrame(1.0f);
 
-                    CHECK_FALSE(change.IsRunning());
+                    CHECK_FALSE(animation.IsRunning());
                     CHECK_FALSE(isDone);
                 }
             }
@@ -229,8 +229,8 @@ TEST_SUITE("Change of a field") {
     TEST_CASE("Without the entity or its component nothing is started, and the error names them") {
         Town town;
         ErrorLog errors;
-        CHECK_FALSE(town.Calls.Change(Entity(), &Fuel::Liters, 1.0f, { .Seconds = 1.0f }).IsRunning());
-        CHECK_FALSE(town.Calls.Change(town.Car, &Purse::Inside, { 1.0f }, { .Seconds = 1.0f }).IsRunning());
+        CHECK_FALSE(town.Calls.AnimateValue(Entity(), &Fuel::Liters, 1.0f, { .Seconds = 1.0f }).IsRunning());
+        CHECK_FALSE(town.Calls.AnimateValue(town.Car, &Purse::Inside, { 1.0f }, { .Seconds = 1.0f }).IsRunning());
         REQUIRE(errors.Errors.size() == 2);
         CHECK(errors.Errors[1].find("Car has no Purse") != std::string::npos);
     }
@@ -247,7 +247,7 @@ TEST_SUITE("Change of a field") {
         SUBCASE("The monster goes") {
             town.World->RemoveEntity(monster);
             REQUIRE(errors.Errors.size() == 1);
-            CHECK(errors.Errors[0].find("OnDone of Change can't be called") != std::string::npos);
+            CHECK(errors.Errors[0].find("OnDone of AnimateValue can't be called") != std::string::npos);
         }
 
         SUBCASE("The scene is left") {
@@ -261,8 +261,8 @@ TEST_SUITE("Change of a field") {
     TEST_CASE("In a long frame, one with a delay takes over at its time, before the first is over") {
         Town town;
         bool isFirstDone = false;
-        town.Calls.Change(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .OnDone = [&] { isFirstDone = true; } });
-        town.Calls.Change(town.Car, &Fuel::Liters, 9.0f, { .Seconds = 1.0f, .Delay = 0.5f, .From = 1.0f });
+        town.Calls.AnimateValue(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .OnDone = [&] { isFirstDone = true; } });
+        town.Calls.AnimateValue(town.Car, &Fuel::Liters, 9.0f, { .Seconds = 1.0f, .Delay = 0.5f, .From = 1.0f });
         town.RunFrame(1.25f);
         CHECK_FALSE(isFirstDone);
         CHECK(town.GetFuel().Liters == 7.0f);
@@ -270,7 +270,7 @@ TEST_SUITE("Change of a field") {
 
     TEST_CASE("It finds the component again when many more have moved it in memory") {
         Town town;
-        town.Calls.Change(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f });
+        town.Calls.AnimateValue(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f });
         town.RunFrame(0.25f);
         for (int i = 0; i < 5000; i++)
             town.World->CreateEntity().AddComponent<Fuel>();
@@ -283,9 +283,9 @@ TEST_SUITE("Change of a field") {
 
     TEST_CASE("An easing that goes too far takes the value past its end, whatever its type") {
         Town town;
-        town.Calls.Change(town.Car, &Fuel::Liters, 100.0f, { .Seconds = 1.0f, .Ease = Ease::OutBack });
-        town.Calls.Change(town.Car, &Fuel::Coins, 100, { .Seconds = 1.0f, .Ease = Ease::OutBack });
-        town.Calls.Change(town.Car, &Fuel::Place, { 100.0f, -100.0f }, { .Seconds = 1.0f, .Ease = Ease::OutBack });
+        town.Calls.AnimateValue(town.Car, &Fuel::Liters, 100.0f, { .Seconds = 1.0f, .Ease = Ease::OutBack });
+        town.Calls.AnimateValue(town.Car, &Fuel::Coins, 100, { .Seconds = 1.0f, .Ease = Ease::OutBack });
+        town.Calls.AnimateValue(town.Car, &Fuel::Place, { 100.0f, -100.0f }, { .Seconds = 1.0f, .Ease = Ease::OutBack });
         town.RunFrame(0.5f);
         CHECK(town.GetFuel().Liters == doctest::Approx(108.7697f));
         CHECK(town.GetFuel().Coins == 109);
@@ -296,8 +296,8 @@ TEST_SUITE("Change of a field") {
 
     TEST_CASE("With UsesAppTime it goes on in slow motion and in a pause") {
         Town town;
-        town.Calls.Change(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .UsesAppTime = true });
-        town.Calls.Change(town.Car, &Fuel::Coins, 4, { .Seconds = 1.0f });
+        town.Calls.AnimateValue(town.Car, &Fuel::Liters, 4.0f, { .Seconds = 1.0f, .UsesAppTime = true });
+        town.Calls.AnimateValue(town.Car, &Fuel::Coins, 4, { .Seconds = 1.0f });
         town.Calls.Update(0.25f, 0.5f);
         CHECK(town.GetFuel().Liters == 2.0f);
         CHECK(town.GetFuel().Coins == 1);
