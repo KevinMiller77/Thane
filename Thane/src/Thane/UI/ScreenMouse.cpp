@@ -47,6 +47,26 @@ namespace Thane {
         std::erase_if(under, [&](const Widget* widget) { return !IsInOrSame(*widget, pressed) && !IsInOrSame(pressed, *widget); });
     }
 
+    // Where the mouse would be if it had gone along with the screen since the press, because that may still open
+    Vec2f ScreenMouse::FindMovedOn(const PressedWidget& press, const Vec2f& place) const {
+        return place + m_Screen.GetOpeningNow().Offset - press.OpeningOffset;
+    }
+
+    // A button that moved on under a mouse that stands still is still pressed
+    void ScreenMouse::AddMovedOn(const Vec2f& place) {
+        if (m_Pressed.empty() || IsUnderMouse(*m_Pressed.begin()->second.Pressed))
+            return;
+
+        const PressedWidget& press = m_Pressed.begin()->second;
+        std::vector<Widget*> under;
+        const bool isTaken = AddUnder(m_Screen, FindMovedOn(press, place), under);
+        if (std::find(under.begin(), under.end(), press.Pressed) == under.end())
+            return;
+
+        m_Under = under;
+        m_IsTaken |= isTaken;
+    }
+
     // Each of these functions may remove others, or close the screen. What is removed is only deleted later
     void ScreenMouse::TellHovered(const std::vector<Widget*>& before) {
         const std::vector<Widget*> now = m_Under;
@@ -77,7 +97,7 @@ namespace Thane {
                 m_Pressed.erase(button);
                 EndDrag(press);
             } else if (place) {
-                press.Pressed->OnDrag(*place);
+                press.Pressed->OnDrag(FindMovedOn(press, *place));
             }
         }
     }
@@ -123,6 +143,8 @@ namespace Thane {
         m_Place = place;
 
         m_IsTaken = place && !isCovered && AddUnder(m_Screen, *place, m_Under);
+        if (place && !isCovered)
+            AddMovedOn(*place);
         LeaveOutOthers(m_Under);
         if (heldBy == MouseHeldBy::Others)
             LeaveOutNew(before);
@@ -152,7 +174,7 @@ namespace Thane {
         if (!isUsable)
             return true;
 
-        m_Pressed[button] = { &widget, isLeft };
+        m_Pressed[button] = { &widget, isLeft, m_Screen.GetOpeningNow().Offset };
         const bool isDragged = isLeft && widget.OnDrag(*m_Place);
         if (auto press = m_Pressed.find(button); press != m_Pressed.end())
             press->second.IsDragged = isDragged;

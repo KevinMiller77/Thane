@@ -37,6 +37,7 @@ namespace Thane {
         struct PressedWidget {
             Widget* Pressed = nullptr;
             bool IsDragged = false;
+            Vec2f OpeningOffset;
         };
 
         static bool AddUnder(Widget& widget, const Vec2f& place, std::vector<Widget*>& under);
@@ -44,6 +45,8 @@ namespace Thane {
         static void EndDrag(const PressedWidget& press);
 
         bool IsUnderMouse(const Widget& widget) const;
+        Vec2f FindMovedOn(const PressedWidget& press, const Vec2f& place) const;
+        void AddMovedOn(const Vec2f& place);
         void LeaveOutOthers(std::vector<Widget*>& under) const;
         void LeaveOutNew(const std::vector<Widget*>& before);
         void TellHovered(const std::vector<Widget*>& before);

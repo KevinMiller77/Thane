@@ -1,6 +1,7 @@
 #pragma once
 
 #include <concepts>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
@@ -13,6 +14,7 @@
 
 #include "Panel.h"
 #include "ScreenFocus.h"
+#include "ScreenMotion.h"
 #include "ScreenMouse.h"
 
 namespace Thane {
@@ -24,6 +26,8 @@ namespace Thane {
 
         int Layer = 0;
         bool UsesAppTime = false;
+
+        ScreenMotion Opening;
 
         bool TakesFocus = false;
         OwnedFunction<void()> OnBack;
@@ -78,6 +82,8 @@ namespace Thane {
         void ReportNoNext(const Widget& from, const std::string& name, const Widget* found);
 
         void BeginFrame(float appSeconds);
+        void BeginOpening();
+        ScreenMotion GetOpeningNow() const;
         void UpdateLooks();
         void CheckLookName(const Widget& widget, std::vector<Ref<UIStyle>> styles);
 
@@ -91,6 +97,7 @@ namespace Thane {
         std::set<std::string> m_ReportedLooks;
 
         bool m_NeedsAnotherLayout = false;
+        std::optional<double> m_SecondsOpen;
 
         TimedCalls m_TimedCalls;
 
@@ -103,6 +110,7 @@ namespace Thane {
 
         friend class ScreenFocus;
         friend class ScreenList;
+        friend class ScreenMouse;
         friend class Widget;
         friend class WidgetAnimation;
     };

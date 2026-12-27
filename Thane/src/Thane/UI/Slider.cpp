@@ -4,9 +4,11 @@
 #include <cmath>
 
 #include "Bar.h"
+#include "Screen.h"
 
 namespace Thane {
     static constexpr float s_NearlyAStep = 0.001f;
+    static constexpr float s_SamePlace = 0.01f;
 
     namespace {
         class SliderKnob : public Widget {};
@@ -102,25 +104,26 @@ namespace Thane {
         OnChange(value);
     }
 
-    // Whoever grabs the knob beside its middle keeps it there, and changes nothing before the mouse moves. A press on the bar brings it
+    // Whoever grabs the knob beside its middle keeps it there. A press on the bar brings it. After that, nothing changes before the mouse moves on the screen, which itself moves on while it opens
     bool Slider::OnDrag(const Vec2f& place) {
         const SliderBar* bar = FindPart<SliderBar>();
         if (!bar || !Value.CanChange())
             return m_Grab.has_value();
 
+        const float onScreen = place.X - m_Screen->GetBox().Min.X;
         if (!m_Grab) {
             const std::optional<float> fromMouse = bar->FindKnobFrom(place.X);
             if (!fromMouse && !bar->IsAt(place.X))
                 return false;
 
-            m_Grab = { fromMouse.value_or(0.0f), fromMouse ? std::optional(place.X) : std::nullopt };
+            m_Grab = { fromMouse.value_or(0.0f), fromMouse ? std::optional(onScreen) : std::nullopt };
             m_ValueByHand = Value.Get();
         }
 
-        if (m_Grab->StillAt == place.X)
+        if (m_Grab->StillAt && std::abs(*m_Grab->StillAt - onScreen) < s_SamePlace)
             return true;
 
-        m_Grab->StillAt.reset();
+        m_Grab->StillAt = onScreen;
         ChangeByHand(FindValue(bar->FindPartAt(place.X + m_Grab->KnobFromMouse)));
 
         return true;

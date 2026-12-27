@@ -1,6 +1,7 @@
 #include "Screen.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include <Core/ScreenKeys.h>
 #include <Core/ThaneCommon.h>
@@ -49,6 +50,9 @@ namespace Thane {
     void Screen::Update(float seconds, float appSeconds) {
         THN_PROFILE_FUNCTION();
         BeginFrame(appSeconds);
+        if (m_SecondsOpen)
+            *m_SecondsOpen += seconds;
+
         m_TimedCalls.Update(seconds, appSeconds);
         if (IsOpen())
             UpdateValues(seconds);
@@ -71,15 +75,42 @@ namespace Thane {
             standIn->DeleteRemoved();
     }
 
+    // From the first time it is shown, so one that waits for a function in IsShown still comes in
+    void Screen::BeginOpening() {
+        if (m_SecondsOpen || !IsShown.Get())
+            return;
+
+        m_SecondsOpen = 0.0;
+        if (!std::isfinite(Opening.Seconds) || Opening.Seconds < 0.0f)
+            LOG_ERR("[UI] Opening of %s takes %.2f seconds, which is no time, so it is there at once\n", m_Name.c_str(), Opening.Seconds);
+    }
+
+    // Where the way in is now. An ease can go past its end, and that is only for the place
+    ScreenMotion Screen::GetOpeningNow() const {
+        const bool isOnItsWay = std::isfinite(Opening.Seconds) && m_SecondsOpen.value_or(0.0) < Opening.Seconds;
+        if (!isOnItsWay)
+            return {};
+
+        const float left = 1.0f - Opening.Ease.Apply((float)(m_SecondsOpen.value_or(0.0) / Opening.Seconds));
+
+        ScreenMotion now;
+        now.Offset = Opening.Offset * left;
+        now.Opacity = std::clamp(1.0f + (Opening.Opacity - 1.0f) * left, 0.0f, 1.0f);
+
+        return now;
+    }
+
     // Again when a list has found out how much of it is seen. What it asks the game for then may close the screen
     void Screen::LayOut(const Vec2f& sizeInUIPixels) {
         THN_PROFILE_FUNCTION();
+        BeginOpening();
+
         for (int i = 0; i < s_MostLayouts && IsOpen(); i++) {
             m_NeedsAnotherLayout = false;
             UpdateLooks();
 
             m_PlacedIn++;
-            m_Box = AABB2D { Vec2f(), sizeInUIPixels }.GetMoved(Offset);
+            m_Box = AABB2D { Vec2f(), sizeInUIPixels }.GetMoved(Offset + GetOpeningNow().Offset);
             PlaceChildren(GetBoxInside(m_Box));
             if (!m_NeedsAnotherLayout)
                 return;
@@ -97,7 +128,7 @@ namespace Thane {
     // Inside a scene of Renderer2D whose unit is a UI pixel
     void Screen::Draw(float realPixelsPerUIPixel) {
         THN_PROFILE_FUNCTION();
-        Widget::Draw(1.0f, realPixelsPerUIPixel);
+        Widget::Draw(GetOpeningNow().Opacity, realPixelsPerUIPixel);
         Renderer2D::SetOpacity(1.0f);
     }
 

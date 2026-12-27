@@ -272,6 +272,7 @@ namespace Thane {
         friend class Screen;
         friend class ScreenFocus;
         friend class ScreenMouse;
+        friend class Slider;
         friend class WidgetAnimation;
         friend class WidgetLink;
     };
