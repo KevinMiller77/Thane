@@ -1,0 +1,87 @@
+{
+  "WrenchSwing": {
+    "folder": "Wrench",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "prompt": "One fast swing of a heavy metal wrench through the air: a short, deep whoosh that starts at once and is over quickly. No impact, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "WrenchSwing.wav": "f3c613e6-3a22-409d-95f5-c5f73868e4c9"
+    }
+  },
+  "ChestLidLifts": {
+    "folder": "Chest",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "prompt": "A brass latch on a small wooden treasure chest snaps open: one crisp metal click that starts at once, with a tiny creak of the hinge after it. Dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "ChestLidLifts.wav": "51d52e08-4bc6-487d-aacd-252b9ab0a82b"
+    }
+  },
+  "ChestLidStops": {
+    "folder": "Chest",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "prompt": "The heavy wooden lid of a treasure chest with brass fittings falls back and stops: one solid, low wooden thunk that starts at once, with a small metal rattle. Dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "ChestLidStops.wav": "ac2d8da7-15bf-458b-903e-050730f0f6be"
+    }
+  },
+  "RoomChange": {
+    "folder": "Room",
+    "shape": "Build",
+    "seconds": 1.0,
+    "peak": 0.5,
+    "top": 0.3,
+    "prompt": "A very quiet, soft breath of warm air for a scene change in a game: a low, muffled, gentle whoosh that you barely notice, swells slowly, is loudest in the middle and melts away to silence. Dark and mellow, no hiss, no sharp sound, no impact, no melody.",
+    "made": 4,
+    "locked": {
+      "RoomChange.wav": "3f341b29-5a9d-49c7-be80-0bf82f04a11f"
+    }
+  },
+  "ShowYes": {
+    "folder": "Show",
+    "shape": "Tune",
+    "seconds": 0.8,
+    "prompt": "A small happy chime that says correct in a game menu: two short, clean notes on a little brass bell, the second higher than the first, starting at once and ringing out softly. No other sounds.",
+    "made": 2,
+    "locked": {
+      "ShowYes.wav": "075a74b2-ccbd-4910-8005-eef88e5adc88"
+    }
+  },
+  "HeroEffort": {
+    "folder": "Hero",
+    "shape": "Voice",
+    "seconds": 0.5,
+    "prompt": "One short effort grunt of a young adventurer swinging a heavy tool: a quick, breathy 'hah' that starts at once. One voice, no words, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "HeroEffort.wav": "5fb6d458-2069-4142-ba4a-6f06786de032"
+    }
+  },
+  "BoilerRoom": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 10,
+    "top": 0.35,
+    "prompt": "Steady, soothing background ambience deep inside an old boiler room, heard through a thick wall: a low, warm, muffled furnace rumble and a deep, slow hum of heavy machinery. Dark and bassy, soft on the ears. The same quiet loudness all the way through. No hiss, no steam, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 3,
+    "locked": {
+      "BoilerRoom.wav": "3e162b26-6d17-40a4-8126-018f9e3fd9fe"
+    }
+  },
+  "WorkshopTheme": {
+    "folder": "Music",
+    "shape": "Music",
+    "seconds": 60,
+    "bpm": 96,
+    "exclude": "fade out, electric guitar, heavy drums",
+    "prompt": "Calm, curious steampunk workshop theme for a pixel art adventure game: a warm clarinet carries a simple melody over plucked pizzicato strings, a music box answers it with small phrases, a soft upright bass keeps the pulse, and light clockwork ticks and a brushed snare mark the beat. Cozy, a little playful, steady in loudness from start to end, ending on a held chord.",
+    "made": 4,
+    "locked": {
+      "WorkshopTheme.ogg": "051f1f74-ada0-4a23-bb48-dd999d4546bd"
+    }
+  }
+}
