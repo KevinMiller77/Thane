@@ -17,6 +17,8 @@ namespace Thane {
     public:
         explicit ScreenMouse(Screen& screen) : m_Screen(screen) {}
 
+        static void SetHasMoved(bool hasMoved) { s_HasMoved = hasMoved; }
+
         bool MoveTo(const std::optional<Vec2f>& place, bool isCovered, MouseHeldBy heldBy = MouseHeldBy::Nobody);
 
         bool Press(MouseCode button);
@@ -46,6 +48,8 @@ namespace Thane {
         void TellHovered(const std::vector<Widget*>& before);
         void MoveDragged(const std::optional<Vec2f>& place);
         void UpdateFocus();
+
+        inline static bool s_HasMoved = false;
 
         Screen& m_Screen;
 

@@ -32,6 +32,7 @@
 #include <Tables/Tables.h>
 #include <Text/ComputerLanguage.h>
 #include <Text/Languages.h>
+#include <UI/UISounds.h>
 #include <Utils/FileIO.h>
 
 namespace Thane {
@@ -160,6 +161,7 @@ namespace Thane {
         Actions::Reset();
         Font::UseFallbacks({});
         UISettings::Use({});
+        UISounds::Stop();
 
         Audio::Shutdown();
         Renderer::Shutdown();

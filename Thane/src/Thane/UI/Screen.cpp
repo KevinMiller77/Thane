@@ -79,6 +79,7 @@ namespace Thane {
         }
 
         if (revisions != m_StyleRevisions) {
+            m_Styles = styles;
             m_StyleRevisions = revisions;
             m_StyleChanges++;
         }

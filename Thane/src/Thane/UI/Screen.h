@@ -71,6 +71,7 @@ namespace Thane {
 
         const NativeScript* m_Script = nullptr;
 
+        std::vector<Ref<UIStyle>> m_Styles;
         std::vector<uint64_t> m_StyleRevisions;
         uint64_t m_StyleChanges = 1;
         std::set<std::string> m_ReportedLooks;

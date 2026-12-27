@@ -89,14 +89,18 @@ namespace Thane {
         }
     }
 
-    // Used with the mouse, the one it points at has the focus. A press keeps it
+    // Used with the mouse, the one it points at has the focus. A press keeps it. It is only heard when the mouse has gone there, and not when a menu opens under it
     void ScreenMouse::UpdateFocus() {
         const auto pressed = m_Pressed.find(MouseCode::ButtonLeft);
         const auto found = std::find_if(m_Under.begin(), m_Under.end(), [](const Widget* widget) { return widget->CanFocus(); });
 
+        const Widget* before = m_Focused;
         m_Focused = found != m_Under.end() && IsUsable(**found) ? *found : nullptr;
         if (pressed != m_Pressed.end())
             m_Focused = pressed->second.Pressed;
+
+        if (s_HasMoved && m_Focused && m_Focused != before)
+            m_Focused->PlayLookSound(&Look::Focused);
     }
 
     // A press that no widget holds, such as one on a button that is off, leaves hovered what was, but nothing new lights up
@@ -131,7 +135,10 @@ namespace Thane {
             return isLeft && m_IsTaken;
 
         Widget& widget = **found;
-        if (!IsUsable(widget))
+        const bool isUsable = IsUsable(widget);
+        if (isLeft)
+            widget.PlayLookSound(isUsable ? &Look::Pressed : &Look::Disabled);
+        if (!isUsable)
             return true;
 
         m_Pressed[button] = { &widget, isLeft };

@@ -189,6 +189,8 @@ namespace Thane {
 
         void UpdateValues(float seconds);
         void UpdateNewValues();
+        std::vector<std::string> ListLookNames() const;
+        void PlayLookSound(LookPart Look::* state) const;
         LookState FindLookState() const;
         LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const;
         void UpdateLook(const std::vector<Ref<UIStyle>>& styles);

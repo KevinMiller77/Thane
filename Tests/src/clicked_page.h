@@ -14,6 +14,13 @@ struct ClickedPage {
     void PointAt(const Thane::Vec2f& place) { Window.GetMouse().MoveTo(place, false); }
     void PointAt(const Thane::Widget& widget) { PointAt((widget.GetBox().Min + widget.GetBox().Max) * 0.5f); }
 
+    template<typename Place>
+    void MoveMouse(const Place& place) {
+        Thane::ScreenMouse::SetHasMoved(true);
+        PointAt(place);
+        Thane::ScreenMouse::SetHasMoved(false);
+    }
+
     void Press() { Window.GetMouse().Press(Thane::MouseCode::ButtonLeft); }
     void Release() { Window.GetMouse().Release(Thane::MouseCode::ButtonLeft); }
 

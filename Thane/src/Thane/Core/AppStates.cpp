@@ -216,6 +216,8 @@ namespace Thane {
         bool isCovered = false;
         for (const ScreensInOrder& one : all)
             isCovered = one.Screens->MoveMouse(mouse, isCovered || !one.IsReachable, heldBy);
+
+        ScreenMouse::SetHasMoved(false);
     }
 
     // Another window gets the moves and the releases now
@@ -230,7 +232,11 @@ namespace Thane {
     static void FollowMouse(Event& event) {
         if (event.GetEventType() == EventType::MouseMoved) {
             const bool isHeld = FindWhoHoldsMouse(ListScreensFromTop()) == MouseHeldBy::Screens;
-            s_AppStates.MouseInPoints = static_cast<MouseMovedEvent&>(event).getPos();
+            const Vec2f place = static_cast<MouseMovedEvent&>(event).getPos();
+            if (s_AppStates.MouseInPoints != place)
+                ScreenMouse::SetHasMoved(true);
+
+            s_AppStates.MouseInPoints = place;
             if (event.IsHandled() && !isHeld)
                 s_AppStates.MouseInPoints.reset();
             if (isHeld)
@@ -311,6 +317,7 @@ namespace Thane {
     void AppStates::Shutdown() {
         RemoveAllStates();
         s_AppStates = {};
+        ScreenMouse::SetHasMoved(false);
     }
 
     void AppState::Close() { AppStates::Pop(this); }

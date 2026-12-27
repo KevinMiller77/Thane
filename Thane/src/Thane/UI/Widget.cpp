@@ -9,6 +9,7 @@
 #include <Utils/Logging.h>
 
 #include "Screen.h"
+#include "UISounds.h"
 
 namespace Thane {
     Str( Width  );
@@ -183,14 +184,24 @@ namespace Thane {
         return state;
     }
 
-    // The one in Style first, then that of its type, then that of the engine's widget it is made from. What says nothing about text takes it from the widget around it
-    LookPart Widget::FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const {
-        const std::string engineTypeName(GetEngineTypeName());
-        const std::vector<LookPart Look::*> states = state.ListParts();
-
+    // The one in Style first, then that of its type, then that of the engine's widget it is made from
+    std::vector<std::string> Widget::ListLookNames() const {
         std::vector<std::string> names = UIStyle::ListNames(Style);
         names.push_back(std::string(m_TypeName));
-        names.push_back(engineTypeName);
+        names.push_back(std::string(GetEngineTypeName()));
+
+        return names;
+    }
+
+    void Widget::PlayLookSound(LookPart Look::* state) const {
+        const auto play = state == &Look::Focused ? UISounds::PlayForFocus : UISounds::Play;
+        play(UIStyle::CombineWithEngineStyle(m_Screen->m_Styles, ListLookNames(), { state }).Sound);
+    }
+
+    // What says nothing about text takes it from the widget around it
+    LookPart Widget::FindLook(const std::vector<Ref<UIStyle>>& styles, const LookState& state) const {
+        const std::vector<LookPart Look::*> states = state.ListParts();
+        std::vector<std::string> names = ListLookNames();
 
         LookPart look = UIStyle::CombineWithEngineStyle(styles, names, states);
         if (!m_Parent)
