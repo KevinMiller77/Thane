@@ -6,7 +6,7 @@
 
 namespace Thane {
     ListedTask::ListedTask(bool usesAppTime, const Ref<ScriptOwner>& owner)
-        : TimedTask(owner), m_UsesAppTime(usesAppTime), m_StartFrame(AppFrame::GetNumber()), m_StartedBeforeUpdates(AppFrame::IsBeforeUpdates()) {}
+        : TimedTask(owner), m_UsesAppTime(usesAppTime), m_FrameOfStart(AppFrame::GetNumber()), m_StartedBeforeUpdates(AppFrame::IsBeforeUpdates()) {}
 
     bool ListedTask::IgnoresSceneSpeed() const {
         if (m_UsesAppTime || !GetOwner() || !GetOwner()->IsThere())
@@ -29,6 +29,6 @@ namespace Thane {
 
     // The time of this frame had passed before the task started, so it doesn't count for it
     bool ListedTask::HasStartedInThisFrame() const {
-        return m_StartFrame != 0 && m_StartFrame == AppFrame::GetNumber();
+        return m_FrameOfStart != 0 && m_FrameOfStart == AppFrame::GetNumber();
     }
 }

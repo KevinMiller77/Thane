@@ -18,6 +18,8 @@ namespace {
 
     std::string s_Heard;
 
+    struct BellRung {};
+
     std::function<void()> Note(char letter) {
         return [letter] { s_Heard += letter; };
     }
@@ -28,6 +30,7 @@ namespace {
 
         TimeHandle Wait(float seconds, const std::function<void()>& function, const AfterOptions& options = {}) { return After(seconds, function, options); }
         TimeHandle Repeat(float seconds, const std::function<void()>& function, const EveryOptions& options = {}) { return Every(seconds, function, options); }
+        Sequence Start() { return StartSequence(); }
 
         std::function<void()> OnStart, OnEnd, OnStep, OnFrame;
 
@@ -217,6 +220,35 @@ TEST_SUITE("State timers") {
                 popped.OnStep = Note('x');
                 below.OnStep = pop;
             });
+        }
+    }
+
+    TEST_CASE("A layer is told when a frame starts, so what its physics step ends leaves nothing of that frame") {
+        for (bool isInStep : { true, false }) {
+            CAPTURE(isInStep);
+            LayerStack stack;
+            Ref<Menu> layer = CreateRef<Menu>();
+            stack.PushLayer(layer);
+            bool isDone = false;
+            layer->Start().UntilEvent<BellRung>().Wait(0.5f).Do([&] { isDone = true; });
+
+            const auto runFrame = [&](float seconds) {
+                stack.StartFrame();
+                stack.RunFixedUpdate(seconds);
+                stack.RunUpdate(seconds);
+            };
+            runFrame(0.25f);
+
+            if (isInStep)
+                layer->OnStep = [] { Events::Send(BellRung()); };
+            else
+                Events::Send(BellRung());
+            runFrame(1.0f);
+            CHECK(isDone == !isInStep);
+
+            layer->OnStep = nullptr;
+            runFrame(0.5f);
+            CHECK(isDone);
         }
     }
 

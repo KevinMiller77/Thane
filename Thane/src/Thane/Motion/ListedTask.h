@@ -39,7 +39,7 @@ namespace Thane {
 
     private:
         bool m_UsesAppTime;
-        uint64 m_StartFrame;
+        uint64 m_FrameOfStart;
         bool m_StartedBeforeUpdates;
     };
 }
