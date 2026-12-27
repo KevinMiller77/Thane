@@ -438,7 +438,7 @@ TEST_SUITE("SceneSerializer") {
         ground.AddComponent<TileMapComponent>(map);
 
         Entity sign = scene->CreateEntity("Sign");
-        auto& text = sign.AddComponent<TextComponent>("Two\nlines", 24.0f);
+        auto& text = sign.AddComponent<TextComponent>("Zwei\nWörter, 語", 24.0f);
         text.Font = font;
         text.Align = TextAlign::Center;
         text.PromptSize = 1.5f;
@@ -453,7 +453,7 @@ TEST_SUITE("SceneSerializer") {
         CHECK(Same(loaded, ground).GetComponent<TileMapComponent>().Map.GetID() == map->GetID());
 
         const auto& loadedText = Same(loaded, sign).GetComponent<TextComponent>();
-        CHECK(loadedText.Text == "Two\nlines");
+        CHECK(loadedText.Text == "Zwei\nWörter, 語");
         CHECK(loadedText.Font.GetID() == font->GetID());
         CHECK(loadedText.Align == TextAlign::Center);
         CHECK(loadedText.Size == 24.0f);

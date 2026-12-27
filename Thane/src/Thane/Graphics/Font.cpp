@@ -4,6 +4,7 @@
 #include <Graphics/DistanceField.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
+#include <Utils/UTF8.h>
 
 #define STB_RECT_PACK_IMPLEMENTATION
 #include <stb_rect_pack.h>
@@ -205,6 +206,9 @@ namespace Thane {
         font->m_Ascent = ascent * opened->Scale / BakeHeight;
         font->m_LineHeight = (ascent - descent + lineGap) * opened->Scale / BakeHeight;
 
+        constexpr int MissingLetter = 0;
+        font->m_Box = font->MeasureGlyph(MissingLetter);
+
         return font;
     }
 
@@ -215,7 +219,7 @@ namespace Thane {
     }
 
     // Letters are read the first time somebody asks for them. The glyph stays where it is as long as the font lives.
-    const Glyph* Font::GetGlyph(char32_t letter) const
+    const Glyph* Font::GetOwnGlyph(char32_t letter) const
     {
         auto known = m_Glyphs.find(letter);
         if (known == m_Glyphs.end())
@@ -224,11 +228,24 @@ namespace Thane {
         return known->second ? &*known->second : nullptr;
     }
 
+    // If this font doesn't have the letter, the engine's font is asked. What that doesn't have either is a box.
+    const Glyph* Font::GetGlyphOrBox(char32_t letter) const
+    {
+        if (const Glyph* glyph = GetOwnGlyph(letter))
+            return glyph;
+
+        Ref<Font> last = GetDefault();
+        if (!last)
+            return m_File ? &m_Box : nullptr;
+
+        const Glyph* glyph = last->GetOwnGlyph(letter);
+        return glyph ? glyph : &last->m_Box;
+    }
+
     // A font without a file has all letters, but they are empty and have no width.
     std::optional<Glyph> Font::ReadGlyph(char32_t letter) const
     {
-        constexpr char32_t LastLetter = 0x10ffff;
-        if (letter < U' ' || letter > LastLetter)
+        if (letter > UTF8::LastLetter)
             return std::nullopt;
 
         if (!m_File)
@@ -238,6 +255,11 @@ namespace Thane {
         if (index == 0)
             return std::nullopt;
 
+        return MeasureGlyph(index);
+    }
+
+    Glyph Font::MeasureGlyph(int index) const
+    {
         int advance, leftBearing;
         stbtt_GetGlyphHMetrics(&m_File->Info, index, &advance, &leftBearing);
         GlyphBitmap bitmap = MeasureBitmap(m_File->Info, index, m_File->Scale);

@@ -62,7 +62,7 @@ TEST_SUITE("FontAsset") {
 
         asset.SetFile(Roboto());
         CHECK(asset.GetSharedFile() != file);
-        CHECK(font->GetGlyph('a'));
+        CHECK(font->GetOwnGlyph('a'));
     }
 
     TEST_CASE("A bad font changes nothing") {

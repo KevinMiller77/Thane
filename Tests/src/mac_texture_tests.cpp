@@ -157,20 +157,20 @@ TEST_SUITE("Texture on the Mac") {
 
     TEST_CASE("The picture of a letter is made once, and one without lines has none") {
         Ref<Font> font = OpenRoboto();
-        Ref<Texture2D> picture = Font::GetPicture(*font->GetGlyph('g'));
+        Ref<Texture2D> picture = Font::GetPicture(*font->GetOwnGlyph('g'));
         REQUIRE(picture);
         CHECK(picture->GetEnlarged() == Enlarged::Smooth);
 
-        CHECK(Font::GetPicture(*font->GetGlyph('g')) == picture);
-        CHECK_FALSE(Font::GetPicture(*font->GetGlyph(' ')));
-        CHECK_FALSE(Font::GetPicture(*Font().GetGlyph('g')));
+        CHECK(Font::GetPicture(*font->GetOwnGlyph('g')) == picture);
+        CHECK_FALSE(Font::GetPicture(*font->GetOwnGlyph(' ')));
+        CHECK_FALSE(Font::GetPicture(*Font().GetOwnGlyph('g')));
     }
 
     TEST_CASE("Letters have places of their own, and a new texture begins when one is full") {
         Ref<Font> font = OpenRoboto();
         std::vector<Ref<Texture2D>> pictures;
         for (char32_t letter = U'!'; letter <= U'~'; letter++)
-            pictures.push_back(Font::GetPicture(*font->GetGlyph(letter)));
+            pictures.push_back(Font::GetPicture(*font->GetOwnGlyph(letter)));
 
         for (size_t i = 0; i < pictures.size(); i++) {
             REQUIRE(pictures[i]);
@@ -181,7 +181,7 @@ TEST_SUITE("Texture on the Mac") {
         const Mat42f firstPlace = pictures[0]->GetTexCoords();
         size_t inFirstPlace = 0;
         for (char32_t letter = U'\u00a1'; letter < U'\u0500'; letter++) {
-            const Glyph* glyph = font->GetGlyph(letter);
+            const Glyph* glyph = font->GetOwnGlyph(letter);
             if (!glyph || glyph->Size.X == 0.0f)
                 continue;
 
@@ -191,7 +191,7 @@ TEST_SUITE("Texture on the Mac") {
         }
 
         CHECK(inFirstPlace > 0);
-        CHECK(Font::GetPicture(*font->GetGlyph('!')) == pictures[0]);
+        CHECK(Font::GetPicture(*font->GetOwnGlyph('!')) == pictures[0]);
         CHECK(pictures[0]->GetTexCoords()[0] == firstPlace[0]);
         CHECK(pictures[0]->GetTexCoords()[2] == firstPlace[2]);
     }

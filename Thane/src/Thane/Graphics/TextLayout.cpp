@@ -1,13 +1,18 @@
 #include "TextLayout.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <optional>
+#include <set>
 #include <vector>
 
+#include <Graphics/LetterKinds.h>
 #include <Prompts/InputPrompts.h>
+#include <Utils/Logging.h>
+#include <Utils/UTF8.h>
 
 namespace Thane {
 
@@ -21,7 +26,7 @@ namespace Thane {
     namespace {
         struct TextChar
         {
-            char C;
+            char32_t Letter;
             Vec4f Color;
             bool Bold;
 
@@ -55,7 +60,7 @@ namespace Thane {
     static TextChar MakeDot(const Font& font, const TextParams& params)
     {
         TextChar dot = { '.', params.Color, false };
-        dot.Glyph = font.GetGlyph(dot.C);
+        dot.Glyph = font.GetGlyphOrBox(dot.Letter);
 
         return dot;
     }
@@ -63,10 +68,11 @@ namespace Thane {
     static constexpr float s_RoundingTolerance = 0.0001f;
     static constexpr int s_SizeSearchSteps = 16;
     static constexpr int s_DotCount = 3;
+    static constexpr char32_t s_BrokenByte = UTF8::LastLetter + 1;
 
     static bool IsPlainSpace(const TextChar& letter)
     {
-        return letter.C == ' ' && letter.PromptNumber == 0;
+        return letter.Letter == ' ' && letter.PromptNumber == 0;
     }
 
     // A text that is asked again with exactly the size it got must fit, also when that size was rounded on the way.
@@ -88,8 +94,8 @@ namespace Thane {
         const Glyph* previous = nullptr;
 
         for (size_t i = 0; i < chars.size(); i++) {
-            char c = chars[i].C;
-            if (c == '\n') {
+            char32_t letter = chars[i].Letter;
+            if (letter == '\n') {
                 lines.push_back(line);
                 line = { i + 1, i + 1, 0.0f };
                 lastSpace = SIZE_MAX;
@@ -100,7 +106,7 @@ namespace Thane {
 
             float advance = Advance(previous, chars[i], params);
 
-            if (IsAboveLimit(x + advance, params.MaxWidth) && lastSpace != SIZE_MAX && c != ' ') {
+            if (IsAboveLimit(x + advance, params.MaxWidth) && lastSpace != SIZE_MAX && letter != ' ') {
                 lines.push_back(lineAtSpace);
                 line = { lastSpace + 1, lastSpace + 1, 0.0f };
                 i = lastSpace;
@@ -173,11 +179,11 @@ namespace Thane {
     {
         size_t end = 0;
         for (uint32_t breaks = 0; end < chars.size(); end++) {
-            if (chars[end].C == '\n' && ++breaks == params.MaxLines)
+            if (chars[end].Letter == '\n' && ++breaks == params.MaxLines)
                 break;
         }
 
-        bool isRestBlank = std::all_of(chars.begin() + end, chars.end(), [](const TextChar& letter) { return letter.C == '\n' || IsPlainSpace(letter); });
+        bool isRestBlank = std::all_of(chars.begin() + end, chars.end(), [](const TextChar& letter) { return letter.Letter == '\n' || IsPlainSpace(letter); });
         if (isRestBlank)
             return chars;
 
@@ -227,8 +233,9 @@ namespace Thane {
 
         const TextChar& last = chars[index - 1];
         bool isInsidePrompt = index < line.End && last.PromptNumber > 0 && last.PromptNumber == chars[index].PromptNumber;
+        bool isBeforeMark = index < line.End && IsCombiningMark(chars[index].Letter);
 
-        return !isInsidePrompt && !IsPlainSpace(last);
+        return !isInsidePrompt && !isBeforeMark && !IsPlainSpace(last);
     }
 
     // The shortened line is added behind all the others, so their places stay the same.
@@ -287,7 +294,7 @@ namespace Thane {
             lines.resize(shown);
 
             TextLine& last = lines.back();
-            while (last.End < chars.size() && chars[last.End].C != '\n')
+            while (last.End < chars.size() && chars[last.End].Letter != '\n')
                 last.End++;
 
             last = AddLineWithDots(chars, last, font, params);
@@ -318,12 +325,60 @@ namespace Thane {
         return true;
     }
 
-    static void AddWords(const std::string& words, TextChar style, std::vector<TextChar>& chars)
+    // Adds the letter that starts at this byte, unless it is never drawn, and returns how many bytes it takes. A broken byte is a letter of its own.
+    static size_t AddLetter(const std::string& text, size_t start, TextChar style, std::vector<TextChar>& chars)
     {
-        for (char c : words) {
-            style.C = c;
+        std::optional<UTF8::Letter> letter = UTF8::ReadLetter(text, start);
+        style.Letter = letter ? letter->Value : s_BrokenByte;
+        if (style.Letter == '\n' || !IsNeverDrawn(style.Letter))
             chars.push_back(style);
+
+        return letter ? letter->ByteCount : 1;
+    }
+
+    static void AddWords(const std::string& words, const TextChar& style, std::vector<TextChar>& chars)
+    {
+        for (size_t i = 0; i < words.size();)
+            i += AddLetter(words, i, style, chars);
+    }
+
+    static std::vector<std::string> FindBrokenWords(const std::string& text)
+    {
+        auto isInWord = [&](size_t index) { return (uint8_t)text[index] >= 0x80 || std::isalpha((uint8_t)text[index]); };
+
+        std::vector<std::string> words;
+        for (size_t i = 0; i < text.size();) {
+            if (std::optional<UTF8::Letter> letter = UTF8::ReadLetter(text, i)) {
+                i += letter->ByteCount;
+                continue;
+            }
+
+            size_t begin = i;
+            while (begin > 0 && isInWord(begin - 1))
+                begin--;
+            while (i < text.size() && isInWord(i))
+                i++;
+
+            words.push_back(text.substr(begin, i - begin));
         }
+
+        return words;
+    }
+
+    // Once for each broken word. What else is in the text may change all the time, such as a number that counts.
+    static void ReportBrokenBytes(const std::string& text, const std::vector<TextChar>& chars)
+    {
+        bool hasBrokenByte = std::any_of(chars.begin(), chars.end(), [](const TextChar& letter) { return letter.Letter == s_BrokenByte; });
+        if (!hasBrokenByte)
+            return;
+
+        static std::set<std::string> s_Reported;
+        bool isNew = false;
+        for (const std::string& word : FindBrokenWords(text))
+            isNew |= s_Reported.insert(word).second;
+
+        if (isNew)
+            LOG_ERR("[Text] Not UTF-8, so each broken byte is a box: \"%s\"\n", UTF8::SpellOutBrokenBytes(text).c_str());
     }
 
     // Adds the pictures of an input or action, or their names where there is no picture. False if there is nothing with that name.
@@ -361,7 +416,7 @@ namespace Thane {
         for (size_t i = 0; i < text.size(); i++) {
             bool isSpecial = text[i] == '[' || text[i] == '{';
             if (isSpecial && i + 1 < text.size() && text[i + 1] == text[i]) {
-                chars.push_back({ text[i], colors.back(), bold > 0 });
+                AddLetter(text, i, { '\0', colors.back(), bold > 0 }, chars);
                 i++;
                 continue;
             }
@@ -400,7 +455,7 @@ namespace Thane {
                 }
             }
 
-            chars.push_back({ text[i], colors.back(), bold > 0 });
+            i += AddLetter(text, i, { '\0', colors.back(), bold > 0 }, chars) - 1;
         }
 
         return chars;
@@ -447,12 +502,13 @@ namespace Thane {
             chars = ParseRichText(text, params);
         } else {
             chars.reserve(text.size());
-            for (char c : text)
-                chars.push_back({ c, params.Color, false });
+            AddWords(text, { '\0', params.Color, false }, chars);
         }
 
+        ReportBrokenBytes(text, chars);
+
         for (TextChar& letter : chars)
-            letter.Glyph = letter.Prompt ? nullptr : font.GetGlyph(letter.C);
+            letter.Glyph = letter.Prompt || letter.Letter == '\n' ? nullptr : font.GetGlyphOrBox(letter.Letter);
 
         if (params.Overflow == TextOverflow::Shrink)
             params.Size = FindFittingSize(chars, font, params);

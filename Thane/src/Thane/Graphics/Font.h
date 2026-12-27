@@ -41,7 +41,8 @@ namespace Thane {
         Font(const Font&) = delete;
         Font& operator=(const Font&) = delete;
 
-        const Glyph* GetGlyph(char32_t letter) const;
+        const Glyph* GetOwnGlyph(char32_t letter) const;
+        const Glyph* GetGlyphOrBox(char32_t letter) const;
 
         static float GetKerning(const Glyph& left, const Glyph& right);
         static Ref<Texture2D> GetPicture(const Glyph& glyph);
@@ -51,9 +52,11 @@ namespace Thane {
 
     private:
         std::optional<Glyph> ReadGlyph(char32_t letter) const;
+        Glyph MeasureGlyph(int index) const;
         Ref<Texture2D> DrawPicture(const Glyph& glyph) const;
 
         Ref<FontFile> m_File;
+        Glyph m_Box;
 
         mutable std::unordered_map<char32_t, std::optional<Glyph>> m_Glyphs;
         mutable std::unordered_map<uint64_t, float> m_Kerning;

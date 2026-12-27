@@ -6,7 +6,7 @@
 
 inline char FindEnglishLetter(const Thane::Glyph* glyph, const Thane::Font& font) {
     for (char letter = ' '; letter <= '~'; letter++) {
-        if (glyph == font.GetGlyph(letter))
+        if (glyph == font.GetOwnGlyph(letter))
             return letter;
     }
 

@@ -4,6 +4,7 @@
 #include <Core/EngineAssets.h>
 #include <Graphics/TextLayout.h>
 
+#include "error_log.h"
 #include "placed_words.h"
 
 using namespace Thane;
@@ -225,12 +226,12 @@ TEST_SUITE("Text layout with a real font") {
     struct PageWithLetters : Page {
         PageWithLetters(TextOverflow overflow = TextOverflow::Grow, uint32_t maxLines = 0, float maxWidth = 0.0f) : Page(overflow, maxLines, maxWidth) { Letters = Font::GetDefault(); }
 
-        float GetKerning(char left, char right) const { return Font::GetKerning(*Letters->GetGlyph(left), *Letters->GetGlyph(right)); }
+        float GetKerning(char left, char right) const { return Font::GetKerning(*Letters->GetOwnGlyph(left), *Letters->GetOwnGlyph(right)); }
 
         float Measure(const std::string& letters) const {
             float width = 0.0f;
             for (size_t i = 0; i < letters.size(); i++)
-                width += Letters->GetGlyph(letters[i])->Advance + (i > 0 ? GetKerning(letters[i - 1], letters[i]) : 0.0f);
+                width += Letters->GetOwnGlyph(letters[i])->Advance + (i > 0 ? GetKerning(letters[i - 1], letters[i]) : 0.0f);
 
             return width * Params.Size;
         }
@@ -238,27 +239,26 @@ TEST_SUITE("Text layout with a real font") {
 
     TEST_CASE("A font has more than the English letters, and gives the same glyph each time") {
         Ref<Font> font = Font::GetDefault();
-        const Glyph* accented = font->GetGlyph(U'é');
+        const Glyph* accented = font->GetOwnGlyph(U'é');
         REQUIRE(accented);
-        CHECK(accented->Size.Y > font->GetGlyph(U'e')->Size.Y);
+        CHECK(accented->Size.Y > font->GetOwnGlyph(U'e')->Size.Y);
 
         for (char32_t letter = U' '; letter < U'\u0500'; letter++)
-            font->GetGlyph(letter);
+            font->GetOwnGlyph(letter);
 
-        CHECK(font->GetGlyph(U'é') == accented);
-        CHECK(font->GetGlyph(U'Ж'));
-        CHECK_FALSE(font->GetGlyph(U'語'));
-        CHECK_FALSE(font->GetGlyph(U'\n'));
-        CHECK_FALSE(font->GetGlyph(0xffffffff));
+        CHECK(font->GetOwnGlyph(U'é') == accented);
+        CHECK(font->GetOwnGlyph(U'Ж'));
+        CHECK_FALSE(font->GetOwnGlyph(U'語'));
+        CHECK_FALSE(font->GetOwnGlyph(0xffffffff));
     }
 
     TEST_CASE("Letters of different fonts have no kerning") {
         Ref<Font> font = Font::GetDefault();
         Ref<Font> same = Font::Create(EngineAssets::Path("fonts/Roboto-Medium.ttf"));
-        REQUIRE(same->GetGlyph('V')->Index == font->GetGlyph('V')->Index);
+        REQUIRE(same->GetOwnGlyph('V')->Index == font->GetOwnGlyph('V')->Index);
 
-        CHECK(Font::GetKerning(*font->GetGlyph('A'), *font->GetGlyph('V')) < 0.0f);
-        CHECK(Font::GetKerning(*font->GetGlyph('A'), *same->GetGlyph('V')) == 0.0f);
+        CHECK(Font::GetKerning(*font->GetOwnGlyph('A'), *font->GetOwnGlyph('V')) < 0.0f);
+        CHECK(Font::GetKerning(*font->GetOwnGlyph('A'), *same->GetOwnGlyph('V')) == 0.0f);
     }
 
     TEST_CASE("A line is as wide as its letters") {
@@ -294,13 +294,118 @@ TEST_SUITE("Text layout with a real font") {
         }
     }
 
-    TEST_CASE("Around a letter the font doesn't have, the drawn width is the measured one") {
+    TEST_CASE("Each letter of a text is one letter, however many bytes it has") {
+        PageWithLetters page;
+
+        for (bool isRichText : { true, false }) {
+            page.Params.RichText = isRichText;
+            std::vector<PlacedGlyph> glyphs = page.Lay("Größe Ωж").Glyphs;
+            REQUIRE(glyphs.size() == 8);
+            CHECK(glyphs[2].Glyph == page.Letters->GetOwnGlyph(U'ö'));
+            CHECK(glyphs[3].Glyph == page.Letters->GetOwnGlyph(U'ß'));
+            CHECK(glyphs[7].Glyph == page.Letters->GetOwnGlyph(U'ж'));
+        }
+
+        page.Params.RichText = true;
+        CHECK(page.Lay("[b]é[/b][color=#ff0000]ö[/color]").Glyphs.size() == 2);
+    }
+
+    TEST_CASE("A letter no font has is a box") {
         PageWithLetters page;
         REQUIRE(page.GetKerning('A', 'V') != 0.0f);
 
-        TextLayout layout = page.Lay("A\xc3V");
-        CHECK(layout.Glyphs[1].Pen.X == doctest::Approx(page.Measure("A")));
-        CHECK(layout.Bounds.GetSize().X == doctest::Approx(page.Measure("A") + page.Measure("V")));
+        TextLayout layout = page.Lay("A語V");
+        REQUIRE(layout.Glyphs.size() == 3);
+        const Glyph* box = layout.Glyphs[1].Glyph;
+        CHECK(box->Size.Y > 0.5f);
+        CHECK(box->Advance > 0.0f);
+        CHECK(page.Lay("訳").Glyphs[0].Glyph == box);
+        CHECK(layout.Bounds.GetSize().X == doctest::Approx(page.Measure("A") + box->Advance + page.Measure("V")));
+    }
+
+    TEST_CASE("Each byte that isn't UTF-8 is a box, and the text is reported once") {
+        PageWithLetters page;
+        ErrorLog log;
+        const Glyph* box = page.Lay("語").Glyphs[0].Glyph;
+
+        for (int frame = 0; frame < 2; frame++) {
+            std::vector<PlacedGlyph> glyphs = page.Lay("Gr\xf6\xdf" "e é").Glyphs;
+            REQUIRE(glyphs.size() == 7);
+            CHECK(glyphs[2].Glyph == box);
+            CHECK(glyphs[3].Glyph == box);
+            CHECK(glyphs[4].Glyph == page.Letters->GetOwnGlyph('e'));
+        }
+
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Gr\\xf6\\xdfe é") != std::string::npos);
+    }
+
+    TEST_CASE("A broken word is reported once, whatever number stands beside it") {
+        PageWithLetters page;
+        ErrorLog log;
+        for (int seconds = 0; seconds < 3; seconds++)
+            page.Lay("Zeit \xfc" "brig:" + std::to_string(seconds) + "s");
+
+        CHECK(log.Errors.size() == 1);
+
+        page.Lay("Zeit \xfc" "brig, kein Schl\xfcssel");
+        CHECK(log.Errors.size() == 2);
+    }
+
+    TEST_CASE("Control characters and marks without a picture draw nothing and take no room") {
+        PageWithLetters page(TextOverflow::Dots, 1);
+        TextLayout layout = page.Lay("a\r\t\u200b\u00ad\ufeff\ufe0f\U000e0101" "b");
+        CHECK(layout.Glyphs.size() == 2);
+        CHECK(layout.Bounds.GetSize().X == doctest::Approx(page.Measure("ab")));
+
+        CHECK(page.Lay("word \r\n").Bounds.GetSize().X == doctest::Approx(page.Measure("word")));
+        CHECK(page.GetWords("one\r\n\r\n") == "one");
+    }
+
+    TEST_CASE("A letter that only the engine's font has comes from there") {
+        Ref<Font> english = Font::Create(EngineAssets::Path("../ext/imgui/misc/fonts/ProggyClean.ttf"));
+        REQUIRE(english);
+        REQUIRE_FALSE(english->GetOwnGlyph(U'Ж'));
+
+        CHECK(english->GetGlyphOrBox(U'a') == english->GetOwnGlyph(U'a'));
+        CHECK(english->GetGlyphOrBox(U'Ж') == Font::GetDefault()->GetOwnGlyph(U'Ж'));
+    }
+
+    TEST_CASE("Letters of several bytes wrap, get dots and shrink like all others") {
+        PageWithLetters page;
+        float word = page.Lay("Größe").Bounds.GetSize().X;
+        page.Params.MaxWidth = word * 1.5f;
+        CHECK(page.Lay("Größe Größe").Bounds.GetSize().X == doctest::Approx(word));
+        CHECK(page.Lay("Größe Größe").Glyphs.size() == 10);
+
+        page.Params.MaxLines = 1;
+        page.Params.Overflow = TextOverflow::Dots;
+        page.Params.MaxWidth = page.Lay("Grö...").Bounds.GetSize().X;
+        std::vector<PlacedGlyph> glyphs = page.Lay("Größe").Glyphs;
+        REQUIRE(glyphs.size() == 6);
+        CHECK(glyphs[2].Glyph == page.Letters->GetOwnGlyph(U'ö'));
+        CHECK(glyphs[3].Glyph == page.Letters->GetOwnGlyph(U'.'));
+
+        page.Params.Overflow = TextOverflow::Shrink;
+        page.Params.MaxWidth = word * 0.5f;
+        TextLayout shrunk = page.Lay("Größe");
+        CHECK(shrunk.LetterSize == doctest::Approx(0.5f).epsilon(0.001));
+        CHECK(shrunk.Glyphs.size() == 5);
+    }
+
+    TEST_CASE("Dots never part a letter from its accent") {
+        PageWithLetters page(TextOverflow::Dots, 1);
+        const Glyph* accent = page.Letters->GetGlyphOrBox(U'\u0301');
+
+        for (float width = 0.5f; width < 4.0f; width += 0.01f) {
+            page.Params.MaxWidth = width;
+            std::vector<PlacedGlyph> glyphs = page.Lay("caffe\u0301 e\u0301 caffe\u0301").Glyphs;
+            for (size_t i = 0; i < glyphs.size(); i++) {
+                bool isLetterWithAccent = glyphs[i].Glyph == page.Letters->GetOwnGlyph('e');
+                bool isFollowedByAccent = i + 1 < glyphs.size() && glyphs[i + 1].Glyph == accent;
+                CHECK(isLetterWithAccent == isFollowedByAccent);
+            }
+        }
     }
 
     TEST_CASE("A text that is asked again with the size it got keeps its lines") {

@@ -128,6 +128,21 @@ TEST_SUITE("Prompts in text") {
         CHECK(log.Errors[1].find("{Key.E}") != std::string::npos);
     }
 
+    TEST_CASE("The name of an action without inputs may have letters of any language") {
+        Sign sign;
+        Ref<ActionSet> doors = CreateRef<ActionSet>();
+        doors->Add({ "Öffnen" });
+        Actions::Push(doors);
+        Actions::Update(0.0f);
+
+        ErrorLog log;
+        std::vector<PlacedGlyph> glyphs = LayoutText("{Öffnen}", *sign.Letters, sign.Params).Glyphs;
+        REQUIRE(glyphs.size() == 6);
+        CHECK(glyphs[0].Glyph == sign.Letters->GetOwnGlyph(U'Ö'));
+        CHECK(glyphs[5].Glyph == sign.Letters->GetOwnGlyph(U'n'));
+        CHECK(log.Errors.empty());
+    }
+
     TEST_CASE("The keys of one action stay on one line") {
         Sign sign;
         sign.Params.MaxWidth = 4.5f;
