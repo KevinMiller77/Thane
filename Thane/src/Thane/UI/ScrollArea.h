@@ -10,8 +10,9 @@ namespace Thane {
     class ScrollArea : public Panel {
     public:
         bool ShowsBar = true;
+        float WheelStep = 60.0f;
 
-        Fields( ShowsBar );
+        Fields( ShowsBar, WheelStep );
 
     THANE_INTERNAL:
         struct SeenPart {
@@ -20,6 +21,7 @@ namespace Thane {
         };
 
         bool ScrollBy(const Vec2f& uiPixels);
+        bool ScrollByWheel(const Vec2f& wheel);
         void ScrollToPart(int axis, float start);
         SeenPart GetSeenPart(int axis) const;
 

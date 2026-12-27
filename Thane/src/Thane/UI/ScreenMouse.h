@@ -24,6 +24,7 @@ namespace Thane {
         bool Press(MouseCode button);
         void Release(MouseCode button);
         void CancelPresses();
+        bool TurnWheel(const Vec2f& wheel);
         bool HoldsMouse() const { return !m_Pressed.empty(); }
 
         Widget* GetPointed() const { return m_Pointed; }

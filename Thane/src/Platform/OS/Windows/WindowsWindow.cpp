@@ -199,7 +199,7 @@ namespace Thane{
             }
             case WM_MOUSEHWHEEL: {
                 int scrollDist = GET_WHEEL_DELTA_WPARAM(wParam);
-                MouseScrolledEvent event({((float)scrollDist / (float)WHEEL_DELTA), 0});
+                MouseScrolledEvent event({-((float)scrollDist / (float)WHEEL_DELTA), 0});
                 winRef->data.EventCallback(event);
                 break;
             }

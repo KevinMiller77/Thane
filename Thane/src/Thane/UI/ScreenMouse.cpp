@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "Screen.h"
+#include "ScrollArea.h"
 
 namespace Thane {
     // From the front to the first one that takes the mouse, and then those around that one. True if there is one
@@ -181,6 +182,20 @@ namespace Thane {
             EndDrag(press);
 
         UpdatePointed();
+    }
+
+    // One inside another goes to its end first, and then the outer one moves. At their ends they still take it, or the game behind would zoom
+    bool ScreenMouse::TurnWheel(const Vec2f& wheel) {
+        bool isOverArea = false;
+        for (Widget* widget : m_Under) {
+            ScrollArea* area = dynamic_cast<ScrollArea*>(widget);
+            if (area && area->ScrollByWheel(wheel))
+                return true;
+
+            isOverArea |= area != nullptr;
+        }
+
+        return isOverArea || m_IsTaken;
     }
 
     bool ScreenMouse::IsPressed(const Widget& widget) const {

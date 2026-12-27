@@ -135,6 +135,11 @@ namespace Thane {
             screen->GetMouse().Release(button);
     }
 
+    bool ScreenList::TurnWheel(const Vec2f& wheel) {
+        const std::vector<Ref<Screen>> screens = GetFromFront();
+        return std::any_of(screens.begin(), screens.end(), [&](const Ref<Screen>& screen) { return screen->GetMouse().TurnWheel(wheel); });
+    }
+
     void ScreenList::CancelPresses() {
         for (const Ref<Screen>& screen : GetFromFront())
             screen->LetGo();

@@ -259,9 +259,17 @@ namespace Thane {
         if (event.GetEventType() == EventType::MouseButtonReleased)
             one.Screens->ReleaseMouse(static_cast<MouseButtonReleasedEvent&>(event).GetButton());
 
-        const bool isPress = event.GetEventType() == EventType::MouseButtonPressed && !event.IsHandled();
-        if (isPress && one.IsReachable && !Scenes::IsTransitionBlocking() && one.Screens->PressMouse(static_cast<MouseButtonPressedEvent&>(event).GetButton()))
+        if (event.IsHandled() || !one.IsReachable || Scenes::IsTransitionBlocking())
+            return;
+
+        if (event.GetEventType() == EventType::MouseButtonPressed && one.Screens->PressMouse(static_cast<MouseButtonPressedEvent&>(event).GetButton()))
             event.Handle();
+
+        if (event.GetEventType() == EventType::MouseScrolled) {
+            const auto& scroll = static_cast<const MouseScrolledEvent&>(event);
+            if (one.Screens->TurnWheel({ scroll.GetXOffset(), scroll.GetYOffset() }))
+                event.Handle();
+        }
     }
 
     // From the top down, for each state first its screens and then itself. A press is noted before, because a game can open a dialog of the system in it, which gets the release

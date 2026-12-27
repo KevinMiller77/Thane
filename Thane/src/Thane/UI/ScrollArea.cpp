@@ -196,6 +196,14 @@ namespace Thane {
         ScrollBy(wanted);
     }
 
+    // Up and left are plus. A wheel that only turns up and down also moves what only goes sideways
+    bool ScrollArea::ScrollByWheel(const Vec2f& wheel) {
+        const bool isOnlySideways = ScrollsAlong(X) && !ScrollsAlong(Y);
+        const float sideways = isOnlySideways && wheel.X == 0.0f ? wheel.Y : wheel.X;
+
+        return ScrollBy(Vec2f(sideways, wheel.Y) * -WheelStep);
+    }
+
     // True if there was more to see that way, and not only a rest that rounding has left
     bool ScrollArea::ScrollBy(const Vec2f& uiPixels) {
         const Vec2f before = m_Scrolled, view = m_View.GetSize();

@@ -34,6 +34,7 @@ namespace Thane {
         bool MoveMouse(const std::optional<Vec2f>& realPixelsFromTopLeft, bool isCovered, MouseHeldBy heldBy);
         bool PressMouse(MouseCode button);
         void ReleaseMouse(MouseCode button);
+        bool TurnWheel(const Vec2f& wheel);
         void CancelPresses();
         void CancelPressesOf(const NativeScript& script);
         bool HoldsMouse() const;
