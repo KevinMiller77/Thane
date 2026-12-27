@@ -43,6 +43,7 @@ namespace Thane {
     THANE_INTERNAL:
         void Update();
         void LayOut(const Vec2f& sizeInUIPixels);
+        void Draw(float realPixelsPerUIPixel);
 
     protected:
         std::string_view GetEngineTypeName() const override { return GetWidgetTypeName<Screen>(); }

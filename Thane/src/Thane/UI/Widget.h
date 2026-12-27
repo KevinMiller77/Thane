@@ -41,6 +41,7 @@ namespace Thane {
         std::string Style;
         LivePaint Back;
         std::optional<Vec2f> Padding;
+        float Opacity = 1.0f;
 
         Live<bool> IsShown = true;
         Live<bool> IsEnabled = true;
@@ -74,6 +75,7 @@ namespace Thane {
 
         virtual Vec2f GetContentSize(const Vec2f& room) const;
         virtual void PlaceChildren(const AABB2D& box);
+        virtual void OnDraw(const AABB2D& box) {}
 
         virtual Size GetWantedSize(int axis) const { return axis == X ? Width : Height; }
         virtual bool HasRoomToFill(int axis) const { return m_HasGivenSize[axis]; }
@@ -88,6 +90,7 @@ namespace Thane {
 
         const Widget* GetParent() const { return m_Parent; }
         const LookPart& GetLook() const { return m_Look; }
+        static void DrawPaint(const Paint& paint, const AABB2D& box, const std::optional<AABB2D>& shown = std::nullopt);
 
         template<typename T>
         static consteval std::string_view GetWidgetTypeName() {
@@ -156,6 +159,7 @@ namespace Thane {
         void UpdateValues();
         LookPart FindLook(const std::vector<Ref<UIStyle>>& styles, LookPart Look::* state) const;
         void UpdateLook(const std::vector<Ref<UIStyle>>& styles, bool isParentEnabled);
+        void Draw(float parentOpacity, float realPixelsPerUIPixel);
 
         void TellGivenSizes(const Widget& child) const;
         void WarnNoRoomToFill(Widget& child, int axis) const;
@@ -163,6 +167,7 @@ namespace Thane {
         Vec2f GetPadding() const { return Padding ? *Padding : m_Look.Padding.value_or(Vec2f()); }
         Vec2f GetRoomInside(const Vec2f& room) const;
         AABB2D GetBoxInside(const AABB2D& box) const;
+        AABB2D GetDrawnBoxInside(const AABB2D& drawnBox, float realPixelsPerUIPixel) const;
         Vec2f MeasureContent(const Vec2f& room) const;
         Vec2f FindSize(const Vec2f& room) const;
         float FindHeightFor(float width, float room) const;
@@ -185,6 +190,7 @@ namespace Thane {
         mutable std::array<bool, 2> m_HasGivenSize = { true, true };
         std::array<bool, 2> m_HasWarnedAboutFill = { false, false };
         AABB2D m_Box;
+        uint64_t m_PlacedIn = 0;
 
         friend class Screen;
     };

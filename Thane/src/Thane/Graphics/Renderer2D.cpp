@@ -178,6 +178,7 @@ namespace Thane{
 		DropOpenClips();
 		ResetStats();
 		s_2DData.CurrentMaterial = nullptr;
+		s_2DData.Opacity = 1.0f;
 
 		s_2DData.DepthTest = depthTest;
 		s_2DData.viewProj = RendererConfig::ToClipSpace(viewProj);
@@ -213,6 +214,22 @@ namespace Thane{
 		}
 
 		UseCurrentClip();
+	}
+
+	// For all that is drawn until it is set again, or until the next scene begins
+	void Renderer2D::SetOpacity(float opacity)
+	{
+		s_2DData.Opacity = std::clamp(opacity, 0.0f, 1.0f);
+	}
+
+	float Renderer2D::GetOpacity()
+	{
+		return s_2DData.Opacity;
+	}
+
+	static Vec4f Fade(const Vec4f& color)
+	{
+		return { color.X, color.Y, color.Z, color.W * s_2DData.Opacity };
 	}
 
 	// What waits in the batches was drawn before the clip changed, so it goes first.
@@ -268,6 +285,17 @@ namespace Thane{
 		s_2DData.Stats.DrawCalls++;
 
 		s_2DData.LineBatchStart = vertexCount;
+	}
+
+	// Lines are only drawn at the end, over all quads. After this, what comes next lies over them
+	void Renderer2D::DrawWaitingLines()
+	{
+		const size_t vertexCount = s_2DData.LineVertexBufferPtr - s_2DData.LineVertexBufferBase;
+		if (vertexCount == s_2DData.LineBatchStart)
+			return;
+
+		FlushQuads();
+		FlushLines();
 	}
 
 	void Renderer2D::FlushQuads()
@@ -424,7 +452,7 @@ namespace Thane{
             s_2DData.QuadVertexBufferPtr->Translation = position;
             s_2DData.QuadVertexBufferPtr->Scale = scale;
             s_2DData.QuadVertexBufferPtr->Rotation = rotation;
-            s_2DData.QuadVertexBufferPtr->Color = color;
+            s_2DData.QuadVertexBufferPtr->Color = Fade(color);
 			s_2DData.QuadVertexBufferPtr->TexCoord = textureCoords[i];
 			s_2DData.QuadVertexBufferPtr->TexIndex = textureIndex;
 			s_2DData.QuadVertexBufferPtr->TilingFactor = tilingFactor;
@@ -528,7 +556,7 @@ namespace Thane{
             s_2DData.QuadVertexBufferPtr->Translation = position;
             s_2DData.QuadVertexBufferPtr->Rotation = rotation;
             s_2DData.QuadVertexBufferPtr->Scale = scale;
-			s_2DData.QuadVertexBufferPtr->Color = tintColor;
+			s_2DData.QuadVertexBufferPtr->Color = Fade(tintColor);
 			s_2DData.QuadVertexBufferPtr->TexCoord = texCoords[i];
 			s_2DData.QuadVertexBufferPtr->TexIndex = textureIndex;
 			s_2DData.QuadVertexBufferPtr->TilingFactor = tilingFactor;
@@ -554,11 +582,11 @@ namespace Thane{
 		}
 
 		s_2DData.LineVertexBufferPtr->Position = p0;
-		s_2DData.LineVertexBufferPtr->Color = color;
+		s_2DData.LineVertexBufferPtr->Color = Fade(color);
 		s_2DData.LineVertexBufferPtr++;
 
 		s_2DData.LineVertexBufferPtr->Position = p1;
-		s_2DData.LineVertexBufferPtr->Color = color;
+		s_2DData.LineVertexBufferPtr->Color = Fade(color);
 		s_2DData.LineVertexBufferPtr++;
 
 		s_2DData.Stats.LineCount++;

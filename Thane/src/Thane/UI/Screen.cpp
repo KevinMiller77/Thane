@@ -4,6 +4,7 @@
 
 #include <Core/ThaneCommon.h>
 #include <Debugging/Instrumentor.h>
+#include <Graphics/Renderer2D.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 
@@ -40,8 +41,19 @@ namespace Thane {
         THN_PROFILE_FUNCTION();
         UpdateLooks();
 
+        m_PlacedIn++;
         m_Box = AABB2D { Vec2f(), sizeInUIPixels }.GetMoved(Offset);
         PlaceChildren(GetBoxInside(m_Box));
+    }
+
+    // Inside a scene of Renderer2D whose unit is a UI pixel
+    void Screen::Draw(float realPixelsPerUIPixel) {
+        THN_PROFILE_FUNCTION();
+        const bool isLaidOut = m_PlacedIn > 0;
+        if (IsShown.Get() && isLaidOut)
+            Widget::Draw(1.0f, realPixelsPerUIPixel);
+
+        Renderer2D::SetOpacity(1.0f);
     }
 
     // Its own style lies over the one of the game

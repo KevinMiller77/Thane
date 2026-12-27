@@ -5,6 +5,7 @@
 #include <functional>
 #include <Core/VFS.h>
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include "ClipStack.h"
 #include "EditorCamera.h"
 #include "Pipeline.h"
@@ -93,6 +94,7 @@ namespace Thane{
 		LineVertex* LineVertexBufferPtr = nullptr;
 
         bool DepthTest = true;
+		float Opacity = 1.0f;
 		ClipStack Clips;
 
 		Ref<Material> CurrentMaterial;
@@ -117,6 +119,9 @@ namespace Thane{
 		static void PushClip(const AABB2D& area);
 		static void PopClip();
 
+		static void SetOpacity(float opacity);
+		static float GetOpacity();
+
 		//TEMP:
 		static void ReloadShaders();
 
@@ -139,6 +144,10 @@ namespace Thane{
 		// Stats
 		static void ResetStats();
 		static Renderer2DStatistics GetStats();
+
+	THANE_INTERNAL:
+		static void DrawWaitingLines();
+
 	private:
 		static void FlushAndReset();
 		static void ResetQuads();

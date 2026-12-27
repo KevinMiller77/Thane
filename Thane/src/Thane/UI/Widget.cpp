@@ -1,9 +1,11 @@
 #include "Widget.h"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 #include <Core/ThaneCommon.h>
+#include <Graphics/Renderer2D.h>
 #include <Utils/Logging.h>
 
 #include "Screen.h"
@@ -158,6 +160,71 @@ namespace Thane {
             child->UpdateLook(styles, isEnabled);
     }
 
+    // An edge between two real pixels would be blurred. What is thinner than one of them still gets one, or it would be gone in a small window
+    static AABB2D MoveToRealPixels(const AABB2D& box, float realPixelsPerUIPixel) {
+        AABB2D moved;
+        for (int axis : { 0, 1 }) {
+            const float start = std::round(box.Min[axis] * realPixelsPerUIPixel);
+            const float end = std::round(box.Max[axis] * realPixelsPerUIPixel);
+            const float thinnest = box.Max[axis] > box.Min[axis] ? 1.0f : 0.0f;
+
+            moved.Min[axis] = start / realPixelsPerUIPixel;
+            moved.Max[axis] = std::max(end, start + thinnest) / realPixelsPerUIPixel;
+        }
+
+        return moved;
+    }
+
+    // The padding is as many whole real pixels on one side as on the other, or a frame would be uneven
+    AABB2D Widget::GetDrawnBoxInside(const AABB2D& drawnBox, float realPixelsPerUIPixel) const {
+        const Vec2f padding = GetPadding(), size = m_Box.GetSize();
+
+        AABB2D inside;
+        for (int axis : { X, Y }) {
+            const float drawnSize = std::round((drawnBox.Max[axis] - drawnBox.Min[axis]) * realPixelsPerUIPixel);
+            const float drawnPadding = std::max(std::round(padding[axis] * realPixelsPerUIPixel), padding[axis] > 0.0f ? 1.0f : 0.0f);
+            const float thinnest = size[axis] > padding[axis] * 2.0f ? 1.0f : 0.0f;
+
+            const float insideSize = std::max(drawnSize - drawnPadding * 2.0f, thinnest);
+            const float start = drawnBox.Min[axis] + std::floor((drawnSize - insideSize) * 0.5f) / realPixelsPerUIPixel;
+            inside.Min[axis] = start;
+            inside.Max[axis] = start + insideSize / realPixelsPerUIPixel;
+        }
+
+        return inside;
+    }
+
+    void Widget::DrawPaint(const Paint& paint, const AABB2D& box, const std::optional<AABB2D>& shown) {
+        const Vec4f color = paint.Color.value_or(Vec4f(1.0f));
+        if (paint.Sprite.Get()) {
+            Renderer2D::DrawSprite(paint.Sprite.Get(), box, { color, paint.PixelSize.value_or(1.0f), shown });
+            return;
+        }
+
+        const AABB2D area = shown ? box.GetSharedPart(*shown) : box;
+        const Vec2f middle = (area.Min + area.Max) * 0.5f, size = area.GetSize();
+        if (paint.Color && size.X > 0.0f && size.Y > 0.0f)
+            Renderer2D::DrawQuad(middle, { size.X, size.Y, 1.0f }, Vec3f(), color);
+    }
+
+    // Behind first, then the widget itself, then what is in it. OnDraw can add or show others, and those have no place before the next layout
+    void Widget::Draw(float parentOpacity, float realPixelsPerUIPixel) {
+        const float opacity = parentOpacity * std::clamp(Opacity, 0.0f, 1.0f);
+        if (opacity <= 0.0f)
+            return;
+
+        const AABB2D box = MoveToRealPixels(m_Box, realPixelsPerUIPixel);
+        Renderer2D::SetOpacity(opacity);
+        DrawPaint(Back.GetOver(m_Look.Back), box);
+        OnDraw(GetDrawnBoxInside(box, realPixelsPerUIPixel));
+        Renderer2D::DrawWaitingLines();
+
+        for (Widget* child : GetShownChildren()) {
+            if (child->m_PlacedIn == m_PlacedIn && !child->m_IsRemoved)
+                child->Draw(opacity, realPixelsPerUIPixel);
+        }
+    }
+
     std::vector<Widget*> Widget::GetShownChildren() const {
         std::vector<Widget*> shown;
         for (const Scope<Widget>& child : m_Children) {
@@ -258,6 +325,7 @@ namespace Thane {
             WarnNoRoomToFill(child, axis);
         }
 
+        child.m_PlacedIn = m_PlacedIn;
         child.m_Box = box.GetMoved(child.Offset);
         child.PlaceChildren(child.GetBoxInside(child.m_Box));
     }
