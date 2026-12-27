@@ -3,6 +3,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <vector>
 
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
@@ -28,15 +29,26 @@ namespace Thane {
         std::map<std::string, std::string> Notes;
     };
 
+    struct TalkAnswer {
+        Text Words;
+
+        bool CanBePicked = true;
+        Text Reason;
+
+        std::map<std::string, std::string> Notes;
+    };
+
     class Talk {
     public:
         Talk() = default;
 
         bool NextLine() const;
+        bool Pick(int number) const;
         void Stop() const;
 
         bool IsRunning() const;
         TalkLine GetLine() const;
+        std::vector<TalkAnswer> GetAnswers() const;
         std::map<std::string, std::string> GetNotes() const;
 
         bool operator==(const Talk& other) const = default;
@@ -55,6 +67,7 @@ namespace Thane {
     struct DialogueSaid {
         Thane::Talk Talk;
         TalkLine Line;
+        std::vector<TalkAnswer> Answers;
     };
 
     class DialogueSent {

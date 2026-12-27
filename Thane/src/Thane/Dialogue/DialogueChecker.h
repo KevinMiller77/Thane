@@ -34,8 +34,8 @@ namespace Thane {
         template<typename T>
         void KeepRightOnes(std::vector<T>& list, const char* name, const char* leftOut);
         void LeaveOutInside(const std::string& place, std::vector<DialogueStep>& steps);
-        void CheckInside(DialogueStep& step);
-        void CheckInside(DialogueAnswer& answer);
+        bool CheckInside(DialogueStep& step);
+        bool CheckInside(DialogueAnswer& answer);
 
         void CheckNames(const StepOrAnswer& checked);
         void CheckNameIsFree(const StepOrAnswer& checked);

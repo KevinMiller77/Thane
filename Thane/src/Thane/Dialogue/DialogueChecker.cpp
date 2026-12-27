@@ -328,18 +328,21 @@ namespace Thane {
             if (Remembers(checked))
                 CheckNameIsFree(checked);
 
-            CheckInside(checked);
-            kept.push_back(std::move(checked));
+            if (CheckInside(checked))
+                kept.push_back(std::move(checked));
         }
 
         list = std::move(kept);
     }
 
-    void DialogueChecker::CheckInside(DialogueAnswer& answer) {
+    bool DialogueChecker::CheckInside(DialogueAnswer& answer) {
         LeaveOutInside(Str::Then, answer.Then);
+        return true;
     }
 
-    void DialogueChecker::CheckInside(DialogueStep& step) {
+    // False if it had answers and none is left. Then the step is left out too, and each answer has told its own mistake
+    bool DialogueChecker::CheckInside(DialogueStep& step) {
+        const bool hadAnswers = !step.Answers.empty();
         const bool isUnknown = m_Speakers && !step.By.empty() && std::find(m_Speakers->begin(), m_Speakers->end(), step.By) == m_Speakers->end();
         if (isUnknown)
             Report(m_WrongNames, { GetLineOfWord(step, Str::By), step.By + LogStr::NoSpeaker + SuggestClosest(step.By, *m_Speakers) });
@@ -349,6 +352,8 @@ namespace Thane {
         LeaveOutInside(Str::Else, step.Else);
         for (size_t i = 0; i < step.OneOf.size(); i++)
             LeaveOutInside(LogStr::ListNumber + std::to_string(i + 1), step.OneOf[i]);
+
+        return !hadAnswers || !step.Answers.empty();
     }
 
     void DialogueChecker::LeaveOutInside(const std::string& place, std::vector<DialogueStep>& steps) {

@@ -35,12 +35,14 @@ namespace Thane {
 
         void Update();
         bool NextLine();
+        bool Pick(int number);
         void Stop();
         void Forget();
 
         bool IsRunning() const { return !m_HasEnded && IsOwnerThere(); }
         bool HasEnded() const { return m_HasEnded; }
         TalkLine GetLine() const;
+        const std::vector<TalkAnswer>& GetAnswers() const { return m_Answers; }
         const std::map<std::string, std::string>& GetNotes() const { return m_Notes; }
 
         void NoteOwnerGone(const void* owner);
@@ -52,9 +54,13 @@ namespace Thane {
         std::optional<Variables::Value> FindValue(const std::string& name);
         bool IsTrue(const Conditions& conditions);
 
+        const DialogueStep* PeekNextStep();
         const DialogueStep* FindNextStep();
         void RunNext();
         void Say(const DialogueStep& step);
+        bool OfferAnswers(const DialogueStep& step);
+        void OfferAnswersAfterLine();
+        void WaitForGame();
 
         void RunEffects(const StepOrAnswer& effects);
         void Send(const DialogueMessage& message);
@@ -72,6 +78,10 @@ namespace Thane {
 
         std::vector<TalkFrame> m_Frames;
         TalkLine m_Line;
+
+        const DialogueStep* m_AnswersStep = nullptr;
+        std::vector<const DialogueAnswer*> m_OfferedAnswers;
+        std::vector<TalkAnswer> m_Answers;
 
         bool m_HasStarted = false;
         bool m_IsWaiting = false;

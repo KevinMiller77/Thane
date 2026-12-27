@@ -141,9 +141,9 @@ TEST_SUITE("DialogueStep") {
         CheckIsLeftOut("{ Say: Hi, Answers: [{ Say: Ho }] }", "Say can't stand in one step with Answers");
     }
 
-    TEST_CASE("If all answers have mistakes, each one is told and no more") {
+    TEST_CASE("If all answers have mistakes, each one is told and the step is left out") {
         const ReadList read("- Answers: [{ Sya: One }, { Say: Two, JumpTwo: Shop }]\n");
-        CHECK(read.Steps.size() == 1);
+        CHECK(read.Steps.empty());
         CHECK(read.Mistakes.size() == 2);
     }
 

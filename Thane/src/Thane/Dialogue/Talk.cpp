@@ -16,6 +16,11 @@ namespace Thane {
         return m_Running && m_Running->NextLine();
     }
 
+    // One of those that GetAnswers gives, counted from 0
+    bool Talk::Pick(int number) const {
+        return m_Running && m_Running->Pick(number);
+    }
+
     // Listeners can put something else into this handle
     void Talk::Stop() const {
         if (const Ref<RunningTalk> running = m_Running)
@@ -28,6 +33,10 @@ namespace Thane {
 
     TalkLine Talk::GetLine() const {
         return IsRunning() ? m_Running->GetLine() : TalkLine();
+    }
+
+    std::vector<TalkAnswer> Talk::GetAnswers() const {
+        return IsRunning() ? m_Running->GetAnswers() : std::vector<TalkAnswer>();
     }
 
     std::map<std::string, std::string> Talk::GetNotes() const {

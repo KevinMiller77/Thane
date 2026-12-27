@@ -88,25 +88,32 @@ namespace Thane {
         return !words.Set.empty() || !words.Add.empty() || words.Send;
     }
 
-    // Goes into Then or Else on its way. Null at the end of the talk, or if effects come first
+    // Leaves the lists that are over. Null at the end of the talk, or if effects come first
+    const DialogueStep* RunningTalk::PeekNextStep() {
+        while (!m_Frames.empty()) {
+            const TalkFrame& frame = m_Frames.back();
+            if (frame.Next < frame.Steps->size())
+                return &(*frame.Steps)[frame.Next];
+            if (frame.EffectsAfter)
+                return nullptr;
+
+            m_Frames.pop_back();
+        }
+
+        return nullptr;
+    }
+
+    // One whose If is true. Goes into Then or Else on its way
     const DialogueStep* RunningTalk::FindNextStep() {
-        while (IsRunning() && !m_Frames.empty()) {
-            TalkFrame& frame = m_Frames.back();
-            if (frame.Next == frame.Steps->size()) {
-                if (frame.EffectsAfter)
-                    return nullptr;
+        while (const DialogueStep* step = IsRunning() ? PeekNextStep() : nullptr) {
+            m_Frames.back().Next++;
 
-                m_Frames.pop_back();
-                continue;
-            }
-
-            const DialogueStep& step = (*frame.Steps)[frame.Next++];
-            const bool isTrue = IsTrue(step.If);
-            const std::vector<DialogueStep>& inside = isTrue ? step.Then : step.Else;
+            const bool isTrue = IsTrue(step->If);
+            const std::vector<DialogueStep>& inside = isTrue ? step->Then : step->Else;
             if (!inside.empty())
-                m_Frames.push_back({ .Steps = &inside, .EffectsAfter = isTrue && HasEffects(step) ? &step : nullptr });
+                m_Frames.push_back({ .Steps = &inside, .EffectsAfter = isTrue && HasEffects(*step) ? step : nullptr });
             else if (isTrue)
-                return &step;
+                return step;
         }
 
         return nullptr;
@@ -126,6 +133,9 @@ namespace Thane {
             End(false);
         } else if (step->Say) {
             Say(*step);
+        } else if (!step->Answers.empty()) {
+            if (OfferAnswers(*step))
+                WaitForGame();
         } else {
             RunEffects(*step);
         }
@@ -168,14 +178,82 @@ namespace Thane {
         m_Line = { *step.Say, step.By, hasEntity ? speaker->second : Entity(), step.Notes };
         if (HasEffects(step))
             m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = &step });
+        else
+            OfferAnswersAfterLine();
 
-        m_IsWaiting = true;
-        m_HasSaid = true;
-        Events::Send(DialogueSaid { Talk(shared_from_this()), m_Line });
+        if (IsRunning())
+            WaitForGame();
     }
 
+    void RunningTalk::WaitForGame() {
+        m_IsWaiting = true;
+        m_HasSaid = true;
+        Events::Send(DialogueSaid { Talk(shared_from_this()), m_Line, m_Answers });
+    }
+
+    // False if none can be picked. Then it goes on as if the step wasn't there, or a list of questions would never end
+    bool RunningTalk::OfferAnswers(const DialogueStep& step) {
+        m_AnswersStep = &step;
+        m_OfferedAnswers.clear();
+        m_Answers.clear();
+        for (const DialogueAnswer& answer : step.Answers) {
+            const bool canBePicked = IsTrue(answer.If);
+            if (!IsRunning())
+                break;
+            if (!canBePicked && !answer.Reason)
+                continue;
+
+            m_OfferedAnswers.push_back(&answer);
+            m_Answers.push_back({ answer.Say, canBePicked, canBePicked ? Text() : *answer.Reason, answer.Notes });
+        }
+
+        const bool canPickOne = IsRunning() && std::any_of(m_Answers.begin(), m_Answers.end(), [](const TalkAnswer& answer) { return answer.CanBePicked; });
+        if (!canPickOne)
+            m_Answers.clear();
+
+        return canPickOne;
+    }
+
+    // Those right after a line come together with it. No other step is looked at, because its If may only be asked when it is its turn
+    void RunningTalk::OfferAnswersAfterLine() {
+        while (const DialogueStep* next = IsRunning() ? PeekNextStep() : nullptr) {
+            if (next->Answers.empty())
+                return;
+
+            m_Frames.back().Next++;
+            if (IsTrue(next->If) && OfferAnswers(*next))
+                return;
+        }
+    }
+
+    // While answers wait it does nothing, so one button can go on and pick
     bool RunningTalk::NextLine() {
-        return IsRunning() && std::exchange(m_IsWaiting, false);
+        return IsRunning() && m_Answers.empty() && std::exchange(m_IsWaiting, false);
+    }
+
+    // The last one that is added runs first: its effects, its steps, and then the effects of the step with the answers
+    bool RunningTalk::Pick(int number) {
+        if (!IsRunning() || !m_IsWaiting)
+            return false;
+
+        const bool isThere = number >= 0 && number < (int)m_Answers.size();
+        if (!isThere || !m_Answers[number].CanBePicked) {
+            LOG_ERR("[Dialogue] %s: the answer %d %s\n", m_Name.c_str(), number, isThere ? "can't be picked, because its If is false" : "isn't there. They are counted from 0");
+            return false;
+        }
+
+        const DialogueAnswer& answer = *m_OfferedAnswers[number];
+        if (HasEffects(*m_AnswersStep))
+            m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = m_AnswersStep });
+        if (!answer.Then.empty())
+            m_Frames.push_back({ .Steps = &answer.Then });
+        if (HasEffects(answer))
+            m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = &answer });
+
+        m_Answers.clear();
+        m_IsWaiting = false;
+
+        return true;
     }
 
     void RunningTalk::Stop() {

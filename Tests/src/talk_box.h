@@ -16,6 +16,8 @@ struct TalkBox {
     Thane::Listener OnSaid = Thane::Events::Listen<Thane::DialogueSaid>([this](const Thane::DialogueSaid& said) {
         Last = said.Talk;
         Heard += (said.Line.Speaker.empty() ? "" : said.Line.Speaker + ":") + said.Line.Words.Get() + " ";
+        for (const Thane::TalkAnswer& answer : said.Answers)
+            Heard += (answer.CanBePicked ? "?" : "-") + answer.Words.Get() + answer.Reason.Get() + " ";
     });
 
     Thane::Listener OnEnded = Thane::Events::Listen<Thane::DialogueEnded>([this](const Thane::DialogueEnded& ended) { Heard += ended.WasStopped ? "stopped " : "end "; });
