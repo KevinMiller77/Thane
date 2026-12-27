@@ -126,6 +126,8 @@ TEST_SUITE("Conditions") {
             { "!{ PitStop: true }", "a ! in front" }, { "! { PitStop: true }", "a ! in front" }, { "!Not { PitStop: true }", "a ! in front" }, { "! {}", "a ! in front" }, { "![{ PitStop: true }]", "a ! in front" },
             { "[!{ PitStop: true }]", "a ! in front" }, { "[{ Gold: 3 }, ! { PitStop: true }]", "a ! in front" }, { "[!Not { PitStop: true }]", "a ! in front" }, { "Place: ![1, 2]", "Place needs quotes" },
             { "Job: \"!= Team #1\"", "Job has a # in it" }, { "Job: = Open", "Job begins with no known sign" }, { "Job: \"=> Open\"", "Job begins with no known sign" }, { "Job: \"! Open\"", "Job begins with no known sign" },
+            { "{ !Not PitStop: true }", "a ! in front" }, { "!Not PitStop: true", "a ! in front" }, { "[{ !Not PitStop: true }]", "a ! in front" },
+            { "Job: '!= \"Big\" Joe'", "Job has more after the closing quote" }, { "Job: '!= \"Team\" #1'", "Job has more after" }, { "Job: '!= \"Big\", \"Joe\"'", "Job has more after" }, { "Job: \"== 'Big' Joe\"", "Job has more after" },
             { "Gold: \"= 3\"", "Gold begins with no known sign" }, { "Gold: \">= = 3\"", "Gold begins with no known sign" }, { "Gold: \"== [1\"", "" }, { "[a]: 3", "the name of a variable is a word" }, { "{ Gold: \"> 1\", Gold: \"< 9\" }", "Gold is there twice" }
         };
 

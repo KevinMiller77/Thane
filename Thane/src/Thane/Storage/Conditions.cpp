@@ -23,6 +23,7 @@ namespace Thane {
     LogStr( NoTag,       "a ! in front of a whole condition isn't known. Not equal stands in front of the value, such as { PitStop: \"!= true\" }" );
     LogStr( NoSign,      " begins with no known sign, such as >= or !=. A text that begins like that is written '== \"=a\"'" );
     LogStr( CutOff,      " has a # in it, and what follows would be cut off. Put quotes around the text after the sign, such as '!= \"Team #1\"'" );
+    LogStr( AfterQuotes, " has more after the closing quote. Put quotes around all of the text after the sign, such as '!= \"Big Joe\"'" );
     LogStr( NoQuotes,    " needs quotes around a value that begins with !, such as \"!= 20\"" );
     LogStr( Unknown,     " isn't a known variable" );
     LogStr( Is,          " is " );
@@ -106,10 +107,25 @@ namespace Thane {
         return text.starts_with('=') || text.starts_with('!') || FindSignAtStart(text);
     }
 
+    // In a list, because alone YAML reads only the first value and drops the rest without an error
+    static bool IsOneValue(const std::string& text) {
+        try {
+            return YAML::Load("[" + text + "]").size() == 1;
+        } catch (const YAML::Exception&) {
+            return false;
+        }
+    }
+
     // The quotes around all of it don't protect what follows the sign
     static void CheckAfterSign(const std::string& name, const std::string& text, const YAML::Node& where) {
         const size_t start = text.find_first_not_of(s_SpaceAfterSign);
-        if (start == std::string::npos || std::string(s_Quotes).find(text[start]) != std::string::npos)
+        if (start == std::string::npos)
+            return;
+
+        const bool isInQuotes = std::string(s_Quotes).find(text[start]) != std::string::npos;
+        if (isInQuotes && !IsOneValue(text))
+            throw YAML::RepresentationException(where.Mark(), name + LogStr::AfterQuotes);
+        if (isInQuotes)
             return;
 
         if (text[start] == '=')
@@ -142,6 +158,8 @@ namespace Thane {
         condition.Line = GetLineInFile(name);
         if (condition.Name.empty())
             throw YAML::RepresentationException(name.Mark(), LogStr::NoName);
+        if (HasOwnTag(name))
+            throw YAML::RepresentationException(name.Mark(), LogStr::NoTag);
 
         YAML::Node value = saved;
         if (const std::optional<Compare> op = FindSignAtStart(ReadText(saved))) {
