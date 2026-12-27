@@ -441,6 +441,8 @@ TEST_SUITE("Dialogue") {
             { DialogueSteps().Say(hi).If("Gold", Compare::Greater, 10).If("Gold", Compare::Less, 50), "Gold is there twice. In one map each name counts once" },
             { DialogueSteps().Say(hi).If("", 3), "the name of a variable is a word" },
             { DialogueSteps().Say(hi).Name(""), "Name needs a word" },
+            { DialogueSteps().Set("", 1), "Set needs a word" },
+            { DialogueSteps().Add("", 1), "Add needs a word" },
             { DialogueSteps().Send(""), "Send needs a word" },
             { DialogueSteps().JumpTo(""), "JumpTo needs a word" },
             { DialogueSteps().Then(DialogueSteps().Say(hi).Seconds(-1.0f)).If("Gold", 3), "the part Start, step 1 (Then, If), Then, step 1 (Say, Seconds): a step is left out" },

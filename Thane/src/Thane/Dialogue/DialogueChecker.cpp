@@ -79,6 +79,10 @@ namespace Thane {
         return "";
     }
 
+    static bool HasEmptyName(const std::vector<VariableEffect>& effects) {
+        return std::any_of(effects.begin(), effects.end(), [](const VariableEffect& effect) { return effect.Name.empty(); });
+    }
+
     // What a file can't have, because its reader has refused it. Saved like this, it would be left out at the next load
     static std::string FindProblemOfCode(const StepOrAnswer& checked) {
         std::set<std::string> words;
@@ -89,6 +93,8 @@ namespace Thane {
 
         const std::pair<const char*, bool> emptyWords[] = {
             { Str::Name,  FindWord(checked, Str::Name) && checked.Name.empty() },
+            { Str::Set,   HasEmptyName(checked.Set) },
+            { Str::Add,   HasEmptyName(checked.Add) },
             { Str::Send,  checked.Send && checked.Send->Name.empty() },
             { Str::JumpTo,    checked.JumpTo && checked.JumpTo->Part.empty() },
             { Str::Visit, checked.Visit && checked.Visit->Part.empty() },
