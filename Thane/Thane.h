@@ -119,6 +119,7 @@
 #include <UI/Screen.h>
 #include <UI/Size.h>
 #include <UI/Space.h>
+#include <UI/Toggle.h>
 #include <UI/UISettings.h>
 #include <UI/UIStyle.h>
 #include <UI/Widget.h>

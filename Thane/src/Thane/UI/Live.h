@@ -5,6 +5,7 @@
 #include <type_traits>
 #include <utility>
 
+#include <Core/ThaneInternal.h>
 #include <Scene/OwnedFunction.h>
 
 #include "LiveFinder.h"
@@ -55,6 +56,7 @@ namespace Thane {
         }
 
         const T& Get() const { return m_Value; }
+        void Change(const T& value) { m_Value = value; }
 
         void Update() {
             if (!m_Function.CanCallOrWarn())
@@ -67,6 +69,10 @@ namespace Thane {
             if (!wasAssignedMeanwhile)
                 m_Value = std::move(answer);
         }
+
+    THANE_INTERNAL:
+        bool HasFunction() const { return m_Function.m_Given != nullptr; }
+        bool CanChange() const { return !HasFunction() || m_Function; }
 
     private:
         T m_Value {};

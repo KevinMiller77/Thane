@@ -33,3 +33,18 @@ Data:
       TextColor: [1, 1, 1, 1]
       Disabled:
         TextColor: [1, 1, 1, 0.4]
+    Toggle:
+      Padding: [12, 6]
+      Focused:
+        Back:
+          Color: [1, 1, 1, 0.12]
+    ToggleMark:
+      Back:
+        Color: [0, 0, 0, 0.6]
+      Fill:
+        Color: [1, 1, 1, 1]
+      Padding: [6, 6]
+      Size: [18, 18]
+      Disabled:
+        Fill:
+          Color: [1, 1, 1, 0.4]
