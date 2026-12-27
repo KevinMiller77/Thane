@@ -336,7 +336,7 @@ namespace Thane {
         if (highlighted == m_Focused && !m_IsUnseen && m_IsActive)
             return true;
 
-        m_Focused->PlayLookSound(&Look::Focused);
+        m_Focused->PlaySoundOf(&Look::Focused);
         return false;
     }
 
@@ -345,7 +345,7 @@ namespace Thane {
             return;
 
         Remember(*widget);
-        widget->PlayLookSound(&Look::Focused);
+        widget->PlaySoundOf(&Look::Focused);
     }
 
     // The widget is asked first, because a slider changes by it. While the key that led to it is still held it doesn't, or the volume would jump
@@ -402,7 +402,7 @@ namespace Thane {
 
         Widget& widget = *m_Focused;
         const bool isUsable = widget.IsUsable();
-        widget.PlayLookSound(isUsable ? &Look::Pressed : &Look::Disabled);
+        widget.PlaySoundOf(isUsable ? &Look::Pressed : &Look::Disabled);
         if (!isUsable)
             return;
 

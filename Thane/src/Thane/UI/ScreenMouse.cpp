@@ -102,7 +102,7 @@ namespace Thane {
 
         focus.Remember(*outermost);
         if (s_HasMoved && !wasHighlighted)
-            outermost->PlayLookSound(&Look::Focused);
+            outermost->PlaySoundOf(&Look::Focused);
     }
 
     // A press that no widget holds, such as one on a button that is off, leaves hovered what was, but nothing new lights up
@@ -142,7 +142,7 @@ namespace Thane {
         Widget& widget = **found;
         const bool isUsable = widget.IsUsable();
         if (isLeft)
-            widget.PlayLookSound(isUsable ? &Look::Pressed : &Look::Disabled);
+            widget.PlaySoundOf(isUsable ? &Look::Pressed : &Look::Disabled);
         if (!isUsable)
             return true;
 

@@ -206,7 +206,7 @@ namespace Thane {
     }
 
     // Nothing once the widget was removed, for example in its own OnMove
-    void Widget::PlayLookSound(LookPart Look::* state) const {
+    void Widget::PlaySoundOf(LookPart Look::* state) const {
         if (!m_Screen)
             return;
 

@@ -52,7 +52,7 @@ namespace {
         bool OnMove(Side side) override {
             if (GoesOnTurn)
                 Remove();
-            PlayLookSound(&Look::Pressed);
+            PlaySoundOf(&Look::Pressed);
 
             return true;
         }

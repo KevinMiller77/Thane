@@ -24,13 +24,13 @@ namespace Thane {
         class ChoiceButton : public Button {
         public:
             using Button::Button;
-            using Button::PlayLookSound;
+            using Button::PlaySoundOf;
         };
 
         class ChoiceArrow : public ChoiceButton {
         public:
             ChoiceArrow(const std::string& sign, std::function<bool()> canPress, std::function<void()> whenPressed)
-                : ChoiceButton(sign),m_CanPress(std::move(canPress)), m_WhenPressed(std::move(whenPressed)) {}
+                : ChoiceButton(sign), m_CanPress(std::move(canPress)), m_WhenPressed(std::move(whenPressed)) {}
 
         protected:
             void OnPress() override { m_WhenPressed(); }
@@ -61,7 +61,7 @@ namespace Thane {
         class ChoiceTab : public ChoiceButton {
         public:
             ChoiceTab(const Thane::Text& text, std::function<bool()> isChosen, std::function<void()> whenPressed)
-                : ChoiceButton(text),m_IsChosen(std::move(isChosen)), m_WhenPressed(std::move(whenPressed)) {}
+                : ChoiceButton(text), m_IsChosen(std::move(isChosen)), m_WhenPressed(std::move(whenPressed)) {}
 
         protected:
             void OnPress() override { m_WhenPressed(); }
@@ -136,7 +136,7 @@ namespace Thane {
         const std::vector<Widget*> pressed = parts ? parts->GetChildren() : std::vector<Widget*>();
         const size_t place = m_ShowsTabs ? option : option > GetChosen() ? 2 : 0;
         if (place < pressed.size())
-            static_cast<const ChoiceButton*>(pressed[place])->PlayLookSound(&Look::Pressed);
+            static_cast<const ChoiceButton*>(pressed[place])->PlaySoundOf(&Look::Pressed);
     }
 
     void Choice::MakeArrows(Widget& parts) {
