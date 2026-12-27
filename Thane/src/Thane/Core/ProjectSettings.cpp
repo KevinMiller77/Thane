@@ -37,6 +37,8 @@ namespace Thane {
     Str( Input       );
     Str( UI          );
 
+    Str( FallbackFonts );
+
     Str( Tags        );
     Str( Block       );
     Str( Overlap     );
@@ -70,7 +72,7 @@ namespace Thane {
         Str::StartScene,   Str::StartSave,
         Str::PlayerFolder, Str::ActionSets,
         Str::Collision,    Str::Input,
-        Str::UI
+        Str::UI,           Str::FallbackFonts
     };
 
     static const std::pair<const char*, CollisionAnswer> s_AnswerKeys[] = {
@@ -86,6 +88,8 @@ namespace Thane {
     LogStr( UnknownWord,   " isn't known here. Did you mean " );
     LogStr( NotTrueFalse,  " must be true or false" );
     LogStr( NotTwoNumbers, " must be two whole numbers" );
+    LogStr( NotAList,      " must be a list of IDs" );
+    LogStr( EmptyID,       " has an empty ID, which isn't saved" );
     LogStr( PlayersChoice, " is the player's, so the game sets it in code and not in the project" );
     LogStr( Missing,       " is missing" );
     LogStr( NotAProject,   "this isn't a project file" );
@@ -387,6 +391,27 @@ namespace Thane {
         return settings;
     }
 
+    // An empty ID is left out, because the project couldn't be loaded with it.
+    static void SaveIDs(const std::filesystem::path& file, YAML::Node& root, const char* key, const std::vector<GUID>& ids) {
+        for (const GUID& id : ids) {
+            if (id.IsValid())
+                root[key].push_back(id.ToString());
+            else
+                LogError(file, key + std::string(LogStr::EmptyID));
+        }
+    }
+
+    static std::vector<GUID> LoadFallbackFonts(const YAML::Node& saved) {
+        if (!IsMissing(saved) && !saved.IsSequence())
+            throw YAML::RepresentationException(saved.Mark(), std::string(Str::FallbackFonts) + LogStr::NotAList);
+
+        std::vector<GUID> fonts;
+        for (const YAML::Node& font : saved)
+            fonts.push_back(ReadID(font));
+
+        return fonts;
+    }
+
     static void WarnAboutUnknownKeys(const std::filesystem::path& file, const YAML::Node& root) {
         for (const auto& entry : root) {
             std::string key = entry.first.as<std::string>();
@@ -415,8 +440,7 @@ namespace Thane {
         if (!PlayerFolder.empty())
             root[Str::PlayerFolder] = PlayerFolder;
 
-        for (const GUID& set : ActionSets)
-            root[Str::ActionSets].push_back(set.ToString());
+        SaveIDs(file, root, Str::ActionSets, ActionSets);
 
         YAML::Node collision = SaveCollision(Collision);
         if (!collision.IsNull())
@@ -429,6 +453,8 @@ namespace Thane {
         YAML::Node ui = SaveUISettings(UI);
         if (!ui.IsNull())
             root[Str::UI] = ui;
+
+        SaveIDs(file, root, Str::FallbackFonts, FallbackFonts);
 
         YAML::Emitter out;
         out << root;
@@ -478,6 +504,8 @@ namespace Thane {
 
             if (root[Str::UI])
                 project.UI = LoadUISettings(root[Str::UI]);
+
+            project.FallbackFonts = LoadFallbackFonts(root[Str::FallbackFonts]);
 
             std::error_code error;
             project.Folder = std::filesystem::absolute(file, error).parent_path();

@@ -1,8 +1,10 @@
 #pragma once
 
 #include <Core/Ref.h>
+#include <Core/ThaneInternal.h>
 #include <Graphics/Texture.h>
 #include <Math/Math.h>
+#include <Utils/GUID.h>
 
 #include <cstdint>
 #include <optional>
@@ -49,6 +51,9 @@ namespace Thane {
 
         float GetLineHeight() const { return m_LineHeight; }
         float GetAscent() const { return m_Ascent; }
+
+    THANE_INTERNAL:
+        static void UseFallbacks(const std::vector<GUID>& fontAssets);
 
     private:
         std::optional<Glyph> ReadGlyph(char32_t letter) const;

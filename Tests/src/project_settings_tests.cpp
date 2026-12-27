@@ -42,9 +42,11 @@ TEST_SUITE("ProjectSettings") {
         camp.StartSave = s_Save;
         camp.PlayerFolder = Str::Camp;
         camp.ActionSets = { Thane::GUID::Generate(), Thane::GUID::Generate() };
+        camp.FallbackFonts = { Thane::GUID::Generate(), Thane::GUID::Generate() };
         REQUIRE(camp.Save(folder / s_File));
 
         ProjectSettings loaded = ProjectSettings::Load(folder / s_File).value();
+        CHECK(loaded.FallbackFonts == camp.FallbackFonts);
         CHECK(loaded.Name == camp.Name);
         CHECK(loaded.Folder == folder.Path());
         CHECK(loaded.AssetFolder == camp.AssetFolder);
@@ -81,6 +83,40 @@ TEST_SUITE("ProjectSettings") {
         CHECK_FALSE(Loads(folder, "Project: 1\nName: [unfinished\n"));
         CHECK_FALSE(Loads(folder, "Project: 99\nName: Camp\nAssetFolder: assets\nRawFolder: raw\n"));
         CHECK_FALSE(Loads(folder, "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\nIcon: tree\n"));
+    }
+
+    TEST_CASE("Fallback fonts are a list of IDs") {
+        TempFolder folder;
+        const std::string start = "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\nFallbackFonts:";
+
+        CHECK(Loads(folder, start + "\n"));
+        CHECK(Loads(folder, start + " []\n"));
+
+        ErrorLog log;
+        CHECK_FALSE(Loads(folder, start + " Han\n"));
+        CHECK_FALSE(Loads(folder, start + " [Han]\n"));
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("FallbackFonts must be a list of IDs (line 5)") != std::string::npos);
+        CHECK(log.Errors[1].find("this isn't an ID (line 5)") != std::string::npos);
+    }
+
+    TEST_CASE("An empty ID in a list isn't saved, so the project can still be loaded") {
+        TempFolder folder;
+        ProjectSettings camp;
+        camp.Name = Str::Camp;
+        camp.RawFolder = s_Raw;
+        camp.ActionSets = { Thane::GUID(), Thane::GUID::Generate() };
+        camp.FallbackFonts = { Thane::GUID::Generate(), Thane::GUID() };
+
+        ErrorLog log;
+        CHECK(camp.Save(folder / s_File));
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("ActionSets") != std::string::npos);
+        CHECK(log.Errors[1].find("FallbackFonts") != std::string::npos);
+
+        ProjectSettings loaded = ProjectSettings::Load(folder / s_File).value();
+        CHECK(loaded.ActionSets == std::vector { camp.ActionSets[1] });
+        CHECK(loaded.FallbackFonts == std::vector { camp.FallbackFonts[0] });
     }
 
     TEST_CASE("A game uses the project beside it, wherever it was built") {

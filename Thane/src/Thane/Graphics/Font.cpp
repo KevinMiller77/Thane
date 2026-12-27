@@ -1,5 +1,7 @@
 #include "Font.h"
 
+#include <Asset/AssetManager.h>
+#include <Asset/FontAsset.h>
 #include <Core/EngineAssets.h>
 #include <Graphics/DistanceField.h>
 #include <Utils/FileIO.h>
@@ -228,10 +230,42 @@ namespace Thane {
         return known->second ? &*known->second : nullptr;
     }
 
-    // If this font doesn't have the letter, the engine's font is asked. What that doesn't have either is a box.
+    static std::vector<GUID> s_Fallbacks;
+    static std::vector<Ref<FontAsset>> s_LoadedFallbacks;
+
+    void Font::UseFallbacks(const std::vector<GUID>& fontAssets)
+    {
+        s_Fallbacks = fontAssets;
+        s_LoadedFallbacks.clear();
+    }
+
+    // Each one is only loaded once no font before it has a letter, because a font with all Chinese letters is large.
+    static const Glyph* FindInFallbacks(char32_t letter)
+    {
+        bool isBrokenByte = letter > UTF8::LastLetter;
+        if (isBrokenByte)
+            return nullptr;
+
+        for (size_t i = 0; i < s_Fallbacks.size(); i++) {
+            if (i == s_LoadedFallbacks.size())
+                s_LoadedFallbacks.push_back(AssetManager::Load<FontAsset>(s_Fallbacks[i]));
+
+            const Ref<FontAsset>& asset = s_LoadedFallbacks[i];
+            const Glyph* glyph = asset->GetFile().empty() ? nullptr : asset->GetFont()->GetOwnGlyph(letter);
+            if (glyph)
+                return glyph;
+        }
+
+        return nullptr;
+    }
+
+    // If this font doesn't have the letter, the project's fallbacks are asked, then the engine's font. What none of them has is a box.
     const Glyph* Font::GetGlyphOrBox(char32_t letter) const
     {
         if (const Glyph* glyph = GetOwnGlyph(letter))
+            return glyph;
+
+        if (const Glyph* glyph = FindInFallbacks(letter))
             return glyph;
 
         Ref<Font> last = GetDefault();

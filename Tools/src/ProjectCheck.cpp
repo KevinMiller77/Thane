@@ -10,6 +10,7 @@
 #include <Asset/AssetFile.h>
 #include <Asset/AssetManager.h>
 #include <Asset/AssetRegistry.h>
+#include <Asset/FontAsset.h>
 #include <Asset/ShaderAsset.h>
 #include <Asset/Sprite.h>
 #include <Asset/TextureAsset.h>
@@ -56,6 +57,7 @@ namespace Thane {
     LogStr( ProjectScene,   "The project's start scene" );
     LogStr( ProjectSet,     "A set in the project's ActionSets" );
     LogStr( ProjectPrompts, "A set in the project's Prompts" );
+    LogStr( ProjectFont,    "A font in the project's FallbackFonts" );
 
     static constexpr const char* s_ShaderExtensions[] = { ShaderExtensions::Metal, ShaderExtensions::OpenGL };
 
@@ -360,6 +362,14 @@ namespace Thane {
             LOG_ERR("[Check] %s should be a %s, but no %s has the ID %s\n", what, type, type, id.ToString().c_str());
     }
 
+    static void CheckFallbackFont(const GUID& id, const std::filesystem::path& folder, const AssetRegistry& registry) {
+        CheckProjectLink(LogStr::ProjectFont, id, FontAsset::TypeName, registry);
+
+        const AssetEntry* entry = registry.Find(id);
+        if (entry && entry->Header.Type == FontAsset::TypeName)
+            AssetFile::Load<FontAsset>(folder / std::filesystem::u8path(entry->Path));
+    }
+
     static bool HasGamepadInput(const Action& action) {
         return std::any_of(action.Inputs.begin(), action.Inputs.end(), [](const ActionInput& input) {
             return input.Codes.front().Device == InputCode::DeviceKind::Gamepad;
@@ -430,6 +440,9 @@ namespace Thane {
         CheckProjectLink(LogStr::ProjectPrompts, project.Input.KeyboardPrompts, PromptSet::TypeName, registry);
         for (const auto& [kind, set] : project.Input.GamepadPrompts)
             CheckProjectLink(LogStr::ProjectPrompts, set, PromptSet::TypeName, registry);
+
+        for (const GUID& font : project.FallbackFonts)
+            CheckFallbackFont(font, folder, registry);
 
         std::vector<AssetEntry> texturesFirst = registry.GetAll();
         std::stable_partition(texturesFirst.begin(), texturesFirst.end(), [](const AssetEntry& asset) { return asset.Header.Type == TextureAsset::TypeName; });

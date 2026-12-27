@@ -18,6 +18,7 @@
 #include <Debugging/DebugVariables.h>
 #include <Debugging/FrameCapture.h>
 #include <Debugging/Instrumentor.h>
+#include <Graphics/Font.h>
 #include <Graphics/Renderer.h>
 #include <Scene/ComponentTypes.h>
 #include <Scene/Scenes.h>
@@ -127,6 +128,7 @@ namespace Thane {
         CollisionTags::Use(project.Collision);
         InputSettings::Use(project.Input);
         UISettings::Use(project.UI);
+        Font::UseFallbacks(project.FallbackFonts);
 
         AssetManager::Open(project.Folder, project.RawFolder, project.AssetFolder);
 #ifndef THN_DEBUG
@@ -146,6 +148,7 @@ namespace Thane {
         CloseGame();
         imGuiLayer = nullptr;
         Actions::Reset();
+        Font::UseFallbacks({});
 
         Audio::Shutdown();
         Renderer::Shutdown();

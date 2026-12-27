@@ -38,6 +38,8 @@ namespace Thane {
         InputSettings Input;
         UISettings UI;
 
+        std::vector<GUID> FallbackFonts;
+
         bool Save(const std::filesystem::path& file) const;
         static std::optional<ProjectSettings> Load(const std::filesystem::path& file, std::string* problem = nullptr);
         static ProjectSettings LoadOrExit(const std::string& builtInProjectPath);

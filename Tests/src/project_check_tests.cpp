@@ -5,7 +5,9 @@
 #include <Asset/AssetFile.h>
 #include <Asset/AssetTypes.h>
 #include <Asset/BinaryAssetFile.h>
+#include <Asset/FontAsset.h>
 #include <Asset/TextureAsset.h>
+#include <Core/EngineAssets.h>
 #include <ProjectCheck.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
@@ -188,6 +190,24 @@ TEST_SUITE("ProjectCheck") {
 
         camp.AddWind("  Textures:\n    u_Leaf: ~\n");
         CHECK(camp.Check() == 2);
+    }
+
+    TEST_CASE("A fallback font has to be a font of the project, with a file that can be read") {
+        Camp camp;
+        FontAsset han;
+        REQUIRE(han.Import(std::filesystem::u8path(EngineAssets::Path("fonts/Roboto-Medium.ttf"))));
+        camp.Settings.FallbackFonts = { han.GetID() };
+        CHECK(camp.Check() == 1);
+
+        REQUIRE(AssetFile::Save(han, camp.Folder / "assets/Han.thebble"));
+        CHECK(camp.Check() == 0);
+
+        han.SetFile({ 'n', 'o', ' ', 'f', 'o', 'n', 't' });
+        REQUIRE(AssetFile::Save(han, camp.Folder / "assets/Han.thebble"));
+        CHECK(camp.Check() == 1);
+
+        camp.Add("Han.thebble", "ActionSet", han.GetID().ToString(), "  Actions: []\n");
+        CHECK(camp.Check() == 1);
     }
 
     TEST_CASE("Action sets have to exist, know their inputs and agree on the kind of an action") {

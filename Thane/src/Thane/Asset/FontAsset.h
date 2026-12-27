@@ -10,6 +10,8 @@ namespace Thane {
         static constexpr const char* TypeName = "Font";
         const char* GetTypeName() const override { return TypeName; }
 
+        bool DeserializeChunks(std::vector<BinaryAssetChunk> chunks, uint32_t version) override;
+
         const Ref<Font>& GetFont();
 
     protected:
