@@ -908,7 +908,7 @@ namespace Thane {
 
 		m_EntityMoves->BeginStep(dt);
 		m_Physics->Step(dt);
-		m_EntityMoves->EndStep();
+		m_EntityMoves->EndStep(dt);
 	}
 
 	// Scripts can add entities at any point here, so new scripts are started before each part that needs them
@@ -1029,7 +1029,10 @@ namespace Thane {
 			CameraComponent& camera = cameras.get<CameraComponent>(entity);
 			FitToViewport(camera);
 
-			if (auto* follow = m_Registry.try_get<CameraFollowComponent2D>(entity))
+			auto* follow = m_Registry.try_get<CameraFollowComponent2D>(entity);
+			if (follow && m_EntityMoves->IsMoving({ entity, this }))
+				follow->Wait();
+			else if (follow)
 				follow->MoveCamera({ entity, this }, camera.Camera.GetViewSize(), ts);
 
 			camera.Shake.Update(ts);

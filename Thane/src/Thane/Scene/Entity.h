@@ -102,6 +102,7 @@ namespace Thane{
 
 	THANE_INTERNAL:
 		void SetWorldTranslation(const Vec3f& place) const;
+		void SetWorldRotation(const Vec3f& rotation) const;
 
 	private:
 		UsedNames& GetSiblingNames() const;

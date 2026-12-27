@@ -1,7 +1,6 @@
 #pragma once
 
 #include "EntityMove.h"
-#include "MoveOptions.h"
 
 namespace Thane {
     class StraightMove : public EntityMove {
@@ -15,6 +14,7 @@ namespace Thane {
 
     protected:
         const char* GetName() const override { return MotionCalls::MoveTo; }
+        Vec3f GetDirection() const override;
         void NoteStep(const Vec3f& place) override;
         void RunToEnd() override;
 

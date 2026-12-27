@@ -5,16 +5,16 @@
 namespace Thane {
     // An entity has one move. The old one ends without OnDone
     void EntityMoves::Add(const Ref<EntityMove>& move) {
-        for (const Ref<EntityMove>& other : m_Moves) {
-            if (other->GetEntity() == move->GetEntity())
-                other->Stop();
-        }
+        Ref<EntityMove>& ofEntity = m_ByEntity[move->GetEntity().GetID()];
+        if (ofEntity)
+            ofEntity->Stop();
 
-        RemoveEnded();
+        ofEntity = move;
         m_Moves.push_back(move);
     }
 
     void EntityMoves::StopAll() {
+        m_ByEntity.clear();
         for (const Ref<EntityMove>& move : std::exchange(m_Moves, {})) {
             move->Stop();
             move->LetGoOfFunctions();
@@ -33,6 +33,10 @@ namespace Thane {
         });
 
         for (const Ref<EntityMove>& move : ended) {
+            const auto ofEntity = m_ByEntity.find(move->GetEntity().GetID());
+            if (ofEntity != m_ByEntity.end() && ofEntity->second == move)
+                m_ByEntity.erase(ofEntity);
+
             move->Stop();
             move->LetGoOfFunctions();
         }
@@ -46,10 +50,21 @@ namespace Thane {
     }
 
     // The functions of one can stop another one or remove its entity
-    void EntityMoves::EndStep() {
+    void EntityMoves::EndStep(float dt) {
         for (const Ref<EntityMove>& move : std::vector<Ref<EntityMove>>(m_Moves)) {
             if (move->IsRunning() && move->GetEntity().IsValid())
-                move->EndStep();
+                move->EndStep(dt);
         }
+    }
+
+    // Also when its parent is, because then it is taken along
+    bool EntityMoves::IsMoving(const Entity& entity) const {
+        for (Entity moved = entity; moved; moved = moved.GetParent()) {
+            const auto ofEntity = m_ByEntity.find(moved.GetID());
+            if (ofEntity != m_ByEntity.end() && ofEntity->second->IsRunning())
+                return true;
+        }
+
+        return false;
     }
 }

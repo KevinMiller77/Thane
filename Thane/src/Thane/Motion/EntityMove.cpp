@@ -1,5 +1,6 @@
 #include "EntityMove.h"
 
+#include <cmath>
 #include <utility>
 
 #include <Physics/PhysicsWorld2D.h>
@@ -8,8 +9,11 @@
 #include <Utils/Logging.h>
 
 namespace Thane {
-    EntityMove::EntityMove(const Entity& entity, const std::function<void()>& onDone, const Ref<ScriptOwner>& owner)
-        : ListedTask(false, owner), m_Entity(entity), m_OnDone(onDone) {}
+    static constexpr float s_BlockedPart = 0.1f;
+
+    EntityMove::EntityMove(const Entity& entity, const MoveBasics& basics, const Ref<ScriptOwner>& owner)
+        : ListedTask(false, owner), m_Entity(entity), m_TurnsAlong(basics.TurnsAlong), m_TurnOffset(basics.TurnOffset),
+          m_OnDone(basics.OnDone), m_OnBlocked(basics.OnBlocked), m_BlockedAfter(basics.BlockedAfter) {}
 
     bool EntityMove::CanStart() const {
         if (!m_Entity.IsValid())
@@ -39,28 +43,70 @@ namespace Thane {
     }
 
     void EntityMove::BeginStep(float dt) {
-        const Vec3f place = GetPlace();
-        GoTo(place + GetWay(place, FindNextPlace(place, dt)), dt);
+        m_From = GetPlace();
+        m_To = m_From + GetWay(m_From, FindNextPlace(m_From, dt));
+
+        GoTo(m_To, dt);
+        if (m_TurnsAlong)
+            TurnAlong();
     }
 
     // With a mover the physics takes it there, and may stop it on the way
     void EntityMove::GoTo(const Vec3f& place, float dt) {
         if (m_Entity.HasComponent<MoverComponent2D>()) {
-            const Vec3f velocity = (place - GetPlace()) * Vec3f(1.0f / dt);
-            m_GivenVelocity = Vec2f(velocity.X, velocity.Y);
-            m_Entity.GetComponent<MoverComponent2D>().Velocity = *m_GivenVelocity;
+            const Vec3f velocity = (place - m_From) * Vec3f(1.0f / dt);
+            GiveVelocity({ velocity.X, velocity.Y });
             return;
         }
 
+        m_GivenVelocity.reset();
         const Vec3f from = m_Entity.GetComponent<TransformComponent>().Translation;
         m_Entity.SetWorldTranslation(place);
         m_Entity.GetScene()->GetPhysics().NoteMove(m_Entity, from);
     }
 
-    void EntityMove::EndStep() {
+    void EntityMove::GiveVelocity(const Vec2f& given) {
+        Vec2f& velocity = m_Entity.GetComponent<MoverComponent2D>().Velocity;
+        if (m_GivenVelocity && velocity != *m_GivenVelocity && !std::exchange(m_HasWarnedAboutVelocity, true))
+            LOG_WRN("[Motion] A script sets the Velocity of %s while %s moves it, so it is overwritten. Stop it first\n", m_Entity.GetName().c_str(), GetName());
+
+        velocity = given;
+        m_GivenVelocity = given;
+    }
+
+    // It looks where it goes. Without a way it keeps looking where it did
+    void EntityMove::TurnAlong() {
+        const Vec3f direction = GetDirection();
+        const float flat = std::hypot(direction.X, direction.Z);
+        if (Vec3f::Magnitude(direction) == 0.0f)
+            return;
+
+        Vec3f rotation = { std::atan2(direction.Y, flat), std::atan2(-direction.X, -direction.Z) + m_TurnOffset, 0.0f };
+        if (IsIn2D())
+            rotation = { 0.0f, 0.0f, std::atan2(direction.Y, direction.X) + m_TurnOffset };
+
+        m_Entity.SetWorldRotation(rotation);
+    }
+
+    // A wall that it slides along can bring it further, so what counts is whether it gets nearer to where it should be
+    void EntityMove::ReportWhenBlocked(const Vec3f& place, float dt) {
+        const Vec3f wanted = m_To - m_From;
+        const bool isBlocked = Vec3f::Dot(place - m_From, wanted) < Vec3f::Dot(wanted, wanted) * s_BlockedPart;
+        m_SecondsBlocked = isBlocked ? m_SecondsBlocked + dt : 0.0f;
+        m_HasReportedBlocked = m_HasReportedBlocked && isBlocked;
+
+        const bool isLongEnough = m_SecondsBlocked + dt * 0.5f >= m_BlockedAfter;
+        if (isBlocked && isLongEnough && !std::exchange(m_HasReportedBlocked, true))
+            m_OnBlocked();
+    }
+
+    void EntityMove::EndStep(float dt) {
         const Vec3f place = GetPlace();
-        NoteStep(place);
-        if (!IsThere(place))
+        ReportWhenBlocked(place, dt);
+        if (IsRunning() && m_Entity.IsValid())
+            NoteStep(place);
+
+        if (!IsRunning() || !m_Entity.IsValid() || !IsThere(place))
             return;
 
         m_HasArrived = true;
@@ -99,5 +145,6 @@ namespace Thane {
 
     void EntityMove::LetGoOfFunctions() {
         m_OnDone = OwnedFunction<void()>();
+        m_OnBlocked = OwnedFunction<void()>();
     }
 }

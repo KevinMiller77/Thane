@@ -61,9 +61,7 @@ namespace Thane {
         Vec2f target(drawn.X, drawn.Y), position(translation.X, translation.Y);
 
         bool jumps = m_IsJumping || HasTeleported(target, viewSize);
-        m_IsJumping = false;
-        m_LastTarget = Target;
-        m_LastTargetPosition = target;
+        RememberTarget(target);
 
         std::optional<AABB2D> bounds = FindBounds(camera);
         Vec2f goal = target;
@@ -76,6 +74,21 @@ namespace Thane {
 
         translation.X = position.X;
         translation.Y = position.Y;
+    }
+
+    // While something else moves the camera. What the target does meanwhile is no jump, so it goes on softly after it
+    void CameraFollowComponent2D::Wait() {
+        if (!Target.IsValid())
+            return;
+
+        const Vec3f drawn = Target.GetDrawnTransform().Translation;
+        RememberTarget({ drawn.X, drawn.Y });
+    }
+
+    void CameraFollowComponent2D::RememberTarget(const Vec2f& position) {
+        m_IsJumping = false;
+        m_LastTarget = Target;
+        m_LastTargetPosition = position;
     }
 
     bool CameraFollowComponent2D::HasTeleported(const Vec2f& target, const Vec2f& viewSize) const {

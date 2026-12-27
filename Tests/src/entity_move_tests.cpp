@@ -1,13 +1,28 @@
 #include <doctest/doctest.h>
 
+#include <cmath>
 #include <limits>
 
 #include <Thane.h>
 
 #include "error_log.h"
+#include "warning_log.h"
 #include "yard.h"
 
 using namespace Thane;
+
+namespace {
+    class Monster : public NativeScript {
+    public:
+        bool WaitsForDone = true;
+
+    protected:
+        void OnDestroy() override {
+            const std::function<void()> cry = [this] { WaitsForDone = !WaitsForDone; };
+            GetScene()->MoveTo(GetScene()->FindEntity("Corpse"), { 9.0f, 0.0f, 0.0f }, { .Speed = 1.0f, .OnDone = WaitsForDone ? cry : nullptr, .OnBlocked = WaitsForDone ? nullptr : cry });
+        }
+    };
+}
 
 TEST_SUITE("Moves") {
     TEST_CASE("MoveTo goes straight there at its speed, and OnDone comes in the step that arrives") {
@@ -197,5 +212,143 @@ TEST_SUITE("Moves") {
         CHECK(errors.Errors.size() == 6);
         yard.Run(1);
         CHECK(GetPlace(piece) == Vec3f());
+    }
+
+    TEST_CASE("TurnsAlong looks where it goes, with an offset, also for a child, and keeps it when it is there") {
+        Yard yard;
+        Entity parent = yard.Add({ 0.0f, 0.0f, 0.0f }), child = yard.Add({ 0.0f, 0.0f, 0.0f }), arrow = yard.Add({ 0.0f, 0.0f, 0.0f });
+        child.SetParent(parent);
+        parent.GetComponent<TransformComponent>().Rotation.Z = MATH_PI * 0.25f;
+        for (Entity entity : { child, arrow })
+            yard.Area->MoveTo(entity, { 0.0f, 1.0f, 0.0f }, { .Speed = 2.0f, .TurnsAlong = true, .TurnOffset = -MATH_PI * 0.25f });
+
+        yard.Run(8);
+        CHECK(arrow.GetComponent<TransformComponent>().Rotation.Z == doctest::Approx(MATH_PI * 0.25f));
+        CHECK(child.GetWorldTransform().Rotation.Z == doctest::Approx(MATH_PI * 0.25f));
+        CHECK(std::abs(child.GetComponent<TransformComponent>().Rotation.Z) < 0.0001f);
+    }
+
+    TEST_CASE("To the place where it stands already it doesn't turn, whatever a rounding or a wall has left") {
+        Yard yard;
+        Entity arrow = yard.Add({ 1.0f, 1.0f, 0.0f });
+        yard.Area->MoveTo(arrow, { 0.995f, 1.0f, 0.0f }, { .Speed = 2.0f, .TurnsAlong = true, .OnDone = yard.CountDone() });
+        yard.Run(1);
+        CHECK(yard.Done == 1);
+        CHECK(arrow.GetComponent<TransformComponent>().Rotation.Z == 0.0f);
+    }
+
+    TEST_CASE("A function that can't be called any more is an error, and nothing moves") {
+        for (bool isDone : { true, false }) {
+            Yard yard;
+            Entity corpse = yard.Add({}, "Corpse"), monster = yard.Add({});
+            monster.AddComponent<NativeScriptComponent>().Bind<Monster>();
+            yard.Run(1);
+            monster.GetScript<Monster>()->WaitsForDone = isDone;
+            ErrorLog errors;
+            yard.Area->RemoveEntity(monster);
+            yard.Run(1);
+            CHECK(GetPlace(corpse) == Vec3f());
+            REQUIRE(errors.Errors.size() == 1);
+            CHECK(errors.Errors[0].find(isDone ? "OnDone of MoveTo" : "OnBlocked of MoveTo") != std::string::npos);
+        }
+    }
+
+    TEST_CASE("In 3D it looks there with its front") {
+        Yard yard;
+        Entity ship = yard.Add({ 0.0f, 0.0f, 0.0f });
+        ship.AddComponent<MeshComponent>();
+        for (const Vec3f& goal : { Vec3f(3.0f, 0.0f, 0.0f), Vec3f(3.0f, 4.0f, 5.0f), Vec3f(-2.0f, -1.0f, -4.0f) }) {
+            const Vec3f way = goal - GetPlace(ship);
+            yard.Area->MoveTo(ship, goal, { .Speed = 100.0f, .TurnsAlong = true });
+            yard.Run(1);
+            CHECK(IsNear(Quat(ship.GetComponent<TransformComponent>().Rotation).GetForwardVec(), Vec3f::Normalize(way)));
+        }
+    }
+
+    TEST_CASE("Blocked, OnBlocked comes once, and it goes on as soon as the way is free. A second time it comes again") {
+        Yard yard;
+        Entity walker = yard.AddMover({ 0.0f, 0.0f, 0.0f }), wall = yard.AddWall({ 2.0f, 0.0f, 0.0f }, { 1.0f, 8.0f });
+        int blocked = 0;
+        yard.Area->MoveTo(walker, { 8.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnDone = yard.CountDone(), .OnBlocked = [&] { blocked++; }, .BlockedAfter = 0.5f });
+        yard.Run(5);
+        CHECK(blocked == 0);
+        yard.Run(1);
+        CHECK(blocked == 1);
+        yard.Run(20);
+        CHECK(blocked == 1);
+
+        wall.GetComponent<TransformComponent>().Translation.X = 5.0f;
+        yard.Run(20);
+        CHECK(blocked == 2);
+        yard.Area->RemoveEntity(wall);
+        yard.Run(20);
+        CHECK(yard.Done == 1);
+        CHECK(blocked == 2);
+    }
+
+    TEST_CASE("OnBlocked can stop it, and then it stands still") {
+        Yard yard;
+        Entity walker = yard.AddMover({ 0.0f, 0.0f, 0.0f });
+        yard.AddWall({ 2.0f, 0.0f, 0.0f }, { 1.0f, 8.0f });
+        TimeHandle move;
+        move = yard.Area->MoveTo(walker, { 8.0f, 0.0f, 0.0f }, { .Speed = 4.0f, .OnBlocked = [&] { move.Stop(); } });
+        yard.Run(20);
+        CHECK_FALSE(move.IsRunning());
+        CHECK(GetVelocity(walker) == Vec2f());
+    }
+
+    TEST_CASE("A Velocity that a script sets meanwhile is overwritten, with one warning") {
+        Yard yard;
+        Entity walker = yard.AddMover({ 0.0f, 0.0f, 0.0f });
+        walker.GetComponent<MoverComponent2D>().Velocity = { 0.0f, 7.0f };
+        yard.Area->MoveTo(walker, { 8.0f, 0.0f, 0.0f }, { .Speed = 4.0f });
+        WarningLog warnings;
+        yard.Run(2);
+        CHECK(warnings.Warnings.empty());
+
+        for (int i = 0; i < 3; i++) {
+            walker.GetComponent<MoverComponent2D>().Velocity = { 0.0f, 7.0f };
+            yard.Run(1);
+        }
+        CHECK(IsNear(GetPlace(walker), { 2.5f, 0.0f, 0.0f }));
+        REQUIRE(warnings.Warnings.size() == 1);
+        CHECK(warnings.Warnings[0].find("Velocity of Walker while MoveTo moves it") != std::string::npos);
+    }
+
+    TEST_CASE("A mover can go and come back on the way, without a warning") {
+        Yard yard;
+        Entity walker = yard.AddMover({ 0.0f, 0.0f, 0.0f });
+        yard.Area->MoveTo(walker, { 8.0f, 0.0f, 0.0f }, { .Speed = 4.0f });
+        WarningLog warnings;
+        yard.Run(2);
+        walker.RemoveComponent<MoverComponent2D>();
+        yard.Run(2);
+        CHECK(IsNear(GetPlace(walker), { 2.0f, 0.0f, 0.0f }));
+        walker.AddComponent<MoverComponent2D>();
+        yard.Run(2);
+        CHECK(IsNear(GetPlace(walker), { 3.0f, 0.0f, 0.0f }));
+        CHECK(GetVelocity(walker).X == doctest::Approx(4.0f));
+        CHECK(warnings.Warnings.empty());
+    }
+
+    TEST_CASE("A camera that is moved doesn't follow meanwhile, and then goes on softly") {
+        Yard yard;
+        Entity hero = yard.Add({ 0.0f, 0.0f, 0.0f }), camera = yard.Add({ 0.0f, 0.0f, 0.0f });
+        camera.AddComponent<CameraComponent>().Camera.SetViewportSize(100, 100);
+        camera.AddComponent<CameraFollowComponent2D>(hero).Smoothing = 1.0f;
+        yard.Area->OnUpdateRuntime(0.0f);
+
+        yard.Area->MoveTo(camera, { 40.0f, 0.0f, 0.0f }, { .Speed = 80.0f });
+        for (int i = 0; i < 3; i++) {
+            yard.Run(1);
+            hero.GetComponent<TransformComponent>().Translation.X -= 1.0f;
+            yard.Area->OnUpdateRuntime(Step);
+            CHECK(GetPlace(camera).X == doctest::Approx(10.0f * (float)(i + 1)));
+        }
+
+        yard.Run(1);
+        CHECK(GetPlace(camera).X == doctest::Approx(40.0f));
+        yard.Area->OnUpdateRuntime(1.0f);
+        CHECK(GetPlace(camera).X == doctest::Approx(18.5f));
     }
 }

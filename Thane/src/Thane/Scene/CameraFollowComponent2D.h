@@ -2,6 +2,7 @@
 
 #include <optional>
 
+#include <Core/ThaneInternal.h>
 #include <Math/AABB2D.h>
 #include <Math/Math.h>
 
@@ -25,7 +26,11 @@ namespace Thane {
 
         void MoveCamera(Entity camera, const Vec2f& viewSize, float ts);
 
+    THANE_INTERNAL:
+        void Wait();
+
     private:
+        void RememberTarget(const Vec2f& position);
         bool HasTeleported(const Vec2f& target, const Vec2f& viewSize) const;
         std::optional<AABB2D> FindBounds(Entity camera);
 

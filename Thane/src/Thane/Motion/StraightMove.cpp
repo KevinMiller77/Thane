@@ -17,19 +17,22 @@ namespace Thane {
             LOG_ERR("[Motion] %s needs a Speed above 0, so nothing moves\n", MotionCalls::MoveTo);
         else if (!std::isfinite(options.StopsAt) || options.StopsAt < 0.0f)
             LOG_ERR("[Motion] StopsAt of %s is %.2f, so nothing moves. It is a distance, 0 or more\n", MotionCalls::MoveTo, options.StopsAt);
-        else if (options.OnDone && !OwnedFunction<void()>(options.OnDone))
-            LOG_ERR("[Motion] OnDone of %s can't be called, because the script that gives it is gone, so nothing moves. Let a script that stays give it\n", MotionCalls::MoveTo);
-        else
+        else if (CheckFunctions(MotionCalls::MoveTo, MoveBasics::From(options)))
             return CreateRef<StraightMove>(entity, goal, options, owner);
 
         return nullptr;
     }
 
     StraightMove::StraightMove(const Entity& entity, const Vec3f& goal, const MoveToOptions& options, const Ref<ScriptOwner>& owner)
-        : EntityMove(entity, options.OnDone, owner), m_Goal(goal), m_Speed(*options.Speed), m_StopsAt(options.StopsAt) {}
+        : EntityMove(entity, MoveBasics::From(options), owner), m_Goal(goal), m_Speed(*options.Speed), m_StopsAt(options.StopsAt) {}
 
     float StraightMove::GetDistanceLeft(const Vec3f& place) const {
         return std::max(Vec3f::Magnitude(GetWay(place, m_Goal)) - m_StopsAt, 0.0f);
+    }
+
+    // What stands there already has no way, only what a rounding or a wall beside the goal has left
+    Vec3f StraightMove::GetDirection() const {
+        return *m_WholeDistance > s_ThereGap ? EntityMove::GetDirection() : Vec3f();
     }
 
     void StraightMove::NoteStep(const Vec3f& place) {

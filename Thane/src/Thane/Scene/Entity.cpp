@@ -181,6 +181,17 @@ namespace Thane{
 		GetComponent<TransformComponent>().Translation = GetPlaceSeenFromParent(*this, place);
 	}
 
+	void Entity::SetWorldRotation(const Vec3f& rotation) const
+	{
+		TransformComponent local;
+		if (Entity parent = GetParent())
+			local.SetTransformation(Quat(parent.GetWorldTransform().Rotation).Conjugate().AsMat4f() * Quat(rotation).AsMat4f());
+		else
+			local.Rotation = rotation;
+
+		GetComponent<TransformComponent>().Rotation = local.Rotation;
+	}
+
 	Entity Entity::GetParent() const
 	{
 		if (!HasComponent<ParentComponent>())
