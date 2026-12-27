@@ -68,4 +68,14 @@ namespace Thane {
         m_Sequence->Add(CreateRef<WaitStep>(std::max(seconds, 0.0f)));
         return *this;
     }
+
+    Sequence& Sequence::Until(const std::function<bool()>& isTrue) {
+        if (!CanAdd(UntilStep::Name))
+            return *this;
+
+        if (const OwnedFunction<bool()> owned = Own(isTrue, UntilStep::Name))
+            m_Sequence->Add(CreateRef<UntilStep>(owned));
+
+        return *this;
+    }
 }

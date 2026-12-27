@@ -21,6 +21,7 @@ namespace Thane {
 
         Sequence& Do(const std::function<void()>& function);
         Sequence& Wait(float seconds);
+        Sequence& Until(const std::function<bool()>& isTrue);
 
         int GetStep() const;
 

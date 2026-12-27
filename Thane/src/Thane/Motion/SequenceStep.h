@@ -1,10 +1,14 @@
 #pragma once
 
+#include <limits>
+
 #include <Scene/OwnedFunction.h>
 
 namespace Thane {
     class SequenceStep {
     public:
+        static constexpr double Unknown = std::numeric_limits<double>::infinity();
+
         virtual ~SequenceStep() = default;
 
         virtual const char* GetName() const = 0;
@@ -56,5 +60,26 @@ namespace Thane {
     private:
         float m_Seconds;
         double m_SecondsLeft;
+    };
+
+    class UntilStep : public SequenceStep {
+    public:
+        static constexpr char Name[] = "Until";
+
+        explicit UntilStep(const OwnedFunction<bool()>& isTrue) : m_IsTrue(isTrue) {}
+
+        const char* GetName() const override { return Name; }
+        bool HasLostFunction() const override { return !m_IsTrue; }
+
+        void Begin(bool isFrameOver) override;
+        void Advance(double seconds, bool isFrameOver) override;
+
+        bool IsDone() const override { return m_IsDone; }
+        double GetSecondsLeft() const override { return Unknown; }
+
+    private:
+        OwnedFunction<bool()> m_IsTrue;
+        bool m_WasAskedThisFrame = false;
+        bool m_IsDone = false;
     };
 }
