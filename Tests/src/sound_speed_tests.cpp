@@ -112,6 +112,18 @@ TEST_SUITE("Sound speed") {
         CHECK(StandsStill(engine));
     }
 
+    TEST_CASE("In a frozen scene the sound of who ignores that goes on") {
+        SoundScene game;
+        Ref<SoundPlayer> hero = game.Add(true).Player;
+        game.Added.AddComponent<SpeedComponent>().IgnoresSceneSpeed = true;
+        Ref<SoundPlayer> other = game.Add(true).Player;
+        game.Scene.ChangeSpeed(0.0f);
+        game.RunFrame();
+        WaitUntilPlayed(hero, 0.1f);
+        CHECK(StandsStill(other));
+        CHECK_FALSE(StandsStill(hero));
+    }
+
     TEST_CASE("A frozen sound isn't over, so it counts as playing") {
         SoundScene game;
         Ref<SoundPlayer> engine = game.Add(true).Player;

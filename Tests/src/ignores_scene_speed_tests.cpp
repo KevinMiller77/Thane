@@ -53,6 +53,14 @@ namespace {
         void OnContactBegin(const Contact2D& contact) override { Contacts++; }
     };
 
+    class Magician : public NativeScript {
+    public:
+        int Calls = 0;
+
+    protected:
+        void OnCreate() override { StartSequence().ChangeSpeed(0.0f).Wait(s_Step).Do([this] { Calls++; }); }
+    };
+
     class Menu : public AppState {
     public:
         Menu() { PausesBelow = true; }
@@ -145,6 +153,65 @@ TEST_SUITE("What ignores the speed of the scene") {
         CHECK(rock.GetWorldTransform().Translation.Y == 0.0f);
     }
 
+    TEST_CASE("Beside it in a slow scene, all moves of the others are slow too") {
+        Game game;
+        Entity straight = Game::GetScene().CreateEntity(), along = Game::GetScene().CreateEntity(), hunter = Game::GetScene().CreateEntity();
+        const Vec3f goal = { 90.0f, 0.0f, 0.0f };
+        Entity prey = Game::GetScene().CreateEntity();
+        prey.GetComponent<TransformComponent>().Translation = goal;
+        Game::GetScene().MoveTo(straight, goal, { .Speed = 4.0f });
+        Game::GetScene().MoveAlong(along, Path({ {}, goal }), { .Speed = 4.0f });
+        Game::GetScene().Follow(hunter, prey, { .Speed = 4.0f });
+        Game::GetScene().ChangeSpeed(0.2f);
+        Game::Run(5);
+        CHECK(Game::GetX(game.Hero) == doctest::Approx(5.0f));
+        for (Entity slow : { straight, along, hunter })
+            CHECK(Game::GetX(slow) == doctest::Approx(1.0f));
+    }
+
+    TEST_CASE("A camera that ignores a freeze still follows and shakes") {
+        Game game;
+        Entity camera = Game::GetScene().CreateEntity(), still = Game::GetScene().CreateEntity();
+        CameraShake expected;
+        expected.Start(1.0f, 10.0f, 9.0f);
+        for (Entity one : { camera, still }) {
+            one.AddComponent<CameraComponent>().Camera.SetViewportSize(100, 100);
+            one.GetComponent<CameraComponent>().Shake.Start(1.0f, 10.0f, 9.0f);
+            one.AddComponent<CameraFollowComponent2D>(game.Hero).Smoothing = s_Step;
+        }
+
+        camera.AddComponent<SpeedComponent>().IgnoresSceneSpeed = true;
+        const Vec2f before = still.GetComponent<CameraComponent>().Shake.GetOffset();
+        Game::GetScene().ChangeSpeed(0.0f);
+        Game::Run(3);
+        for (int i = 0; i < 3; i++)
+            expected.Update(s_Step);
+
+        CHECK(Game::GetX(camera) > 1.0f);
+        CHECK(Game::GetX(still) == 0.0f);
+        CHECK(camera.GetComponent<CameraComponent>().Shake.GetOffset() == expected.GetOffset());
+        CHECK(still.GetComponent<CameraComponent>().Shake.GetOffset() == before);
+    }
+
+    TEST_CASE("In a scene whose steps come from a layer, the physics of all of them has the steps of the layer") {
+        Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
+        scene->OnPlay();
+        Entity hero = scene->CreateEntity(), other = scene->CreateEntity();
+        hero.AddComponent<SpeedComponent>().IgnoresSceneSpeed = true;
+        for (Entity mover : { hero, other })
+            mover.AddComponent<MoverComponent2D>().Velocity = { 1.0f / s_Step, 0.0f };
+
+        scene->ChangeSpeed(0.5f);
+        scene->OnUpdateRuntime(s_Step);
+        for (int i = 0; i < 2; i++) {
+            scene->OnFixedUpdateRuntime(s_Step);
+            scene->OnUpdateRuntime(s_Step);
+        }
+
+        CHECK(Game::GetX(hero) == doctest::Approx(2.0f));
+        CHECK(Game::GetX(other) == doctest::Approx(2.0f));
+    }
+
     TEST_CASE("Its own speed and that of a parent still count") {
         Game game;
         game.Hero.GetComponent<SpeedComponent>().Speed = 2.0f;
@@ -223,6 +290,24 @@ TEST_SUITE("What ignores the speed of the scene") {
         CHECK(warnings.Warnings.empty());
     }
 
+    TEST_CASE("Started in OnCreate, that sequence goes on without a warning too") {
+        for (bool isOnParent : { false, true }) {
+            const Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
+            Entity magician = scene->CreateEntity(), parent = scene->CreateEntity();
+            magician.SetParent(parent);
+            (isOnParent ? parent : magician).AddComponent<SpeedComponent>().IgnoresSceneSpeed = true;
+            magician.AddComponent<NativeScriptComponent>().Bind<Magician>();
+
+            WarningLog warnings;
+            scene->OnPlay();
+            CHECK(warnings.Warnings.empty());
+            for (int i = 0; i < 4; i++)
+                scene->OnUpdateRuntime(s_Step);
+
+            CHECK(magician.GetScript<Magician>()->Calls == 1);
+        }
+    }
+
     TEST_CASE("The switch is saved") {
         Game game;
         ComponentTypes::RegisterEngineTypes();
@@ -234,5 +319,24 @@ TEST_SUITE("What ignores the speed of the scene") {
         game.Other.AddComponent<SpeedComponent>();
         type->Load(game.Other, data);
         CHECK(game.Other.GetComponent<SpeedComponent>().IgnoresSceneSpeed);
+    }
+
+    TEST_CASE("In a scene file written by hand, what isn't there is as usual") {
+        ComponentTypes::RegisterEngineTypes();
+        const Ref<Scene> scene = SceneSerializer::Deserialize(YAML::Load(R"(
+Entities:
+  - Name: Snail
+    Components:
+      Speed: { Speed: 0.25 }
+  - Name: Hero
+    Components:
+      Speed: { IgnoresSceneSpeed: true }
+)"));
+        REQUIRE(scene);
+        const SpeedComponent& snail = scene->FindEntity("Snail").GetComponent<SpeedComponent>(), &hero = scene->FindEntity("Hero").GetComponent<SpeedComponent>();
+        CHECK(snail.Speed == 0.25f);
+        CHECK_FALSE(snail.IgnoresSceneSpeed);
+        CHECK(hero.Speed == 1.0f);
+        CHECK(hero.IgnoresSceneSpeed);
     }
 }
