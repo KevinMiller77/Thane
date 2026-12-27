@@ -30,6 +30,7 @@ namespace Thane{
     class Material;
     class PhysicsWorld2D;
     class NativeScript;
+    class Path;
     class RememberedEntities;
     struct CameraComponent;
     struct SoundPlayerComponent;
@@ -81,6 +82,7 @@ namespace Thane{
             return m_IsLeft ? TimeHandle() : m_TimedCalls.Change(entity, field, to, options);
         }
 
+        TimeHandle MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);
         TimeHandle MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options);
 
         Sequence StartSequence(const SequenceOptions& options = {});

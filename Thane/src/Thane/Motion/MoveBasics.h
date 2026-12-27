@@ -1,8 +1,11 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 
 #include <Scene/OwnedFunction.h>
+
+#include "Ease.h"
 
 namespace Thane {
     struct MoveBasics {
@@ -29,5 +32,6 @@ namespace Thane {
         return !function || OwnedFunction<Signature>(function) || ReportGoneFunction(name, option);
     }
 
+    bool CheckMoveTime(const char* name, const std::optional<float>& speed, const std::optional<float>& seconds, const Ease& ease, int times);
     bool CheckFunctions(const char* name, const MoveBasics& basics);
 }

@@ -29,6 +29,9 @@ namespace Thane {
         void LetGoOfFunctions() override;
 
     protected:
+        static constexpr float LongestLastStep = 1.001f;
+        static constexpr float CloseGap = 0.01f;
+
         virtual const char* GetName() const = 0;
 
         virtual Vec3f FindNextPlace(const Vec3f& place, float dt) = 0;
@@ -42,6 +45,8 @@ namespace Thane {
         bool IsIn2D() const;
         Vec3f GetWay(const Vec3f& from, const Vec3f& to) const;
         Vec3f GetPlace() const;
+        bool IsClose(const Vec3f& place, const Vec3f& goal) const;
+        void JumpTo(const Vec3f& place);
 
     private:
         void GoTo(const Vec3f& place, float dt);

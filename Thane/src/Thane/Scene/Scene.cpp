@@ -17,6 +17,7 @@
 #include <Graphics/Renderer2D.h>
 #include <Motion/EntityMoves.h>
 #include <Motion/PathComponent.h>
+#include <Motion/PathMove.h>
 #include <Motion/SequenceTask.h>
 #include <Motion/StraightMove.h>
 #include <Physics/PhysicsWorld2D.h>
@@ -830,6 +831,11 @@ namespace Thane {
 	TimeHandle Scene::Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options)
 	{
 		return IsGivenWhileLeaving(function) ? TimeHandle() : m_TimedCalls.Animate(function, options);
+	}
+
+	TimeHandle Scene::MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options)
+	{
+		return m_IsLeft ? TimeHandle() : m_TimedCalls.Move(PathMove::Create(entity, path, options));
 	}
 
 	TimeHandle Scene::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options)

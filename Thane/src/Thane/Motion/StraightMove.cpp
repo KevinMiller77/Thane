@@ -6,9 +6,6 @@
 #include <Utils/Logging.h>
 
 namespace Thane {
-    static constexpr float s_ThereGap = 0.01f;
-    static constexpr float s_LongestLastStep = 1.001f;
-
     // Null if it can't be, and then an error says why
     Ref<EntityMove> StraightMove::Create(const Entity& entity, const Vec3f& goal, const MoveToOptions& options, const Ref<ScriptOwner>& owner) {
         if (!std::isfinite(goal.X) || !std::isfinite(goal.Y) || !std::isfinite(goal.Z))
@@ -32,7 +29,7 @@ namespace Thane {
 
     // What stands there already has no way, only what a rounding or a wall beside the goal has left
     Vec3f StraightMove::GetDirection() const {
-        return *m_WholeDistance > s_ThereGap ? EntityMove::GetDirection() : Vec3f();
+        return *m_WholeDistance > CloseGap ? EntityMove::GetDirection() : Vec3f();
     }
 
     void StraightMove::NoteStep(const Vec3f& place) {
@@ -55,16 +52,15 @@ namespace Thane {
         if (!m_WholeDistance)
             m_WholeDistance = left;
 
-        m_IsLastStep = left <= step * s_LongestLastStep;
+        m_IsLastStep = left <= step * LongestLastStep;
         if (m_IsLastStep)
             return GetGoal(place);
 
         return place + Vec3f::Normalize(GetWay(place, m_Goal)) * Vec3f(step);
     }
 
-    // A wall beside the goal keeps a mover a tiny bit away from it
     bool StraightMove::IsThere(const Vec3f& place) const {
-        return m_IsLastStep && GetDistanceLeft(place) <= s_ThereGap;
+        return m_IsLastStep && IsClose(place, GetGoal(place));
     }
 
     Vec3f StraightMove::GetGoal(const Vec3f& place) const {

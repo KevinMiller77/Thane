@@ -44,11 +44,23 @@ namespace Thane {
 
     void EntityMove::BeginStep(float dt) {
         m_From = GetPlace();
-        m_To = m_From + GetWay(m_From, FindNextPlace(m_From, dt));
+        const Vec3f next = FindNextPlace(m_From, dt);
+        m_To = m_From + GetWay(m_From, next);
 
         GoTo(m_To, dt);
         if (m_TurnsAlong)
             TurnAlong();
+    }
+
+    // A teleport, so what is on the way isn't noticed and it isn't drawn as a slide
+    void EntityMove::JumpTo(const Vec3f& place) {
+        m_Entity.SetWorldTranslation(GetPlace() + GetWay(GetPlace(), place));
+        m_From = GetPlace();
+    }
+
+    // A wall beside the goal keeps a mover a tiny bit away from it
+    bool EntityMove::IsClose(const Vec3f& place, const Vec3f& goal) const {
+        return Vec3f::Magnitude(GetWay(place, goal)) <= CloseGap;
     }
 
     // With a mover the physics takes it there, and may stop it on the way
@@ -135,7 +147,7 @@ namespace Thane {
         StandStill();
         if (m_Entity.IsValid()) {
             if (!m_HasArrived)
-                m_Entity.SetWorldTranslation(GetPlace() + GetWay(GetPlace(), GetGoal(GetPlace())));
+                JumpTo(GetGoal(GetPlace()));
 
             m_OnDone();
         }
