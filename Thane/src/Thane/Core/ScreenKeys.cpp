@@ -1,5 +1,7 @@
 #include "ScreenKeys.h"
 
+#include <algorithm>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -10,11 +12,14 @@
 #include <Events/Listener.h>
 #include <UI/Screen.h>
 #include <UI/UIActions.h>
+#include <Utils/Logging.h>
 
 #include "AppStates.h"
 #include "HeldSide.h"
 
 namespace Thane {
+    static constexpr float s_SecondsUntilWarning = 1.0f;
+
     struct FocusedScreen {
         Ref<Screen> Active;
         const AppState* Owner = nullptr;
@@ -28,6 +33,9 @@ namespace Thane {
         HeldSide Side;
         float SteppedAt = 0.0f;
         std::optional<float> RepeatDelay;
+
+        std::map<const AppState*, float> SecondsTrapped;
+        std::set<std::string> WarnedAbout;
     };
 
     static ScreenKeysState s_ScreenKeys;
@@ -140,6 +148,37 @@ namespace Thane {
             ScreenFocus::UseKeys();
     }
 
+    // One with action sets of its own can have a way out in them
+    static bool IsTrap(const AppStates::ScreensInOrder& one) {
+        const bool blocksAll = one.State && one.IsReachable && one.State->Blocks == ActionBlocks::Everything && one.State->ActionSets.empty();
+        if (!blocksAll || s_ScreenKeys.WarnedAbout.contains(one.State->GetName()))
+            return false;
+
+        const std::vector<Ref<Screen>> screens = one.Screens->GetFromFront();
+        const bool canBeUsed = std::any_of(screens.begin(), screens.end(), [](const Ref<Screen>& screen) { return TakesKeys(*screen); });
+
+        return canBeUsed && !FindActive(*one.Screens);
+    }
+
+    // Once for each name, and only after a while, because a menu can fade in or show its buttons once something is loaded
+    void ScreenKeys::WarnWithoutWayOut(float seconds) {
+        for (const AppStates::ScreensInOrder& one : AppStates::ListScreensFromTop()) {
+            if (!IsTrap(one)) {
+                s_ScreenKeys.SecondsTrapped.erase(one.State.get());
+                continue;
+            }
+
+            const auto [trapped, isNew] = s_ScreenKeys.SecondsTrapped.try_emplace(one.State.get(), 0.0f);
+            if (!isNew)
+                trapped->second += seconds;
+            if (trapped->second < s_SecondsUntilWarning)
+                continue;
+
+            s_ScreenKeys.WarnedAbout.insert(one.State->GetName());
+            LOG_WRN("[UI] The state %s blocks all actions, and its screens have nothing to choose and no OnBack. With a gamepad nobody gets out\n", one.State->GetName().c_str());
+        }
+    }
+
     // After each layout. The highest state with something to choose gets the keys, and one of its screens the highlight
     void ScreenKeys::Refresh() {
         const std::optional<FocusedScreen> focused = FindFocusedScreen();
@@ -155,6 +194,7 @@ namespace Thane {
 
     // Its action sets go with it, and another state may get the same address
     void ScreenKeys::Forget(const AppState* state) {
+        s_ScreenKeys.SecondsTrapped.erase(state);
         if (s_ScreenKeys.Owner == state)
             s_ScreenKeys.Owner.reset();
     }

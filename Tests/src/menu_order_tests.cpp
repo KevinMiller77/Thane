@@ -1,0 +1,239 @@
+#include <doctest/doctest.h>
+
+#include <string>
+#include <vector>
+
+#include <Thane.h>
+
+#include "played_menu.h"
+
+using namespace Thane;
+
+namespace {
+    struct WarningLog {
+        WarningLog() {
+            Sink = Log::AddSink([this](LogLevel level, const char* text) {
+                if (level == LogLevel::Warning && std::string(text).find("nobody gets out") != std::string::npos)
+                    Warnings++;
+            }, false);
+        }
+
+        ~WarningLog() { Log::RemoveSink(Sink); }
+
+        int Warnings = 0;
+        uint32_t Sink = 0;
+    };
+
+    Ref<ActionSet> MakeSet(const std::string& action, KeyCode key) {
+        const Ref<ActionSet> set = CreateRef<ActionSet>();
+        set->Add({ action, { key } });
+        return set;
+    }
+
+    Screen& AddMenu(MenuPage& page, const std::string& name) {
+        Screen& screen = page.AddScreen(name);
+        MenuPage::AddButton(screen, "High", 100.0f);
+        MenuPage::AddButton(screen, "Low", 0.0f);
+
+        return screen;
+    }
+}
+
+TEST_SUITE("Which menu has the keys") {
+    TEST_CASE("A menu over another one has them, and on the way back the focus is where it was") {
+        PlayedMenu game;
+        Screen& menu = AddMenu(*game.Push(), "Menu");
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        game.PressKey(KeyCode::Down);
+        CHECK(game.HasHighlight(menu, "Low"));
+
+        for (ActionBlocks blocks : { ActionBlocks::Everything, ActionBlocks::SameInputs }) {
+            const Ref<MenuPage> page = game.Push(blocks);
+            Screen& question = AddMenu(*page, "Question");
+            game.RunFrame(2);
+            CHECK(game.HasHighlight(question, "High"));
+            CHECK_FALSE(game.HasHighlight(menu, "Low"));
+            game.PressKey(KeyCode::Down);
+            CHECK(game.HasHighlight(question, "Low"));
+
+            page->Close();
+            game.RunFrame(2);
+            CHECK(game.HasHighlight(menu, "Low"));
+            game.PressKey(KeyCode::Up);
+            CHECK(game.HasHighlight(menu, "High"));
+            game.PressKey(KeyCode::Down);
+        }
+    }
+
+    TEST_CASE("Of the screens of one state the front one has them, as long as keys can do something there") {
+        PlayedMenu game;
+        const Ref<MenuPage> page = game.Push();
+        Screen& menu = AddMenu(*page, "Menu");
+        Screen& front = page->AddScreen("Front");
+        front.Add<Label>("Only words");
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        CHECK(game.HasHighlight(menu, "High"));
+
+        int backs = 0;
+        front.OnBack = [&] { backs++; };
+        game.RunFrame(2);
+        CHECK_FALSE(game.HasHighlight(menu, "High"));
+        game.PressKey(KeyCode::Down);
+        game.PressKey(KeyCode::Escape);
+        CHECK(backs == 1);
+        front.OnBack = nullptr;
+        game.RunFrame(2);
+        CHECK(game.HasHighlight(menu, "High"));
+
+        MenuPage::AddButton(front, "Yes", 0.0f);
+        game.RunFrame(2);
+        CHECK(game.HasHighlight(front, "Yes"));
+        CHECK_FALSE(game.HasHighlight(menu, "High"));
+
+        SUBCASE("Closed") { front.Close(); }
+        SUBCASE("Hidden") { front.IsShown = false; }
+        SUBCASE("Takes no focus any more") { front.TakesFocus = false; }
+        game.RunFrame(2);
+        CHECK(game.HasHighlight(menu, "High"));
+    }
+
+    TEST_CASE("Back goes to the screen with the keys, and never to the menu behind it") {
+        PlayedMenu game;
+        const Ref<MenuPage> page = game.Push();
+        std::vector<std::string> backs;
+        Screen& menu = AddMenu(*page, "Menu");
+        Screen& front = AddMenu(*page, "Front");
+        menu.OnBack = [&] { backs.push_back("Menu"); };
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Escape);
+        front.OnBack = [&] {
+            backs.push_back("Front");
+            front.Close();
+        };
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Escape);
+        game.PressKey(KeyCode::Escape);
+        CHECK(backs == std::vector<std::string> { "Front", "Menu" });
+    }
+
+    TEST_CASE("Under a state that blocks everything no menu has them, also if that state shows nothing") {
+        PlayedMenu game;
+        Screen& menu = AddMenu(*game.Push(), "Menu");
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        const Ref<MenuPage> empty = game.Push();
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        CHECK_FALSE(game.HasHighlight(menu, "High"));
+        CHECK(menu.GetFocus().Get()->GetName() == "High");
+    }
+
+    TEST_CASE("A screen of the scene leaves the keys to the game, until it has TakesFocus") {
+        PlayedMenu game;
+        const Ref<ActionSet> drive = MakeSet("Gas", KeyCode::Up);
+        Actions::Push(drive);
+        Screen& tools = Scenes::GetCurrent()->AddScreen("Tools");
+        MenuPage::AddButton(tools, "High", 100.0f);
+        game.RunFrame(2);
+        game.HoldKey(KeyCode::Up);
+        CHECK(Actions::IsHeld("Gas"));
+        game.LetGoOfKey(KeyCode::Up);
+
+        tools.TakesFocus = true;
+        game.RunFrame(2);
+        game.HoldKey(KeyCode::Up);
+        CHECK_FALSE(Actions::IsHeld("Gas"));
+        CHECK(game.HasHighlight(tools, "High"));
+        game.LetGoOfKey(KeyCode::Up);
+
+        SUBCASE("Off again") { tools.TakesFocus = false; }
+        SUBCASE("Nothing to choose any more") { tools.Clear(); }
+        SUBCASE("Closed") { tools.Close(); }
+        game.RunFrame(2);
+        game.HoldKey(KeyCode::Up);
+        CHECK(Actions::IsHeld("Gas"));
+    }
+
+    TEST_CASE("What the state's own action sets say about a key wins over the menu") {
+        PlayedMenu game;
+        const Ref<MenuPage> page = CreateRef<MenuPage>();
+        page->ActionSets = { MakeSet("Buy", KeyCode::Enter) };
+        AppStates::Push(page);
+        AppStates::ApplyChanges();
+        int clicks = 0;
+        Screen& shop = AddMenu(*page, "Shop");
+        shop.Get<Button>("High").OnClick = [&] { clicks++; };
+        game.RunFrame(2);
+
+        game.PressKey(KeyCode::Down);
+        game.HoldKey(KeyCode::Enter);
+        CHECK(Actions::IsHeld("Buy"));
+        CHECK(clicks == 0);
+        game.LetGoOfKey(KeyCode::Enter);
+        game.PressGamepad(GamepadCode::South);
+        CHECK(clicks == 1);
+    }
+
+    TEST_CASE("A state out of which nobody gets with a gamepad is named once") {
+        PlayedMenu game;
+        WarningLog log;
+        const Ref<MenuPage> page = CreateRef<MenuPage>();
+        bool hasWayBack = false, hasButton = false;
+        int expected = 0;
+        SUBCASE("A trap") { expected = 1; }
+        SUBCASE("A way back") { hasWayBack = true; }
+        SUBCASE("Something to choose") { hasButton = true; }
+        SUBCASE("It lets actions through") { page->Blocks = ActionBlocks::SameInputs; }
+        SUBCASE("It has action sets of its own") { page->ActionSets = { MakeSet("Skip", KeyCode::Space) }; }
+        AppStates::Push(page);
+        AppStates::ApplyChanges();
+        game.RunFrame(2);
+        CHECK(log.Warnings == 0);
+
+        Screen& screen = page->AddScreen("Trap");
+        screen.Add<Label>("Only words");
+        if (hasWayBack)
+            screen.OnBack = [&] { page->Close(); };
+        if (hasButton)
+            screen.Add<Button>("Close");
+        game.RunFrame(50);
+        CHECK(log.Warnings == 0);
+        game.RunFrame(120);
+        CHECK(log.Warnings == expected);
+        if (expected == 0)
+            return;
+
+        page->Close();
+        game.RunFrame();
+        AppStates::Push(page);
+        AppStates::ApplyChanges();
+        page->AddScreen("Trap").Add<Label>("Only words");
+        game.RunFrame(120);
+        CHECK(log.Warnings == expected);
+    }
+
+    TEST_CASE("A menu that fades in or loads for a moment isn't a trap, but one whose buttons are all turned off is") {
+        PlayedMenu game;
+        WarningLog log;
+        const Ref<MenuPage> page = game.Push();
+        Screen& screen = page->AddScreen();
+        Button& button = MenuPage::AddButton(screen, "Go on", 0.0f);
+        SUBCASE("Fades in") {
+            screen.Opacity = 0.0f;
+            game.RunFrame(50);
+            screen.Opacity = 1.0f;
+        }
+        SUBCASE("Loads") {
+            button.IsShown = false;
+            game.RunFrame(50);
+            button.IsShown = true;
+        }
+        game.RunFrame(120);
+        CHECK(log.Warnings == 0);
+        button.IsEnabled = false;
+        game.RunFrame(120);
+        CHECK(log.Warnings == 1);
+    }
+}

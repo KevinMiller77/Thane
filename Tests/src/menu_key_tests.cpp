@@ -103,4 +103,37 @@ TEST_SUITE("Keys in menus") {
         game.MoveGamepad(GamepadCode::LeftStick, { 0.0f, -1.0f });
         CHECK(game.HasHighlight(screen, "Low"));
     }
+
+    TEST_CASE("Mouse and keys in turn, as the window tells them") {
+        TwoButtons game;
+        game.PressKey(KeyCode::Down);
+        CHECK(game.HasHighlight(game.Menu, "High"));
+
+        game.Send(MouseMovedEvent({ 20.0f, 530.0f }));
+        CHECK(game.HasHighlight(game.Menu, "Low"));
+        CHECK_FALSE(game.HasHighlight(game.Menu, "High"));
+        game.PressKey(KeyCode::Up);
+        CHECK(game.HasHighlight(game.Menu, "High"));
+
+        game.RunFrame(3);
+        game.Send(MouseMovedEvent({ 20.0f, 530.0f }));
+        CHECK(game.HasHighlight(game.Menu, "High"));
+        game.Send(MouseButtonPressedEvent(MouseCode::ButtonLeft));
+        CHECK(game.HasHighlight(game.Menu, "Low"));
+        game.Send(MouseButtonReleasedEvent(MouseCode::ButtonLeft));
+        CHECK(game.LowClicks == 1);
+    }
+
+    TEST_CASE("While a transition blocks actions, keys press nothing") {
+        TwoButtons game;
+        game.PressKey(KeyCode::Down);
+        Actions::Block(&game);
+        game.RunFrame();
+        game.PressKey(KeyCode::Enter);
+        CHECK(game.HighClicks == 0);
+        Actions::Unblock(&game);
+        game.RunFrame();
+        game.PressKey(KeyCode::Enter);
+        CHECK(game.HighClicks == 1);
+    }
 }
