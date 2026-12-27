@@ -28,9 +28,10 @@ namespace {
 TEST_SUITE("PluralRules") {
     TEST_CASE("Each language has its own forms for the same numbers") {
         const std::pair<const char*, const char*> languages[] = {
-            { "ja", "----------------" }, { "en", "-1--------------" }, { "tr", "-1-----------1--" },
+            { "ja", "----------------" }, { "en", "-1--------------" }, { "da", "-1-----------111" }, { "tr", "-1-----------1--" }, { "hi", "11-----------11-" },
             { "fr", "11----------m111" }, { "it", "-1----------m---" }, { "es", "-1----------m1--" }, { "ru", "m1ffmmm1fm1mm---" }, { "pl", "m1ffmmmmfmmmm---" },
-            { "ar", "z12ffmmmm--m-1--" }
+            { "cs", "-1ff---------mmm" }, { "hr", "-1ff---1f-1-----" }, { "sl", "-12f------1--fff" }, { "ro", "f1fffff---ff-fff" }, { "lt", "-1fff--1f-1--1mm" },
+            { "lv", "z1---zz1-z1zz1--" }, { "he", "-12-----------1-" }, { "ar", "z12ffmmmm--m-1--" }
         };
         for (const auto& [code, expected] : languages) {
             CAPTURE(code);
@@ -44,7 +45,7 @@ TEST_SUITE("PluralRules") {
     }
 
     TEST_CASE("A language lists each form that a number can take") {
-        for (const char* code : { "ja", "en", "fr", "it", "es", "ru", "pl", "ar", "tlh" }) {
+        for (const char* code : { "ja", "en", "da", "hi", "fr", "it", "es", "ru", "pl", "cs", "hr", "sl", "ro", "lt", "lv", "he", "ar", "tlh" }) {
             CAPTURE(code);
             const std::vector<PluralForm>& listed = PluralRules::GetForms(code);
             for (const std::string& number : s_Numbers)

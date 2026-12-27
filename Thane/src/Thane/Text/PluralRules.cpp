@@ -66,6 +66,14 @@ namespace Thane {
         return FindOneOrOther(number.IsWorth(1));
     }
 
+    static PluralForm FindInDanish(const ShownNumber& number) {
+        return FindOneOrOther(number.IsWorth(1) || (!number.IsWhole() && number.Whole <= 1));
+    }
+
+    static PluralForm FindInHindi(const ShownNumber& number) {
+        return FindOneOrOther(number.Whole == 0 || number.IsWorth(1));
+    }
+
     static PluralForm FindInFrench(const ShownNumber& number) {
         return FindOneOrMillions(number, number.Whole <= 1);
     }
@@ -96,6 +104,67 @@ namespace Thane {
         return EndsWithTwoToFour(number.Whole) ? PluralForm::Few : PluralForm::Many;
     }
 
+    static PluralForm FindInCzech(const ShownNumber& number) {
+        if (!number.HasNoPoint())
+            return PluralForm::Many;
+        if (IsBetween(number.Whole, 2, 4))
+            return PluralForm::Few;
+
+        return FindOneOrOther(number.Whole == 1);
+    }
+
+    static PluralForm FindInCroatian(const ShownNumber& number) {
+        const uint64_t counted = number.HasNoPoint() ? number.Whole : number.Fraction;
+        return EndsWithTwoToFour(counted) ? PluralForm::Few : FindOneOrOther(EndsWithOne(counted));
+    }
+
+    static PluralForm FindInSlovenian(const ShownNumber& number) {
+        const uint64_t lastTwo = number.Whole % 100;
+        if (!number.HasNoPoint() || IsBetween(lastTwo, 3, 4))
+            return PluralForm::Few;
+        if (lastTwo == 2)
+            return PluralForm::Two;
+
+        return FindOneOrOther(lastTwo == 1);
+    }
+
+    static PluralForm FindInRomanian(const ShownNumber& number) {
+        if (number.IsWritten(1))
+            return PluralForm::One;
+
+        const bool isFew = !number.HasNoPoint() || number.Whole == 0 || IsBetween(number.Whole % 100, 1, 19);
+        return isFew ? PluralForm::Few : PluralForm::Other;
+    }
+
+    static PluralForm FindInLithuanian(const ShownNumber& number) {
+        if (!number.IsWhole())
+            return PluralForm::Many;
+        if (IsBetween(number.Whole % 100, 11, 19) || number.Whole % 10 == 0)
+            return PluralForm::Other;
+
+        return number.Whole % 10 == 1 ? PluralForm::One : PluralForm::Few;
+    }
+
+    static PluralForm FindInLatvian(const ShownNumber& number) {
+        const bool countsFraction = !number.IsWhole();
+        const uint64_t counted = countsFraction ? number.Fraction : number.Whole;
+        const bool isTwoDigits = !countsFraction || number.FractionDigits == 2;
+
+        if (isTwoDigits && IsBetween(counted % 100, 11, 19))
+            return PluralForm::Zero;
+        if (counted % 10 == 1)
+            return PluralForm::One;
+
+        return !countsFraction && counted % 10 == 0 ? PluralForm::Zero : PluralForm::Other;
+    }
+
+    static PluralForm FindInHebrew(const ShownNumber& number) {
+        if (number.IsWritten(2))
+            return PluralForm::Two;
+
+        return FindOneOrOther(number.IsWritten(1) || (number.Whole == 0 && !number.HasNoPoint()));
+    }
+
     static PluralForm FindInArabic(const ShownNumber& number) {
         if (!number.IsWhole())
             return PluralForm::Other;
@@ -116,6 +185,8 @@ namespace Thane {
 
         { { "en", "de", "nl", "sv", "fi", "et" }, { PluralForm::One, PluralForm::Other }, FindInEnglish },
         { { "no", "nb", "nn", "hu", "tr", "bg", "el" }, { PluralForm::One, PluralForm::Other }, FindInTurkish },
+        { { "da" }, { PluralForm::One, PluralForm::Other }, FindInDanish },
+        { { "hi", "bn", "fa" }, { PluralForm::One, PluralForm::Other }, FindInHindi },
 
         { { "fr", "pt" }, { PluralForm::One, PluralForm::Many, PluralForm::Other }, FindInFrench },
         { { "it", "ca", "pt-pt" }, { PluralForm::One, PluralForm::Many, PluralForm::Other }, FindInItalian },
@@ -123,7 +194,15 @@ namespace Thane {
 
         { { "ru", "uk" }, { PluralForm::One, PluralForm::Few, PluralForm::Many, PluralForm::Other }, FindInRussian },
         { { "pl" }, { PluralForm::One, PluralForm::Few, PluralForm::Many, PluralForm::Other }, FindInPolish },
+        { { "cs", "sk" }, { PluralForm::One, PluralForm::Few, PluralForm::Many, PluralForm::Other }, FindInCzech },
+        { { "hr", "sr", "bs" }, { PluralForm::One, PluralForm::Few, PluralForm::Other }, FindInCroatian },
+        { { "sl" }, { PluralForm::One, PluralForm::Two, PluralForm::Few, PluralForm::Other }, FindInSlovenian },
 
+        { { "ro" }, { PluralForm::One, PluralForm::Few, PluralForm::Other }, FindInRomanian },
+        { { "lt" }, { PluralForm::One, PluralForm::Few, PluralForm::Many, PluralForm::Other }, FindInLithuanian },
+        { { "lv" }, { PluralForm::Zero, PluralForm::One, PluralForm::Other }, FindInLatvian },
+
+        { { "he" }, { PluralForm::One, PluralForm::Two, PluralForm::Other }, FindInHebrew },
         { { "ar" }, { PluralForm::Zero, PluralForm::One, PluralForm::Two, PluralForm::Few, PluralForm::Many, PluralForm::Other }, FindInArabic }
     };
 
