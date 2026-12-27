@@ -14,6 +14,7 @@
 #include <Graphics/Mesh.h>
 #include <Prompts/PromptSet.h>
 #include <Scene/SceneAsset.h>
+#include <Tables/DataTable.h>
 #include <Text/TextTable.h>
 
 namespace Thane {
@@ -41,5 +42,6 @@ namespace Thane {
         Register<PromptSet>();
 
         Register<TextTable>();
+        Register<DataTable>();
     }
 }

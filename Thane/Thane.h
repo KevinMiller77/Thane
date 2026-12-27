@@ -52,6 +52,8 @@
 #include <Storage/StorageSnapshot.h>
 #include <Storage/Variables.h>
 
+#include <Tables/DataTable.h>
+
 #include <Text/Languages.h>
 #include <Text/Text.h>
 #include <Text/TextTable.h>
