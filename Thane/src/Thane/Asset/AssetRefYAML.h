@@ -7,7 +7,14 @@
 
 #include <Asset/AssetRef.h>
 #include <Asset/UnsavedLinks.h>
+#include <Storage/SkipBrokenFields.h>
 #include <Utils/Logging.h>
+
+namespace Thane {
+    namespace LogStr {
+        inline constexpr char NoIDOfA[] = " is no ID of a ";
+    }
+}
 
 namespace YAML {
     template<typename T>
@@ -21,6 +28,10 @@ namespace YAML {
         }
 
         static bool decode(const Node& node, Thane::AssetRef<T>& link) {
+            const bool isRefused = Thane::s_SkipsBrokenFields && node.IsScalar() && !Thane::GUID::FromString(node.as<std::string>()).IsValid();
+            if (isRefused)
+                throw RepresentationException(node.Mark(), node.as<std::string>() + Thane::LogStr::NoIDOfA + T::TypeName);
+
             link = {};
             if (node.IsNull())
                 return true;

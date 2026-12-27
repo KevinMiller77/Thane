@@ -5,6 +5,7 @@
 #include <concepts>
 #include <exception>
 #include <map>
+#include <set>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -16,6 +17,7 @@
 #include <Asset/AssetRefYAML.h>
 #include <Math/MathYAML.h>
 #include <Storage/Renames.h>
+#include <Storage/SkipBrokenFields.h>
 #include <Utils/EnumNames.h>
 #include <Utils/Fields.h>
 #include <Utils/Logging.h>
@@ -71,6 +73,14 @@ namespace Thane {
     constexpr bool IsArrayType<std::array<T, Size>> = true;
 
     template<typename T>
+    constexpr bool IsAssetRefType = false;
+    template<typename T>
+    constexpr bool IsAssetRefType<AssetRef<T>> = true;
+
+    template<typename T>
+    constexpr bool IsSafeToCopy = std::copyable<T> && (std::is_trivially_copyable_v<T> || std::is_same_v<T, std::string> || IsAssetRefType<T>);
+
+    template<typename T>
     constexpr bool IsByteNumber = std::integral<T> && !std::is_same_v<T, bool> && sizeof(T) == 1;
 
     template<typename T>
@@ -114,19 +124,23 @@ namespace Thane {
 
     class OtherFileScope {
     public:
-        OtherFileScope() : m_OuterField(std::exchange(s_LoadedField, {})), m_OuterReports(std::exchange(s_ReportsUnknownFields, false)) {}
+        OtherFileScope() : m_OuterField(std::exchange(s_LoadedField, {})), m_OuterReports(std::exchange(s_ReportsUnknownFields, false)), m_OuterSkips(std::exchange(s_SkipsBrokenFields, false)) {}
 
         ~OtherFileScope() {
             s_LoadedField = m_OuterField;
             s_ReportsUnknownFields = m_OuterReports;
+            s_SkipsBrokenFields = m_OuterSkips;
         }
 
     private:
         std::string m_OuterField;
         bool m_OuterReports;
+        bool m_OuterSkips;
     };
 
     void WarnAboutUnknownValue(const YAML::Node& saved, std::string_view type);
+    void ReportBrokenValue(const YAML::Exception& error);
+    void ReportNameTwice(const YAML::Node& name, std::string_view type);
     void ReportUnknownFields(const YAML::Node& saved, std::string_view type, const std::vector<std::string>& names, const std::map<std::string, std::string>& renamed);
 
     template<typename T>
@@ -239,6 +253,49 @@ namespace Thane {
     }
 
     template<typename T>
+    void PutBackValue(const YAML::Node& usual, T& value) {
+        if constexpr (std::movable<T> && std::default_initializable<T>)
+            value = T {};
+
+        if (!usual.IsNull())
+            LoadValue(usual, value);
+    }
+
+    template<typename T>
+    void LoadOrKeepValue(const YAML::Node& saved, T& value) {
+        constexpr bool IsList = !HasOwnSave<T> && (IsMapType<T> || IsListType<T>);
+        constexpr bool IsLoadedInPlace = HasOwnSave<T> || IsArrayType<T> || IsPairType<T> || HasConverter<T>;
+
+        if constexpr (IsSafeToCopy<T>) {
+            const T usual = value;
+            try {
+                LoadValue(saved, value);
+            } catch (const YAML::Exception&) {
+                value = usual;
+                throw;
+            }
+        } else if constexpr (IsList && std::movable<T>) {
+            T usual = std::move(value);
+            try {
+                LoadValue(saved, value);
+            } catch (const YAML::Exception&) {
+                value = std::move(usual);
+                throw;
+            }
+        } else if constexpr (IsLoadedInPlace && !IsList) {
+            const YAML::Node usual = SaveValue(value);
+            try {
+                LoadValue(saved, value);
+            } catch (const YAML::Exception&) {
+                PutBackValue(usual, value);
+                throw;
+            }
+        } else {
+            LoadValue(saved, value);
+        }
+    }
+
+    template<typename T>
     void LoadValue(const YAML::Node& saved, T& value) {
         if constexpr (HasOwnSave<T>) {
             try {
@@ -253,7 +310,13 @@ namespace Thane {
                 throw YAML::TypedBadConversion<T>(saved.Mark());
 
             value.clear();
+            std::set<std::string> names;
             for (const auto& entry : saved) {
+                if (s_ReportsUnknownFields && entry.first.IsScalar() && !names.insert(entry.first.Scalar()).second) {
+                    ReportNameTwice(entry.first, GetCompilerTypeName<T>());
+                    continue;
+                }
+
                 typename T::key_type key {};
                 typename T::mapped_type item {};
                 if (LoadItem(entry.first, key) && LoadItem(entry.second, item))
@@ -297,9 +360,15 @@ namespace Thane {
 
                 LoadedFieldScope scope(GetCompilerTypeName<T>(), name);
                 try {
-                    LoadValue(data, field);
+                    if (s_SkipsBrokenFields)
+                        LoadOrKeepValue(data, field);
+                    else
+                        LoadValue(data, field);
                 } catch (const YAML::Exception& error) {
-                    throw YAML::Exception(error.mark, std::string(name) + ": " + error.msg);
+                    if (!s_SkipsBrokenFields)
+                        throw YAML::Exception(error.mark, std::string(name) + ": " + error.msg);
+
+                    ReportBrokenValue(error);
                 }
             });
         } else {
