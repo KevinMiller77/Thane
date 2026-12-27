@@ -80,6 +80,7 @@
 #include <Graphics/Framebuffer.h>
 #include <Graphics/Font.h>
 
+#include <Motion/Path.h>
 #include <Motion/SpeedChanges.h>
 #include <Motion/TimeHandle.h>
 
