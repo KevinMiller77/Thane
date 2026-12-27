@@ -3,6 +3,8 @@
 #include <algorithm>
 
 #include <Core/ThaneCommon.h>
+#include <Dialogue/Dialogues.h>
+#include <Dialogue/RunningTalk.h>
 #include <Motion/SequenceTask.h>
 #include <UI/Screen.h>
 #include <Utils/Logging.h>
@@ -16,6 +18,7 @@ namespace Thane {
     Str( Every         );
     Str( Animate       );
     Str( StartSequence );
+    Str( StartDialogue );
 
     LogStr( On,       " on " );
     LogStr( AskScene, "Use GetScene()->ChangeSpeed( ... )" );
@@ -130,6 +133,20 @@ namespace Thane {
         });
 
         return sequence;
+    }
+
+    Talk NativeScript::StartDialogue(const std::string& name, const TalkOptions& options) {
+        Scene* scene = GetSceneToStartIn(Str::StartDialogue, LogStr::AskOther);
+        const RunningScript onlyThis(this);
+
+        return scene ? Dialogues::Start(name, { scene, GetAsOwner(), scene->GetName() }, options) : Talk();
+    }
+
+    Talk NativeScript::StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options) {
+        Scene* scene = GetSceneToStartIn(Str::StartDialogue, LogStr::AskOther);
+        const RunningScript onlyThis(this);
+
+        return scene ? Dialogues::Start(dialogue, { scene, GetAsOwner(), scene->GetName() }, options) : Talk();
     }
 
     // Counting looks at all of the scene, so it waits until there can be too many

@@ -2,6 +2,7 @@
 
 #include <Core/ThaneCommon.h>
 #include <Dialogue/Dialogues.h>
+#include <Dialogue/RunningTalk.h>
 #include <Motion/SequenceTask.h>
 #include <Scene/RunningScript.h>
 #include <Utils/Logging.h>
@@ -12,6 +13,7 @@ namespace Thane {
     Str( Animate       );
     Str( StartSequence );
     Str( AddQuestion   );
+    Str( StartDialogue );
 
     void Layer::RunAttach() {
         m_IsOn = true;
@@ -23,6 +25,7 @@ namespace Thane {
         m_WasOn = true;
         m_TimedCalls.StopAll();
         Dialogues::ForgetQuestionsOf(this);
+        Dialogues::NoteOwnerGone(this);
         OnDetach();
     }
 
@@ -102,5 +105,16 @@ namespace Thane {
         const RunningScript noScript(nullptr);
         if (IsOnOrReport(Str::AddQuestion))
             Dialogues::AddQuestionOf(this, name, question);
+    }
+
+    // Variables of a scene are those of the active one
+    Talk Layer::StartDialogue(const std::string& name, const TalkOptions& options) {
+        const RunningScript noScript(nullptr);
+        return IsOnOrReport(Str::StartDialogue) ? Dialogues::Start(name, { this }, options) : Talk();
+    }
+
+    Talk Layer::StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options) {
+        const RunningScript noScript(nullptr);
+        return IsOnOrReport(Str::StartDialogue) ? Dialogues::Start(dialogue, { this }, options) : Talk();
     }
 }

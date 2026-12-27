@@ -4,13 +4,14 @@
 
 #include <Core/Input.h>
 #include <Core/ThaneInternal.h>
+#include <Dialogue/Talk.h>
 #include <Events/Event.h>
 #include <Motion/MotionCalls.h>
 #include <Motion/TimedCalls.h>
 #include <Storage/Variables.h>
 
 namespace Thane {
-	class Talk;
+	class Dialogue;
 
 	class Layer
 	{
@@ -54,6 +55,9 @@ namespace Thane {
 		Sequence StartSequence(const SequenceOptions& options = {});
 
 		void AddQuestion(const std::string& name, const std::function<Variables::Value(const Talk& talk)>& question);
+
+		Talk StartDialogue(const std::string& name, const TalkOptions& options = {});
+		Talk StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options = {});
 
 		std::string name;
 

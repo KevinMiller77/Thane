@@ -9,6 +9,7 @@
 #include <Core/ThaneInternal.h>
 #include <Core/Ref.h>
 #include <Core/FramePacer.h>
+#include <Dialogue/Talk.h>
 #include <Motion/TimedCalls.h>
 #include <Utils/Timer.h>
 #include <Utils/Logging.h>
@@ -121,6 +122,9 @@ namespace Thane{
         TimeHandle Follow(const Entity& entity, const Entity& target, const FollowOptions& options);
 
         Sequence StartSequence(const SequenceOptions& options = {});
+
+        Talk StartDialogue(const std::string& name, const TalkOptions& options = {});
+        Talk StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options = {});
 
     THANE_INTERNAL:
         static void UpdateScreens(float ts, const Vec2f& windowInPoints, float realPixelsPerPoint);

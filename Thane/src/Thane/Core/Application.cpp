@@ -21,6 +21,7 @@
 #include <Debugging/FrameCapture.h>
 #include <Debugging/Instrumentor.h>
 #include <Dialogue/Dialogues.h>
+#include <Dialogue/RunningTalk.h>
 #include <Graphics/Font.h>
 #include <Graphics/Renderer.h>
 #include <Motion/Ease.h>
@@ -240,6 +241,17 @@ namespace Thane {
     Sequence Application::StartSequence(const SequenceOptions& options)
     {
         return m_TimedCalls.StartSequence(options);
+    }
+
+    // Until the app closes
+    Talk Application::StartDialogue(const std::string& name, const TalkOptions& options)
+    {
+        return Dialogues::Start(name, { this }, options);
+    }
+
+    Talk Application::StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options)
+    {
+        return Dialogues::Start(dialogue, { this }, options);
     }
 
     float Application::GetFixedAlpha() const

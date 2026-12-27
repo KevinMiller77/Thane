@@ -6,6 +6,7 @@
 #include <vector>
 
 #include <Actions/Actions.h>
+#include <Dialogue/Talk.h>
 #include <Events/Events.h>
 #include <Motion/MotionCalls.h>
 #include <Motion/SpeedChanges.h>
@@ -99,6 +100,9 @@ namespace Thane {
 		TimeHandle Follow(const Entity& entity, const Entity& target, const FollowOptions& options);
 
 		Sequence StartSequence(const SequenceOptions& options = {});
+
+		Talk StartDialogue(const std::string& name, const TalkOptions& options = {});
+		Talk StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options = {});
 
 		Screen& AddScreen(const std::string& name = {});
 
