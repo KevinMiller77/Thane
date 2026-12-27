@@ -118,6 +118,7 @@
 #include <UI/Row.h>
 #include <UI/Screen.h>
 #include <UI/Size.h>
+#include <UI/Slider.h>
 #include <UI/Space.h>
 #include <UI/Toggle.h>
 #include <UI/UISettings.h>

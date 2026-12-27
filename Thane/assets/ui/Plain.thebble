@@ -33,6 +33,23 @@ Data:
       TextColor: [1, 1, 1, 1]
       Disabled:
         TextColor: [1, 1, 1, 0.4]
+    Slider:
+      Padding: [12, 6]
+      Focused:
+        Back:
+          Color: [1, 1, 1, 0.12]
+    SliderBar:
+      Size: [240, 6]
+    SliderKnob:
+      Back:
+        Color: [0.85, 0.85, 0.88, 1]
+      Size: [14, 30]
+      Focused:
+        Back:
+          Color: [1, 1, 1, 1]
+      Disabled:
+        Back:
+          Color: [0.45, 0.45, 0.48, 1]
     Toggle:
       Padding: [12, 6]
       Focused:
