@@ -413,6 +413,18 @@ namespace Thane {
         Ease::ForgetFunctions();
     }
 
+    // The system ends the program right after this, and Run never gets to its end. The game hears the same as when its window is closed
+    void Application::CloseBeforeSystemDoes()
+    {
+        if (running)
+        {
+            WindowCloseEvent event;
+            OnEvent(event);
+        }
+
+        CloseGame();
+    }
+
     void Application::Run()
     {
         THN_PROFILE_FUNCTION();

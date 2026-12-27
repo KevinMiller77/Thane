@@ -110,6 +110,8 @@ namespace Thane{
     THANE_INTERNAL:
         static void UpdateScreens(float ts, const Vec2f& windowInRealPixels, float realPixelsPerPoint);
 
+        void CloseBeforeSystemDoes();
+
     private:
         static Application* curEngine;
 

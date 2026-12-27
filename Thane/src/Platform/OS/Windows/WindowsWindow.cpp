@@ -10,6 +10,7 @@
 #include <dwmapi.h>
 
 #include <Graphics/Image.h>
+#include <Core/Application.h>
 #include <Core/VFS.h>
 #include <Thane_pch.h>
 
@@ -149,6 +150,13 @@ namespace Thane{
             case WM_CLOSE: {
                 WindowCloseEvent event = WindowCloseEvent();
                 winRef->data.EventCallback(event);
+                break;
+            }
+            case WM_ENDSESSION: {
+                const bool isEnding = wParam;
+                Application* app = Application::Get();
+                if (isEnding && app)
+                    app->CloseBeforeSystemDoes();
                 break;
             }
             case WM_DESTROY: {

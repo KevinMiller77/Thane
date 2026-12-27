@@ -14,6 +14,7 @@
 #include <Foundation/Foundation.hpp>
 #include <IOKit/hidsystem/IOLLEvent.h>
 
+#include <Core/Application.h>
 #include <Events/InputCodes.h>
 #include <Events/KeyEvent.h>
 #include <Debugging/DebugVariables.h>
@@ -29,6 +30,7 @@ namespace Thane {
 
     namespace Notifications {
         constexpr char AppDidFinishLaunching[] = "NSApplicationDidFinishLaunchingNotification";
+        constexpr char AppWillTerminate[]      = "NSApplicationWillTerminateNotification";
 
         constexpr char DidResize[]             = "NSWindowDidResizeNotification";
         constexpr char DidZoom[]               = "NSWindowDidZoomNotification";
@@ -107,6 +109,11 @@ namespace Thane {
             // Window closed, we should likely close the app
             WindowCloseEvent event = WindowCloseEvent();
             m_Data.EventCallback(event);
+        }
+
+        if (name == Notifications::AppWillTerminate) {
+            if (Application* app = Application::Get())
+                app->CloseBeforeSystemDoes();
         }
 
         // Window changed size

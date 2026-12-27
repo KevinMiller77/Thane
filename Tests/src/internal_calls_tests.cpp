@@ -5,6 +5,7 @@ using namespace Thane;
 
 namespace {
     template<typename T> concept OpensActions      = requires { T::EndStep(); };
+    template<typename T> concept OpensApplication  = requires(T& app) { app.CloseBeforeSystemDoes(); };
     template<typename T> concept OpensAppStates    = requires { T::ApplyChanges(); };
     template<typename T> concept OpensScenes       = requires { T::ApplySwitch(); };
     template<typename T> concept OpensSaves        = requires { T::ApplyRequests(); };
@@ -33,6 +34,7 @@ namespace {
 
     static_assert(!OpensUIStyle<UIStyle>);
     static_assert(!OpensActions<Actions>);
+    static_assert(!OpensApplication<Application>);
     static_assert(!OpensAppStates<AppStates>);
     static_assert(!OpensScenes<Scenes>);
     static_assert(!OpensSaves<Saves>);
