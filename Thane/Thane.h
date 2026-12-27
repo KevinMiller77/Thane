@@ -86,6 +86,7 @@
 #include <Prompts/PromptSet.h>
 
 #include <UI/Column.h>
+#include <UI/Grid.h>
 #include <UI/Live.h>
 #include <UI/Panel.h>
 #include <UI/Place.h>
