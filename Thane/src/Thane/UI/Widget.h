@@ -143,6 +143,7 @@ namespace Thane {
         };
 
         virtual void UpdateParts() {}
+        virtual const AABB2D* FindCut(const Widget& child) const { return nullptr; }
         virtual bool LetsTextLookAroundWin() const { return false; }
 
         template<typename T, typename... Args>

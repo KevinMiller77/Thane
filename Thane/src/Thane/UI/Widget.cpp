@@ -339,10 +339,23 @@ namespace Thane {
         OnDraw(GetDrawnBoxInside(box));
         Renderer2D::DrawWaitingLines();
 
+        const AABB2D* cut = nullptr;
         for (Widget* child : GetShownChildren()) {
-            if (child->m_PlacedIn == m_PlacedIn && !child->m_IsRemoved)
-                child->Draw(opacity, realPixelsPerUIPixel);
+            if (child->m_PlacedIn != m_PlacedIn || child->m_IsRemoved)
+                continue;
+
+            if (const AABB2D* wanted = FindCut(*child); wanted != cut) {
+                if (cut)
+                    Renderer2D::PopClip();
+                if (wanted)
+                    Renderer2D::PushClip(MoveToRealPixels(*wanted));
+                cut = wanted;
+            }
+            child->Draw(opacity, realPixelsPerUIPixel);
         }
+
+        if (cut)
+            Renderer2D::PopClip();
     }
 
     std::vector<Widget*> Widget::GetChildren() const {

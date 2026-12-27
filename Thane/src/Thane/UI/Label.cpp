@@ -56,7 +56,7 @@ namespace Thane {
         TextParams params;
         params.Align = Align;
         params.Size = Size.value_or(GetLook().TextSize.value_or(params.Size)) * scale;
-        params.MaxWidth = std::max(room.X, s_NoRoom);
+        params.MaxWidth = std::isfinite(room.X) ? std::max(room.X, s_NoRoom) : 0.0f;
         params.MaxHeight = FindHeightLimit(room.Y);
         params.MaxLines = MaxLines;
         params.Wraps = Wraps;

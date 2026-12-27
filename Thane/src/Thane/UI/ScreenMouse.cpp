@@ -14,7 +14,8 @@ namespace Thane {
 
         const std::vector<Widget*> children = widget.GetShownChildren();
         const bool isTakenInside = std::any_of(children.rbegin(), children.rend(), [&](Widget* child) {
-            return child->m_PlacedIn == widget.m_PlacedIn && AddUnder(*child, place, under);
+            const AABB2D* cut = widget.FindCut(*child);
+            return child->m_PlacedIn == widget.m_PlacedIn && (!cut || cut->Contains(place)) && AddUnder(*child, place, under);
         });
         if (!isTakenInside && !widget.m_Box.Contains(place))
             return false;

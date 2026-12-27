@@ -118,6 +118,8 @@
 #include <UI/Place.h>
 #include <UI/Row.h>
 #include <UI/Screen.h>
+#include <UI/Scroll.h>
+#include <UI/ScrollArea.h>
 #include <UI/Size.h>
 #include <UI/Slider.h>
 #include <UI/Space.h>

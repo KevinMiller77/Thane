@@ -22,6 +22,7 @@ namespace {
     template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires(T& values) { values.FindValue(std::string()); };
     template<typename T> concept OpensLayer       = requires(T& layer) { layer.RunUpdate(0.0f); };
     template<typename T> concept OpensUIStyle     = requires { T::GetEngineStyle(); };
+    template<typename T> concept OpensScrollArea  = requires(T& area) { area.ScrollBy(Vec2f()); } || requires(T& area) { area.GetView(); };
 
     static_assert(!OpensUIStyle<UIStyle>);
     static_assert(!OpensActions<Actions>);
@@ -41,4 +42,6 @@ namespace {
     static_assert(!OpensTables<Tables>);
     static_assert(!OpensVariables<Variables>);
     static_assert(!OpensLayer<Layer>);
+    static_assert(!OpensScrollArea<ScrollArea>);
+    static_assert(!OpensScrollArea<Scroll>);
 }
