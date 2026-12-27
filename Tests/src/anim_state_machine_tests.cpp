@@ -41,7 +41,7 @@ TEST_SUITE("AnimStateMachine") {
         machine->AddState("Idle", "Idle");
         machine->AddState("Walk", "Walk");
         machine->AddState("Hurt", "Hurt");
-        machine->AddTransition("Idle", "Walk").When("Speed", AnimCompare::Greater, 0.1f);
+        machine->AddTransition("Idle", "Walk").When("Speed", Compare::Greater, 0.1f);
         machine->AddTransition("*", "Hurt").OnTrigger("Hit");
         machine->AddTransition("Hurt", "Idle").AfterSequenceEnds();
 
@@ -78,7 +78,7 @@ TEST_SUITE("AnimStateMachine") {
         machine.AddState("Idle", "Idle");
         machine.AddState("Run", "Walk", 1.5f);
         machine.SetEntryState("Run");
-        machine.AddTransition("*", "Run").When("Speed", AnimCompare::GreaterEqual, 0.5f).WhenFalse("Tired").OnTrigger("Go").AfterSequenceEnds();
+        machine.AddTransition("*", "Run").When("Speed", Compare::GreaterEqual, 0.5f).WhenFalse("Tired").OnTrigger("Go").AfterSequenceEnds();
         machine.AddTransition("Run", "Idle").WhenTrue("Tired");
 
         YAML::Node data = Saved(machine);
@@ -108,7 +108,7 @@ TEST_SUITE("AnimStateMachine") {
     TEST_CASE("Files that name missing things are refused") {
         AnimStateMachine machine(MakeAnimSet());
         machine.AddState("Idle", "Idle");
-        machine.AddTransition("*", "Idle").When("Speed", AnimCompare::Less, 1.0f);
+        machine.AddTransition("*", "Idle").When("Speed", Compare::Less, 1.0f);
         YAML::Node data = Saved(machine);
 
         SUBCASE("Entry state") { data["EntryState"] = "Swim"; }

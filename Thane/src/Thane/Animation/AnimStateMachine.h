@@ -6,18 +6,17 @@
 #include <Asset/Asset.h>
 #include <Asset/AssetRef.h>
 #include <Core/Ref.h>
+#include <Utils/Compare.h>
 #include "AnimSet.h"
 
 namespace Thane {
-    enum class AnimCompare { Greater, GreaterEqual, Less, LessEqual, Equal, NotEqual };
-
     struct AnimCondition {
         enum class Kind { Float, Bool, Trigger, SequenceEnded };
 
         Kind Type = Kind::Float;
         std::string Param;
 
-        AnimCompare Op = AnimCompare::Greater;
+        Compare Op = Compare::Greater;
         float Value = 0.0f;
 
         bool BoolValue = true;
@@ -29,7 +28,7 @@ namespace Thane {
 
         std::vector<AnimCondition> Conditions;
 
-        AnimTransition& When(const std::string& param, AnimCompare op, float value);
+        AnimTransition& When(const std::string& param, Compare op, float value);
         AnimTransition& WhenTrue(const std::string& param);
         AnimTransition& WhenFalse(const std::string& param);
 

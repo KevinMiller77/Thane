@@ -72,17 +72,8 @@ namespace Thane {
                 const AnimSequence* sequence = m_StateMachine.Get()->GetState(m_State).Sequence.get();
                 return !sequence || sequence->HasEndedAt(m_StateTime, m_FacingAngle);
             }
-            case AnimCondition::Kind::Float: {
-                float value = GetFloat(condition.Param);
-                switch (condition.Op) {
-                    case AnimCompare::Greater:      return value > condition.Value;
-                    case AnimCompare::GreaterEqual: return value >= condition.Value;
-                    case AnimCompare::Less:         return value < condition.Value;
-                    case AnimCompare::LessEqual:    return value <= condition.Value;
-                    case AnimCompare::Equal:        return value == condition.Value;
-                    case AnimCompare::NotEqual:     return value != condition.Value;
-                }
-            }
+            case AnimCondition::Kind::Float:
+                return IsComparisonTrue(GetFloat(condition.Param), condition.Op, condition.Value);
         }
 
         return false;

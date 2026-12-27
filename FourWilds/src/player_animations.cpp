@@ -63,8 +63,8 @@ namespace Player {
         Ref<AnimStateMachine> stateMachine = CreateRef<AnimStateMachine>(moves);
         stateMachine->AddState(Str::Idle, Str::Idle);
         stateMachine->AddState(Str::Walk, Str::Walk);
-        stateMachine->AddTransition(Str::Idle, Str::Walk).When(Str::Speed, AnimCompare::Greater, s_SlowestWalk);
-        stateMachine->AddTransition(Str::Walk, Str::Idle).When(Str::Speed, AnimCompare::LessEqual, s_SlowestWalk);
+        stateMachine->AddTransition(Str::Idle, Str::Walk).When(Str::Speed, Compare::Greater, s_SlowestWalk);
+        stateMachine->AddTransition(Str::Walk, Str::Idle).When(Str::Speed, Compare::LessEqual, s_SlowestWalk);
 
         AssetManager::Save(stateMachine, AnimationFiles::StateMachine);
     }

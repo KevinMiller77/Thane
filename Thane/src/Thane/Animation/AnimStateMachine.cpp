@@ -42,15 +42,6 @@ namespace Thane {
         { AnimCondition::Kind::SequenceEnded, Str::SequenceEnded }
     };
 
-    static const EnumNames<AnimCompare> s_CompareNames = {
-        { AnimCompare::Greater,      ">" },
-        { AnimCompare::GreaterEqual, ">=" },
-        { AnimCompare::Less,         "<" },
-        { AnimCompare::LessEqual,    "<=" },
-        { AnimCompare::Equal,        "==" },
-        { AnimCompare::NotEqual,     "!=" }
-    };
-
     static YAML::Node SaveCondition(const AnimCondition& condition) {
         YAML::Node saved;
         saved.SetStyle(YAML::EmitterStyle::Flow);
@@ -63,7 +54,7 @@ namespace Thane {
             saved[Str::Value] = condition.BoolValue;
 
         if (condition.Type == AnimCondition::Kind::Float) {
-            saved[Str::Compare] = s_CompareNames.at(condition.Op);
+            saved[Str::Compare] = GetCompareSigns().at(condition.Op);
             saved[Str::Value] = condition.Value;
         }
 
@@ -82,26 +73,26 @@ namespace Thane {
 
         if (condition.Type == AnimCondition::Kind::Float) {
             condition.Value = saved[Str::Value].as<float>();
-            return FindByName(s_CompareNames, saved[Str::Compare].as<std::string>(), condition.Op);
+            return FindByName(GetCompareSigns(), saved[Str::Compare].as<std::string>(), condition.Op);
         }
 
         return true;
     }
 
-    AnimTransition& AnimTransition::When(const std::string& param, AnimCompare op, float value) {
+    AnimTransition& AnimTransition::When(const std::string& param, Compare op, float value) {
         Conditions.push_back({ AnimCondition::Kind::Float, param, op, value });
 
         return *this;
     }
 
     AnimTransition& AnimTransition::WhenTrue(const std::string& param) {
-        Conditions.push_back({ AnimCondition::Kind::Bool, param, AnimCompare::Equal, 0.0f, true });
+        Conditions.push_back({ AnimCondition::Kind::Bool, param, Compare::Equal, 0.0f, true });
 
         return *this;
     }
 
     AnimTransition& AnimTransition::WhenFalse(const std::string& param) {
-        Conditions.push_back({ AnimCondition::Kind::Bool, param, AnimCompare::Equal, 0.0f, false });
+        Conditions.push_back({ AnimCondition::Kind::Bool, param, Compare::Equal, 0.0f, false });
 
         return *this;
     }
