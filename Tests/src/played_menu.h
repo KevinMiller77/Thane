@@ -85,4 +85,6 @@ struct PlayedMenu {
     static bool HasHighlight(Thane::Screen& screen, const std::string& name) {
         return screen.GetFocus().IsHighlighted(screen.Get<Thane::Button>(name));
     }
+
+    static bool IsPressedByKey(Thane::Screen& screen, const Thane::Widget& widget) { return screen.GetFocus().IsPressed(widget); }
 };
