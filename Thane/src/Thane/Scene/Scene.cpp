@@ -305,11 +305,18 @@ namespace Thane {
 		m_UpdateChanges++;
 	}
 
+	// Out of the list first, because a destructor can remove more
 	void Scene::EndScripts()
 	{
 		m_ScriptDepth--;
-		if (m_ScriptDepth == 0)
-			m_DestroyedScripts.clear();
+		if (m_ScriptDepth > 0)
+			return;
+
+		for (Scope<NativeScript>& script : std::exchange(m_DestroyedScripts, {}))
+		{
+			const RunningScript blocked = RunningScript::BlockFunctions(script->m_TypeName);
+			script.reset();
+		}
 	}
 
 	void Scene::DestroyScripts(entt::entity entity)

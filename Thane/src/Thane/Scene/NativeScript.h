@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <Actions/Actions.h>
@@ -108,6 +109,7 @@ namespace Thane {
 		void RunSafely(const std::function<void()>& run);
 
 		Entity AttachedEntity;
+		std::string_view m_TypeName;
 		std::vector<Listener> m_Listeners;
 		Ref<NativeScript*> m_AsOwner;
 		bool m_IsCreated = false;

@@ -4,7 +4,10 @@
 #include <type_traits>
 #include <typeinfo>
 
+#include <Utils/TypeName.h>
+
 #include "NativeScript.h"
+#include "RunningScript.h"
 
 namespace Thane {
     class ScriptTypes {
@@ -13,7 +16,11 @@ namespace Thane {
 
         template<typename T>
         static NativeScript* Create() {
+            constexpr std::string_view name = GetCompilerTypeName<T>();
+            const RunningScript blocked = RunningScript::BlockFunctions(name);
+
             NativeScript* script = new T();
+            script->m_TypeName = name;
             script->m_HasUpdate = HasUpdate<T>();
             script->m_HasFixedUpdate = HasFixedUpdate<T>();
 

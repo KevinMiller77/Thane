@@ -27,7 +27,7 @@ namespace Thane {
             requires (!IsOwnedFunction<Function> && std::is_invocable_r_v<Result, Function&, Args...>)
         OwnedFunction(Function function) {
             std::function<Result(Args...)> run(std::move(function));
-            if (!run)
+            if (!run || RunningScript::RefuseUnreadyScript())
                 return;
 
             m_Run = CreateRef<std::function<Result(Args...)>>(std::move(run));

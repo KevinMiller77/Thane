@@ -6,6 +6,8 @@
 #include <Core/LayerStack.h>
 #include <Thane.h>
 
+#include "error_log.h"
+
 using namespace Thane;
 
 namespace {
@@ -50,6 +52,40 @@ namespace {
     class LastWords : public NativeScript {
     protected:
         void OnDestroy() override { s_Given.push_back([] { return 1; }); }
+    };
+
+    class TooEarly : public NativeScript {
+    public:
+        TooEarly() {
+            s_Given.push_back([] { return 1; });
+            Events::Send(Fire());
+            s_Given.push_back([] { return 2; });
+        }
+    };
+
+    class TooLate : public NativeScript {
+    public:
+        ~TooLate() override {
+            s_Given.push_back([] { return 1; });
+            Events::Send(Fire());
+            s_Given.push_back([] { return 2; });
+        }
+    };
+
+    class HearsItself : public NativeScript, public EventListener<Fire> {
+    public:
+        HearsItself() { Events::Send(Fire()); }
+        ~HearsItself() override { Events::Send(Fire()); }
+
+    protected:
+        void OnEvent(const Fire&) override { s_Given.push_back([] { return 6; }); }
+    };
+
+    class RemovesInDestructor : public NativeScript {
+    public:
+        ~RemovesInDestructor() override { s_Next.GetScene()->RemoveEntity(s_Next); }
+
+        static inline Entity s_Next;
     };
 
     struct Outsider : EventListener<Fire> {
@@ -235,6 +271,89 @@ TEST_SUITE("OwnedFunction") {
 
         REQUIRE(s_Given.size() == 1);
         CHECK_FALSE(s_Given[0]);
+    }
+
+    TEST_CASE("Given in the constructor or destructor of a script, it isn't kept, and an error says what to do") {
+        Stage stage;
+        Outsider outsider;
+        std::string script;
+
+        ErrorLog log;
+        SUBCASE("Constructor") {
+            stage.Add<TooEarly>();
+            script = "TooEarly";
+        }
+        SUBCASE("Destructor") {
+            stage.Area->RemoveEntity(stage.Add<TooLate>());
+            script = "TooLate";
+        }
+
+        REQUIRE(s_Given.size() == 2);
+        CHECK_FALSE(s_Given[0]);
+        CHECK_FALSE(s_Given[1]);
+
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[1].find(script + " gives a function in its constructor, its destructor or where a field is declared") != std::string::npos);
+        CHECK(log.Errors[1].find("Use OnCreate") != std::string::npos);
+
+        CHECK(outsider.Given() == 3);
+        CHECK(Number([] { return 4; })() == 4);
+        CHECK(log.Errors.size() == 2);
+    }
+
+    TEST_CASE("While another script runs, it isn't kept for that one either") {
+        Stage running;
+        Stage other;
+        Entity owner = running.Add();
+        Entity late = other.Add<TooLate>();
+
+        SUBCASE("Constructor") { s_OnBell = [&](NativeScript&) { other.Add<TooEarly>(); }; }
+        SUBCASE("Destructor") { s_OnBell = [&](NativeScript&) { other.Area->RemoveEntity(late); }; }
+
+        const std::function<void(NativeScript&)> makeOrDelete = s_OnBell;
+        s_OnBell = [&](NativeScript& script) {
+            makeOrDelete(script);
+            REQUIRE(s_Given.size() == 2);
+            s_Given.push_back([] { return 1; });
+        };
+
+        ErrorLog log;
+        Events::Send(Bell());
+        CHECK(log.Errors.size() == 2);
+        REQUIRE(s_Given.size() == 3);
+        CHECK_FALSE(s_Given[0]);
+        CHECK_FALSE(s_Given[1]);
+        CHECK(s_Given[2]() == 1);
+
+        running.Area->RemoveEntity(owner);
+        CHECK_FALSE(s_Given[2]);
+    }
+
+    TEST_CASE("A script doesn't hear what its own constructor and destructor send") {
+        Stage stage;
+        ErrorLog log;
+        Entity entity = stage.Add<HearsItself>();
+        CHECK(s_Given.empty());
+
+        Events::Send(Fire());
+        REQUIRE(s_Given.size() == 1);
+        CHECK(s_Given[0]() == 6);
+
+        stage.Area->RemoveEntity(entity);
+        CHECK(s_Given.size() == 1);
+        CHECK_FALSE(s_Given[0]);
+        CHECK(log.Errors.empty());
+    }
+
+    TEST_CASE("The destructor of a script can remove another script") {
+        Stage stage;
+        Entity first = stage.Add<RemovesInDestructor>();
+        RemovesInDestructor::s_Next = stage.Add<Mortal>();
+        s_IsDeleted = false;
+
+        stage.Area->RemoveEntity(first);
+        CHECK(s_IsDeleted);
+        CHECK_FALSE(RemovesInDestructor::s_Next.IsValid());
     }
 
     TEST_CASE("What a function gives while it is called has the same owner") {
