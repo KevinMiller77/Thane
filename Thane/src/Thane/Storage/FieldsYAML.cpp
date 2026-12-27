@@ -12,14 +12,14 @@ namespace Thane {
     LogStr( LeftOut, "\", so it is left out" );
 
     // Data from a save is a copy, which has no line numbers
-    static std::string GetLine(const YAML::Mark& mark) {
+    std::string DescribeLine(const YAML::Mark& mark) {
         return mark.pos > 0 ? LogStr::Line + std::to_string(mark.line + 1) + ")" : "";
     }
 
     void WarnAboutUnknownValue(const YAML::Node& saved, std::string_view type) {
         std::string place = s_LoadedField.empty() ? "" : s_LoadedField + ": ";
 
-        const std::string problem = place + std::string(type) + LogStr::NoValue + saved.Scalar() + LogStr::LeftOut + GetLine(saved.Mark());
+        const std::string problem = place + std::string(type) + LogStr::NoValue + saved.Scalar() + LogStr::LeftOut + DescribeLine(saved.Mark());
 
         if (s_SkipsBrokenFields)
             LOG_ERR("[Storage] %s\n", problem.c_str());
@@ -28,12 +28,12 @@ namespace Thane {
     }
 
     void ReportBrokenValue(const YAML::Exception& error) {
-        LOG_ERR("[Storage] %s can't be read%s, so it keeps its usual value: %s\n", s_LoadedField.c_str(), GetLine(error.mark).c_str(), error.msg.c_str());
+        LOG_ERR("[Storage] %s can't be read%s, so it keeps its usual value: %s\n", s_LoadedField.c_str(), DescribeLine(error.mark).c_str(), error.msg.c_str());
     }
 
     void ReportNameTwice(const YAML::Node& name, std::string_view type) {
         const std::string place = s_LoadedField.empty() ? std::string(type) : s_LoadedField;
-        LOG_ERR("[Storage] %s has \"%s\" twice%s. Only the first one is read\n", place.c_str(), name.Scalar().c_str(), GetLine(name.Mark()).c_str());
+        LOG_ERR("[Storage] %s has \"%s\" twice%s. Only the first one is read\n", place.c_str(), name.Scalar().c_str(), DescribeLine(name.Mark()).c_str());
     }
 
     // In the order of FindSavedField
@@ -65,12 +65,12 @@ namespace Thane {
             }
 
             if (!isNew)
-                LOG_ERR("[Storage] %s has \"%s\" and \"%s\", two names of one field%s. Only %s is read\n", place.c_str(), first->second.c_str(), name.c_str(), GetLine(entry.first.Mark()).c_str(), FindReadName(saved, field, renamed).c_str());
+                LOG_ERR("[Storage] %s has \"%s\" and \"%s\", two names of one field%s. Only %s is read\n", place.c_str(), first->second.c_str(), name.c_str(), DescribeLine(entry.first.Mark()).c_str(), FindReadName(saved, field, renamed).c_str());
 
             if (std::ranges::find(names, field) != names.end())
                 continue;
 
-            LOG_ERR("[Storage] %s has no field \"%s\"%s%s\n", place.c_str(), name.c_str(), GetLine(entry.first.Mark()).c_str(), SuggestClosest(name, names).c_str());
+            LOG_ERR("[Storage] %s has no field \"%s\"%s%s\n", place.c_str(), name.c_str(), DescribeLine(entry.first.Mark()).c_str(), SuggestClosest(name, names).c_str());
         }
     }
 }

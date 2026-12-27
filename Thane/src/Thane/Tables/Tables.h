@@ -23,6 +23,9 @@ namespace Thane {
         T Defaults {};
     };
 
+    template<typename T>
+    class RowRef;
+
     class Tables {
     public:
         template<typename T>
@@ -76,6 +79,24 @@ namespace Thane {
         static bool LoadRow(const FoundRow& row, const std::function<void()>& load);
         static void ReportUnknownID(const std::string& type, const std::string& structName, const std::string& id);
 
+        static std::string ReadID(const YAML::Node& saved);
+        static void ReportBrokenLink(const std::string& type, const std::string& structName, const YAML::Node& saved);
+
+        template<typename T>
+        static std::string LoadID(const YAML::Node& saved) {
+            const std::string id = ReadID(saved);
+            if (id.empty())
+                return id;
+
+            const LoadedRows<T>& loaded = GetLoaded<T>();
+            const auto found = loaded.IndicesByID.find(id);
+            if (found != loaded.IndicesByID.end())
+                return loaded.Rows[found->second].first;
+
+            ReportBrokenLink(GetRowTypeName<T>(), GetTypeName<T>(), saved);
+            return id;
+        }
+
         template<typename T>
         static const LoadedRows<T>& GetLoaded() {
             static_assert(IsRowType<T>, "A row is a struct with fields, or one with its own Save and Load");
@@ -113,5 +134,8 @@ namespace Thane {
 
             return made;
         }
+
+        template<typename T>
+        friend class RowRef;
     };
 }

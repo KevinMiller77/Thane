@@ -57,6 +57,7 @@
 #include <Storage/Variables.h>
 
 #include <Tables/DataTable.h>
+#include <Tables/RowRef.h>
 #include <Tables/Tables.h>
 
 #include <Text/Languages.h>

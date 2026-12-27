@@ -10,9 +10,11 @@
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
+#include <Utils/TextYAML.h>
 
 namespace Thane {
     LogStr( NotRead,     " couldn't be read" );
+    LogStr( NotAnID,     "a link to a row is its ID, a word" );
     LogStr( EndlessLoop, " asks for a row of its own type while it is made, which would never end. Ask in its Load or later" );
 
     struct FoundTable {
@@ -204,13 +206,40 @@ namespace Thane {
         }
     }
 
+    // Not so if the type has no table, which is an error of its own
+    static bool HasRows(const std::string& type, const std::string& structName) {
+        return HasTableOf(type) && s_Data.StructsByRowType[type] == structName;
+    }
+
     // Each ID once, because a game may ask in every frame
     void Tables::ReportUnknownID(const std::string& type, const std::string& structName, const std::string& id) {
-        const bool isRowType = HasTableOf(type) && s_Data.StructsByRowType[type] == structName;
-        if (!isRowType || !s_Data.ReportedIDs.insert({ type, id }).second)
+        if (!HasRows(type, structName) || !s_Data.ReportedIDs.insert({ type, id }).second)
             return;
 
+        if (id.empty()) {
+            LOG_ERR("[Tables] A %s was asked for with an empty ID, so it has the defaults. IsEmpty tells if a RowRef has one\n", type.c_str());
+            return;
+        }
+
         LOG_ERR("[Tables] No %s has the ID \"%s\"%s\n", type.c_str(), id.c_str(), SuggestClosest(id, GetIDs(type)).c_str());
+    }
+
+    std::string Tables::ReadID(const YAML::Node& saved) {
+        if (!IsMissing(saved) && !saved.IsScalar())
+            throw YAML::RepresentationException(saved.Mark(), LogStr::NotAnID);
+
+        return ReadText(saved);
+    }
+
+    // At each place that has it. When it is used, nothing is said again
+    void Tables::ReportBrokenLink(const std::string& type, const std::string& structName, const YAML::Node& saved) {
+        if (!HasRows(type, structName))
+            return;
+
+        const std::string id = ReadText(saved);
+        const std::string place = s_LoadedField.empty() ? "" : s_LoadedField + ": ";
+        s_Data.ReportedIDs.insert({ type, id });
+        LOG_ERR("[Tables] %sNo %s has the ID \"%s\"%s%s\n", place.c_str(), type.c_str(), id.c_str(), DescribeLine(saved.Mark()).c_str(), SuggestClosest(id, GetIDs(type)).c_str());
     }
 
     // Only looks for the word, because loading every table can take longer than a frame has

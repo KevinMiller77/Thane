@@ -138,6 +138,7 @@ namespace Thane {
         bool m_OuterSkips;
     };
 
+    std::string DescribeLine(const YAML::Mark& mark);
     void WarnAboutUnknownValue(const YAML::Node& saved, std::string_view type);
     void ReportBrokenValue(const YAML::Exception& error);
     void ReportNameTwice(const YAML::Node& name, std::string_view type);
