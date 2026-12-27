@@ -15,47 +15,70 @@
 #include <stb_truetype.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <utility>
 #include <vector>
 
 namespace Thane {
     Str( FontAtlasSize );
+    Str( FontSharpness );
 
-    LogStr( MissingBox, "The box for missing letters" );
-    LogStr( NotInRange, " must be a whole number from " );
-    LogStr( UpTo,       " to " );
+    LogStr( MissingBox,     "The box for missing letters" );
+    LogStr( NotInRange,     " must be a whole number of pixels from " );
+    LogStr( UpTo,           " to " );
+    LogStr( AtLeast,        " must be at least " );
+    LogStr( Times,          " times " );
+    LogStr( Set,            ". Set " );
+    LogStr( RaiseAtlasSize,"a FontAtlasSize above " );
+    LogStr( LowerSharpness, "a FontSharpness below " );
+    LogStr( Or,             " or " );
 
     static constexpr char s_DefaultFontPath[] = "fonts/Roboto-Medium.ttf";
 
-    static constexpr float BakeHeight = 64.0f;
-    static constexpr int Padding = 8;
+    static constexpr float PaddingPerHeight = 1.0f / 8.0f;
+    static constexpr int AtlasSizePerSharpness = 4;
     static constexpr int PictureGap = 1;
     static constexpr size_t BytesPerPixel = 4;
+
+    static_assert(Font::SmallestAtlasSize >= Font::UsualSharpness * AtlasSizePerSharpness);
+    static_assert(Font::UsualAtlasSize >= Font::LargestSharpness * AtlasSizePerSharpness);
 
     using DistanceField::Line;
 
     static int s_AtlasSize = Font::UsualAtlasSize;
+    static int s_Sharpness = Font::UsualSharpness;
 
-    std::vector<std::string> Font::FindProblems(int atlasSize)
+    static void CheckRange(const std::string& setting, int value, int smallest, int largest, std::vector<std::string>& problems)
     {
-        if (atlasSize >= SmallestAtlasSize && atlasSize <= LargestAtlasSize)
-            return {};
-
-        return { Str::FontAtlasSize + std::string(LogStr::NotInRange) + std::to_string(SmallestAtlasSize) + LogStr::UpTo + std::to_string(LargestAtlasSize) };
+        if (value < smallest || value > largest)
+            problems.push_back(setting + LogStr::NotInRange + std::to_string(smallest) + LogStr::UpTo + std::to_string(largest));
     }
 
-    // Counts for the textures that are begun from now on.
-    bool Font::UseAtlasSize(int pixels)
+    std::vector<std::string> Font::FindProblems(int atlasSize, int sharpness)
     {
-        std::vector<std::string> problems = FindProblems(pixels);
+        std::vector<std::string> problems;
+        CheckRange(Str::FontAtlasSize, atlasSize, SmallestAtlasSize, LargestAtlasSize, problems);
+        CheckRange(Str::FontSharpness, sharpness, SmallestSharpness, LargestSharpness, problems);
+
+        if (problems.empty() && atlasSize < sharpness * AtlasSizePerSharpness)
+            problems.push_back(Str::FontAtlasSize + std::string(LogStr::AtLeast) + std::to_string(AtlasSizePerSharpness) + LogStr::Times + Str::FontSharpness);
+
+        return problems;
+    }
+
+    // The atlas size counts for the textures that are begun from now on, the sharpness for the fonts that are opened from now on.
+    bool Font::UseSettings(int atlasSize, int sharpness)
+    {
+        std::vector<std::string> problems = FindProblems(atlasSize, sharpness);
         for (const std::string& problem : problems)
-            LOG_ERR("[Font] The size %d isn't used. %s\n", pixels, problem.c_str());
+            LOG_ERR("[Font] The sizes %d and %d aren't used. %s\n", atlasSize, sharpness, problem.c_str());
 
         if (!problems.empty())
             return false;
 
-        s_AtlasSize = pixels;
+        s_AtlasSize = atlasSize;
+        s_Sharpness = sharpness;
 
         return true;
     }
@@ -67,12 +90,23 @@ namespace Thane {
         std::vector<uint8_t> Pixels;
     };
 
-    static std::vector<Line> GetOutline(const stbtt_fontinfo& info, int glyphIndex, float scale)
+    struct FontFile
     {
-        constexpr int CurveSteps = 8;
+        Ref<const std::vector<uint8_t>> Bytes;
+        stbtt_fontinfo Info;
+
+        float Height = 0.0f;
+        float Scale = 1.0f;
+    };
+
+    // Curves become short lines. How far those are off shrinks with the square of their number, so the root of the height keeps it at the same part of a pixel.
+    static std::vector<Line> GetOutline(const FontFile& file, int glyphIndex)
+    {
+        const int curveSteps = (int)std::ceil(std::sqrt(file.Height));
+        const float scale = file.Scale;
 
         stbtt_vertex* vertices = nullptr;
-        int count = stbtt_GetGlyphShape(&info, glyphIndex, &vertices);
+        int count = stbtt_GetGlyphShape(&file.Info, glyphIndex, &vertices);
 
         std::vector<Line> lines;
         Vec2f pen;
@@ -100,8 +134,8 @@ namespace Thane {
             }
 
             Vec2f from = start;
-            for (int step = 1; step <= CurveSteps; step++) {
-                float t = (float)step / CurveSteps;
+            for (int step = 1; step <= curveSteps; step++) {
+                float t = (float)step / curveSteps;
                 float s = 1.0f - t;
                 Vec2f to = start * (s * s * s) + control1 * (3.0f * s * s * t) + control2 * (3.0f * s * t * t) + end * (t * t * t);
                 lines.push_back({ from, to });
@@ -109,35 +143,21 @@ namespace Thane {
             }
         }
 
-        stbtt_FreeShape(&info, vertices);
+        stbtt_FreeShape(&file.Info, vertices);
 
         return lines;
     }
 
     // The place and size the picture will have, without its pixels. Empty for a letter without lines, such as a space.
-    static GlyphBitmap MeasureBitmap(const stbtt_fontinfo& info, int glyphIndex, float scale)
+    static GlyphBitmap MeasureBitmap(const FontFile& file, int glyphIndex)
     {
         int left, top, right, bottom;
-        stbtt_GetGlyphBitmapBox(&info, glyphIndex, scale, scale, &left, &top, &right, &bottom);
+        stbtt_GetGlyphBitmapBox(&file.Info, glyphIndex, file.Scale, file.Scale, &left, &top, &right, &bottom);
         if (left == right || top == bottom)
             return {};
 
-        return { left - Padding, top - Padding, right - left + Padding * 2, bottom - top + Padding * 2 };
-    }
-
-    // stb_truetype has this too, but it leaves out the curves of otf fonts
-    static GlyphBitmap DrawDistanceField(const stbtt_fontinfo& info, int glyphIndex, float scale)
-    {
-        GlyphBitmap bitmap = MeasureBitmap(info, glyphIndex, scale);
-
-        std::vector<Line> outline = GetOutline(info, glyphIndex, scale);
-        const Vec2f corner((float)bitmap.X, (float)bitmap.Y);
-        for (Line& line : outline)
-            line = { line.Start - corner, line.End - corner };
-
-        bitmap.Pixels = DistanceField::Draw(outline, bitmap.Width, bitmap.Height, Padding);
-
-        return bitmap;
+        int padding = (int)std::ceil(file.Height * PaddingPerHeight);
+        return { left - padding, top - padding, right - left + padding * 2, bottom - top + padding * 2 };
     }
 
     // White, with the distance as alpha. A texture has its bottom row first.
@@ -152,13 +172,6 @@ namespace Thane {
 
         return pixels;
     }
-
-    struct FontFile
-    {
-        Ref<const std::vector<uint8_t>> Bytes;
-        stbtt_fontinfo Info;
-        float Scale = 1.0f;
-    };
 
     struct AtlasPage
     {
@@ -243,15 +256,16 @@ namespace Thane {
             return nullptr;
         }
 
-        opened->Scale = stbtt_ScaleForPixelHeight(&opened->Info, BakeHeight);
+        opened->Height = (float)s_Sharpness;
+        opened->Scale = stbtt_ScaleForPixelHeight(&opened->Info, opened->Height);
 
         int ascent, descent, lineGap;
         stbtt_GetFontVMetrics(&opened->Info, &ascent, &descent, &lineGap);
 
         Ref<Font> font = CreateRef<Font>();
         font->m_File = opened;
-        font->m_Ascent = ascent * opened->Scale / BakeHeight;
-        font->m_LineHeight = (ascent - descent + lineGap) * opened->Scale / BakeHeight;
+        font->m_Ascent = ascent * opened->Scale / opened->Height;
+        font->m_LineHeight = (ascent - descent + lineGap) * opened->Scale / opened->Height;
 
         constexpr int MissingLetter = 0;
         font->m_Box = font->MeasureGlyph(MissingLetter);
@@ -341,12 +355,13 @@ namespace Thane {
     {
         int advance, leftBearing;
         stbtt_GetGlyphHMetrics(&m_File->Info, index, &advance, &leftBearing);
-        GlyphBitmap bitmap = MeasureBitmap(m_File->Info, index, m_File->Scale);
+        GlyphBitmap bitmap = MeasureBitmap(*m_File, index);
+        const float height = m_File->Height;
 
         Glyph glyph = { .Owner = this, .Index = index };
-        glyph.Size = { bitmap.Width / BakeHeight, bitmap.Height / BakeHeight };
-        glyph.Offset = { bitmap.X / BakeHeight, -(bitmap.Y + bitmap.Height) / BakeHeight };
-        glyph.Advance = advance * m_File->Scale / BakeHeight;
+        glyph.Size = { bitmap.Width / height, bitmap.Height / height };
+        glyph.Offset = { bitmap.X / height, -(bitmap.Y + bitmap.Height) / height };
+        glyph.Advance = advance * m_File->Scale / height;
 
         return glyph;
     }
@@ -362,7 +377,7 @@ namespace Thane {
         auto known = font.m_Kerning.find(pair);
         if (known == font.m_Kerning.end()) {
             int kerning = stbtt_GetGlyphKernAdvance(&font.m_File->Info, left.Index, right.Index);
-            known = font.m_Kerning.emplace(pair, kerning * font.m_File->Scale / BakeHeight).first;
+            known = font.m_Kerning.emplace(pair, kerning * font.m_File->Scale / font.m_File->Height).first;
         }
 
         return known->second;
@@ -393,24 +408,54 @@ namespace Thane {
         return LogStr::MissingBox;
     }
 
+    // Only settings that the project can still change that way.
+    static std::string SuggestSettings(int sharpness)
+    {
+        std::string advice;
+        if (s_AtlasSize < Font::LargestAtlasSize)
+            advice = LogStr::RaiseAtlasSize + std::to_string(s_AtlasSize);
+
+        if (sharpness > Font::SmallestSharpness)
+            advice += (advice.empty() ? "" : LogStr::Or) + std::string(LogStr::LowerSharpness) + std::to_string(sharpness);
+
+        return advice.empty() ? advice : LogStr::Set + advice;
+    }
+
+    // One byte for each pixel, as DistanceField::Draw gives them. stb_truetype has this too, but it leaves out the curves of otf fonts.
+    std::vector<uint8_t> Font::DrawDistances(const Glyph& glyph)
+    {
+        const FontFile& file = *glyph.Owner->m_File;
+        GlyphBitmap bitmap = MeasureBitmap(file, glyph.Index);
+
+        std::vector<Line> outline = GetOutline(file, glyph.Index);
+        const Vec2f corner((float)bitmap.X, (float)bitmap.Y);
+        for (Line& line : outline)
+            line = { line.Start - corner, line.End - corner };
+
+        return DistanceField::Draw(outline, bitmap.Width, bitmap.Height, file.Height * PaddingPerHeight);
+    }
+
     Ref<Texture2D> Font::DrawPicture(const Glyph& glyph) const
     {
         if (glyph.Size.X == 0.0f)
             return nullptr;
 
-        GlyphBitmap bitmap = DrawDistanceField(m_File->Info, glyph.Index, m_File->Scale);
-        Ref<Texture2D> picture = m_Page ? m_Page->AddIfItFits(bitmap) : nullptr;
-        if (picture)
-            return picture;
+        GlyphBitmap bitmap = MeasureBitmap(*m_File, glyph.Index);
+        Ref<Texture2D> picture;
 
         bool fitsNewPage = std::max(bitmap.Width, bitmap.Height) + PictureGap <= s_AtlasSize;
         if (fitsNewPage) {
-            m_Page = AtlasPage::Begin();
-            picture = m_Page->AddIfItFits(bitmap);
+            bitmap.Pixels = DrawDistances(glyph);
+            picture = m_Page ? m_Page->AddIfItFits(bitmap) : nullptr;
+
+            if (!picture) {
+                m_Page = AtlasPage::Begin();
+                picture = m_Page->AddIfItFits(bitmap);
+            }
         }
 
         if (!picture)
-            LOG_ERR("[Font] %s needs %d x %d pixels, so it isn't drawn. Set a FontAtlasSize above %d\n", NameLetter(m_Glyphs, glyph.Index).c_str(), bitmap.Width, bitmap.Height, s_AtlasSize);
+            LOG_ERR("[Font] %s needs %d x %d pixels, so it isn't drawn%s\n", NameLetter(m_Glyphs, glyph.Index).c_str(), bitmap.Width, bitmap.Height, SuggestSettings((int)m_File->Height).c_str());
 
         return picture;
     }

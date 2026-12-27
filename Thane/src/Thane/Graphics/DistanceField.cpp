@@ -24,8 +24,8 @@ namespace Thane {
     }
 
     // Further away than the padding all pixels are the same, so each line only looks at those around it.
-    static std::vector<float> FindSquaredDistances(const std::vector<Line>& outline, int width, int height, int padding) {
-        std::vector<float> distances((size_t)width * height, (float)(padding * padding));
+    static std::vector<float> FindSquaredDistances(const std::vector<Line>& outline, int width, int height, float padding) {
+        std::vector<float> distances((size_t)width * height, padding * padding);
 
         for (const Line& line : outline) {
             auto [left, right] = FindPixelsBetween(std::min(line.Start.X, line.End.X) - padding, std::max(line.Start.X, line.End.X) + padding, width);
@@ -66,7 +66,7 @@ namespace Thane {
     }
 
     // One byte for each pixel, top row first: 128 on the outline, more inside, less outside, 0 and 255 from the padding on. A pixel is inside if the outline goes around it.
-    std::vector<uint8_t> DistanceField::Draw(const std::vector<Line>& outline, int width, int height, int padding) {
+    std::vector<uint8_t> DistanceField::Draw(const std::vector<Line>& outline, int width, int height, float padding) {
         constexpr float OnEdge = 128.0f;
 
         std::vector<float> distances = FindSquaredDistances(outline, width, height, padding);

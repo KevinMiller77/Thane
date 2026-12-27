@@ -41,6 +41,7 @@ namespace Thane {
 
         std::vector<GUID> FallbackFonts;
         int FontAtlasSize = Font::UsualAtlasSize;
+        int FontSharpness = Font::UsualSharpness;
 
         bool Save(const std::filesystem::path& file) const;
         static std::optional<ProjectSettings> Load(const std::filesystem::path& file, std::string* problem = nullptr);

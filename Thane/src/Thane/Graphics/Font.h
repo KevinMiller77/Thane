@@ -40,7 +40,12 @@ namespace Thane {
         static constexpr int UsualAtlasSize = 1024;
         static constexpr int SmallestAtlasSize = 256;
         static constexpr int LargestAtlasSize = 16384;
-        static std::vector<std::string> FindProblems(int atlasSize);
+
+        static constexpr int UsualSharpness = 64;
+        static constexpr int SmallestSharpness = 32;
+        static constexpr int LargestSharpness = 256;
+
+        static std::vector<std::string> FindProblems(int atlasSize, int sharpness);
 
         static bool IsFont(const std::vector<uint8_t>& file);
 
@@ -59,7 +64,9 @@ namespace Thane {
 
     THANE_INTERNAL:
         static void UseFallbacks(const std::vector<GUID>& fontAssets);
-        static bool UseAtlasSize(int pixels);
+        static bool UseSettings(int atlasSize, int sharpness);
+
+        static std::vector<uint8_t> DrawDistances(const Glyph& glyph);
 
     private:
         std::optional<Glyph> ReadGlyph(char32_t letter) const;

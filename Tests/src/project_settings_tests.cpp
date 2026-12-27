@@ -136,10 +136,37 @@ TEST_SUITE("ProjectSettings") {
         ErrorLog log;
         for (const char* size : { "0", "-1024", "255", "16385", "1024.5", "large" }) {
             CHECK_FALSE(Loads(folder, start + size + "\n"));
-            CHECK(log.Errors.back().find("FontAtlasSize must be a whole number from 256 to 16384 (line 5)") != std::string::npos);
+            CHECK(log.Errors.back().find("FontAtlasSize must be a whole number of pixels from 256 to 16384 (line 5)") != std::string::npos);
         }
 
         CHECK(log.Errors.size() == 6);
+    }
+
+    TEST_CASE("How sharp letters are is a whole number that fits the size of the atlas") {
+        TempFolder folder;
+        const std::string start = "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\n";
+        CHECK(Loads(folder, start + "FontSharpness:\n"));
+        CHECK(ProjectSettings::Load(folder / s_File).value().FontSharpness == 64);
+
+        for (int sharpness : { 32, 100, 256 }) {
+            REQUIRE(Loads(folder, start + "FontSharpness: " + std::to_string(sharpness) + "\n"));
+            ProjectSettings camp = ProjectSettings::Load(folder / s_File).value();
+            CHECK(camp.FontSharpness == sharpness);
+
+            REQUIRE(camp.Save(folder / s_File));
+            CHECK(ProjectSettings::Load(folder / s_File).value().FontSharpness == sharpness);
+        }
+
+        ErrorLog log;
+        for (const char* sharpness : { "31", "257", "64.5", "very" }) {
+            CHECK_FALSE(Loads(folder, start + "FontSharpness: " + sharpness + "\n"));
+            CHECK(log.Errors.back().find("FontSharpness must be a whole number of pixels from 32 to 256 (line 5)") != std::string::npos);
+        }
+
+        CHECK(Loads(folder, start + "FontAtlasSize: 512\nFontSharpness: 128\n"));
+        CHECK_FALSE(Loads(folder, start + "FontAtlasSize: 512\nFontSharpness: 129\n"));
+        CHECK(log.Errors.back().find("FontAtlasSize must be at least 4 times FontSharpness (line 6)") != std::string::npos);
+        CHECK(log.Errors.size() == 5);
     }
 
     TEST_CASE("A project that couldn't be loaded again isn't saved, and the file stays as it was") {
@@ -151,12 +178,20 @@ TEST_SUITE("ProjectSettings") {
 
         ProjectSettings largeLetters = camp;
         largeLetters.FontAtlasSize = 100000;
+        ProjectSettings tooSharp = camp;
+        tooSharp.FontAtlasSize = 512;
+        tooSharp.FontSharpness = 256;
         ProjectSettings noSize = camp;
         noSize.UI.DesignSize = { 640, 0 };
         ProjectSettings noPress = camp;
         noPress.Input.AxisSide = { 2.0f, 0.5f };
 
-        const std::pair<ProjectSettings, const char*> mistakes[] = { { largeLetters, "FontAtlasSize" }, { noSize, "DesignSize" }, { noPress, "AxisSide" } };
+        const std::pair<ProjectSettings, const char*> mistakes[] = {
+            { largeLetters, "FontAtlasSize" },
+            { tooSharp, "FontSharpness" },
+            { noSize, "DesignSize" },
+            { noPress, "AxisSide" }
+        };
         for (const auto& [mistake, named] : mistakes) {
             ErrorLog log;
             CHECK_FALSE(mistake.Save(folder / s_File));

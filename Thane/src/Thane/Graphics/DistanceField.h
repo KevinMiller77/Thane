@@ -12,6 +12,6 @@ namespace Thane {
             Vec2f End;
         };
 
-        std::vector<uint8_t> Draw(const std::vector<Line>& outline, int width, int height, int padding);
+        std::vector<uint8_t> Draw(const std::vector<Line>& outline, int width, int height, float padding);
     }
 }

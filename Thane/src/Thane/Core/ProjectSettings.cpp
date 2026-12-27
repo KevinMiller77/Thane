@@ -39,6 +39,7 @@ namespace Thane {
 
     Str( FallbackFonts );
     Str( FontAtlasSize );
+    Str( FontSharpness );
 
     Str( Tags        );
     Str( Block       );
@@ -74,7 +75,7 @@ namespace Thane {
         Str::PlayerFolder, Str::ActionSets,
         Str::Collision,    Str::Input,
         Str::UI,           Str::FallbackFonts,
-        Str::FontAtlasSize
+        Str::FontAtlasSize, Str::FontSharpness
     };
 
     static const std::pair<const char*, CollisionAnswer> s_AnswerKeys[] = {
@@ -414,26 +415,33 @@ namespace Thane {
         return fonts;
     }
 
-    static int LoadFontAtlasSize(const YAML::Node& saved) {
+    static int LoadPixels(const YAML::Node& saved, int usual) {
         constexpr int NotAWholeNumber = 0;
 
         if (IsMissing(saved))
-            return Font::UsualAtlasSize;
+            return usual;
 
-        int size = 0;
-        if (!YAML::convert<int>::decode(saved, size))
-            size = NotAWholeNumber;
+        int pixels = 0;
+        return YAML::convert<int>::decode(saved, pixels) ? pixels : NotAWholeNumber;
+    }
 
-        std::vector<std::string> problems = Font::FindProblems(size);
+    static void LoadFontSettings(const YAML::Node& root, ProjectSettings& project) {
+        const YAML::Node atlasSize = root[Str::FontAtlasSize];
+        project.FontAtlasSize = LoadPixels(atlasSize, Font::UsualAtlasSize);
+        std::vector<std::string> problems = Font::FindProblems(project.FontAtlasSize, Font::UsualSharpness);
         if (!problems.empty())
-            throw YAML::RepresentationException(saved.Mark(), problems.front());
+            throw YAML::RepresentationException(atlasSize.Mark(), problems.front());
 
-        return size;
+        const YAML::Node sharpness = root[Str::FontSharpness];
+        project.FontSharpness = LoadPixels(sharpness, Font::UsualSharpness);
+        problems = Font::FindProblems(project.FontAtlasSize, project.FontSharpness);
+        if (!problems.empty())
+            throw YAML::RepresentationException(sharpness.Mark(), problems.front());
     }
 
     static std::vector<std::string> FindProblems(const ProjectSettings& project) {
         std::vector<std::string> problems = project.Input.FindProblems();
-        for (const std::vector<std::string>& more : { project.UI.FindProblems(), Font::FindProblems(project.FontAtlasSize) })
+        for (const std::vector<std::string>& more : { project.UI.FindProblems(), Font::FindProblems(project.FontAtlasSize, project.FontSharpness) })
             problems.insert(problems.end(), more.begin(), more.end());
 
         return problems;
@@ -493,6 +501,8 @@ namespace Thane {
 
         if (FontAtlasSize != Font::UsualAtlasSize)
             root[Str::FontAtlasSize] = FontAtlasSize;
+        if (FontSharpness != Font::UsualSharpness)
+            root[Str::FontSharpness] = FontSharpness;
 
         YAML::Emitter out;
         out << root;
@@ -544,7 +554,7 @@ namespace Thane {
                 project.UI = LoadUISettings(root[Str::UI]);
 
             project.FallbackFonts = LoadFallbackFonts(root[Str::FallbackFonts]);
-            project.FontAtlasSize = LoadFontAtlasSize(root[Str::FontAtlasSize]);
+            LoadFontSettings(root, project);
 
             std::error_code error;
             project.Folder = std::filesystem::absolute(file, error).parent_path();

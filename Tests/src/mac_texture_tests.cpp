@@ -14,7 +14,9 @@
 #include <Platform/Graphics/Metal/MetalTexture2D.h>
 #include <Utils/FileIO.h>
 
+#include <cmath>
 #include <map>
+#include <tuple>
 
 #include "error_log.h"
 
@@ -199,8 +201,8 @@ TEST_SUITE("Texture on the Mac") {
         CHECK(pictures[0]->GetTexCoords()[2] == firstPlace[2]);
     }
 
-    struct UsualAtlasAfter {
-        ~UsualAtlasAfter() { Font::UseAtlasSize(Font::UsualAtlasSize); }
+    struct UsualFontsAfter {
+        ~UsualFontsAfter() { Font::UseSettings(Font::UsualAtlasSize, Font::UsualSharpness); }
     };
 
     float GetTextureWidth(const Ref<Texture2D>& picture) {
@@ -220,10 +222,10 @@ TEST_SUITE("Texture on the Mac") {
     }
 
     TEST_CASE("Textures with letters have the size of the project, and hold more letters if they are larger") {
-        UsualAtlasAfter usual;
+        UsualFontsAfter usual;
         std::map<int, size_t> counts;
         for (int size : { 256, 1024 }) {
-            REQUIRE(Font::UseAtlasSize(size));
+            REQUIRE(Font::UseSettings(size, 64));
 
             Ref<Font> font = OpenRoboto();
             CHECK(GetTextureWidth(Font::GetPicture(*font->GetOwnGlyph('g'))) == doctest::Approx(size));
@@ -234,22 +236,104 @@ TEST_SUITE("Texture on the Mac") {
         CHECK(counts[256] > 1);
     }
 
-    TEST_CASE("A size outside the limits isn't used") {
-        UsualAtlasAfter usual;
-        CHECK(Font::UseAtlasSize(16384));
-        CHECK(Font::UseAtlasSize(256));
+    TEST_CASE("A sharper letter has more pixels, and is as large and as far from the next one as before") {
+        UsualFontsAfter usual;
+        Ref<Font> font = OpenRoboto();
+        const Glyph* glyph = font->GetOwnGlyph('g');
+        Ref<Texture2D> picture = Font::GetPicture(*glyph);
 
-        ErrorLog log;
-        for (int size : { 0, 255, 16385 }) {
-            CHECK_FALSE(Font::UseAtlasSize(size));
-            CHECK(log.Errors.back().find("FontAtlasSize must be a whole number from 256 to 16384") != std::string::npos);
+        for (int sharpness : { 32, 100, 256 }) {
+            REQUIRE(Font::UseSettings(1024, sharpness));
+            Ref<Font> other = OpenRoboto();
+            const Glyph* otherGlyph = other->GetOwnGlyph('g');
+            Ref<Texture2D> otherPicture = Font::GetPicture(*otherGlyph);
+
+            CHECK(otherPicture->GetWidth() == doctest::Approx(otherGlyph->Size.X * sharpness));
+            CHECK(otherPicture->GetHeight() == doctest::Approx(otherGlyph->Size.Y * sharpness));
+
+            const float rounding = 4.0f / std::min(sharpness, Font::UsualSharpness);
+            CHECK(std::abs(otherGlyph->Size.X - glyph->Size.X) < rounding);
+            CHECK(std::abs(otherGlyph->Size.Y - glyph->Size.Y) < rounding);
+            CHECK(std::abs(otherGlyph->Offset.X - glyph->Offset.X) < rounding);
+            CHECK(std::abs(otherGlyph->Offset.Y - glyph->Offset.Y) < rounding);
+
+            CHECK(otherGlyph->Advance == doctest::Approx(glyph->Advance));
+            CHECK(Font::GetKerning(*other->GetOwnGlyph('A'), *other->GetOwnGlyph('V')) == doctest::Approx(Font::GetKerning(*font->GetOwnGlyph('A'), *font->GetOwnGlyph('V'))));
+            CHECK(other->GetLineHeight() == doctest::Approx(font->GetLineHeight()));
+            CHECK(other->GetAscent() == doctest::Approx(font->GetAscent()));
         }
 
-        CHECK(log.Errors.size() == 3);
+        CHECK(Font::GetPicture(*font->GetOwnGlyph('g')) == picture);
+    }
+
+    struct Distances {
+        const Glyph& Letter;
+        float Sharpness;
+
+        std::vector<uint8_t> Pixels = Font::DrawDistances(Letter);
+        int Width = (int)std::lround(Letter.Size.X * Sharpness);
+        int Height = (int)std::lround(Letter.Size.Y * Sharpness);
+
+        Vec2f GetPlace(int x, int y) const {
+            return Letter.Offset + Vec2f((x + 0.5f) / Sharpness, Letter.Size.Y - (y + 0.5f) / Sharpness);
+        }
+
+        int GetAt(const Vec2f& place) const {
+            Vec2f inside = place - Letter.Offset;
+            int x = std::clamp((int)(inside.X * Sharpness), 0, Width - 1);
+            int y = std::clamp((int)((Letter.Size.Y - inside.Y) * Sharpness), 0, Height - 1);
+            return Pixels[y * Width + x];
+        }
+    };
+
+    TEST_CASE("A place beside the outline has the same distance at each sharpness, so bold letters keep their weight") {
+        UsualFontsAfter usual;
+        for (int sharpness : { 32, 64, 100 }) {
+            REQUIRE(Font::UseSettings(1024, sharpness));
+            Ref<Font> font = OpenRoboto();
+            REQUIRE(Font::UseSettings(1024, 256));
+            Ref<Font> sharpest = OpenRoboto();
+
+            Distances letter { *font->GetOwnGlyph('g'), (float)sharpness };
+            Distances sharp { *sharpest->GetOwnGlyph('g'), 256.0f };
+            REQUIRE(letter.Pixels.size() == (size_t)letter.Width * letter.Height);
+
+            int largest = 0;
+            for (int y = 0; y < letter.Height; y++) {
+                for (int x = 0; x < letter.Width; x++)
+                    largest = std::max(largest, std::abs(letter.Pixels[y * letter.Width + x] - sharp.GetAt(letter.GetPlace(x, y))));
+            }
+
+            const int roundedPlace = 8;
+            CHECK(largest <= roundedPlace);
+        }
+    }
+
+    TEST_CASE("Sizes that don't work, alone or together, aren't used") {
+        UsualFontsAfter usual;
+        for (auto [size, sharpness] : { std::pair { 16384, 256 }, { 1024, 256 }, { 256, 32 }, { 256, 64 } })
+            CHECK(Font::UseSettings(size, sharpness));
+
+        const std::tuple<int, int, const char*> mistakes[] = {
+            { 0, 64, "FontAtlasSize must be a whole number of pixels from 256 to 16384" },
+            { 255, 32, "FontAtlasSize must be a whole number of pixels from 256 to 16384" },
+            { 16385, 64, "FontAtlasSize must be a whole number of pixels from 256 to 16384" },
+            { 1024, 31, "FontSharpness must be a whole number of pixels from 32 to 256" },
+            { 2048, 257, "FontSharpness must be a whole number of pixels from 32 to 256" },
+            { 256, 65, "FontAtlasSize must be at least 4 times FontSharpness" }
+        };
+
+        for (const auto& [size, sharpness, problem] : mistakes) {
+            ErrorLog log;
+            CHECK_FALSE(Font::UseSettings(size, sharpness));
+            REQUIRE(log.Errors.size() == 1);
+            CHECK(log.Errors[0].find(problem) != std::string::npos);
+        }
+
         CHECK(GetTextureWidth(Font::GetPicture(*OpenRoboto()->GetOwnGlyph('g'))) == doctest::Approx(256));
     }
 
-    Ref<Font> OpenFontWithHugeLetters() {
+    Ref<Font> OpenFontWithHugeLetters(int ascent = 300) {
         std::vector<uint8_t> file;
         REQUIRE(LoadFile(std::filesystem::u8path(EngineAssets::Path("fonts/Roboto-Medium.ttf")), file));
 
@@ -258,16 +342,15 @@ TEST_SUITE("Texture on the Mac") {
         REQUIRE(entry != file.end());
         size_t table = entry[8] << 24 | entry[9] << 16 | entry[10] << 8 | entry[11];
 
-        const std::vector<uint8_t> ascent300 = { 1, 44 }, descent0 = { 0, 0 };
-        std::copy(ascent300.begin(), ascent300.end(), file.begin() + table + 4);
-        std::copy(descent0.begin(), descent0.end(), file.begin() + table + 6);
+        const std::vector<uint8_t> ascentAndDescent = { (uint8_t)(ascent >> 8), (uint8_t)ascent, 0, 0 };
+        std::copy(ascentAndDescent.begin(), ascentAndDescent.end(), file.begin() + table + 4);
 
         return Font::Create(CreateRef<const std::vector<uint8_t>>(file));
     }
 
-    TEST_CASE("The error for a letter that is larger than the texture names the letter and the setting") {
-        UsualAtlasAfter usual;
-        REQUIRE(Font::UseAtlasSize(256));
+    TEST_CASE("The error for a letter that is larger than the texture names the letter and the settings") {
+        UsualFontsAfter usual;
+        REQUIRE(Font::UseSettings(256, 64));
         Ref<Font> font = OpenFontWithHugeLetters();
         CHECK(Font::GetPicture(*font->GetOwnGlyph('.')));
 
@@ -277,9 +360,24 @@ TEST_SUITE("Texture on the Mac") {
         REQUIRE(log.Errors.size() == 1);
         CHECK(log.Errors[0].find("U+0057") != std::string::npos);
         CHECK(log.Errors[0].find("FontAtlasSize") != std::string::npos);
+        CHECK(log.Errors[0].find("FontSharpness") != std::string::npos);
 
-        REQUIRE(Font::UseAtlasSize(1024));
+        REQUIRE(Font::UseSettings(1024, 64));
         CHECK(Font::GetPicture(*OpenFontWithHugeLetters()->GetOwnGlyph('W')));
+    }
+
+    TEST_CASE("The error for a letter that is too large only names a setting that has room left") {
+        UsualFontsAfter usual;
+        ErrorLog log;
+
+        REQUIRE(Font::UseSettings(256, 32));
+        CHECK_FALSE(Font::GetPicture(*OpenFontWithHugeLetters(100)->GetOwnGlyph('W')));
+        REQUIRE(Font::UseSettings(16384, 64));
+        CHECK_FALSE(Font::GetPicture(*OpenFontWithHugeLetters(5)->GetOwnGlyph('W')));
+
+        REQUIRE(log.Errors.size() == 2);
+        CHECK(log.Errors[0].find("Set a FontAtlasSize above 256\n") != std::string::npos);
+        CHECK(log.Errors[1].find("Set a FontSharpness below 64\n") != std::string::npos);
     }
 
     TEST_CASE("The border of a sprite whose picture is missing isn't called too wide") {

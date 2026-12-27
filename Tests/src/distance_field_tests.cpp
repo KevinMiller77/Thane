@@ -37,7 +37,7 @@ namespace {
         int Size;
         std::vector<uint8_t> Pixels;
 
-        Picture(const Outline& outline, int size) : Size(size), Pixels(DistanceField::Draw(outline, size, size, s_Padding)) { REQUIRE(Pixels.size() == (size_t)(size * size)); }
+        Picture(const Outline& outline, int size, float padding = s_Padding) : Size(size), Pixels(DistanceField::Draw(outline, size, size, padding)) { REQUIRE(Pixels.size() == (size_t)(size * size)); }
 
         int At(int x, int y) const { return Pixels[y * Size + x]; }
     };
@@ -58,6 +58,16 @@ TEST_SUITE("DistanceField") {
             CHECK(picture.At(i, 16) == picture.At(31 - i, 16));
             CHECK(picture.At(i, 16) == picture.At(16, i));
             CHECK(picture.At(i, 16) == picture.At(16, 31 - i));
+        }
+    }
+
+    TEST_CASE("Three times as large with three times the padding, the same place has the same value") {
+        Picture small(Square({ 8, 8 }, { 24, 24 }), 32);
+        Picture large(Square({ 24, 24 }, { 72, 72 }), 96, s_Padding * 3.0f);
+
+        for (int y = 0; y < 32; y++) {
+            for (int x = 0; x < 32; x++)
+                CHECK(std::abs(small.At(x, y) - large.At(x * 3 + 1, y * 3 + 1)) <= 1);
         }
     }
 
