@@ -39,15 +39,20 @@ namespace Thane {
             m_Sequence->Add(step);
     }
 
-    // As with After, a function given to the sequence of a script belongs to that script, whoever calls
+    // As with After, what the script of the sequence gives belongs to that script, whoever has called it. What another one adds belongs to both
     void Sequence::RunAsOwner(const std::function<void()>& run) const {
-        const std::optional<ScriptOwners>& owners = m_Sequence->GetSequenceOwner().OfFunctions;
-        if (!owners) {
+        const std::optional<ScriptOwners>& ofSequence = m_Sequence->GetSequenceOwner().OfFunctions;
+        if (!ofSequence) {
             run();
             return;
         }
 
-        const RunningScript asOwner(*owners);
+        ScriptOwners owners = *ofSequence;
+        const ScriptOwners running = RunningScript::GetOwners();
+        if (!running.HasAllOf(*ofSequence))
+            owners.AddAll(running);
+
+        const RunningScript asOwner(owners);
         run();
     }
 

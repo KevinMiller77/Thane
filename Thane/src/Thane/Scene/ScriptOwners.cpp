@@ -41,6 +41,12 @@ namespace Thane {
         }
     }
 
+    bool ScriptOwners::HasAllOf(const ScriptOwners& others) const {
+        return std::all_of(others.m_Owners.begin(), others.m_Owners.end(), [&](const Ref<ScriptOwner>& owner) {
+            return std::find(m_Owners.begin(), m_Owners.end(), owner) != m_Owners.end();
+        });
+    }
+
     bool ScriptOwners::AreAllThere() const {
         return std::all_of(m_Owners.begin(), m_Owners.end(), IsOwnerThere);
     }

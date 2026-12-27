@@ -139,6 +139,33 @@ TEST_SUITE("Sequence of each owner") {
         CHECK(warnings.Warnings.empty());
     }
 
+    TEST_CASE("What another script adds to that of a script belongs to both, so nothing of it is called when either is gone") {
+        const std::function<void(Sequence&)> addDo = [](Sequence& tour) { tour.Do(Note('b')); };
+        const std::function<void(Sequence&)> addOnDone = [](Sequence& tour) { tour.Animate([](float) {}, { .Seconds = 0.5f, .OnDone = Note('b') }); };
+        enum class Gone { Nobody, Visitor, Guide };
+        for (const auto& add : { addDo, addOnDone }) {
+            for (Gone gone : { Gone::Nobody, Gone::Visitor, Gone::Guide }) {
+                CAPTURE(gone);
+                Game game;
+                Entity guide = Game::Add<Guide>("Guide"), visitor = Game::Add<Guide>("Visitor");
+                Sequence tour = guide.GetScript<Guide>()->Start().Do(Note('a')).Wait(1.0f);
+                bool hasAdded = false;
+                visitor.GetScript<Guide>()->OnEachUpdate = [&] {
+                    if (!std::exchange(hasAdded, true))
+                        add(tour);
+                };
+                CHECK(Game::RunFrame(0.0f) == "a");
+
+                WarningLog warnings;
+                if (gone != Gone::Nobody)
+                    Scenes::GetCurrent()->RemoveEntity(gone == Gone::Visitor ? visitor : guide);
+                CHECK(Game::RunFrame(2.0f) == (gone == Gone::Nobody ? "b" : ""));
+                CHECK_FALSE(tour.IsRunning());
+                CHECK(warnings.Warnings.size() == (gone == Gone::Visitor ? 1 : 0));
+            }
+        }
+    }
+
     TEST_CASE("That of a scene ends with a warning when the script that gave a function is gone") {
         Game game;
         Entity guide = Game::Add<Guide>("Guide");
