@@ -423,7 +423,8 @@ namespace Thane {
 
     // If there are answers, their time counts and not that of the line, because they are what is waited for
     void RunningTalk::WaitForGame(const DialogueStep& step) {
-        if (!Events::IsHeard<DialogueSaid>())
+        static std::set<std::string> s_Reported;
+        if (!Events::IsHeard<DialogueSaid>() && s_Reported.insert(m_Name).second)
             LOG_WRN("[Dialogue] %s waits at a line, but nothing hears DialogueSaid, so nobody sees it or goes on\n", m_Name.c_str());
 
         m_SecondsLeft = m_Answers.empty() ? step.Seconds : m_AnswersStep->Seconds;

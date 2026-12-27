@@ -362,13 +362,20 @@ TEST_SUITE("Talk steps") {
             CHECK(log.Errors[i].find(expected[i]) != std::string::npos);
     }
 
-    TEST_CASE("A line that nobody hears is a warning") {
+    TEST_CASE("Lines that nobody hears are one warning for the dialogue") {
         Game game;
+        const Ref<Dialogue> dialogue = CreateRef<Dialogue>();
+        dialogue->SetCodeName("Hermit");
+        dialogue->AddPart("Start").Say("Hi").Say("Bye");
+
         const WarningLog log;
-        StartTalk(Say("Hi"));
+        const Talk talk = Scenes::GetCurrent()->StartDialogue(dialogue);
         RunTalkFrame();
+        CHECK(talk.NextLine());
+        RunTalkFrame();
+        CHECK(talk.GetLine().Words.Get() == "Bye");
         REQUIRE(log.Warnings.size() == 1);
-        CHECK(log.Warnings[0].find("Smith waits at a line, but nothing hears DialogueSaid") != std::string::npos);
+        CHECK(log.Warnings[0].find("Hermit waits at a line, but nothing hears DialogueSaid") != std::string::npos);
     }
 
     TEST_CASE("A question is asked when a step needs it, with the talk, and can stop it") {
