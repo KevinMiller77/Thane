@@ -16,6 +16,7 @@
 #include <Physics/TileMapColliderComponent.h>
 #include <Audio/AudioCore.h>
 
+#include <Text/Text.h>
 #include <Utils/Fields.h>
 #include <Utils/GUID.h>
 #include <Utils/UsedNames.h>
@@ -115,7 +116,7 @@ namespace Thane{
 
 	struct TextComponent
 	{
-		std::string Text;
+		Thane::Text Text;
 		AssetRef<FontAsset> Font;
 		TextAlign Align = TextAlign::Left;
 
@@ -131,8 +132,10 @@ namespace Thane{
 
 		TextComponent() = default;
 		TextComponent(const TextComponent&) = default;
-		TextComponent(const std::string& text, float size = 1.0f)
+		TextComponent(const Thane::Text& text, float size = 1.0f)
 			: Text(text), Size(size) {}
+
+		std::string GetWords() const { return RichText ? Text.GetRichText() : Text.Get(); }
 	};
 
 	struct SpriteAnimatorComponent

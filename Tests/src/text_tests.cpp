@@ -4,6 +4,9 @@
 #include <string>
 #include <utility>
 
+#include <yaml-cpp/yaml.h>
+
+#include <Storage/FieldsYAML.h>
 #include <Thane.h>
 
 #include "error_log.h"
@@ -16,6 +19,17 @@ namespace {
     Str( Item     );
     Str( Player   );
     Str( Interact );
+
+    struct Tire {
+        Text Name;
+        Fields( Name );
+    };
+
+    Text SaveAndLoad(const Text& text) {
+        Text loaded;
+        LoadValue(YAML::Load(YAML::Dump(SaveValue(text))), loaded);
+        return loaded;
+    }
 }
 
 TEST_SUITE("Text") {
@@ -143,5 +157,86 @@ TEST_SUITE("Text") {
         CHECK(TextID("Go").Get() == "Go");
         CHECK_FALSE(TextID("Go") == "Go");
         CHECK_FALSE(Text("{Lap}", { { Str::Lap, 1 } }) == Text("{Lap}", { { Str::Lap, "1" } }));
+    }
+
+    TEST_CASE("An ID shows its own name, or the words beside it") {
+        CHECK(TextID("Continue").Get() == "Continue");
+        CHECK(TextID("Lap[b]", { { Str::Lap, 3 } }).GetRichText() == "Lap[[b]");
+
+        Text text;
+        text.Load(YAML::Load("{ ID: Laps, Text: \"Lap {Lap}\", Values: { Lap: 3 } }"));
+        CHECK(text.GetID() == "Laps");
+        CHECK(text.Get() == "Lap 3");
+    }
+
+    TEST_CASE("It is saved as it is written, and comes back the same") {
+        const std::pair<Text, std::string> texts[] = {
+            { "Continue", "Continue" },
+            { "", "\"\"" },
+            { "12", "12" },
+            { TextID("Continue"), "ID: Continue" },
+            { TextID("Place", { { Str::Lap, 2 } }), "ID: Place\nValues:\n  Lap: 2" },
+            { Text("{Lap}", { { Str::Lap, 0.5 } }), "Text: \"{Lap}\"\nValues:\n  Lap: 0.5" }
+        };
+        for (const auto& [text, file] : texts) {
+            CHECK(YAML::Dump(SaveValue(text)) == file);
+            CHECK(SaveAndLoad(text) == text);
+        }
+
+        const TextValue values[] = { "12", 12, 0.1f, 40000.1f, 9007199254740993, 1.0e300, "", "true", "-1.5", "1e3", ".inf", "Nan", "Inf", "null", "~", "a: b", "one\ntwo", "010",
+                                     Text("Sword"), TextID("Bow"), Text("{Lap}", { { Str::Lap, "7" } }), std::numeric_limits<double>::quiet_NaN(), -std::numeric_limits<double>::infinity() };
+        for (const TextValue& value : values) {
+            const Text text("{Item}", { { Str::Item, value } });
+            CAPTURE(YAML::Dump(SaveValue(text)));
+            CHECK(SaveAndLoad(text) == text);
+        }
+
+        CHECK(SaveAndLoad(Text("{Lap}", { { Str::Lap, 1.0e-310 } })).Get() == "0");
+        Text byHand;
+        byHand.Load(YAML::Load("{ Text: \"{Player} {Item}\", Values: { Player: Nan, Item: 1.50 } }"));
+        CHECK(byHand.Get() == "Nan 1.5");
+
+        Text beside;
+        const YAML::Node both = YAML::Load("{ ID: Continue, Text: Go on }");
+        beside.Load(both);
+        CHECK(YAML::Dump(SaveValue(beside)) == "ID: Continue\nText: Go on");
+    }
+
+    TEST_CASE("In a struct it loads like any field, and a broken one is an error that leaves it alone") {
+        Tire tire;
+        LoadValue(YAML::Load("{ Name: { ID: Tires.Soft } }"), tire);
+        CHECK(tire.Name == TextID("Tires.Soft"));
+
+        for (const char* broken : { "[1, 2]", "{}", "{ Values: { Lap: 1 } }", "{ ID: [a, b] }", "{ ID: }", "{ Text: [1, 2] }", "{ ID: Soft, Text: { en: Soft } }",
+                                    "{ ID: Soft, Values: 3 }", "{ ID: Soft, Values: [1] }", "{ ID: Soft, Values: { Lap: [1] } }", "{ ID: Soft, Values: { Lap: } }",
+                                    "{ ID: Soft, Values: { [a]: 1 } }", "{ ID: Soft, Valeus: { Lap: 3 } }", "{ ID: Soft, Values: { Item: { ID: } } }" }) {
+            CAPTURE(broken);
+            std::string error;
+            try {
+                LoadValue(YAML::Load("\nName: " + std::string(broken)), tire);
+            } catch (const YAML::Exception& exception) {
+                error = exception.what();
+            }
+            CHECK(error.find("line 2") != std::string::npos);
+            CHECK((error.find("Did you mean Values") != std::string::npos) == (std::string(broken).find("Valeus") != std::string::npos));
+            CHECK(tire.Name == TextID("Tires.Soft"));
+        }
+
+        LoadValue(YAML::Load("{ Name: { ID: Soft, Text: , Values: } }"), tire);
+        CHECK(tire.Name == TextID("Soft"));
+    }
+
+    TEST_CASE("A TextComponent doubles the signs in a player's name only when it is a rich text") {
+        TextComponent text(Text("{Player}", { { Str::Player, "[b]" } }));
+        CHECK(text.GetWords() == "[b]");
+        text.RichText = true;
+        CHECK(text.GetWords() == "[[b]");
+    }
+
+    TEST_CASE("A widget's value can be a text") {
+        Live<Text> shown = "Paused";
+        shown = [] { return Text("Lap {Lap}", { { Str::Lap, 2 } }); };
+        shown.Update();
+        CHECK(shown.Get().Get() == "Lap 2");
     }
 }

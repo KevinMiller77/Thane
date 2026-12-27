@@ -11,8 +11,6 @@
 #include <Utils/TextYAML.h>
 
 namespace Thane {
-    static constexpr char s_TextTag[]     = "tag:yaml.org,2002:str";
-    static constexpr char s_QuotedTag[]   = "!";
     static constexpr char s_WholeNumber[] = "-0123456789";
     static constexpr char s_PointZero[]   = ".0";
 
@@ -56,7 +54,7 @@ namespace Thane {
         if (!saved.IsScalar())
             return std::nullopt;
 
-        if (saved.Tag() == s_TextTag || saved.Tag() == s_QuotedTag)
+        if (IsMarkedAsText(saved))
             return saved.Scalar();
 
         std::optional<Variables::Value> value = ReadKind<int>(saved);
@@ -81,7 +79,7 @@ namespace Thane {
         YAML::Node saved(text);
         std::optional<Variables::Value> read = ParseVariable(saved);
         if (!std::holds_alternative<std::string>(*read))
-            saved.SetTag(s_TextTag);
+            MarkAsText(saved);
 
         return saved;
     }

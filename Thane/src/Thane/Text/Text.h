@@ -9,6 +9,10 @@
 
 #include <Core/Ref.h>
 
+namespace YAML {
+    class Node;
+}
+
 namespace Thane {
     class Text;
 
@@ -43,6 +47,9 @@ namespace Thane {
         std::string Get(int digits) const;
         std::string GetRichText(int digits) const;
 
+        YAML::Node Save() const;
+        static TextValue Load(const YAML::Node& saved);
+
         Value m_Value;
 
         friend class Text;
@@ -62,9 +69,15 @@ namespace Thane {
 
         bool operator==(const Text& other) const = default;
 
+        void Save(YAML::Node& data) const;
+        void Load(const YAML::Node& data);
+
     private:
         std::string FillIn(bool isRichText) const;
         void ReportUnknownName(const std::string& name) const;
+
+        static Text LoadMap(const YAML::Node& data);
+        static TextValues LoadValues(const YAML::Node& saved);
 
         std::string m_ID;
         std::string m_Words;

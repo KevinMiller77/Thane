@@ -6,6 +6,7 @@
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
 #include <Scene/Components.h>
+#include <Storage/FieldsYAML.h>
 #include <Utils/EnumNames.h>
 #include <Utils/Logging.h>
 
@@ -382,7 +383,7 @@ namespace Thane {
     static void SaveText(Entity entity, YAML::Node& data) {
         const auto& text = entity.GetComponent<TextComponent>();
 
-        data[Str::Text] = text.Text;
+        data[Str::Text] = SaveValue(text.Text);
         WriteLink(data, Str::Font, text.Font);
         data[Str::Align] = s_AlignNames.at(text.Align);
 
@@ -400,7 +401,8 @@ namespace Thane {
     static void LoadText(Entity entity, const YAML::Node& data) {
         auto& text = entity.GetComponent<TextComponent>();
 
-        Read(data, Str::Text, text.Text);
+        if (data[Str::Text])
+            LoadValue(data[Str::Text], text.Text);
         Read(data, Str::Font, text.Font);
         ReadName(data, Str::Align, s_AlignNames, text.Align);
 

@@ -641,7 +641,7 @@ namespace Thane {
 		params.PromptSize = text.PromptSize;
 
 		Ref<Font> font = text.Font.Get() ? text.Font.Get()->GetFont() : Font::GetDefault();
-		Renderer2D::DrawString(text.Text, font, world.Translation, params, (int)entity.GetID(), world.Rotation);
+		Renderer2D::DrawString(text.GetWords(), font, world.Translation, params, (int)entity.GetID(), world.Rotation);
 	}
 
 	void Scene::RenderScreenOverlay()

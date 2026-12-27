@@ -319,7 +319,7 @@ namespace Demo {
             Stretch(m_Panel, { 0.0f, 0.0f }, { size.X, WalkingPanelHeight });
             Place(m_Text, { 24.0f, 15.0f });
             for (Entity unused : { m_Title, m_Code, m_Help, m_ProofsText })
-                unused.GetComponent<TextComponent>().Text.clear();
+                unused.GetComponent<TextComponent>().Text = "";
             m_Text.GetComponent<TextComponent>().Text = WalkingHelp;
             m_Text.GetComponent<TextComponent>().MaxWidth = 0.0f;
             m_Text.GetComponent<TextComponent>().RichText = true;

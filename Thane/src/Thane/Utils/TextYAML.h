@@ -12,4 +12,17 @@ namespace Thane {
     inline std::string ReadText(const YAML::Node& saved) {
         return saved && saved.IsScalar() ? saved.as<std::string>() : "";
     }
+
+    namespace YAMLTags {
+        inline constexpr char Text[]   = "tag:yaml.org,2002:str";
+        inline constexpr char Quoted[] = "!";
+    }
+
+    inline bool IsMarkedAsText(const YAML::Node& saved) {
+        return saved.Tag() == YAMLTags::Text || saved.Tag() == YAMLTags::Quoted;
+    }
+
+    inline void MarkAsText(YAML::Node& saved) {
+        saved.SetTag(YAMLTags::Text);
+    }
 }

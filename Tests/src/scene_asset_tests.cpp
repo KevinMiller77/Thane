@@ -57,6 +57,44 @@ TEST_SUITE("SceneAsset") {
         CHECK(FirstEntity(loaded).GetComponent<SpriteRendererComponent>().Sprite.GetID() == tree->GetID());
     }
 
+    TEST_CASE("The file follows a text's value from the number 3 to the word 3 and back, but not quotes around a name") {
+        Project project;
+        const std::filesystem::path file = project.Folder / "assets" / s_MeadowFile;
+        const auto longAgo = std::filesystem::file_time_type::clock::now() - std::chrono::hours(1);
+
+        Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
+        Entity sign = scene->CreateEntity(Str::Tree);
+        sign.AddComponent<TextComponent>();
+
+        const auto save = [&](const TextValue& lap) {
+            sign.GetComponent<TextComponent>().Text = Text("{Lap:1}", { { "Lap", lap } });
+            Ref<SceneAsset> meadow = CreateRef<SceneAsset>();
+            meadow->SetCodeName(Str::Meadow);
+            meadow->CopyFrom(*scene);
+
+            REQUIRE(AssetManager::Open(project.Folder.Path(), "raw"));
+            REQUIRE(AssetManager::Save(meadow, s_MeadowFile));
+        };
+        const auto isWritten = [&](const TextValue& lap) {
+            std::filesystem::last_write_time(file, longAgo);
+            save(lap);
+            return std::filesystem::last_write_time(file) > longAgo + std::chrono::minutes(1);
+        };
+
+        save(3);
+        CHECK_FALSE(isWritten(3));
+        CHECK(isWritten("3"));
+        CHECK_FALSE(isWritten("3"));
+        CHECK(isWritten(3));
+
+        std::string saved;
+        REQUIRE(LoadFile(file, saved));
+        const std::string name = std::string("Name: ") + Str::Tree;
+        REQUIRE(saved.find(name) != std::string::npos);
+        REQUIRE(SaveFile(file, saved.replace(saved.find(name), name.size(), "Name: \"Tree\"")));
+        CHECK_FALSE(isWritten(3));
+    }
+
     TEST_CASE("Every scene made from one asset is its own") {
         Project project;
         Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());

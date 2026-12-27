@@ -460,6 +460,20 @@ TEST_SUITE("SceneSerializer") {
         CHECK(loadedText.PromptSize == 1.5f);
     }
 
+    TEST_CASE("A text is saved with its ID and values and not with the words, and one of before loads as it was") {
+        Ref<Scene> scene = NewScene();
+        Entity place = scene->CreateEntity("Place");
+        place.AddComponent<TextComponent>(TextID("Finished", { { "Place", 2 }, { "Name", "12" } }));
+        Entity title = scene->CreateEntity("Title");
+        title.AddComponent<TextComponent>("{Interact} [b]12");
+
+        CHECK(YAML::Dump(Saved(scene)).find("Text: \"{Interact} [b]12\"") != std::string::npos);
+
+        Ref<Scene> loaded = SaveAndLoad(scene);
+        CHECK(Same(loaded, place).GetComponent<TextComponent>().Text == place.GetComponent<TextComponent>().Text);
+        CHECK(Same(loaded, title).GetComponent<TextComponent>().Text == "{Interact} [b]12");
+    }
+
     TEST_CASE("An entity keeps its type if that has a name") {
         struct Fox : Entity { explicit Fox(Entity entity) : Entity(entity) {} };
         struct Owl : Entity { explicit Owl(Entity entity) : Entity(entity) {} };

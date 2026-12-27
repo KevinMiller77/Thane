@@ -8,15 +8,33 @@
 #include <set>
 #include <vector>
 
+#include <yaml-cpp/yaml.h>
+
 #include <Actions/Actions.h>
 #include <Core/ThaneCommon.h>
 #include <Events/InputCodes.h>
+#include <Math/MathYAML.h>
 #include <Prompts/InputPrompts.h>
 #include <Utils/Logging.h>
+#include <Utils/StringOps.h>
+#include <Utils/TextYAML.h>
 
 namespace Thane {
-    Str( nan );
-    Str( inf );
+    Str( nan    );
+    Str( inf    );
+
+    Str( ID     );
+    Str( Text   );
+    Str( Values );
+
+    LogStr( WrongForm,   "a text is its words, or { ID: ... } or { Text: ... }, both with Values if it has some" );
+    LogStr( WrongID,     "the ID of a text is a word" );
+    LogStr( WrongWords,  "the words of a text are a word or a sentence" );
+    LogStr( WrongValues, "the Values of a text are a map from names to values" );
+    LogStr( WrongValue,  "a value of a text is a number, a word, or another text" );
+    LogStr( UnknownKey,  " isn't known in a text. Did you mean " );
+
+    static constexpr char s_InEachNumber[] = "0123456789.";
 
     static constexpr int s_AsManyAsNeeded = -1;
     static constexpr int s_MostDigits = 3;
@@ -148,6 +166,53 @@ namespace Thane {
         return text ? (*text)->GetRichText() : DoubleSigns(Get(digits));
     }
 
+    // A word like 12 is marked as one, or it would come back as a number
+    YAML::Node TextValue::Save() const {
+        YAML::Node saved;
+        if (const int64_t* number = std::get_if<int64_t>(&m_Value)) {
+            saved = *number;
+        } else if (const double* number = std::get_if<double>(&m_Value)) {
+            saved = TinyToZero(*number);
+        } else if (const std::string* word = std::get_if<std::string>(&m_Value)) {
+            saved = *word;
+            if (!std::holds_alternative<std::string>(Load(saved).m_Value))
+                MarkAsText(saved);
+        } else {
+            std::get<Ref<Text>>(m_Value)->Save(saved);
+            if (saved.IsScalar()) {
+                const std::string words = saved.Scalar();
+                saved = YAML::Node(YAML::NodeType::Map);
+                saved[Str::Text] = words;
+            }
+        }
+
+        return saved;
+    }
+
+    // Nan and Inf are names, though some systems read them as numbers. The numbers are .nan and .inf
+    TextValue TextValue::Load(const YAML::Node& saved) {
+        if (saved.IsMap()) {
+            Text text;
+            text.Load(saved);
+            return text;
+        }
+
+        if (!saved.IsScalar())
+            throw YAML::RepresentationException(saved.Mark(), LogStr::WrongValue);
+
+        const std::string& word = saved.Scalar();
+        if (IsMarkedAsText(saved) || word.find_first_of(s_InEachNumber) == std::string::npos)
+            return word;
+
+        int64_t whole = 0;
+        const auto [end, error] = std::from_chars(word.data(), word.data() + word.size(), whole);
+        if (error == std::errc() && end == word.data() + word.size())
+            return whole;
+
+        double number = 0.0;
+        return YAML::convert<double>::decode(saved, number) ? TextValue(number) : TextValue(word);
+    }
+
     Text TextID(const std::string& id, const TextValues& values) {
         Text text("", values);
         text.m_ID = id;
@@ -222,5 +287,76 @@ namespace Thane {
             names.push_back(known);
 
         LOG_ERR("[Text] {%s} in \"%s\" is no value, action or input. Did you mean {%s}?\n", name.c_str(), m_Words.c_str(), InputPrompts::FindSimilarName(name, names).c_str());
+    }
+
+    void Text::Save(YAML::Node& data) const {
+        if (m_ID.empty() && m_Values.empty()) {
+            data = m_Words;
+            return;
+        }
+
+        data = YAML::Node(YAML::NodeType::Map);
+        if (!m_ID.empty())
+            data[Str::ID] = m_ID;
+        if (!m_Words.empty() || m_ID.empty())
+            data[Str::Text] = m_Words;
+
+        for (const auto& [name, value] : m_Values)
+            data[Str::Values][name] = value.Save();
+    }
+
+    void Text::Load(const YAML::Node& data) {
+        if (data.IsMap()) {
+            *this = LoadMap(data);
+            return;
+        }
+
+        if (!data.IsScalar() && !IsMissing(data))
+            throw YAML::RepresentationException(data.Mark(), LogStr::WrongForm);
+
+        *this = Text(ReadText(data));
+    }
+
+    Text Text::LoadMap(const YAML::Node& data) {
+        Text loaded;
+        for (const auto& entry : data) {
+            const std::string key = ReadText(entry.first);
+            const YAML::Node& saved = entry.second;
+
+            if (key == Str::ID)
+                loaded.m_ID = ReadText(saved);
+            else if (key == Str::Text)
+                loaded.m_Words = ReadText(saved);
+            else if (key == Str::Values)
+                loaded.m_Values = LoadValues(saved);
+            else
+                throw YAML::RepresentationException(entry.first.Mark(), key + LogStr::UnknownKey + FindClosest(key, { Str::ID, Str::Text, Str::Values }));
+
+            if (key == Str::ID && loaded.m_ID.empty())
+                throw YAML::RepresentationException(saved.Mark(), LogStr::WrongID);
+            if (key == Str::Text && !saved.IsScalar() && !IsMissing(saved))
+                throw YAML::RepresentationException(saved.Mark(), LogStr::WrongWords);
+        }
+
+        if (!data[Str::ID] && !data[Str::Text])
+            throw YAML::RepresentationException(data.Mark(), LogStr::WrongForm);
+
+        return loaded;
+    }
+
+    TextValues Text::LoadValues(const YAML::Node& saved) {
+        if (!saved.IsMap() && !IsMissing(saved))
+            throw YAML::RepresentationException(saved.Mark(), LogStr::WrongValues);
+
+        TextValues values;
+        for (const auto& entry : saved) {
+            const std::string name = ReadText(entry.first);
+            if (name.empty())
+                throw YAML::RepresentationException(entry.first.Mark(), LogStr::WrongValues);
+
+            values.insert({ name, TextValue::Load(entry.second) });
+        }
+
+        return values;
     }
 }

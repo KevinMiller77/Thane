@@ -314,6 +314,23 @@ TEST_SUITE("Remembered entities") {
         CHECK_FALSE(Game::Find(Str::KeyDoor).GetComponent<Door>().Opener);
     }
 
+    TEST_CASE("A value of a text that changes between the number 3 and the word 3 is kept") {
+        s_AddMore = [](Scene& scene) {
+            for (const TextValue& value : { TextValue(3), TextValue("3") })
+                scene.CreateEntity("Sign").AddComponent<TextComponent>(Text("{Lap:1}", { { "Lap", value } }));
+            for (const char* name : { "Sign", "Sign1" })
+                Game::Find(name).AddComponent<PersistentComponent>();
+        };
+        Game game;
+        std::swap(Game::Find("Sign").GetComponent<TextComponent>().Text, Game::Find("Sign1").GetComponent<TextComponent>().Text);
+
+        for (int visit = 0; visit < 2; visit++) {
+            Game::LeaveAndReturn();
+            CHECK(Game::Find("Sign").GetComponent<TextComponent>().GetWords() == "3");
+            CHECK(Game::Find("Sign1").GetComponent<TextComponent>().GetWords() == "3.0");
+        }
+    }
+
     TEST_CASE("A scene stores nothing in what was reset while it was on") {
         Game game;
         Game::Find(Str::KeyDoor).GetComponent<Door>().IsOpen = true;

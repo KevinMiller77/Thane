@@ -148,12 +148,18 @@ namespace Thane {
         return !isTextThatLooksLikeNumbers && std::abs(first - second) <= s_RoundingTolerance * std::max(std::abs(first), std::abs(second));
     }
 
+    // 3 and "3" are different values of a text. Quotes around any other word change nothing
+    static bool IsNumberInQuotes(const YAML::Node& one, const YAML::Node& other) {
+        double number = 0.0;
+        return IsMarkedAsText(one) != IsMarkedAsText(other) && YAML::convert<double>::decode(one, number);
+    }
+
     static bool IsSameData(const YAML::Node& one, const YAML::Node& other) {
         if (one.Type() != other.Type() || one.size() != other.size())
             return false;
 
         if (one.IsScalar())
-            return one.Scalar() == other.Scalar() || IsRoundedDifferently(one, other);
+            return !IsNumberInQuotes(one, other) && (one.Scalar() == other.Scalar() || IsRoundedDifferently(one, other));
 
         if (one.IsSequence())
             return std::equal(one.begin(), one.end(), other.begin(), [](const auto& item, const auto& otherItem) { return IsSameData(item, otherItem); });
