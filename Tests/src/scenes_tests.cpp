@@ -223,7 +223,29 @@ TEST_SUITE("Scenes") {
         CHECK(Scenes::GetCurrentName() == Str::Cave);
     }
 
-    TEST_CASE("A broken file leaves the old scene, and nobody hears about it") {
+    TEST_CASE("The game hears that a switch failed, and can go somewhere else") {
+        Game game;
+        game.AddCave();
+        Scenes::Start();
+        std::string failed;
+        const Listener onFailed = Events::Listen<SceneSwitchFailed>([&](const SceneSwitchFailed& event) {
+            failed += event.Name + " from " + Scenes::GetCurrentName();
+            Scenes::Switch(Str::House);
+        });
+
+        REQUIRE(SaveFile(game.Folder / "assets" / s_CaveFile, "just words"));
+        SUBCASE("At once") { CHECK(Scenes::Switch(Str::Cave)); }
+        SUBCASE("With a transition") { CHECK(Scenes::Switch(Str::Cave, { .Transition = CreateRef<FadeTransition>() })); }
+
+        ErrorLog log;
+        Scenes::ApplySwitch();
+        CHECK(failed == "Cave from Town");
+        Scenes::ApplySwitch();
+        CHECK(Scenes::GetCurrentName() == Str::House);
+        CHECK(failed == "Cave from Town");
+    }
+
+    TEST_CASE("A broken file leaves the old scene, and nobody hears that it is left") {
         Game game;
         game.AddCave();
         Scenes::Start();

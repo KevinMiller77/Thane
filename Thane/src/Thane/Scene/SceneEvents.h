@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 namespace Thane {
@@ -15,5 +16,9 @@ namespace Thane {
         Thane::Scene& Scene;
         const SceneEntry& Entry;
         const std::vector<Entity>& Arrived;
+    };
+
+    struct SceneSwitchFailed {
+        const std::string& Name;
     };
 }

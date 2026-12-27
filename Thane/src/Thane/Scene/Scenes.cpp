@@ -472,6 +472,8 @@ namespace Thane {
             StartTransition(*wanted, *source);
         else if (source)
             EnterWithoutTransition(*wanted, *source);
+        else if (wanted)
+            Events::Send(SceneSwitchFailed { wanted->Name });
 
         RunningTransition& running = s_Scenes.Running;
         if (running.Step == TransitionStep::Covering && running.Covered >= 1.0f) {
