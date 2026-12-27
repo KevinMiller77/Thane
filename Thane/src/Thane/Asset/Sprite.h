@@ -53,6 +53,7 @@ namespace Thane {
 
         const Ref<Texture2D>& GetTexture() const;
 
+        Vec2f GetSizeInPixels() const;
         Vec2f GetWorldSize() const;
         Vec2f GetCenterFromPivot(bool flipX = false, bool flipY = false) const;
         Vec2f GetPixelFromPivot(const Vec2f& pixel, bool flipX = false, bool flipY = false) const;
@@ -61,8 +62,6 @@ namespace Thane {
         bool Deserialize(const YAML::Node& data, uint32_t version) override;
 
     private:
-        Vec2f GetPixelSize() const;
-
         AssetRef<TextureAsset> m_Texture;
         std::optional<Recti> m_Region;
 

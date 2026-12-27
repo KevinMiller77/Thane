@@ -7,6 +7,7 @@
 #include <Graphics/RendererConfig.h>
 #include <Prompts/InputPrompts.h>
 
+#include <set>
 #include <utility>
 
 namespace Thane{
@@ -445,8 +446,6 @@ namespace Thane{
 
 	void Renderer2D::DrawQuad(const Vec3f& position, const Vec3f& scale, const Vec3f& rotation, const Ref<Texture2D>& texture, float tilingFactor, const Vec4f& tintColor, bool flipX, bool flipY, int entityID)
 	{
-		constexpr size_t quadVertexCount = 4;
-
 		// Corners run bottom-left, bottom-right, top-right, top-left
 		Mat42f texCoords = texture->GetTexCoords();
 		if (flipX) {
@@ -457,6 +456,45 @@ namespace Thane{
 			std::swap(texCoords[0], texCoords[3]);
 			std::swap(texCoords[1], texCoords[2]);
 		}
+
+		AddQuad(position, scale, rotation, texture, tilingFactor, texCoords, texture->GetSampleLimits(tilingFactor), tintColor, entityID);
+	}
+
+	static void ReportTooManyRepeats(const Sprite& sprite)
+	{
+		static std::set<GUID> s_Reported;
+		if (s_Reported.insert(sprite.GetID()).second)
+			LOG_ERR("[Renderer2D] %s would repeat more than %u times in one box, so its middle is stretched. Make the middle or PixelSize larger\n", sprite.GetCodeNameOrID().c_str(), Renderer2DData::MaxQuads);
+	}
+
+	void Renderer2D::DrawSprite(const Ref<Sprite>& sprite, const AABB2D& box, const SpriteParams& params)
+	{
+		if (!sprite)
+			return;
+
+		const Ref<Texture2D>& texture = sprite->GetTexture();
+		const Mat42f corners = texture->GetTexCoords();
+		const Vec2f picture = sprite->GetSizeInPixels();
+
+		SpriteBorder border = sprite->GetBorder();
+		if (CountSpriteParts(picture, border, box, params) > (float)Renderer2DData::MaxQuads)
+		{
+			ReportTooManyRepeats(*sprite);
+			border.Middle = BorderMiddle::Stretch;
+		}
+
+		for (const SpritePart& part : CutSprite(picture, border, box, params))
+		{
+			const SpriteCoords coords = FindSpriteCoords(part, picture, corners, texture->GetEnlarged());
+			const Vec2f middle = (part.Box.Min + part.Box.Max) * 0.5f, size = part.Box.GetSize();
+
+			AddQuad({ middle.X, middle.Y, 0.0f }, { size.X, size.Y, 1.0f }, Vec3f(), texture, 1.0f, coords.Corners, coords.Limits, params.Color, -1);
+		}
+	}
+
+	void Renderer2D::AddQuad(const Vec3f& position, const Vec3f& scale, const Vec3f& rotation, const Ref<Texture2D>& texture, float tilingFactor, const Mat42f& texCoords, const AABB2D& limits, const Vec4f& tintColor, int entityID)
+	{
+		constexpr size_t quadVertexCount = 4;
 
 		if (s_2DData.QuadIndexCount >= Renderer2DData::MaxQuadIndices)
 			FlushAndReset();
@@ -482,7 +520,7 @@ namespace Thane{
 		}
 
 		bool isSmooth = texture->GetEnlarged() == Enlarged::Smooth;
-		Vec4f texLimits = PackLimits(texture->GetSampleLimits(tilingFactor));
+		Vec4f texLimits = PackLimits(limits);
 
 		for (size_t i = 0; i < quadVertexCount; i++)
 		{

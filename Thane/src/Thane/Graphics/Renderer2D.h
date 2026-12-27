@@ -10,6 +10,7 @@
 #include "Pipeline.h"
 #include "Material.h"
 #include "Font.h"
+#include "SpriteParts.h"
 #include "TextLayout.h"
 #include <map>
 
@@ -125,6 +126,8 @@ namespace Thane{
 		static void DrawQuad(const Vec2f& position, const Vec3f& scale, const Vec3f& rotation, const Ref<Texture2D>& texture, float tilingFactor = 1.0f, const Vec4f& tintColor = Vec4f(1.0f), bool flipX = false, bool flipY = false, int entityID = -1);
 		static void DrawQuad(const Vec3f& position, const Vec3f& scale, const Vec3f& rotation, const Ref<Texture2D>& texture, float tilingFactor = 1.0f, const Vec4f& tintColor = Vec4f(1.0f), bool flipX = false, bool flipY = false, int entityID = -1);
 
+		static void DrawSprite(const Ref<Sprite>& sprite, const AABB2D& box, const SpriteParams& params = {});
+
 		static void DrawLine(const Vec3f& p0, const Vec3f& p1, const Vec4f& color = Vec4f(1.0f));
 
 		static void SetMaterial(const Ref<Material>& material);
@@ -141,6 +144,8 @@ namespace Thane{
 		static void ResetQuads();
 		static void FlushQuads();
 		static void FlushLines();
+
+		static void AddQuad(const Vec3f& position, const Vec3f& scale, const Vec3f& rotation, const Ref<Texture2D>& texture, float tilingFactor, const Mat42f& texCoords, const AABB2D& limits, const Vec4f& tintColor, int entityID);
 
 		static void UseCurrentClip();
 		static void DropOpenClips();

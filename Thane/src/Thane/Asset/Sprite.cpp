@@ -45,7 +45,7 @@ namespace Thane {
     }
 
     Vec2f Sprite::GetPivot() const {
-        return m_Pivot ? *m_Pivot : GetPixelSize() * 0.5f;
+        return m_Pivot ? *m_Pivot : GetSizeInPixels() * 0.5f;
     }
 
     void Sprite::SetPixelsPerUnit(float pixels) {
@@ -73,7 +73,7 @@ namespace Thane {
             return m_Border;
 
         m_FittingBorder = m_Border;
-        if (!m_Border.LeavesMiddle(GetPixelSize())) {
+        if (!m_Border.LeavesMiddle(GetSizeInPixels())) {
             LOG_ERR("[Sprite] The border of %s leaves nothing of its picture in the middle, so it isn't used\n", GetCodeNameOrID().c_str());
             m_FittingBorder = SpriteBorder();
         }
@@ -120,7 +120,7 @@ namespace Thane {
         return m_RegionTexture;
     }
 
-    Vec2f Sprite::GetPixelSize() const {
+    Vec2f Sprite::GetSizeInPixels() const {
         if (m_Region)
             return { (float)m_Region->Width, (float)m_Region->Height };
 
@@ -128,11 +128,11 @@ namespace Thane {
     }
 
     Vec2f Sprite::GetWorldSize() const {
-        return GetPixelSize() * (1.0f / m_PixelsPerUnit);
+        return GetSizeInPixels() * (1.0f / m_PixelsPerUnit);
     }
 
     Vec2f Sprite::GetCenterFromPivot(bool flipX, bool flipY) const {
-        return GetPixelFromPivot(GetPixelSize() * 0.5f, flipX, flipY);
+        return GetPixelFromPivot(GetSizeInPixels() * 0.5f, flipX, flipY);
     }
 
     Vec2f Sprite::GetPixelFromPivot(const Vec2f& pixel, bool flipX, bool flipY) const {
