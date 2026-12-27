@@ -57,6 +57,7 @@ namespace Thane {
         Vec3f GetWay(const Vec3f& from, const Vec3f& to) const;
         Vec3f GetPlace() const;
         Vec3f GetWayInPhysics(const Entity& other, float dt) const;
+        Vec3f GetMissedRide() const;
         Vec3f GetStop(const Vec3f& from, const Vec3f& goal, float stopsAt) const;
         bool IsClose(const Vec3f& place, const Vec3f& goal) const;
         void JumpTo(const Vec3f& place);
@@ -65,6 +66,9 @@ namespace Thane {
     private:
         Vec3f GetOwnWay(const Vec3f& place) const { return place - m_From - m_Carried; }
         bool IsCarriedInCircle() const;
+
+        void NoteRide(float dt);
+        Vec3f GetWayRidden() const;
 
         void GoTo(const Vec3f& place, float dt);
         void GiveVelocity(const Vec2f& velocity);
@@ -86,6 +90,11 @@ namespace Thane {
         Vec3f m_From;
         Vec3f m_To;
         Vec3f m_Carried;
+
+        Entity m_RidesOn;
+        Vec3f m_Ride;
+        Vec3f m_RideFrom;
+
         uint32_t m_LastStep = 0;
         float m_SecondsBlocked = 0.0f;
         bool m_HasReportedBlocked = false;

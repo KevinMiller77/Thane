@@ -56,14 +56,39 @@ namespace Thane {
         return IsIn2D() ? Vec3f(way.X, way.Y, 0.0f) : way;
     }
 
-    // Another one that has a mover only gets there in the physics, right after this. Its children go with it anyway
-    Vec3f EntityMove::GetWayInPhysics(const Entity& other, float dt) const {
-        const Entity root = other ? other.GetRoot() : Entity();
-        if (!root || !root.HasComponent<MoverComponent2D>() || m_Entity.IsPartOf(root))
+    static Vec3f GetWayOfMover(const Entity& root, float dt) {
+        if (!root || !root.HasComponent<MoverComponent2D>())
             return {};
 
         const Vec2f way = root.GetComponent<MoverComponent2D>().Velocity * dt;
         return { way.X, way.Y, 0.0f };
+    }
+
+    // Another one that has a mover only gets there in the physics, right after this. So does what this one is a child of,
+    // and takes it along. Seen from there, the other one goes that much less, and what stands still in the world goes back
+    Vec3f EntityMove::GetWayInPhysics(const Entity& other, float dt) const {
+        const Entity root = other ? other.GetRoot() : Entity();
+        if (root == m_Entity.GetRoot())
+            return {};
+
+        return GetWayOfMover(root, dt) - m_Ride;
+    }
+
+    // What it is a child of takes it along in the physics
+    void EntityMove::NoteRide(float dt) {
+        const Entity root = m_Entity.GetRoot();
+        m_RidesOn = root != m_Entity && root.HasComponent<MoverComponent2D>() ? root : Entity();
+        m_Ride = GetWayOfMover(m_RidesOn, dt);
+        m_RideFrom = m_RidesOn ? m_RidesOn.GetComponent<TransformComponent>().Translation : Vec3f();
+    }
+
+    Vec3f EntityMove::GetWayRidden() const {
+        return m_RidesOn.IsValid() ? m_RidesOn.GetComponent<TransformComponent>().Translation - m_RideFrom : Vec3f();
+    }
+
+    // A wall can have stopped what it is a child of
+    Vec3f EntityMove::GetMissedRide() const {
+        return m_Ride - GetWayRidden();
     }
 
     // On the straight way, as far before the goal as is close enough. Where it is, if that is close enough already
@@ -87,6 +112,7 @@ namespace Thane {
     }
 
     void EntityMove::BeginStep(float dt) {
+        NoteRide(dt);
         m_From = GetPlace();
         const std::optional<Vec3f> next = FindNextPlace(m_From, dt);
         if (!next) {
@@ -162,17 +188,18 @@ namespace Thane {
             m_OnBlocked();
     }
 
+    // Where it was taken in the physics isn't its own way. What wasn't taken as far as it should is put there at the end
     void EntityMove::EndStep(float dt) {
         const Vec3f place = GetPlace();
-        const bool isThere = IsThere(place);
-        ReportWhenBlocked(place, dt);
+        const bool isThere = IsThere(place), isTakenThere = IsClose(GetMissedRide(), {});
+        ReportWhenBlocked(place - GetWayRidden(), dt);
         if (IsRunning() && m_Entity.IsValid())
             NoteStep(place);
 
         if (!isThere || !IsRunning() || !m_Entity.IsValid())
             return;
 
-        m_HasArrived = true;
+        m_HasArrived = isTakenThere;
         Finish();
     }
 

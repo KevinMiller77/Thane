@@ -44,20 +44,23 @@ namespace Thane {
     }
 
     // Straight from where it is now, so what was pushed aside doesn't go back first.
-    // The last step may be a tiny bit longer, or a rounding would need a step of its own
+    // The last step may be a tiny bit longer, or a rounding would need a step of its own.
+    // What it is a child of can take it along right after this, so it goes from there, and as much less
     std::optional<Vec3f> StraightMove::FindNextPlace(const Vec3f& place, float dt) {
-        const float left = GetDistanceLeft(place), step = m_Speed * dt;
+        const Vec3f ahead = GetWayInPhysics({}, dt), taken = place - ahead;
+        const float left = GetDistanceLeft(taken), step = m_Speed * dt;
         if (!m_WholeDistance)
             m_WholeDistance = left;
 
         m_IsLastStep = left <= step * LongestLastStep;
         if (m_IsLastStep)
-            return GetGoal(place);
+            return GetGoal(taken) + ahead;
 
-        return place + Vec3f::Normalize(GetWay(place, m_Goal)) * Vec3f(step);
+        return place + Vec3f::Normalize(GetWay(taken, m_Goal)) * Vec3f(step);
     }
 
     bool StraightMove::IsThere(const Vec3f& place) const {
-        return m_IsLastStep && IsClose(place, GetGoal(place));
+        const Vec3f taken = place + GetMissedRide();
+        return m_IsLastStep && IsClose(taken, GetGoal(taken));
     }
 }
