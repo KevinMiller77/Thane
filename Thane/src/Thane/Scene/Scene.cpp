@@ -344,11 +344,28 @@ namespace Thane {
 		EndScripts();
 	}
 
+	// What stands still while others move keeps what was pressed, and hears it in its next step. A freeze of the whole scene does the same
 	void Scene::RunFixedUpdate(NativeScript& script, float dt)
 	{
+		const HeardMoments& moments = Actions::GetMoments();
 		const float speed = m_EntitySpeeds.GetInStep(script.GetEntity());
-		if (speed > 0.0f)
+		if (speed == 0.0f)
+		{
+			script.m_KeptMoments.insert(moments.begin(), moments.end());
+			return;
+		}
+
+		if (script.m_KeptMoments.empty())
+		{
 			script.OnFixedUpdate(dt * speed);
+			return;
+		}
+
+		HeardMoments heard = std::exchange(script.m_KeptMoments, {});
+		heard.insert(moments.begin(), moments.end());
+		Actions::BeginStep(heard);
+		script.OnFixedUpdate(dt * speed);
+		Actions::EndStep();
 	}
 
 	void Scene::RunUpdate(NativeScript& script, float appSeconds)

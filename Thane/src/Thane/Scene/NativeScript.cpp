@@ -40,6 +40,8 @@ namespace Thane {
 
     void NativeScript::SetUpdating(bool updating) {
         m_IsUpdating = updating;
+        if (!updating)
+            m_KeptMoments.clear();
 
         if (Scene* scene = GetScene())
             scene->ListUpdates(*this);

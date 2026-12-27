@@ -16,6 +16,7 @@ using namespace Thane;
 
 namespace {
     Str( Town  );
+    Str( Jump  );
     Str( Speed );
 
     constexpr float s_Step = 0.25f;
@@ -31,12 +32,15 @@ namespace {
                 .Do([this] { Calls++; })
                 .Repeat(2);
         }
+        void Rest() { StopUpdates(); }
+        void WakeUp() { StartUpdates(); }
 
         float Seconds = 0.0f;
         float StepSeconds = 0.0f;
         int Updates = 0;
         int Steps = 0;
         int Calls = 0;
+        int Jumps = 0;
         int Contacts = 0;
 
     protected:
@@ -48,6 +52,7 @@ namespace {
         void OnFixedUpdate(float dt) override {
             StepSeconds += dt;
             Steps++;
+            Jumps += Actions::WasTriggered(Str::Jump);
         }
 
         void OnContactBegin(const Contact2D& contact) override { Contacts++; }
@@ -68,8 +73,12 @@ namespace {
 
     struct Game {
         Game() {
+            Ref<ActionSet> set = CreateRef<ActionSet>();
+            set->Add({ Str::Jump, { KeyCode::Space } });
+
             AppSteps::Reset();
             Actions::Reset();
+            Actions::Push(set);
             Scenes::Use({ { Str::Town, [](Scene& scene) {} } }, Scenes::GetID(Str::Town));
             Scenes::Start();
             Run(1, 0.0f);
@@ -90,6 +99,15 @@ namespace {
         static void Run(int frames, float seconds = s_Step) {
             for (int i = 0; i < frames; i++)
                 RunAppFrame(seconds, s_Step, s_MaxSteps, [](float dt) {});
+        }
+
+        static void PressSpace() {
+            KeyPressedEvent pressed((int)KeyCode::Space, 0);
+            KeyReleasedEvent released((int)KeyCode::Space);
+            Actions::OnEvent(pressed);
+            Run(1);
+            Actions::OnEvent(released);
+            Run(1);
         }
 
         static Scene& GetScene() { return *Scenes::GetCurrent(); }
@@ -236,6 +254,45 @@ TEST_SUITE("What ignores the speed of the scene") {
         CHECK(Game::GetX(game.Hero) == doctest::Approx(2.0f));
         CHECK(game.Other.GetScript<Walker>()->StepSeconds == s_Step * 4.0f);
         CHECK(Game::GetX(game.Other) == doctest::Approx(4.0f));
+    }
+
+    TEST_CASE("It hears a press at once, and what stands still hears it in its next step, once") {
+        for (bool isSceneFrozen : { true, false }) {
+            Game game;
+            TimeHandle freeze;
+            if (isSceneFrozen)
+                freeze = Game::GetScene().ChangeSpeed(0.0f);
+            else
+                game.Other.AddComponent<SpeedComponent>(0.0f);
+
+            const auto hero = game.Hero.GetScript<Walker>(), other = game.Other.GetScript<Walker>();
+            Game::PressSpace();
+            Game::Run(3);
+            CHECK(hero->Jumps == 1);
+            CHECK(other->Jumps == 0);
+
+            freeze.Stop();
+            if (!isSceneFrozen)
+                game.Other.RemoveComponent<SpeedComponent>();
+
+            Game::Run(3);
+            CHECK(hero->Jumps == 1);
+            CHECK(other->Jumps == 1);
+        }
+    }
+
+    TEST_CASE("What stops its updates while it stands still doesn't hear an old press later") {
+        Game game;
+        TimeHandle freeze = Game::GetScene().ChangeSpeed(0.0f);
+        Game::PressSpace();
+        const auto other = game.Other.GetScript<Walker>();
+        other->Rest();
+        freeze.Stop();
+        Game::Run(1);
+        other->WakeUp();
+        Game::Run(2);
+        CHECK(other->Steps == 2);
+        CHECK(other->Jumps == 0);
     }
 
     TEST_CASE("A pause stops it too") {

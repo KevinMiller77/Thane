@@ -148,6 +148,7 @@ namespace Thane {
 		bool m_HasUpdate = true;
 		bool m_HasFixedUpdate = true;
 		bool m_IsUpdating = true;
+		HeardMoments m_KeptMoments;
 
 		static constexpr size_t s_MostTimers = 1000;
 		size_t m_TimersUntilCount = s_MostTimers + 1;

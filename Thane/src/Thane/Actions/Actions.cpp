@@ -190,8 +190,7 @@ namespace Thane {
     static bool HadMoment(const std::string& name, ActionMoment moment) {
         CheckAtEndOfFrame(name);
 
-        const HeardMoments& moments = s_State.RunningSteps.empty() ? s_State.FrameMoments : *s_State.RunningSteps.back();
-        return moments.count({ name, moment }) > 0;
+        return Actions::GetMoments().count({ name, moment }) > 0;
     }
 
     bool Actions::WasStarted(const std::string& name) { return HadMoment(name, ActionMoment::Started); }
@@ -604,6 +603,11 @@ namespace Thane {
 
     const HeardMoments& Actions::GetFrameMoments() {
         return s_State.FrameMoments;
+    }
+
+    // Those of the step that is running, or else of the frame
+    const HeardMoments& Actions::GetMoments() {
+        return s_State.RunningSteps.empty() ? s_State.FrameMoments : *s_State.RunningSteps.back();
     }
 
     // Until its end, asking looks in these. A step of the scene runs inside one of the app
