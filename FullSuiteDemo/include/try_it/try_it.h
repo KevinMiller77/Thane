@@ -6,6 +6,7 @@
 #include <string>
 
 #include <Thane.h>
+#include <try_it/broken_note.h>
 #include <try_it/broken_report.h>
 #include <try_it/recording.h>
 #include <try_it/results.h>
@@ -66,6 +67,8 @@ namespace Demo {
         Recording m_Recording;
         Results m_Results;
         BrokenReport m_Report;
+        std::optional<std::filesystem::path> m_NoteToOpen;
+        std::weak_ptr<BrokenNote> m_Note;
         uint32_t m_LogSink = 0;
 
         const Station* m_Station = nullptr;

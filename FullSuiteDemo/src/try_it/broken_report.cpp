@@ -117,7 +117,7 @@ namespace Demo {
         return folder;
     }
 
-    void BrokenReport::Write(const std::string& station, const std::string& device, const std::map<int, GamepadKind>& gamepads, const Recording& recording) {
+    std::filesystem::path BrokenReport::Write(const std::string& station, const std::string& device, const std::map<int, GamepadKind>& gamepads, const Recording& recording) {
         Finish();
 
         const std::filesystem::path folder = MakeFolder(station);
@@ -128,10 +128,12 @@ namespace Demo {
         SaveFile(folder / LogFile, recording.Log.Write());
 
         if (!FrameCapture::IsEnabled())
-            return;
+            return folder;
 
         m_Wanted = WantedPicture { folder / PictureFile, FindNewestPicture() };
         FrameCapture::RequestCapture();
+
+        return folder;
     }
 
     // The engine writes the picture on another thread and doesn't say when it is there, so it is taken once it has stopped growing

@@ -10,6 +10,7 @@ using namespace Thane;
 
 namespace Demo {
     static constexpr float StickIsPushed = 0.5f;
+    static constexpr char NoteFile[] = "WhatWentWrong.txt";
 
     static Ref<TryIt> s_TryIt;
 
@@ -55,6 +56,14 @@ namespace Demo {
 
     void TryIt::OnUpdate(float ts) {
         m_Report.OnUpdate();
+        if (!m_NoteToOpen || m_Report.WaitsForPicture())
+            return;
+
+        // Only now, or the note would be on the picture
+        const Ref<BrokenNote> note = CreateRef<BrokenNote>(*m_NoteToOpen);
+        m_NoteToOpen.reset();
+        m_Note = note;
+        AppStates::Push(note);
     }
 
     void TryIt::OnDetach() {
@@ -93,7 +102,10 @@ namespace Demo {
             m_Recording.CameIn.Add(input);
 
         NoteGamepads(event);
-        NoteDevice(event);
+        if (const Ref<BrokenNote> note = m_Note.lock())
+            note->Type(event);
+        else
+            NoteDevice(event);
     }
 
     void TryIt::NoteGamepads(Event& event) {
@@ -183,7 +195,7 @@ namespace Demo {
         m_Results.Set(station.Name, device, mark);
         m_MarkedNow.insert(device);
         if (mark == Mark::Broken) {
-            m_Report.Write(station.Name, GetDeviceName(device), m_Gamepads, m_Recording);
+            m_NoteToOpen = m_Report.Write(station.Name, GetDeviceName(device), m_Gamepads, m_Recording) / NoteFile;
             return;
         }
 
@@ -201,6 +213,7 @@ namespace Demo {
 
         m_Pages->PausesBelow = m_Pages->HidesBelow = true;
         m_Station = nullptr;
+        m_NoteToOpen.reset();
     }
 
     void TryIt::ShowStation(const Station& station) {

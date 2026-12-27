@@ -13,9 +13,10 @@ namespace Demo {
     public:
         static void AllowPictures();
 
-        void Write(const std::string& station, const std::string& device, const std::map<int, Thane::GamepadKind>& gamepads, const Recording& recording);
+        std::filesystem::path Write(const std::string& station, const std::string& device, const std::map<int, Thane::GamepadKind>& gamepads, const Recording& recording);
         void OnUpdate();
         void Finish();
+        bool WaitsForPicture() const { return m_Wanted.has_value(); }
 
     private:
         struct WantedPicture {
