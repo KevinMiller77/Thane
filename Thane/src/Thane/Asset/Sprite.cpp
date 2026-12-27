@@ -39,10 +39,6 @@ namespace Thane {
         MarkDirty();
     }
 
-    bool Sprite::IsRegionInside(const Recti& region, const Vec2f& pictureSize) {
-        return region.Left >= 0 && region.Bottom >= 0 && region.Width <= pictureSize.X - region.Left && region.Height <= pictureSize.Y - region.Bottom;
-    }
-
     void Sprite::SetPivot(const Vec2f& pivot) {
         m_Pivot = pivot;
         MarkDirty();
@@ -102,8 +98,7 @@ namespace Thane {
         Ref<TextureAsset> asset = m_Texture.Get() ? m_Texture.Get() : CreateRef<TextureAsset>();
         m_RegionTexture = asset->GetTexture();
 
-        const Vec2f pictureSize((float)m_RegionTexture->GetWidth(), (float)m_RegionTexture->GetHeight());
-        if (m_Region && IsRegionInside(*m_Region, pictureSize))
+        if (m_Region && m_Region->IsInside((int)m_RegionTexture->GetWidth(), (int)m_RegionTexture->GetHeight()))
             m_RegionTexture = m_RegionTexture->GetSubTexture(m_Region->Left, m_Region->Bottom, m_Region->Width, m_Region->Height);
         else if (m_Region)
             LOG_ERR("[Sprite] %s shows a region outside its texture\n", GetCodeNameOrID().c_str());

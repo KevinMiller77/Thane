@@ -38,6 +38,9 @@ namespace Thane{
 		{
 			return m_Texture == ((MetalTexture2D&)other).m_Texture;
 		}
+	protected:
+		virtual void UploadPart(const Recti& part, const uint8_t* pixels) override;
+
 	private:
 		void Allocate(bool hasMipMaps);
 		void SetMipMaps(const Image& image);

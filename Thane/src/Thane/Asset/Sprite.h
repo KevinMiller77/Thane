@@ -36,7 +36,6 @@ namespace Thane {
 
         void SetRegion(const std::optional<Recti>& region);
         const std::optional<Recti>& GetRegion() const { return m_Region; }
-        static bool IsRegionInside(const Recti& region, const Vec2f& pictureSize);
 
         void SetPivot(const Vec2f& pivot);
         Vec2f GetPivot() const;

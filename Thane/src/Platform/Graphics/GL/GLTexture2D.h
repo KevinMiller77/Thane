@@ -38,6 +38,9 @@ namespace Thane{
 		{
 			return *ID == *((GLTexture2D&)other).ID;
 		}
+	protected:
+		virtual void UploadPart(const Recti& part, const uint8_t* pixels) override;
+
 	private:
 		void Allocate(uint32_t levels);
 

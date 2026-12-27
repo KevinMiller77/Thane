@@ -35,6 +35,7 @@ namespace Thane{
 		: m_Path(parent.m_Path), m_Width(width), m_Height(height), m_Texture(parent.m_Texture), m_TextureCoords(textureCoords)
 	{
 		m_Valid = parent.m_Valid;
+		m_IsDrawnInto = parent.m_IsDrawnInto;
 		m_Enlarged = parent.m_Enlarged;
 
 		if (m_Texture)
@@ -44,6 +45,7 @@ namespace Thane{
 	MetalTexture2D::MetalTexture2D(MTL::Texture* texture, const Mat42f& textureCoords)
 		: m_Width((uint32_t)texture->width()), m_Height((uint32_t)texture->height()), m_Texture(texture), m_TextureCoords(textureCoords)
 	{
+		m_IsDrawnInto = m_Texture->usage() & MTL::TextureUsageRenderTarget;
 		*m_Enlarged = Enlarged::Smooth;
 		m_Texture->retain();
 	}
@@ -94,6 +96,16 @@ namespace Thane{
 		);
 	}
 
+	void MetalTexture2D::UploadPart(const Recti& part, const uint8_t* pixels)
+	{
+		THN_PROFILE_FUNCTION();
+		if (!m_Texture)
+			return;
+
+		constexpr size_t BytesPerPixel = 4;
+		m_Texture->replaceRegion(MTL::Region::Make2D(part.Left, part.Bottom, part.Width, part.Height), 0, pixels, part.Width * BytesPerPixel);
+	}
+
 	void MetalTexture2D::SetMipMaps(const Image& image)
 	{
 		Image smaller = image;
@@ -127,6 +139,9 @@ namespace Thane{
 
 		Mat42f out = { botL, botR, topR, topL};
 
-		return CreateRef<MetalTexture2D>(*this, xSizePixels, ySizePixels, out);
+		Ref<MetalTexture2D> part = CreateRef<MetalTexture2D>(*this, xSizePixels, ySizePixels, out);
+		part->m_CornerInWhole = m_CornerInWhole + Vec2i(xPosPixels, yPosPixels);
+
+		return part;
 	}
 }

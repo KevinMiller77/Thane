@@ -35,12 +35,14 @@ namespace Thane{
 		: Path(parent.Path), Width(width), Height(height), ID(parent.ID), TextureCoords(textureCoords)
 	{
 		m_Valid = parent.m_Valid;
+		m_IsDrawnInto = parent.m_IsDrawnInto;
 		m_Enlarged = parent.m_Enlarged;
 	}
 
 	GLTexture2D::GLTexture2D(uint32_t id, uint32_t width, uint32_t height)
 		: Width(width), Height(height), ID(CreateRef<uint32_t>(id))
 	{
+		m_IsDrawnInto = true;
 		*m_Enlarged = Enlarged::Smooth;
 	}
 
@@ -74,6 +76,12 @@ namespace Thane{
 		glTextureSubImage2D(*ID, 0, 0, 0, Width, Height, GL_RGBA, GL_UNSIGNED_BYTE, data);
 	}
 
+	void GLTexture2D::UploadPart(const Recti& part, const uint8_t* pixels)
+	{
+		THN_PROFILE_FUNCTION();
+		glTextureSubImage2D(*ID, 0, part.Left, part.Bottom, part.Width, part.Height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+	}
+
 	void GLTexture2D::Bind(uint32_t slot) const
 	{
 		glBindTextureUnit(slot, *ID);
@@ -98,6 +106,9 @@ namespace Thane{
 
 		Mat42f out = { botL, botR, topR, topL};
 
-		return CreateRef<GLTexture2D>(*this, xSizePixels, ySizePixels, out);
+		Ref<GLTexture2D> part = CreateRef<GLTexture2D>(*this, xSizePixels, ySizePixels, out);
+		part->m_CornerInWhole = m_CornerInWhole + Vec2i(xPosPixels, yPosPixels);
+
+		return part;
 	}
 }

@@ -5,6 +5,7 @@
 
 #include <Core/Ref.h>
 #include <Math/Math.h>
+#include <Math/Rect.h>
 
 namespace Thane{
 
@@ -63,6 +64,8 @@ namespace Thane{
 
 		virtual Ref<Texture2D> GetSubTexture(int xPosPixels, int yPosPixels, int xSizePixels, int yTileSize) = 0;
 
+		void SetPart(const Recti& part, const std::vector<uint8_t>& pixels);
+
 		virtual void SetEnlarged(Enlarged enlarged) { *m_Enlarged = enlarged; }
 		Enlarged GetEnlarged() const { return *m_Enlarged; }
 
@@ -71,7 +74,12 @@ namespace Thane{
 		inline bool IsValid() { return m_Valid; } 
 
 	protected:
+		virtual void UploadPart(const Recti& part, const uint8_t* pixels) = 0;
+
 		bool m_Valid = true;
+		bool m_IsDrawnInto = false;
+
+		Vec2i m_CornerInWhole = { 0, 0 };
 		Ref<Enlarged> m_Enlarged = CreateRef<Enlarged>(Enlarged::Sharp);
 	};
 

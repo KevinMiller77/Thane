@@ -290,7 +290,7 @@ namespace Thane {
             shownSize = found->second;
 
         if (const std::optional<Recti>& region = sprite.GetRegion()) {
-            if (shownSize && !Sprite::IsRegionInside(*region, *shownSize))
+            if (shownSize && !region->IsInside((int)shownSize->X, (int)shownSize->Y))
                 LOG_ERR("[Check] The Region of %s is outside its picture, which is %.0f x %.0f\n", asset.Path.c_str(), shownSize->X, shownSize->Y);
 
             shownSize = Vec2f((float)region->Width, (float)region->Height);

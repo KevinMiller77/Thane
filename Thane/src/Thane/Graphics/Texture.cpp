@@ -90,6 +90,31 @@ namespace Thane{
 		return CreateFromImage(image, std::string(), true);
 	}
 
+	// RGBA, bottom row first, as in an Image. Only for pixels nothing has drawn yet: in Metal, a frame that isn't finished would show the new ones.
+	void Texture2D::SetPart(const Recti& part, const std::vector<uint8_t>& pixels)
+	{
+		if (m_IsDrawnInto)
+		{
+			LOG_ERR("[Texture2D] The texture of a framebuffer can't be filled, only drawn into\n");
+			return;
+		}
+
+		constexpr size_t BytesPerPixel = 4;
+		if (part.Width <= 0 || part.Height <= 0 || pixels.size() != (size_t)part.Width * part.Height * BytesPerPixel)
+		{
+			LOG_ERR("[Texture2D] A part of %d x %d pixels can't be made of %zu bytes\n", part.Width, part.Height, pixels.size());
+			return;
+		}
+
+		if (!part.IsInside((int)GetWidth(), (int)GetHeight()))
+		{
+			LOG_ERR("[Texture2D] A part of %d x %d pixels at %d, %d is outside a texture of %u x %u\n", part.Width, part.Height, part.Left, part.Bottom, GetWidth(), GetHeight());
+			return;
+		}
+
+		UploadPart({ m_CornerInWhole.X + part.Left, m_CornerInWhole.Y + part.Bottom, part.Width, part.Height }, pixels.data());
+	}
+
 	// In texture coordinates. Smooth sampling stays between the centers of the outer pixels, or it would mix in what lies beside this part of the texture.
 	AABB2D Texture2D::GetSampleLimits(float tilingFactor) const
 	{

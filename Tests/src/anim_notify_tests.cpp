@@ -74,6 +74,9 @@ namespace {
         bool operator==(const Texture& other) const override { return this == &other; }
 
         Ref<Texture2D> GetSubTexture(int, int, int, int) override { return nullptr; }
+
+    protected:
+        void UploadPart(const Recti&, const uint8_t*) override {}
     };
 
     Ref<Flipbook> CreateBook(uint32_t frames) {
