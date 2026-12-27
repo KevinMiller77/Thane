@@ -18,6 +18,7 @@ namespace {
     Str( House );
 
     std::string s_Heard;
+    std::function<void(Scene& scene)> s_BuildHouse;
 
     std::function<void()> Note(char letter) {
         return [letter] { s_Heard += letter; };
@@ -44,6 +45,26 @@ namespace {
         }
     };
 
+    class Curtain : public NativeScript {
+    public:
+        static constexpr float Open = 1.0f, Closed = 0.0f;
+
+        float Height = Open;
+        std::string SeenInUpdates;
+
+    protected:
+        void OnCreate() override {
+            StartSequence().Do([this] { Height = Closed; }).Wait(0.3f).Do([this] { Height = Open; });
+            StartSequence().UntilEvent<DoorOpened>().Do(Note('d'));
+        }
+
+        void OnUpdate(float ts) override {
+            SeenInUpdates += Height == Open ? 'o' : 'c';
+            if (SeenInUpdates.size() == 1)
+                Events::Send(DoorOpened());
+        }
+    };
+
     class TooEarly : public NativeScript {
     public:
         TooEarly() { StartSequence().Do(Note('x')).Wait(1.0f); }
@@ -58,7 +79,8 @@ namespace {
         Game() {
             AppSteps::Reset();
             Actions::Reset();
-            Scenes::Use({ { Str::Town, [](Scene& scene) {} }, { Str::House, [](Scene& scene) {} } }, Scenes::GetID(Str::Town));
+            s_BuildHouse = [](Scene& scene) {};
+            Scenes::Use({ { Str::Town, [](Scene& scene) {} }, { Str::House, [](Scene& scene) { s_BuildHouse(scene); } } }, Scenes::GetID(Str::Town));
             Scenes::Start();
         }
 
@@ -158,6 +180,24 @@ TEST_SUITE("Sequence of each owner") {
         Game::RunFrame(0.0f);
         CHECK_FALSE(ofState.IsRunning());
         CHECK(Game::RunFrame(5.0f).empty());
+    }
+
+    TEST_CASE("After a scene switch the first steps come before the first update, and an event that is sent there is heard") {
+        Game game;
+        Entity curtain;
+        s_BuildHouse = [&](Scene& scene) {
+            curtain = scene.CreateEntity("Curtain");
+            curtain.AddComponent<NativeScriptComponent>().Bind<Curtain>();
+        };
+        Scenes::Switch(Str::House);
+        Game::RunFrame(0.0f);
+
+        CHECK(Game::RunFrame(0.5f).empty());
+        CHECK(curtain.GetScript<Curtain>()->SeenInUpdates == "c");
+        CHECK(Game::RunFrame(0.25f) == "d");
+        CHECK(curtain.GetScript<Curtain>()->SeenInUpdates == "cc");
+        Game::RunFrame(0.25f);
+        CHECK(curtain.GetScript<Curtain>()->SeenInUpdates == "cco");
     }
 
     TEST_CASE("What a script adds to the sequence of a state belongs to the state, so it comes when the script is gone") {

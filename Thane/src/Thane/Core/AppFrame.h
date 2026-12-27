@@ -14,5 +14,6 @@ namespace Thane {
         AppFrame& operator=(const AppFrame&) = delete;
 
         static uint64 GetNumber();
+        static bool IsBeforeUpdates();
     };
 }

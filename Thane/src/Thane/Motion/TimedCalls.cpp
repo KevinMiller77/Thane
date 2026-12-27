@@ -194,7 +194,7 @@ namespace Thane {
             task->LetGoOfFunctions();
     }
 
-    // What the functions start isn't looked at before the next frame
+    // What the functions start isn't looked at before the next frame. What a new scene starts before its first update is, with no time gone
     void TimedCalls::Run(std::optional<float> seconds, float appSeconds) {
         RemoveEnded();
 
@@ -202,12 +202,13 @@ namespace Thane {
         for (size_t i = 0; i < m_Tasks.size(); i++) {
             const Ref<ListedTask>& task = m_Tasks[i];
             const std::optional<float> frameSeconds = task->UsesAppTime() ? appSeconds : seconds;
-            if (!frameSeconds || task->HasStartedInThisFrame())
+            if (!frameSeconds || task->WaitsForNextFrame())
                 continue;
 
-            task->AddTime(*frameSeconds);
+            const float passed = task->HasStartedInThisFrame() ? 0.0f : *frameSeconds;
+            task->AddTime(passed);
             if (task->IsDue())
-                due.push({ task->GetPartOfFrame(*frameSeconds), i, task, *frameSeconds });
+                due.push({ task->GetPartOfFrame(passed), i, task, passed });
         }
 
         while (!due.empty()) {

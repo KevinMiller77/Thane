@@ -158,6 +158,24 @@ TEST_SUITE("Scene timers") {
         CHECK(Game::RunFrame(1.0f) == "a");
     }
 
+    TEST_CASE("What a new scene starts with 0 seconds comes before its first OnUpdate, and nothing counts the frame before") {
+        Game game;
+        float shown = 0.0f;
+        s_BuildHouse = [&](Scene& scene) {
+            scene.After(0.3f, Note('x'));
+            scene.After(0.0f, Note('0'));
+            scene.After(0.0f, Note('1'), { .UsesAppTime = true });
+            scene.Every(0.3f, Note('b'), { .StartsAtOnce = true });
+            scene.Animate([&](float part) { shown = part; }, { .Seconds = 0.0f, .OnDone = Note('d') });
+        };
+        Scenes::Switch(Str::House);
+        CHECK(Game::RunFrame(0.0f).empty());
+        Game::AddHero();
+        CHECK(Game::RunFrame(0.5f) == "c01bdu");
+        CHECK(shown == 1.0f);
+        CHECK(Game::RunFrame(0.3f) == "xbu");
+    }
+
     TEST_CASE("An entity that one adds starts and updates in the same frame") {
         Game game;
         Game::GetScene().After(0.5f, [] { Game::AddHero(); });

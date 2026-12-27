@@ -131,10 +131,13 @@ TEST_SUITE("State timers") {
     TEST_CASE("What starts in OnAttach or in a step doesn't count the frame that ends or runs there") {
         Game game;
         Ref<Menu> menu = CreateRef<Menu>();
-        menu->OnStart = [&] { menu->Wait(0.25f, Note('a')); };
+        menu->OnStart = [&] {
+            menu->Wait(0.25f, Note('a'));
+            menu->Wait(0.0f, Note('0'));
+        };
         AppStates::Push(menu);
         CHECK(RunFrame(0.0f).empty());
-        CHECK(RunFrame(0.25f) == "u");
+        CHECK(RunFrame(0.25f) == "0u");
 
         TimeHandle inStep;
         menu->OnStep = [&] { inStep = menu->Wait(0.25f, [] {}); };

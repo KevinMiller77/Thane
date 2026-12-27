@@ -30,9 +30,11 @@ namespace Thane {
         bool BelongsTo(const Ref<ScriptOwner>& owner) const { return GetOwner() == owner; }
         bool UsesAppTime() const { return m_UsesAppTime; }
         bool HasStartedInThisFrame() const;
+        bool WaitsForNextFrame() const { return HasStartedInThisFrame() && !m_StartedBeforeUpdates; }
 
     private:
         bool m_UsesAppTime;
         uint64 m_StartFrame;
+        bool m_StartedBeforeUpdates;
     };
 }

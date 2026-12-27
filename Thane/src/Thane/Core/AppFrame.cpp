@@ -22,4 +22,9 @@ namespace Thane {
     uint64 AppFrame::GetNumber() {
         return s_RunningNumber;
     }
+
+    // From StartNext on, so all that is updated in the next frame is still to come
+    bool AppFrame::IsBeforeUpdates() {
+        return s_RunningNumber > s_LastNumber;
+    }
 }
