@@ -83,8 +83,8 @@ namespace Thane {
         return known;
     }
 
-    Talk Dialogues::Start(const std::string& name, const TalkOwner& owner, const TalkOptions& options) {
-        return Start(AssetManager::Load<Dialogue>(name), owner, options);
+    Talk Dialogues::Start(const Ref<Dialogue>& dialogue, const TalkOwner& owner, const TalkOptions& options) {
+        return Start(dialogue, owner, options, options.OnDone);
     }
 
     // A game can hold one whose file was changed and read again since
@@ -93,7 +93,7 @@ namespace Thane {
     }
 
     // The first line comes with the next update, so whoever starts it has its Talk by then
-    Talk Dialogues::Start(const Ref<Dialogue>& dialogue, const TalkOwner& owner, const TalkOptions& options) {
+    Talk Dialogues::Start(const Ref<Dialogue>& dialogue, const TalkOwner& owner, const TalkOptions& options, const OwnedFunction<void()>& onDone) {
         if (!dialogue) {
             LOG_ERR("[Dialogue] Can't start a dialogue that is null\n");
             return {};
@@ -109,7 +109,7 @@ namespace Thane {
             return {};
         }
 
-        const Ref<RunningTalk> talk = CreateRef<RunningTalk>(*current, owner, options);
+        const Ref<RunningTalk> talk = CreateRef<RunningTalk>(*current, owner, options, onDone);
         s_Talks.push_back(talk);
 
         return Talk(talk);

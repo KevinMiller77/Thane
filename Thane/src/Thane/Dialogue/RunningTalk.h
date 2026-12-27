@@ -52,7 +52,7 @@ namespace Thane {
 
     class RunningTalk : public std::enable_shared_from_this<RunningTalk> {
     public:
-        RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options);
+        RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options, const OwnedFunction<void()>& onDone);
 
         void Update(float appSeconds);
         bool NextLine();
@@ -60,6 +60,7 @@ namespace Thane {
         bool Pick(int number);
         bool Skip();
         void Stop();
+        void StopWithNextUpdate();
         void Forget();
 
         bool IsRunning() const { return (m_Stage == TalkStage::New || m_Stage == TalkStage::Running) && !IsScriptGone(); }

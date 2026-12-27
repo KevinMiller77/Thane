@@ -25,8 +25,8 @@ namespace Thane {
         static std::optional<Variables::Value> FindAnswer(const std::string& name, const Talk& talk);
         static std::optional<std::map<std::string, std::optional<Variables::Value>>> GetKnownNames();
 
-        static Talk Start(const std::string& name, const TalkOwner& owner, const TalkOptions& options);
         static Talk Start(const Ref<Dialogue>& dialogue, const TalkOwner& owner, const TalkOptions& options);
+        static Talk Start(const Ref<Dialogue>& dialogue, const TalkOwner& owner, const TalkOptions& options, const OwnedFunction<void()>& onDone);
 
         static void Update(float appSeconds);
         static void NoteOwnerGone(const void* owner);

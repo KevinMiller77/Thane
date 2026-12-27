@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include <Asset/AssetManager.h>
+#include <Dialogue/Dialogue.h>
 #include <Scene/RunningScript.h>
 #include <Utils/Logging.h>
 
@@ -10,6 +12,7 @@
 #include "PathMove.h"
 #include "SequenceTask.h"
 #include "StraightMove.h"
+#include "TalkStep.h"
 
 namespace Thane {
     Sequence::Sequence(const Ref<SequenceTask>& task)
@@ -32,6 +35,11 @@ namespace Thane {
             LOG_ERR("[Motion] %s is added to a Together that is over, so it never comes. Add it to the sequence\n", step);
 
         return !isTooLate;
+    }
+
+    void Sequence::ReportAppTime(const char* step, bool usesAppTime) {
+        if (usesAppTime)
+            LOG_ERR("[Motion] %s in a sequence is given UsesAppTime, but a step has the time of its sequence. Give it to StartSequence\n", step);
     }
 
     void Sequence::AddStep(const Ref<SequenceStep>& step) {
@@ -131,8 +139,7 @@ namespace Thane {
         if (!CanAdd(step))
             return *this;
 
-        if (usesAppTime)
-            LOG_ERR("[Motion] %s in a sequence is given UsesAppTime, but a step has the time of its sequence. Give it to StartSequence\n", step);
+        ReportAppTime(step, usesAppTime);
 
         Ref<ValueAnimation> animation;
         RunAsOwner([&] { animation = make(); });
@@ -179,6 +186,41 @@ namespace Thane {
 
     Sequence& Sequence::MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options) {
         return AddMove(MotionCalls::MoveTo, [&] { return StraightMove::Create(entity, place, options, m_Sequence->GetSequenceOwner().Script); });
+    }
+
+    // Loaded now, so one that isn't there is told where it was given
+    Sequence& Sequence::Talk(const std::string& name, const TalkOptions& options) {
+        return Talk(AssetManager::Load<Dialogue>(name), options);
+    }
+
+    Sequence& Sequence::Talk(const std::string& name) {
+        return Talk(name, TalkOptions());
+    }
+
+    Sequence& Sequence::Talk(const Ref<Dialogue>& dialogue) {
+        return Talk(dialogue, TalkOptions());
+    }
+
+    Sequence& Sequence::Talk(const Ref<Dialogue>& dialogue, const TalkOptions& options) {
+        if (!CanAdd(TalkStep::Name))
+            return *this;
+
+        if (!dialogue) {
+            LOG_ERR("[Motion] Talk is given a dialogue that is null, so the sequence goes on without it\n");
+            return *this;
+        }
+
+        const OwnedFunction<void()> onDone = options.OnDone ? Own(options.OnDone, TalkStep::Name) : nullptr;
+        if (options.OnDone && !onDone)
+            return *this;
+
+        ReportAppTime(TalkStep::Name, options.UsesAppTime);
+        TalkOptions ofSequence = options;
+        ofSequence.OnDone = nullptr;
+        ofSequence.UsesAppTime = m_Sequence->UsesAppTime();
+        AddStep(CreateRef<TalkStep>(dialogue, m_Sequence->GetSequenceOwner().OfTalks, ofSequence, onDone));
+
+        return *this;
     }
 
     // Called at once, and what it adds runs at the same time when its turn comes

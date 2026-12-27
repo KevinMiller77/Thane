@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <string>
 #include <type_traits>
 
 #include <Core/Ref.h>
@@ -15,12 +16,14 @@
 #include "ValueAnimation.h"
 
 namespace Thane {
+    class Dialogue;
     class Entity;
     class EntityMove;
     class Path;
     class SequenceStep;
     class SequenceTask;
     class TogetherStep;
+    struct TalkOptions;
 
     struct SequenceOptions {
         bool UsesAppTime = false;
@@ -48,6 +51,11 @@ namespace Thane {
         Sequence& MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options);
         Sequence& ChangeSpeed(float speed, const SpeedOptions& options = {});
 
+        Sequence& Talk(const std::string& name);
+        Sequence& Talk(const std::string& name, const TalkOptions& options);
+        Sequence& Talk(const Ref<Dialogue>& dialogue);
+        Sequence& Talk(const Ref<Dialogue>& dialogue, const TalkOptions& options);
+
         Sequence& Together(const std::function<void(Sequence&)>& addSteps);
         Sequence& Repeat(int times);
 
@@ -64,6 +72,7 @@ namespace Thane {
         Sequence& AddMove(const char* step, const std::function<Ref<EntityMove>()>& make);
 
         bool CanAdd(const char* step) const;
+        static void ReportAppTime(const char* step, bool usesAppTime);
         void AddStep(const Ref<SequenceStep>& step);
         bool IsGivenByItsScript() const;
         bool IsGivenByUnreadyScript() const;

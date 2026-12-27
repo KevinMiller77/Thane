@@ -20,6 +20,12 @@ namespace Thane {
         return m_Running && m_Running->EndWaitOfMessage(number);
     }
 
+    // For who can be called while a scene is taken apart
+    void Talk::StopWithNextUpdate() const {
+        if (m_Running)
+            m_Running->StopWithNextUpdate();
+    }
+
     // Const like all that a Talk can do, because it is only a handle, and events have it as one
     bool Talk::NextLine() const {
         return m_Running && m_Running->NextLine();

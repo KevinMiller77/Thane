@@ -65,6 +65,7 @@ namespace Thane {
         explicit Talk(const Ref<RunningTalk>& running) : m_Running(running) {}
 
         bool EndWaitOfMessage(int number) const;
+        void StopWithNextUpdate() const;
 
     private:
         Ref<RunningTalk> m_Running;

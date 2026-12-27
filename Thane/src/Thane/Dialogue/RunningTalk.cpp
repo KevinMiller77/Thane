@@ -39,8 +39,8 @@ namespace Thane {
     }
 
     // With its own copy of the parts, because a change of the dialogue counts for the next talk
-    RunningTalk::RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options)
-        : m_Name(dialogue.GetCodeNameOrID()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(options.OnDone), m_UsesAppTime(options.UsesAppTime) {
+    RunningTalk::RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options, const OwnedFunction<void()>& onDone)
+        : m_Name(dialogue.GetCodeNameOrID()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(onDone), m_UsesAppTime(options.UsesAppTime) {
         if (m_Owner.SecondsPlayed)
             m_SecondsPlayed = *m_Owner.SecondsPlayed;
 
@@ -66,11 +66,13 @@ namespace Thane {
         return line;
     }
 
-    // Only noted, because this can be called while the scene is taken apart. DialogueEnded comes with the next update
     void RunningTalk::NoteOwnerGone(const void* owner) {
-        if (m_Owner.Object != owner)
-            return;
+        if (m_Owner.Object == owner)
+            StopWithNextUpdate();
+    }
 
+    // Only noted, because this can be called while the scene is taken apart. DialogueEnded comes with the next update
+    void RunningTalk::StopWithNextUpdate() {
         m_OnDone = nullptr;
         if (!HasEnded())
             m_Stage = m_Stage == TalkStage::New ? TalkStage::Over : TalkStage::Stopping;
