@@ -11,6 +11,7 @@
 #include <Asset/AssetFile.h>
 #include <Asset/AssetManager.h>
 #include <Asset/AssetRegistry.h>
+#include <Asset/FileMistakes.h>
 #include <Asset/FontAsset.h>
 #include <Asset/ShaderAsset.h>
 #include <Asset/Sprite.h>
@@ -23,11 +24,13 @@
 #include <Prompts/PromptSet.h>
 #include <Scene/SceneAsset.h>
 #include <Storage/FieldsYAML.h>
+#include <Tables/DataTable.h>
 #include <Text/Text.h>
 #include <Text/TextTable.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
+#include <Utils/TextYAML.h>
 
 namespace Thane {
     Str( Id       );
@@ -39,6 +42,8 @@ namespace Thane {
     Str( IsDefault  );
 
     Str( Points   );
+    Str( Row      );
+    Str( Rows     );
     Str( Tag      );
 
     Str( Text     );
@@ -362,8 +367,11 @@ namespace Thane {
                 LOG_ERR("[Check] %s needs an asset that is missing, with the ID %s\n", asset.Path.c_str(), link.ToString().c_str());
         }
 
+        const bool canHoldShapes = asset.Header.Type != DataTable::TypeName;
         std::set<std::string> tags;
-        FindShapeTags(data, tags);
+        if (canHoldShapes)
+            FindShapeTags(data, tags);
+
         for (const std::string& tag : tags)
             collision.FindOrReport(tag, asset.Path);
 
@@ -438,6 +446,28 @@ namespace Thane {
         return names;
     }
 
+    static void CheckDataTables(const std::filesystem::path& folder, const AssetRegistry& registry) {
+        std::map<std::pair<std::string, std::string>, std::string> pathsByRow;
+
+        for (const AssetEntry& entry : registry.GetAll()) {
+            if (entry.Header.Type != DataTable::TypeName)
+                continue;
+
+            YAML::Node data;
+            const std::filesystem::path path = folder / std::filesystem::u8path(entry.Path);
+            if (!AssetFile::Load<DataTable>(path) || !AssetFile::ReadData(path, data) || !data.IsMap())
+                continue;
+
+            const std::string type = ReadText(FindFirstWithValue(data, Str::Row));
+            for (const auto& row : FindFirstWithValue(data, Str::Rows)) {
+                const std::string id = ReadText(row.first);
+                const auto [first, isNew] = pathsByRow.insert({ { type, id }, entry.Path });
+                if (!isNew && first->second != entry.Path)
+                    LOG_ERR("[Check] The %s %s is in %s and again in %s. The first one is used\n", type.c_str(), id.c_str(), first->second.c_str(), entry.Path.c_str());
+            }
+        }
+    }
+
     static void ScanFolder(const std::filesystem::path& folder, AssetRegistry& registry) {
         for (const std::filesystem::path& file : ListVisibleFiles(folder)) {
             if (!AssetFile::HasExtension(file))
@@ -484,6 +514,8 @@ namespace Thane {
         PictureSizes pictureSizes;
         for (const AssetEntry& asset : texturesFirst)
             CheckAsset(asset, folder, registry, project.Collision, pictureSizes);
+
+        CheckDataTables(folder, registry);
 
         std::vector<std::string> actions = CheckActionSets(folder, registry);
         CheckTextPrompts(folder, registry, actions);

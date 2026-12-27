@@ -542,6 +542,38 @@ TEST_SUITE("ProjectCheck") {
         CHECK(camp.HasError("Texts must be a map"));
     }
 
+    TEST_CASE("A mistake in a data table and a link of a row to a missing asset are problems") {
+        Camp camp;
+        camp.Add("Tires.thebble", "DataTable", s_TreeID, "  Row: Tire\n  Rows:\n    Soft: { Grip: 1.5 }\n");
+        CHECK(camp.Check() == 0);
+
+        camp.Add("Tires.thebble", "DataTable", s_TreeID, "  Row: Tire\n  Rows:\n    Soft: { Grip: 1.5 }\n    Hard:\n    Soft: {}\n");
+        CHECK(camp.Check() == 2);
+        CHECK(camp.HasError("Tires.thebble, line 10: Hard needs its fields"));
+        CHECK(camp.HasError("Tires.thebble, line 11: Soft is there twice"));
+
+        camp.Add("Tires.thebble", "DataTable", s_TreeID, std::string("  Row: Tire\n  Rows:\n    Soft: { Icon: ") + s_ShaderID + " }\n");
+        CHECK(camp.Check() == 1);
+        CHECK(camp.HasError("Tires.thebble needs an asset that is missing"));
+    }
+
+    TEST_CASE("The same ID in two data tables is a problem if their rows are of one type") {
+        Camp camp;
+        camp.Add("Tires.thebble", "DataTable", s_TreeID, "  Row: Tire\n  Rows: { Soft: {}, Hard: {} }\n");
+        camp.Add("Tracks.thebble", "DataTable", s_ShaderID, "  Row: Track\n  Rows: { Soft: {} }\n");
+        CHECK(camp.Check() == 0);
+
+        camp.Add("Tracks.thebble", "DataTable", s_ShaderID, "  Row: Tire\n  Rows: { Soft: {} }\n");
+        CHECK(camp.Check() == 1);
+        CHECK(camp.HasError("The Tire Soft is in Tires.thebble and again in Tracks.thebble. The first one is used"));
+    }
+
+    TEST_CASE("A row with the fields Points and Tag isn't a shape") {
+        Camp camp;
+        camp.Add("Levels.thebble", "DataTable", s_TreeID, "  Row: Level\n  Rows:\n    Easy: { Points: 100, Tag: Bonus }\n");
+        CHECK(camp.Check() == 0);
+    }
+
     TEST_CASE("Texts with the IDs Points and Tag aren't a shape") {
         Camp camp;
         camp.Add("Menu.thebble", "TextTable", s_TreeID, "  Texts:\n    Points: { en: Points }\n    Tag: { en: Tag }\n");
