@@ -24,6 +24,7 @@ namespace {
     class Smith : public NativeScript {
     public:
         Talk Greet(const TalkOptions& options = {}) { return StartDialogue(MakeHello(), options); }
+        Ref<Dialogue> GetGreeting() const { return MakeHello(); }
     };
 
     class Trigger : public NativeScript {
@@ -136,6 +137,35 @@ TEST_SUITE("Talk owners") {
         CHECK_FALSE(trigger.IsValid());
         CHECK(done == 11);
         CHECK(warnings.Warnings.empty());
+    }
+
+    TEST_CASE("A script that starts a talk of the scene and is gone before the end isn't told, and a warning says so if another one was asked") {
+        Game game;
+        const Entity smith = AddScript<Smith>();
+        const Listener goesOn = Events::Listen<DialogueSaid>([](const DialogueSaid& said) { said.Talk.NextLine(); });
+        for (const bool asksAnother : { false, true }) {
+            TalkBox box;
+            const Entity trigger = AddScript<Trigger>();
+            RunTalkFrame();
+
+            int done = 0;
+            const WarningLog warnings;
+            trigger.GetScript<Trigger>()->OnEachUpdate = [&] {
+                const TalkOptions options = { .OnDone = [&] { done++; } };
+                if (asksAnother)
+                    Scenes::GetCurrent()->StartDialogue(smith.GetScript<Smith>()->GetGreeting(), options);
+                else
+                    Scenes::GetCurrent()->StartDialogue(MakeHello(), options);
+
+                Scenes::GetCurrent()->RemoveEntity(trigger);
+            };
+            for (int i = 0; i < 4; i++)
+                RunTalkFrame();
+
+            CHECK(box.Heard == "start Hello Bye end ");
+            CHECK(done == 0);
+            CHECK(warnings.Warnings.size() == (asksAnother ? 1 : 0));
+        }
     }
 
     TEST_CASE("One who hears the end can remove the owner, and then OnDone doesn't come") {
