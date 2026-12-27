@@ -240,6 +240,27 @@ TEST_SUITE("Scrolling by keys") {
         CHECK(game.GetFocused() == "Read");
     }
 
+    TEST_CASE("Below a list in the scroll the text is read on, also when the items of the list get higher meanwhile") {
+        LongMenu game(0);
+        List& levels = game.Inside.Add<List>();
+        float height = 20.0f;
+        levels.Count = 3;
+        levels.ShowItem = [&](Row& row, size_t) { row.Height = height; };
+        game.Inside.Add<Block>(Vec2f(200.0f, 600.0f));
+        game.Area.WheelStep = 60.0f;
+        game.RunFrame(2);
+        for (int i = 0; i < 6; i++)
+            game.PressKey(KeyCode::Down);
+        CHECK(game.GetScrolled() == 180.0f);
+
+        height = 30.0f;
+        levels.Refresh();
+        game.RunFrame(2);
+        const float before = game.GetScrolled();
+        game.PressKey(KeyCode::Down);
+        CHECK(game.GetScrolled() == before + 60.0f);
+    }
+
     TEST_CASE("In a scroll inside another one, what is cut off there isn't reached") {
         LongMenu game(0);
         game.Area.Height = 300.0f;

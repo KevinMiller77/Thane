@@ -24,6 +24,10 @@ namespace Thane {
         bool ScrollBy(const Vec2f& uiPixels);
         bool ScrollByWheel(const Vec2f& wheel);
         bool ScrollByStick(const Vec2f& stick, float seconds);
+        bool ScrollByKeys(const Vec2f& way);
+        bool WasScrolledByKeys() const { return m_ScrolledBy == ScrolledBy::Keys; }
+
+        bool MoveBy(const Vec2f& uiPixels);
         Vec2f ScrollTo(const AABB2D& box);
         void ScrollToPart(int axis, float start);
         SeenPart GetSeenPart(int axis) const;
@@ -32,8 +36,12 @@ namespace Thane {
         const Vec2f& GetScrolledWhenPlaced() const { return m_ScrolledWhenPlaced; }
 
         virtual bool ScrollsAlong(int axis) const = 0;
-        virtual size_t CountItems() const { return 0; }
+        virtual bool ScrollsForKeys() const { return true; }
+
+        virtual bool StandsForItems() const { return false; }
         virtual Widget* FindInOrder(const Widget* after, bool isForward) { return nullptr; }
+        virtual Widget* FindNearestItem(const AABB2D& box) { return nullptr; }
+        virtual void AskAgain() {}
 
     protected:
         void UpdateParts() override;
@@ -49,6 +57,8 @@ namespace Thane {
         Vec2f MeasureWithoutEnd(const Widget& child, const Vec2f& view) const;
 
     private:
+        enum class ScrolledBy { Others, Keys };
+
         struct Fit {
             Vec2f View;
             Vec2f Inside;
@@ -63,6 +73,7 @@ namespace Thane {
 
         Vec2f m_Scrolled;
         Vec2f m_ScrolledWhenPlaced;
+        ScrolledBy m_ScrolledBy = ScrolledBy::Others;
         Vec2f m_InsideSize;
         AABB2D m_View;
         mutable bool m_IsMeasuring = false;

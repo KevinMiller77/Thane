@@ -30,28 +30,19 @@ namespace Thane {
         void BeginFrame();
         bool NeedsLayout();
         void Scroll(const Vec2f& stick, float seconds);
-        bool IsScrolledByKeys() const;
-        void NoteScrolledByKeys();
 
         void Move(Side side);
         void GoToPage(bool isForward);
         void Press();
 
     private:
-        struct ListAllOff {
-            WidgetLink List;
-            size_t Count = 0;
-
-            bool operator==(const ListAllOff& other) const = default;
-        };
-
         static void ListIn(Widget& widget, bool isOn, std::vector<Widget*>& found);
         static bool IsListed(const Widget& widget);
         static bool IsInside(const Widget& widget, const Widget& parent);
         static std::vector<Widget*> FindInside(const Widget& parent, const std::vector<Widget*>& all);
 
         std::vector<Widget*> ListAll() const;
-        Widget* AskForItem(ScrollArea& list, bool isFromStart);
+        static void AskAgain(Widget& widget);
         Widget* FindNew();
         Widget* FindFirst(const std::vector<Widget*>& all) const;
         Widget* FindNearest(const std::vector<Widget*>& all) const;
@@ -62,7 +53,7 @@ namespace Thane {
         static ScrollArea* FindAreaAround(const Widget& widget);
         static bool IsInView(const Widget& widget, const Widget* from = nullptr);
         static bool ScrollFirstIn(Widget& widget, const Vec2f& stick, float seconds);
-        static std::vector<Vec2f> ListScrolled(const Widget& widget);
+        static bool IsPassedByKeys(const Widget& widget);
         bool Show();
         std::vector<Widget*> FindReachable(const std::vector<Widget*>& all) const;
         void GoThatWay(Side side);
@@ -79,8 +70,6 @@ namespace Thane {
         Screen& m_Screen;
 
         WidgetLink m_Focused;
-        std::vector<Vec2f> m_ScrolledByKeys;
-        std::vector<ListAllOff> m_AllOff;
         std::optional<AABB2D> m_LastBox;
     };
 }

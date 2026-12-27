@@ -168,7 +168,7 @@ namespace Thane {
         const Fit fit = FindFit(box.GetSize());
         m_View = PlaceInBox(box, fit.View, Thane::Place::TopLeft);
         m_InsideSize = fit.Inside;
-        ScrollBy({});
+        MoveBy({});
         PlaceBars(fit, box);
 
         m_ScrolledWhenPlaced = MoveToRealPixels({ {}, m_Scrolled }).Max;
@@ -215,14 +215,32 @@ namespace Thane {
         Vec2f wanted = m_Scrolled;
         for (int axis : { X, Y })
             wanted[axis] = std::min(std::max(wanted[axis], start[axis] + size[axis] - view[axis]), start[axis]);
-        ScrollBy(wanted - m_Scrolled);
+        MoveBy(wanted - m_Scrolled);
 
         const Vec2f moved = m_Scrolled - m_ScrolledWhenPlaced;
         return { -moved.X, moved.Y };
     }
 
-    // True if there was more to see that way, and not only a rest that rounding has left
+    // For the player and the game. The next key leads back to the focus, if that went out of the view
     bool ScrollArea::ScrollBy(const Vec2f& uiPixels) {
+        const bool hasMoved = MoveBy(uiPixels);
+        if (hasMoved)
+            m_ScrolledBy = ScrolledBy::Others;
+
+        return hasMoved;
+    }
+
+    // Past what keys can't choose, such as a long text. The next key goes on from there
+    bool ScrollArea::ScrollByKeys(const Vec2f& way) {
+        const bool hasMoved = MoveBy(way * WheelStep);
+        if (hasMoved)
+            m_ScrolledBy = ScrolledBy::Keys;
+
+        return hasMoved;
+    }
+
+    // True if there was more to see that way, and not only a rest that rounding has left. Who scrolled last stays, because a layout and a list that keeps its place move it too
+    bool ScrollArea::MoveBy(const Vec2f& uiPixels) {
         const Vec2f before = m_Scrolled, view = m_View.GetSize();
         for (int axis : { X, Y }) {
             const float most = ScrollsAlong(axis) ? std::max(m_InsideSize[axis] - view[axis], 0.0f) : 0.0f;

@@ -25,9 +25,12 @@ namespace Thane {
 
     protected:
         void UpdateParts() override;
-        size_t CountItems() const override { return Count.Get(); }
-        Widget* FindInOrder(const Widget* after, bool isForward) override;
         bool ScrollsAlong(int axis) const override { return axis == Y; }
+        bool ScrollsForKeys() const override { return false; }
+        bool StandsForItems() const override { return Count.Get() > 0 && m_AllOffOf != Count.Get(); }
+        Widget* FindInOrder(const Widget* after, bool isForward) override;
+        Widget* FindNearestItem(const AABB2D& box) override;
+        void AskAgain() override { m_AllOffOf.reset(); }
         Vec2f MeasureInside(const Vec2f& view) const override;
         void PlaceInside(const AABB2D& inside) override;
         bool HasRoomToFill(int axis) const override;
@@ -59,7 +62,7 @@ namespace Thane {
         void RemoveOthers(const std::vector<size_t>& needed);
         void MakeAgain();
         void MakeMissing(const std::vector<size_t>& needed);
-        bool MakeForKeys(size_t index);
+        ListItem* MakeForKeys(size_t index);
         void SortItems();
         void TellFocus();
 
@@ -68,5 +71,6 @@ namespace Thane {
         bool m_IsPlacingItem = false;
         bool m_IsOld = false;
         std::optional<size_t> m_Highlighted;
+        std::optional<size_t> m_AllOffOf;
     };
 }

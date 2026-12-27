@@ -38,6 +38,7 @@ namespace Thane {
 
     void List::Refresh() {
         m_IsOld = true;
+        AskAgain();
         AskForParts();
     }
 
@@ -155,13 +156,9 @@ namespace Thane {
                 start = (float)*focused * GetStep() - std::clamp(top, 0.0f, std::max(height - m_LargestItem.Y, 0.0f));
         }
 
-        ScreenFocus& focus = m_Screen->GetFocus();
-        const bool wasByKeys = focus.IsScrolledByKeys();
         ScrollArea* scrolling = FindScrolling();
-        if (scrolling && scrolling->ScrollBy({ 0.0f, start - seen.Start }))
+        if (scrolling && scrolling->MoveBy({ 0.0f, start - seen.Start }))
             AskForParts();
-        if (wasByKeys)
-            focus.NoteScrolledByKeys();
     }
 
     // Once it is placed there is room to fill, also in a list without a Width
@@ -244,8 +241,8 @@ namespace Thane {
         }
     }
 
-    // True if that item can have the focus. One that is off goes at once, because there may be many of them. The other gets its place, because the next key may come before a layout
-    bool List::MakeForKeys(size_t index) {
+    // Nothing if that item can't have the focus. One that is off goes at once, because there may be many of them. The other gets its place, because the next key may come before a layout
+    ListItem* List::MakeForKeys(size_t index) {
         const bool wasThere = FindItem(index) != nullptr;
         MakeMissing({ index });
         if (ListItem* made = wasThere ? nullptr : FindItem(index))
@@ -260,10 +257,10 @@ namespace Thane {
             std::erase_if(m_Children, [&](const Scope<Widget>& child) { return child.get() == item; });
         }
 
-        return canHave;
+        return canHave ? item : nullptr;
     }
 
-    // The next one may not exist yet, or be off. Without one to start after, from the beginning or from the end
+    // The next one may not exist yet, or be off, so the game is asked for each on the way. Without one to start after, from the beginning or from the end. A list in which all are off notes that, or it would ask for all of them in every frame
     Widget* List::FindInOrder(const Widget* after, bool isForward) {
         Count.Update();
         const ListItem* start = dynamic_cast<const ListItem*>(after);
@@ -277,10 +274,34 @@ namespace Thane {
 
         for (; left > 0 && m_Screen; left--) {
             const size_t index = isForward ? count - left : left - 1;
-            if (MakeForKeys(index))
-                return FindItem(index);
+            if (ListItem* item = MakeForKeys(index))
+                return item;
         }
 
+        if (!after)
+            m_AllOffOf = count;
+
+        return nullptr;
+    }
+
+    // For a focus that is lost while everything in view is off. From its place in both directions
+    Widget* List::FindNearestItem(const AABB2D& box) {
+        Count.Update();
+        const size_t count = Count.Get();
+        if (!m_Screen || count == 0)
+            return nullptr;
+
+        const float fromTop = GetView().Max.Y - box.Max.Y + GetScrolledWhenPlaced().Y;
+        const float place = std::max(std::round(fromTop / std::max(GetStep(), s_SmallestStep)), 0.0f);
+        const size_t start = std::min((size_t)place, count - 1);
+        for (size_t away = 0; away < count && m_Screen; away++) {
+            if (ListItem* below = start + away < count ? MakeForKeys(start + away) : nullptr)
+                return below;
+            if (ListItem* above = away > 0 && start >= away && m_Screen ? MakeForKeys(start - away) : nullptr)
+                return above;
+        }
+
+        m_AllOffOf = count;
         return nullptr;
     }
 

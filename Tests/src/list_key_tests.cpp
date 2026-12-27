@@ -7,6 +7,7 @@
 
 #include <Thane.h>
 
+#include "error_log.h"
 #include "played_menu.h"
 
 using namespace Thane;
@@ -49,6 +50,11 @@ namespace {
         }
 
         bool IsBackFocused() { return Menu.GetFocus().Get() == &Back; }
+
+        bool IsFocusInView() {
+            const AABB2D box = Menu.GetFocus().Get()->GetBox(), view = Saves.GetBox();
+            return box.Min.Y >= view.Min.Y && box.Max.Y <= view.Max.Y;
+        }
 
         size_t Total = 1000, Higher = 5000, Asked = 0;
         std::set<size_t> Off;
@@ -110,49 +116,150 @@ TEST_SUITE("List by keys") {
         game.PressKey(KeyCode::Up);
         CHECK(game.Focused.back() == 899);
 
-        game.Saves.WheelStep = 1000.0f;
-        game.PressKey(KeyCode::Down, 2);
-        CHECK(game.Focused.back() == 899);
-        CHECK(game.Saves.GetScrolled().Y == 19900.0f);
         game.PressKey(KeyCode::Down);
         CHECK(game.Focused.back() == 2);
+        CHECK(game.Saves.GetScrolled().Y == 40.0f);
 
         game.TurnOff(3, 999);
         game.RunFrame();
-        game.Saves.WheelStep = 50000.0f;
-        game.PressKey(KeyCode::Down, 2);
+        game.PressKey(KeyCode::Down);
         CHECK(game.IsBackFocused());
     }
 
-    TEST_CASE("Keys get past more items that are off than fit into the view, there and back") {
+    TEST_CASE("One press gets past all items that are off, there and back") {
         SavesMenu game;
         game.TurnOff(5, 30);
+        SUBCASE("All as high") {}
+        SUBCASE("A higher one is made on the way") { game.Higher = 14; }
         game.PressKey(KeyCode::Down, 5);
         CHECK(game.Focused.back() == 4);
-        SUBCASE("Arrows") {
-            game.PressKey(KeyCode::Down, 12);
-            CHECK(game.Focused[5] == 31);
-            game.PressKey(KeyCode::Up, 20);
-            CHECK(std::find(game.Focused.begin() + 6, game.Focused.end(), 4) != game.Focused.end());
-        }
-        SUBCASE("Tab") {
-            game.PressKey(KeyCode::Tab);
-            CHECK(game.Focused.back() == 31);
-        }
+
+        KeyCode there = KeyCode::Down;
+        SUBCASE("Arrows") {}
+        SUBCASE("Tab") { there = KeyCode::Tab; }
+        game.PressKey(there);
+        CHECK(game.Focused.back() == 31);
+        CHECK(game.IsFocusInView());
+        game.PressKey(KeyCode::Up);
+        CHECK(game.Focused.back() == 4);
+        CHECK(game.IsFocusInView());
+        CHECK(game.Focused.size() == 7);
     }
 
-    TEST_CASE("Past items that are off keys go on also when a higher one is made on the way") {
+    TEST_CASE("A held arrow goes on past those that are off too, and out of the list after the last one") {
+        SavesMenu game;
+        game.Total = 62;
+        game.TurnOff(3, 59);
+        game.PressKey(KeyCode::Down);
+        game.HoldKey(KeyCode::Down);
+        game.RunFrame(120);
+        CHECK(game.Focused == std::vector<size_t> { 0, 1, 2, 60, 61 });
+        CHECK(game.IsBackFocused());
+    }
+
+    TEST_CASE("In a list as high as all its items in a scroll, the next one is reached too, and not what is below the list") {
         SavesMenu game;
         game.TurnOff(5, 30);
-        game.Higher = 14;
+        Scroll& page = game.Menu.Add<Scroll>();
+        page.Width = 200.0f;
+        page.Height = 100.0f;
+        Column& inside = page.Add<Column>();
+        Button& above = inside.Add<Button>("Above");
+        List& levels = inside.Add<List>();
+        levels.Width = 200.0f;
+        levels.Count = 40;
+        levels.ShowItem = game.Saves.ShowItem;
+        std::vector<size_t> focused;
+        levels.OnFocus = [&](size_t index) { focused.push_back(index); };
+        inside.Add<Button>("Under");
+        game.All.IsShown = false;
+        game.RunFrame(3);
+
+        game.PressKey(KeyCode::Down, 6);
+        CHECK(focused == std::vector<size_t> { 0, 1, 2, 3, 4 });
+        game.PressKey(KeyCode::Down);
+        CHECK(focused.back() == 31);
+        game.PressKey(KeyCode::Up);
+        CHECK(focused.back() == 4);
+        game.PressKey(KeyCode::Up, 5);
+        CHECK(game.Menu.GetFocus().Get() == &above);
+    }
+
+    TEST_CASE("One that is off is reached if it says so") {
+        SavesMenu game;
+        game.TurnOff(1, 999);
+        const auto showItem = game.Saves.ShowItem;
+        game.Saves.ShowItem = [&, showItem](Row& row, size_t index) {
+            showItem(row, index);
+            row.CanFocusWhenOff = index == 40;
+        };
+        game.Saves.Refresh();
+        game.RunFrame();
+        game.PressKey(KeyCode::Down, 2);
+        CHECK(game.Focused == std::vector<size_t> { 0, 40 });
+    }
+
+    TEST_CASE("When all were off, a key finds the one that was turned on meanwhile") {
+        SavesMenu game;
+        game.TurnOff(0, 999);
+        game.Back.IsEnabled = false;
+        game.RunFrame(2);
+        CHECK_FALSE(game.Menu.GetFocus().Get());
+        game.Off.erase(700);
+        SUBCASE("With a way back") {}
+        SUBCASE("Without one") { game.Menu.OnBack = nullptr; }
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down);
+        CHECK(game.Focused == std::vector<size_t> { 700 });
+    }
+
+    TEST_CASE("When the one with the focus is turned off and with it all in view, the nearest gets it") {
+        SavesMenu game;
+        game.Back.IsEnabled = false;
+        game.TurnOff(3, 499);
+        game.TurnOff(501, 509);
+        game.PressKey(KeyCode::Down, 4);
+        CHECK(game.Focused.back() == 500);
+        game.TurnOff(500, 500);
+        game.RunFrame(3);
+        CHECK(game.Focused.back() == 510);
+        CHECK(game.IsFocusInView());
+    }
+
+    TEST_CASE("SetNext to a list is an error, and the nearest that way is taken") {
+        SavesMenu game;
+        game.TurnOff(0, 998);
+        game.Back.SetNext(Side::Top, game.Saves.GetName());
+        ErrorLog log;
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Down, 2);
+        REQUIRE(game.IsBackFocused());
+        game.Saves.ScrollBy({ 0.0f, -30000.0f });
+        game.RunFrame(2);
+        game.PressKey(KeyCode::Up);
+        CHECK(game.Focused == std::vector<size_t> { 999, 999 });
+        CHECK(log.Errors.size() == 1);
+    }
+
+    TEST_CASE("The game may close the screen while a key asks for the next item") {
+        SavesMenu game;
+        game.TurnOff(5, 999);
+        const auto showItem = game.Saves.ShowItem;
+        game.Saves.ShowItem = [&, showItem](Row& row, size_t index) {
+            showItem(row, index);
+            if (index == 50)
+                game.Menu.Close();
+        };
+        const Ref<Screen> menu = game.Page->GetScreens().GetFromBack().front();
         game.PressKey(KeyCode::Down, 5);
-        float scrolled = game.Saves.GetScrolled().Y;
-        for (int i = 0; i < 40 && game.Focused.back() == 4; i++) {
+        SUBCASE("Down") { game.PressKey(KeyCode::Down); }
+        SUBCASE("Tab") { game.PressKey(KeyCode::Tab); }
+        SUBCASE("The focus was lost") {
+            game.TurnOff(0, 4);
+            game.Back.IsEnabled = false;
             game.PressKey(KeyCode::Down);
-            CHECK(game.Saves.GetScrolled().Y > scrolled);
-            scrolled = game.Saves.GetScrolled().Y;
         }
-        CHECK(game.Focused.back() == 31);
+        CHECK_FALSE(menu->IsOpen());
     }
 
     TEST_CASE("Keys get back into a list in which everything in view is off, to the last one that isn't") {
@@ -160,9 +267,10 @@ TEST_SUITE("List by keys") {
         game.TurnOff(5, 999);
         game.PressKey(KeyCode::Down, 5);
         CHECK(game.Focused.back() == 4);
-        game.Saves.WheelStep = 50000.0f;
-        game.PressKey(KeyCode::Down, 2);
+        game.PressKey(KeyCode::Down);
         REQUIRE(game.IsBackFocused());
+        game.Saves.ScrollBy({ 0.0f, 9000.0f });
+        game.RunFrame(2);
 
         SUBCASE("Arrows") { game.PressKey(KeyCode::Up); }
         SUBCASE("Tab backwards") { game.PressGamepad(GamepadCode::LeftShoulder); }
@@ -231,6 +339,19 @@ TEST_SUITE("List by keys") {
         game.PressKey(KeyCode::Down);
         CHECK(game.Focused == std::vector<size_t> { 0, 0 });
         CHECK(game.Saves.GetScrolled().Y == 0.0f);
+
+        game.All.IsShown = false;
+        Column& column = game.Menu.Add<Column>();
+        column.GoesAround = true;
+        Button& above = column.Add<Button>("Above");
+        List& levels = column.Add<List>();
+        levels.Width = levels.Height = 100.0f;
+        levels.Count = 1000;
+        levels.ShowItem = game.Saves.ShowItem;
+        game.RunFrame(3);
+        REQUIRE(game.Menu.GetFocus().Get() == &above);
+        game.PressKey(KeyCode::Up);
+        CHECK(levels.GetScrolled().Y == 19900.0f);
     }
 
     TEST_CASE("Tab goes through all of them, on to what is beside, and from there to the first one") {
@@ -256,10 +377,7 @@ TEST_SUITE("List by keys") {
         for (size_t i = 0; i < 12; i++) {
             game.PressKey(KeyCode::Down);
             CHECK(game.Focused.back() == i);
-
-            const AABB2D box = game.Menu.GetFocus().Get()->GetBox(), view = game.Saves.GetBox();
-            CHECK(box.Min.Y >= view.Min.Y);
-            CHECK(box.Max.Y <= view.Max.Y);
+            CHECK(game.IsFocusInView());
         }
     }
 
