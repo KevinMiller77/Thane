@@ -1,6 +1,7 @@
 #include "Conditions.h"
 
 #include <algorithm>
+#include <iterator>
 #include <set>
 
 #include <yaml-cpp/yaml.h>
@@ -24,6 +25,7 @@ namespace Thane {
     LogStr( CutOff,      " has a # in it, and what follows would be cut off. Put quotes around the text after the sign, such as '!= \"Team #1\"'" );
     LogStr( AfterQuotes, " has more after the closing quote. Put quotes around all of the text after the sign, such as '!= \"Big Joe\"'" );
     LogStr( NoQuotes,    " needs quotes around a value that begins with !, such as \"!= 20\"" );
+    LogStr( NoSignInList," has a list, and each one in it needs a sign, such as [ \">= 10\", \"<= 50\" ]" );
     LogStr( Unknown,     " isn't a known variable" );
     LogStr( NoList,      ". Files can only use what a data table with Row: KnownVariable lists, and what Dialogues::AddQuestion adds" );
     LogStr( Is,          " is " );
@@ -76,17 +78,10 @@ namespace Thane {
 
     // Empty if a file can keep all of them. Add takes what Load refuses
     std::string Conditions::FindSaveProblem() const {
-        for (const AllOf& all : m_OneOf) {
-            std::set<std::string> names;
-            for (const Condition& condition : all) {
-                if (condition.Name.empty())
-                    return LogStr::NoName;
-                if (!names.insert(condition.Name).second)
-                    return condition.Name + LogStr::Twice;
-            }
-        }
+        const auto hasNoName = [](const Condition& condition) { return condition.Name.empty(); };
+        const bool isAnyWithout = std::any_of(m_OneOf.begin(), m_OneOf.end(), [&](const AllOf& all) { return std::any_of(all.begin(), all.end(), hasNoName); });
 
-        return "";
+        return isAnyWithout ? LogStr::NoName : "";
     }
 
     std::string Conditions::DescribeUnknown(const std::string& name, const KnownNames& valuesByKnownName) {
@@ -215,6 +210,23 @@ namespace Thane {
         return condition;
     }
 
+    // In a list each one counts, such as [ ">= 10", "<= 50" ]. One without any sign is a value, such as a Vec2f
+    static std::vector<Condition> LoadConditionsOfOne(const YAML::Node& name, const YAML::Node& saved) {
+        const auto hasSign = [](const YAML::Node& one) { return BeginsLikeSign(ReadText(one)) || HasOwnTag(one); };
+        if (!saved.IsSequence() || HasOwnTag(saved) || std::none_of(saved.begin(), saved.end(), hasSign))
+            return { LoadVariableCondition(name, saved) };
+
+        std::vector<Condition> conditions;
+        for (const YAML::Node& one : saved) {
+            if (!hasSign(one))
+                throw YAML::RepresentationException(one.Mark(), ReadText(name) + LogStr::NoSignInList);
+
+            conditions.push_back(LoadVariableCondition(name, one));
+        }
+
+        return conditions;
+    }
+
     static std::vector<Condition> LoadAllOf(const YAML::Node& saved) {
         if (!saved.IsMap())
             throw YAML::RepresentationException(saved.Mark(), LogStr::WrongForm);
@@ -224,7 +236,8 @@ namespace Thane {
         std::vector<Condition> all;
         std::set<std::string> names;
         for (const auto& entry : saved) {
-            all.push_back(LoadVariableCondition(entry.first, entry.second));
+            const std::vector<Condition> conditions = LoadConditionsOfOne(entry.first, entry.second);
+            all.insert(all.end(), conditions.begin(), conditions.end());
             if (!names.insert(all.back().Name).second)
                 throw YAML::RepresentationException(entry.first.Mark(), all.back().Name + LogStr::Twice);
         }
@@ -248,12 +261,8 @@ namespace Thane {
         m_OneOf = std::move(loaded);
     }
 
-    static YAML::Node SaveVariableCondition(const Condition& condition) {
+    static YAML::Node SaveWithSign(const Condition& condition) {
         const YAML::Node value = YAML::convert<Variables::Value>::encode(condition.Value);
-        const bool looksLikeSign = value.IsScalar() && BeginsLikeSign(value.Scalar());
-        if (condition.Op == Compare::Equal && !looksLikeSign)
-            return value;
-
         YAML::Emitter written;
         written << YAML::Flow;
         if (std::holds_alternative<std::string>(condition.Value))
@@ -264,13 +273,40 @@ namespace Thane {
         return YAML::Node(GetCompareSigns().at(condition.Op) + s_SpaceAfterSign + written.c_str());
     }
 
+    static YAML::Node SaveVariableCondition(const Condition& condition) {
+        const YAML::Node value = YAML::convert<Variables::Value>::encode(condition.Value);
+        const bool looksLikeSign = value.IsScalar() && BeginsLikeSign(value.Scalar());
+
+        return condition.Op == Compare::Equal && !looksLikeSign ? value : SaveWithSign(condition);
+    }
+
+    // All of one name stand together, because a map has each name once
+    static YAML::Node SaveAllOf(const std::vector<Condition>& all) {
+        YAML::Node map(YAML::NodeType::Map);
+        for (const Condition& condition : all) {
+            if (map[condition.Name])
+                continue;
+
+            std::vector<Condition> ofOne;
+            std::copy_if(all.begin(), all.end(), std::back_inserter(ofOne), [&](const Condition& other) { return other.Name == condition.Name; });
+            if (ofOne.size() == 1) {
+                map[condition.Name] = SaveVariableCondition(condition);
+                continue;
+            }
+
+            YAML::Node list(YAML::NodeType::Sequence);
+            for (const Condition& one : ofOne)
+                list.push_back(SaveWithSign(one));
+            map[condition.Name] = list;
+        }
+
+        return map;
+    }
+
     void Conditions::Save(YAML::Node& data) const {
         std::vector<YAML::Node> saved;
-        for (const AllOf& all : m_OneOf) {
-            YAML::Node& map = saved.emplace_back(YAML::NodeType::Map);
-            for (const Condition& condition : all)
-                map[condition.Name] = SaveVariableCondition(condition);
-        }
+        for (const AllOf& all : m_OneOf)
+            saved.push_back(SaveAllOf(all));
 
         if (saved.empty())
             data = YAML::Node(YAML::NodeType::Map);

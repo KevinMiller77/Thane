@@ -63,6 +63,32 @@ TEST_SUITE("Conditions") {
         CHECK(Conditions().AreTrue(FindValue));
     }
 
+    TEST_CASE("A list of signs is a range, and all of it has to be true") {
+        CHECK(IsTrueInFile("Gold: [\">= 10\", \"<= 50\"]"));
+        CHECK(IsTrueInFile("Gold: [\"> 10\", \"!= 15\", \"!= 18\"]"));
+        CHECK_FALSE(IsTrueInFile("Gold: [\">= 10\", \"< 20\"]"));
+        CHECK_FALSE(IsTrueInFile("Gold: [\"> 20\", \"<= 50\"]"));
+        CHECK(IsTrueInFile("Place: [\"!= [1, 3]\", \"!= [2, 2]\"]"));
+
+        const std::string saved = "{ Gold: [\">= 10\", \"== 20\"], Place: [1, 2] }";
+        YAML::Node data;
+        Load(saved).Save(data);
+        CHECK(data["Gold"].size() == 2);
+        CHECK(data["Gold"][0].Scalar() == ">= 10");
+        CHECK(data["Gold"][1].Scalar() == "== 20");
+        CHECK(data["Place"].size() == 2);
+        CHECK(IsTrueInFile(YAML::Dump(data)));
+
+        Conditions made;
+        made.Add("Gold", Compare::Greater, 10);
+        made.Add("PitStop", Compare::Equal, false);
+        made.Add("Gold", Compare::Less, 50);
+        CHECK(made.FindSaveProblem().empty());
+        made.Save(data);
+        CHECK(YAML::Dump(data) == "Gold:\n  - \"> 10\"\n  - < 50\nPitStop: false");
+        CHECK_FALSE(IsTrueInFile("{ Gold: [\"> 10\", \"< 20\"], PitStop: false }"));
+    }
+
     TEST_CASE("Loading leaves the file's data as it was") {
         const YAML::Node data = YAML::Load("Gold: \">= 20\"");
         Conditions conditions;
@@ -128,7 +154,8 @@ TEST_SUITE("Conditions") {
             { "Job: \"!= Team #1\"", "Job has a # in it" }, { "Job: = Open", "Job begins with no known sign" }, { "Job: \"=> Open\"", "Job begins with no known sign" }, { "Job: \"! Open\"", "Job begins with no known sign" },
             { "{ !Not PitStop: true }", "a ! in front" }, { "!Not PitStop: true", "a ! in front" }, { "[{ !Not PitStop: true }]", "a ! in front" },
             { "Job: '!= \"Big\" Joe'", "Job has more after the closing quote" }, { "Job: '!= \"Team\" #1'", "Job has more after" }, { "Job: '!= \"Big\", \"Joe\"'", "Job has more after" }, { "Job: \"== 'Big' Joe\"", "Job has more after" },
-            { "Gold: \"= 3\"", "Gold begins with no known sign" }, { "Gold: \">= = 3\"", "Gold begins with no known sign" }, { "Gold: \"== [1\"", "" }, { "[a]: 3", "the name of a variable is a word" }, { "{ Gold: \"> 1\", Gold: \"< 9\" }", "Gold is there twice" }
+            { "Gold: \"= 3\"", "Gold begins with no known sign" }, { "Gold: \">= = 3\"", "Gold begins with no known sign" }, { "Gold: \"== [1\"", "" }, { "[a]: 3", "the name of a variable is a word" }, { "{ Gold: \"> 1\", Gold: \"< 9\" }", "Gold is there twice" },
+            { "Gold: [\"> 1\", 9]", "Gold has a list, and each one in it needs a sign" }, { "Gold: [\"> 1\", \"=> 9\"]", "Gold begins with no known sign" }, { "Gold: [!= 1]", "Gold needs quotes" }
         };
 
         for (const auto& [text, expected] : broken) {

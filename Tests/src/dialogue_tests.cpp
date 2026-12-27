@@ -379,7 +379,7 @@ TEST_SUITE("Dialogue") {
         DialogueSteps& start = made->AddPart("Start");
         made->AddPart("Shop").Send("OpenShop", { { "Page", 2 } }).SendAndWait("WalkOver").End();
         start.Say("Engineer", "Box, box.").Once(Once::Run).Seconds(2.5f)
-            .Answers({ Answer("I come in.").Set("PitStop", true).Set("Job", "Done").Then(DialogueSteps().Say("Good.")), Answer("I stay out.").If("Laps", Compare::Less, 3).If("Rain", false).Reason("No tires left."),
+            .Answers({ Answer("I come in.").Set("PitStop", true).Set("Job", "Done").Then(DialogueSteps().Say("Good.")), Answer("I stay out.").If("Laps", Compare::Less, 3).If("Rain", false).If("Laps", Compare::Greater, 0).Reason("No tires left."),
                        Answer("Pay.").Name("Pay").Once(Once::ThisTalk).Notes({ { "Icon", "Coin" } }).Add("Gold", -5).Add("Gold", -5).Send("Paid", { { "Sum", 10 } }).JumpTo("Shop", madeID), Answer("Wait.").SendAndWait("Sit").Visit("Shop") })
             .Then(DialogueSteps().Say("Rich!")).Else(DialogueSteps().Say("Poor.")).If("Job", "Done")
             .OneOf({ DialogueSteps().Say("A"), DialogueSteps().Say("B").JumpTo("Shop") }, PickOrder::Next).Name("Hints")
@@ -393,7 +393,7 @@ TEST_SUITE("Dialogue") {
       - { By: Engineer, Say: "Box, box.", Once: Run, Seconds: 2.5 }
       - Answers:
           - { Say: I come in., Set: { PitStop: true, Job: Done }, Then: [{ Say: Good. }] }
-          - { Say: I stay out., If: { Laps: "< 3", Rain: false }, Reason: No tires left. }
+          - { Say: I stay out., If: { Laps: ["< 3", "> 0"], Rain: false }, Reason: No tires left. }
           - { Name: Pay, Once: ThisTalk, Say: Pay., Add: { Gold: -10 }, Send: Paid, Values: { Sum: 10 }, JumpTo: { Dialogue: )" + madeID.ToString() + R"(, Part: Shop }, Notes: { Icon: Coin } }
           - { Say: Wait., Send: Sit, Waits: true, Visit: Shop }
       - { If: { Job: Done }, Then: [{ Say: Rich! }], Else: [{ Say: Poor. }] }
@@ -443,7 +443,6 @@ TEST_SUITE("Dialogue") {
             { DialogueSteps().Answers({ Answer("A").Set("Gold", 1).Set("Gold", 2) }), "Gold is in it twice" },
             { DialogueSteps().Answers({ Answer("A").Add("Gold", 1).Add("Gold", "two") }), "Gold can only be added to with a number" },
             { DialogueSteps().Say(hi).Once(Once::Run).Once(Once::Profile), "Once is in it twice" },
-            { DialogueSteps().Say(hi).If("Gold", Compare::Greater, 10).If("Gold", Compare::Less, 50), "Gold is there twice. In one map each name counts once" },
             { DialogueSteps().Say(hi).If("", 3), "the name of a variable is a word" },
             { DialogueSteps().Say(hi).Name(""), "Name needs a word" },
             { DialogueSteps().Set("", 1), "Set needs a word" },
