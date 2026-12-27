@@ -32,6 +32,7 @@
 #include <Tables/Tables.h>
 #include <Text/ComputerLanguage.h>
 #include <Text/Languages.h>
+#include <UI/UIActions.h>
 #include <UI/UISounds.h>
 #include <Utils/FileIO.h>
 
@@ -144,6 +145,7 @@ namespace Thane {
 #ifndef THN_DEBUG
         AssetManager::KeepShippedFiles();
 #endif
+        Actions::AddKnownNames(UIActions::FindSet());
         Actions::Use(project.ActionSets);
         Scenes::Use(project.Scenes, project.StartScene);
         Saves::Use(FindSavesFolder(project));

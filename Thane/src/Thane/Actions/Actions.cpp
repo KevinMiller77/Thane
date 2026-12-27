@@ -108,6 +108,15 @@ namespace Thane {
         s_State.SetChanges.push_back([=, sets = LeaveOutNullSets(sets)] { s_State.Stack.ReplaceGroup(from, to, blocks, sets); });
     }
 
+    void Actions::AddToGroup(const void* owner, const Ref<ActionSet>& set, bool goesOnTop) {
+        AddKnownNames(set);
+        ChangeSets(set != nullptr, [=] { s_State.Stack.AddToGroup(owner, set, goesOnTop); });
+    }
+
+    void Actions::RemoveFromGroup(const void* owner, const Ref<ActionSet>& set) {
+        ChangeSets(set != nullptr, [=] { s_State.Stack.RemoveFromGroup(owner, set); });
+    }
+
     void Actions::Block(const void* owner) {
         s_State.SetChanges.push_back([=] { s_State.Stack.Block(owner); });
     }

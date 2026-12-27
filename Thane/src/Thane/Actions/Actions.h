@@ -49,6 +49,9 @@ namespace Thane {
         static void RemoveGroup(const void* owner);
         static void ReplaceGroup(const void* from, const void* to, ActionBlocks blocks, const std::vector<Ref<ActionSet>>& sets);
 
+        static void AddToGroup(const void* owner, const Ref<ActionSet>& set, bool goesOnTop);
+        static void RemoveFromGroup(const void* owner, const Ref<ActionSet>& set);
+
         static void Block(const void* owner);
         static void Unblock(const void* owner);
 

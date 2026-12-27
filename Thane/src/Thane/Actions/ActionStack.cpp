@@ -136,6 +136,39 @@ namespace Thane {
         RefreshValues(ActionMoment::Canceled);
     }
 
+    // Over or under the other sets of that group. What is held right now counts in it only after it was let go, also a stick
+    void ActionStack::AddToGroup(const void* owner, const Ref<ActionSet>& set, bool goesOnTop) {
+        const size_t group = FindGroup(owner);
+        if (group == m_GroupsFromBottom.size())
+            return;
+
+        m_LastChange = LogStr::SetChange;
+
+        const size_t firstAbove = goesOnTop ? group + 1 : group;
+        auto place = std::find_if(m_SetsFromBottom.begin(), m_SetsFromBottom.end(), [&](const ActiveSet& other) { return FindGroup(other.Owner) >= firstAbove; });
+        const size_t index = place - m_SetsFromBottom.begin();
+        InsertSets(index, owner, { set });
+        m_SetsFromBottom[index].WasAddedLater = true;
+        for (const auto& [input, value] : m_HeldInputs)
+            m_SetsFromBottom[index].HeldBefore.insert(input);
+
+        ReleaseHiddenButtons();
+        RefreshValues(ActionMoment::Canceled);
+    }
+
+    // Only the one that was added, because the group can have the same set itself
+    void ActionStack::RemoveFromGroup(const void* owner, const Ref<ActionSet>& set) {
+        auto found = std::find_if(m_SetsFromBottom.begin(), m_SetsFromBottom.end(), [&](const ActiveSet& other) { return other.WasAddedLater && other.Owner == owner && other.Set == set; });
+        if (found == m_SetsFromBottom.end())
+            return;
+
+        m_LastChange = LogStr::SetChange;
+
+        Cancel(*found);
+        m_SetsFromBottom.erase(found);
+        RefreshValues(ActionMoment::Canceled);
+    }
+
     // As if a set that blocks everything lay over all others, also over those that are pushed later
     void ActionStack::Block(const void* owner) {
         m_LastChange = LogStr::Block;
@@ -184,8 +217,10 @@ namespace Thane {
 
         m_HeldInputs.clear();
         m_PressedInputs.clear();
-        for (ActiveSet& set : m_SetsFromBottom)
+        for (ActiveSet& set : m_SetsFromBottom) {
             Cancel(set);
+            set.HeldBefore.clear();
+        }
     }
 
     void ActionStack::ReleaseKeysAndMouse() {
@@ -316,13 +351,16 @@ namespace Thane {
         });
     }
 
+    // A set that was added to a group belongs to it. One there that blocks everything means what is below, so it takes only its own inputs from it
     bool ActionStack::IsInputHidden(size_t set, const InputCode& input) const {
-        if (!m_Blockers.empty() || IsInputHiddenByGroup(m_SetsFromBottom[set].Owner, input))
+        const ActiveSet& asked = m_SetsFromBottom[set];
+        if (!m_Blockers.empty() || IsInputHiddenByGroup(asked.Owner, input))
             return true;
 
         return std::any_of(m_SetsFromBottom.begin() + set + 1, m_SetsFromBottom.end(), [&](const ActiveSet& above) {
-            ActionBlocks blocks = above.Set->GetBlocks();
-            return blocks == ActionBlocks::Everything || (blocks == ActionBlocks::SameInputs && above.Uses.count(input) > 0);
+            const ActionBlocks blocks = above.Set->GetBlocks();
+            const bool belongsTogether = asked.WasAddedLater && above.Owner == asked.Owner;
+            return (blocks == ActionBlocks::Everything && !belongsTogether) || (blocks != ActionBlocks::Nothing && above.Uses.count(input) > 0);
         });
     }
 
@@ -397,6 +435,7 @@ namespace Thane {
         std::vector<ActiveAction*> pressed;
 
         for (size_t set = 0; set < m_SetsFromBottom.size(); set++) {
+            std::erase_if(m_SetsFromBottom[set].HeldBefore, [&](const InputCode& input) { return !m_HeldInputs.contains(input); });
             for (ActiveAction& action : m_SetsFromBottom[set].Actions) {
                 Vec2f value = GetValue(set, action);
                 Vec2f directionBefore = std::exchange(action.Direction, ParseDirection(value, action.Direction));
@@ -520,7 +559,8 @@ namespace Thane {
 
     Vec2f ActionStack::GetInput(size_t set, const InputCode& input) const {
         auto held = m_HeldInputs.find(input);
-        return held == m_HeldInputs.end() || IsInputHidden(set, input) ? s_Zero : held->second;
+        const bool counts = held != m_HeldInputs.end() && !m_SetsFromBottom[set].HeldBefore.contains(input) && !IsInputHidden(set, input);
+        return counts ? held->second : s_Zero;
     }
 
     Vec2f ActionStack::GetValue(size_t set, const ActiveAction& action) const {

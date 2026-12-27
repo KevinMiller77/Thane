@@ -39,6 +39,9 @@ namespace Thane {
         void RemoveGroup(const void* owner);
         void ReplaceGroup(const void* from, const void* to, ActionBlocks blocks, const std::vector<Ref<ActionSet>>& sets);
 
+        void AddToGroup(const void* owner, const Ref<ActionSet>& set, bool goesOnTop);
+        void RemoveFromGroup(const void* owner, const Ref<ActionSet>& set);
+
         void Block(const void* owner);
         void Unblock(const void* owner);
 
@@ -62,8 +65,10 @@ namespace Thane {
 
             std::vector<ActiveAction> Actions;
             std::set<InputCode> Uses;
+            std::set<InputCode> HeldBefore;
 
             const void* Owner = nullptr;
+            bool WasAddedLater = false;
         };
 
         struct SetGroup {

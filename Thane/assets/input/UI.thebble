@@ -1,0 +1,29 @@
+Thebble: 1
+Type: ActionSet
+Id: 92f9fd71-7158-45e2-829e-af6d8f12ae43
+CodeName: UI
+TypeVersion: 1
+Data:
+  Actions:
+    - Name: UIMove
+      Kind: Axis2D
+      When: { Repeat: { Delay: 0.4, Every: 0.1 } }
+      Inputs:
+        - { Up: Key.Up, Down: Key.Down, Left: Key.Left, Right: Key.Right }
+        - Pad.DPad
+        - Pad.LeftStick
+    - Name: UIAccept
+      Inputs:
+        - Key.Enter
+        - Pad.South
+    - Name: UIBack
+      Inputs:
+        - Key.Escape
+        - Pad.East
+    - Name: UINext
+      Inputs:
+        - Key.Tab
+        - Pad.RightShoulder
+    - Name: UIPrevious
+      Inputs:
+        - Pad.LeftShoulder
