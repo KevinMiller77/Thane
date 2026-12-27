@@ -234,6 +234,11 @@ TEST_SUITE("Dialogue") {
         CHECK(AssetFile::Load<Dialogue>(folder / "assets/Smith.thebble")->GetSpeakers().GetID().ToString() == castID);
         CHECK(log.Errors.size() == 2);
 
+        dialogue->AddPart("More").Say("Engineer", "Box, box.").Say("Enginer", "Box, box.");
+        CHECK(dialogue->CopyPartsForTalk().back().Steps.GetAll().size() == 2);
+        REQUIRE(log.Errors.size() == 3);
+        CHECK(log.Errors[2].find("the part More, step 2 (Say, By): Enginer isn't a row in the table of the speakers. Did you mean Engineer?") != std::string::npos);
+
         for (const std::string& id : { missingID, textsID }) {
             const LoadedDialogue noTable("  Speakers: " + id + lines);
             CheckOnly(noTable.Log, id == textsID ? "Texts.thebble" : missingID);

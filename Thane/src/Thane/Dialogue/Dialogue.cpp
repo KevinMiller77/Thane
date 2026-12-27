@@ -44,6 +44,9 @@ namespace Thane {
             names.push_back(part.Name);
 
         DialogueChecker checker(names);
+        if (const std::optional<std::vector<std::string>> speakers = FindSpeakerNames())
+            checker.AllowOnlySpeakers(*speakers);
+
         for (Part& part : parts) {
             std::vector<DialogueStep> steps = part.Steps.GetAll();
             checker.LeaveOutMistakes(part.Name, steps);
