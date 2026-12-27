@@ -12,6 +12,7 @@
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
 
+#include "PluralRules.h"
 #include "TextTables.h"
 
 namespace Thane {
@@ -130,6 +131,11 @@ namespace Thane {
         s_Languages = languages.empty() ? s_WithoutProject : languages;
         s_Current = FindStartLanguage(s_Languages, computerLanguage);
         TextTables::Forget();
+
+        for (const Language& language : s_Languages) {
+            if (!PluralRules::AreKnown(language.Code))
+                LOG_WRN("[Text] The engine doesn't know which numbers are Few or Many in %s. One is used for 1, and Other for all else\n", language.Code.c_str());
+        }
 
         return true;
     }

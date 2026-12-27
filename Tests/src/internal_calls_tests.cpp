@@ -1,5 +1,6 @@
 #undef THN_ENGINE
 #include <Thane.h>
+#include <Text/PluralRules.h>
 
 using namespace Thane;
 
@@ -15,7 +16,8 @@ namespace {
     template<typename T> concept OpensFont         = requires { T::UseFallbacks(std::vector<Thane::GUID>()); } || requires { T::UseSettings(0, 0); };
     template<typename T> concept OpensScreen      = requires(T& screen) { screen.Update(); };
     template<typename T> concept OpensLanguages   = requires { T::Use(std::vector<Language>(), std::string()); };
-    template<typename T> concept OpensDataTable   = requires(T& table) { table.GetRows(); } || requires(T& table) { table.GetRowType(); } || requires(T& table) { table.HasMistakes(); };
+    template<typename T> concept OpensPluralRules = requires { T::FindForm(std::string(), std::string()); };
+    template<typename T> concept OpensDataTable  = requires(T& table) { table.GetRows(); } || requires(T& table) { table.GetRowType(); } || requires(T& table) { table.HasMistakes(); };
     template<typename T> concept OpensDialogues   = requires { T::Forget(); } || requires { T::GetKnownNames(); } || requires { T::IsQuestion(std::string()); };
     template<typename T> concept OpensTables      = requires { T::Forget(); } || requires { T::HasRowsOf(std::string()); } || requires { T::HaveMistakes(); };
     template<typename T> concept OpensVariables   = requires { T::DescribeKind(1); } || requires(T& values) { values.FindValue(std::string()); };
@@ -32,6 +34,7 @@ namespace {
     static_assert(!OpensFont<Font>);
     static_assert(!OpensScreen<Screen>);
     static_assert(!OpensLanguages<Languages>);
+    static_assert(!OpensPluralRules<PluralRules>);
     static_assert(!OpensDataTable<DataTable>);
     static_assert(!OpensDialogues<Dialogues>);
     static_assert(!OpensTables<Tables>);
