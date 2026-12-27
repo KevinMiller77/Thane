@@ -311,4 +311,84 @@ TEST_SUITE("Screen") {
         CHECK(log.Errors[1].find("ListsNoNewOne has a Live") != std::string::npos);
         CHECK(log.Errors[2].find("ListsOnlyTheNewOne has a Live") != std::string::npos);
     }
+
+    TEST_CASE("Get finds a widget by its name, anywhere on the screen, as its own type or one it is made from") {
+        Screen screen;
+        Group& group = screen.Add<Group>();
+        NamedGauge& gauge = group.Add<NamedGauge>();
+        gauge.SetName("Fuel");
+
+        CHECK(&screen.Get<Group>("Group") == &group);
+        CHECK(&screen.Get<NamedGauge>("Fuel") == &gauge);
+        CHECK(&screen.Get<Gauge>("Fuel") == &gauge);
+    }
+
+    TEST_CASE("A name that isn't there is an error with the closest one, and gives a widget that isn't shown") {
+        Screen screen;
+        Gauge& gauge = screen.Add<Group>().Add<Gauge>();
+        gauge.SetName("Continue");
+
+        ErrorLog log;
+        Gauge& standIn = screen.Get<Gauge>("Contineu");
+        CHECK(&standIn != &gauge);
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("no Contineu on Screen") != std::string::npos);
+        CHECK(log.Errors[0].find("Did you mean Continue?") != std::string::npos);
+
+        int asked = 0;
+        int deleted = 0;
+        CHECK(standIn.GetName() == "Gauge");
+        standIn.Angle = [&] { return (float)++asked; };
+        standIn.Add<Tracked>(deleted).Remove();
+        standIn.Remove();
+        screen.Update();
+        CHECK(asked == 0);
+        CHECK(deleted == 1);
+        CHECK(&screen.Get<Gauge>("Contineu") == &standIn);
+    }
+
+    TEST_CASE("Asking again each frame is one error for each name and type") {
+        Screen screen;
+        screen.Add<Group>();
+
+        ErrorLog log;
+        for (int frame = 0; frame < 3; frame++) {
+            Gauge& gauge = screen.Get<Gauge>("Fuel");
+            Group& group = screen.Get<Group>("Fuel");
+            CHECK(static_cast<Widget*>(&gauge) != &group);
+            CHECK(group.Add<Gauge>().SetName("Inside") == "Inside");
+        }
+        CHECK(log.Errors.size() == 2);
+
+        screen.Get<Gauge>("Speed");
+        CHECK(log.Errors.size() == 3);
+    }
+
+    TEST_CASE("On a screen without widgets, the error says so") {
+        Screen screen;
+        screen.Add<Gauge>().Remove();
+        ErrorLog log;
+        screen.Get<Gauge>("Continue");
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Screen has no widgets") != std::string::npos);
+    }
+
+    TEST_CASE("A name of another type is an error that names both types") {
+        Screen screen;
+        Gauge& gauge = screen.Add<Gauge>();
+
+        ErrorLog log;
+        CHECK(static_cast<Widget*>(&screen.Get<Group>("Gauge")) != &gauge);
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("Gauge on Screen is a Gauge and not a Group") != std::string::npos);
+    }
+
+    TEST_CASE("A removed widget isn't found any more, and one with the same name is") {
+        Screen screen;
+        Group& old = screen.Add<Group>();
+        old.Remove();
+        Group& added = screen.Add<Group>();
+
+        CHECK(&screen.Get<Group>("Group") == &added);
+    }
 }
