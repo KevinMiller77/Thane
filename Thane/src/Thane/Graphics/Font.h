@@ -4,17 +4,23 @@
 #include <Graphics/Texture.h>
 #include <Math/Math.h>
 
-#include <array>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 namespace Thane {
 
+    class Font;
+    struct FontFile;
+    struct AtlasPage;
+
     // Sizes are in ems: at size 1, ascent to descent spans one unit
     struct Glyph
     {
-        Ref<Texture2D> Texture;
+        const Font* Owner = nullptr;
+        int Index = 0;
 
         Vec2f Size = { 0.0f, 0.0f };
         Vec2f Offset = { 0.0f, 0.0f };
@@ -26,24 +32,33 @@ namespace Thane {
     {
     public:
         static Ref<Font> Create(const std::string& path);
-        static Ref<Font> Create(const std::vector<uint8_t>& file);
+        static Ref<Font> Create(const Ref<const std::vector<uint8_t>>& file);
         static Ref<Font> GetDefault();
 
         static bool IsFont(const std::vector<uint8_t>& file);
 
-        const Glyph* GetGlyph(char c) const;
-        float GetKerning(char left, char right) const;
+        Font() = default;
+        Font(const Font&) = delete;
+        Font& operator=(const Font&) = delete;
+
+        const Glyph* GetGlyph(char32_t letter) const;
+
+        static float GetKerning(const Glyph& left, const Glyph& right);
+        static Ref<Texture2D> GetPicture(const Glyph& glyph);
 
         float GetLineHeight() const { return m_LineHeight; }
         float GetAscent() const { return m_Ascent; }
 
     private:
-        static constexpr char FirstChar = 32;
-        static constexpr char LastChar = 126;
+        std::optional<Glyph> ReadGlyph(char32_t letter) const;
+        Ref<Texture2D> DrawPicture(const Glyph& glyph) const;
 
-        std::array<Glyph, LastChar - FirstChar + 1> m_Glyphs;
+        Ref<FontFile> m_File;
 
-        std::unordered_map<uint16_t, float> m_Kerning;
+        mutable std::unordered_map<char32_t, std::optional<Glyph>> m_Glyphs;
+        mutable std::unordered_map<uint64_t, float> m_Kerning;
+        mutable std::unordered_map<int, Ref<Texture2D>> m_Pictures;
+        mutable Ref<AtlasPage> m_Page;
 
         float m_LineHeight = 1.0f;
         float m_Ascent = 1.0f;

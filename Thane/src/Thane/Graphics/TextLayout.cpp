@@ -28,6 +28,8 @@ namespace Thane {
             std::optional<InputCode> Prompt = std::nullopt;
             uint32_t PromptNumber = 0;
             float WidthPerHeight = 1.0f;
+
+            const Thane::Glyph* Glyph = nullptr;
         };
 
         struct TextLine
@@ -38,17 +40,24 @@ namespace Thane {
         };
     }
 
-    static float Advance(const Font& font, char previous, const TextChar& next, const TextParams& params)
+    static float Advance(const Glyph* previous, const TextChar& next, const TextParams& params)
     {
         if (next.Prompt)
             return next.WidthPerHeight * params.PromptSize * params.Size;
 
-        const Glyph* glyph = font.GetGlyph(next.C);
-        if (!glyph)
+        if (!next.Glyph)
             return 0.0f;
 
-        float kerning = previous ? font.GetKerning(previous, next.C) : 0.0f;
-        return (kerning + glyph->Advance) * params.Size;
+        float kerning = previous ? Font::GetKerning(*previous, *next.Glyph) : 0.0f;
+        return (kerning + next.Glyph->Advance) * params.Size;
+    }
+
+    static TextChar MakeDot(const Font& font, const TextParams& params)
+    {
+        TextChar dot = { '.', params.Color, false };
+        dot.Glyph = font.GetGlyph(dot.C);
+
+        return dot;
     }
 
     static constexpr float s_RoundingTolerance = 0.0001f;
@@ -67,7 +76,7 @@ namespace Thane {
     }
 
     // Spaces at the end of a line belong to no line, or they would make it wider and push a centered one aside.
-    static std::vector<TextLine> BreakLines(const std::vector<TextChar>& chars, const Font& font, const TextParams& params)
+    static std::vector<TextLine> BreakLines(const std::vector<TextChar>& chars, const TextParams& params)
     {
         std::vector<TextLine> lines;
 
@@ -76,7 +85,7 @@ namespace Thane {
         size_t lastSpace = SIZE_MAX;
 
         float x = 0.0f;
-        char previous = 0;
+        const Glyph* previous = nullptr;
 
         for (size_t i = 0; i < chars.size(); i++) {
             char c = chars[i].C;
@@ -85,11 +94,11 @@ namespace Thane {
                 line = { i + 1, i + 1, 0.0f };
                 lastSpace = SIZE_MAX;
                 x = 0.0f;
-                previous = 0;
+                previous = nullptr;
                 continue;
             }
 
-            float advance = Advance(font, previous, chars[i], params);
+            float advance = Advance(previous, chars[i], params);
 
             if (IsAboveLimit(x + advance, params.MaxWidth) && lastSpace != SIZE_MAX && c != ' ') {
                 lines.push_back(lineAtSpace);
@@ -97,12 +106,12 @@ namespace Thane {
                 i = lastSpace;
                 lastSpace = SIZE_MAX;
                 x = 0.0f;
-                previous = 0;
+                previous = nullptr;
                 continue;
             }
 
             x += advance;
-            previous = c;
+            previous = chars[i].Glyph;
 
             if (IsPlainSpace(chars[i])) {
                 lastSpace = i;
@@ -141,7 +150,7 @@ namespace Thane {
     // Empty lines at the end that don't fit are left out, because nobody misses them. The first line is always shown.
     static std::vector<TextLine> BreakLinesWithoutBlankEnd(const std::vector<TextChar>& chars, const Font& font, const TextParams& params)
     {
-        std::vector<TextLine> lines = BreakLines(chars, font, params);
+        std::vector<TextLine> lines = BreakLines(chars, params);
         size_t shown = std::max<size_t>(CountFittingLines(chars, lines, font, params), 1);
 
         while (lines.size() > shown && lines.back().Begin == lines.back().End)
@@ -160,7 +169,7 @@ namespace Thane {
     }
 
     // No size helps against more line breaks in the text than MaxLines. So only what can be shown is measured, with its dots.
-    static std::vector<TextChar> CutAtMaxLines(const std::vector<TextChar>& chars, const TextParams& params)
+    static std::vector<TextChar> CutAtMaxLines(const std::vector<TextChar>& chars, const Font& font, const TextParams& params)
     {
         size_t end = 0;
         for (uint32_t breaks = 0; end < chars.size(); end++) {
@@ -176,7 +185,7 @@ namespace Thane {
             end--;
 
         std::vector<TextChar> shown(chars.begin(), chars.begin() + end);
-        shown.insert(shown.end(), s_DotCount, { '.', params.Color, false });
+        shown.insert(shown.end(), s_DotCount, MakeDot(font, params));
 
         return shown;
     }
@@ -184,7 +193,7 @@ namespace Thane {
     // The largest size that fits, or MinSize if none does.
     static float FindFittingSize(const std::vector<TextChar>& chars, const Font& font, const TextParams& params)
     {
-        std::vector<TextChar> shown = CutAtMaxLines(chars, params);
+        std::vector<TextChar> shown = CutAtMaxLines(chars, font, params);
         if (FitsInLimits(shown, font, params))
             return params.Size;
 
@@ -206,11 +215,9 @@ namespace Thane {
         return fitting;
     }
 
-    static float MeasureDots(int count, char previous, const Font& font, const TextParams& params)
+    static float MeasureDots(int count, const TextChar& dot, const Glyph* previous, const TextParams& params)
     {
-        TextChar dot = { '.', params.Color, false };
-
-        return count > 0 ? Advance(font, previous, dot, params) + (count - 1) * Advance(font, dot.C, dot, params) : 0.0f;
+        return count > 0 ? Advance(previous, dot, params) + (count - 1) * Advance(dot.Glyph, dot, params) : 0.0f;
     }
 
     static bool CanCutBefore(const std::vector<TextChar>& chars, size_t index, const TextLine& line)
@@ -227,15 +234,17 @@ namespace Thane {
     // The shortened line is added behind all the others, so their places stay the same.
     static TextLine AddLineWithDots(std::vector<TextChar>& chars, const TextLine& line, const Font& font, const TextParams& params)
     {
+        TextChar dot = MakeDot(font, params);
+
         size_t keptEnd = line.Begin;
         float keptWidth = 0.0f;
-        char lastKept = 0;
+        const Glyph* lastKept = nullptr;
 
         float x = 0.0f;
-        char previous = 0;
+        const Glyph* previous = nullptr;
 
         for (size_t i = line.Begin; i <= line.End; i++) {
-            if (IsAboveLimit(x + MeasureDots(s_DotCount, previous, font, params), params.MaxWidth))
+            if (IsAboveLimit(x + MeasureDots(s_DotCount, dot, previous, params), params.MaxWidth))
                 break;
 
             if (CanCutBefore(chars, i, line)) {
@@ -245,16 +254,15 @@ namespace Thane {
             }
 
             if (i < line.End) {
-                x += Advance(font, previous, chars[i], params);
-                previous = chars[i].C;
+                x += Advance(previous, chars[i], params);
+                previous = chars[i].Glyph;
             }
         }
 
         int dotCount = s_DotCount;
-        while (dotCount > 0 && IsAboveLimit(keptWidth + MeasureDots(dotCount, lastKept, font, params), params.MaxWidth))
+        while (dotCount > 0 && IsAboveLimit(keptWidth + MeasureDots(dotCount, dot, lastKept, params), params.MaxWidth))
             dotCount--;
 
-        TextChar dot = { '.', params.Color, false };
         if (line.Begin < line.End) {
             const TextChar& styled = chars[std::max(keptEnd, line.Begin + 1) - 1];
             dot.Color = styled.Color;
@@ -267,7 +275,7 @@ namespace Thane {
         size_t begin = chars.size();
         chars.insert(chars.end(), shortened.begin(), shortened.end());
 
-        return { begin, chars.size(), keptWidth + MeasureDots(dotCount, lastKept, font, params) };
+        return { begin, chars.size(), keptWidth + MeasureDots(dotCount, dot, lastKept, params) };
     }
 
     static std::vector<TextLine> BreakLinesWithDots(std::vector<TextChar>& chars, const Font& font, const TextParams& params)
@@ -443,10 +451,13 @@ namespace Thane {
                 chars.push_back({ c, params.Color, false });
         }
 
+        for (TextChar& letter : chars)
+            letter.Glyph = letter.Prompt ? nullptr : font.GetGlyph(letter.C);
+
         if (params.Overflow == TextOverflow::Shrink)
             params.Size = FindFittingSize(chars, font, params);
 
-        std::vector<TextLine> lines = params.Overflow == TextOverflow::Grow ? BreakLines(chars, font, params) : BreakLinesWithDots(chars, font, params);
+        std::vector<TextLine> lines = params.Overflow == TextOverflow::Grow ? BreakLines(chars, params) : BreakLinesWithDots(chars, font, params);
 
         TextLayout layout;
         layout.LetterSize = params.Size;
@@ -456,7 +467,7 @@ namespace Thane {
 
             float x = FindLineStart(current.Width, params);
             float y = -(float)line * font.GetLineHeight() * params.Size;
-            char previous = 0;
+            const Glyph* previous = nullptr;
 
             float top = y + font.GetAscent() * params.Size;
             AABB2D box = { { x, top - params.Size }, { x + current.Width, top } };
@@ -471,23 +482,20 @@ namespace Thane {
                     layout.Bounds = layout.Bounds.GetUnion({ layout.Prompts.back().Center - size * 0.5f, layout.Prompts.back().Center + size * 0.5f });
 
                     x += size.X;
-                    previous = 0;
+                    previous = nullptr;
                     continue;
                 }
 
-                const Glyph* glyph = font.GetGlyph(chars[i].C);
-                if (!glyph) {
-                    previous = 0;
-                    continue;
+                const Glyph* glyph = chars[i].Glyph;
+                if (glyph) {
+                    if (previous)
+                        x += Font::GetKerning(*previous, *glyph) * params.Size;
+
+                    layout.Glyphs.push_back({ glyph, { x, y }, chars[i].Color, chars[i].Bold });
+                    x += glyph->Advance * params.Size;
                 }
 
-                if (previous)
-                    x += font.GetKerning(previous, chars[i].C) * params.Size;
-
-                layout.Glyphs.push_back({ glyph, { x, y }, chars[i].Color, chars[i].Bold });
-
-                x += glyph->Advance * params.Size;
-                previous = chars[i].C;
+                previous = glyph;
             }
         }
 

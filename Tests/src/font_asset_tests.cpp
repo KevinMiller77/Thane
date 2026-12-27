@@ -50,6 +50,21 @@ TEST_SUITE("FontAsset") {
         CHECK(SavedFont(*loaded) == Roboto());
     }
 
+    TEST_CASE("An asset and its font share one file in memory, until another one is imported") {
+        FontAsset asset;
+        asset.SetFile(Roboto());
+        Ref<const std::vector<uint8_t>> file = asset.GetSharedFile();
+        long owners = file.use_count();
+
+        Ref<Font> font = asset.GetFont();
+        CHECK(font != Font::GetDefault());
+        CHECK(file.use_count() == owners + 1);
+
+        asset.SetFile(Roboto());
+        CHECK(asset.GetSharedFile() != file);
+        CHECK(font->GetGlyph('a'));
+    }
+
     TEST_CASE("A bad font changes nothing") {
         TempFolder folder;
         REQUIRE(SaveFile(folder / "notes.txt", "These are notes, not a font"));

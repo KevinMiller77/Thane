@@ -4,6 +4,7 @@
 #include <vector>
 
 #include <Asset/ImportedAsset.h>
+#include <Core/Ref.h>
 
 namespace Thane {
     class CopiedFileAsset : public ImportedAsset {
@@ -17,13 +18,14 @@ namespace Thane {
         bool DeserializeChunks(std::vector<BinaryAssetChunk> chunks, uint32_t version) override;
 
         void SetFile(std::vector<uint8_t> file);
-        const std::vector<uint8_t>& GetFile() const { return m_File; }
+        const std::vector<uint8_t>& GetFile() const { return *m_File; }
+        const Ref<const std::vector<uint8_t>>& GetSharedFile() const { return m_File; }
 
     protected:
         virtual bool CanUse(const std::vector<uint8_t>& file) const = 0;
         virtual void OnFileChanged() = 0;
 
     private:
-        std::vector<uint8_t> m_File;
+        Ref<const std::vector<uint8_t>> m_File = CreateRef<const std::vector<uint8_t>>();
     };
 }

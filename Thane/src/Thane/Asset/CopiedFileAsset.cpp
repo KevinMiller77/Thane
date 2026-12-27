@@ -12,7 +12,7 @@ namespace Thane {
         if (!LoadFile(source, file))
             return false;
 
-        if (!file.empty() && file == m_File)
+        if (!file.empty() && file == *m_File)
             return true;
 
         if (!CanUse(file)) {
@@ -26,21 +26,21 @@ namespace Thane {
     }
 
     void CopiedFileAsset::SetFile(std::vector<uint8_t> file) {
-        m_File = std::move(file);
+        m_File = CreateRef<const std::vector<uint8_t>>(std::move(file));
         OnFileChanged();
         MarkDirty();
     }
 
     void CopiedFileAsset::SerializeChunks(std::vector<BinaryAssetChunk>& chunks) const {
-        chunks.push_back({ Str::File, m_File });
+        chunks.push_back({ Str::File, *m_File });
     }
 
     bool CopiedFileAsset::DeserializeChunks(std::vector<BinaryAssetChunk> chunks, uint32_t version) {
         for (BinaryAssetChunk& chunk : chunks) {
             if (chunk.Name == Str::File)
-                m_File = std::move(chunk.Data);
+                m_File = CreateRef<const std::vector<uint8_t>>(std::move(chunk.Data));
         }
 
-        return !m_File.empty();
+        return !m_File->empty();
     }
 }

@@ -347,7 +347,8 @@ namespace Thane{
 		for (const PlacedGlyph& placed : layout.Glyphs)
 		{
 			const Glyph& glyph = *placed.Glyph;
-			if (!glyph.Texture)
+			Ref<Texture2D> picture = Font::GetPicture(glyph);
+			if (!picture)
 				continue;
 
 			Vec3f center = position + turn.Rotate({
@@ -357,7 +358,7 @@ namespace Thane{
 			});
 			Vec3f scale = { glyph.Size.X * size, glyph.Size.Y * size, 1.0f };
 			float weightInTilingFactor = placed.Bold ? 2.0f : 1.0f;
-			DrawQuad(center, scale, rotation, glyph.Texture, weightInTilingFactor, placed.Color, false, false, entityID);
+			DrawQuad(center, scale, rotation, picture, weightInTilingFactor, placed.Color, false, false, entityID);
 		}
 
 		SetMaterial(nullptr);

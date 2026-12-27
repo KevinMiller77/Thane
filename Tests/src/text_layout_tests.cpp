@@ -1,7 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <Asset/AssetTypes.h>
-#include <Core/PlatformInfo.h>
+#include <Core/EngineAssets.h>
 #include <Graphics/TextLayout.h>
 
 #include "placed_words.h"
@@ -221,13 +221,11 @@ TEST_SUITE("Text layout") {
     }
 }
 
-#ifdef THN_PLATFORM_MACOS
-
-TEST_SUITE("Text layout on the Mac") {
+TEST_SUITE("Text layout with a real font") {
     struct PageWithLetters : Page {
         PageWithLetters(TextOverflow overflow = TextOverflow::Grow, uint32_t maxLines = 0, float maxWidth = 0.0f) : Page(overflow, maxLines, maxWidth) { Letters = Font::GetDefault(); }
 
-        float GetKerning(char left, char right) const { return Letters->GetKerning(left, right); }
+        float GetKerning(char left, char right) const { return Font::GetKerning(*Letters->GetGlyph(left), *Letters->GetGlyph(right)); }
 
         float Measure(const std::string& letters) const {
             float width = 0.0f;
@@ -237,6 +235,31 @@ TEST_SUITE("Text layout on the Mac") {
             return width * Params.Size;
         }
     };
+
+    TEST_CASE("A font has more than the English letters, and gives the same glyph each time") {
+        Ref<Font> font = Font::GetDefault();
+        const Glyph* accented = font->GetGlyph(U'é');
+        REQUIRE(accented);
+        CHECK(accented->Size.Y > font->GetGlyph(U'e')->Size.Y);
+
+        for (char32_t letter = U' '; letter < U'\u0500'; letter++)
+            font->GetGlyph(letter);
+
+        CHECK(font->GetGlyph(U'é') == accented);
+        CHECK(font->GetGlyph(U'Ж'));
+        CHECK_FALSE(font->GetGlyph(U'語'));
+        CHECK_FALSE(font->GetGlyph(U'\n'));
+        CHECK_FALSE(font->GetGlyph(0xffffffff));
+    }
+
+    TEST_CASE("Letters of different fonts have no kerning") {
+        Ref<Font> font = Font::GetDefault();
+        Ref<Font> same = Font::Create(EngineAssets::Path("fonts/Roboto-Medium.ttf"));
+        REQUIRE(same->GetGlyph('V')->Index == font->GetGlyph('V')->Index);
+
+        CHECK(Font::GetKerning(*font->GetGlyph('A'), *font->GetGlyph('V')) < 0.0f);
+        CHECK(Font::GetKerning(*font->GetGlyph('A'), *same->GetGlyph('V')) == 0.0f);
+    }
 
     TEST_CASE("A line is as wide as its letters") {
         PageWithLetters page;
@@ -370,5 +393,3 @@ TEST_SUITE("Text layout on the Mac") {
         }
     }
 }
-
-#endif

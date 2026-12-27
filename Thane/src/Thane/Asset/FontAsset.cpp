@@ -3,7 +3,7 @@
 namespace Thane {
     const Ref<Font>& FontAsset::GetFont() {
         if (!m_Font)
-            m_Font = Font::Create(GetFile());
+            m_Font = Font::Create(GetSharedFile());
         if (!m_Font)
             m_Font = Font::GetDefault();
 

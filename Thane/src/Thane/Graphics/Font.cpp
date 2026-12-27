@@ -10,6 +10,7 @@
 #define STB_TRUETYPE_IMPLEMENTATION
 #include <stb_truetype.h>
 
+#include <algorithm>
 #include <utility>
 #include <vector>
 
@@ -22,11 +23,6 @@ namespace Thane {
     static constexpr uint32_t AtlasSize = 1024;
     static constexpr int PictureGap = 1;
     static constexpr size_t BytesPerPixel = 4;
-
-    static uint16_t KerningKey(char left, char right)
-    {
-        return (uint16_t)(((uint8_t)left << 8) | (uint8_t)right);
-    }
 
     using DistanceField::Line;
 
@@ -123,6 +119,13 @@ namespace Thane {
         return pixels;
     }
 
+    struct FontFile
+    {
+        Ref<const std::vector<uint8_t>> Bytes;
+        stbtt_fontinfo Info;
+        float Scale = 1.0f;
+    };
+
     struct AtlasPage
     {
         AtlasPage()
@@ -176,53 +179,31 @@ namespace Thane {
         if (!LoadFile(std::filesystem::u8path(path), file))
             return nullptr;
 
-        Ref<Font> font = Create(file);
+        Ref<Font> font = Create(CreateRef<const std::vector<uint8_t>>(std::move(file)));
         if (!font)
             LOG_ERR("[Font] Couldn't load %s\n", path.c_str());
 
         return font;
     }
 
-    Ref<Font> Font::Create(const std::vector<uint8_t>& file)
+    Ref<Font> Font::Create(const Ref<const std::vector<uint8_t>>& file)
     {
-        stbtt_fontinfo info;
-        if (!ReadInfo(file, info)) {
+        Ref<FontFile> opened = CreateRef<FontFile>();
+        opened->Bytes = file;
+        if (!ReadInfo(*opened->Bytes, opened->Info)) {
             LOG_ERR("[Font] Not a ttf or otf font\n");
             return nullptr;
         }
 
-        Ref<Font> font = CreateRef<Font>();
-        float scale = stbtt_ScaleForPixelHeight(&info, BakeHeight);
+        opened->Scale = stbtt_ScaleForPixelHeight(&opened->Info, BakeHeight);
 
         int ascent, descent, lineGap;
-        stbtt_GetFontVMetrics(&info, &ascent, &descent, &lineGap);
-        font->m_Ascent = ascent * scale / BakeHeight;
-        font->m_LineHeight = (ascent - descent + lineGap) * scale / BakeHeight;
+        stbtt_GetFontVMetrics(&opened->Info, &ascent, &descent, &lineGap);
 
-        AtlasPage page;
-        for (char c = FirstChar; c <= LastChar; c++) {
-            Glyph& glyph = font->m_Glyphs[c - FirstChar];
-
-            int advance, leftBearing;
-            stbtt_GetCodepointHMetrics(&info, c, &advance, &leftBearing);
-            glyph.Advance = advance * scale / BakeHeight;
-
-            GlyphBitmap bitmap = DrawDistanceField(info, stbtt_FindGlyphIndex(&info, c), scale);
-            glyph.Size = { bitmap.Width / BakeHeight, bitmap.Height / BakeHeight };
-            glyph.Offset = { bitmap.X / BakeHeight, -(bitmap.Y + bitmap.Height) / BakeHeight };
-
-            if (!bitmap.Pixels.empty()) {
-                glyph.Texture = page.AddIfItFits(bitmap);
-                if (!glyph.Texture)
-                    LOG_ERR("[Font] There is no room for '%c' in an atlas of %u\n", c, AtlasSize);
-            }
-
-            for (char next = FirstChar; next <= LastChar; next++) {
-                int kern = stbtt_GetCodepointKernAdvance(&info, c, next);
-                if (kern != 0)
-                    font->m_Kerning[KerningKey(c, next)] = kern * scale / BakeHeight;
-            }
-        }
+        Ref<Font> font = CreateRef<Font>();
+        font->m_File = opened;
+        font->m_Ascent = ascent * opened->Scale / BakeHeight;
+        font->m_LineHeight = (ascent - descent + lineGap) * opened->Scale / BakeHeight;
 
         return font;
     }
@@ -233,18 +214,87 @@ namespace Thane {
         return s_Default;
     }
 
-    const Glyph* Font::GetGlyph(char c) const
+    // Letters are read the first time somebody asks for them. The glyph stays where it is as long as the font lives.
+    const Glyph* Font::GetGlyph(char32_t letter) const
     {
-        if (c < FirstChar || c > LastChar)
-            return nullptr;
+        auto known = m_Glyphs.find(letter);
+        if (known == m_Glyphs.end())
+            known = m_Glyphs.emplace(letter, ReadGlyph(letter)).first;
 
-        return &m_Glyphs[c - FirstChar];
+        return known->second ? &*known->second : nullptr;
     }
 
-    float Font::GetKerning(char left, char right) const
+    // A font without a file has all letters, but they are empty and have no width.
+    std::optional<Glyph> Font::ReadGlyph(char32_t letter) const
     {
-        auto it = m_Kerning.find(KerningKey(left, right));
-        return it != m_Kerning.end() ? it->second : 0.0f;
+        constexpr char32_t LastLetter = 0x10ffff;
+        if (letter < U' ' || letter > LastLetter)
+            return std::nullopt;
+
+        if (!m_File)
+            return Glyph { .Owner = this };
+
+        int index = stbtt_FindGlyphIndex(&m_File->Info, (int)letter);
+        if (index == 0)
+            return std::nullopt;
+
+        int advance, leftBearing;
+        stbtt_GetGlyphHMetrics(&m_File->Info, index, &advance, &leftBearing);
+        GlyphBitmap bitmap = MeasureBitmap(m_File->Info, index, m_File->Scale);
+
+        Glyph glyph = { .Owner = this, .Index = index };
+        glyph.Size = { bitmap.Width / BakeHeight, bitmap.Height / BakeHeight };
+        glyph.Offset = { bitmap.X / BakeHeight, -(bitmap.Y + bitmap.Height) / BakeHeight };
+        glyph.Advance = advance * m_File->Scale / BakeHeight;
+
+        return glyph;
+    }
+
+    // Letters of different fonts have none.
+    float Font::GetKerning(const Glyph& left, const Glyph& right)
+    {
+        const Font& font = *left.Owner;
+        if (&font != right.Owner || !font.m_File)
+            return 0.0f;
+
+        uint64_t pair = ((uint64_t)left.Index << 32) | (uint32_t)right.Index;
+        auto known = font.m_Kerning.find(pair);
+        if (known == font.m_Kerning.end()) {
+            int kerning = stbtt_GetGlyphKernAdvance(&font.m_File->Info, left.Index, right.Index);
+            known = font.m_Kerning.emplace(pair, kerning * font.m_File->Scale / BakeHeight).first;
+        }
+
+        return known->second;
+    }
+
+    // Drawn the first time it is asked for. Null for a letter without lines, such as a space.
+    Ref<Texture2D> Font::GetPicture(const Glyph& glyph)
+    {
+        const Font& font = *glyph.Owner;
+        auto known = font.m_Pictures.find(glyph.Index);
+        if (known == font.m_Pictures.end())
+            known = font.m_Pictures.emplace(glyph.Index, font.DrawPicture(glyph)).first;
+
+        return known->second;
+    }
+
+    Ref<Texture2D> Font::DrawPicture(const Glyph& glyph) const
+    {
+        if (glyph.Size.X == 0.0f)
+            return nullptr;
+
+        GlyphBitmap bitmap = DrawDistanceField(m_File->Info, glyph.Index, m_File->Scale);
+        if (std::max(bitmap.Width, bitmap.Height) + PictureGap > (int)AtlasSize) {
+            LOG_ERR("[Font] A letter of %d x %d pixels doesn't fit an atlas of %u\n", bitmap.Width, bitmap.Height, AtlasSize);
+            return nullptr;
+        }
+
+        Ref<Texture2D> picture = m_Page ? m_Page->AddIfItFits(bitmap) : nullptr;
+        if (picture)
+            return picture;
+
+        m_Page = CreateRef<AtlasPage>();
+        return m_Page->AddIfItFits(bitmap);
     }
 
 }

@@ -8,6 +8,8 @@
 
 #include <Asset/Sprite.h>
 #include <Asset/TextureAsset.h>
+#include <Core/EngineAssets.h>
+#include <Graphics/Font.h>
 #include <Graphics/Texture.h>
 #include <Platform/Graphics/Metal/MetalTexture2D.h>
 
@@ -144,6 +146,54 @@ TEST_SUITE("Texture on the Mac") {
             texture->SetPart(part, std::vector<uint8_t>(2 * 4));
 
         CHECK(log.Errors.size() == 6);
+    }
+
+    bool DoOverlap(const Ref<Texture2D>& first, const Ref<Texture2D>& second) {
+        Mat42f a = first->GetTexCoords(), b = second->GetTexCoords();
+        return a[0].X < b[2].X && b[0].X < a[2].X && a[0].Y < b[2].Y && b[0].Y < a[2].Y;
+    }
+
+    Ref<Font> OpenRoboto() { return Font::Create(EngineAssets::Path("fonts/Roboto-Medium.ttf")); }
+
+    TEST_CASE("The picture of a letter is made once, and one without lines has none") {
+        Ref<Font> font = OpenRoboto();
+        Ref<Texture2D> picture = Font::GetPicture(*font->GetGlyph('g'));
+        REQUIRE(picture);
+        CHECK(picture->GetEnlarged() == Enlarged::Smooth);
+
+        CHECK(Font::GetPicture(*font->GetGlyph('g')) == picture);
+        CHECK_FALSE(Font::GetPicture(*font->GetGlyph(' ')));
+        CHECK_FALSE(Font::GetPicture(*Font().GetGlyph('g')));
+    }
+
+    TEST_CASE("Letters have places of their own, and a new texture begins when one is full") {
+        Ref<Font> font = OpenRoboto();
+        std::vector<Ref<Texture2D>> pictures;
+        for (char32_t letter = U'!'; letter <= U'~'; letter++)
+            pictures.push_back(Font::GetPicture(*font->GetGlyph(letter)));
+
+        for (size_t i = 0; i < pictures.size(); i++) {
+            REQUIRE(pictures[i]);
+            for (size_t j = 0; j < i; j++)
+                CHECK_FALSE(DoOverlap(pictures[i], pictures[j]));
+        }
+
+        const Mat42f firstPlace = pictures[0]->GetTexCoords();
+        size_t inFirstPlace = 0;
+        for (char32_t letter = U'\u00a1'; letter < U'\u0500'; letter++) {
+            const Glyph* glyph = font->GetGlyph(letter);
+            if (!glyph || glyph->Size.X == 0.0f)
+                continue;
+
+            Ref<Texture2D> picture = Font::GetPicture(*glyph);
+            REQUIRE(picture);
+            inFirstPlace += DoOverlap(picture, pictures[0]);
+        }
+
+        CHECK(inFirstPlace > 0);
+        CHECK(Font::GetPicture(*font->GetGlyph('!')) == pictures[0]);
+        CHECK(pictures[0]->GetTexCoords()[0] == firstPlace[0]);
+        CHECK(pictures[0]->GetTexCoords()[2] == firstPlace[2]);
     }
 
     TEST_CASE("The border of a sprite whose picture is missing isn't called too wide") {
