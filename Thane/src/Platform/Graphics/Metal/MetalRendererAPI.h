@@ -32,6 +32,8 @@ namespace Thane {
 
         virtual void BeginMainPass(bool clear, const Vec4f& color) override;
         virtual void EndMainPass() override;
+
+        virtual void SetClip(const std::optional<AABB2D>& partOfTarget) override;
         
         virtual void DrawElementsBaseVertex(PrimativeType mode, uint32_t size, PrimativeDataType type, void* indices, uint32_t base) override;
 

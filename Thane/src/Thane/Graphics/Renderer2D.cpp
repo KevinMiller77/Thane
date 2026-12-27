@@ -6,6 +6,9 @@
 #include <Graphics/Renderer.h>
 #include <Graphics/RendererConfig.h>
 #include <Prompts/InputPrompts.h>
+
+#include <utility>
+
 namespace Thane{
 	static Renderer2DData s_2DData;
 
@@ -171,6 +174,7 @@ namespace Thane{
 
 	void Renderer2D::BeginScene(const Mat4f& viewProj, bool depthTest)
 	{
+		DropOpenClips();
 		ResetStats();
 		s_2DData.CurrentMaterial = nullptr;
 
@@ -186,6 +190,50 @@ namespace Thane{
 	{
 		FlushQuads();
 		FlushLines();
+		DropOpenClips();
+	}
+
+	// What is drawn until PopClip is cut at the area, which is in the units of what is drawn. One inside another cuts at both.
+	void Renderer2D::PushClip(const AABB2D& area)
+	{
+		s_2DData.Clips.Push(ClipStack::ProjectToTarget(area, s_2DData.viewProj));
+		UseCurrentClip();
+	}
+
+	void Renderer2D::PopClip()
+	{
+		if (!s_2DData.Clips.Pop())
+		{
+			static bool s_IsReported = false;
+			if (!std::exchange(s_IsReported, true))
+				LOG_ERR("[Renderer2D] PopClip without a PushClip before it. This is only said once\n");
+
+			return;
+		}
+
+		UseCurrentClip();
+	}
+
+	// What waits in the batches was drawn before the clip changed, so it goes first.
+	void Renderer2D::UseCurrentClip()
+	{
+		FlushQuads();
+		FlushLines();
+
+		RendererConfig::SetClip(s_2DData.Clips.GetCurrent());
+	}
+
+	void Renderer2D::DropOpenClips()
+	{
+		if (s_2DData.Clips.GetCount() == 0)
+			return;
+
+		static bool s_IsReported = false;
+		if (!std::exchange(s_IsReported, true))
+			LOG_ERR("[Renderer2D] %zu PushClip without a PopClip. They end with the scene. This is only said once\n", s_2DData.Clips.GetCount());
+
+		s_2DData.Clips.Clear();
+		RendererConfig::SetClip(std::nullopt);
 	}
 
 	// In window points from the bottom left, over everything drawn before

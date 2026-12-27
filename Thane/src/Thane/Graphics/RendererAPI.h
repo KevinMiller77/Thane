@@ -1,5 +1,8 @@
 #pragma once
 
+#include <optional>
+
+#include <Math/AABB2D.h>
 #include <Math/math.h>
 #include <Utils/Logging.h>
 #include "VertexArray.h"
@@ -44,6 +47,8 @@ namespace Thane{
         // The window's pass. Later passes in the same frame keep what earlier ones drew
         virtual void BeginMainPass(bool clear, const Vec4f& color) = 0;
         virtual void EndMainPass() = 0;
+
+        virtual void SetClip(const std::optional<AABB2D>& partOfTarget) = 0;
 
         virtual void DrawElementsBaseVertex(PrimativeType mode, uint32_t size, PrimativeDataType type, void* indices, uint32_t base) = 0;
 

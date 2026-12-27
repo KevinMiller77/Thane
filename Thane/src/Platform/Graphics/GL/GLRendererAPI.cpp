@@ -1,5 +1,6 @@
 #include "GLRendererAPI.h"
 
+#include <Graphics/ClipStack.h>
 #include <Utils/Logging.h>
 #include <glad/glad.h>
 
@@ -70,6 +71,22 @@ namespace Thane{
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         if (clear)
             Clear(color);
+    }
+
+    void GLRendererAPI::SetClip(const std::optional<AABB2D>& partOfTarget)
+    {
+        if (!partOfTarget)
+        {
+            glDisable(GL_SCISSOR_TEST);
+            return;
+        }
+
+        GLint viewport[4];
+        glGetIntegerv(GL_VIEWPORT, viewport);
+        Recti pixels = ClipStack::ToPixels(*partOfTarget, { viewport[2], viewport[3] });
+
+        glEnable(GL_SCISSOR_TEST);
+        glScissor(viewport[0] + pixels.Left, viewport[1] + pixels.Bottom, pixels.Width, pixels.Height);
     }
 
     void GLRendererAPI::Clear()

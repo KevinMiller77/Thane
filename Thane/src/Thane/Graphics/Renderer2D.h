@@ -5,6 +5,7 @@
 #include <functional>
 #include <Core/VFS.h>
 #include <Core/Ref.h>
+#include "ClipStack.h"
 #include "EditorCamera.h"
 #include "Pipeline.h"
 #include "Material.h"
@@ -91,6 +92,7 @@ namespace Thane{
 		LineVertex* LineVertexBufferPtr = nullptr;
 
         bool DepthTest = true;
+		ClipStack Clips;
 
 		Ref<Material> CurrentMaterial;
 		Ref<Material> TextMaterial;
@@ -110,6 +112,9 @@ namespace Thane{
 		static void EndScene();
 
 		static void DrawOnScreen(const std::function<void(const Vec2f& screenSize)>& draw);
+
+		static void PushClip(const AABB2D& area);
+		static void PopClip();
 
 		//TEMP:
 		static void ReloadShaders();
@@ -136,6 +141,10 @@ namespace Thane{
 		static void ResetQuads();
 		static void FlushQuads();
 		static void FlushLines();
+
+		static void UseCurrentClip();
+		static void DropOpenClips();
+
 		static Ref<Pipeline> GetMaterialPipeline(const Ref<Shader>& shader);
 	};
 }

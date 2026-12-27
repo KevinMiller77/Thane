@@ -6,6 +6,7 @@
 #include <AppKit/NSView.hpp>
 #include <AppKit/NSWindow.hpp>
 #include <Foundation/NSTypes.hpp>
+#include <Graphics/ClipStack.h>
 #include <Graphics/RendererConfig.h>
 #include <Graphics/ShaderNames.h>
 #include <Metal/MTLBuffer.hpp>
@@ -224,6 +225,7 @@ namespace Thane {
             THN_PROFILE_SCOPE("MetalRendererAPI::Prepare::CreateRenderCommandEncoder");
             s_Context->m_RenderCommandEncoder = s_Context->m_CommandBuffer->renderCommandEncoder(s_Context->m_RenderPassDescriptor);
             s_Context->m_RenderCommandEncoder->retain();
+            s_Context->m_IsAllCutOff = false;
         }
     }
     
@@ -332,6 +334,25 @@ namespace Thane {
         s_Context->m_RenderCommandEncoder = nullptr;
     }
 
+    // Metal refuses an empty rectangle, so with nothing left to see the draws are skipped.
+    void MetalRendererAPI::SetClip(const std::optional<AABB2D>& partOfTarget)
+    {
+        THN_PROFILE_FUNCTION();
+        if (!s_Context->m_RenderCommandEncoder)
+            return;
+
+        MTL::Texture* target = s_Context->m_RenderPassDescriptor->colorAttachments()->object(0)->texture();
+        Vec2i size = { (int)target->width(), (int)target->height() };
+        Recti pixels = partOfTarget ? ClipStack::ToPixels(*partOfTarget, size) : Recti { 0, 0, size.X, size.Y };
+
+        s_Context->m_IsAllCutOff = pixels.Width == 0 || pixels.Height == 0;
+        if (s_Context->m_IsAllCutOff)
+            return;
+
+        int top = size.Y - pixels.Bottom - pixels.Height;
+        s_Context->m_RenderCommandEncoder->setScissorRect({ (NS::UInteger)pixels.Left, (NS::UInteger)top, (NS::UInteger)pixels.Width, (NS::UInteger)pixels.Height });
+    }
+
     MTL::RenderPassDescriptor* MetalRendererAPI::GetCurrentRenderPass()
     {
         return s_Context->m_RenderPassDescriptor;
@@ -372,7 +393,7 @@ namespace Thane {
         }
 
         // No drawable yet (mid-resize): skip the draw
-        if (s_Context->m_RenderCommandEncoder == nullptr)
+        if (s_Context->m_RenderCommandEncoder == nullptr || s_Context->m_IsAllCutOff)
             return;
 
         {

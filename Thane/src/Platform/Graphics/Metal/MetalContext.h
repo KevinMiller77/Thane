@@ -81,6 +81,7 @@ namespace Thane {
 
         // Created every frame
         MTL::RenderCommandEncoder* m_RenderCommandEncoder = nullptr;
+        bool m_IsAllCutOff = false;
         
         // Window holds this data
         MTL::ClearColor m_ClearColor;

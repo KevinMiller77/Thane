@@ -22,5 +22,12 @@ namespace Thane {
                 { std::max(Max.X, other.Max.X), std::max(Max.Y, other.Max.Y) }
             };
         }
+
+        AABB2D GetSharedPart(const AABB2D& other) const {
+            Vec2f min = { std::max(Min.X, other.Min.X), std::max(Min.Y, other.Min.Y) };
+            Vec2f max = { std::min(Max.X, other.Max.X), std::min(Max.Y, other.Max.Y) };
+
+            return { min, { std::max(min.X, max.X), std::max(min.Y, max.Y) } };
+        }
     };
 }

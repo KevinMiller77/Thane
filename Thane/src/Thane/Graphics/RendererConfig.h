@@ -55,6 +55,10 @@ namespace Thane{
             m_API->EndMainPass();
         }
 
+        static void SetClip(const std::optional<AABB2D>& partOfTarget)
+        {
+            m_API->SetClip(partOfTarget);
+        }
 
 
         static void DrawElementsBaseVertex(PrimativeType mode, uint32_t size, PrimativeDataType type, void* indices, uint32_t base)
