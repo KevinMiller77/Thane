@@ -46,6 +46,7 @@ namespace Thane {
     class ValueAnimation : public ListedTask {
     public:
         static std::optional<AnimateOptions> CheckOptions(AnimateOptions options, const char* name);
+        static void ReportThatItCannotTurn();
 
         ValueAnimation(const AnimateOptions& options, const Ref<ScriptOwner>& owner);
 

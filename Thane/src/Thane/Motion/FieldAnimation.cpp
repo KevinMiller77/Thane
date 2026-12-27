@@ -55,10 +55,6 @@ namespace Thane {
         return !IsGone() && !RefusesToMoveMover();
     }
 
-    void ComponentAnimation::ReportThatItCannotTurn() {
-        LOG_ERR("[Motion] ShortestTurn is given to AnimateValue for a field that isn't an angle, so it is left out. It is for a float and for vectors of them\n");
-    }
-
     // After the delay, so until then another animation of the same field goes on
     bool ComponentAnimation::Begin() {
         const Ref<FieldAnimations> animations = m_FieldAnimations.lock();

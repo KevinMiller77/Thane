@@ -142,7 +142,7 @@ namespace Thane {
     }
 
     // Without a delay it begins at once, so what is drawn this frame already has its first value
-    TimeHandle TimedCalls::Start(const Ref<ComponentAnimation>& animation) {
+    TimeHandle TimedCalls::Start(const Ref<ValueAnimation>& animation) {
         if (!animation->CanStart())
             return {};
 

@@ -16,7 +16,6 @@
 #include "ValueAnimation.h"
 
 namespace Thane {
-    class ComponentAnimation;
     class Entity;
     class EntityMove;
     class Path;
@@ -91,7 +90,7 @@ namespace Thane {
         void UpdateInPause(float appSeconds) { Run(std::nullopt, appSeconds); }
 
     private:
-        TimeHandle Start(const Ref<ComponentAnimation>& animation);
+        TimeHandle Start(const Ref<ValueAnimation>& animation);
         TimeHandle Start(const Ref<EntityMove>& move);
         TimeHandle Add(const Ref<ListedTask>& task);
 

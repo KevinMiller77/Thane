@@ -49,6 +49,10 @@ namespace Thane {
         return options;
     }
 
+    void ValueAnimation::ReportThatItCannotTurn() {
+        LOG_ERR("[Motion] ShortestTurn is given to AnimateValue for a field that isn't an angle, so it is left out. It is for a float and for vectors of them\n");
+    }
+
     ValueAnimation::ValueAnimation(const AnimateOptions& options, const Ref<ScriptOwner>& owner)
         : ListedTask(options.UsesAppTime, owner), m_Seconds(options.Seconds.Value), m_Delay(options.Delay), m_Ease(options.Ease), m_Times(options.Times),
           m_GoesBack(options.GoesBack), m_OnDone(options.OnDone), m_SecondsPassed(-(double)options.Delay) {}

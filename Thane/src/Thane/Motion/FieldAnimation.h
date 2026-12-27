@@ -1,51 +1,18 @@
 #pragma once
 
-#include <cmath>
-#include <concepts>
 #include <memory>
 #include <string>
 #include <type_traits>
 
-#include <Math/Math.h>
 #include <Scene/Entity.h>
 #include <Utils/TypeName.h>
 
 #include "MotionCalls.h"
 #include "TimedCalls.h"
-#include "ValueAnimation.h"
+#include "ValueWay.h"
 
 namespace Thane {
     class FieldAnimations;
-
-    template<typename T>
-    concept WholeNumberVector = requires(const T& value) { requires std::is_integral_v<std::remove_cvref_t<decltype(value.X)>>; };
-
-    template<typename T>
-    concept ChangesInParts = !std::is_arithmetic_v<T> && !WholeNumberVector<T> && requires(const T& first, const T& second, float part) {
-        { first + second } -> std::convertible_to<T>;
-        { first - second } -> std::convertible_to<T>;
-        { (first - second) * part } -> std::convertible_to<T>;
-    };
-
-    template<typename T>
-    concept Animatable = std::is_same_v<T, int> || std::is_same_v<T, float> || ChangesInParts<T>;
-
-    template<typename T>
-    concept Turnable = std::is_same_v<T, float> || std::is_same_v<T, Vec2f> || std::is_same_v<T, Vec3f> || std::is_same_v<T, Vec4f>;
-
-    template<Turnable T>
-    T GetShortestTurn(T turn) {
-        constexpr float fullTurn = 2.0f * MATH_PI;
-        if constexpr (std::is_same_v<T, float>) {
-            return std::remainder(turn, fullTurn);
-        }
-        else {
-            for (int i = 0; i < (int)(sizeof(T) / sizeof(float)); i++)
-                turn[i] = std::remainder(turn[i], fullTurn);
-
-            return turn;
-        }
-    }
 
     class ComponentAnimation : public ValueAnimation {
     public:
@@ -61,8 +28,6 @@ namespace Thane {
         virtual bool HasSameField(const ComponentAnimation& other) const = 0;
         virtual bool ChangesTransform() const = 0;
         virtual bool ChangesTranslation() const = 0;
-
-        static void ReportThatItCannotTurn();
 
         void LetGoOfFunctions() override;
 
@@ -85,7 +50,7 @@ namespace Thane {
     class FieldAnimation : public ComponentAnimation {
     public:
         FieldAnimation(const Entity& entity, T Component::* field, const T& to, const AnimateValueOptions<T>& options, const AnimateOptions& timing, const Ref<ScriptOwner>& owner)
-            : ComponentAnimation(entity, timing, owner), m_Field(field), m_GivenFrom(options.From), m_TakesShortestTurn(options.ShortestTurn), m_From(to), m_To(to) {}
+            : ComponentAnimation(entity, timing, owner), m_Field(field), m_Way(to, options) {}
 
         Ref<ValueAnimation> Copy() const override { return CreateRef<FieldAnimation>(*this); }
 
@@ -109,50 +74,26 @@ namespace Thane {
 
         void ShowStart() override {
             T& value = GetEntity().template GetComponent<Component>().*m_Field;
-            m_From = m_GivenFrom.value_or(value);
-            value = m_From;
+            value = m_Way.BeginAt(value);
         }
 
         void Show(float part) override {
             if (!CanShow())
                 Stop();
             else
-                GetEntity().template GetComponent<Component>().*m_Field = GetValue(part);
+                GetEntity().template GetComponent<Component>().*m_Field = m_Way.GetValue(part);
         }
 
     private:
-        T GetValue(float part) const {
-            if (part == 1.0f)
-                return m_To;
-
-            if constexpr (Turnable<T>) {
-                if (m_TakesShortestTurn)
-                    return m_From + GetShortestTurn(m_To - m_From) * part;
-            }
-
-            if constexpr (std::is_same_v<T, int>)
-                return (int)std::lround(m_From + ((double)m_To - m_From) * part);
-            else
-                return m_From + (m_To - m_From) * part;
-        }
-
         T Component::* m_Field;
-        std::optional<T> m_GivenFrom;
-        bool m_TakesShortestTurn;
-
-        T m_From;
-        T m_To;
+        ValueWay<T> m_Way;
     };
 
     template<typename Component, typename T>
     Ref<ComponentAnimation> MakeFieldAnimation(const Entity& entity, T Component::* field, const T& to, const AnimateValueOptions<T>& options, const Ref<ScriptOwner>& owner = nullptr) {
-        static_assert(Animatable<T>, "AnimateValue needs an int, a float, a Vec2f, Vec3f or Vec4f, or a type with +, - and * float. For anything else there is Animate");
-
+        const std::optional<AnimateOptions> timing = CheckAnimateValueOptions(options);
         if constexpr (Animatable<T>) {
-            if (options.ShortestTurn && !Turnable<T>)
-                ComponentAnimation::ReportThatItCannotTurn();
-
-            if (const std::optional<AnimateOptions> timing = ValueAnimation::CheckOptions(options.GetTiming(), MotionCalls::AnimateValue))
+            if (timing)
                 return CreateRef<FieldAnimation<Component, T>>(entity, field, to, options, *timing, owner);
         }
 
