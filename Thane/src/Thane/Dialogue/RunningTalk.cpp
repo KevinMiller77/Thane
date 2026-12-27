@@ -128,7 +128,10 @@ namespace Thane {
 
     // The game's own code answers, and it can stop the talk. What kind it gives can't be checked before
     bool RunningTalk::IsTrue(const Conditions& conditions) {
-        const auto findValue = [&](const std::string& name) {
+        const auto findValue = [&](const std::string& name) -> std::optional<Variables::Value> {
+            if (!IsRunning())
+                return std::nullopt;
+
             const std::optional<Variables::Value> value = FindValue(name);
             const std::string problem = value && Dialogues::IsQuestion(name) ? conditions.DescribeWrongKind(name, *value) : "";
 

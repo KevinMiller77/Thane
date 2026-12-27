@@ -398,6 +398,19 @@ TEST_SUITE("Talk steps") {
         CHECK(box.Heard == "start Hello Two stopped ");
     }
 
+    TEST_CASE("After a question that stops the talk, the rest of the same If isn't asked") {
+        Game game;
+        int asked = 0;
+        Dialogues::AddQuestion("StopsIt", [](const Talk& talk) {
+            talk.Stop();
+            return true;
+        });
+        Dialogues::AddQuestion("Counts", [&](const Talk&) { return ++asked; });
+
+        CHECK(RunThrough(Say("Never").If("StopsIt", true).If("Counts", 1)) == "start stopped ");
+        CHECK(asked == 0);
+    }
+
     TEST_CASE("A question that gives another kind than the file asks for is one error, and false") {
         Game game;
         Dialogues::AddQuestion("CanPay", [](const Talk&) { return 1; });
