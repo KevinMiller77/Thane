@@ -14,6 +14,7 @@
 
 namespace Thane {
     Str( Parts   );
+    Str( By      );
     Str( Say     );
     Str( Reason  );
     Str( Answers );
@@ -30,6 +31,7 @@ namespace Thane {
     static constexpr char s_StartOfType[] = "Type: ";
 
     using VisitNode = std::function<void(const YAML::Node&)>;
+    using VisitLine = std::function<void(const YAML::Node& words, const std::string& speaker)>;
 
     static std::vector<YAML::Node> s_OpenNodes;
 
@@ -60,7 +62,8 @@ namespace Thane {
         });
     }
 
-    static void VisitSteps(const YAML::Node& steps, const VisitNode& visit) {
+    // An answer has no speaker, because the player says it
+    static void VisitSteps(const YAML::Node& steps, const VisitLine& visit) {
         VisitOnce(steps, [&](const YAML::Node& open) {
             if (open.IsSequence()) {
                 for (const YAML::Node& step : open)
@@ -70,11 +73,12 @@ namespace Thane {
             if (!open.IsMap())
                 return;
 
+            const std::string speaker = ReadText(open[Str::By]);
             for (const auto& entry : open) {
                 const std::string word = ReadText(entry.first);
                 const bool isText = word == Str::Say || word == Str::Reason;
                 if (isText && !IsMissing(entry.second))
-                    VisitTexts(entry.second, visit);
+                    VisitTexts(entry.second, [&](const YAML::Node& text) { visit(text, speaker); });
                 else if (std::find(std::begin(s_WordsWithSteps), std::end(s_WordsWithSteps), word) != std::end(s_WordsWithSteps))
                     VisitSteps(entry.second, visit);
             }
@@ -129,11 +133,12 @@ namespace Thane {
             return texts;
 
         std::string part;
-        const VisitNode add = [&](const YAML::Node& text) {
+        const VisitLine addLine = [&](const YAML::Node& text, const std::string& speaker) {
             const bool hasFields = text.IsMap();
-            texts.push_back({ asset.Path, part, hasFields ? ReadText(text[Str::ID]) : "", ReadText(hasFields ? text[Str::Text] : text), text });
+            texts.push_back({ asset.Path, part, speaker, hasFields ? ReadText(text[Str::ID]) : "", ReadText(hasFields ? text[Str::Text] : text), text });
         };
 
+        const VisitNode add = [&](const YAML::Node& text) { addLine(text, ""); };
         if (asset.Header.Type == SceneAsset::TypeName) {
             VisitComponents(data[Str::Entities], Str::Text, [&](const YAML::Node& component) {
                 if (component.IsMap() && component[Str::Text])
@@ -149,7 +154,7 @@ namespace Thane {
         if (asset.Header.Type == Dialogue::TypeName && data[Str::Parts] && data[Str::Parts].IsMap()) {
             for (const auto& entry : data[Str::Parts]) {
                 part = ReadText(entry.first);
-                VisitSteps(entry.second, add);
+                VisitSteps(entry.second, addLine);
             }
         }
 

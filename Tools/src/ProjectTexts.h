@@ -15,6 +15,7 @@ namespace Thane {
     struct FoundText {
         std::string Path;
         std::string Part;
+        std::string Speaker;
 
         std::string ID;
         std::string Words;

@@ -39,7 +39,7 @@ namespace Thane {
 
     struct LoadedTexts {
         std::vector<TableToTranslate> Tables;
-        std::vector<FoundText> BesideIDs;
+        std::vector<FoundText> Used;
     };
 
     struct TextToTranslate {
@@ -123,7 +123,7 @@ namespace Thane {
         return loaded;
     }
 
-    // Each ID once: first those of the tables, then those that only stand beside words
+    // Each ID once: first those of the tables, then those that only stand beside words. Without a note, who says it is one
     static std::vector<TextToTranslate> FindTextsToTranslate(LoadedTexts& loaded) {
         std::vector<TextToTranslate> texts;
         std::map<std::string, size_t> placesByID;
@@ -140,11 +140,14 @@ namespace Thane {
                 findOrAdd(text, &table);
         }
 
-        for (const FoundText& found : loaded.BesideIDs) {
-            if (found.ID.empty() || found.Words.empty())
+        for (const FoundText& found : loaded.Used) {
+            const bool isInTable = placesByID.contains(found.ID);
+            if (found.ID.empty() || (found.Words.empty() && !isInTable))
                 continue;
 
             TextToTranslate& text = findOrAdd({ found.ID }, nullptr);
+            if (text.Text.Note.empty())
+                text.Text.Note = found.Speaker;
             if (text.WordsBesideID.empty())
                 text.WordsBesideID = found.Words;
         }
@@ -200,7 +203,7 @@ namespace Thane {
             return false;
 
         printf("%s has %zu rows to translate into %s\n", file.u8string().c_str(), cells.size() - 1, code->c_str());
-        const size_t withoutID = std::count_if(loaded->BesideIDs.begin(), loaded->BesideIDs.end(), [](const FoundText& text) { return !text.Part.empty() && text.ID.empty() && !text.Words.empty(); });
+        const size_t withoutID = std::count_if(loaded->Used.begin(), loaded->Used.end(), [](const FoundText& text) { return !text.Part.empty() && text.ID.empty() && !text.Words.empty(); });
         if (withoutID > 0)
             LOG_WRN("[Texts] Lines of dialogues without an ID, which aren't in it: %zu. thane texts name gives them one\n", withoutID);
 

@@ -123,6 +123,25 @@ TEST_SUITE("Translation") {
         CHECK(camp.LoadTexts(s_Translated).size() == 1);
     }
 
+    TEST_CASE("Who says a line stands in its note, unless it has one, and is never put into a table") {
+        const Camp camp;
+        camp.AddTexts("    Hi: { Note: Loud, en: Hi }\n    Bye: { en: Bye }\n");
+        camp.AddGate("    Start:\n      - { By: Guard, Say: { ID: Hi } }\n      - { By: Guard, Say: { ID: Bye } }\n      - { By: Smith, Say: { ID: Gate.Start.1, Text: Ho } }\n"
+                     "      - { By: Guard, Say: { ID: Gate.Start.1, Text: Ho } }\n      - { Answers: [{ Say: { ID: Gate.Start.2, Text: \"Yes\" } }] }\n");
+        REQUIRE(Commands::WriteTexts("de", s_German));
+        CHECK(camp.ReadRows() == SpreadsheetRows {
+            { "ID", "Form", "Note", "en", "de" },
+            { "Hi", "", "Loud", "Hi", "" },
+            { "Bye", "", "Guard", "Bye", "" },
+            { "Gate.Start.1", "", "Smith", "Ho", "" },
+            { "Gate.Start.2", "", "", "Yes", "" } });
+
+        camp.Translate({ "Hallo", "Ciao", "He", "Ja" });
+        REQUIRE(Commands::ReadTexts("de", s_German));
+        CHECK(camp.LoadTexts("assets/Texts.thebble")[1].Note.empty());
+        CHECK(camp.LoadTexts(s_Translated)[0].Note.empty());
+    }
+
     TEST_CASE("A text with forms has a row for each form of that language") {
         const Camp camp;
         camp.AddTexts("    Laps: { Count: Laps, en: { One: A lap, Other: \"{Laps} laps\" } }\n");
