@@ -18,7 +18,10 @@ namespace Thane {
 
     // With its own copy of the parts, because a change of the dialogue counts for the next talk
     RunningTalk::RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options)
-        : m_Name(dialogue.GetCodeNameOrID()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(options.OnDone) {
+        : m_Name(dialogue.GetCodeNameOrID()), m_Notes(dialogue.GetNotes()), m_Owner(owner), m_Speakers(options.Speakers), m_OnDone(options.OnDone), m_UsesAppTime(options.UsesAppTime) {
+        if (m_Owner.SecondsPlayed)
+            m_SecondsPlayed = *m_Owner.SecondsPlayed;
+
         const TalkDialogue& own = m_Dialogues[dialogue.GetID()] = { m_Name, dialogue.CopyPartsForTalk() };
         if (const Dialogue::Part* start = own.FindPart(Str::Start))
             m_Frames.push_back({ .Steps = &start->Steps.GetAll(), .From = &own, .Part = start });
@@ -55,12 +58,39 @@ namespace Thane {
             m_Line.SpeakerEntity = {};
     }
 
+    // What the owner has played since the last frame, so it is slower or stands still with it. The app has no such count
+    float RunningTalk::TakeSecondsOfOwner(float appSeconds) {
+        if (m_UsesAppTime || !m_Owner.SecondsPlayed)
+            return appSeconds;
+
+        const double before = std::exchange(m_SecondsPlayed, *m_Owner.SecondsPlayed);
+        return (float)(m_SecondsPlayed - before);
+    }
+
+    // At the end of its time it goes on as if no answer was there, because none was picked
+    void RunningTalk::CountDown(float seconds) {
+        if (!m_SecondsLeft)
+            return;
+
+        *m_SecondsLeft -= seconds;
+        if (*m_SecondsLeft <= 0.0f)
+            StopWaiting();
+    }
+
+    void RunningTalk::StopWaiting() {
+        m_Answers.clear();
+        m_SecondsLeft.reset();
+        m_IsWaiting = false;
+    }
+
     // Until it waits. A NextLine from a listener counts in the next frame
-    void RunningTalk::Update() {
+    void RunningTalk::Update(float appSeconds) {
         if (IsRunning() && !m_HasStarted) {
             m_HasStarted = true;
             Events::Send(DialogueStarted { Talk(shared_from_this()) });
         }
+        if (IsRunning())
+            CountDown(TakeSecondsOfOwner(appSeconds));
 
         m_HasSaid = false;
         for (int steps = 0; IsRunning() && !m_IsWaiting && !m_HasSaid; steps++) {
@@ -187,7 +217,7 @@ namespace Thane {
             Say(*step);
         } else if (!step->Answers.empty()) {
             if (OfferAnswers(*step))
-                WaitForGame();
+                WaitForGame(*step);
         } else {
             RunEffects(*step);
         }
@@ -195,7 +225,6 @@ namespace Thane {
 
     void RunningTalk::WarnNotYet(const DialogueStep& step) const {
         WarnNotYet(step.Once.has_value(), Str::Once);
-        WarnNotYet(step.Seconds.has_value(), Str::Seconds);
         WarnNotYet(!step.OneOf.empty(), Str::OneOf);
     }
 
@@ -291,13 +320,15 @@ namespace Thane {
             OfferAnswersAfterLine();
 
         if (IsRunning())
-            WaitForGame();
+            WaitForGame(step);
     }
 
-    void RunningTalk::WaitForGame() {
+    // If there are answers, their time counts and not that of the line, because they are what is waited for
+    void RunningTalk::WaitForGame(const DialogueStep& step) {
         if (!Events::IsHeard<DialogueSaid>())
             LOG_WRN("[Dialogue] %s waits at a line, but nothing hears DialogueSaid, so nobody sees it or goes on\n", m_Name.c_str());
 
+        m_SecondsLeft = m_Answers.empty() ? step.Seconds : m_AnswersStep->Seconds;
         m_IsWaiting = true;
         m_HasSaid = true;
         Events::Send(DialogueSaid { Talk(shared_from_this()), m_Line, m_Answers });
@@ -346,7 +377,11 @@ namespace Thane {
 
     // While answers wait it does nothing, so one button can go on and pick
     bool RunningTalk::NextLine() {
-        return IsRunning() && m_Answers.empty() && std::exchange(m_IsWaiting, false);
+        if (!IsRunning() || !m_IsWaiting || !m_Answers.empty())
+            return false;
+
+        StopWaiting();
+        return true;
     }
 
     // The last one that is added runs first: its effects, its steps, its JumpTo or Visit, and then the effects of the step with the answers
@@ -366,9 +401,7 @@ namespace Thane {
         m_Frames.push_back({ .Steps = &answer.Then, .EffectsAfter = &answer, .Which = EffectsToRun::OnlyWay });
         m_Frames.push_back({ .Steps = &s_NoSteps, .EffectsAfter = &answer, .Which = EffectsToRun::WithoutWay });
 
-        m_Answers.clear();
-        m_IsWaiting = false;
-
+        StopWaiting();
         return true;
     }
 

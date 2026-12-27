@@ -278,7 +278,7 @@ namespace Thane {
             OnAppUpdate(ts);
         }
 
-        Dialogues::Update();
+        Dialogues::Update(ts);
 
     }
 

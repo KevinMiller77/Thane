@@ -19,6 +19,7 @@ namespace Thane {
         Ref<ScriptOwner> Script;
 
         std::string SceneName;
+        const double* SecondsPlayed = nullptr;
     };
 
     struct TalkDialogue {
@@ -45,7 +46,7 @@ namespace Thane {
     public:
         RunningTalk(const Dialogue& dialogue, const TalkOwner& owner, const TalkOptions& options);
 
-        void Update();
+        void Update(float appSeconds);
         bool NextLine();
         bool Pick(int number);
         void Stop();
@@ -55,6 +56,7 @@ namespace Thane {
         bool HasEnded() const { return m_HasEnded; }
         TalkLine GetLine() const;
         const std::vector<TalkAnswer>& GetAnswers() const { return m_Answers; }
+        float GetSecondsLeft() const { return m_SecondsLeft.value_or(0.0f); }
         const std::map<std::string, std::string>& GetNotes() const { return m_Notes; }
 
         void NoteOwnerGone(const void* owner);
@@ -62,6 +64,10 @@ namespace Thane {
 
     private:
         bool IsOwnerThere() const;
+
+        float TakeSecondsOfOwner(float appSeconds);
+        void CountDown(float seconds);
+        void StopWaiting();
 
         std::optional<Variables::Value> FindValue(const std::string& name);
         bool IsTrue(const Conditions& conditions);
@@ -74,7 +80,7 @@ namespace Thane {
         void Say(const DialogueStep& step);
         bool OfferAnswers(const DialogueStep& step);
         void OfferAnswersAfterLine();
-        void WaitForGame();
+        void WaitForGame(const DialogueStep& step);
         void WarnNotYet(const DialogueStep& step) const;
         void WarnNotYet(bool isUsed, const char* word) const;
 
@@ -96,6 +102,10 @@ namespace Thane {
         TalkOwner m_Owner;
         std::map<std::string, Entity> m_Speakers;
         OwnedFunction<void()> m_OnDone;
+
+        bool m_UsesAppTime = false;
+        double m_SecondsPlayed = 0.0;
+        std::optional<float> m_SecondsLeft;
 
         std::vector<TalkFrame> m_Frames;
         TalkLine m_Line;

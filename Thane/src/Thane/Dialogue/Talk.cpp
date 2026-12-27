@@ -39,6 +39,11 @@ namespace Thane {
         return IsRunning() ? m_Running->GetAnswers() : std::vector<TalkAnswer>();
     }
 
+    // 0 if it doesn't go on by itself
+    float Talk::GetSecondsLeft() const {
+        return IsRunning() ? m_Running->GetSecondsLeft() : 0.0f;
+    }
+
     std::map<std::string, std::string> Talk::GetNotes() const {
         return IsRunning() ? m_Running->GetNotes() : std::map<std::string, std::string>();
     }

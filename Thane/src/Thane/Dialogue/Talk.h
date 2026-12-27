@@ -18,6 +18,7 @@ namespace Thane {
         std::map<std::string, Entity> Speakers;
 
         std::function<void()> OnDone;
+        bool UsesAppTime = false;
     };
 
     struct TalkLine {
@@ -49,6 +50,7 @@ namespace Thane {
         bool IsRunning() const;
         TalkLine GetLine() const;
         std::vector<TalkAnswer> GetAnswers() const;
+        float GetSecondsLeft() const;
         std::map<std::string, std::string> GetNotes() const;
 
         bool operator==(const Talk& other) const = default;

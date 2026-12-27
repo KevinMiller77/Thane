@@ -367,7 +367,7 @@ TEST_SUITE("Talk steps") {
         const WarningLog log;
         {
             TalkBox box;
-            StartTalk(Say("Hi").Answers({ Answer("In") }).Seconds(5.0f));
+            StartTalk(DialogueSteps().OneOf({ Say("A") }));
             RunTalkFrame();
             StartTalk(DialogueSteps().Then(Say("Ho")).If("Job", "Open").Once(Once::Run).Name("Ho"));
             RunTalkFrame();
@@ -376,7 +376,7 @@ TEST_SUITE("Talk steps") {
         StartTalk(Say("Hi"));
         RunTalkFrame();
         REQUIRE(log.Warnings.size() == 3);
-        CHECK(log.Warnings[0].find("Smith uses Seconds, which does nothing in a running talk yet") != std::string::npos);
+        CHECK(log.Warnings[0].find("Smith uses OneOf, which does nothing in a running talk yet") != std::string::npos);
         CHECK(log.Warnings[1].find("Smith uses Once, which does nothing in a running talk yet") != std::string::npos);
         CHECK(log.Warnings[2].find("Smith waits at a line, but nothing hears DialogueSaid") != std::string::npos);
     }

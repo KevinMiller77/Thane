@@ -110,10 +110,10 @@ namespace Thane {
     }
 
     // One that a listener starts comes in the next frame, or two that start each other would never end
-    void Dialogues::Update() {
+    void Dialogues::Update(float appSeconds) {
         const std::vector<Ref<RunningTalk>> talks = s_Talks;
         for (const Ref<RunningTalk>& talk : talks)
-            talk->Update();
+            talk->Update(appSeconds);
 
         std::erase_if(s_Talks, [](const Ref<RunningTalk>& talk) { return talk->HasEnded(); });
     }

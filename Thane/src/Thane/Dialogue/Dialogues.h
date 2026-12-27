@@ -28,7 +28,7 @@ namespace Thane {
         static Talk Start(const std::string& name, const TalkOwner& owner, const TalkOptions& options);
         static Talk Start(const Ref<Dialogue>& dialogue, const TalkOwner& owner, const TalkOptions& options);
 
-        static void Update();
+        static void Update(float appSeconds);
         static void NoteOwnerGone(const void* owner);
         static void ForgetEntitiesOf(const Scene& scene);
 

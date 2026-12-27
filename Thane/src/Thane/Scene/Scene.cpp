@@ -261,12 +261,12 @@ namespace Thane {
 
 	Talk Scene::StartDialogue(const std::string& name, const TalkOptions& options)
 	{
-		return Dialogues::Start(name, { this, nullptr, m_Name }, options);
+		return Dialogues::Start(name, { this, nullptr, m_Name, &m_SecondsPlayed }, options);
 	}
 
 	Talk Scene::StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options)
 	{
-		return Dialogues::Start(dialogue, { this, nullptr, m_Name }, options);
+		return Dialogues::Start(dialogue, { this, nullptr, m_Name, &m_SecondsPlayed }, options);
 	}
 
 	// Gives back those that came along

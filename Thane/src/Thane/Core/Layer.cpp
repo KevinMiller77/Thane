@@ -41,6 +41,7 @@ namespace Thane {
 
     // A timer can pop its own layer, and then there is nothing left to update
     void Layer::RunUpdate(float ts) {
+        m_SecondsPlayed += ts;
         m_TimedCalls.Update(ts, ts);
         if (m_IsOn)
             OnUpdate(ts);
@@ -110,11 +111,11 @@ namespace Thane {
     // Variables of a scene are those of the active one
     Talk Layer::StartDialogue(const std::string& name, const TalkOptions& options) {
         const RunningScript noScript(nullptr);
-        return IsOnOrReport(Str::StartDialogue) ? Dialogues::Start(name, { this }, options) : Talk();
+        return IsOnOrReport(Str::StartDialogue) ? Dialogues::Start(name, { .Object = this, .SecondsPlayed = &m_SecondsPlayed }, options) : Talk();
     }
 
     Talk Layer::StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options) {
         const RunningScript noScript(nullptr);
-        return IsOnOrReport(Str::StartDialogue) ? Dialogues::Start(dialogue, { this }, options) : Talk();
+        return IsOnOrReport(Str::StartDialogue) ? Dialogues::Start(dialogue, { .Object = this, .SecondsPlayed = &m_SecondsPlayed }, options) : Talk();
     }
 }

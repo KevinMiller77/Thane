@@ -66,6 +66,8 @@ namespace Thane {
 		bool IsOnOrReport(const char* call) const;
 
 		TimedCalls m_TimedCalls;
+		double m_SecondsPlayed = 0.0;
+
 		bool m_IsOn = false;
 		bool m_WasOn = false;
 	};

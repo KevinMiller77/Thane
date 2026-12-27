@@ -139,14 +139,14 @@ namespace Thane {
         Scene* scene = GetSceneToStartIn(Str::StartDialogue, LogStr::AskOther);
         const RunningScript onlyThis(this);
 
-        return scene ? Dialogues::Start(name, { scene, GetAsOwner(), scene->GetName() }, options) : Talk();
+        return scene ? Dialogues::Start(name, { scene, GetAsOwner(), scene->GetName(), &scene->m_SecondsPlayed }, options) : Talk();
     }
 
     Talk NativeScript::StartDialogue(const Ref<Dialogue>& dialogue, const TalkOptions& options) {
         Scene* scene = GetSceneToStartIn(Str::StartDialogue, LogStr::AskOther);
         const RunningScript onlyThis(this);
 
-        return scene ? Dialogues::Start(dialogue, { scene, GetAsOwner(), scene->GetName() }, options) : Talk();
+        return scene ? Dialogues::Start(dialogue, { scene, GetAsOwner(), scene->GetName(), &scene->m_SecondsPlayed }, options) : Talk();
     }
 
     // Counting looks at all of the scene, so it waits until there can be too many
