@@ -181,16 +181,16 @@ namespace Thane {
         ma_sound_stop(m_Voice);
         m_WasInterrupted = true;
 
-        return !IsOver();
+        return !EndedAfterInterrupt();
     }
 
     // The voice may still reach its end just after it was told to stop. If the game itself plays it again, that end is forgotten
-    bool SoundPlayer::IsOver() const {
+    bool SoundPlayer::EndedAfterInterrupt() const {
         return m_WasInterrupted && ma_sound_at_end(m_Voice);
     }
 
     void SoundPlayer::GoOn() {
-        if (!IsOver())
+        if (!EndedAfterInterrupt())
             Start();
     }
 
@@ -221,7 +221,7 @@ namespace Thane {
 
     // A sound that its scene's speed froze isn't over, so it counts too
     bool SoundPlayer::IsPlaying() const {
-        return m_Voice && s_Engine && ((m_IsFrozen && !IsOver()) || ma_sound_is_playing(m_Voice));
+        return m_Voice && s_Engine && ((m_IsFrozen && !EndedAfterInterrupt()) || ma_sound_is_playing(m_Voice));
     }
 
     void SoundPlayer::Pause() {

@@ -49,7 +49,7 @@ namespace Thane {
         void Start();
         bool Interrupt();
         void GoOn();
-        bool IsOver() const;
+        bool EndedAfterInterrupt() const;
         void MatchPitch();
         bool IsTooSlowToHear() const;
 

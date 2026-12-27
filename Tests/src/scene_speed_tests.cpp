@@ -422,9 +422,10 @@ TEST_SUITE("Scene speed") {
 
     TEST_CASE("Animations and their notifies get slower") {
         Game game;
+        const Ref<Texture2D> nothingToDraw;
         Ref<Flipbook> flipbook = CreateRef<Flipbook>();
         for (int i = 0; i < 4; i++)
-            flipbook->AddFrame(Sprite::Create(nullptr, Recti { 0, 0, 8, 8 }));
+            flipbook->AddFrame(nothingToDraw);
 
         Ref<AnimSequence> run = CreateRef<AnimSequence>();
         run->SetFlipbook(flipbook);
