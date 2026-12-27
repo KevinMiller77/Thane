@@ -195,6 +195,60 @@ TEST_SUITE("Together and Repeat") {
         CHECK(race.RunFrame(0.75f) == "c");
     }
 
+    TEST_CASE("A step that always adds itself again without any time in between is an error, and stops the sequence") {
+        for (bool isTogether : { false, true }) {
+            for (bool isFinished : { false, true }) {
+                CAPTURE(isTogether);
+                CAPTURE(isFinished);
+
+                Race race;
+                ErrorLog errors;
+                int count = 0;
+                Sequence start = race.Calls.StartSequence(), steps = start;
+                const std::function<void()> again = [&] {
+                    count++;
+                    steps.Do(again);
+                };
+
+                if (isTogether)
+                    start.Together([&](Sequence& all) { steps = all.Do(again); });
+                else
+                    start.Do(again);
+
+                if (isFinished)
+                    start.Finish();
+                else
+                    race.RunFrame(1.0f);
+
+                CHECK(count == Events::MaxDepth);
+                CHECK_FALSE(start.IsRunning());
+                REQUIRE(errors.Errors.size() == 1);
+                CHECK(errors.Errors[0].find("this probably never ends") != std::string::npos);
+            }
+        }
+    }
+
+    TEST_CASE("With a Wait in between, one that adds itself goes on as long as it likes, and only when it is finished that is an error") {
+        Race race;
+        ErrorLog errors;
+        Sequence patrol = race.Calls.StartSequence();
+        int count = 0;
+        const std::function<void()> again = [&] {
+            count++;
+            patrol.Wait(1.0f).Do(again);
+        };
+        patrol.Do(again);
+
+        race.RunFrame(99.5f);
+        CHECK(count == 100);
+        CHECK(errors.Errors.empty());
+
+        patrol.Finish();
+        CHECK(count == 101 + Events::MaxDepth);
+        CHECK_FALSE(patrol.IsRunning());
+        CHECK(errors.Errors.size() == 1);
+    }
+
     TEST_CASE("An empty one is done at once, and one that never ends can be finished") {
         Race race;
         race.Calls.StartSequence().Together([](Sequence&) {}).Do(race.Note('a'));

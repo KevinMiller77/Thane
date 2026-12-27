@@ -13,6 +13,16 @@
 #include "ValueChange.h"
 
 namespace Thane {
+    class AddedSteps {
+    public:
+        bool NeverEnd(size_t step, size_t count);
+        void CountAnew() { m_Looks = 0; }
+
+    private:
+        size_t m_CountAtLastLook = 0;
+        int m_Looks = 0;
+    };
+
     class SequenceStep {
     public:
         static constexpr double Unknown = std::numeric_limits<double>::infinity();
@@ -181,7 +191,7 @@ namespace Thane {
     public:
         static constexpr char Name[] = "Together";
 
-        explicit TogetherStep(const TimedTask& sequence) : m_Sequence(sequence) {}
+        explicit TogetherStep(TimedTask& sequence) : m_Sequence(sequence) {}
 
         void Add(const Ref<SequenceStep>& step) { m_Members.push_back({ step }); }
         bool IsOver() const { return m_HasBegun && !m_IsRunningMembers && IsDone(); }
@@ -211,7 +221,7 @@ namespace Thane {
         void RunMembers(const std::function<void(size_t member)>& run);
         void RemoveAdded();
 
-        const TimedTask& m_Sequence;
+        TimedTask& m_Sequence;
         std::vector<Member> m_Members;
         std::optional<size_t> m_CountAtFirstBegin;
 

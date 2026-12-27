@@ -55,6 +55,7 @@ namespace Thane {
     void SequenceTask::AddTime(float seconds) {
         m_SecondsLeftOfFrame = seconds;
         m_HasRunThisFrame = false;
+        m_Added.CountAnew();
     }
 
     // One step or the part of it that is in this frame. The list asks again until the frame is over, so timers in between come in order
@@ -65,7 +66,7 @@ namespace Thane {
         }
 
         const Ref<SequenceStep> step = m_Steps[m_Current];
-        if (!CanRun(*step))
+        if (!CanRunCurrent())
             return;
 
         RunStep(*step);
@@ -83,11 +84,15 @@ namespace Thane {
         }
     }
 
-    bool SequenceTask::CanRun(const SequenceStep& step) {
-        if (!step.HasLostFunction())
+    // If it can't, the sequence is stopped
+    bool SequenceTask::CanRunCurrent() {
+        const SequenceStep& step = *m_Steps[m_Current];
+        const bool neverEnds = m_Added.NeverEnd(m_Current, m_Steps.size());
+        if (!neverEnds && !step.HasLostFunction())
             return true;
 
-        LOG_WRN("[Motion] A sequence ends at step %zu of %zu, %s, because the script that gave its function is gone\n", m_Current + 1, m_StepCount, step.GetName());
+        if (!neverEnds)
+            LOG_WRN("[Motion] A sequence ends at step %zu of %zu, %s, because the script that gave its function is gone\n", m_Current + 1, m_StepCount, step.GetName());
         Stop();
 
         return false;
@@ -105,6 +110,9 @@ namespace Thane {
         const double seconds = std::min(step.GetSecondsUntilDue(), m_SecondsLeftOfFrame);
         m_SecondsLeftOfFrame -= seconds;
         m_SecondsOfRound += seconds;
+        if (seconds >= ShortestSeconds)
+            m_Added.CountAnew();
+
         step.Advance(seconds, m_SecondsLeftOfFrame <= 0.0);
     }
 
@@ -131,11 +139,12 @@ namespace Thane {
     }
 
     void SequenceTask::RunToEnd() {
+        m_Added.CountAnew();
         for (; m_Current < m_Steps.size() && IsRunning(); m_Current++) {
             const Ref<SequenceStep> step = m_Steps[m_Current];
             const bool hasBegun = std::exchange(m_HasBegunStep, false);
             const bool isDone = hasBegun && step->IsDone();
-            if (!isDone && CanRun(*step))
+            if (!isDone && CanRunCurrent())
                 step->FinishNow(hasBegun);
         }
 

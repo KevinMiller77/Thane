@@ -4,6 +4,8 @@
 #include <type_traits>
 #include <typeinfo>
 
+#include <Core/ThaneInternal.h>
+
 #include "Listener.h"
 
 namespace Thane {
@@ -28,6 +30,9 @@ namespace Thane {
             static_assert(!IsPartOfEvent<T>::value, "Nobody would hear this. Send the event it is a part of");
             Send(*GetChannel<T>(), &event);
         }
+
+    THANE_INTERNAL:
+        static constexpr int MaxDepth = 32;
 
     private:
         using OnAnyEvent = std::function<void(const void*)>;

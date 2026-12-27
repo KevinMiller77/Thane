@@ -45,7 +45,7 @@ namespace Thane {
         void RunToEnd() override;
 
     private:
-        bool CanRun(const SequenceStep& step);
+        bool CanRunCurrent();
         void RunStep(SequenceStep& step);
         void GoToNext();
         void GoToFirst();
@@ -53,6 +53,7 @@ namespace Thane {
         SequenceOwner m_SequenceOwner;
         std::vector<Ref<SequenceStep>> m_Steps;
         size_t m_StepCount = 0;
+        AddedSteps m_Added;
         bool m_StopsTime = false;
 
         size_t m_Current = 0;

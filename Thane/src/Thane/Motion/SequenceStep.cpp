@@ -3,9 +3,23 @@
 #include <algorithm>
 #include <utility>
 
+#include <Events/Events.h>
 #include <Utils/Logging.h>
 
 namespace Thane {
+    // Asked before each step. When it reaches one that wasn't there at the last look, the steps before have added it
+    bool AddedSteps::NeverEnd(size_t step, size_t count) {
+        if (step < m_CountAtLastLook)
+            return false;
+
+        m_CountAtLastLook = count;
+        if (m_Looks++ < Events::MaxDepth)
+            return false;
+
+        LOG_ERR("[Motion] A step of a sequence added the next one %d times in a row without any time in between, so this probably never ends, and the sequence is stopped. For steps that come again there is Repeat\n", Events::MaxDepth);
+        return true;
+    }
+
     // Done before it is called, so when the function finishes the sequence it isn't called once more
     void DoStep::Begin(bool isFrameOver) {
         m_IsDone = true;
@@ -123,8 +137,13 @@ namespace Thane {
     // A member can stop the sequence, and then the others don't come any more. It can also add one, so nothing here holds on to the list
     void TogetherStep::RunMembers(const std::function<void(size_t member)>& run) {
         const bool wasRunning = std::exchange(m_IsRunningMembers, true);
-        for (size_t i = 0; i < m_Members.size() && m_Sequence.IsRunning(); i++)
-            run(i);
+        AddedSteps added;
+        for (size_t i = 0; i < m_Members.size() && m_Sequence.IsRunning(); i++) {
+            if (added.NeverEnd(i, m_Members.size()))
+                m_Sequence.Stop();
+            else
+                run(i);
+        }
 
         m_IsRunningMembers = wasRunning;
     }

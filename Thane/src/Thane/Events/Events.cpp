@@ -13,8 +13,6 @@
 #include <Utils/Logging.h>
 
 namespace Thane {
-    static constexpr int MaxDepth = 32;
-
     static const std::thread::id s_MainThread = std::this_thread::get_id();
     static int s_Depth = 0;
     static bool s_IsCircle = false;
