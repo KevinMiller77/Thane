@@ -1,6 +1,7 @@
 #include "InputSettings.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include <Actions/ActionInput.h>
 #include <Core/ThaneCommon.h>
@@ -30,6 +31,12 @@ namespace Thane {
 
     bool PressPoint::IsPressed(float amount, bool wasPressed) const {
         return amount >= (wasPressed ? LetGoBelow : PressedFrom);
+    }
+
+    // -1, 0 or 1 on one axis. It is kept until the amount falls below LetGoBelow, so a shaking stick stays on its side
+    float PressPoint::FindDirection(float amount, float before) const {
+        const bool wasOnSide = amount * before > 0.0f;
+        return IsPressed(std::abs(amount), wasOnSide) ? std::copysign(1.0f, amount) : 0.0f;
     }
 
     bool PressPoint::IsValid() const {

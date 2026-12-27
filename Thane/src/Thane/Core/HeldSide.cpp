@@ -6,11 +6,6 @@
 #include "InputSettings.h"
 
 namespace Thane {
-    static float FindDirection(float amount, float before) {
-        const bool wasOnSide = amount * before > 0.0f;
-        return InputSettings::GetCurrent().AxisSide.IsPressed(std::abs(amount), wasOnSide) ? std::copysign(1.0f, amount) : 0.0f;
-    }
-
     // The stronger side counts, but near 45 degrees a stick stays on its side until the other one is clearly stronger. Of two keys that are equally strong, the one that is new
     static bool IsMoreSideways(const Vec2f& value, const Vec2f& direction, const Vec2f& before, std::optional<Side> side) {
         if (direction.X == 0.0f || direction.Y == 0.0f)
@@ -35,7 +30,8 @@ namespace Thane {
 
     // True when the focus has to go one further. Letting go of the second key leads back to the first one, which has counted already
     bool HeldSide::StepsTo(const Vec2f& value) {
-        const Vec2f direction = { FindDirection(value.X, m_Direction.X), FindDirection(value.Y, m_Direction.Y) };
+        const PressPoint& axis = InputSettings::GetCurrent().AxisSide;
+        const Vec2f direction = { axis.FindDirection(value.X, m_Direction.X), axis.FindDirection(value.Y, m_Direction.Y) };
         const Vec2f before = std::exchange(m_Direction, direction);
         if (!IsHeld(m_Before, direction))
             m_Before.reset();

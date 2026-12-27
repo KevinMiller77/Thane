@@ -23,6 +23,7 @@ namespace Thane {
         float LetGoBelow = 0.4f;
 
         bool IsPressed(float amount, bool wasPressed) const;
+        float FindDirection(float amount, float before) const;
         bool IsValid() const;
     };
 

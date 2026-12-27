@@ -417,14 +417,9 @@ namespace Thane {
         }
     }
 
-    // -1, 0 or 1 on each axis. A direction is kept until the value falls below AxisSide's LetGoBelow, so a shaking stick keeps it.
     static Vec2f ParseDirection(Vec2f value, Vec2f before) {
-        auto parseAxis = [](float amount, float sideBefore) {
-            bool wasOnSide = amount * sideBefore > 0.0f;
-            return InputSettings::GetCurrent().AxisSide.IsPressed(std::abs(amount), wasOnSide) ? std::copysign(1.0f, amount) : 0.0f;
-        };
-
-        return { parseAxis(value.X, before.X), parseAxis(value.Y, before.Y) };
+        const PressPoint& axis = InputSettings::GetCurrent().AxisSide;
+        return { axis.FindDirection(value.X, before.X), axis.FindDirection(value.Y, before.Y) };
     }
 
     static bool TurnsToNewDirection(Vec2f before, Vec2f now) {
