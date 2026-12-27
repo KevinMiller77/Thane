@@ -27,13 +27,10 @@ namespace Thane {
         std::string Name;
         std::deque<Dialogue::Part> Parts;
         bool RemembersLines = false;
+        GUID IDIfOther;
 
         const Dialogue::Part* FindPart(const std::string& name) const;
     };
-
-    enum class TalkFrameKind { Part, Then, Else, List, Answer, Effects };
-
-    enum class EffectsLeft { None, JumpOrVisit, Send, All };
 
     struct TalkFrame {
         TalkFrameKind Kind = TalkFrameKind::Part;
@@ -65,6 +62,7 @@ namespace Thane {
         TalkLine GetLine() const;
         const std::vector<TalkAnswer>& GetAnswers() const { return m_Answers; }
         float GetSecondsLeft() const { return m_SecondsLeft.value_or(0.0f); }
+        TalkPlace GetPlace() const;
         const std::map<std::string, std::string>& GetNotes() const { return m_Notes; }
 
         void NoteOwnerGone(const void* owner);
@@ -105,10 +103,14 @@ namespace Thane {
         const TalkDialogue& FindOrLoad(const GUID& id);
         const TalkFrame& GetPartFrame() const;
 
+        void BeginAt(const TalkPlace& place);
+        std::optional<TalkFrame> FindFrame(const TalkPlaceLevel& level);
+
         void End(bool wasStopped);
 
         std::string m_Name;
         std::map<GUID, TalkDialogue> m_Dialogues;
+        const TalkDialogue* m_OwnDialogue = nullptr;
         std::optional<std::vector<std::string>> m_KnownNames;
         std::map<std::string, std::string> m_Notes;
 
@@ -121,6 +123,8 @@ namespace Thane {
         std::optional<float> m_SecondsLeft;
 
         std::vector<TalkFrame> m_Frames;
+        std::vector<TalkFrame> m_FramesAtLine;
+        bool m_RepeatsStep = false;
         int m_StepsInFrame = 0;
 
         MarksByDialogue m_UsedUp;

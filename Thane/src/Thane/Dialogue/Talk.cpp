@@ -49,6 +49,11 @@ namespace Thane {
         return IsRunning() ? m_Running->GetSecondsLeft() : 0.0f;
     }
 
+    // For the option At, also after a save. Empty if it is over
+    TalkPlace Talk::GetPlace() const {
+        return IsRunning() ? m_Running->GetPlace() : TalkPlace();
+    }
+
     std::map<std::string, std::string> Talk::GetNotes() const {
         return IsRunning() ? m_Running->GetNotes() : std::map<std::string, std::string>();
     }

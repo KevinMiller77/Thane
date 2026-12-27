@@ -7,6 +7,7 @@
 
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
+#include <Dialogue/TalkPlace.h>
 #include <Scene/Entity.h>
 #include <Storage/Variables.h>
 #include <Text/Text.h>
@@ -16,6 +17,7 @@ namespace Thane {
 
     struct TalkOptions {
         std::map<std::string, Entity> Speakers;
+        TalkPlace At;
 
         std::function<void()> OnDone;
         bool UsesAppTime = false;
@@ -54,6 +56,7 @@ namespace Thane {
         TalkLine GetLine() const;
         std::vector<TalkAnswer> GetAnswers() const;
         float GetSecondsLeft() const;
+        TalkPlace GetPlace() const;
         std::map<std::string, std::string> GetNotes() const;
 
         bool operator==(const Talk& other) const = default;

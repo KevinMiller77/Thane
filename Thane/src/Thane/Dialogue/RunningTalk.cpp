@@ -14,6 +14,8 @@
 #include "DialogueWords.h"
 
 namespace Thane {
+    LogStr( Colon, ": " );
+
     static constexpr int s_MostSteps = 10000;
     static const std::vector<DialogueStep> s_NoSteps;
 
@@ -28,8 +30,11 @@ namespace Thane {
             m_SecondsPlayed = *m_Owner.SecondsPlayed;
 
         const TalkDialogue& own = m_Dialogues[dialogue.GetID()] = { m_Name, dialogue.CopyPartsForTalk(), dialogue.RemembersLines() };
+        m_OwnDialogue = &own;
         if (const Dialogue::Part* start = own.FindPart(Str::Start))
             m_Frames.push_back(MakePartFrame(own, *start));
+        if (!options.At.IsEmpty())
+            BeginAt(options.At);
     }
 
     const Dialogue::Part* TalkDialogue::FindPart(const std::string& name) const {
@@ -247,16 +252,19 @@ namespace Thane {
         return PickList(step.Pick, (int)step.OneOf.size(), played);
     }
 
-    // One whose If is true, and that isn't used up. Goes into Then, Else or one of its lists on its way.
+    // One whose If is true, and that isn't used up. A line at a kept place was already said, so it isn't asked again.
+    // Goes into Then, Else or one of its lists on its way.
     // A line is used up when it is said, and answers when one is picked or their time is over
     const DialogueStep* RunningTalk::FindNextStep() {
         while (const DialogueStep* step = IsRunning() ? PeekNextStep() : nullptr) {
             m_Frames.back().Next++;
             m_StepsInFrame++;
-            if (IsUsedUp(*step, GetMark(*step)))
+
+            const bool isRepeated = std::exchange(m_RepeatsStep, false);
+            if (!isRepeated && IsUsedUp(*step, GetMark(*step)))
                 continue;
 
-            const bool isTrue = IsTrue(step->If);
+            const bool isTrue = isRepeated || IsTrue(step->If);
             if (isTrue && !step->Say && step->Answers.empty())
                 UseUp(*step, step->Name);
             if (isTrue && !step->OneOf.empty()) {
@@ -279,10 +287,14 @@ namespace Thane {
         return { .Kind = TalkFrameKind::Effects, .Steps = &s_NoSteps, .Effects = &step, .Left = FindLeft(step) };
     }
 
+    // Notes the place of a line before it is said, because the answers that come with it leave its step
     void RunningTalk::RunNext() {
+        m_FramesAtLine.clear();
         const DialogueStep* step = FindNextStep();
         if (!IsRunning())
             return;
+        if (step && (step->Say || !step->Answers.empty()))
+            m_FramesAtLine = m_Frames;
 
         const bool isAtEffects = !step && !m_Frames.empty();
         if (isAtEffects) {
@@ -356,7 +368,7 @@ namespace Thane {
             return known->second;
 
         const Ref<Dialogue> loaded = AssetManager::Load<Dialogue>(id);
-        return m_Dialogues[id] = { loaded->CouldNotBeLoaded() ? id.ToString() : loaded->GetCodeNameOrID(), loaded->CopyPartsForTalk(), loaded->RemembersLines() };
+        return m_Dialogues[id] = { loaded->CouldNotBeLoaded() ? id.ToString() : loaded->GetCodeNameOrID(), loaded->CopyPartsForTalk(), loaded->RemembersLines(), id };
     }
 
     // JumpTo leaves the part that runs, but not the one that visits it
@@ -498,11 +510,185 @@ namespace Thane {
         UseUp(answer, mark);
         AddMark(Storage::Get(Lifetime::Playthrough).GetPart<DialogueMemory>().PickedAnswers, GetPartFrame().From->Name, mark);
 
+        m_FramesAtLine.clear();
         m_Frames.push_back(MakeEffectsFrame(*m_AnswersStep));
         m_Frames.push_back({ .Kind = TalkFrameKind::Answer, .Steps = &answer.Then, .Effects = &answer, .Left = FindLeft(answer) });
 
         StopWaiting();
         return true;
+    }
+
+    static std::string DescribeWord(const char* word, const std::string& behind) {
+        return word + (LogStr::Colon + behind);
+    }
+
+    static std::vector<const std::vector<DialogueStep>*> GetListsInside(const DialogueStep& step) {
+        std::vector<const std::vector<DialogueStep>*> lists = { &step.Then, &step.Else };
+        for (const std::vector<DialogueStep>& list : step.OneOf)
+            lists.push_back(&list);
+        for (const DialogueAnswer& answer : step.Answers)
+            lists.push_back(&answer.Then);
+
+        return lists;
+    }
+
+    // What a step is known by in a kept place: its name, its words, or what it does. A number would be wrong when a step is added above it
+    static std::string DescribeStep(const DialogueStep& step) {
+        if (const std::string& mark = GetMark(step); !mark.empty())
+            return mark;
+        if (!step.Answers.empty())
+            return GetMark(step.Answers[0]);
+
+        for (const std::vector<DialogueStep>* list : GetListsInside(step)) {
+            if (!list->empty())
+                return DescribeStep(list->front());
+        }
+
+        if (step.Send)
+            return DescribeWord(Str::Send, step.Send->Name);
+        if (step.JumpTo || step.Visit)
+            return DescribeWord(Str::JumpTo, step.JumpTo ? step.JumpTo->Part : step.Visit->Part);
+        if (!step.Set.empty() || !step.Add.empty())
+            return DescribeWord(Str::Set, (step.Set.empty() ? step.Add : step.Set)[0].Name);
+
+        return Str::End;
+    }
+
+    static bool HasStep(const std::vector<DialogueStep>& steps, const std::string& description);
+
+    // It is the step, or it has it inside. So a step around a line is found by that line, whatever else is added to it
+    static bool IsOrHasStep(const DialogueStep& step, const std::string& description) {
+        const std::vector<const std::vector<DialogueStep>*> lists = GetListsInside(step);
+        return DescribeStep(step) == description
+            || std::any_of(step.Answers.begin(), step.Answers.end(), [&](const DialogueAnswer& answer) { return GetMark(answer) == description; })
+            || std::any_of(lists.begin(), lists.end(), [&](const std::vector<DialogueStep>* list) { return HasStep(*list, description); });
+    }
+
+    static bool HasStep(const std::vector<DialogueStep>& steps, const std::string& description) {
+        return std::any_of(steps.begin(), steps.end(), [&](const DialogueStep& step) { return IsOrHasStep(step, description); });
+    }
+
+    // Waiting at a line, that line comes again, and a message that still waits is sent again. Otherwise it goes on after what has just happened.
+    // From the innermost level out, because all around it are known by it
+    TalkPlace RunningTalk::GetPlace() const {
+        TalkPlace place { m_Name, {}, m_UsedUp };
+        const std::vector<TalkFrame>& frames = m_FramesAtLine.empty() ? m_Frames : m_FramesAtLine;
+        std::string inside;
+        for (auto it = frames.rbegin(); it != frames.rend(); ++it) {
+            const TalkFrame& frame = *it;
+            TalkPlaceLevel level { .Kind = frame.Kind, .List = frame.List, .Left = frame.Left };
+            if (frame.Kind == TalkFrameKind::Part) {
+                level.Part = frame.Part->Name;
+                if (frame.From->IDIfOther.IsValid())
+                    level.OtherDialogue = frame.From->IDIfOther.ToString();
+            } else if (frame.Kind == TalkFrameKind::Answer) {
+                level.Answer = GetMark(static_cast<const DialogueAnswer&>(*frame.Effects));
+            }
+
+            if (frame.Next > 0) {
+                const auto step = frame.Steps->begin() + (frame.Next - 1);
+                level.Step = inside.empty() ? DescribeStep(*step) : inside;
+                level.SameBefore = (int)std::count_if(frame.Steps->begin(), step, [&](const DialogueStep& other) { return IsOrHasStep(other, level.Step); });
+            }
+
+            if (frame.Kind == TalkFrameKind::Part)
+                inside.clear();
+            else if (inside.empty())
+                inside = level.Step.empty() ? level.Answer : level.Step;
+
+            place.Levels.insert(place.Levels.begin(), level);
+        }
+
+        if (!m_FramesAtLine.empty())
+            place.Levels.back().IsAgain = true;
+        else if (m_IsWaiting)
+            place.Levels.back().Left = EffectsLeft::Send;
+
+        return place;
+    }
+
+    // How many steps are done before it goes on there. Nothing if the step is gone
+    static std::optional<size_t> FindNextNumber(const std::vector<DialogueStep>& steps, const TalkPlaceLevel& level) {
+        if (level.Step.empty())
+            return 0;
+
+        std::optional<size_t> found;
+        int left = level.SameBefore;
+        for (size_t i = 0; i < steps.size() && left >= 0; i++) {
+            if (IsOrHasStep(steps[i], level.Step)) {
+                found = level.IsAgain ? i : i + 1;
+                left--;
+            }
+        }
+
+        return found;
+    }
+
+    // Inside the step where the level below it is. Nothing if the file has changed, and it is gone
+    std::optional<TalkFrame> RunningTalk::FindFrame(const TalkPlaceLevel& level) {
+        TalkFrame frame { .Kind = level.Kind, .List = level.List, .Steps = &s_NoSteps };
+        if (level.Kind == TalkFrameKind::Part) {
+            const GUID other = GUID::FromString(level.OtherDialogue);
+            const TalkDialogue& dialogue = other.IsValid() ? FindOrLoad(other) : *m_OwnDialogue;
+            const Dialogue::Part* part = dialogue.FindPart(level.Part);
+            return part ? std::optional(MakePartFrame(dialogue, *part)) : std::nullopt;
+        }
+
+        const auto below = std::find_if(m_Frames.rbegin(), m_Frames.rend(), [](const TalkFrame& other) { return other.Kind != TalkFrameKind::Effects; });
+        if (below == m_Frames.rend() || below->Next == 0)
+            return std::nullopt;
+
+        const DialogueStep& step = (*below->Steps)[below->Next - 1];
+        frame.Effects = &step;
+        if (level.Kind == TalkFrameKind::Then) {
+            frame.Steps = &step.Then;
+        } else if (level.Kind == TalkFrameKind::Else) {
+            frame.Steps = &step.Else;
+        } else if (level.Kind == TalkFrameKind::List) {
+            const auto hasStep = [&](const std::vector<DialogueStep>& steps) { return level.Step.empty() || HasStep(steps, level.Step); };
+            const bool isSameList = level.List >= 0 && level.List < (int)step.OneOf.size() && hasStep(step.OneOf[level.List]);
+            const auto list = isSameList ? step.OneOf.begin() + level.List : std::find_if(step.OneOf.begin(), step.OneOf.end(), hasStep);
+            if (list == step.OneOf.end())
+                return std::nullopt;
+
+            frame.List = (int)(list - step.OneOf.begin());
+            frame.Steps = &*list;
+        } else if (level.Kind == TalkFrameKind::Answer) {
+            const auto answer = std::find_if(step.Answers.begin(), step.Answers.end(), [&](const DialogueAnswer& other) { return GetMark(other) == level.Answer; });
+            if (answer == step.Answers.end())
+                return std::nullopt;
+
+            frame.Steps = &answer->Then;
+            frame.Effects = &*answer;
+        }
+
+        frame.Left = FindLeft(*frame.Effects, level.Left);
+        return frame;
+    }
+
+    // From the lowest level up, so each one finds its step in the one below
+    void RunningTalk::BeginAt(const TalkPlace& place) {
+        const std::vector<TalkFrame> start = std::exchange(m_Frames, {});
+        m_UsedUp = place.UsedUp;
+        for (const TalkPlaceLevel& level : place.Levels) {
+            std::optional<TalkFrame> frame = FindFrame(level);
+            const std::optional<size_t> next = frame ? FindNextNumber(*frame->Steps, level) : std::nullopt;
+            if (!next) {
+                m_Frames = start;
+                m_RepeatsStep = false;
+                return;
+            }
+
+            frame->Next = *next;
+            m_Frames.push_back(*frame);
+            m_RepeatsStep = level.IsAgain;
+        }
+
+        // The same place, if it is asked for before the line is said again
+        if (m_RepeatsStep) {
+            m_FramesAtLine = m_Frames;
+            m_FramesAtLine.back().Next++;
+        }
     }
 
     void RunningTalk::Stop() {
