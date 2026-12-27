@@ -12,6 +12,7 @@
 #include <Core/PackagedFiles.h>
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
+#include <Utils/EnumNames.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
@@ -34,6 +35,7 @@ namespace Thane {
     Str( ActionSets  );
     Str( Collision   );
     Str( Input       );
+    Str( UI          );
 
     Str( Tags        );
     Str( Block       );
@@ -55,13 +57,20 @@ namespace Thane {
     Str( Prompts     );
     Str( Keyboard    );
 
+    Str( DesignSize  );
+    Str( Fit         );
+    Str( WholeSteps  );
+    Str( Scale       );
+    Str( TextScale   );
+
     static constexpr const char* s_ProjectKeys[] = {
         Str::Project,      Str::Name,
         Str::AssetFolder,  Str::RawFolder,
         Str::WindowSize,   Str::Icon,
         Str::StartScene,   Str::StartSave,
         Str::PlayerFolder, Str::ActionSets,
-        Str::Collision,    Str::Input
+        Str::Collision,    Str::Input,
+        Str::UI
     };
 
     static const std::pair<const char*, CollisionAnswer> s_AnswerKeys[] = {
@@ -76,6 +85,8 @@ namespace Thane {
     LogStr( BrokenAnswer,  "this pair of collision tags already has another answer" );
     LogStr( UnknownWord,   " isn't known here. Did you mean " );
     LogStr( NotTrueFalse,  " must be true or false" );
+    LogStr( NotTwoNumbers, " must be two whole numbers" );
+    LogStr( PlayersChoice, " is the player's, so the game sets it in code and not in the project" );
     LogStr( Missing,       " is missing" );
     LogStr( NotAProject,   "this isn't a project file" );
     LogStr( TooNew,        "this was saved by a newer version of Thane" );
@@ -170,7 +181,7 @@ namespace Thane {
         return tags;
     }
 
-    static void CheckInputKeys(const YAML::Node& saved, const std::vector<std::string>& known) {
+    static void CheckKeysAreKnown(const YAML::Node& saved, const std::vector<std::string>& known) {
         for (const auto& entry : saved) {
             std::string key = entry.first.as<std::string>();
             if (std::find(known.begin(), known.end(), key) == known.end())
@@ -194,7 +205,7 @@ namespace Thane {
     }
 
     static DeadZone LoadDeadZone(const YAML::Node& saved) {
-        CheckInputKeys(saved, { Str::RestsUpTo, Str::MovesFrom, Str::FullFrom });
+        CheckKeysAreKnown(saved, { Str::RestsUpTo, Str::MovesFrom, Str::FullFrom });
 
         DeadZone zone;
         LoadNumber(saved[Str::RestsUpTo], zone.RestsUpTo);
@@ -214,7 +225,7 @@ namespace Thane {
     }
 
     static PressPoint LoadPressPoint(const YAML::Node& saved) {
-        CheckInputKeys(saved, { Str::PressedFrom, Str::LetGoBelow });
+        CheckKeysAreKnown(saved, { Str::PressedFrom, Str::LetGoBelow });
 
         PressPoint point;
         LoadNumber(saved[Str::PressedFrom], point.PressedFrom);
@@ -244,7 +255,7 @@ namespace Thane {
                 input.GamepadPrompts[kind] = ReadID(saved[name]);
         }
 
-        CheckInputKeys(saved, known);
+        CheckKeysAreKnown(saved, known);
         input.KeyboardPrompts = ReadID(saved[Str::Keyboard]);
     }
 
@@ -288,7 +299,7 @@ namespace Thane {
     }
 
     static InputSettings LoadInputSettings(const YAML::Node& saved) {
-        CheckInputKeys(saved, { Str::DeadZones, Str::PressPoints, Str::AxisSide, Str::GamepadWithoutFocus, Str::Prompts });
+        CheckKeysAreKnown(saved, { Str::DeadZones, Str::PressPoints, Str::AxisSide, Str::GamepadWithoutFocus, Str::Prompts });
 
         InputSettings input;
         for (const auto& entry : saved[Str::DeadZones])
@@ -311,6 +322,69 @@ namespace Thane {
             throw YAML::RepresentationException(saved.Mark(), problems.front());
 
         return input;
+    }
+
+    static YAML::Node SaveUISettings(const UISettings& settings) {
+        const UISettings usual;
+
+        YAML::Node saved;
+        if (settings.DesignSize != usual.DesignSize)
+            saved[Str::DesignSize] = settings.DesignSize;
+
+        if (settings.Fit != usual.Fit)
+            saved[Str::Fit] = GetEnumNames<UIFit>().at(settings.Fit);
+
+        if (settings.WholeSteps)
+            saved[Str::WholeSteps] = true;
+
+        return saved;
+    }
+
+    static UIFit LoadUIFit(const YAML::Node& saved) {
+        const std::string name = ReadTextOrThrow(saved);
+
+        UIFit fit = UIFit::Height;
+        if (FindByName(GetEnumNames<UIFit>(), name, fit))
+            return fit;
+
+        std::vector<std::string> known;
+        for (const auto& [value, knownName] : GetEnumNames<UIFit>())
+            known.push_back(knownName);
+
+        throw YAML::RepresentationException(saved.Mark(), name + LogStr::UnknownWord + FindClosest(name, known));
+    }
+
+    static Vec2i LoadDesignSize(const YAML::Node& saved) {
+        Vec2i size;
+        if (!saved.IsSequence() || saved.size() != 2 || !YAML::convert<int>::decode(saved[0], size.X) || !YAML::convert<int>::decode(saved[1], size.Y))
+            throw YAML::RepresentationException(saved.Mark(), std::string(Str::DesignSize) + LogStr::NotTwoNumbers);
+
+        return size;
+    }
+
+    static UISettings LoadUISettings(const YAML::Node& saved) {
+        for (const char* key : { Str::Scale, Str::TextScale }) {
+            if (saved[key])
+                throw YAML::RepresentationException(saved[key].Mark(), key + std::string(LogStr::PlayersChoice));
+        }
+
+        CheckKeysAreKnown(saved, { Str::DesignSize, Str::Fit, Str::WholeSteps });
+
+        UISettings settings;
+        if (saved[Str::DesignSize])
+            settings.DesignSize = LoadDesignSize(saved[Str::DesignSize]);
+
+        if (saved[Str::Fit])
+            settings.Fit = LoadUIFit(saved[Str::Fit]);
+
+        if (saved[Str::WholeSteps])
+            settings.WholeSteps = LoadBool(saved, Str::WholeSteps);
+
+        std::vector<std::string> problems = settings.FindProblems();
+        if (!problems.empty())
+            throw YAML::RepresentationException(saved.Mark(), problems.front());
+
+        return settings;
     }
 
     static void WarnAboutUnknownKeys(const std::filesystem::path& file, const YAML::Node& root) {
@@ -351,6 +425,10 @@ namespace Thane {
         YAML::Node input = SaveInputSettings(Input);
         if (!input.IsNull())
             root[Str::Input] = input;
+
+        YAML::Node ui = SaveUISettings(UI);
+        if (!ui.IsNull())
+            root[Str::UI] = ui;
 
         YAML::Emitter out;
         out << root;
@@ -397,6 +475,9 @@ namespace Thane {
 
             if (root[Str::Input])
                 project.Input = LoadInputSettings(root[Str::Input]);
+
+            if (root[Str::UI])
+                project.UI = LoadUISettings(root[Str::UI]);
 
             std::error_code error;
             project.Folder = std::filesystem::absolute(file, error).parent_path();

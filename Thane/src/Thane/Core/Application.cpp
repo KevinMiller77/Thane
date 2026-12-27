@@ -126,6 +126,7 @@ namespace Thane {
         m_Project = project;
         CollisionTags::Use(project.Collision);
         InputSettings::Use(project.Input);
+        UISettings::Use(project.UI);
 
         AssetManager::Open(project.Folder, project.RawFolder, project.AssetFolder);
 #ifndef THN_DEBUG

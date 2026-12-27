@@ -9,6 +9,7 @@
 #include <Math/Math.h>
 #include <Physics/CollisionTags.h>
 #include <Scene/SceneFunction.h>
+#include <UI/UISettings.h>
 #include <Utils/GUID.h>
 
 namespace Thane {
@@ -35,6 +36,7 @@ namespace Thane {
 
         CollisionTags Collision;
         InputSettings Input;
+        UISettings UI;
 
         bool Save(const std::filesystem::path& file) const;
         static std::optional<ProjectSettings> Load(const std::filesystem::path& file, std::string* problem = nullptr);

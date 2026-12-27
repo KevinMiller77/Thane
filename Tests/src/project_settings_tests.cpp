@@ -18,6 +18,7 @@ namespace {
     constexpr char s_Raw[]             = "my art";
     constexpr char s_Save[]            = "Slot 1";
 
+    const std::string s_UIStart        = "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\nUI:\n";
     const std::string s_InputStart     = "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\nInput:\n";
     const std::string s_CollisionStart = "Project: 1\nName: Camp\nAssetFolder: assets\nRawFolder: raw\nCollision:\n";
 
@@ -227,6 +228,67 @@ TEST_SUITE("ProjectSettings") {
             TempFolder folder;
             ErrorLog log;
             CHECK_FALSE(Loads(folder, s_InputStart + text));
+            REQUIRE(log.Errors.size() == 1);
+            CHECK(log.Errors[0].find(named) != std::string::npos);
+        }
+    }
+
+    TEST_CASE("What the UI is made for comes back from the file, without what the player chose") {
+        TempFolder folder;
+
+        ProjectSettings camp;
+        camp.Folder = folder.Path();
+        camp.UI.DesignSize = { 640, 360 };
+        camp.UI.Fit = UIFit::Both;
+        camp.UI.WholeSteps = true;
+        camp.UI.Scale = 1.5f;
+        camp.UI.TextScale = 2.0f;
+        REQUIRE(camp.Save(folder / s_File));
+
+        std::string text;
+        REQUIRE(LoadFile(folder / s_File, text));
+        CHECK(text.find("Fit: Both") != std::string::npos);
+        CHECK(text.find("Scale") == std::string::npos);
+
+        UISettings loaded = ProjectSettings::Load(folder / s_File).value().UI;
+        CHECK(loaded.DesignSize == Vec2i(640, 360));
+        CHECK(loaded.Fit == UIFit::Both);
+        CHECK(loaded.WholeSteps);
+        CHECK(loaded.Scale == 1.0f);
+        CHECK(loaded.TextScale == 1.0f);
+    }
+
+    TEST_CASE("A project with the usual UI doesn't write about it") {
+        TempFolder folder;
+
+        ProjectSettings camp;
+        camp.Folder = folder.Path();
+        REQUIRE(camp.Save(folder / s_File));
+
+        std::string text;
+        REQUIRE(LoadFile(folder / s_File, text));
+        CHECK(text.find("UI") == std::string::npos);
+
+        CHECK(ProjectSettings::Load(folder / s_File).value().UI.DesignSize == UISettings().DesignSize);
+    }
+
+    TEST_CASE("UI mistakes in the file are refused, and the error names the word") {
+        const std::pair<const char*, const char*> mistakes[] = {
+            { "  DesignSiz: [640, 360]\n", "DesignSize" },
+            { "  DesignSize: 640\n", "DesignSize must be two whole numbers" },
+            { "  DesignSize: [640, wide]\n", "DesignSize must be two whole numbers" },
+            { "  Scale: 2\n", "Scale is the player's" },
+            { "  TextScale: 2\n", "TextScale is the player's" },
+            { "  DesignSize: [640, 0]\n", "DesignSize must be above 0" },
+            { "  Fit: Heigth\n", "Did you mean Height" },
+            { "  Fit: [Width]\n", "one name" },
+            { "  WholeSteps: 2.5\n", "WholeSteps must be true or false" }
+        };
+
+        for (const auto& [text, named] : mistakes) {
+            TempFolder folder;
+            ErrorLog log;
+            CHECK_FALSE(Loads(folder, s_UIStart + text));
             REQUIRE(log.Errors.size() == 1);
             CHECK(log.Errors[0].find(named) != std::string::npos);
         }
