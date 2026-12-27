@@ -32,7 +32,7 @@ namespace Thane {
 
         template<std::derived_from<Widget> T, typename Base, typename Field>
         TimeHandle AnimateValue(T& widget, Field Base::* field, const AnimatedValue<Field>& to, const AnimateValueOptions<AnimatedValue<Field>>& options) {
-            return StartOwn(TaskKind::Motion, MotionCalls::AnimateValue, [&](TimedCalls& calls, const Ref<ScriptOwner>& script) { return StartWidgetAnimation(widget, field, to, options, script); });
+            return StartOwn(TaskKind::Motion, MotionCalls::AnimateValue, [&](TimedCalls& calls, const Ref<ScriptOwner>& script) { return StartWidgetAnimation(calls, widget, field, to, options, script); });
         }
 
         TimeHandle MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);

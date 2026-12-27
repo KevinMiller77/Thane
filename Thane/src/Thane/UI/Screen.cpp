@@ -45,12 +45,13 @@ namespace Thane {
         m_TimedCalls.StopAll();
     }
 
-    // What changes with time comes first, so a function that is asked now sees where it is
+    // What changes with time comes first, so a function that is asked now sees where it is. Its OnDone may close the screen, and then nothing is asked any more
     void Screen::Update(float seconds, float appSeconds) {
         THN_PROFILE_FUNCTION();
         ClearRemoved();
         m_TimedCalls.Update(seconds, appSeconds);
-        UpdateValues(seconds);
+        if (IsOpen())
+            UpdateValues(seconds);
     }
 
     // What goes on in a pause is only what was given UsesAppTime

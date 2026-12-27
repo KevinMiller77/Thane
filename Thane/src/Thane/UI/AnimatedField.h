@@ -10,6 +10,7 @@
 #include "Live.h"
 
 namespace Thane {
+    class TimedCalls;
     class Widget;
     struct ScriptOwner;
 
@@ -22,5 +23,5 @@ namespace Thane {
     using AnimatedValue = GivenValue<typename WithoutLive<Field>::type>;
 
     template<std::derived_from<Widget> T, typename Base, typename Field>
-    TimeHandle StartWidgetAnimation(T& widget, Field Base::* field, const AnimatedValue<Field>& to, const AnimateValueOptions<AnimatedValue<Field>>& options, const Ref<ScriptOwner>& owner = nullptr);
+    TimeHandle StartWidgetAnimation(TimedCalls& ofStarter, T& widget, Field Base::* field, const AnimatedValue<Field>& to, const AnimateValueOptions<AnimatedValue<Field>>& options, const Ref<ScriptOwner>& owner = nullptr);
 }

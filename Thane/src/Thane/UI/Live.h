@@ -28,7 +28,13 @@ namespace Thane {
     public:
         Live() { LiveFinder::AddMade(this); }
         Live(const Live& other) : m_Value(other.m_Value), m_Function(other.m_Function) { LiveFinder::AddMade(this); }
-        Live& operator=(const Live&) = default;
+        Live& operator=(const Live& other) {
+            m_Value = other.m_Value;
+            m_Function = other.m_Function;
+            m_IsAsking = false;
+
+            return *this;
+        }
 
         template<FixedValueOf<T> Value>
         Live(Value&& value) : m_Value(std::forward<Value>(value)) { LiveFinder::AddMade(this); }
@@ -59,7 +65,7 @@ namespace Thane {
         void Change(const T& value) { m_Value = value; }
 
         void Update() {
-            if (!m_Function.CanCallOrWarn())
+            if (m_IsAsking || !m_Function.CanCallOrWarn())
                 return;
 
             m_IsAsking = true;

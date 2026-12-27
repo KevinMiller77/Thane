@@ -28,11 +28,12 @@ namespace Thane {
         virtual void EndIfFunctionIsGone() {}
         virtual void LetGoOfFunctions() = 0;
 
+        virtual std::optional<float> GetFrameSeconds(std::optional<float> seconds, float appSeconds) const;
+
     THANE_INTERNAL:
         bool BelongsTo(const Ref<ScriptOwner>& owner) const { return GetOwner() == owner; }
         bool UsesAppTime() const { return m_UsesAppTime; }
         bool IgnoresSceneSpeed() const;
-        std::optional<float> GetFrameSeconds(std::optional<float> seconds, float appSeconds) const;
         bool HasStartedInThisFrame() const;
         bool WaitsForNextFrame() const { return HasStartedInThisFrame() && !m_StartedBeforeUpdates; }
 

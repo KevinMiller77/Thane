@@ -9,6 +9,7 @@
 #include <Events/Events.h>
 #include <Math/Math.h>
 #include <Scene/OwnedFunction.h>
+#include <UI/AnimatedField.h>
 
 #include "MoveOptions.h"
 #include "SpeedChanges.h"
@@ -46,6 +47,8 @@ namespace Thane {
 
         template<typename Component, typename T>
         Sequence& AnimateValue(const Entity& entity, T Component::* field, const std::type_identity_t<T>& to, const AnimateValueOptions<std::type_identity_t<T>>& options);
+        template<std::derived_from<Widget> T, typename Base, typename Field>
+        Sequence& AnimateValue(T& widget, Field Base::* field, const AnimatedValue<Field>& to, const AnimateValueOptions<AnimatedValue<Field>>& options);
         Sequence& Animate(const std::function<void(float)>& function, const AnimateOptions& options);
         Sequence& MoveAlong(const Entity& entity, const Path& path, const MoveAlongOptions& options);
         Sequence& MoveTo(const Entity& entity, const Vec3f& place, const MoveToOptions& options);

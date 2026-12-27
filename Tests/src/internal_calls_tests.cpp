@@ -65,3 +65,7 @@ void MakeWhatScrollsAsAGameDoes(Screen& screen) {
     screen.Add<List>();
     screen.Add<Scroll>();
 }
+
+TimeHandle AnimateAWidgetAsAGameDoes(Scene& scene, Widget& widget) {
+    return scene.AnimateValue(widget, &Widget::Opacity, 0.0f, { .Seconds = 1.0f });
+}

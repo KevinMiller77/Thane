@@ -5,6 +5,7 @@
 #include <type_traits>
 #include <vector>
 
+#include <Motion/Sequence.h>
 #include <Motion/ValueWay.h>
 
 #include "AnimatedField.h"
@@ -20,14 +21,16 @@ namespace Thane {
 
     class WidgetAnimation : public ValueAnimation {
     public:
-        static TimeHandle Start(const Ref<WidgetAnimation>& animation);
+        static TimeHandle Start(TimedCalls& ofStarter, const Ref<WidgetAnimation>& animation);
 
         WidgetAnimation(Widget& widget, const AnimateOptions& options, const Ref<ScriptOwner>& owner);
+        ~WidgetAnimation() override;
 
         bool CanStart() const override;
         bool IsGone() const override;
         std::string GetTarget() const override;
 
+        std::optional<float> GetFrameSeconds(std::optional<float> seconds, float appSeconds) const override;
         void LetGoOfFunctions() override;
 
     protected:
@@ -35,10 +38,12 @@ namespace Thane {
         bool CanShow() const override { return !IsGone(); }
 
         virtual bool HasSameField(const WidgetAnimation& other) const = 0;
+        virtual void AskForStart() const = 0;
         virtual bool HasStart() const = 0;
         virtual void ShowStart() = 0;
 
     private:
+        bool WarnsThatItIsGone() const;
         bool WarnsAboutNoStart() const;
 
         Ref<AnimatedWidget> m_Widget;
@@ -61,8 +66,19 @@ namespace Thane {
             return same && same->m_Field == m_Field;
         }
 
-        bool HasStart() const override { return m_Way.HasGivenFrom() || FindValue(); }
-        void ShowStart() override { m_Owner->*m_Field = m_Way.BeginAt(FindValue().value_or(T())); }
+        void AskForStart() const override {
+            if constexpr (IsLive<Field>) {
+                if (!m_Way.HasGivenFrom())
+                    (m_Owner->*m_Field).Update();
+            }
+        }
+
+        bool HasStart() const override {
+            constexpr bool canBeEmpty = !std::is_same_v<typename WithoutLive<Field>::type, T>;
+            return !canBeEmpty || m_Way.HasGivenFrom() || FindValue();
+        }
+
+        void ShowStart() override { m_Owner->*m_Field = m_Way.BeginAt(m_Way.HasGivenFrom() ? T() : FindValue().value_or(T())); }
 
         void Show(float part) override {
             if (!CanShow())
@@ -96,8 +112,13 @@ namespace Thane {
     }
 
     template<std::derived_from<Widget> T, typename Base, typename Field>
-    TimeHandle StartWidgetAnimation(T& widget, Field Base::* field, const AnimatedValue<Field>& to, const AnimateValueOptions<AnimatedValue<Field>>& options, const Ref<ScriptOwner>& owner) {
+    TimeHandle StartWidgetAnimation(TimedCalls& ofStarter, T& widget, Field Base::* field, const AnimatedValue<Field>& to, const AnimateValueOptions<AnimatedValue<Field>>& options, const Ref<ScriptOwner>& owner) {
         const Ref<WidgetAnimation> animation = MakeWidgetAnimation<Base, Field>(widget, field, to, options, owner);
-        return animation ? WidgetAnimation::Start(animation) : TimeHandle();
+        return animation ? WidgetAnimation::Start(ofStarter, animation) : TimeHandle();
+    }
+
+    template<std::derived_from<Widget> T, typename Base, typename Field>
+    Sequence& Sequence::AnimateValue(T& widget, Field Base::* field, const AnimatedValue<Field>& to, const AnimateValueOptions<AnimatedValue<Field>>& options) {
+        return AddAnimation(MotionCalls::AnimateValue, options.UsesAppTime, [&] { return MakeWidgetAnimation<Base, Field>(widget, field, to, options); });
     }
 }
