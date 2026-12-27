@@ -5,7 +5,6 @@
 
 #include <yaml-cpp/yaml.h>
 
-#include <Asset/FileMistakes.h>
 #include <Core/ThaneCommon.h>
 #include <Storage/VariablesYAML.h>
 #include <Utils/StringOps.h>
@@ -70,12 +69,12 @@ namespace Thane {
     }
 
     // A known name without a value is one whose kind can't be told, so only its name is checked
-    std::vector<ConditionMistake> Conditions::FindMistakes(const std::map<std::string, std::optional<Variables::Value>>& valuesByKnownName) const {
+    std::vector<FileMistake> Conditions::FindMistakes(const std::map<std::string, std::optional<Variables::Value>>& valuesByKnownName) const {
         std::vector<std::string> names;
         for (const auto& [name, value] : valuesByKnownName)
             names.push_back(name);
 
-        std::vector<ConditionMistake> mistakes;
+        std::vector<FileMistake> mistakes;
         for (const AllOf& all : m_OneOf) {
             for (const Condition& condition : all) {
                 const auto known = valuesByKnownName.find(condition.Name);
@@ -143,15 +142,6 @@ namespace Thane {
         }
     }
 
-    // A list of words throws, because two values in a list are a Vec2f
-    static bool IsValueRead(const YAML::Node& saved, Variables::Value& value) {
-        try {
-            return YAML::convert<Variables::Value>::decode(saved, value);
-        } catch (const YAML::Exception&) {
-            return false;
-        }
-    }
-
     static Condition LoadVariableCondition(const YAML::Node& name, const YAML::Node& saved) {
         Condition condition;
         condition.Name = ReadText(name);
@@ -173,9 +163,12 @@ namespace Thane {
 
         if (HasOwnTag(saved) || HasOwnTag(value))
             throw YAML::RepresentationException(saved.Mark(), condition.Name + LogStr::NoQuotes);
-        if (IsMissing(value) || !IsValueRead(value, condition.Value))
+
+        const std::optional<Variables::Value> read = ReadVariable(value);
+        if (!read)
             throw YAML::RepresentationException(saved.Mark(), condition.Name + LogStr::NoValue);
 
+        condition.Value = *read;
         return condition;
     }
 

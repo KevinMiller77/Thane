@@ -1,5 +1,8 @@
 #include "FileMistakes.h"
 
+#include <algorithm>
+#include <map>
+
 #include <Core/ThaneCommon.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
@@ -27,7 +30,11 @@ namespace Thane {
     }
 
     void FileMistakes::Log(const YAML::Node& where, const std::string& problem) {
-        const std::string described = m_Owner.GetFilePath().u8string() + LogStr::OnLine + std::to_string(GetLineInFile(where)) + ": " + problem;
+        Log({ GetLineInFile(where), problem });
+    }
+
+    void FileMistakes::Log(const FileMistake& mistake) {
+        const std::string described = m_Owner.GetFilePath().u8string() + LogStr::OnLine + std::to_string(mistake.Line) + ": " + mistake.Problem;
         LOG_ERR("[Asset] %s\n", described.c_str());
 
         if (m_First.empty())
@@ -52,6 +59,27 @@ namespace Thane {
 
         const std::string name = ReadText(key);
         Log(key, name + LogStr::UnknownKey + m_Owner.GetTypeName() + SuggestClosest(name, missing));
+    }
+
+    // Unknown ones and those that are there twice. True if there is an unknown one. An empty one doesn't count
+    bool FileMistakes::LogWrongKeys(const YAML::Node& data, const std::vector<std::string>& known) {
+        bool hasUnknownKey = false;
+        std::map<std::string, int> linesByKey;
+        for (const auto& entry : data) {
+            const std::string key = ReadText(entry.first);
+            const auto first = linesByKey.find(key);
+
+            if (std::find(known.begin(), known.end(), key) == known.end()) {
+                hasUnknownKey = true;
+                LogUnknownKey(entry.first, data, known);
+            } else if (first != linesByKey.end()) {
+                LogTwice(entry.first, key, first->second);
+            } else if (!IsMissing(entry.second)) {
+                linesByKey[key] = GetLineInFile(entry.first);
+            }
+        }
+
+        return hasUnknownKey;
     }
 
     // Empty if there was no mistake

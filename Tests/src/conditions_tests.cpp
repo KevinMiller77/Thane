@@ -103,7 +103,7 @@ TEST_SUITE("Conditions") {
         for (const auto& [text, expected] : mistakes) {
             CAPTURE(text);
             const Conditions conditions = Load("- Lap: 1.5\n- " + text);
-            const std::vector<ConditionMistake> found = conditions.FindMistakes(s_Known);
+            const std::vector<FileMistake> found = conditions.FindMistakes(s_Known);
             REQUIRE(found.size() == 1);
             CHECK(found[0].Line == 2);
             CHECK(found[0].Problem.find(expected) == 0);

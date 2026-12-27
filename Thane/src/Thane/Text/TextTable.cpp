@@ -138,16 +138,7 @@ namespace Thane {
         if (!IsMissing(texts) && !texts.IsMap())
             throw YAML::RepresentationException(texts.Mark(), LogStr::NoTexts);
 
-        int lineOfTexts = 0;
-        for (const auto& entry : data) {
-            const std::string key = ReadText(entry.first);
-            if (key != Str::Texts)
-                m_Mistakes.LogUnknownKey(entry.first, data, { Str::Texts });
-            else if (lineOfTexts > 0)
-                m_Mistakes.LogTwice(entry.first, key, lineOfTexts);
-            else if (!IsMissing(entry.second))
-                lineOfTexts = GetLineInFile(entry.first);
-        }
+        m_Mistakes.LogWrongKeys(data, { Str::Texts });
 
         std::map<std::string, int> linesByID;
         std::map<std::string, size_t> placesByID;

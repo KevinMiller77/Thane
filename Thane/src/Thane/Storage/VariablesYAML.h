@@ -1,8 +1,14 @@
 #pragma once
 
+#include <optional>
+
 #include <yaml-cpp/yaml.h>
 
 #include <Storage/Variables.h>
+
+namespace Thane {
+    std::optional<Variables::Value> ReadVariable(const YAML::Node& saved);
+}
 
 namespace YAML {
     template<>

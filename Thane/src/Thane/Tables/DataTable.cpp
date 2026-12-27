@@ -99,22 +99,7 @@ namespace Thane {
         if (!IsMissing(rows) && !rows.IsMap())
             throw YAML::RepresentationException(rows.Mark(), LogStr::NoRows);
 
-        bool hasUnknownKey = false;
-        std::map<std::string, int> linesByKey;
-        for (const auto& entry : data) {
-            const std::string key = ReadText(entry.first);
-            const auto first = linesByKey.find(key);
-
-            if (key != Str::Row && key != Str::Rows) {
-                hasUnknownKey = true;
-                m_Mistakes.LogUnknownKey(entry.first, data, { Str::Rows, Str::Row });
-            } else if (first != linesByKey.end()) {
-                m_Mistakes.LogTwice(entry.first, key, first->second);
-            } else if (!IsMissing(entry.second)) {
-                linesByKey[key] = GetLineInFile(entry.first);
-            }
-        }
-
+        const bool hasUnknownKey = m_Mistakes.LogWrongKeys(data, { Str::Rows, Str::Row });
         const YAML::Node rowType = FindFirstWithValue(data, Str::Row);
         const bool needsRowType = !IsMissing(rowType) || rows.size() > 0;
         const bool isMisspelled = !data[Str::Row] && hasUnknownKey;

@@ -78,6 +78,15 @@ namespace Thane {
         return value ? value : saved.Scalar();
     }
 
+    // Nothing if it is missing or broken. A list of two words throws in between, because two values are a Vec2f
+    std::optional<Variables::Value> ReadVariable(const YAML::Node& saved) {
+        try {
+            return IsMissing(saved) ? std::nullopt : ParseVariable(saved);
+        } catch (const YAML::Exception&) {
+            return std::nullopt;
+        }
+    }
+
     // 3.0 and not 3, or it would come back as a whole number
     static YAML::Node SaveNumber(float number) {
         std::string text = YAML::Node(TinyToZero(number)).Scalar();
@@ -125,15 +134,10 @@ namespace Thane {
 
         for (const auto& entry : saved) {
             std::string name = entry.first.Scalar();
-            try {
-                std::optional<Value> value = ParseVariable(entry.second);
-                if (value) {
-                    variables.Set(name, *value);
-                    continue;
-                }
-            } catch (const YAML::Exception&) {}
-
-            LOG_ERR("[Storage] The value %s is broken, so it is left out\n", name.c_str());
+            if (const std::optional<Value> value = ReadVariable(entry.second))
+                variables.Set(name, *value);
+            else
+                LOG_ERR("[Storage] The value %s is broken, so it is left out\n", name.c_str());
         }
 
         return variables;
