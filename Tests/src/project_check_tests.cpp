@@ -522,6 +522,32 @@ TEST_SUITE("ProjectCheck") {
         CHECK(camp.HasWarning("above is in Icons.thebble"));
     }
 
+    TEST_CASE("Each mistake in a text table is a problem with its file and line") {
+        Camp camp;
+        camp.Add("Menu.thebble", "TextTable", s_TreeID, "  Texts:\n    Go: { Note: For the menu, en: Go, de: \"\" }\n");
+        CHECK(camp.Check() == 0);
+
+        camp.Add("Menu.thebble", "TextTable", s_TreeID, "  Texts:\n    Go: { en: Go, sir, de: }\n    Stop: Halt\n");
+        CHECK(camp.Check() == 3);
+        CHECK(camp.HasError("Menu.thebble, line 8: sir of Go has no words"));
+        CHECK(camp.HasError("Menu.thebble, line 8: de of Go has no words"));
+        CHECK(camp.HasError("Menu.thebble, line 9: Stop needs its languages"));
+
+        camp.Add("Menu.thebble", "TextTable", s_TreeID, "  Texts:\n    Go: { en: {Laps} laps }\n");
+        CHECK(camp.Check() == 1);
+        CHECK(camp.HasError("needs quotes around it"));
+
+        camp.Add("Menu.thebble", "TextTable", s_TreeID, "  Texts: [Go]\n");
+        CHECK(camp.Check() == 1);
+        CHECK(camp.HasError("Texts must be a map"));
+    }
+
+    TEST_CASE("Texts with the IDs Points and Tag aren't a shape") {
+        Camp camp;
+        camp.Add("Menu.thebble", "TextTable", s_TreeID, "  Texts:\n    Points: { en: Points }\n    Tag: { en: Tag }\n");
+        CHECK(camp.Check() == 0);
+    }
+
     TEST_CASE("A tileset needs a texture") {
         Camp camp;
         camp.Add("Tree.thebble", "Sprite", s_ShaderID, s_PlainSprite);

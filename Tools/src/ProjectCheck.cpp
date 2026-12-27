@@ -24,6 +24,7 @@
 #include <Scene/SceneAsset.h>
 #include <Storage/FieldsYAML.h>
 #include <Text/Text.h>
+#include <Text/TextTable.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
 #include <Utils/StringOps.h>
@@ -103,7 +104,7 @@ namespace Thane {
     }
 
     static void FindShapeTags(const YAML::Node& node, std::set<std::string>& tags) {
-        if (node.IsMap() && node[Str::Points] && node[Str::Tag])
+        if (node.IsMap() && node[Str::Points] && node[Str::Tag] && node[Str::Tag].IsScalar())
             tags.insert(node[Str::Tag].Scalar());
 
         for (const auto& item : node)
@@ -384,6 +385,9 @@ namespace Thane {
 
         if (asset.Header.Type == Sprite::TypeName)
             CheckSprite(asset, data, registry, pictureSizes);
+
+        if (asset.Header.Type == TextTable::TypeName)
+            AssetFile::Load<TextTable>(folder / std::filesystem::u8path(asset.Path));
     }
 
     static void CheckProjectLink(const char* what, const GUID& id, const char* type, const AssetRegistry& registry) {
