@@ -208,6 +208,11 @@ namespace Thane {
         return m_TimedCalls.Every(seconds, function, options);
     }
 
+    TimeHandle Application::Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options)
+    {
+        return m_TimedCalls.Animate(function, options);
+    }
+
     float Application::GetFixedAlpha() const
     {
         return AppSteps::GetAlpha();

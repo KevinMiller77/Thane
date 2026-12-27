@@ -107,6 +107,7 @@ namespace Thane{
 
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {});
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {});
+        TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options);
 
     private:
         static Application* curEngine;

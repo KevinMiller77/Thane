@@ -823,6 +823,11 @@ namespace Thane {
 		return IsGivenWhileLeaving(function) ? TimeHandle() : m_TimedCalls.Every(seconds, function, options);
 	}
 
+	TimeHandle Scene::Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options)
+	{
+		return IsGivenWhileLeaving(function) ? TimeHandle() : m_TimedCalls.Animate(function, options);
+	}
+
 	// Slower means fewer steps of the same length. In a pause they wait, so it goes on at the same time between two of them, or everything would jump
 	void Scene::AddFrame(float ts, float step, uint32 maxSteps)
 	{

@@ -70,6 +70,7 @@ namespace Thane{
 
         TimeHandle After(float seconds, const OwnedFunction<void()>& function, const AfterOptions& options = {});
         TimeHandle Every(float seconds, const OwnedFunction<void()>& function, const EveryOptions& options = {});
+        TimeHandle Animate(const OwnedFunction<void(float)>& function, const AnimateOptions& options);
 
         void OnFixedUpdateRuntime(float dt);
         void OnUpdateRuntime(float appSeconds);
@@ -122,7 +123,8 @@ namespace Thane{
             int TileLayer;
         };
 
-        bool IsGivenWhileLeaving(const OwnedFunction<void()>& function) const { return m_IsLeft && !function; }
+        template<typename Signature>
+        bool IsGivenWhileLeaving(const OwnedFunction<Signature>& function) const { return m_IsLeft && !function; }
 
         void AddFrame(float ts, float step, uint32 maxSteps);
         bool RunNextStep();

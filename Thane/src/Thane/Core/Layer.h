@@ -35,10 +35,12 @@ namespace Thane {
 	protected:
 		TimeHandle After(float seconds, const std::function<void()>& function, const AfterOptions& options = {});
 		TimeHandle Every(float seconds, const std::function<void()>& function, const EveryOptions& options = {});
+		TimeHandle Animate(const std::function<void(float)>& function, const AnimateOptions& options);
 
 		std::string name;
 
 	private:
+		TimeHandle StartOwn(const char* call, const std::function<TimeHandle(TimedCalls&)>& start);
 		bool IsOnOrReport(const char* call) const;
 
 		TimedCalls m_TimedCalls;

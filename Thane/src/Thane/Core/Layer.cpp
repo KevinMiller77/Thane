@@ -5,8 +5,9 @@
 #include <Utils/Logging.h>
 
 namespace Thane {
-    Str( After );
-    Str( Every );
+    Str( After   );
+    Str( Every   );
+    Str( Animate );
 
     void Layer::RunAttach() {
         m_IsOn = true;
@@ -50,13 +51,20 @@ namespace Thane {
     }
 
     // The layer's own, also when a script has called it. Ends when the layer is popped
-    TimeHandle Layer::After(float seconds, const std::function<void()>& function, const AfterOptions& options) {
+    TimeHandle Layer::StartOwn(const char* call, const std::function<TimeHandle(TimedCalls&)>& start) {
         const RunningScript noScript(nullptr);
-        return IsOnOrReport(Str::After) ? m_TimedCalls.After(seconds, function, options) : TimeHandle();
+        return IsOnOrReport(call) ? start(m_TimedCalls) : TimeHandle();
+    }
+
+    TimeHandle Layer::After(float seconds, const std::function<void()>& function, const AfterOptions& options) {
+        return StartOwn(Str::After, [&](TimedCalls& calls) { return calls.After(seconds, function, options); });
     }
 
     TimeHandle Layer::Every(float seconds, const std::function<void()>& function, const EveryOptions& options) {
-        const RunningScript noScript(nullptr);
-        return IsOnOrReport(Str::Every) ? m_TimedCalls.Every(seconds, function, options) : TimeHandle();
+        return StartOwn(Str::Every, [&](TimedCalls& calls) { return calls.Every(seconds, function, options); });
+    }
+
+    TimeHandle Layer::Animate(const std::function<void(float)>& function, const AnimateOptions& options) {
+        return StartOwn(Str::Animate, [&](TimedCalls& calls) { return calls.Animate(function, options); });
     }
 }

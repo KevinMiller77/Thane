@@ -12,6 +12,7 @@ namespace Thane {
     Str( ChangeSpeed );
     Str( After       );
     Str( Every       );
+    Str( Animate     );
 
     LogStr( On,       " on " );
     LogStr( AskScene, "Use GetScene()->ChangeSpeed( ... )" );
@@ -76,26 +77,32 @@ namespace Thane {
     }
 
     // The script's own, also when another one has called it. Ends with the script
-    TimeHandle NativeScript::After(float seconds, const std::function<void()>& function, const AfterOptions& options) {
-        Scene* scene = GetSceneToStartIn(Str::After, LogStr::AskOther);
+    TimeHandle NativeScript::StartOwn(const char* call, const std::function<TimeHandle(TimedCalls&)>& start) {
+        Scene* scene = GetSceneToStartIn(call, LogStr::AskOther);
         if (!scene)
             return {};
 
-        WarnAboutTooManyTimers();
         const RunningScript onlyThis(this);
 
-        return scene->m_TimedCalls.After(seconds, function, options, GetAsOwner());
+        return start(scene->m_TimedCalls);
+    }
+
+    TimeHandle NativeScript::After(float seconds, const std::function<void()>& function, const AfterOptions& options) {
+        return StartOwn(Str::After, [&](TimedCalls& calls) {
+            WarnAboutTooManyTimers();
+            return calls.After(seconds, function, options, GetAsOwner());
+        });
     }
 
     TimeHandle NativeScript::Every(float seconds, const std::function<void()>& function, const EveryOptions& options) {
-        Scene* scene = GetSceneToStartIn(Str::Every, LogStr::AskOther);
-        if (!scene)
-            return {};
+        return StartOwn(Str::Every, [&](TimedCalls& calls) {
+            WarnAboutTooManyTimers();
+            return calls.Every(seconds, function, options, GetAsOwner());
+        });
+    }
 
-        WarnAboutTooManyTimers();
-        const RunningScript onlyThis(this);
-
-        return scene->m_TimedCalls.Every(seconds, function, options, GetAsOwner());
+    TimeHandle NativeScript::Animate(const std::function<void(float)>& function, const AnimateOptions& options) {
+        return StartOwn(Str::Animate, [&](TimedCalls& calls) { return calls.Animate(function, options, GetAsOwner()); });
     }
 
     // Counting looks at all of the scene, so it waits until there can be too many

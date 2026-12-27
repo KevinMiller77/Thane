@@ -84,6 +84,7 @@ namespace Thane {
 
 		TimeHandle After(float seconds, const std::function<void()>& function, const AfterOptions& options = {});
 		TimeHandle Every(float seconds, const std::function<void()>& function, const EveryOptions& options = {});
+		TimeHandle Animate(const std::function<void(float)>& function, const AnimateOptions& options);
 	private:
 		template<typename Function>
 		static auto GetMethod(Function function)
@@ -120,6 +121,7 @@ namespace Thane {
 		void RunSafely(const std::function<void()>& run);
 
 		Scene* GetSceneToStartIn(const char* call, const char* advice) const;
+		TimeHandle StartOwn(const char* call, const std::function<TimeHandle(TimedCalls&)>& start);
 		void WarnAboutTooManyTimers();
 
 		Entity AttachedEntity;
