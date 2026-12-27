@@ -133,6 +133,12 @@ namespace Thane {
         }
     }
 
+    void Screen::ReportUnusedNext(const Widget& from, const std::string& name) {
+        if (m_ReportedNames.insert({ name, from.m_Name }).second)
+            LOG_ERR("[UI] SetNext on %s on %s leads left or right to %s, but these keys change a %s, so it is never used\n",
+                    from.m_Name.c_str(), m_Name.c_str(), name.c_str(), std::string(from.m_TypeName).c_str());
+    }
+
     // Once for each widget and name, because it is looked for at every key
     void Screen::ReportNoNext(const Widget& from, const std::string& name, const Widget* found) {
         if (!m_ReportedNames.insert({ name, from.m_Name }).second)

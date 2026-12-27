@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <vector>
 
 #include <Math/AABB2D.h>
@@ -69,6 +70,7 @@ namespace Thane {
         Widget* m_Focused = nullptr;
         Widget* m_Pressed = nullptr;
         Widget* m_Moved = nullptr;
+        std::optional<Side> m_CameBy;
 
         bool m_HadOne = false;
         bool m_IsReplaced = false;

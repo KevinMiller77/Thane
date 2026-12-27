@@ -26,6 +26,7 @@ namespace Thane {
         std::string_view GetEngineTypeName() const override { return GetWidgetTypeName<Choice>(); }
 
     private:
+        bool ChangesSideways() const override { return true; }
         void Choose(size_t option);
         void PlayPressOf(size_t option) const;
         void MakeArrows(Widget& parts);

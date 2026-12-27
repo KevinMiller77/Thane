@@ -253,7 +253,7 @@ namespace Thane {
         }
         if (m_Pressed != m_Focused)
             Release();
-        if (m_Moved != m_Focused)
+        if (m_Moved && m_Moved != m_Focused)
             EndMove();
     }
 
@@ -330,24 +330,36 @@ namespace Thane {
         widget->PlayLookSound(&Look::Focused);
     }
 
-    // The widget is asked first, because a slider changes by it
+    // The widget is asked first, because a slider changes by it. While the key that led to it is still held it doesn't, or the volume would jump
     void ScreenFocus::Move(Side side) {
         if (!ShowsAlready())
             return;
 
         Widget& widget = *m_Focused;
+        const bool isChanged = IsSideways(side) && widget.IsUsable() && widget.ChangesSideways();
+        if (isChanged && widget.m_Next.contains(side))
+            m_Screen.ReportUnusedNext(widget, widget.m_Next.at(side));
+        if (isChanged && m_CameBy == side)
+            return;
+
         if (widget.IsUsable() && widget.OnMove(side)) {
             m_Moved = widget.m_Screen ? &widget : nullptr;
             return;
         }
 
         EndMove();
-        if (m_Focused)
-            Give(FindNext(side));
+        if (!m_Focused)
+            return;
+
+        const Widget* before = m_Focused;
+        Give(FindNext(side));
+        if (m_Focused != before)
+            m_CameBy = side;
     }
 
     // When the key is let go, for a slider that says so once at the end
     void ScreenFocus::EndMove() {
+        m_CameBy.reset();
         if (Widget* moved = std::exchange(m_Moved, nullptr))
             moved->OnDragEnd();
     }

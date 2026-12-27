@@ -6,6 +6,7 @@
 
 #include <Thane.h>
 
+#include "error_log.h"
 #include "focused_page.h"
 
 using namespace Thane;
@@ -27,6 +28,19 @@ namespace {
         Slider& Volume = Window.Add<Slider>("Volume");
         std::vector<float> Told;
         int Releases = 0;
+    };
+
+    struct Dial : Widget {
+        int Turns = 0;
+
+    protected:
+        bool CanFocus() const override { return true; }
+        bool ChangesSideways() const override { return true; }
+
+        bool OnMove(Side side) override {
+            Turns++;
+            return true;
+        }
     };
 
     struct TabsPage : FocusedPage {
@@ -210,5 +224,81 @@ TEST_SUITE("Changing by keys") {
         CHECK(page.GoToPage(false) == "Second");
         CHECK(page.GoToPage(false) == "First");
         CHECK(page.Tabs.GetChosen() == 0);
+    }
+
+    TEST_CASE("The key that led to a slider or a choice changes it only when it is pressed again") {
+        FocusedPage page;
+        Slider& volume = page.Window.Add<Slider>("Volume");
+        Choice& quality = page.Window.Add<Choice>("Quality");
+        Dial& dial = page.Window.Add<Dial>();
+        dial.Width = dial.Height = 50.0f;
+        quality.Options = { "Low", "High" };
+        volume.Place = quality.Place = dial.Place = Place::BottomRight;
+        page.AddButton("Beside", 0.0f, 0.0f);
+        SUBCASE("Slider") { quality.IsShown = dial.IsShown = false; }
+        SUBCASE("Choice") { volume.IsShown = dial.IsShown = false; }
+        SUBCASE("A widget of the game") { volume.IsShown = quality.IsShown = false; }
+        page.RunFrame();
+        page.RunFrame();
+        page.Window.GetFocus().Remember(page.Window.Get<Button>("Beside"));
+
+        for (int i = 0; i < 3; i++)
+            page.Window.GetFocus().Move(Side::Right);
+        CHECK(page.GetFocused() != "Beside");
+        CHECK(volume.Value.Get() == 0.0f);
+        CHECK(quality.GetChosen() == 0);
+        CHECK(dial.Turns == 0);
+
+        page.Window.GetFocus().EndMove();
+        page.Window.GetFocus().Move(Side::Right);
+        CHECK(volume.Value.Get() + (float)quality.GetChosen() + (float)dial.Turns > 0.0f);
+    }
+
+    TEST_CASE("The mouse takes a slider over from a key, and each of them releases it once") {
+        SliderPage page;
+        page.Move(Side::Right);
+        page.MoveMouse(page.Window.Get<Widget>("SliderBar"));
+        page.Press();
+        CHECK(page.Releases == 1);
+        page.Move(Side::Right);
+        page.Window.GetFocus().EndMove();
+        CHECK(page.Releases == 1);
+        CHECK(page.Volume.Value.Get() == doctest::Approx(0.5f));
+        page.Release();
+        CHECK(page.Releases == 2);
+    }
+
+    TEST_CASE("SetNext to the left or right of what these keys change is an error, once") {
+        SliderPage page;
+        page.Volume.SetNext(Side::Right, "Below");
+        page.Volume.SetNext(Side::Bottom, "Below");
+        ErrorLog log;
+        page.Move(Side::Right);
+        page.Move(Side::Right);
+        CHECK(page.Told.size() == 2);
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("change a Slider") != std::string::npos);
+        page.Move(Side::Bottom);
+        CHECK(page.GetFocused() == "Below");
+        CHECK(log.Errors.size() == 1);
+    }
+
+    TEST_CASE("Of two choices with tabs the one with the focus turns its pages, and else the first") {
+        TabsPage page;
+        Choice& more = page.Window.Add<Choice>();
+        more.Options = { "One", "Two" };
+        more.Place = Place::BottomRight;
+        page.Tabs.AsTabs = more.AsTabs = true;
+        page.RunFrame();
+        page.RunFrame();
+        page.Window.GetFocus().Remember(more);
+        page.GoToPage(true);
+        CHECK(more.GetChosen() == 1);
+        CHECK(page.Tabs.GetChosen() == 0);
+
+        page.Window.GetFocus().Remember(page.Window.Get<Button>("First"));
+        page.GoToPage(true);
+        CHECK(more.GetChosen() == 1);
+        CHECK(page.Tabs.GetChosen() == 1);
     }
 }

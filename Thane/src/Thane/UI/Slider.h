@@ -29,6 +29,7 @@ namespace Thane {
         std::string_view GetEngineTypeName() const override { return GetWidgetTypeName<Slider>(); }
 
     private:
+        bool ChangesSideways() const override { return true; }
         float FindFilledPart(float value) const;
         float FindValue(float part) const;
         void ChangeByHand(float value);

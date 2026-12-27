@@ -129,6 +129,7 @@ namespace Thane {
         virtual bool OnDrag(const Vec2f& place) { return false; }
         virtual void OnDragEnd() {}
         virtual bool OnMove(Side side) { return false; }
+        virtual bool ChangesSideways() const { return false; }
 
     private:
         struct LookState {

@@ -129,9 +129,12 @@ namespace Thane {
         return isTaken;
     }
 
-    // True if it is taken. What is off takes a press too, or it would reach what is behind. A drag may tell the game something that ends the press, so it counts as one from the start
+    // True if it is taken. What is off takes a press too, or it would reach what is behind. A key that still changes a slider ends first, because only one of them can hold it. A drag may tell the game something that ends the press, so it counts as one from the start
     bool ScreenMouse::Press(MouseCode button) {
         const bool isLeft = button == MouseCode::ButtonLeft;
+        if (isLeft)
+            m_Screen.GetFocus().EndMove();
+
         const auto found = std::find_if(m_Under.begin(), m_Under.end(), [&](const Widget* widget) { return isLeft ? widget->CanFocus() : (bool)widget->OnOtherClick; });
         if (found == m_Under.end())
             return isLeft && m_IsTaken;
