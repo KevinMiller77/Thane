@@ -17,6 +17,8 @@ namespace Demo {
     class StationPage : public TryState {
     public:
         std::function<void()> OnLeave;
+        // In points from the left upper corner of the window
+        std::function<void(const Thane::Vec2f& place)> OnMouseMoved;
 
         explicit StationPage(const Station& station);
 
@@ -29,6 +31,7 @@ namespace Demo {
         Thane::Screen& GetScreen() { return *m_Screen; }
 
         void OnDetach() override;
+        void OnPlatformEvent(Thane::Event& event) override;
 
     protected:
         void BuildScreens() override;

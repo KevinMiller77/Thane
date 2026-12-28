@@ -64,6 +64,14 @@ namespace Demo {
         return IsIn(scene) ? Scenes::GetCurrent()->FindEntity(name) : Entity();
     }
 
+    Vec2f FindInWorld(Entity camera, const Vec2f& mouse) {
+        const Ref<Window> window = Application::Get()->GetWindow();
+        const Vec2f view = camera.GetComponent<CameraComponent>().Camera.GetViewSize();
+        const Vec3f middle = camera.GetWorldTransform().Translation;
+
+        return { middle.X + (mouse.X / (float)window->GetWidth() - 0.5f) * view.X, middle.Y + (0.5f - mouse.Y / (float)window->GetHeight()) * view.Y };
+    }
+
     Column& AddLowColumn(Panel& area) {
         Column& column = area.Add<Column>();
         column.Place = Place::Bottom;

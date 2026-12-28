@@ -20,5 +20,7 @@ namespace Demo {
     bool IsIn(const std::string& scene);
     Thane::Entity FindIn(const std::string& scene, const std::string& name);
 
+    Thane::Vec2f FindInWorld(Thane::Entity camera, const Thane::Vec2f& mouse);
+
     Thane::Column& AddLowColumn(Thane::Panel& area);
 }

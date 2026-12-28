@@ -70,4 +70,9 @@ namespace Demo {
         if (OnLeave)
             OnLeave();
     }
+
+    void StationPage::OnPlatformEvent(Event& event) {
+        if (OnMouseMoved && event.GetEventType() == EventType::MouseMoved)
+            OnMouseMoved(static_cast<const MouseMovedEvent&>(event).getPos());
+    }
 }
