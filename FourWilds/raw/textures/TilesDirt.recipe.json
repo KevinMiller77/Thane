@@ -1,0 +1,63 @@
+{
+  "project": "4057b1a7-a4ab-4800-8032-921dc0351df8",
+  "tile_size": 32,
+  "view": "low top-down",
+  "floor": "packed dark brown earth with a few tiny stones, no lines, the same all over",
+  "style": "pixel art for a medieval fantasy game, three shades for each color, light from the upper left, no blur",
+  "palette": [
+    "#17121a",
+    "#1d3b26",
+    "#2f6136",
+    "#5a8f42",
+    "#93b956",
+    "#c9da83",
+    "#3a241b",
+    "#5f3b2a",
+    "#8c5a3b",
+    "#b9875a",
+    "#dcb98a",
+    "#efdfbf",
+    "#faf6ea",
+    "#363e4b",
+    "#5e6878",
+    "#919ca8",
+    "#c8d0d4",
+    "#1f4a68",
+    "#3b7c9e",
+    "#84c0cf",
+    "#27396b",
+    "#4765ab",
+    "#6a2428",
+    "#a63c2e",
+    "#da6c48",
+    "#c07e28",
+    "#f1b445",
+    "#ffe7a0",
+    "#a9654a",
+    "#dd9c78",
+    "#f4cda8",
+    "#8758a8"
+  ],
+  "sets": [
+    {
+      "name": "PlankWalls",
+      "kind": "built",
+      "ground": "plain very dark brown, the top of a wall",
+      "border": "upright red-brown planks, 16 pixels wide, one cross beam in the middle",
+      "walkable": false,
+      "seed": 5,
+      "wall": 64,
+      "id": "6e95b1b4-f2d9-48b0-8bdf-5b51134803d2"
+    },
+    {
+      "name": "EarthWalls",
+      "kind": "natural",
+      "ground": "plain almost black earth",
+      "border": "rough dug earth with small roots and stones",
+      "walkable": false,
+      "seed": 5,
+      "wall": 32,
+      "id": "38f582f5-1b33-4c35-bb51-1b8d884e13a2"
+    }
+  ]
+}

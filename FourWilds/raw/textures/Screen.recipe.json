@@ -1,0 +1,214 @@
+{
+  "look": "Pixel art for a medieval fantasy game, seen flat from the front, one dark outline, three shades for each color, light from the upper left, no blur, no gradients, no letters and no writing",
+  "face": 64,
+  "panels": {
+    "JobBoardScreen": {
+      "words": "One wide old wooden notice board that fills the whole picture up to its edges: brown planks, a thick darker wooden frame with iron corners, many small old nail holes, a few scratches. It is empty: no paper, no notes, wide free planks in the middle",
+      "width": 456,
+      "height": 256,
+      "pieces": {
+        "Board": [
+          4,
+          4,
+          448,
+          248
+        ]
+      },
+      "id": "99a37ecd-413b-4039-873c-aa38154ff8ee",
+      "solid": true
+    },
+    "UiKit": {
+      "words": "The parts of one screen kit, each in its own box with empty space between them, all made of the same dark worn wood with thin iron corners and warm cream paper inside. At the top a very wide talk box with a wooden frame and cream paper. Under it from left to right: a small name plate of wood, a wooden button, a small wooden plate, and a small golden arrow head that points down. Below from left to right: a square wooden picture frame that is dark and empty inside, a small square item slot, a tall window with a wooden frame and cream paper, and an upright sheet of old yellowed paper with torn edges and one nail at the top. At the bottom a long banner of dark red cloth with a wooden rod at each end. All parts are empty",
+      "width": 512,
+      "height": 512,
+      "pieces": {
+        "TalkBox": [
+          16,
+          16,
+          480,
+          112
+        ],
+        "NamePlate": [
+          16,
+          144,
+          144,
+          32
+        ],
+        "Button": [
+          176,
+          144,
+          128,
+          32
+        ],
+        "CoinPlate": [
+          320,
+          144,
+          96,
+          32
+        ],
+        "Arrow": [
+          440,
+          146,
+          28,
+          28
+        ],
+        "PortraitFrame": [
+          16,
+          196,
+          88,
+          88
+        ],
+        "ItemSlot": [
+          120,
+          196,
+          40,
+          40
+        ],
+        "Window": [
+          176,
+          196,
+          160,
+          200
+        ],
+        "JobCard": [
+          352,
+          196,
+          128,
+          160
+        ],
+        "Banner": [
+          16,
+          424,
+          480,
+          64
+        ]
+      },
+      "id": "5ecedd77-9c1f-461d-b700-229d9d50e071",
+      "states": {
+        "Button": {
+          "Chosen": {
+            "words": "The same wooden button is chosen now: its whole rim is bright gold. The wood, the nails and the size stay exactly the same",
+            "id": "7d463a61-764f-43dd-9f75-8fa0d5cf205f"
+          },
+          "Pressed": {
+            "words": "The same wooden button is pressed down now: all of its wood is clearly darker, and the light edge at its top is gone. The size stays exactly the same",
+            "id": "f61fadea-933a-42c0-8872-d9318d779901"
+          }
+        },
+        "ItemSlot": {
+          "Chosen": {
+            "words": "The same small square slot is chosen now: its whole rim is bright gold. The dark inside and the size stay exactly the same",
+            "id": "96be0d96-58bd-45e5-972f-0594c22a9730"
+          }
+        }
+      }
+    },
+    "GameTitle": {
+      "words": "The logo of a game: only the two words FOUR WILDS in very big bold letters cut from old brown wood with a dark outline, FOUR above WILDS. Behind the letters, side by side from left to right: a green leaf, a yellow sand dune, a blue wave and a grey mountain peak. No frame and no box around it",
+      "width": 344,
+      "height": 192,
+      "letters": true,
+      "pieces": {
+        "Title": [
+          4,
+          4,
+          336,
+          184
+        ]
+      },
+      "id": "c8b0db08-e12d-4be0-b749-73941535af6c"
+    },
+    "JobCard": {
+      "words": "One upright sheet of old yellowed paper with torn uneven edges, a small dark iron nail at the middle of its top, two faint fold lines. It is empty",
+      "width": 192,
+      "height": 192,
+      "id": "35d8c1f9-fa1b-4ada-9dd7-0c17673d4fcd",
+      "states": {
+        "Whole": {
+          "Chosen": {
+            "words": "The same sheet of paper is chosen now: a bright golden line, two pixels thick, runs all around its edge. The paper, the nail and the size stay exactly the same",
+            "id": "bd996111-692b-4c64-b5ee-d8a6cbcf2379"
+          },
+          "Locked": {
+            "words": "The same sheet of paper is locked now: a thick red line, three pixels thick, runs all around its edge, and the paper is a little darker. The nail and the size stay exactly the same",
+            "id": "cc8df602-4f12-4d2f-8f81-91f781add025"
+          }
+        }
+      }
+    }
+  },
+  "fonts": {
+    "TitleFont": {
+      "words": "medieval fantasy title letters as carved by an old sign maker with a chisel: strong strokes that get wider toward their ends, pointed wedge serifs, slightly uneven, round letters are pointed at the top and bottom, easy to read. Not modern, not square, no rounded corners",
+      "weight": "Bold",
+      "size": 32,
+      "id": "24bd4548-4c17-4612-a493-5aac5a1abc2a"
+    },
+    "TextFont": {
+      "words": "plain letters that are very easy to read, slightly hand-cut, one even thickness, dark brown",
+      "weight": "Regular",
+      "size": 12,
+      "id": "10eb140f-315c-460a-9331-7864374cf93c"
+    }
+  },
+  "portraits": {
+    "Clyde": {
+      "id": "fdad98ce-375e-417c-8888-313f2f44bce1"
+    },
+    "Garrick": {
+      "id": "2df0bea8-b45d-4d7a-95f6-dedb5b75edd9"
+    },
+    "Betta": {
+      "id": "e4150448-5744-4302-a3d8-b334482a71e3"
+    },
+    "Chop": {
+      "id": "a5677ce6-9208-4404-a158-3c890d7f448f"
+    },
+    "Bram": {
+      "id": "fd891d0d-0d1e-402f-9115-565fe80afc7b"
+    },
+    "Mort": {
+      "id": "4ad40d7f-e53e-47ab-bf22-61b5bd8ebf7c"
+    },
+    "Marlow": {
+      "id": "95924522-7dad-4021-b37a-f0bb8aecdaa0"
+    },
+    "Nettie": {
+      "id": "1302a2bf-a5f1-4022-875a-c6e27e347a23"
+    },
+    "Fennel": {
+      "saved": "2588e26b-88ce-4691-912d-e0daa6cfaa25"
+    },
+    "Isolde": {
+      "id": "214d3273-7609-47b2-9423-e32a84201878"
+    },
+    "Tobin": {
+      "id": "f02ef01e-c5ca-4828-bdd7-be6fa9d29623"
+    },
+    "Wilda": {
+      "id": "92ef1962-be82-4ccb-818c-032f7913dc18"
+    },
+    "Dowell": {
+      "id": "875f8c8c-c6fa-46f0-a26c-2b5ccfa8d7d7"
+    },
+    "NanHilda": {
+      "id": "9be36bd0-7147-4ed8-b906-394e87b5674b"
+    },
+    "Pip": {
+      "id": "421273db-043f-42dc-8b42-914da1bf73f2"
+    },
+    "Wren": {
+      "id": "73ee6959-1666-4c5c-8e04-11abd6d40681"
+    },
+    "Harrow": {
+      "id": "ca5385a3-5630-42b7-b944-c48d5d2f5aef"
+    },
+    "Chip": {
+      "id": "01372636-650b-47d9-b10a-28459d15f9e3"
+    }
+  },
+  "icon": {
+    "words": "the square is cut into four quarters by a thin dark cross: a green leaf, a golden dune, a blue wave, a grey snowy peak, and a small golden lantern in the middle",
+    "saved": "6133cecb-5824-5cba-bff1-d193ff6941d3"
+  }
+}

@@ -1,0 +1,11321 @@
+{
+ "keeps": [
+  "animations/Player",
+  "sprites/Barrel",
+  "sprites/BluePotion",
+  "sprites/Chest",
+  "sprites/Gate",
+  "sprites/Key",
+  "sprites/Pine",
+  "sprites/RedPotion",
+  "tilesets/Meadow",
+  "tilemaps/Meadow",
+  "tilemaps/Grove",
+  "textures/Tilesets/Meadow",
+  "textures/Icon",
+  "scenes/Meadow",
+  "scenes/Grove",
+  "input",
+  "materials",
+  "shaders"
+ ],
+ "tilesets": {
+  "ForestFloor": "Solid",
+  "Road": "Solid",
+  "Soil": "Solid",
+  "Cobbles": "Solid",
+  "River": "Water",
+  "EarthWalls": "Solid",
+  "HouseWalls": {
+   "tag": "Solid",
+   "solid": "quarters"
+  },
+  "PlankWalls": {
+   "tag": "Solid",
+   "solid": "quarters"
+  },
+  "StoneWalls": {
+   "tag": "Solid",
+   "solid": "quarters"
+  },
+  "TownWall": "Solid"
+ },
+ "rooms": [
+  "Lastlight"
+ ],
+ "scenes": [
+  "Lastlight"
+ ],
+ "things": {
+  "Alchemist": {
+   "group": "Buildings",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -58,
+       16
+      ],
+      [
+       58,
+       16
+      ],
+      [
+       58,
+       48
+      ],
+      [
+       -58,
+       48
+      ]
+     ],
+     [
+      [
+       -58,
+       0
+      ],
+      [
+       -12,
+       0
+      ],
+      [
+       -12,
+       16
+      ],
+      [
+       -58,
+       16
+      ]
+     ],
+     [
+      [
+       16,
+       0
+      ],
+      [
+       58,
+       0
+      ],
+      [
+       58,
+       16
+      ],
+      [
+       16,
+       16
+      ]
+     ],
+     [
+      [
+       -61,
+       17
+      ],
+      [
+       60,
+       17
+      ],
+      [
+       60,
+       25
+      ],
+      [
+       -61,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "AlchemyTable": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       22
+      ],
+      [
+       -36,
+       22
+      ]
+     ]
+    ]
+   }
+  },
+  "AlertBubble": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Anvil": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -13,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       23,
+       4
+      ],
+      [
+       23,
+       11
+      ],
+      [
+       16,
+       15
+      ],
+      [
+       -13,
+       15
+      ],
+      [
+       -20,
+       11
+      ],
+      [
+       -20,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  "AnvilSparks": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Spray": {
+     "once": true,
+     "speed": 16
+    }
+   }
+  },
+  "Apple": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "AppleBasket": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -12,
+       0
+      ],
+      [
+       12,
+       0
+      ],
+      [
+       16,
+       2
+      ],
+      [
+       16,
+       7
+      ],
+      [
+       12,
+       9
+      ],
+      [
+       -12,
+       9
+      ],
+      [
+       -16,
+       7
+      ],
+      [
+       -16,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "ArcheryTarget": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -26,
+       0
+      ],
+      [
+       25,
+       0
+      ],
+      [
+       25,
+       10
+      ],
+      [
+       -26,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ArmorStand": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -17,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       9
+      ],
+      [
+       -17,
+       9
+      ]
+     ]
+    ]
+   }
+  },
+  "ArrowBundle": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -15,
+       0
+      ],
+      [
+       12,
+       0
+      ],
+      [
+       16,
+       2
+      ],
+      [
+       16,
+       7
+      ],
+      [
+       12,
+       9
+      ],
+      [
+       -15,
+       9
+      ],
+      [
+       -19,
+       7
+      ],
+      [
+       -19,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "ArrowRack": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -29,
+       0
+      ],
+      [
+       28,
+       0
+      ],
+      [
+       28,
+       10
+      ],
+      [
+       -29,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ArrowsStuck": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "BarCloth": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "BareBed": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -33,
+       0
+      ],
+      [
+       32,
+       0
+      ],
+      [
+       32,
+       40
+      ],
+      [
+       -33,
+       40
+      ]
+     ]
+    ]
+   }
+  },
+  "Barn": {
+   "group": "Buildings",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -93,
+       16
+      ],
+      [
+       102,
+       16
+      ],
+      [
+       102,
+       72
+      ],
+      [
+       -93,
+       72
+      ]
+     ],
+     [
+      [
+       -93,
+       0
+      ],
+      [
+       -32,
+       0
+      ],
+      [
+       -32,
+       16
+      ],
+      [
+       -93,
+       16
+      ]
+     ],
+     [
+      [
+       32,
+       0
+      ],
+      [
+       102,
+       0
+      ],
+      [
+       102,
+       16
+      ],
+      [
+       32,
+       16
+      ]
+     ],
+     [
+      [
+       -99,
+       17
+      ],
+      [
+       103,
+       17
+      ],
+      [
+       103,
+       25
+      ],
+      [
+       -99,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "Barrel": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -14,
+       0
+      ],
+      [
+       14,
+       0
+      ],
+      [
+       21,
+       4
+      ],
+      [
+       21,
+       10
+      ],
+      [
+       14,
+       14
+      ],
+      [
+       -14,
+       14
+      ],
+      [
+       -21,
+       10
+      ],
+      [
+       -21,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  "Barricade": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       36,
+       0
+      ],
+      [
+       36,
+       12
+      ],
+      [
+       -36,
+       12
+      ]
+     ]
+    ]
+   }
+  },
+  "Bed": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -33,
+       0
+      ],
+      [
+       32,
+       0
+      ],
+      [
+       32,
+       40
+      ],
+      [
+       -33,
+       40
+      ]
+     ]
+    ]
+   }
+  },
+  "Beehive": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -21,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       20,
+       13
+      ],
+      [
+       -21,
+       13
+      ]
+     ]
+    ]
+   }
+  },
+  "BeerKeg": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -24,
+       0
+      ],
+      [
+       23,
+       0
+      ],
+      [
+       23,
+       16
+      ],
+      [
+       -24,
+       16
+      ]
+     ]
+    ]
+   }
+  },
+  "Bellows": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -30,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       14
+      ],
+      [
+       -30,
+       14
+      ]
+     ]
+    ]
+   }
+  },
+  "Bench": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -38,
+       0
+      ],
+      [
+       37,
+       0
+      ],
+      [
+       37,
+       12
+      ],
+      [
+       -38,
+       12
+      ]
+     ]
+    ]
+   }
+  },
+  "BerryBush": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -19,
+       0
+      ],
+      [
+       19,
+       0
+      ],
+      [
+       25,
+       3
+      ],
+      [
+       25,
+       10
+      ],
+      [
+       19,
+       13
+      ],
+      [
+       -19,
+       13
+      ],
+      [
+       -25,
+       10
+      ],
+      [
+       -25,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  "Birch": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -25,
+       0
+      ],
+      [
+       22,
+       0
+      ],
+      [
+       26,
+       2
+      ],
+      [
+       26,
+       7
+      ],
+      [
+       22,
+       9
+      ],
+      [
+       -25,
+       9
+      ],
+      [
+       -29,
+       7
+      ],
+      [
+       -29,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "BiteFlash": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Bite": {
+     "once": true,
+     "speed": 18
+    }
+   }
+  },
+  "Blacksmith": {
+   "group": "Buildings",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -103,
+       16
+      ],
+      [
+       103,
+       16
+      ],
+      [
+       103,
+       64
+      ],
+      [
+       -103,
+       64
+      ]
+     ],
+     [
+      [
+       -103,
+       0
+      ],
+      [
+       42,
+       0
+      ],
+      [
+       42,
+       16
+      ],
+      [
+       -103,
+       16
+      ]
+     ],
+     [
+      [
+       76,
+       0
+      ],
+      [
+       103,
+       0
+      ],
+      [
+       103,
+       16
+      ],
+      [
+       76,
+       16
+      ]
+     ],
+     [
+      [
+       -110,
+       17
+      ],
+      [
+       109,
+       17
+      ],
+      [
+       109,
+       25
+      ],
+      [
+       -110,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "BluePotion": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Bomb": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Bone": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "BrassScales": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Brazier": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -15,
+       0
+      ],
+      [
+       14,
+       0
+      ],
+      [
+       20,
+       3
+      ],
+      [
+       20,
+       9
+      ],
+      [
+       14,
+       12
+      ],
+      [
+       -15,
+       12
+      ],
+      [
+       -21,
+       9
+      ],
+      [
+       -21,
+       3
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Burning": {
+     "loop": true,
+     "speed": 10,
+     "frames": 8
+    }
+   }
+  },
+  "BreadLoaf": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "BrokenHilt": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "BrokenShield": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "BrokenTable": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -29,
+       0
+      ],
+      [
+       28,
+       0
+      ],
+      [
+       28,
+       14
+      ],
+      [
+       -29,
+       14
+      ]
+     ]
+    ]
+   }
+  },
+  "Broom": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Bucket": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -11,
+       0
+      ],
+      [
+       11,
+       0
+      ],
+      [
+       15,
+       2
+      ],
+      [
+       15,
+       7
+      ],
+      [
+       11,
+       9
+      ],
+      [
+       -11,
+       9
+      ],
+      [
+       -15,
+       7
+      ],
+      [
+       -15,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "BunkBed": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -39,
+       0
+      ],
+      [
+       38,
+       0
+      ],
+      [
+       38,
+       20
+      ],
+      [
+       -39,
+       20
+      ]
+     ]
+    ]
+   }
+  },
+  "BurnMark": {
+   "group": "Forest",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Bush": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       19,
+       0
+      ],
+      [
+       25,
+       3
+      ],
+      [
+       25,
+       10
+      ],
+      [
+       19,
+       13
+      ],
+      [
+       -18,
+       13
+      ],
+      [
+       -24,
+       10
+      ],
+      [
+       -24,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  "Cabbage": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Candle": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "CandleStand": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -12,
+       0
+      ],
+      [
+       12,
+       0
+      ],
+      [
+       15,
+       2
+      ],
+      [
+       15,
+       5
+      ],
+      [
+       12,
+       7
+      ],
+      [
+       -12,
+       7
+      ],
+      [
+       -15,
+       5
+      ],
+      [
+       -15,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "CaptainsDesk": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -59,
+       0
+      ],
+      [
+       58,
+       0
+      ],
+      [
+       58,
+       34
+      ],
+      [
+       -59,
+       34
+      ]
+     ]
+    ]
+   }
+  },
+  "Cart": {
+   "group": "Town",
+   "states": [
+    "Base",
+    "Upright"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -30,
+       0
+      ],
+      [
+       46,
+       0
+      ],
+      [
+       46,
+       22
+      ],
+      [
+       -30,
+       22
+      ]
+     ],
+     [
+      [
+       -62,
+       0
+      ],
+      [
+       63,
+       0
+      ],
+      [
+       63,
+       8
+      ],
+      [
+       -62,
+       8
+      ]
+     ]
+    ],
+    "Upright": [
+     [
+      [
+       -17,
+       0
+      ],
+      [
+       51,
+       0
+      ],
+      [
+       51,
+       22
+      ],
+      [
+       -17,
+       22
+      ]
+     ],
+     [
+      [
+       -51,
+       4
+      ],
+      [
+       -17,
+       12
+      ],
+      [
+       -17,
+       22
+      ],
+      [
+       -51,
+       10
+      ]
+     ],
+     [
+      [
+       -58,
+       0
+      ],
+      [
+       56,
+       0
+      ],
+      [
+       56,
+       8
+      ],
+      [
+       -58,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  "Cauldron": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       15,
+       0
+      ],
+      [
+       26,
+       5
+      ],
+      [
+       26,
+       17
+      ],
+      [
+       15,
+       22
+      ],
+      [
+       -16,
+       22
+      ],
+      [
+       -27,
+       17
+      ],
+      [
+       -27,
+       5
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Bubbling": {
+     "loop": true,
+     "speed": 8
+    }
+   }
+  },
+  "ChairBack": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       18,
+       11
+      ],
+      [
+       -18,
+       11
+      ]
+     ]
+    ]
+   }
+  },
+  "ChairFront": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -19,
+       0
+      ],
+      [
+       19,
+       0
+      ],
+      [
+       19,
+       11
+      ],
+      [
+       -19,
+       11
+      ]
+     ]
+    ]
+   }
+  },
+  "ChairSide": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -17,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       18,
+       11
+      ],
+      [
+       -17,
+       11
+      ]
+     ]
+    ]
+   }
+  },
+  "CheeseWedge": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Chest": {
+   "group": "Furniture",
+   "states": [
+    "Closed",
+    "Open",
+    "OpenGold"
+   ],
+   "solid": {
+    "Closed": [
+     [
+      [
+       -25,
+       0
+      ],
+      [
+       25,
+       0
+      ],
+      [
+       25,
+       15
+      ],
+      [
+       -25,
+       15
+      ]
+     ]
+    ],
+    "Open": [
+     [
+      [
+       -25,
+       0
+      ],
+      [
+       25,
+       0
+      ],
+      [
+       25,
+       15
+      ],
+      [
+       -25,
+       15
+      ]
+     ]
+    ],
+    "OpenGold": [
+     [
+      [
+       -25,
+       0
+      ],
+      [
+       25,
+       0
+      ],
+      [
+       25,
+       15
+      ],
+      [
+       -25,
+       15
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Opening": {
+     "from": "Closed",
+     "to": "Open",
+     "back": "Closing",
+     "speed": 14
+    }
+   },
+   "changes": [
+    {
+     "from": "Open",
+     "to": "OpenGold"
+    }
+   ]
+  },
+  "Chicken": {
+   "group": "Animals",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -13,
+       0
+      ],
+      [
+       13,
+       0
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       5
+      ],
+      [
+       13,
+       6
+      ],
+      [
+       -13,
+       6
+      ],
+      [
+       -16,
+       5
+      ],
+      [
+       -16,
+       1
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Idle": {
+     "loop": true,
+     "speed": 6,
+     "frames": 8
+    },
+    "Pecking": {
+     "from": "Idle",
+     "trigger": true,
+     "speed": 9
+    }
+   }
+  },
+  "ChickenCoop": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -27,
+       0
+      ],
+      [
+       27,
+       0
+      ],
+      [
+       27,
+       28
+      ],
+      [
+       -27,
+       28
+      ]
+     ]
+    ]
+   }
+  },
+  "ChimneySmoke": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Rising": {
+     "loop": true,
+     "speed": 7,
+     "frames": 8
+    }
+   }
+  },
+  "ChoppingBlock": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -15,
+       0
+      ],
+      [
+       14,
+       0
+      ],
+      [
+       21,
+       4
+      ],
+      [
+       21,
+       10
+      ],
+      [
+       14,
+       14
+      ],
+      [
+       -15,
+       14
+      ],
+      [
+       -22,
+       10
+      ],
+      [
+       -22,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  "ClawMarks": {
+   "group": "Forest",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "ClayPot": {
+   "group": "Town",
+   "states": [
+    "Base",
+    "Broken"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -5,
+       0
+      ],
+      [
+       5,
+       0
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       9,
+       7
+      ],
+      [
+       5,
+       10
+      ],
+      [
+       -5,
+       10
+      ],
+      [
+       -9,
+       7
+      ],
+      [
+       -9,
+       3
+      ]
+     ],
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       17,
+       0
+      ],
+      [
+       17,
+       8
+      ],
+      [
+       -18,
+       8
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Breaking": {
+     "from": "Base",
+     "to": "Broken",
+     "speed": 16
+    }
+   }
+  },
+  "CloakHooks": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "ClosedBook": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Clover": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "CoalBin": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -29,
+       0
+      ],
+      [
+       28,
+       0
+      ],
+      [
+       28,
+       20
+      ],
+      [
+       -29,
+       20
+      ]
+     ]
+    ]
+   }
+  },
+  "CoalHeap": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -14,
+       0
+      ],
+      [
+       14,
+       0
+      ],
+      [
+       19,
+       3
+      ],
+      [
+       19,
+       8
+      ],
+      [
+       14,
+       11
+      ],
+      [
+       -14,
+       11
+      ],
+      [
+       -19,
+       8
+      ],
+      [
+       -19,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  "Cobweb": {
+   "group": "Forest",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "CoffinTable": {
+   "group": "Graves",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       24
+      ],
+      [
+       -36,
+       24
+      ]
+     ]
+    ]
+   }
+  },
+  "CookedFish": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "CopperCoin": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "CopperPurse": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "CopperStack": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "CornBent": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -29,
+       0
+      ],
+      [
+       25,
+       0
+      ],
+      [
+       25,
+       8
+      ],
+      [
+       -29,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  "CornTall": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -29,
+       0
+      ],
+      [
+       28,
+       0
+      ],
+      [
+       28,
+       8
+      ],
+      [
+       -29,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  "Cow": {
+   "group": "Animals",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -35,
+       0
+      ],
+      [
+       40,
+       0
+      ],
+      [
+       40,
+       14
+      ],
+      [
+       -35,
+       14
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Chewing": {
+     "from": "Base",
+     "trigger": true,
+     "speed": 7
+    }
+   }
+  },
+  "Cradle": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -25,
+       0
+      ],
+      [
+       25,
+       0
+      ],
+      [
+       25,
+       16
+      ],
+      [
+       -25,
+       16
+      ]
+     ]
+    ]
+   }
+  },
+  "Crate": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -20,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       20,
+       13
+      ],
+      [
+       -20,
+       13
+      ]
+     ]
+    ]
+   }
+  },
+  "Crow": {
+   "group": "Animals",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -13,
+       0
+      ],
+      [
+       12,
+       0
+      ],
+      [
+       14,
+       1
+      ],
+      [
+       14,
+       4
+      ],
+      [
+       12,
+       5
+      ],
+      [
+       -13,
+       5
+      ],
+      [
+       -15,
+       4
+      ],
+      [
+       -15,
+       1
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Hopping": {
+     "from": "Base",
+     "trigger": true,
+     "speed": 10
+    }
+   }
+  },
+  "Crypt": {
+   "group": "Buildings",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -80,
+       16
+      ],
+      [
+       80,
+       16
+      ],
+      [
+       80,
+       56
+      ],
+      [
+       -80,
+       56
+      ]
+     ],
+     [
+      [
+       -80,
+       0
+      ],
+      [
+       -17,
+       0
+      ],
+      [
+       -17,
+       16
+      ],
+      [
+       -80,
+       16
+      ]
+     ],
+     [
+      [
+       17,
+       0
+      ],
+      [
+       80,
+       0
+      ],
+      [
+       80,
+       16
+      ],
+      [
+       17,
+       16
+      ]
+     ],
+     [
+      [
+       -84,
+       17
+      ],
+      [
+       83,
+       17
+      ],
+      [
+       83,
+       25
+      ],
+      [
+       -84,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "Cupboard": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -30,
+       0
+      ],
+      [
+       29,
+       0
+      ],
+      [
+       29,
+       16
+      ],
+      [
+       -30,
+       16
+      ]
+     ]
+    ]
+   }
+  },
+  "DeadTree": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -26,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       25,
+       3
+      ],
+      [
+       25,
+       8
+      ],
+      [
+       20,
+       11
+      ],
+      [
+       -26,
+       11
+      ],
+      [
+       -31,
+       8
+      ],
+      [
+       -31,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  "DeadWolves": {
+   "group": "Animals",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -32,
+       0
+      ],
+      [
+       34,
+       0
+      ],
+      [
+       58,
+       5
+      ],
+      [
+       58,
+       43
+      ],
+      [
+       34,
+       48
+      ],
+      [
+       -32,
+       48
+      ],
+      [
+       -56,
+       43
+      ],
+      [
+       -56,
+       5
+      ]
+     ]
+    ]
+   }
+  },
+  "Desk": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -29,
+       0
+      ],
+      [
+       29,
+       0
+      ],
+      [
+       29,
+       20
+      ],
+      [
+       -29,
+       20
+      ]
+     ]
+    ]
+   }
+  },
+  "Dock": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -44,
+       0
+      ],
+      [
+       -34,
+       0
+      ],
+      [
+       -34,
+       8
+      ],
+      [
+       -44,
+       8
+      ]
+     ],
+     [
+      [
+       -44,
+       37
+      ],
+      [
+       -34,
+       37
+      ],
+      [
+       -34,
+       45
+      ],
+      [
+       -44,
+       45
+      ]
+     ],
+     [
+      [
+       -44,
+       75
+      ],
+      [
+       -34,
+       75
+      ],
+      [
+       -34,
+       83
+      ],
+      [
+       -44,
+       83
+      ]
+     ],
+     [
+      [
+       34,
+       0
+      ],
+      [
+       44,
+       0
+      ],
+      [
+       44,
+       8
+      ],
+      [
+       34,
+       8
+      ]
+     ],
+     [
+      [
+       34,
+       37
+      ],
+      [
+       44,
+       37
+      ],
+      [
+       44,
+       45
+      ],
+      [
+       34,
+       45
+      ]
+     ],
+     [
+      [
+       34,
+       75
+      ],
+      [
+       44,
+       75
+      ],
+      [
+       44,
+       83
+      ],
+      [
+       34,
+       83
+      ]
+     ]
+    ]
+   },
+   "flat": true
+  },
+  "DoorMat": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Doorstep": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "DriedMushrooms": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "DustPuff": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Puff": {
+     "once": true,
+     "speed": 14
+    }
+   }
+  },
+  "EmptyFlask": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "EmptyStall": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -57,
+       0
+      ],
+      [
+       56,
+       0
+      ],
+      [
+       56,
+       40
+      ],
+      [
+       -57,
+       40
+      ]
+     ]
+    ]
+   }
+  },
+  "Feather": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "FeedTrough": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -30,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       12
+      ],
+      [
+       -30,
+       12
+      ]
+     ]
+    ]
+   }
+  },
+  "Fern": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Fireplace": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -43,
+       0
+      ],
+      [
+       42,
+       0
+      ],
+      [
+       42,
+       18
+      ],
+      [
+       -43,
+       18
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Burning": {
+     "loop": true,
+     "speed": 10
+    }
+   }
+  },
+  "FirewoodBasket": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -14,
+       0
+      ],
+      [
+       13,
+       0
+      ],
+      [
+       19,
+       3
+      ],
+      [
+       19,
+       10
+      ],
+      [
+       13,
+       13
+      ],
+      [
+       -14,
+       13
+      ],
+      [
+       -20,
+       10
+      ],
+      [
+       -20,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  "FishBarrel": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -14,
+       0
+      ],
+      [
+       14,
+       0
+      ],
+      [
+       21,
+       4
+      ],
+      [
+       21,
+       10
+      ],
+      [
+       14,
+       14
+      ],
+      [
+       -14,
+       14
+      ],
+      [
+       -21,
+       10
+      ],
+      [
+       -21,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  "FishBasket": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -13,
+       0
+      ],
+      [
+       13,
+       0
+      ],
+      [
+       17,
+       2
+      ],
+      [
+       17,
+       7
+      ],
+      [
+       13,
+       9
+      ],
+      [
+       -13,
+       9
+      ],
+      [
+       -17,
+       7
+      ],
+      [
+       -17,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "FishHook": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "FlagPole": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -31,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -13,
+       2
+      ],
+      [
+       -13,
+       5
+      ],
+      [
+       -16,
+       7
+      ],
+      [
+       -31,
+       7
+      ],
+      [
+       -34,
+       5
+      ],
+      [
+       -34,
+       2
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Waving": {
+     "loop": true,
+     "speed": 8,
+     "frames": 8
+    }
+   }
+  },
+  "FloorHatch": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -16,
+       19
+      ],
+      [
+       16,
+       19
+      ],
+      [
+       16,
+       25
+      ],
+      [
+       -16,
+       25
+      ]
+     ]
+    ]
+   },
+   "flat": true
+  },
+  "FlourSacks": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -22,
+       0
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       30,
+       5
+      ],
+      [
+       30,
+       13
+      ],
+      [
+       21,
+       18
+      ],
+      [
+       -22,
+       18
+      ],
+      [
+       -31,
+       13
+      ],
+      [
+       -31,
+       5
+      ]
+     ]
+    ]
+   }
+  },
+  "FlowerBox": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -30,
+       0
+      ],
+      [
+       29,
+       0
+      ],
+      [
+       29,
+       12
+      ],
+      [
+       -30,
+       12
+      ]
+     ]
+    ]
+   }
+  },
+  "FlowerVase": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "FlowersBlue": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "FlowersRed": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "FlowersWhite": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "FlowersYellow": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "ForestDrawing": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Forge": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -53,
+       0
+      ],
+      [
+       41,
+       0
+      ],
+      [
+       41,
+       40
+      ],
+      [
+       -53,
+       40
+      ]
+     ],
+     [
+      [
+       -60,
+       0
+      ],
+      [
+       58,
+       0
+      ],
+      [
+       58,
+       8
+      ],
+      [
+       -60,
+       8
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Glowing": {
+     "loop": true,
+     "speed": 8
+    }
+   }
+  },
+  "GatePost": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       14,
+       0
+      ],
+      [
+       26,
+       5
+      ],
+      [
+       26,
+       19
+      ],
+      [
+       14,
+       24
+      ],
+      [
+       -16,
+       24
+      ],
+      [
+       -28,
+       19
+      ],
+      [
+       -28,
+       5
+      ]
+     ]
+    ]
+   }
+  },
+  "GeneralStore": {
+   "group": "Buildings",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -99,
+       26
+      ],
+      [
+       98,
+       26
+      ],
+      [
+       98,
+       74
+      ],
+      [
+       -99,
+       74
+      ]
+     ],
+     [
+      [
+       -99,
+       10
+      ],
+      [
+       32,
+       10
+      ],
+      [
+       32,
+       26
+      ],
+      [
+       -99,
+       26
+      ]
+     ],
+     [
+      [
+       72,
+       10
+      ],
+      [
+       98,
+       10
+      ],
+      [
+       98,
+       26
+      ],
+      [
+       72,
+       26
+      ]
+     ],
+     [
+      [
+       -99,
+       0
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       6,
+       10
+      ],
+      [
+       -99,
+       10
+      ]
+     ],
+     [
+      [
+       -107,
+       27
+      ],
+      [
+       104,
+       27
+      ],
+      [
+       104,
+       35
+      ],
+      [
+       -107,
+       35
+      ]
+     ]
+    ]
+   },
+   "front": 27
+  },
+  "GoldHeap": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -22,
+       0
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       29,
+       4
+      ],
+      [
+       29,
+       12
+      ],
+      [
+       21,
+       16
+      ],
+      [
+       -22,
+       16
+      ],
+      [
+       -30,
+       12
+      ],
+      [
+       -30,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  "GrassDry": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "GrassTall": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "GrassTuft": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "GraveBroken": {
+   "group": "Graves",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       9
+      ],
+      [
+       -18,
+       9
+      ]
+     ]
+    ]
+   }
+  },
+  "GraveCandles": {
+   "group": "Graves",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "GraveCross": {
+   "group": "Graves",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -12,
+       0
+      ],
+      [
+       13,
+       0
+      ],
+      [
+       16,
+       2
+      ],
+      [
+       16,
+       5
+      ],
+      [
+       13,
+       7
+      ],
+      [
+       -12,
+       7
+      ],
+      [
+       -15,
+       5
+      ],
+      [
+       -15,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "GraveFlowers": {
+   "group": "Graves",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "GraveFresh": {
+   "group": "Graves",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -14,
+       0
+      ],
+      [
+       13,
+       0
+      ],
+      [
+       19,
+       3
+      ],
+      [
+       19,
+       10
+      ],
+      [
+       13,
+       13
+      ],
+      [
+       -14,
+       13
+      ],
+      [
+       -20,
+       10
+      ],
+      [
+       -20,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  "GraveRound": {
+   "group": "Graves",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       17,
+       0
+      ],
+      [
+       17,
+       9
+      ],
+      [
+       -18,
+       9
+      ]
+     ]
+    ]
+   }
+  },
+  "GraveSlab": {
+   "group": "Graves",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       17,
+       0
+      ],
+      [
+       17,
+       9
+      ],
+      [
+       -18,
+       9
+      ]
+     ]
+    ]
+   }
+  },
+  "GreenPotion": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Grindstone": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -22,
+       0
+      ],
+      [
+       22,
+       0
+      ],
+      [
+       22,
+       14
+      ],
+      [
+       -22,
+       14
+      ]
+     ]
+    ]
+   }
+  },
+  "HalfBlade": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "HandSaw": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "HangingHerbs": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "HangingNet": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "HayBale": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -25,
+       0
+      ],
+      [
+       25,
+       0
+      ],
+      [
+       25,
+       18
+      ],
+      [
+       -25,
+       18
+      ]
+     ]
+    ]
+   }
+  },
+  "HayHeap": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -23,
+       0
+      ],
+      [
+       22,
+       0
+      ],
+      [
+       40,
+       5
+      ],
+      [
+       40,
+       31
+      ],
+      [
+       22,
+       36
+      ],
+      [
+       -23,
+       36
+      ],
+      [
+       -41,
+       31
+      ],
+      [
+       -41,
+       5
+      ]
+     ]
+    ]
+   }
+  },
+  "Heart": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "pivot": "middle"
+  },
+  "HeartEmpty": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "pivot": "middle"
+  },
+  "HerbBedGreen": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -40,
+       0
+      ],
+      [
+       40,
+       0
+      ],
+      [
+       40,
+       44
+      ],
+      [
+       -40,
+       44
+      ]
+     ]
+    ]
+   }
+  },
+  "HerbBedMushroom": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -40,
+       0
+      ],
+      [
+       39,
+       0
+      ],
+      [
+       39,
+       44
+      ],
+      [
+       -40,
+       44
+      ]
+     ]
+    ]
+   }
+  },
+  "HerbBedPurple": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -40,
+       0
+      ],
+      [
+       40,
+       0
+      ],
+      [
+       40,
+       44
+      ],
+      [
+       -40,
+       44
+      ]
+     ]
+    ]
+   }
+  },
+  "HerbBundle": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "HitSpark": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Flash": {
+     "once": true,
+     "speed": 20
+    }
+   }
+  },
+  "HomeLog": {
+   "group": "Buildings",
+   "states": [
+    "LivedIn",
+    "Boarded"
+   ],
+   "solid": {
+    "LivedIn": [
+     [
+      [
+       -74,
+       16
+      ],
+      [
+       74,
+       16
+      ],
+      [
+       74,
+       48
+      ],
+      [
+       -74,
+       48
+      ]
+     ],
+     [
+      [
+       -74,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -16,
+       16
+      ],
+      [
+       -74,
+       16
+      ]
+     ],
+     [
+      [
+       16,
+       0
+      ],
+      [
+       74,
+       0
+      ],
+      [
+       74,
+       16
+      ],
+      [
+       16,
+       16
+      ]
+     ],
+     [
+      [
+       -81,
+       17
+      ],
+      [
+       80,
+       17
+      ],
+      [
+       80,
+       25
+      ],
+      [
+       -81,
+       25
+      ]
+     ]
+    ],
+    "Boarded": [
+     [
+      [
+       -74,
+       16
+      ],
+      [
+       74,
+       16
+      ],
+      [
+       74,
+       48
+      ],
+      [
+       -74,
+       48
+      ]
+     ],
+     [
+      [
+       -74,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -16,
+       16
+      ],
+      [
+       -74,
+       16
+      ]
+     ],
+     [
+      [
+       16,
+       0
+      ],
+      [
+       74,
+       0
+      ],
+      [
+       74,
+       16
+      ],
+      [
+       16,
+       16
+      ]
+     ],
+     [
+      [
+       -81,
+       17
+      ],
+      [
+       80,
+       17
+      ],
+      [
+       80,
+       25
+      ],
+      [
+       -81,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "HomeShingle": {
+   "group": "Buildings",
+   "states": [
+    "LivedIn"
+   ],
+   "solid": {
+    "LivedIn": [
+     [
+      [
+       -67,
+       16
+      ],
+      [
+       67,
+       16
+      ],
+      [
+       67,
+       48
+      ],
+      [
+       -67,
+       48
+      ]
+     ],
+     [
+      [
+       -67,
+       0
+      ],
+      [
+       -15,
+       0
+      ],
+      [
+       -15,
+       16
+      ],
+      [
+       -67,
+       16
+      ]
+     ],
+     [
+      [
+       15,
+       0
+      ],
+      [
+       67,
+       0
+      ],
+      [
+       67,
+       16
+      ],
+      [
+       15,
+       16
+      ]
+     ],
+     [
+      [
+       -77,
+       17
+      ],
+      [
+       76,
+       17
+      ],
+      [
+       76,
+       25
+      ],
+      [
+       -77,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "HomeStone": {
+   "group": "Buildings",
+   "states": [
+    "LivedIn",
+    "Sealed"
+   ],
+   "solid": {
+    "LivedIn": [
+     [
+      [
+       -79,
+       16
+      ],
+      [
+       79,
+       16
+      ],
+      [
+       79,
+       48
+      ],
+      [
+       -79,
+       48
+      ]
+     ],
+     [
+      [
+       -79,
+       0
+      ],
+      [
+       -18,
+       0
+      ],
+      [
+       -18,
+       16
+      ],
+      [
+       -79,
+       16
+      ]
+     ],
+     [
+      [
+       18,
+       0
+      ],
+      [
+       79,
+       0
+      ],
+      [
+       79,
+       16
+      ],
+      [
+       18,
+       16
+      ]
+     ],
+     [
+      [
+       -86,
+       17
+      ],
+      [
+       85,
+       17
+      ],
+      [
+       85,
+       25
+      ],
+      [
+       -86,
+       25
+      ]
+     ]
+    ],
+    "Sealed": [
+     [
+      [
+       -79,
+       16
+      ],
+      [
+       79,
+       16
+      ],
+      [
+       79,
+       48
+      ],
+      [
+       -79,
+       48
+      ]
+     ],
+     [
+      [
+       -79,
+       0
+      ],
+      [
+       -18,
+       0
+      ],
+      [
+       -18,
+       16
+      ],
+      [
+       -79,
+       16
+      ]
+     ],
+     [
+      [
+       18,
+       0
+      ],
+      [
+       79,
+       0
+      ],
+      [
+       79,
+       16
+      ],
+      [
+       18,
+       16
+      ]
+     ],
+     [
+      [
+       -86,
+       17
+      ],
+      [
+       85,
+       17
+      ],
+      [
+       85,
+       25
+      ],
+      [
+       -86,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "HomeThatch": {
+   "group": "Buildings",
+   "states": [
+    "LivedIn",
+    "Boarded"
+   ],
+   "solid": {
+    "LivedIn": [
+     [
+      [
+       -67,
+       16
+      ],
+      [
+       67,
+       16
+      ],
+      [
+       67,
+       48
+      ],
+      [
+       -67,
+       48
+      ]
+     ],
+     [
+      [
+       -67,
+       0
+      ],
+      [
+       -15,
+       0
+      ],
+      [
+       -15,
+       16
+      ],
+      [
+       -67,
+       16
+      ]
+     ],
+     [
+      [
+       15,
+       0
+      ],
+      [
+       67,
+       0
+      ],
+      [
+       67,
+       16
+      ],
+      [
+       15,
+       16
+      ]
+     ],
+     [
+      [
+       -76,
+       17
+      ],
+      [
+       75,
+       17
+      ],
+      [
+       75,
+       25
+      ],
+      [
+       -76,
+       25
+      ]
+     ]
+    ],
+    "Boarded": [
+     [
+      [
+       -67,
+       16
+      ],
+      [
+       67,
+       16
+      ],
+      [
+       67,
+       48
+      ],
+      [
+       -67,
+       48
+      ]
+     ],
+     [
+      [
+       -67,
+       0
+      ],
+      [
+       -15,
+       0
+      ],
+      [
+       -15,
+       16
+      ],
+      [
+       -67,
+       16
+      ]
+     ],
+     [
+      [
+       15,
+       0
+      ],
+      [
+       67,
+       0
+      ],
+      [
+       67,
+       16
+      ],
+      [
+       15,
+       16
+      ]
+     ],
+     [
+      [
+       -76,
+       17
+      ],
+      [
+       75,
+       17
+      ],
+      [
+       75,
+       25
+      ],
+      [
+       -76,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "HorseStallBlack": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -57,
+       0
+      ],
+      [
+       56,
+       0
+      ],
+      [
+       56,
+       40
+      ],
+      [
+       -57,
+       40
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Shaking": {
+     "from": "Base",
+     "trigger": true,
+     "speed": 8
+    }
+   }
+  },
+  "HorseStallBrown": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -57,
+       0
+      ],
+      [
+       56,
+       0
+      ],
+      [
+       56,
+       40
+      ],
+      [
+       -57,
+       40
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Nodding": {
+     "from": "Base",
+     "trigger": true,
+     "speed": 8
+    }
+   }
+  },
+  "HorseStallGrey": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -57,
+       0
+      ],
+      [
+       56,
+       0
+      ],
+      [
+       56,
+       40
+      ],
+      [
+       -57,
+       40
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Looking": {
+     "from": "Base",
+     "trigger": true,
+     "speed": 7
+    }
+   }
+  },
+  "Inn": {
+   "group": "Buildings",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -67,
+       16
+      ],
+      [
+       67,
+       16
+      ],
+      [
+       67,
+       64
+      ],
+      [
+       -67,
+       64
+      ]
+     ],
+     [
+      [
+       -67,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -16,
+       16
+      ],
+      [
+       -67,
+       16
+      ]
+     ],
+     [
+      [
+       16,
+       0
+      ],
+      [
+       67,
+       0
+      ],
+      [
+       67,
+       16
+      ],
+      [
+       16,
+       16
+      ]
+     ],
+     [
+      [
+       -74,
+       17
+      ],
+      [
+       73,
+       17
+      ],
+      [
+       73,
+       25
+      ],
+      [
+       -74,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "IronBar": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "IronHelmet": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "IronKey": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "IronOre": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "JobBoard": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -39,
+       0
+      ],
+      [
+       38,
+       0
+      ],
+      [
+       38,
+       9
+      ],
+      [
+       -39,
+       9
+      ]
+     ]
+    ]
+   }
+  },
+  "JobNote": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "KeyRack": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "KnightBanner": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "KnightsQuarters": {
+   "group": "Buildings",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -120,
+       16
+      ],
+      [
+       120,
+       16
+      ],
+      [
+       120,
+       72
+      ],
+      [
+       -120,
+       72
+      ]
+     ],
+     [
+      [
+       -120,
+       0
+      ],
+      [
+       -17,
+       0
+      ],
+      [
+       -17,
+       16
+      ],
+      [
+       -120,
+       16
+      ]
+     ],
+     [
+      [
+       17,
+       0
+      ],
+      [
+       120,
+       0
+      ],
+      [
+       120,
+       16
+      ],
+      [
+       17,
+       16
+      ]
+     ],
+     [
+      [
+       -127,
+       17
+      ],
+      [
+       126,
+       17
+      ],
+      [
+       126,
+       25
+      ],
+      [
+       -127,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "Ladder": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -23,
+       0
+      ],
+      [
+       22,
+       0
+      ],
+      [
+       22,
+       6
+      ],
+      [
+       -23,
+       6
+      ]
+     ]
+    ]
+   }
+  },
+  "LanternBadge": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "LanternPost": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -26,
+       0
+      ],
+      [
+       13,
+       0
+      ],
+      [
+       17,
+       2
+      ],
+      [
+       17,
+       6
+      ],
+      [
+       13,
+       8
+      ],
+      [
+       -26,
+       8
+      ],
+      [
+       -30,
+       6
+      ],
+      [
+       -30,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "LeatherArmor": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "LeatherBoots": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "LeatherGloves": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Leaves": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "LedgerPile": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -19,
+       0
+      ],
+      [
+       19,
+       0
+      ],
+      [
+       19,
+       12
+      ],
+      [
+       -19,
+       12
+      ]
+     ]
+    ]
+   }
+  },
+  "Letter": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "LilyFlower": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "LilyPad": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "LongTable": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -38,
+       0
+      ],
+      [
+       38,
+       0
+      ],
+      [
+       38,
+       28
+      ],
+      [
+       -38,
+       28
+      ]
+     ]
+    ]
+   }
+  },
+  "LoosePapers": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "LooseTomb": {
+   "group": "Graves",
+   "states": [
+    "Closed",
+    "Open"
+   ],
+   "solid": {
+    "Closed": [
+     [
+      [
+       -30,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       38
+      ],
+      [
+       -30,
+       38
+      ]
+     ],
+     [
+      [
+       -37,
+       0
+      ],
+      [
+       37,
+       0
+      ],
+      [
+       37,
+       8
+      ],
+      [
+       -37,
+       8
+      ]
+     ]
+    ],
+    "Open": [
+     [
+      [
+       -30,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       38
+      ],
+      [
+       -30,
+       38
+      ]
+     ],
+     [
+      [
+       -61,
+       4
+      ],
+      [
+       -31,
+       4
+      ],
+      [
+       -31,
+       28
+      ],
+      [
+       -61,
+       28
+      ]
+     ],
+     [
+      [
+       34,
+       12
+      ],
+      [
+       61,
+       12
+      ],
+      [
+       61,
+       32
+      ],
+      [
+       34,
+       32
+      ]
+     ],
+     [
+      [
+       -64,
+       0
+      ],
+      [
+       60,
+       0
+      ],
+      [
+       60,
+       8
+      ],
+      [
+       -64,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  "LostShoe": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "MapTable": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -72,
+       0
+      ],
+      [
+       72,
+       0
+      ],
+      [
+       72,
+       48
+      ],
+      [
+       -72,
+       48
+      ]
+     ]
+    ]
+   }
+  },
+  "MilkChurn": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -11,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       15,
+       3
+      ],
+      [
+       15,
+       7
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       -11,
+       10
+      ],
+      [
+       -16,
+       7
+      ],
+      [
+       -16,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  "Mill": {
+   "group": "Buildings",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -94,
+       16
+      ],
+      [
+       68,
+       16
+      ],
+      [
+       68,
+       64
+      ],
+      [
+       -94,
+       64
+      ]
+     ],
+     [
+      [
+       -94,
+       0
+      ],
+      [
+       -29,
+       0
+      ],
+      [
+       -29,
+       16
+      ],
+      [
+       -94,
+       16
+      ]
+     ],
+     [
+      [
+       3,
+       0
+      ],
+      [
+       68,
+       0
+      ],
+      [
+       68,
+       16
+      ],
+      [
+       3,
+       16
+      ]
+     ],
+     [
+      [
+       68,
+       17
+      ],
+      [
+       97,
+       17
+      ],
+      [
+       97,
+       45
+      ],
+      [
+       68,
+       45
+      ]
+     ],
+     [
+      [
+       -100,
+       17
+      ],
+      [
+       103,
+       17
+      ],
+      [
+       103,
+       25
+      ],
+      [
+       -100,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "MillAxle": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -32,
+       0
+      ],
+      [
+       32,
+       0
+      ],
+      [
+       32,
+       32
+      ],
+      [
+       -32,
+       32
+      ]
+     ]
+    ]
+   }
+  },
+  "MillWheel": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -41,
+       0
+      ],
+      [
+       41,
+       0
+      ],
+      [
+       47,
+       3
+      ],
+      [
+       47,
+       9
+      ],
+      [
+       41,
+       12
+      ],
+      [
+       -41,
+       12
+      ],
+      [
+       -47,
+       9
+      ],
+      [
+       -47,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  "MillWheelEdge": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -23,
+       0
+      ],
+      [
+       22,
+       0
+      ],
+      [
+       22,
+       40
+      ],
+      [
+       -23,
+       40
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Turning": {
+     "loop": true,
+     "speed": 8,
+     "frames": 6
+    }
+   }
+  },
+  "Millstone": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -53,
+       0
+      ],
+      [
+       52,
+       0
+      ],
+      [
+       52,
+       34
+      ],
+      [
+       -53,
+       34
+      ]
+     ]
+    ]
+   }
+  },
+  "MonsterClaw": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "MortarBowl": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Mug": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "MushroomRed": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "MushroomsBrown": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "NailBox": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Nails": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "NetRack": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -35,
+       0
+      ],
+      [
+       34,
+       0
+      ],
+      [
+       34,
+       9
+      ],
+      [
+       -35,
+       9
+      ]
+     ]
+    ]
+   }
+  },
+  "Nightstand": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       17,
+       0
+      ],
+      [
+       17,
+       13
+      ],
+      [
+       -18,
+       13
+      ]
+     ]
+    ]
+   }
+  },
+  "OldLantern": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "OldOak": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -43,
+       0
+      ],
+      [
+       38,
+       0
+      ],
+      [
+       46,
+       4
+      ],
+      [
+       46,
+       12
+      ],
+      [
+       38,
+       16
+      ],
+      [
+       -43,
+       16
+      ],
+      [
+       -51,
+       12
+      ],
+      [
+       -51,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  "OldSword": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "OpenLedger": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "PaintedLine": {
+   "group": "Forest",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "PanRack": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "PawPrints": {
+   "group": "Forest",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Pebbles": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Pig": {
+   "group": "Animals",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -29,
+       0
+      ],
+      [
+       26,
+       0
+      ],
+      [
+       26,
+       11
+      ],
+      [
+       -29,
+       11
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Sniffing": {
+     "from": "Base",
+     "trigger": true,
+     "speed": 8
+    }
+   }
+  },
+  "Pine": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -29,
+       0
+      ],
+      [
+       28,
+       0
+      ],
+      [
+       33,
+       3
+      ],
+      [
+       33,
+       7
+      ],
+      [
+       28,
+       10
+      ],
+      [
+       -29,
+       10
+      ],
+      [
+       -34,
+       7
+      ],
+      [
+       -34,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  "PlankStack": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -31,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       15
+      ],
+      [
+       -31,
+       15
+      ]
+     ]
+    ]
+   }
+  },
+  "Plate": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Plough": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       27,
+       0
+      ],
+      [
+       27,
+       10
+      ],
+      [
+       -36,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "PotPlant": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       22,
+       2
+      ],
+      [
+       22,
+       7
+      ],
+      [
+       18,
+       9
+      ],
+      [
+       -18,
+       9
+      ],
+      [
+       -22,
+       7
+      ],
+      [
+       -22,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "PriceSlate": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "PriceTag": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Puddle": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Pumpkin": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "QuenchTub": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -17,
+       0
+      ],
+      [
+       17,
+       0
+      ],
+      [
+       28,
+       5
+      ],
+      [
+       28,
+       17
+      ],
+      [
+       17,
+       22
+      ],
+      [
+       -17,
+       22
+      ],
+      [
+       -28,
+       17
+      ],
+      [
+       -28,
+       5
+      ]
+     ]
+    ]
+   }
+  },
+  "QuillAndInk": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Rat": {
+   "group": "Animals",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Sniffing": {
+     "from": "Base",
+     "trigger": true,
+     "speed": 8
+    }
+   }
+  },
+  "RedPotion": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Reeds": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Rock": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -17,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       23,
+       4
+      ],
+      [
+       23,
+       11
+      ],
+      [
+       16,
+       15
+      ],
+      [
+       -17,
+       15
+      ],
+      [
+       -24,
+       11
+      ],
+      [
+       -24,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  "RockSmall": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "RockingChair": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -20,
+       0
+      ],
+      [
+       19,
+       0
+      ],
+      [
+       19,
+       12
+      ],
+      [
+       -20,
+       12
+      ]
+     ]
+    ]
+   }
+  },
+  "RolledMap": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "RoomDoor": {
+   "group": "Furniture",
+   "states": [
+    "Closed",
+    "Open"
+   ],
+   "solid": {
+    "Closed": [
+     [
+      [
+       -24,
+       0
+      ],
+      [
+       24,
+       0
+      ],
+      [
+       24,
+       9
+      ],
+      [
+       -24,
+       9
+      ]
+     ]
+    ],
+    "Open": [
+     [
+      [
+       -24,
+       0
+      ],
+      [
+       -18,
+       0
+      ],
+      [
+       -18,
+       9
+      ],
+      [
+       -24,
+       9
+      ]
+     ],
+     [
+      [
+       18,
+       0
+      ],
+      [
+       24,
+       0
+      ],
+      [
+       24,
+       9
+      ],
+      [
+       18,
+       9
+      ]
+     ]
+    ]
+   },
+   "front": 10,
+   "animations": {
+    "Opening": {
+     "from": "Closed",
+     "to": "Open",
+     "back": "Closing",
+     "speed": 14
+    }
+   }
+  },
+  "RoomKey": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Roots": {
+   "group": "Forest",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "RopeCoil": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "RowBoat": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -15,
+       0
+      ],
+      [
+       15,
+       0
+      ],
+      [
+       24,
+       30
+      ],
+      [
+       22,
+       64
+      ],
+      [
+       6,
+       94
+      ],
+      [
+       -6,
+       94
+      ],
+      [
+       -22,
+       64
+      ],
+      [
+       -24,
+       30
+      ]
+     ],
+     [
+      [
+       -47,
+       0
+      ],
+      [
+       46,
+       0
+      ],
+      [
+       46,
+       8
+      ],
+      [
+       -47,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  "RubbleHeap": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -19,
+       0
+      ],
+      [
+       19,
+       0
+      ],
+      [
+       29,
+       5
+      ],
+      [
+       29,
+       15
+      ],
+      [
+       19,
+       20
+      ],
+      [
+       -19,
+       20
+      ],
+      [
+       -29,
+       15
+      ],
+      [
+       -29,
+       5
+      ]
+     ]
+    ]
+   }
+  },
+  "RugLong": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "RugRound": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Sack": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -12,
+       0
+      ],
+      [
+       12,
+       0
+      ],
+      [
+       19,
+       4
+      ],
+      [
+       19,
+       10
+      ],
+      [
+       12,
+       14
+      ],
+      [
+       -12,
+       14
+      ],
+      [
+       -19,
+       10
+      ],
+      [
+       -19,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  "SaddleRack": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -35,
+       0
+      ],
+      [
+       34,
+       0
+      ],
+      [
+       34,
+       12
+      ],
+      [
+       -35,
+       12
+      ]
+     ]
+    ]
+   }
+  },
+  "Scarecrow": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -21,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       23,
+       1
+      ],
+      [
+       23,
+       5
+      ],
+      [
+       20,
+       6
+      ],
+      [
+       -21,
+       6
+      ],
+      [
+       -24,
+       5
+      ],
+      [
+       -24,
+       1
+      ]
+     ]
+    ]
+   }
+  },
+  "ScrapHeap": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -20,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       31,
+       5
+      ],
+      [
+       31,
+       17
+      ],
+      [
+       20,
+       22
+      ],
+      [
+       -20,
+       22
+      ],
+      [
+       -31,
+       17
+      ],
+      [
+       -31,
+       5
+      ]
+     ]
+    ]
+   }
+  },
+  "SeedJar": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "ShabbySword": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "ShelfBooks": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -38,
+       0
+      ],
+      [
+       37,
+       0
+      ],
+      [
+       37,
+       10
+      ],
+      [
+       -38,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShelfBottles": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       10
+      ],
+      [
+       -36,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShelfCloth": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       10
+      ],
+      [
+       -36,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShelfEmpty": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -38,
+       0
+      ],
+      [
+       37,
+       0
+      ],
+      [
+       37,
+       10
+      ],
+      [
+       -38,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShelfFood": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       10
+      ],
+      [
+       -36,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShelfGoods": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -37,
+       0
+      ],
+      [
+       36,
+       0
+      ],
+      [
+       36,
+       10
+      ],
+      [
+       -37,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShelfJars": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       10
+      ],
+      [
+       -36,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShelfLanterns": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       10
+      ],
+      [
+       -36,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShelfLedgers": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       10
+      ],
+      [
+       -36,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShelfPotions": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -35,
+       0
+      ],
+      [
+       34,
+       0
+      ],
+      [
+       34,
+       10
+      ],
+      [
+       -35,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShelfTools": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       10
+      ],
+      [
+       -36,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "ShovelHooks": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Signpost": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -21,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       21,
+       2
+      ],
+      [
+       21,
+       5
+      ],
+      [
+       18,
+       7
+      ],
+      [
+       -21,
+       7
+      ],
+      [
+       -24,
+       5
+      ],
+      [
+       -24,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "Skorb": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "SleepBubble": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "SmallCoin": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Spinning": {
+     "loop": true,
+     "speed": 12,
+     "frames": 8
+    }
+   }
+  },
+  "SmallFlasks": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "SmallNote": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "SmithHammer": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Sparkle": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Twinkle": {
+     "once": true,
+     "speed": 12
+    }
+   }
+  },
+  "SpinningWheel": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -23,
+       0
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       21,
+       11
+      ],
+      [
+       -23,
+       11
+      ]
+     ]
+    ]
+   }
+  },
+  "Stables": {
+   "group": "Buildings",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -115,
+       16
+      ],
+      [
+       115,
+       16
+      ],
+      [
+       115,
+       64
+      ],
+      [
+       -115,
+       64
+      ]
+     ],
+     [
+      [
+       -115,
+       0
+      ],
+      [
+       -17,
+       0
+      ],
+      [
+       -17,
+       16
+      ],
+      [
+       -115,
+       16
+      ]
+     ],
+     [
+      [
+       17,
+       0
+      ],
+      [
+       115,
+       0
+      ],
+      [
+       115,
+       16
+      ],
+      [
+       17,
+       16
+      ]
+     ],
+     [
+      [
+       -125,
+       17
+      ],
+      [
+       124,
+       17
+      ],
+      [
+       124,
+       25
+      ],
+      [
+       -125,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "StairsDown": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -38,
+       0
+      ],
+      [
+       -28,
+       0
+      ],
+      [
+       -28,
+       44
+      ],
+      [
+       -38,
+       44
+      ]
+     ],
+     [
+      [
+       28,
+       0
+      ],
+      [
+       38,
+       0
+      ],
+      [
+       38,
+       44
+      ],
+      [
+       28,
+       44
+      ]
+     ],
+     [
+      [
+       -28,
+       22
+      ],
+      [
+       28,
+       22
+      ],
+      [
+       28,
+       44
+      ],
+      [
+       -28,
+       44
+      ]
+     ]
+    ]
+   },
+   "front": 23
+  },
+  "StairsUp": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -33,
+       0
+      ],
+      [
+       -26,
+       0
+      ],
+      [
+       -26,
+       50
+      ],
+      [
+       -33,
+       50
+      ]
+     ],
+     [
+      [
+       26,
+       0
+      ],
+      [
+       33,
+       0
+      ],
+      [
+       33,
+       50
+      ],
+      [
+       26,
+       50
+      ]
+     ],
+     [
+      [
+       -26,
+       20
+      ],
+      [
+       26,
+       20
+      ],
+      [
+       26,
+       50
+      ],
+      [
+       -26,
+       50
+      ]
+     ]
+    ]
+   },
+   "front": 21
+  },
+  "SteppingStone": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "StewBowl": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "StoneBridge": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -111,
+       0
+      ],
+      [
+       -84,
+       0
+      ],
+      [
+       -84,
+       245
+      ],
+      [
+       -111,
+       245
+      ]
+     ],
+     [
+      [
+       84,
+       0
+      ],
+      [
+       111,
+       0
+      ],
+      [
+       111,
+       245
+      ],
+      [
+       84,
+       245
+      ]
+     ]
+    ]
+   },
+   "flat": true
+  },
+  "Stool": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -13,
+       0
+      ],
+      [
+       12,
+       0
+      ],
+      [
+       17,
+       3
+      ],
+      [
+       17,
+       7
+      ],
+      [
+       12,
+       10
+      ],
+      [
+       -13,
+       10
+      ],
+      [
+       -18,
+       7
+      ],
+      [
+       -18,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  "Stove": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -21,
+       0
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       21,
+       14
+      ],
+      [
+       -21,
+       14
+      ]
+     ]
+    ]
+   }
+  },
+  "StrawScatter": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Stump": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       25,
+       4
+      ],
+      [
+       25,
+       11
+      ],
+      [
+       18,
+       15
+      ],
+      [
+       -18,
+       15
+      ],
+      [
+       -25,
+       11
+      ],
+      [
+       -25,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  "SwordArc": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Swing": {
+     "once": true,
+     "speed": 20
+    }
+   }
+  },
+  "SwordRack": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       10
+      ],
+      [
+       -36,
+       10
+      ]
+     ]
+    ]
+   }
+  },
+  "SwordSnap": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Snap": {
+     "once": true,
+     "speed": 16
+    }
+   }
+  },
+  "SwordWall": {
+   "group": "Furniture",
+   "states": [
+    "Base",
+    "OneMissing"
+   ],
+   "solid": {}
+  },
+  "TableRound": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -11,
+       2
+      ],
+      [
+       11,
+       2
+      ],
+      [
+       23,
+       10
+      ],
+      [
+       23,
+       18
+      ],
+      [
+       11,
+       26
+      ],
+      [
+       -11,
+       26
+      ],
+      [
+       -23,
+       18
+      ],
+      [
+       -23,
+       10
+      ]
+     ],
+     [
+      [
+       -26,
+       0
+      ],
+      [
+       25,
+       0
+      ],
+      [
+       25,
+       8
+      ],
+      [
+       -26,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  "TableSquare": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -28,
+       0
+      ],
+      [
+       27,
+       0
+      ],
+      [
+       27,
+       22
+      ],
+      [
+       -28,
+       22
+      ]
+     ]
+    ]
+   }
+  },
+  "TalkBubble": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Tomb": {
+   "group": "Graves",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -37,
+       0
+      ],
+      [
+       37,
+       0
+      ],
+      [
+       37,
+       38
+      ],
+      [
+       -37,
+       38
+      ]
+     ]
+    ]
+   }
+  },
+  "Tongs": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "TowerBell": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -39,
+       0
+      ],
+      [
+       38,
+       0
+      ],
+      [
+       38,
+       12
+      ],
+      [
+       -39,
+       12
+      ]
+     ]
+    ]
+   }
+  },
+  "TownGate": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -74,
+       0
+      ],
+      [
+       -45,
+       0
+      ],
+      [
+       -45,
+       18
+      ],
+      [
+       -74,
+       18
+      ]
+     ],
+     [
+      [
+       46,
+       0
+      ],
+      [
+       75,
+       0
+      ],
+      [
+       75,
+       18
+      ],
+      [
+       46,
+       18
+      ]
+     ],
+     [
+      [
+       -45,
+       6
+      ],
+      [
+       -31,
+       6
+      ],
+      [
+       -31,
+       44
+      ],
+      [
+       -45,
+       44
+      ]
+     ],
+     [
+      [
+       32,
+       6
+      ],
+      [
+       46,
+       6
+      ],
+      [
+       46,
+       44
+      ],
+      [
+       32,
+       44
+      ]
+     ],
+     [
+      [
+       -83,
+       0
+      ],
+      [
+       -24,
+       0
+      ],
+      [
+       -24,
+       8
+      ],
+      [
+       -83,
+       8
+      ]
+     ],
+     [
+      [
+       25,
+       0
+      ],
+      [
+       82,
+       0
+      ],
+      [
+       82,
+       8
+      ],
+      [
+       25,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  "ToyBox": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -24,
+       0
+      ],
+      [
+       23,
+       0
+      ],
+      [
+       23,
+       15
+      ],
+      [
+       -24,
+       15
+      ]
+     ]
+    ]
+   }
+  },
+  "ToyHorse": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "TrainingDummy": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -12,
+       0
+      ],
+      [
+       11,
+       0
+      ],
+      [
+       14,
+       2
+      ],
+      [
+       14,
+       5
+      ],
+      [
+       11,
+       7
+      ],
+      [
+       -12,
+       7
+      ],
+      [
+       -15,
+       5
+      ],
+      [
+       -15,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  "Turnips": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "Twigs": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true
+  },
+  "WallCandle": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "WallMap": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "WallShield": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "WallTorch": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Burning": {
+     "loop": true,
+     "speed": 10,
+     "frames": 8
+    }
+   }
+  },
+  "Wardrobe": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -31,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       14
+      ],
+      [
+       -31,
+       14
+      ]
+     ]
+    ]
+   }
+  },
+  "WashingLine": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -60,
+       0
+      ],
+      [
+       59,
+       0
+      ],
+      [
+       59,
+       8
+      ],
+      [
+       -60,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  "Watchtower": {
+   "group": "Buildings",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -38,
+       16
+      ],
+      [
+       38,
+       16
+      ],
+      [
+       38,
+       32
+      ],
+      [
+       -38,
+       32
+      ]
+     ],
+     [
+      [
+       -38,
+       0
+      ],
+      [
+       -13,
+       0
+      ],
+      [
+       -13,
+       16
+      ],
+      [
+       -38,
+       16
+      ]
+     ],
+     [
+      [
+       13,
+       0
+      ],
+      [
+       38,
+       0
+      ],
+      [
+       38,
+       16
+      ],
+      [
+       13,
+       16
+      ]
+     ],
+     [
+      [
+       -45,
+       17
+      ],
+      [
+       45,
+       17
+      ],
+      [
+       45,
+       25
+      ],
+      [
+       -45,
+       25
+      ]
+     ]
+    ]
+   },
+   "front": 17
+  },
+  "WaterDrip": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "animations": {
+    "Falling": {
+     "once": true,
+     "speed": 12
+    }
+   }
+  },
+  "WaterRipple": {
+   "group": "Effects",
+   "states": [
+    "Base"
+   ],
+   "solid": {},
+   "flat": true,
+   "animations": {
+    "Spread": {
+     "once": true,
+     "speed": 10
+    }
+   }
+  },
+  "WaterTrough": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -38,
+       0
+      ],
+      [
+       37,
+       0
+      ],
+      [
+       37,
+       16
+      ],
+      [
+       -38,
+       16
+      ]
+     ]
+    ]
+   }
+  },
+  "WeaponRack": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -37,
+       0
+      ],
+      [
+       36,
+       0
+      ],
+      [
+       36,
+       11
+      ],
+      [
+       -37,
+       11
+      ]
+     ]
+    ]
+   }
+  },
+  "Well": {
+   "group": "Town",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -20,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       30,
+       5
+      ],
+      [
+       30,
+       23
+      ],
+      [
+       16,
+       28
+      ],
+      [
+       -20,
+       28
+      ],
+      [
+       -34,
+       23
+      ],
+      [
+       -34,
+       5
+      ]
+     ]
+    ]
+   },
+   "animations": {
+    "Drawing": {
+     "from": "Base",
+     "trigger": true,
+     "speed": 7
+    }
+   }
+  },
+  "Wheelbarrow": {
+   "group": "Farm",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -21,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       20,
+       16
+      ],
+      [
+       -21,
+       16
+      ]
+     ]
+    ]
+   }
+  },
+  "WindowBarred": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "WindowBoarded": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "WindowDay": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "WineBottle": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "WineRack": {
+   "group": "Furniture",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -28,
+       0
+      ],
+      [
+       27,
+       0
+      ],
+      [
+       27,
+       11
+      ],
+      [
+       -28,
+       11
+      ]
+     ]
+    ]
+   }
+  },
+  "WolfDen": {
+   "group": "Forest",
+   "states": [
+    "Whole",
+    "Hurt",
+    "Broken"
+   ],
+   "solid": {
+    "Whole": [
+     [
+      [
+       -46,
+       0
+      ],
+      [
+       57,
+       0
+      ],
+      [
+       57,
+       36
+      ],
+      [
+       -46,
+       36
+      ]
+     ],
+     [
+      [
+       -65,
+       0
+      ],
+      [
+       64,
+       0
+      ],
+      [
+       64,
+       8
+      ],
+      [
+       -65,
+       8
+      ]
+     ]
+    ],
+    "Hurt": [
+     [
+      [
+       -46,
+       0
+      ],
+      [
+       48,
+       0
+      ],
+      [
+       48,
+       36
+      ],
+      [
+       -46,
+       36
+      ]
+     ],
+     [
+      [
+       -63,
+       0
+      ],
+      [
+       62,
+       0
+      ],
+      [
+       62,
+       8
+      ],
+      [
+       -63,
+       8
+      ]
+     ]
+    ],
+    "Broken": [
+     [
+      [
+       -34,
+       0
+      ],
+      [
+       32,
+       0
+      ],
+      [
+       32,
+       36
+      ],
+      [
+       -34,
+       36
+      ]
+     ],
+     [
+      [
+       -64,
+       0
+      ],
+      [
+       63,
+       0
+      ],
+      [
+       63,
+       8
+      ],
+      [
+       -64,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  "WolfFang": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "WolfPelt": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "WoodPile": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -34,
+       0
+      ],
+      [
+       33,
+       0
+      ],
+      [
+       33,
+       16
+      ],
+      [
+       -34,
+       16
+      ]
+     ]
+    ]
+   }
+  },
+  "WoodenShield": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "Workbench": {
+   "group": "Workshop",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -36,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35,
+       22
+      ],
+      [
+       -36,
+       22
+      ]
+     ]
+    ]
+   }
+  },
+  "WrensLantern": {
+   "group": "Items",
+   "states": [
+    "Base"
+   ],
+   "solid": {}
+  },
+  "YoungPine": {
+   "group": "Nature",
+   "states": [
+    "Base"
+   ],
+   "solid": {
+    "Base": [
+     [
+      [
+       -5,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       5,
+       5
+      ],
+      [
+       3,
+       7
+      ],
+      [
+       -5,
+       7
+      ],
+      [
+       -7,
+       5
+      ],
+      [
+       -7,
+       2
+      ]
+     ],
+     [
+      [
+       -28,
+       0
+      ],
+      [
+       26,
+       0
+      ],
+      [
+       26,
+       8
+      ],
+      [
+       -28,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  "WheelWater": {
+   "group": "Town",
+   "ground": {
+    "set": "River",
+    "height": 16,
+    "shape": "waves",
+    "area": [
+     1055,
+     1819,
+     34,
+     20
+    ]
+   },
+   "solid": {}
+  },
+  "Arrow": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/Arrow.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "Banner": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/Banner.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "Button": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/Button.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "ButtonChosen": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/ButtonChosen.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "ButtonPressed": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/ButtonPressed.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "CoinPlate": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/CoinPlate.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "ItemSlot": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/ItemSlot.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "ItemSlotChosen": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/ItemSlotChosen.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "NamePlate": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/NamePlate.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "PortraitFrame": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/PortraitFrame.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "TalkBox": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/TalkBox.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "Window": {
+   "group": "Screen/UiKit",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/UiKit/Window.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "BettaPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Betta.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "BramPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Bram.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "ChipPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Chip.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "ChopPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Chop.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "ClydePortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Clyde.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "DowellPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Dowell.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "FennelPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Fennel.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "GarrickPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Garrick.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "HarrowPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Harrow.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "IsoldePortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Isolde.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "MarlowPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Marlow.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "MortPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Mort.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "NanHildaPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/NanHilda.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "NettiePortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Nettie.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "PipPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Pip.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "TobinPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Tobin.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "WildaPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Wilda.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "WrenPortrait": {
+   "group": "Screen/Portraits",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/Portraits/Wren.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "JobCard": {
+   "group": "Screen",
+   "states": [
+    "Plain",
+    "Chosen",
+    "Locked"
+   ],
+   "files": {
+    "Plain": "Screen/JobCard/Whole.png",
+    "Chosen": "Screen/JobCard/WholeChosen.png",
+    "Locked": "Screen/JobCard/WholeLocked.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "JobBoardScreen": {
+   "group": "Screen",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/JobBoardScreen/Board.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  },
+  "GameTitle": {
+   "group": "Screen",
+   "states": [
+    "Base"
+   ],
+   "files": {
+    "Base": "Screen/GameTitle/Title.png"
+   },
+   "pivot": "middle",
+   "solid": {}
+  }
+ },
+ "fences": {
+  "Counter": {
+   "feet": [
+    16,
+    20
+   ],
+   "solid": {
+    "East": [
+     [
+      [
+       -18,
+       1
+      ],
+      [
+       12,
+       1
+      ],
+      [
+       12,
+       20
+      ],
+      [
+       -18,
+       20
+      ]
+     ]
+    ],
+    "EastSouth": [
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       12,
+       0
+      ],
+      [
+       12,
+       19
+      ],
+      [
+       -18,
+       19
+      ]
+     ]
+    ],
+    "EastSouthWest": [
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       19
+      ],
+      [
+       -16,
+       19
+      ]
+     ]
+    ],
+    "EastWest": [
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       19
+      ],
+      [
+       -16,
+       19
+      ]
+     ]
+    ],
+    "North": [
+     [
+      [
+       -13,
+       1
+      ],
+      [
+       13,
+       1
+      ],
+      [
+       13,
+       42
+      ],
+      [
+       -13,
+       42
+      ]
+     ]
+    ],
+    "NorthEast": [
+     [
+      [
+       -18,
+       1
+      ],
+      [
+       12,
+       1
+      ],
+      [
+       12,
+       20
+      ],
+      [
+       -18,
+       20
+      ]
+     ],
+     [
+      [
+       -18,
+       1
+      ],
+      [
+       8,
+       1
+      ],
+      [
+       8,
+       42
+      ],
+      [
+       -18,
+       42
+      ]
+     ]
+    ],
+    "NorthEastSouth": [
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       12,
+       0
+      ],
+      [
+       12,
+       19
+      ],
+      [
+       -18,
+       19
+      ]
+     ],
+     [
+      [
+       -18,
+       0
+      ],
+      [
+       8,
+       0
+      ],
+      [
+       8,
+       41
+      ],
+      [
+       -18,
+       41
+      ]
+     ]
+    ],
+    "NorthEastSouthWest": [
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       19
+      ],
+      [
+       -16,
+       19
+      ]
+     ],
+     [
+      [
+       -13,
+       0
+      ],
+      [
+       13,
+       0
+      ],
+      [
+       13,
+       41
+      ],
+      [
+       -13,
+       41
+      ]
+     ]
+    ],
+    "NorthEastWest": [
+     [
+      [
+       -16,
+       1
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       20
+      ],
+      [
+       -16,
+       20
+      ]
+     ],
+     [
+      [
+       -13,
+       1
+      ],
+      [
+       13,
+       1
+      ],
+      [
+       13,
+       42
+      ],
+      [
+       -13,
+       42
+      ]
+     ]
+    ],
+    "NorthSouth": [
+     [
+      [
+       -12,
+       0
+      ],
+      [
+       12,
+       0
+      ],
+      [
+       12,
+       32
+      ],
+      [
+       -12,
+       32
+      ]
+     ]
+    ],
+    "NorthSouthWest": [
+     [
+      [
+       -12,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       18,
+       19
+      ],
+      [
+       -12,
+       19
+      ]
+     ],
+     [
+      [
+       -8,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       18,
+       41
+      ],
+      [
+       -8,
+       41
+      ]
+     ]
+    ],
+    "NorthWest": [
+     [
+      [
+       -12,
+       1
+      ],
+      [
+       18,
+       1
+      ],
+      [
+       18,
+       20
+      ],
+      [
+       -12,
+       20
+      ]
+     ],
+     [
+      [
+       -8,
+       1
+      ],
+      [
+       18,
+       1
+      ],
+      [
+       18,
+       42
+      ],
+      [
+       -8,
+       42
+      ]
+     ]
+    ],
+    "Post": [
+     [
+      [
+       -13,
+       1
+      ],
+      [
+       13,
+       1
+      ],
+      [
+       13,
+       20
+      ],
+      [
+       -13,
+       20
+      ]
+     ]
+    ],
+    "South": [
+     [
+      [
+       -13,
+       0
+      ],
+      [
+       13,
+       0
+      ],
+      [
+       13,
+       19
+      ],
+      [
+       -13,
+       19
+      ]
+     ]
+    ],
+    "SouthWest": [
+     [
+      [
+       -12,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       18,
+       19
+      ],
+      [
+       -12,
+       19
+      ]
+     ]
+    ],
+    "West": [
+     [
+      [
+       -12,
+       1
+      ],
+      [
+       18,
+       1
+      ],
+      [
+       18,
+       20
+      ],
+      [
+       -12,
+       20
+      ]
+     ]
+    ]
+   }
+  },
+  "StoneFence": {
+   "feet": [
+    16,
+    20
+   ],
+   "solid": {
+    "East": [
+     [
+      [
+       -16,
+       1
+      ],
+      [
+       10,
+       1
+      ],
+      [
+       10,
+       12
+      ],
+      [
+       -16,
+       12
+      ]
+     ]
+    ],
+    "EastSouth": [
+     [
+      [
+       -16,
+       1
+      ],
+      [
+       10,
+       1
+      ],
+      [
+       10,
+       12
+      ],
+      [
+       -16,
+       12
+      ]
+     ]
+    ],
+    "EastSouthWest": [
+     [
+      [
+       -16,
+       1
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       12
+      ],
+      [
+       -16,
+       12
+      ]
+     ]
+    ],
+    "EastWest": [
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       11
+      ],
+      [
+       -16,
+       11
+      ]
+     ]
+    ],
+    "North": [
+     [
+      [
+       -11,
+       1
+      ],
+      [
+       11,
+       1
+      ],
+      [
+       11,
+       37
+      ],
+      [
+       -11,
+       37
+      ]
+     ]
+    ],
+    "NorthEast": [
+     [
+      [
+       -16,
+       1
+      ],
+      [
+       10,
+       1
+      ],
+      [
+       10,
+       12
+      ],
+      [
+       -16,
+       12
+      ]
+     ],
+     [
+      [
+       -16,
+       1
+      ],
+      [
+       6,
+       1
+      ],
+      [
+       6,
+       37
+      ],
+      [
+       -16,
+       37
+      ]
+     ]
+    ],
+    "NorthEastSouth": [
+     [
+      [
+       -16,
+       1
+      ],
+      [
+       10,
+       1
+      ],
+      [
+       10,
+       12
+      ],
+      [
+       -16,
+       12
+      ]
+     ],
+     [
+      [
+       -16,
+       1
+      ],
+      [
+       6,
+       1
+      ],
+      [
+       6,
+       37
+      ],
+      [
+       -16,
+       37
+      ]
+     ]
+    ],
+    "NorthEastSouthWest": [
+     [
+      [
+       -16,
+       1
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       12
+      ],
+      [
+       -16,
+       12
+      ]
+     ],
+     [
+      [
+       -11,
+       1
+      ],
+      [
+       11,
+       1
+      ],
+      [
+       11,
+       37
+      ],
+      [
+       -11,
+       37
+      ]
+     ]
+    ],
+    "NorthEastWest": [
+     [
+      [
+       -16,
+       1
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       12
+      ],
+      [
+       -16,
+       12
+      ]
+     ],
+     [
+      [
+       -11,
+       1
+      ],
+      [
+       11,
+       1
+      ],
+      [
+       11,
+       37
+      ],
+      [
+       -11,
+       37
+      ]
+     ]
+    ],
+    "NorthSouth": [
+     [
+      [
+       -10,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       10,
+       32
+      ],
+      [
+       -10,
+       32
+      ]
+     ]
+    ],
+    "NorthSouthWest": [
+     [
+      [
+       -10,
+       1
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       12
+      ],
+      [
+       -10,
+       12
+      ]
+     ],
+     [
+      [
+       -6,
+       1
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       37
+      ],
+      [
+       -6,
+       37
+      ]
+     ]
+    ],
+    "NorthWest": [
+     [
+      [
+       -10,
+       1
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       12
+      ],
+      [
+       -10,
+       12
+      ]
+     ],
+     [
+      [
+       -6,
+       1
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       37
+      ],
+      [
+       -6,
+       37
+      ]
+     ]
+    ],
+    "Post": [
+     [
+      [
+       -11,
+       1
+      ],
+      [
+       11,
+       1
+      ],
+      [
+       11,
+       12
+      ],
+      [
+       -11,
+       12
+      ]
+     ]
+    ],
+    "South": [
+     [
+      [
+       -11,
+       1
+      ],
+      [
+       11,
+       1
+      ],
+      [
+       11,
+       12
+      ],
+      [
+       -11,
+       12
+      ]
+     ]
+    ],
+    "SouthWest": [
+     [
+      [
+       -10,
+       1
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       12
+      ],
+      [
+       -10,
+       12
+      ]
+     ]
+    ],
+    "West": [
+     [
+      [
+       -10,
+       1
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       16,
+       12
+      ],
+      [
+       -10,
+       12
+      ]
+     ]
+    ]
+   }
+  },
+  "WoodFence": {
+   "feet": [
+    16,
+    20
+   ],
+   "solid": {
+    "East": [
+     [
+      [
+       -16,
+       4
+      ],
+      [
+       10,
+       4
+      ],
+      [
+       10,
+       13
+      ],
+      [
+       -16,
+       13
+      ]
+     ]
+    ],
+    "EastSouth": [
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       10,
+       8
+      ],
+      [
+       -16,
+       8
+      ]
+     ]
+    ],
+    "EastSouthWest": [
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       8
+      ],
+      [
+       -16,
+       8
+      ]
+     ]
+    ],
+    "EastWest": [
+     [
+      [
+       -16,
+       4
+      ],
+      [
+       16,
+       4
+      ],
+      [
+       16,
+       13
+      ],
+      [
+       -16,
+       13
+      ]
+     ]
+    ],
+    "North": [
+     [
+      [
+       -10,
+       4
+      ],
+      [
+       10,
+       4
+      ],
+      [
+       10,
+       38
+      ],
+      [
+       -10,
+       38
+      ]
+     ]
+    ],
+    "NorthEast": [
+     [
+      [
+       -16,
+       4
+      ],
+      [
+       10,
+       4
+      ],
+      [
+       10,
+       13
+      ],
+      [
+       -16,
+       13
+      ]
+     ],
+     [
+      [
+       -16,
+       4
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       4,
+       38
+      ],
+      [
+       -16,
+       38
+      ]
+     ]
+    ],
+    "NorthEastSouth": [
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       10,
+       8
+      ],
+      [
+       -16,
+       8
+      ]
+     ],
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       33
+      ],
+      [
+       -16,
+       33
+      ]
+     ]
+    ],
+    "NorthEastSouthWest": [
+     [
+      [
+       -16,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       8
+      ],
+      [
+       -16,
+       8
+      ]
+     ],
+     [
+      [
+       -10,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       10,
+       33
+      ],
+      [
+       -10,
+       33
+      ]
+     ]
+    ],
+    "NorthEastWest": [
+     [
+      [
+       -16,
+       4
+      ],
+      [
+       16,
+       4
+      ],
+      [
+       16,
+       13
+      ],
+      [
+       -16,
+       13
+      ]
+     ],
+     [
+      [
+       -10,
+       4
+      ],
+      [
+       10,
+       4
+      ],
+      [
+       10,
+       38
+      ],
+      [
+       -10,
+       38
+      ]
+     ]
+    ],
+    "NorthSouth": [
+     [
+      [
+       -10,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       10,
+       33
+      ],
+      [
+       -10,
+       33
+      ]
+     ]
+    ],
+    "NorthSouthWest": [
+     [
+      [
+       -10,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       8
+      ],
+      [
+       -10,
+       8
+      ]
+     ],
+     [
+      [
+       -4,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       33
+      ],
+      [
+       -4,
+       33
+      ]
+     ]
+    ],
+    "NorthWest": [
+     [
+      [
+       -10,
+       4
+      ],
+      [
+       16,
+       4
+      ],
+      [
+       16,
+       13
+      ],
+      [
+       -10,
+       13
+      ]
+     ],
+     [
+      [
+       -4,
+       4
+      ],
+      [
+       16,
+       4
+      ],
+      [
+       16,
+       38
+      ],
+      [
+       -4,
+       38
+      ]
+     ]
+    ],
+    "Post": [
+     [
+      [
+       -10,
+       4
+      ],
+      [
+       10,
+       4
+      ],
+      [
+       10,
+       13
+      ],
+      [
+       -10,
+       13
+      ]
+     ]
+    ],
+    "South": [
+     [
+      [
+       -10,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       10,
+       8
+      ],
+      [
+       -10,
+       8
+      ]
+     ]
+    ],
+    "SouthWest": [
+     [
+      [
+       -10,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       16,
+       8
+      ],
+      [
+       -10,
+       8
+      ]
+     ]
+    ],
+    "West": [
+     [
+      [
+       -10,
+       4
+      ],
+      [
+       16,
+       4
+      ],
+      [
+       16,
+       13
+      ],
+      [
+       -10,
+       13
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "fonts": {
+  "Title": "Screen/TitleFont/TitleFont.ttf",
+  "Text": "Screen/TextFont/TextFont.ttf"
+ },
+ "people": {
+  "Betta": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "GiveKey": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "PourMug": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    },
+    "Wipe": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": true,
+     "ways": [
+      "south"
+     ]
+    }
+   }
+  },
+  "Bram": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "SwordOutStill": {
+     "raw": "SwordOut/Still",
+     "still": true,
+     "pivot": [
+      32.0,
+      8.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "SwordOutAttack": {
+     "pivot": [
+      52.0,
+      14.0
+     ],
+     "speed": 16,
+     "loop": false,
+     "raw": "SwordOut/Attack"
+    },
+    "SwordOutIdle": {
+     "pivot": [
+      44.0,
+      20.0
+     ],
+     "speed": 6,
+     "loop": true,
+     "raw": "SwordOut/Idle"
+    },
+    "SwordOutWalk": {
+     "pivot": [
+      44.0,
+      20.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "raw": "SwordOut/Walk",
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Chip": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Hammer": {
+     "pivot": [
+      44.0,
+      42.0
+     ],
+     "speed": 10,
+     "loop": true,
+     "ways": [
+      "south"
+     ]
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Chop": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "BlowDust": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "Hammer": {
+     "pivot": [
+      44.0,
+      52.0
+     ],
+     "speed": 10,
+     "loop": true,
+     "ways": [
+      "south"
+     ]
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "TakeDown": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "north"
+     ]
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Clyde": {
+   "group": "People",
+   "animations": {
+    "NoSwordStill": {
+     "raw": "NoSword/Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "SwordOutStill": {
+     "raw": "SwordOut/Still",
+     "still": true,
+     "pivot": [
+      32.0,
+      8.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Climb": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": true,
+     "ways": [
+      "north"
+     ]
+    },
+    "DrawSword": {
+     "pivot": [
+      44.0,
+      10.0
+     ],
+     "speed": 14,
+     "loop": false,
+     "ways": [
+      "north"
+     ]
+    },
+    "FallOnBed": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "north"
+     ]
+    },
+    "HoldUp": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "LookAtHilt": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "NoSwordIdle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true,
+     "raw": "NoSword/Idle"
+    },
+    "NoSwordWalk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 20,
+     "loop": true,
+     "raw": "NoSword/Walk",
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    },
+    "PatHip": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "SwordOutAttack": {
+     "pivot": [
+      46.0,
+      14.0
+     ],
+     "speed": 16,
+     "loop": false,
+     "raw": "SwordOut/Attack"
+    },
+    "SwordOutDie": {
+     "pivot": [
+      42.0,
+      18.0
+     ],
+     "speed": 12,
+     "loop": false,
+     "raw": "SwordOut/Die"
+    },
+    "SwordOutDodgeRoll": {
+     "pivot": [
+      44.0,
+      10.0
+     ],
+     "speed": 18,
+     "loop": false,
+     "raw": "SwordOut/DodgeRoll"
+    },
+    "SwordOutHurt": {
+     "pivot": [
+      42.0,
+      18.0
+     ],
+     "speed": 16,
+     "loop": false,
+     "raw": "SwordOut/Hurt"
+    },
+    "SwordOutIdle": {
+     "pivot": [
+      42.0,
+      18.0
+     ],
+     "speed": 6,
+     "loop": true,
+     "raw": "SwordOut/Idle"
+    },
+    "SwordOutWalk": {
+     "pivot": [
+      42.0,
+      18.0
+     ],
+     "speed": 20,
+     "loop": true,
+     "raw": "SwordOut/Walk",
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    },
+    "TakeNote": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "north"
+     ]
+    },
+    "Use": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": false
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 20,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Dowell": {
+   "group": "People",
+   "animations": {
+    "EmptyHandsStill": {
+     "raw": "EmptyHands/Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "EmptyHandsHammerBoard": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": true,
+     "raw": "EmptyHands/HammerBoard",
+     "ways": [
+      "north"
+     ]
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Fennel": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "Stir": {
+     "pivot": [
+      46.0,
+      42.0
+     ],
+     "speed": 10,
+     "loop": true,
+     "ways": [
+      "south"
+     ]
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Garrick": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "SwordOutStill": {
+     "raw": "SwordOut/Still",
+     "still": true,
+     "pivot": [
+      32.0,
+      8.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Guard": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "SwordOutAttack": {
+     "pivot": [
+      54.0,
+      14.0
+     ],
+     "speed": 16,
+     "loop": false,
+     "raw": "SwordOut/Attack"
+    },
+    "SwordOutIdle": {
+     "pivot": [
+      46.0,
+      22.0
+     ],
+     "speed": 6,
+     "loop": true,
+     "raw": "SwordOut/Idle"
+    },
+    "SwordOutWalk": {
+     "pivot": [
+      46.0,
+      22.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "raw": "SwordOut/Walk",
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    },
+    "TossCoin": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Harrow": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Hoe": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": true,
+     "ways": [
+      "south"
+     ]
+    },
+    "Idle": {
+     "pivot": [
+      32.0,
+      8.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "Walk": {
+     "pivot": [
+      32.0,
+      8.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Isolde": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "PointAtMap": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "north"
+     ]
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Marlow": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Mort": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Bow": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "NanHilda": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      1.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      28.0,
+      5.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "ShakeStick": {
+     "pivot": [
+      34.0,
+      11.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "Walk": {
+     "pivot": [
+      28.0,
+      5.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Nettie": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Count": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Pip": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      32.0,
+      8.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "PlayFight": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 10,
+     "loop": false,
+     "ways": [
+      "south"
+     ]
+    },
+    "Walk": {
+     "pivot": [
+      32.0,
+      8.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "TaintedBear": {
+   "group": "Monsters",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      80.0,
+      23.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Attack": {
+     "pivot": [
+      80.0,
+      23.0
+     ],
+     "speed": 16,
+     "loop": false,
+     "ways": [
+      "south",
+      "west"
+     ]
+    }
+   }
+  },
+  "Tobin": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "SwordOutStill": {
+     "raw": "SwordOut/Still",
+     "still": true,
+     "pivot": [
+      32.0,
+      8.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "SwordOutAttack": {
+     "pivot": [
+      48.0,
+      14.0
+     ],
+     "speed": 16,
+     "loop": false,
+     "raw": "SwordOut/Attack"
+    },
+    "SwordOutIdle": {
+     "pivot": [
+      46.0,
+      22.0
+     ],
+     "speed": 6,
+     "loop": true,
+     "raw": "SwordOut/Idle"
+    },
+    "SwordOutWalk": {
+     "pivot": [
+      46.0,
+      22.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "raw": "SwordOut/Walk",
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "WeakWolf": {
+   "group": "Monsters",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      32.0,
+      11.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Die": {
+     "pivot": [
+      34.0,
+      13.0
+     ],
+     "speed": 12,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      13.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "Leap": {
+     "pivot": [
+      32.0,
+      27.0
+     ],
+     "speed": 14,
+     "loop": false
+    },
+    "Run": {
+     "pivot": [
+      34.0,
+      13.0
+     ],
+     "speed": 14,
+     "loop": true
+    }
+   }
+  },
+  "Wilda": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "SwordOutStill": {
+     "raw": "SwordOut/Still",
+     "still": true,
+     "pivot": [
+      32.0,
+      8.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "SwordOutAttack": {
+     "pivot": [
+      52.0,
+      16.0
+     ],
+     "speed": 16,
+     "loop": false,
+     "raw": "SwordOut/Attack"
+    },
+    "SwordOutIdle": {
+     "pivot": [
+      42.0,
+      18.0
+     ],
+     "speed": 6,
+     "loop": true,
+     "raw": "SwordOut/Idle"
+    },
+    "SwordOutWalk": {
+     "pivot": [
+      42.0,
+      18.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "raw": "SwordOut/Walk",
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  },
+  "Wolf": {
+   "group": "Monsters",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      32.0,
+      11.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Die": {
+     "pivot": [
+      34.0,
+      13.0
+     ],
+     "speed": 12,
+     "loop": false
+    },
+    "Hurt": {
+     "pivot": [
+      34.0,
+      13.0
+     ],
+     "speed": 16,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      13.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "Leap": {
+     "pivot": [
+      32.0,
+      17.0
+     ],
+     "speed": 14,
+     "loop": false
+    },
+    "Run": {
+     "pivot": [
+      34.0,
+      13.0
+     ],
+     "speed": 14,
+     "loop": true
+    }
+   }
+  },
+  "Wren": {
+   "group": "People",
+   "animations": {
+    "Still": {
+     "raw": "Still",
+     "still": true,
+     "pivot": [
+      24.0,
+      0.0
+     ],
+     "speed": 1,
+     "loop": false
+    },
+    "Idle": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 6,
+     "loop": true
+    },
+    "Walk": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 12,
+     "loop": true,
+     "notifies": [
+      {
+       "frame": 0,
+       "name": "Step"
+      },
+      {
+       "frame": 4,
+       "name": "Step"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

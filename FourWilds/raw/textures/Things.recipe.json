@@ -1,0 +1,5600 @@
+{
+  "project": "4057b1a7-a4ab-4800-8032-921dc0351df8",
+  "view": "low top-down",
+  "look": "pixel art, low top-down view, one dark outline around everything, three shades for each color, light from the upper left, no blur, chunky shapes that are easy to read",
+  "style": "built by hand, worn and patched, medieval fantasy, warm and a little funny, never grim",
+  "ground": "#5a8f42",
+  "palette": [
+    "#17121a",
+    "#1d3b26",
+    "#2f6136",
+    "#5a8f42",
+    "#93b956",
+    "#c9da83",
+    "#3a241b",
+    "#5f3b2a",
+    "#8c5a3b",
+    "#b9875a",
+    "#dcb98a",
+    "#efdfbf",
+    "#faf6ea",
+    "#363e4b",
+    "#5e6878",
+    "#919ca8",
+    "#c8d0d4",
+    "#1f4a68",
+    "#3b7c9e",
+    "#84c0cf",
+    "#27396b",
+    "#4765ab",
+    "#6a2428",
+    "#a63c2e",
+    "#da6c48",
+    "#c07e28",
+    "#f1b445",
+    "#ffe7a0",
+    "#a9654a",
+    "#dd9c78",
+    "#f4cda8",
+    "#8758a8"
+  ],
+  "kinds": {
+    "thing": "seen from the front, straight on, orthographic, no perspective, symmetrical, no side visible, one single thing, no ground under it",
+    "side": "seen from the side, one single thing, no ground under it",
+    "flat": "seen from above, lying flat, orthographic, no perspective, nothing gets narrower towards the top, one single thing, nothing around it",
+    "wall": "hangs on a wall, seen from the front, straight on, orthographic, no perspective, one single thing, no wall behind it",
+    "tree": "one whole single tree, trunk in the middle, no ground under it",
+    "animal": "one single animal, whole body visible, no ground under it",
+    "building": "one whole building seen from the front, straight on, orthographic, no perspective, only its front visible: no side wall, and of a gable roof only the front edge, no slope, its plank door is 34 pixels wide and 54 pixels tall, no ground, no people, the door is a little more than a third as tall as the whole house",
+    "item": "one single item as an icon, in the middle, no ground, no frame",
+    "effect": "one single effect on its own, nothing else in the picture",
+    "person": "full body, short and sturdy, large head, clear face, standing upright, facing the viewer, both feet visible",
+    "hall": "one whole large building seen from the front, straight on, orthographic, no perspective, only its front visible: no side wall, and of a gable roof only the front edge, no slope, its door is small beside it and just as big as the door of the model, no ground, no people"
+  },
+  "sheets": {
+    "Things42": {
+      "size": 42,
+      "words": "things of one frontier town",
+      "names": [
+        "Bush",
+        "BerryBush",
+        "Stump",
+        "Rock",
+        "Barrel",
+        "Crate",
+        "Sack",
+        "HayBale",
+        "ChoppingBlock",
+        "Brazier",
+        "Beehive",
+        "FloorHatch",
+        "Chest",
+        "ChairFront",
+        "ChairBack",
+        "ChairSide",
+        "PotPlant",
+        "Broom",
+        "Anvil",
+        "Grindstone",
+        "Cradle",
+        "LedgerPile",
+        "RockingChair",
+        "SpinningWheel",
+        "ToyBox",
+        "CandleStand",
+        "FishBarrel",
+        "MilkChurn",
+        "WindowDay",
+        "WindowBarred",
+        "WindowBoarded",
+        "WallTorch",
+        "CloakHooks",
+        "PriceSlate",
+        "Bush",
+        "BerryBush",
+        "Stump",
+        "Rock",
+        "Barrel",
+        "Crate",
+        "HayBale",
+        "ChoppingBlock",
+        "Brazier",
+        "Beehive",
+        "FloorHatch",
+        "Chest",
+        "ChairFront",
+        "ChairBack",
+        "ChairSide",
+        "PotPlant",
+        "Anvil",
+        "Grindstone",
+        "Cradle",
+        "LedgerPile",
+        "RockingChair",
+        "SpinningWheel",
+        "ToyBox",
+        "FishBarrel",
+        "WindowDay",
+        "WindowBarred",
+        "WindowBoarded",
+        "WallTorch",
+        "CloakHooks",
+        "PriceSlate"
+      ],
+      "id": "55d2cb48-feda-4e94-a2e3-eafc96ab18cd",
+      "keep": {
+        "Bush": 34,
+        "BerryBush": 35,
+        "Stump": 36,
+        "Rock": 3,
+        "Barrel": 4,
+        "Crate": 5,
+        "Sack": 6,
+        "HayBale": 7,
+        "ChoppingBlock": 8,
+        "Brazier": 42,
+        "Beehive": 10,
+        "FloorHatch": 44,
+        "Chest": 45,
+        "ChairFront": 13,
+        "ChairBack": 14,
+        "ChairSide": 15,
+        "PotPlant": 16,
+        "Broom": 17,
+        "Anvil": 50,
+        "Grindstone": 51,
+        "Cradle": 20,
+        "LedgerPile": 21,
+        "RockingChair": 22,
+        "SpinningWheel": 23,
+        "ToyBox": 56,
+        "CandleStand": 25,
+        "FishBarrel": 57,
+        "MilkChurn": 27,
+        "WindowDay": 28,
+        "WindowBarred": 29,
+        "WindowBoarded": 60,
+        "WallTorch": 31,
+        "CloakHooks": 32,
+        "PriceSlate": 63
+      },
+      "done": true
+    },
+    "Things20": {
+      "size": 20,
+      "words": "things of one frontier town",
+      "names": [
+        "Mug",
+        "Plate",
+        "StewBowl",
+        "BreadLoaf",
+        "CheeseWedge",
+        "CookedFish",
+        "WineBottle",
+        "Candle",
+        "FlowerVase",
+        "BarCloth",
+        "CopperPurse",
+        "CopperStack",
+        "SmallCoin",
+        "RoomKey",
+        "OpenLedger",
+        "QuillAndInk",
+        "BrassScales",
+        "PriceTag",
+        "SmallFlasks",
+        "MortarBowl",
+        "ClosedBook",
+        "SmithHammer",
+        "Tongs",
+        "HandSaw",
+        "Nails",
+        "ToyHorse",
+        "SeedJar",
+        "FishHook",
+        "SmallNote",
+        "LostShoe",
+        "Mug",
+        "Plate",
+        "StewBowl",
+        "BreadLoaf",
+        "CheeseWedge",
+        "CookedFish",
+        "WineBottle",
+        "Candle",
+        "FlowerVase",
+        "BarCloth",
+        "CopperPurse",
+        "CopperStack",
+        "SmallCoin",
+        "RoomKey",
+        "OpenLedger",
+        "QuillAndInk",
+        "BrassScales",
+        "PriceTag",
+        "SmallFlasks",
+        "MortarBowl",
+        "ClosedBook",
+        "SmithHammer",
+        "Tongs",
+        "HandSaw",
+        "Nails",
+        "ToyHorse",
+        "SeedJar",
+        "FishHook",
+        "SmallNote",
+        "LostShoe",
+        "BrassScales",
+        "ToyHorse",
+        "OpenLedger",
+        "CopperPurse"
+      ],
+      "id": "c69653b9-317d-499b-834d-02f32ea3941d",
+      "keep": {
+        "Mug": 30,
+        "Plate": 1,
+        "StewBowl": 2,
+        "BreadLoaf": 3,
+        "CheeseWedge": 4,
+        "CookedFish": 5,
+        "WineBottle": 6,
+        "Candle": 7,
+        "FlowerVase": 38,
+        "BarCloth": 9,
+        "CopperPurse": 10,
+        "CopperStack": 41,
+        "SmallCoin": 42,
+        "RoomKey": 13,
+        "OpenLedger": 14,
+        "QuillAndInk": 15,
+        "BrassScales": 16,
+        "PriceTag": 47,
+        "SmallFlasks": 18,
+        "MortarBowl": 49,
+        "ClosedBook": 50,
+        "SmithHammer": 21,
+        "Tongs": 22,
+        "HandSaw": 23,
+        "Nails": 24,
+        "ToyHorse": 25,
+        "SeedJar": 26,
+        "FishHook": 27,
+        "SmallNote": 58,
+        "LostShoe": 59
+      },
+      "done": true
+    },
+    "Things32": {
+      "size": 32,
+      "words": "things of one frontier town",
+      "names": [
+        "ClayPot",
+        "CoalHeap",
+        "BrokenShield",
+        "ClawMarks",
+        "PawPrints",
+        "Reeds",
+        "GraveRound",
+        "GraveCross",
+        "GraveSlab",
+        "GraveBroken",
+        "GraveFresh",
+        "SteppingStone",
+        "GrassTall",
+        "Clover",
+        "Fern",
+        "Twigs",
+        "Leaves",
+        "Puddle",
+        "DoorMat",
+        "Nightstand",
+        "Stool",
+        "FirewoodBasket",
+        "WallShield",
+        "KeyRack",
+        "Cobweb",
+        "ShabbySword",
+        "BrokenHilt",
+        "OldSword",
+        "WoodenShield",
+        "IronHelmet",
+        "LeatherArmor",
+        "LeatherBoots",
+        "LeatherGloves",
+        "RedPotion",
+        "BluePotion",
+        "GreenPotion",
+        "EmptyFlask",
+        "ArrowBundle",
+        "Bomb",
+        "WrensLantern",
+        "IronKey",
+        "Skorb",
+        "Letter",
+        "RolledMap",
+        "Apple",
+        "HerbBundle",
+        "DriedMushrooms",
+        "WolfPelt",
+        "WolfFang",
+        "MonsterClaw",
+        "Bone",
+        "Feather",
+        "IronOre",
+        "IronBar",
+        "CopperCoin",
+        "JobNote",
+        "LanternBadge",
+        "Heart",
+        "HeartEmpty",
+        "DustPuff",
+        "Sparkle",
+        "WaterRipple",
+        "WaterDrip",
+        "GroundShadow"
+      ],
+      "id": "6cc79b12-ce21-4d87-b2c7-5dd027f7a324",
+      "keep": {
+        "ClayPot": 0,
+        "CoalHeap": 1,
+        "BrokenShield": 2,
+        "ClawMarks": 3,
+        "PawPrints": 4,
+        "Reeds": 5,
+        "GraveRound": 6,
+        "GraveCross": 7,
+        "GraveSlab": 8,
+        "GraveBroken": 9,
+        "GraveFresh": 10,
+        "SteppingStone": 11,
+        "GrassTall": 12,
+        "Clover": 13,
+        "Fern": 14,
+        "Twigs": 15,
+        "Leaves": 16,
+        "Puddle": 17,
+        "DoorMat": 18,
+        "Nightstand": 19,
+        "Stool": 20,
+        "FirewoodBasket": 21,
+        "WallShield": 22,
+        "KeyRack": 23,
+        "Cobweb": 24,
+        "ShabbySword": 25,
+        "BrokenHilt": 26,
+        "OldSword": 27,
+        "WoodenShield": 28,
+        "IronHelmet": 29,
+        "LeatherArmor": 30,
+        "LeatherBoots": 31,
+        "LeatherGloves": 32,
+        "RedPotion": 33,
+        "BluePotion": 34,
+        "GreenPotion": 35,
+        "EmptyFlask": 36,
+        "ArrowBundle": 37,
+        "Bomb": 38,
+        "WrensLantern": 39,
+        "IronKey": 40,
+        "Skorb": 41,
+        "Letter": 42,
+        "RolledMap": 43,
+        "Apple": 44,
+        "HerbBundle": 45,
+        "DriedMushrooms": 46,
+        "WolfPelt": 47,
+        "WolfFang": 48,
+        "MonsterClaw": 49,
+        "Bone": 50,
+        "Feather": 51,
+        "IronOre": 52,
+        "IronBar": 53,
+        "CopperCoin": 54,
+        "JobNote": 55,
+        "LanternBadge": 56,
+        "Heart": 57,
+        "HeartEmpty": 58,
+        "DustPuff": 59,
+        "Sparkle": 60,
+        "WaterRipple": 61,
+        "WaterDrip": 62
+      },
+      "done": true
+    },
+    "Things64": {
+      "size": 64,
+      "words": "things of one frontier town",
+      "names": [
+        "Signpost",
+        "Scarecrow",
+        "WeaponRack",
+        "TrainingDummy",
+        "RoomDoor",
+        "Bed",
+        "Wardrobe",
+        "Cupboard",
+        "ShelfBottles",
+        "ShelfPotions",
+        "Stove",
+        "Cauldron",
+        "Workbench",
+        "CoffinTable",
+        "KnightBanner",
+        "HitSpark"
+      ],
+      "id": "46e2dc87-0448-430a-8e62-d8c61ca5d3db",
+      "keep": {
+        "Signpost": 0,
+        "Scarecrow": 1,
+        "WeaponRack": 2,
+        "TrainingDummy": 3,
+        "RoomDoor": 4,
+        "Bed": 5,
+        "Wardrobe": 6,
+        "Cupboard": 7,
+        "ShelfBottles": 8,
+        "ShelfPotions": 9,
+        "Stove": 10,
+        "Cauldron": 11,
+        "Workbench": 12,
+        "CoffinTable": 13,
+        "KnightBanner": 14,
+        "HitSpark": 15
+      },
+      "done": true
+    },
+    "Things80": {
+      "size": 80,
+      "words": "things of one frontier town",
+      "names": [
+        "LanternPost",
+        "Well",
+        "JobBoard",
+        "GatePost",
+        "HerbBedGreen",
+        "HerbBedPurple",
+        "HerbBedMushroom",
+        "StairsUp",
+        "StairsDown",
+        "LongTable",
+        "Fireplace",
+        "BunkBed",
+        "TowerBell",
+        "Cow",
+        "HayHeap",
+        "Tomb"
+      ],
+      "id": "642ba556-5aae-4c33-88b2-9694b7ffd022",
+      "keep": {
+        "LanternPost": 0,
+        "Well": 1,
+        "JobBoard": 2,
+        "GatePost": 3,
+        "HerbBedGreen": 4,
+        "HerbBedPurple": 5,
+        "HerbBedMushroom": 6,
+        "StairsUp": 7,
+        "StairsDown": 8,
+        "LongTable": 9,
+        "Fireplace": 10,
+        "BunkBed": 11,
+        "TowerBell": 12,
+        "Cow": 13,
+        "HayHeap": 14,
+        "Tomb": 15
+      },
+      "done": true
+    },
+    "Things128": {
+      "size": 128,
+      "words": "things of one frontier town",
+      "names": [
+        "Pine",
+        "OldOak",
+        "Crypt",
+        "RugLong"
+      ],
+      "id": "6fb66bfa-f849-4642-a821-e0aa8e121ab8",
+      "keep": {
+        "Pine": 0,
+        "OldOak": 1,
+        "Crypt": 2,
+        "RugLong": 3
+      },
+      "done": true
+    },
+    "People48": {
+      "size": 48,
+      "words": "people of one medieval frontier town, each one clearly different, all drawn at the same scale, so that the tiny old woman and the child are smaller than the others",
+      "names": [
+        "Betta",
+        "Chop",
+        "Garrick",
+        "Bram",
+        "Tobin",
+        "Wilda",
+        "Isolde",
+        "Nettie",
+        "Fennel",
+        "Mort",
+        "Marlow",
+        "Dowell",
+        "NanHilda",
+        "Pip",
+        "Wren",
+        "Harrow"
+      ],
+      "id": "992b3a9a-92ef-4ef2-a919-f5a881875330",
+      "keep": {
+        "Betta": 0,
+        "Chop": 1,
+        "Garrick": 2,
+        "Bram": 3,
+        "Tobin": 4,
+        "Wilda": 5,
+        "Isolde": 6,
+        "Nettie": 7,
+        "Fennel": 8,
+        "Mort": 9,
+        "Marlow": 10,
+        "Dowell": 11,
+        "NanHilda": 12,
+        "Pip": 13,
+        "Wren": 14,
+        "Harrow": 15
+      },
+      "done": true
+    },
+    "Town26": {
+      "size": 26,
+      "words": "things of one frontier town, each with a little empty space all around",
+      "names": [
+        "Bucket",
+        "AppleBasket",
+        "RopeCoil",
+        "NailBox",
+        "ArrowsStuck",
+        "HalfBlade",
+        "FishBasket",
+        "LilyPad",
+        "LilyFlower",
+        "GraveCandles",
+        "GraveFlowers",
+        "Cabbage",
+        "Pumpkin",
+        "Turnips",
+        "Chicken",
+        "Crow",
+        "GrassTuft",
+        "GrassDry",
+        "FlowersWhite",
+        "FlowersYellow",
+        "FlowersBlue",
+        "FlowersRed",
+        "MushroomsBrown",
+        "MushroomRed",
+        "Pebbles",
+        "RockSmall",
+        "Bucket",
+        "AppleBasket",
+        "RopeCoil",
+        "NailBox",
+        "ArrowsStuck",
+        "HalfBlade",
+        "FishBasket",
+        "LilyPad",
+        "LilyFlower",
+        "GraveCandles",
+        "GraveFlowers",
+        "Cabbage",
+        "Pumpkin",
+        "Turnips",
+        "Chicken",
+        "Crow",
+        "GrassTuft",
+        "GrassDry",
+        "FlowersWhite",
+        "FlowersYellow",
+        "FlowersBlue",
+        "FlowersRed",
+        "MushroomsBrown",
+        "MushroomRed",
+        "Pebbles",
+        "RockSmall"
+      ],
+      "id": "c2fc035c-6bcf-4108-a2a5-7a8c31b5ee92",
+      "keep": {
+        "Bucket": 0,
+        "AppleBasket": 1,
+        "RopeCoil": 2,
+        "NailBox": 3,
+        "ArrowsStuck": 4,
+        "HalfBlade": 31,
+        "FishBasket": 6,
+        "LilyPad": 33,
+        "LilyFlower": 8,
+        "GraveCandles": 9,
+        "GraveFlowers": 10,
+        "Cabbage": 37,
+        "Pumpkin": 12,
+        "Turnips": 13,
+        "Chicken": 14,
+        "Crow": 15,
+        "GrassTuft": 42,
+        "GrassDry": 17,
+        "FlowersWhite": 18,
+        "FlowersYellow": 19,
+        "FlowersBlue": 20,
+        "FlowersRed": 21,
+        "MushroomsBrown": 22,
+        "MushroomRed": 23,
+        "Pebbles": 24,
+        "RockSmall": 25
+      },
+      "done": true
+    },
+    "Town52": {
+      "size": 52,
+      "words": "things of one frontier town, each with a little empty space all around",
+      "names": [
+        "FlowerBox",
+        "Wheelbarrow",
+        "Plough",
+        "CornTall",
+        "CornBent",
+        "FlowerBox",
+        "Wheelbarrow",
+        "Plough",
+        "CornTall",
+        "CornBent",
+        "FlowerBox",
+        "Wheelbarrow",
+        "Plough",
+        "CornTall",
+        "CornBent"
+      ],
+      "id": "9fcc1c4c-bd9c-443f-bbca-e8033d3f3929",
+      "keep": {
+        "FlowerBox": 0,
+        "Wheelbarrow": 1,
+        "Plough": 12,
+        "CornTall": 3,
+        "CornBent": 4
+      },
+      "done": true
+    },
+    "Town64": {
+      "size": 64,
+      "words": "things of one frontier town, each with a little empty space all around",
+      "names": [
+        "YoungPine",
+        "Bench",
+        "WoodPile",
+        "Barricade",
+        "ArcheryTarget",
+        "NetRack",
+        "ChickenCoop",
+        "WaterTrough",
+        "YoungPine",
+        "Bench",
+        "WoodPile",
+        "Barricade",
+        "ArcheryTarget",
+        "NetRack",
+        "ChickenCoop",
+        "WaterTrough"
+      ],
+      "id": "3cf8ca57-9fee-4402-bbfc-16b12e9b8724",
+      "keep": {
+        "YoungPine": 0
+      },
+      "done": true
+    },
+    "Town112": {
+      "size": 112,
+      "words": "things of one frontier town, each with a little empty space all around",
+      "names": [
+        "Cart",
+        "DeadWolves",
+        "MillWheel",
+        "RowBoat"
+      ],
+      "id": "aa532332-af0b-422d-bcfb-fcb5ec4733f9",
+      "keep": {
+        "Cart": 0,
+        "DeadWolves": 1,
+        "RowBoat": 3
+      },
+      "done": true
+    },
+    "Town128A": {
+      "size": 128,
+      "words": "things of one frontier town, each with a little empty space all around",
+      "names": [
+        "Birch",
+        "DeadTree",
+        "WashingLine",
+        "FlagPole"
+      ],
+      "id": "424502ef-a066-4b64-995a-5045439c59d5",
+      "keep": {
+        "DeadTree": 1,
+        "WashingLine": 2
+      },
+      "done": true
+    },
+    "Town128B": {
+      "size": 128,
+      "words": "things of one frontier town, each with a little empty space all around",
+      "names": [
+        "Dock",
+        "Birch",
+        "FlagPole",
+        "WashingLine"
+      ],
+      "id": "a64425e8-0404-445c-896d-fbd8675ec215",
+      "keep": {
+        "Dock": 0,
+        "Birch": 1,
+        "FlagPole": 2
+      },
+      "done": true
+    },
+    "Town64Front": {
+      "size": 64,
+      "words": "things of one frontier town, every one seen exactly from the front like a flat stage piece, its long side level and facing us, all long edges horizontal, nothing turned or slanted, each with a little empty space all around",
+      "names": [
+        "Bench",
+        "WoodPile",
+        "Barricade",
+        "NetRack",
+        "ChickenCoop",
+        "WaterTrough",
+        "ArcheryTarget",
+        "Bench",
+        "WoodPile",
+        "Barricade",
+        "NetRack",
+        "ChickenCoop",
+        "WaterTrough",
+        "ArcheryTarget",
+        "Bench",
+        "WaterTrough"
+      ],
+      "id": "1bc09222-6da6-4de7-8e53-4ff2939b70f8",
+      "keep": {
+        "Bench": 0,
+        "WoodPile": 1,
+        "Barricade": 2,
+        "NetRack": 3,
+        "WaterTrough": 5,
+        "ArcheryTarget": 6
+      },
+      "done": true
+    },
+    "Flat64": {
+      "size": 64,
+      "words": "things of one frontier town, every one seen exactly from the front like a flat cut-out of paper, without any depth, no side and no top of it visible, its long side level and facing us, all long edges level or upright, nothing turned or slanted, each with a little empty space all around",
+      "like": {
+        "picture": "Things/WoodPile/Base.png"
+      },
+      "names": [
+        "ChickenCoop",
+        "RockingChair",
+        "ToyBox",
+        "Plough",
+        "LedgerPile",
+        "ChickenCoop",
+        "RockingChair",
+        "ToyBox",
+        "Plough",
+        "LedgerPile",
+        "ChickenCoop",
+        "RockingChair",
+        "ToyBox",
+        "Plough",
+        "LedgerPile",
+        "ChickenCoop"
+      ],
+      "id": "ba18550a-2e9a-44d5-b658-20493ae7dede",
+      "keep": {
+        "ChickenCoop": 0,
+        "Plough": 3
+      },
+      "done": true
+    },
+    "Flat128": {
+      "size": 128,
+      "words": "things of one frontier town, every one seen exactly from the front like a flat cut-out of paper, without any depth, no side and no top of it visible, its long side level and facing us, all long edges level or upright, nothing turned or slanted, each with a little empty space all around",
+      "like": {
+        "picture": "Things/WashingLine/Base.png"
+      },
+      "names": [
+        "Cart",
+        "MillWheel",
+        "Cart",
+        "MillWheel"
+      ],
+      "id": "cfd56e29-ee7c-4102-9e2d-ed8f9d1e21a3",
+      "keep": {
+        "Cart": 0
+      },
+      "done": true
+    },
+    "Rooms26": {
+      "size": 26,
+      "words": "things of one frontier town, each with a little empty space all around",
+      "names": [
+        "LoosePapers",
+        "Rat",
+        "OldLantern",
+        "WallCandle",
+        "ForestDrawing",
+        "AlertBubble",
+        "TalkBubble",
+        "SleepBubble",
+        "LoosePapers",
+        "Rat",
+        "OldLantern",
+        "WallCandle",
+        "ForestDrawing",
+        "AlertBubble",
+        "TalkBubble",
+        "SleepBubble",
+        "LoosePapers",
+        "Rat",
+        "OldLantern",
+        "WallCandle",
+        "ForestDrawing",
+        "AlertBubble",
+        "TalkBubble",
+        "SleepBubble"
+      ],
+      "id": "aa66551f-fa0a-4dfe-9335-bbfb6ff8a34f",
+      "keep": {
+        "LoosePapers": 0,
+        "Rat": 1,
+        "OldLantern": 2,
+        "ForestDrawing": 5,
+        "AlertBubble": 14,
+        "TalkBubble": 7,
+        "SleepBubble": 15
+      },
+      "done": true
+    },
+    "Rooms42": {
+      "size": 42,
+      "words": "furniture and things of one medieval frontier town, every one standing straight and seen exactly from the front, orthographic, without perspective: its front side is flat and level, its left and its right edge are upright and parallel, the top of a table is an even rectangle that is just as wide at the back as at the front, nothing turned or slanted, each with a little empty space all around",
+      "names": [
+        "Doorstep",
+        "BurnMark",
+        "StrawScatter",
+        "RockingChair",
+        "ToyBox",
+        "LedgerPile",
+        "Doorstep",
+        "BurnMark",
+        "StrawScatter",
+        "RockingChair",
+        "ToyBox",
+        "LedgerPile",
+        "Doorstep",
+        "BurnMark",
+        "StrawScatter",
+        "RockingChair",
+        "ToyBox",
+        "LedgerPile",
+        "Doorstep",
+        "BurnMark",
+        "StrawScatter",
+        "RockingChair",
+        "ToyBox",
+        "LedgerPile",
+        "Doorstep",
+        "BurnMark",
+        "StrawScatter",
+        "RockingChair",
+        "ToyBox",
+        "LedgerPile"
+      ],
+      "id": "5943a27f-16fa-4006-b860-6511c8f90e69",
+      "keep": {
+        "Doorstep": 0,
+        "BurnMark": 7,
+        "StrawScatter": 2,
+        "RockingChair": 3,
+        "ToyBox": 4,
+        "LedgerPile": 5
+      },
+      "done": true
+    },
+    "Rooms52A": {
+      "size": 52,
+      "words": "furniture and things of one medieval frontier town, every one standing straight and seen exactly from the front, orthographic, without perspective: its front side is flat and level, its left and its right edge are upright and parallel, the top of a table is an even rectangle that is just as wide at the back as at the front, nothing turned or slanted, each with a little empty space all around",
+      "names": [
+        "TableSquare",
+        "TableRound",
+        "Desk",
+        "BeerKeg",
+        "WineRack",
+        "Bellows",
+        "QuenchTub",
+        "CoalBin",
+        "ArmorStand",
+        "ScrapHeap",
+        "ArrowRack",
+        "PlankStack",
+        "Pig",
+        "FeedTrough",
+        "FlourSacks",
+        "Roots"
+      ],
+      "id": "36748dc6-4cee-4c10-a8e7-1f12c95ba235",
+      "keep": {
+        "QuenchTub": 6,
+        "ScrapHeap": 9,
+        "FlourSacks": 14
+      },
+      "done": true
+    },
+    "Rooms52B": {
+      "size": 52,
+      "words": "furniture and things of one medieval frontier town, every one standing straight and seen exactly from the front, orthographic, without perspective: its front side is flat and level, its left and its right edge are upright and parallel, the top of a table is an even rectangle that is just as wide at the back as at the front, nothing turned or slanted, each with a little empty space all around",
+      "names": [
+        "RubbleHeap",
+        "GoldHeap",
+        "WallMap",
+        "HangingHerbs",
+        "PanRack",
+        "ShovelHooks",
+        "TableSquare",
+        "TableRound",
+        "Desk",
+        "BeerKeg",
+        "Bellows",
+        "CoalBin",
+        "QuenchTub",
+        "ArrowRack",
+        "FeedTrough",
+        "Pig"
+      ],
+      "id": "2889c889-0cb5-4ce8-ad62-4c8021de06b6",
+      "keep": {
+        "RubbleHeap": 0,
+        "GoldHeap": 1,
+        "WallMap": 2,
+        "HangingHerbs": 3,
+        "PanRack": 4,
+        "ShovelHooks": 5,
+        "TableSquare": 6,
+        "TableRound": 7,
+        "Desk": 8,
+        "BeerKeg": 9,
+        "Bellows": 10,
+        "CoalBin": 11,
+        "ArrowRack": 13,
+        "FeedTrough": 14,
+        "Pig": 15
+      },
+      "done": true
+    },
+    "Rooms64": {
+      "size": 64,
+      "words": "furniture and things of one medieval frontier town, every one standing straight and seen exactly from the front, orthographic, without perspective: its front side is flat and level, its left and its right edge are upright and parallel, the top of a table is an even rectangle that is just as wide at the back as at the front, nothing turned or slanted, each with a little empty space all around",
+      "names": [
+        "Ladder",
+        "ShelfFood",
+        "ShelfGoods",
+        "ShelfCloth",
+        "ShelfTools",
+        "ShelfJars",
+        "ShelfBooks",
+        "AlchemyTable",
+        "SwordRack",
+        "ShelfLedgers",
+        "ShelfLanterns",
+        "SaddleRack",
+        "BareBed",
+        "BrokenTable",
+        "ShelfEmpty",
+        "HangingNet"
+      ],
+      "id": "6dc92c31-1ec1-4dc1-b1a5-d2307870a640",
+      "keep": {
+        "Ladder": 0,
+        "ShelfFood": 1,
+        "ShelfGoods": 2,
+        "ShelfCloth": 3,
+        "ShelfTools": 4,
+        "ShelfJars": 5,
+        "ShelfBooks": 6,
+        "AlchemyTable": 7,
+        "SwordRack": 8,
+        "ShelfLedgers": 9,
+        "ShelfLanterns": 10,
+        "SaddleRack": 11,
+        "ShelfEmpty": 14,
+        "HangingNet": 15
+      },
+      "done": true
+    },
+    "Rooms112": {
+      "size": 112,
+      "words": "four stable stalls that stand side by side in one stable. The stall is exactly the same four times: the same size, posts, planks and closed low half door, only what looks over the door is different. Every one seen exactly from the front like a flat stage piece, no side visible, all edges level or upright, each with a little empty space all around",
+      "names": [
+        "HorseStallBrown",
+        "HorseStallGrey",
+        "HorseStallBlack",
+        "EmptyStall"
+      ],
+      "id": "735c5e25-7f18-48a4-897d-f53fc46c5787",
+      "keep": {
+        "HorseStallBrown": 0,
+        "HorseStallGrey": 1,
+        "HorseStallBlack": 2,
+        "EmptyStall": 3
+      },
+      "done": true
+    },
+    "Rooms128": {
+      "size": 128,
+      "words": "furniture and things of one medieval frontier town, every one standing straight and seen exactly from the front, orthographic, without perspective: its front side is flat and level, its left and its right edge are upright and parallel, the top of a table is an even rectangle that is just as wide at the back as at the front, nothing turned or slanted, each with a little empty space all around",
+      "names": [
+        "RugRound",
+        "SwordWall",
+        "CaptainsDesk",
+        "Millstone"
+      ],
+      "id": "f46d2e1d-e3d9-427c-b06b-082ff19037c1",
+      "keep": {
+        "RugRound": 0,
+        "SwordWall": 1,
+        "CaptainsDesk": 2
+      },
+      "done": true
+    },
+    "Rooms160": {
+      "size": 160,
+      "words": "furniture and things of one medieval frontier town, every one standing straight and seen exactly from the front, orthographic, without perspective: its front side is flat and level, its left and its right edge are upright and parallel, the top of a table is an even rectangle that is just as wide at the back as at the front, nothing turned or slanted, each with a little empty space all around",
+      "names": [
+        "Forge",
+        "MapTable",
+        "Forge",
+        "MapTable"
+      ],
+      "id": "9ece30ff-e607-4692-a13b-a00801524521",
+      "keep": {
+        "Forge": 0,
+        "MapTable": 1
+      },
+      "done": true
+    },
+    "Rooms52C": {
+      "size": 52,
+      "words": "things of one medieval frontier town, every one seen exactly from the front like a flat stage piece, its long side level and facing us, all long edges level or upright, no side of it visible, nothing turned or slanted, each one whole, with empty space all around",
+      "names": [
+        "PlankStack",
+        "WineRack",
+        "ArmorStand",
+        "Roots",
+        "PaintedLine",
+        "BrokenTable",
+        "PlankStack",
+        "WineRack",
+        "ArmorStand",
+        "Roots",
+        "PaintedLine",
+        "BrokenTable",
+        "PlankStack",
+        "WineRack",
+        "ArmorStand",
+        "Roots"
+      ],
+      "id": "2f3186c1-beb9-45c1-9236-d03d9baf04bb",
+      "keep": {
+        "PlankStack": 0,
+        "WineRack": 1,
+        "ArmorStand": 8,
+        "Roots": 9,
+        "PaintedLine": 4,
+        "BrokenTable": 5
+      },
+      "done": true
+    },
+    "Rooms128B": {
+      "size": 128,
+      "words": "things of one medieval frontier town, every one seen exactly from the front like a flat stage piece, its long side level and facing us, all long edges level or upright, no side of it visible, nothing turned or slanted, each one whole, with empty space all around",
+      "names": [
+        "Millstone",
+        "Millstone",
+        "Millstone",
+        "Millstone"
+      ],
+      "id": "e48bae69-1201-4a01-84ac-f16996a14843",
+      "keep": {
+        "Millstone": 0
+      },
+      "done": true
+    },
+    "Effects64": {
+      "size": 64,
+      "words": "small effects of one game, each one alone on an empty background, with a little empty space all around",
+      "names": [
+        "SwordSnap",
+        "SwordArc",
+        "BiteFlash",
+        "ChimneySmoke",
+        "AnvilSparks",
+        "SwordSnap",
+        "SwordArc",
+        "BiteFlash",
+        "ChimneySmoke",
+        "AnvilSparks",
+        "SwordSnap",
+        "SwordArc",
+        "BiteFlash",
+        "ChimneySmoke",
+        "AnvilSparks",
+        "SwordArc"
+      ],
+      "id": "ea7a45f9-1dc0-4897-b690-4d6fc2acf449",
+      "keep": {
+        "SwordSnap": 0,
+        "SwordArc": 15,
+        "BiteFlash": 12,
+        "ChimneySmoke": 3,
+        "AnvilSparks": 9
+      },
+      "done": true
+    },
+    "ClydeTries": {
+      "size": 48,
+      "words": "the same young traveller, drawn several times",
+      "names": [
+        "ClydeGreen",
+        "ClydeGreen",
+        "ClydeGreen",
+        "ClydeGreen",
+        "ClydeGreen",
+        "ClydeGreen",
+        "ClydeGreen",
+        "ClydeGreen",
+        "ClydeRed",
+        "ClydeRed",
+        "ClydeRed",
+        "ClydeRed",
+        "ClydeRed",
+        "ClydeRed",
+        "ClydeRed",
+        "ClydeRed"
+      ],
+      "id": "4824ce19-8850-4aa6-8c3f-9f0616ae4173",
+      "keep": {
+        "Clyde": 15
+      },
+      "done": true
+    }
+  },
+  "things": {
+    "Bush": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "round leafy green bush",
+          "id": "9848431d-0d75-40f6-800a-bbd8a10e0a2f"
+        }
+      },
+      "animations": {}
+    },
+    "BerryBush": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "round leafy green bush with red berries",
+          "id": "ca7c8ba8-8760-4d71-a91e-7a3a5980c16c"
+        }
+      },
+      "animations": {}
+    },
+    "Stump": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "old tree stump with rings on top and two roots",
+          "id": "772d2647-7b87-4bc8-a60a-ae530f9ccacf"
+        }
+      },
+      "animations": {}
+    },
+    "Rock": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "grey boulder, knee high, a little moss",
+          "id": "f112740f-cd38-40ea-b9bf-b71083454366"
+        }
+      },
+      "animations": {}
+    },
+    "Barrel": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "oak barrel, two dark iron bands, standing upright",
+          "id": "5f505b42-b5b3-44b1-8483-d7b0f2223e1c"
+        }
+      },
+      "animations": {}
+    },
+    "Crate": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "square wooden crate with a cross brace on its front",
+          "id": "a8cf8280-372e-4f64-8693-ddc83da1e54a"
+        }
+      },
+      "animations": {}
+    },
+    "Sack": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "one full grain sack tied with a string",
+          "id": "a50c5478-96ab-4004-9d82-f890af850c9a"
+        }
+      },
+      "animations": {}
+    },
+    "HayBale": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "square bale of yellow hay bound with two strings",
+          "id": "d7420904-d944-4b5e-b8c1-bcb3b03cf2a5"
+        }
+      },
+      "animations": {}
+    },
+    "ChoppingBlock": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "tree stump with a small axe stuck in its top",
+          "id": "3f637634-46be-4edc-be89-4f0b12bfd874"
+        }
+      },
+      "animations": {}
+    },
+    "Brazier": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "iron fire bowl on three legs, a bright fire burning in it",
+          "id": "bf604ff7-355b-452c-afe2-06142d8b5f50"
+        }
+      },
+      "animations": {
+        "Burning": {
+          "from": "Base",
+          "words": "Only the flames move, they flicker evenly. The bowl and its legs do not change",
+          "id": "72d9f0b2-62c1-4193-8cf0-528848287906"
+        }
+      }
+    },
+    "Beehive": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "woven straw beehive on a small wooden stand",
+          "id": "bef1f468-e8c9-4b73-ab4f-bed8e77b7670"
+        }
+      },
+      "animations": {}
+    },
+    "FloorHatch": {
+      "kind": "flat",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "square wooden trap door in a floor, standing open, dark below",
+          "id": "52851d5e-f8e2-4f1d-90ff-c2a605d7cc0f"
+        }
+      },
+      "animations": {}
+    },
+    "Chest": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Closed": {
+          "words": "closed wooden chest with iron bands and a round lock in the middle, seen exactly from the front",
+          "id": "a3dbc3ed-2a6d-4fbd-b893-ed1f44c4365b"
+        },
+        "Open": {
+          "words": "Only the lid changes: it is swung all the way up and stands upright behind the box, so that its flat dark inside can be seen above the box. The front of the box keeps its full height and width, its iron bands, corner pieces and the lock stay in the same place and at the same size. The box is empty and dark inside",
+          "id": "f0279d2f-8616-4bc8-9526-d7f8155200b2"
+        },
+        "OpenGold": {
+          "words": "Only the inside of the box changes: it is full of gold coins up to its edge. The open lid, the front of the box, the bands and the lock stay exactly the same",
+          "from": "Open",
+          "id": "eebd2064-60c8-4c73-ab81-86f7ac1ba696"
+        }
+      },
+      "animations": {
+        "Opening": {
+          "from": "Closed",
+          "words": "Only the lid moves, at a steady speed, until it stands upright behind the box. The box does not change",
+          "to": "Open",
+          "id": "d0b2eaa9-a13b-4ead-b235-5d495abc905d"
+        }
+      },
+      "canvas": 64
+    },
+    "ChairFront": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "simple wooden chair seen from the front",
+          "id": "9343bd62-3bb3-4589-8256-48aa0427de94"
+        }
+      },
+      "animations": {}
+    },
+    "ChairBack": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "simple wooden chair seen from behind, only its back and legs visible",
+          "id": "1ae0af0c-5796-449a-be01-5f73c9da0f3b"
+        }
+      },
+      "animations": {}
+    },
+    "ChairSide": {
+      "kind": "side",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "simple wooden chair, facing left",
+          "id": "48b56c96-2949-482d-b98d-ce1aa87a1b4d"
+        }
+      },
+      "animations": {}
+    },
+    "PotPlant": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "large green plant in a clay pot",
+          "id": "44d88b1f-a4d3-4f3d-bd4e-ef68d8c4760c"
+        }
+      },
+      "animations": {}
+    },
+    "Broom": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "straw broom standing upright",
+          "id": "a92f8c01-8c8b-400e-9776-4182cbc23dca"
+        }
+      },
+      "animations": {}
+    },
+    "Anvil": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "black iron anvil on a thick tree stump",
+          "id": "65471b80-f69c-4281-a3f9-6c3566928f35"
+        }
+      },
+      "animations": {}
+    },
+    "Grindstone": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "round grindstone in a wooden frame with a crank",
+          "id": "e9e3e28e-771a-4f81-91cb-363b3bf06689"
+        }
+      },
+      "animations": {}
+    },
+    "Cradle": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "half-built wooden cradle, one side still missing, two loose boards in front",
+          "id": "c8ab2c67-62f7-4209-be68-2f2303b9c6cd"
+        }
+      },
+      "animations": {}
+    },
+    "LedgerPile": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "tall pile of thick account books, only the flat spines, each book level and a little shifted to the left or right",
+          "id": "1026b132-ba0f-49d9-833d-533c89e09769"
+        }
+      },
+      "animations": {}
+    },
+    "RockingChair": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "wooden rocking chair, seen flat from the front, left and right exactly alike, a red blanket over its back",
+          "id": "7d7e1cd0-5594-438b-bbed-7face624d73e"
+        }
+      },
+      "animations": {}
+    },
+    "SpinningWheel": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "wooden spinning wheel with red wool on it",
+          "id": "defbff47-1e4e-452e-b5e2-a4bb10c4a2c9"
+        }
+      },
+      "animations": {}
+    },
+    "ToyBox": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "open wooden toy box, only its flat front: one level rectangle of planks, behind its upper edge look out a toy horse, a ball and a wooden sword",
+          "id": "6ef360f5-0971-4f54-a082-b87d6747b417"
+        }
+      },
+      "animations": {}
+    },
+    "CandleStand": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "tall iron stand with three burning candles",
+          "id": "c5b518f1-4aff-4e08-94d5-a1abc12ac5d6"
+        }
+      },
+      "animations": {}
+    },
+    "FishBarrel": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "open barrel with fish tails sticking out",
+          "id": "6c3463af-f138-4b2b-a505-fdefa42775ae"
+        }
+      },
+      "animations": {}
+    },
+    "MilkChurn": {
+      "kind": "thing",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "tall wooden milk churn with a handle on top",
+          "id": "e6ff7e96-21d9-4578-9152-5845c824656c"
+        }
+      },
+      "animations": {}
+    },
+    "WindowDay": {
+      "kind": "wall",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "square window with a wooden frame and four panes, bright daylight behind it",
+          "id": "43491705-2528-45c3-b4ec-fa598ee6fe59"
+        }
+      },
+      "animations": {}
+    },
+    "WindowBarred": {
+      "kind": "wall",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "square window with a wooden frame and three thick iron bars in front of it",
+          "id": "0388e359-bf40-45e4-b4ef-dfceae34729e"
+        }
+      },
+      "animations": {}
+    },
+    "WindowBoarded": {
+      "kind": "wall",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "square window closed by crossed planks, thin light at the edges",
+          "id": "85ed01c2-60e5-4e6e-a409-7f3b2dcaf2e1"
+        }
+      },
+      "animations": {}
+    },
+    "WallTorch": {
+      "kind": "wall",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "burning torch in an iron holder",
+          "id": "8895f25b-8014-4063-ad8b-72602ffb8960"
+        }
+      },
+      "animations": {
+        "Burning": {
+          "from": "Base",
+          "words": "Only the flame moves, it flickers evenly",
+          "id": "c7ae4794-a920-4bb3-84c5-038aae03ec33"
+        }
+      }
+    },
+    "CloakHooks": {
+      "kind": "wall",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "wooden board with three hooks, one green cloak and one hat",
+          "id": "777b2115-a5cf-470e-a48e-e6176e236fb9"
+        }
+      },
+      "animations": {}
+    },
+    "PriceSlate": {
+      "kind": "wall",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "black slate board in a wooden frame with white chalk strokes, no readable writing",
+          "id": "0bce257d-60de-4d7a-bab2-8ff7b3d62048"
+        }
+      },
+      "animations": {}
+    },
+    "Mug": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "wooden mug of beer with white foam",
+          "id": "3c9f8aa9-8677-497f-a01d-e3eb05320050"
+        }
+      },
+      "animations": {}
+    },
+    "Plate": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "empty wooden plate with a fork",
+          "id": "955cc844-d1f4-4517-a892-2176e941a8f6"
+        }
+      },
+      "animations": {}
+    },
+    "StewBowl": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "wooden bowl of brown stew with a spoon",
+          "id": "fde516e4-8a97-44d6-a66c-d4738ace3ffb"
+        }
+      },
+      "animations": {}
+    },
+    "BreadLoaf": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "round loaf of brown bread",
+          "id": "91d3b805-9962-4154-97b4-ddee8643baf4"
+        }
+      },
+      "animations": {}
+    },
+    "CheeseWedge": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "wedge of yellow cheese",
+          "id": "c387edfb-c362-4736-be68-c823a7b8aaa9"
+        }
+      },
+      "animations": {}
+    },
+    "CookedFish": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "cooked fish on a wooden plate",
+          "id": "d955a8de-e13f-4cb6-b686-f44f0d01e077"
+        }
+      },
+      "animations": {}
+    },
+    "WineBottle": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "dark green wine bottle",
+          "id": "cbe1fc48-01a5-4aa4-a9b8-fadd3da6b282"
+        }
+      },
+      "animations": {}
+    },
+    "Candle": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "one burning candle in a clay dish",
+          "id": "435e64cb-c527-4ada-81e8-7bc159a5d2e3"
+        }
+      },
+      "animations": {}
+    },
+    "FlowerVase": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "clay vase with three yellow flowers",
+          "id": "12d75cfd-90fa-4bc0-82d3-7962c92dc130"
+        }
+      },
+      "animations": {}
+    },
+    "BarCloth": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "folded grey cleaning cloth",
+          "id": "caf0a458-6a41-436a-b906-bead3971a1ba"
+        }
+      },
+      "animations": {}
+    },
+    "CopperPurse": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "small brown leather purse, open, a few copper coins beside it",
+          "id": "bb9e3eab-3e87-438f-9cb1-a978c3275cc2"
+        }
+      },
+      "animations": {}
+    },
+    "CopperStack": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "three small stacks of copper coins",
+          "id": "1ac9e13e-4952-4ae5-a1de-c072344a0e29"
+        }
+      },
+      "animations": {}
+    },
+    "SmallCoin": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "one small copper coin",
+          "id": "075c267d-702a-475d-8701-1acd852d5dff"
+        }
+      },
+      "animations": {}
+    },
+    "RoomKey": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "small iron key with a wooden tag",
+          "id": "e78c5089-a165-4794-98bc-a9088c179241"
+        }
+      },
+      "animations": {}
+    },
+    "OpenLedger": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "open account book with ink strokes, no readable writing",
+          "id": "824e13f0-e46a-4067-b3f2-67226c1cb57c"
+        }
+      },
+      "animations": {}
+    },
+    "QuillAndInk": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "white quill in a black ink pot",
+          "id": "1fcf3621-232e-4ebd-ba7c-24ad961b97ce"
+        }
+      },
+      "animations": {}
+    },
+    "BrassScales": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "small brass scales with two bowls",
+          "id": "474b231f-dd56-4e3b-8f41-886f2bc9b3f9"
+        }
+      },
+      "animations": {}
+    },
+    "PriceTag": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "small paper price tag on a string",
+          "id": "069b43ef-9722-48d1-8741-d742a28e4e94"
+        }
+      },
+      "animations": {}
+    },
+    "SmallFlasks": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "three small glass flasks, one red, one blue and one green",
+          "id": "ccfee850-5cb2-4b42-b491-1965019203e5"
+        }
+      },
+      "animations": {}
+    },
+    "MortarBowl": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "stone mortar with a pestle in it",
+          "id": "5ad6ef2f-5536-4b32-9fcb-cc188eed6e58"
+        }
+      },
+      "animations": {}
+    },
+    "ClosedBook": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "thick closed brown book",
+          "id": "c2e46241-c594-4936-9210-153e04e17020"
+        }
+      },
+      "animations": {}
+    },
+    "SmithHammer": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "heavy iron hammer with a short wooden handle",
+          "id": "a3ddc442-04e6-4f5c-ba2f-eb73a94494e2"
+        }
+      },
+      "animations": {}
+    },
+    "Tongs": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "long black iron tongs",
+          "id": "140595dd-26a0-4243-866d-fae487755bdb"
+        }
+      },
+      "animations": {}
+    },
+    "HandSaw": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "hand saw with a wooden handle",
+          "id": "4ae4fb38-d29a-46ee-a7b7-1beccc9fe0df"
+        }
+      },
+      "animations": {}
+    },
+    "Nails": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "five iron nails",
+          "id": "7a2ed919-531b-404b-8f8c-ecd76b2fb6a2"
+        }
+      },
+      "animations": {}
+    },
+    "ToyHorse": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "small carved wooden toy horse",
+          "id": "56c99d7f-557a-4ed7-a2a5-1b4e6d21728f"
+        }
+      },
+      "animations": {}
+    },
+    "SeedJar": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "small glass jar of brown seeds with a cloth lid",
+          "id": "6b8045df-af7f-4f54-a708-264ebfeb9e64"
+        }
+      },
+      "animations": {}
+    },
+    "FishHook": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "large iron fish hook on a line",
+          "id": "1f47007c-bdc1-43fe-b0f6-dc79cf403eeb"
+        }
+      },
+      "animations": {}
+    },
+    "SmallNote": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "small sheet of yellow paper with a nail in it, no readable writing",
+          "id": "80eb3ec9-97e9-483a-ac96-dca22f2f07fe"
+        }
+      },
+      "animations": {}
+    },
+    "LostShoe": {
+      "kind": "thing",
+      "size": 20,
+      "states": {
+        "Base": {
+          "words": "one small worn leather shoe",
+          "id": "e2495e53-967e-4db0-a4bf-d49fab334150"
+        }
+      },
+      "animations": {}
+    },
+    "ClayPot": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "round brown clay pot with a narrow neck",
+          "id": "7ed4dccf-10b9-45ba-8b29-fb85889365bd"
+        },
+        "Broken": {
+          "words": "The pot is broken: only six flat shards lie on the ground where it stood",
+          "id": "1c1dc124-2c9b-48aa-b362-959eba2e88c4"
+        }
+      },
+      "animations": {
+        "Breaking": {
+          "from": "Base",
+          "words": "The pot bursts at once, the shards fly a little outward and come to rest",
+          "to": "Broken",
+          "id": "a8366bfa-7fca-4618-bf7c-e7c42131dcf3"
+        }
+      },
+      "canvas": 48
+    },
+    "CoalHeap": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small heap of black coal",
+          "id": "a40f474b-5a0e-45d0-8110-aeac90ac7425"
+        }
+      },
+      "animations": {}
+    },
+    "BrokenShield": {
+      "kind": "flat",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "splintered round wooden shield with blue paint",
+          "id": "429f833d-68ef-4318-97b8-a97f14133721"
+        }
+      },
+      "animations": {}
+    },
+    "ClawMarks": {
+      "kind": "flat",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "three deep dark claw marks side by side, no ground around them",
+          "id": "63a3d986-a040-489b-bb89-230ea3481d4c"
+        }
+      },
+      "animations": {}
+    },
+    "PawPrints": {
+      "kind": "flat",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "four dark wolf paw prints",
+          "id": "6e6f5253-7413-46c9-9b84-01ab0c13f340"
+        }
+      },
+      "animations": {}
+    },
+    "Reeds": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "five upright green reeds with brown heads",
+          "id": "ed59e32e-fac3-40e6-9cab-12cdadaa6df2"
+        }
+      },
+      "animations": {}
+    },
+    "GraveRound": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "upright grey gravestone with a round top, no writing",
+          "id": "b3b2c889-bae7-4ee5-996f-5b8e2d17f19c"
+        }
+      },
+      "animations": {}
+    },
+    "GraveCross": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "upright wooden grave cross, slightly crooked",
+          "id": "8850db39-3150-46b7-8e96-47fea3cf6265"
+        }
+      },
+      "animations": {}
+    },
+    "GraveSlab": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "upright square gravestone, mossy, no writing",
+          "id": "293bc5d2-6852-42cf-b0ba-c862744cdda5"
+        }
+      },
+      "animations": {}
+    },
+    "GraveBroken": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "gravestone snapped in half, the top part leaning on it",
+          "id": "d7db5f20-ea0b-4388-be72-23f971f3c03d"
+        }
+      },
+      "animations": {}
+    },
+    "GraveFresh": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "fresh mound of brown earth with a small wooden cross",
+          "id": "0a2ac1b5-ec3f-43cc-9695-5151c556b0b1"
+        }
+      },
+      "animations": {}
+    },
+    "SteppingStone": {
+      "kind": "flat",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one flat grey stepping stone",
+          "id": "bc63ccca-e869-4ae6-aaf1-f9b07b1cf083"
+        }
+      },
+      "animations": {}
+    },
+    "GrassTall": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "tall tuft of light green grass bending to the right",
+          "id": "b67b9544-8d77-4330-b934-9c917dac137f"
+        }
+      },
+      "animations": {}
+    },
+    "Clover": {
+      "kind": "flat",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "patch of green clover",
+          "id": "51eec582-c1a9-425b-be88-bcdc7069c352"
+        }
+      },
+      "animations": {}
+    },
+    "Fern": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small green fern",
+          "id": "f00f4848-b2af-4c6e-83de-6f11f1996665"
+        }
+      },
+      "animations": {}
+    },
+    "Twigs": {
+      "kind": "flat",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "three fallen twigs",
+          "id": "d188fca3-19a4-4468-ae4d-00836126738a"
+        }
+      },
+      "animations": {}
+    },
+    "Leaves": {
+      "kind": "flat",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "a few brown fallen leaves",
+          "id": "22d0ad8e-b512-4828-8fe0-a6ae0b65becb"
+        }
+      },
+      "animations": {}
+    },
+    "Puddle": {
+      "kind": "flat",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small shallow puddle of clear water",
+          "id": "6cb47919-9569-440c-8b0e-6ce223da8a77"
+        }
+      },
+      "animations": {}
+    },
+    "DoorMat": {
+      "kind": "flat",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small woven straw door mat",
+          "id": "9f53abe7-e46a-4561-8320-a67a59af811e"
+        }
+      },
+      "animations": {}
+    },
+    "Nightstand": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small bedside table with one drawer, a burning candle on it",
+          "id": "c12b1ee6-f274-4395-8d45-0d6b1241cd4f"
+        }
+      },
+      "animations": {}
+    },
+    "Stool": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "round three-legged wooden stool",
+          "id": "b19ac569-4d3f-4606-922a-0c9af53b112c"
+        }
+      },
+      "animations": {}
+    },
+    "FirewoodBasket": {
+      "kind": "thing",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "woven basket full of split firewood",
+          "id": "606f14cb-a950-4303-ac47-a565cb1b4183"
+        }
+      },
+      "animations": {}
+    },
+    "WallShield": {
+      "kind": "wall",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "round blue shield with a white lantern on it",
+          "id": "419f21c1-bda4-46dc-8aab-aaf89a5080f3"
+        }
+      },
+      "animations": {}
+    },
+    "KeyRack": {
+      "kind": "wall",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small wooden board with six iron keys on hooks, one hook empty",
+          "id": "bf44844b-9463-403c-8d4d-88295dc6666f"
+        }
+      },
+      "animations": {}
+    },
+    "Cobweb": {
+      "kind": "wall",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "grey cobweb for the upper left corner of a room",
+          "id": "457a2bb8-f5c4-483c-9774-31a916d07384"
+        }
+      },
+      "animations": {}
+    },
+    "ShabbySword": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "short chipped sword with a rusty blade and a cloth grip",
+          "id": "9ed095aa-b718-4b0a-8489-994ff4420f14"
+        }
+      },
+      "animations": {}
+    },
+    "BrokenHilt": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "sword hilt with only a hand of jagged blade left",
+          "id": "1436310b-8c6c-41f7-966e-9031e5533657"
+        }
+      },
+      "animations": {}
+    },
+    "OldSword": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "plain old steel sword, a little dull, with a big ugly brass pommel",
+          "id": "103c9b7c-7501-49d7-bcb3-93b85749d509"
+        }
+      },
+      "animations": {}
+    },
+    "WoodenShield": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small round wooden shield with an iron rim",
+          "id": "c2377c31-7325-4a22-bdc5-b6a94925a0c0"
+        }
+      },
+      "animations": {}
+    },
+    "IronHelmet": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "plain iron helmet with a nose guard",
+          "id": "54da29fc-056f-4da8-8312-d12751cba381"
+        }
+      },
+      "animations": {}
+    },
+    "LeatherArmor": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "brown leather chest armor",
+          "id": "14d1853b-a828-458c-99f4-007e8282c686"
+        }
+      },
+      "animations": {}
+    },
+    "LeatherBoots": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "pair of brown leather boots",
+          "id": "12f5e894-c6ea-43a1-9f03-71bef8a7327a"
+        }
+      },
+      "animations": {}
+    },
+    "LeatherGloves": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "pair of brown leather gloves",
+          "id": "e32144c0-70c0-48b6-97cb-0bae6bd17079"
+        }
+      },
+      "animations": {}
+    },
+    "RedPotion": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "round glass flask of red liquid with a cork",
+          "id": "74d4fb53-3b3b-41b2-9916-bfe41838bbb4"
+        }
+      },
+      "animations": {}
+    },
+    "BluePotion": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "round glass flask of blue liquid with a cork",
+          "id": "683fe716-4517-4900-bfa4-dfe0feb8a28f"
+        }
+      },
+      "animations": {}
+    },
+    "GreenPotion": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "round glass flask of green liquid with a cork",
+          "id": "f9ce5436-504d-40a9-8dcd-30efe038d6b4"
+        }
+      },
+      "animations": {}
+    },
+    "EmptyFlask": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "empty round glass flask",
+          "id": "5420e305-6061-47b7-8b95-3294b5156738"
+        }
+      },
+      "animations": {}
+    },
+    "ArrowBundle": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "bundle of five arrows tied together",
+          "id": "f33d593f-75b1-49c8-91d1-29da925dbc98"
+        }
+      },
+      "animations": {}
+    },
+    "Bomb": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "round black bomb with a short burning fuse",
+          "id": "552f58ce-1629-48cf-b366-795e90ba1611"
+        }
+      },
+      "animations": {}
+    },
+    "WrensLantern": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small iron lantern with a white ribbon on its handle",
+          "id": "8ab26d24-5c33-4b99-9ccc-a1dfb363ddd5"
+        }
+      },
+      "animations": {}
+    },
+    "IronKey": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "large old iron key",
+          "id": "9e379390-1417-434a-836c-af6519dda586"
+        }
+      },
+      "animations": {}
+    },
+    "Skorb": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small glowing pale blue orb with a bright core",
+          "id": "2cd0eb1a-b311-4ad0-a6f7-01a8dcbdfbe2"
+        }
+      },
+      "animations": {}
+    },
+    "Letter": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "folded letter with a red wax seal",
+          "id": "5dac3aa0-ec69-4fd9-ba13-cd355f9a7cb7"
+        }
+      },
+      "animations": {}
+    },
+    "RolledMap": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "rolled paper map tied with a blue ribbon",
+          "id": "58f5f7cf-6eba-4e76-913c-21d652aacf9f"
+        }
+      },
+      "animations": {}
+    },
+    "Apple": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one red apple",
+          "id": "fc9c4e1d-2ecb-419f-a5f3-6f04535017f8"
+        }
+      },
+      "animations": {}
+    },
+    "HerbBundle": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "bundle of green herbs tied with string",
+          "id": "09c1bd2b-9cb3-4832-a0ad-347d8afd4add"
+        }
+      },
+      "animations": {}
+    },
+    "DriedMushrooms": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "three dried mushrooms on a string",
+          "id": "70e700e0-a4cf-4aef-8dcd-94b293a4df1e"
+        }
+      },
+      "animations": {}
+    },
+    "WolfPelt": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "rolled grey wolf pelt",
+          "id": "97b5497e-b98b-4765-a485-f80224ffce60"
+        }
+      },
+      "animations": {}
+    },
+    "WolfFang": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one long white fang",
+          "id": "08556d8d-6a7d-4a95-8bc3-b829bc7e85fb"
+        }
+      },
+      "animations": {}
+    },
+    "MonsterClaw": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one curved black claw",
+          "id": "5b2b1524-7679-4088-83bc-ecac61fc8eef"
+        }
+      },
+      "animations": {}
+    },
+    "Bone": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one white bone",
+          "id": "9510f47a-7b8c-4f90-9697-f9cecf1a2c5e"
+        }
+      },
+      "animations": {}
+    },
+    "Feather": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one long brown feather",
+          "id": "bce83602-3606-41f4-81a6-9c389babe7d5"
+        }
+      },
+      "animations": {}
+    },
+    "IronOre": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "lump of grey rock with shiny iron specks",
+          "id": "63de2bfd-a031-4ce0-b45e-a78ef5fb06cc"
+        }
+      },
+      "animations": {}
+    },
+    "IronBar": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "two dark iron bars",
+          "id": "aa0629e1-b270-4beb-84c3-0fc554826ce0"
+        }
+      },
+      "animations": {}
+    },
+    "CopperCoin": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one copper coin with a lantern on it",
+          "id": "7924fe2e-e60c-4d53-8fd7-e71199b91350"
+        }
+      },
+      "animations": {}
+    },
+    "JobNote": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small sheet of yellow paper with a nail hole and ink strokes, no readable writing",
+          "id": "19b194af-9a56-44f7-814f-afffac187e1d"
+        }
+      },
+      "animations": {}
+    },
+    "LanternBadge": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "round blue badge with a white lantern",
+          "id": "a6b8f3b6-f29d-4f30-9d1e-85384c1cae95"
+        }
+      },
+      "animations": {}
+    },
+    "Heart": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one full red heart",
+          "id": "3203324e-3244-4a01-9f76-e56cff92c45c"
+        }
+      },
+      "animations": {}
+    },
+    "HeartEmpty": {
+      "kind": "item",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one empty heart, only its dark outline and a dark grey inside",
+          "id": "82f8921b-23b6-4747-80ab-045887a23f91"
+        }
+      },
+      "animations": {}
+    },
+    "DustPuff": {
+      "kind": "effect",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small round puff of light brown dust",
+          "id": "55919648-1f94-4ac2-9b7e-780a04577104"
+        }
+      },
+      "animations": {
+        "Puff": {
+          "from": "Base",
+          "words": "The puff spreads outward, gets thinner and is completely gone in the last frame",
+          "once": true,
+          "id": "8b1caaad-c56b-49a2-8837-bea4143a6b5e"
+        }
+      }
+    },
+    "Sparkle": {
+      "kind": "effect",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "small four-pointed white and gold sparkle",
+          "id": "423b1c0a-40d5-4c1f-af19-0903781140db"
+        }
+      },
+      "animations": {
+        "Twinkle": {
+          "from": "Base",
+          "words": "The sparkle grows, shines and shrinks to nothing",
+          "once": true,
+          "id": "8068385a-259b-485b-8125-3f7956539ee8"
+        }
+      }
+    },
+    "WaterRipple": {
+      "kind": "effect",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "flat ring of light blue ripples, empty in the middle, no water under it",
+          "id": "e855dc6d-3ca5-46aa-9855-88d0435c83f8"
+        }
+      },
+      "animations": {
+        "Spread": {
+          "from": "Base",
+          "words": "The ring grows wider, gets thinner and is gone in the last frame",
+          "once": true,
+          "id": "5ec62b4d-e78e-4a4f-a4e1-2b3c10dac747"
+        }
+      }
+    },
+    "WaterDrip": {
+      "kind": "effect",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one falling drop of water",
+          "id": "64faf52a-9f91-40aa-8f3a-1961a08ae54d"
+        }
+      },
+      "animations": {
+        "Falling": {
+          "from": "Base",
+          "words": "The drop falls straight down, splashes at the bottom and is gone in the last frame",
+          "once": true,
+          "id": "53daf7b5-fc22-464b-9d2a-99d7eba9d3f9"
+        }
+      }
+    },
+    "Signpost": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden post with two pointed boards, one to the left and one to the right, no writing",
+          "id": "e168a515-3660-43ef-8699-a82a021a9f24"
+        }
+      },
+      "animations": {}
+    },
+    "Scarecrow": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "scarecrow on a pole, straw hat, torn brown coat, arms out",
+          "id": "f61b310f-2ccf-4f6f-b4b6-3453be4a3225"
+        }
+      },
+      "animations": {}
+    },
+    "WeaponRack": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "low wooden rack with three swords and two spears standing in it",
+          "id": "4adfeca7-a74d-4c77-9660-601c28b46430"
+        }
+      },
+      "animations": {}
+    },
+    "TrainingDummy": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "straw dummy on a post with a sack head and an old helmet",
+          "id": "2b330a7a-4400-42ac-aeed-1929adb50fdc"
+        }
+      },
+      "animations": {}
+    },
+    "RoomDoor": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Closed": {
+          "words": "closed plank door in a dark wooden frame, a big iron lock on its right side",
+          "id": "4489015c-dafd-43c6-b4f9-88241b3e9011"
+        },
+        "Open": {
+          "words": "The door leaf is gone, because it stands open to the inside: the frame is empty and completely dark behind. The frame stays exactly the same, at the same height, width and place",
+          "id": "08869e7b-fd54-4338-8bf5-5556c4879cf6"
+        }
+      },
+      "animations": {
+        "Opening": {
+          "from": "Closed",
+          "words": "Only the door leaf moves: it swings inward at a steady speed until the frame is empty. It is seen flat from the front: the leaf only gets narrower toward its hinges, its top and its bottom edge stay level. The frame does not change",
+          "to": "Open",
+          "id": "861c96a4-9f83-4e72-85ed-3f4eca845249"
+        }
+      }
+    },
+    "Bed": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "single wooden bed seen from its foot end, head board against the wall, white pillow, green blanket spread flat",
+          "id": "28ae4baa-2610-4f17-a4f4-1aa68b683690"
+        }
+      },
+      "animations": {}
+    },
+    "Wardrobe": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "tall wooden wardrobe with two closed doors",
+          "id": "fb0f324d-d561-4ad6-a798-afdeda325ee4"
+        }
+      },
+      "animations": {}
+    },
+    "Cupboard": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "low wooden cupboard with two doors and plates on top",
+          "id": "a1f4c914-b5c9-497a-b013-212981b8f42e"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfBottles": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "dark wooden shelf with three boards, full of brown and green bottles",
+          "id": "90c16e41-c0d1-49f8-8fa2-5adbfdc4d8f3"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfPotions": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "dark wooden shelf with three boards, small red, blue and green flasks in rows",
+          "id": "dffbeda2-ad9e-44f3-826f-98f50a1f15cd"
+        }
+      },
+      "animations": {}
+    },
+    "Stove": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "small black iron stove with a pipe going up, orange glow behind its little door",
+          "id": "a8e9707a-9646-405a-8e58-d3f415d57994"
+        }
+      },
+      "animations": {}
+    },
+    "Cauldron": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "big black iron cauldron over a small fire, full of bubbling green liquid",
+          "id": "b7292476-f32f-43c7-ae06-88dd487bc062"
+        }
+      },
+      "animations": {
+        "Bubbling": {
+          "from": "Base",
+          "words": "Only the green liquid and the small flames move. Bubbles rise and pop. The cauldron does not move",
+          "id": "3cee3b08-3107-4c90-8819-d5ba4c19bdaa"
+        }
+      }
+    },
+    "Workbench": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "heavy workbench with a vise, wood shavings and a hand saw on it",
+          "id": "6bc5f652-35df-4649-a0a9-5aea0600e029"
+        }
+      },
+      "animations": {}
+    },
+    "CoffinTable": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "closed plain wooden coffin on two trestles with a white cloth and a candle on it",
+          "id": "14abc7bf-f53e-4068-9e78-1a04078678ce"
+        }
+      },
+      "animations": {}
+    },
+    "KnightBanner": {
+      "kind": "wall",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "long royal blue cloth banner with a white lantern on it",
+          "id": "93da7db8-ac78-4b59-aa4e-7a8caa61ce37"
+        }
+      },
+      "animations": {}
+    },
+    "HitSpark": {
+      "kind": "effect",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "white flash of a hit, a star with long and short pointed spikes, a few small white splinters flying off",
+          "id": "8ebe8863-0ec2-4561-a30b-d9973f4315c2"
+        }
+      },
+      "animations": {
+        "Flash": {
+          "from": "Base",
+          "words": "The white star flashes big and bright, then its rays get shorter and thinner and its small splinters fly straight outward and get smaller, until nothing is left. It stays one clean star in the middle, it never becomes a cloud or a flower",
+          "once": true,
+          "id": "9f0db37a-13e0-4783-a494-907bcb8127cb"
+        }
+      }
+    },
+    "LanternPost": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "tall wooden post with an iron arm, a glowing yellow lantern hangs from it",
+          "id": "f6ef5352-2cfd-4b76-9e81-75121bea5f35"
+        }
+      },
+      "animations": {}
+    },
+    "Well": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "round stone well, two posts with a small shingle roof, a crank and a bucket on a rope",
+          "id": "614ebce5-d22e-416b-bdda-1890ed51349f"
+        }
+      },
+      "animations": {
+        "Drawing": {
+          "from": "Base",
+          "words": "Only the crank, the rope and the bucket move: the bucket comes up full of water and goes down again. The stones, the posts and the roof do not change",
+          "id": "2c22e281-0641-43f7-9939-246b09c34bf6"
+        }
+      }
+    },
+    "JobBoard": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "wide wooden notice board on two posts with a small roof, empty, a few old nail holes",
+          "id": "23cbf61d-86d6-4728-a0e5-f45834606ec1"
+        }
+      },
+      "animations": {}
+    },
+    "GatePost": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "very thick upright log, taller than a person, iron band at the top, a glowing lantern on it",
+          "id": "31890af2-925c-4576-b67f-7a1d0152a491"
+        }
+      },
+      "animations": {}
+    },
+    "HerbBedGreen": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "low wooden garden box with pale green herbs in two rows",
+          "id": "427108a2-a1f4-4fc3-a387-c42a66845f7b"
+        }
+      },
+      "animations": {}
+    },
+    "HerbBedPurple": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "low wooden garden box with purple flowering herbs in two rows",
+          "id": "25f27a8b-1f07-4a0f-8158-6b9bc3345966"
+        }
+      },
+      "animations": {}
+    },
+    "HerbBedMushroom": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "low wooden garden box with pale spotted mushrooms",
+          "id": "b5f2613c-8998-41a4-9a6e-1e80b3d90974"
+        }
+      },
+      "animations": {}
+    },
+    "StairsUp": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "wooden stairs going up and away from the viewer, eight steps, a railing on both sides",
+          "id": "6f54ce8d-5455-445c-ab73-b648a416fde5"
+        }
+      },
+      "animations": {}
+    },
+    "StairsDown": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "square opening in a wooden floor with stairs going down, a railing around three sides",
+          "id": "d6f5c037-815a-48cb-b04f-3fba1dc93714"
+        }
+      },
+      "animations": {}
+    },
+    "LongTable": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "long wooden tavern table with a bench in front of it",
+          "id": "d4ede9e0-4ea1-490c-8085-28665bfa45b9"
+        }
+      },
+      "animations": {}
+    },
+    "Fireplace": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "wide stone fireplace with a wooden mantel, a warm fire burning inside",
+          "id": "7f1078ef-c41d-413d-b75e-daf79cec3317"
+        }
+      },
+      "animations": {
+        "Burning": {
+          "from": "Base",
+          "words": "Only the flames move, they flicker evenly. The stones and the mantel do not change",
+          "id": "fbe5a796-fd8d-4a08-95be-230e6e5fae2b"
+        }
+      }
+    },
+    "BunkBed": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "narrow wooden bunk bed with two beds one above the other, grey blankets, neatly made",
+          "id": "bcefd6fd-01c5-4920-8f65-d3b9af7bba74"
+        }
+      },
+      "animations": {}
+    },
+    "TowerBell": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "large bronze bell hanging in a wooden frame, a rope hanging from it",
+          "id": "24b2c726-035e-4c28-888d-b624ee07abd9"
+        }
+      },
+      "animations": {}
+    },
+    "Cow": {
+      "kind": "animal",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "brown and white cow standing, seen from the side, facing left",
+          "id": "f227ba76-31bd-49e2-974e-76cd400c2e19"
+        }
+      },
+      "animations": {
+        "Chewing": {
+          "from": "Base",
+          "words": "The cow chews, flicks one ear and swings its tail once",
+          "id": "584b0db5-5a68-40f3-ad07-ca74c8f28302"
+        }
+      }
+    },
+    "HayHeap": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "big loose heap of yellow hay with a pitchfork stuck in it",
+          "id": "df9dd286-4032-4805-b43a-ffd0acd0c5f1"
+        }
+      },
+      "animations": {}
+    },
+    "Tomb": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Base": {
+          "words": "closed stone tomb with a flat lid, a carved lantern on its front",
+          "id": "80e18c1f-9f18-4252-82af-6c726e80328c"
+        }
+      },
+      "animations": {}
+    },
+    "Pine": {
+      "kind": "tree",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "tall dark green pine, brown trunk visible at the bottom",
+          "id": "23128000-d7f7-415e-a28c-dbc29ec0c43c"
+        }
+      },
+      "animations": {}
+    },
+    "OldOak": {
+      "kind": "tree",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "wide old oak with a thick trunk and a round green crown",
+          "id": "85167a88-9a53-4de0-a88e-6772fed1f22f"
+        }
+      },
+      "animations": {}
+    },
+    "Crypt": {
+      "kind": "hall",
+      "size": 172,
+      "states": {
+        "Base": {
+          "words": "small old stone crypt seen from the front, mossy roof of heavy grey stone slabs, a short thick pillar on each side, in the middle an open doorway without a door, completely dark inside, as tall and as wide as the door of the model, a carved stone lantern above it",
+          "id": "6ebb36dd-be7d-44b5-9f42-7b632b2c781c"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeStone/LivedIn.png",
+        "canvas": 172
+      }
+    },
+    "RugLong": {
+      "kind": "flat",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "long narrow woven rug, navy blue with a cream border, running left to right",
+          "id": "f6419f0b-bf4f-47ea-917c-11160862b41a"
+        }
+      },
+      "animations": {}
+    },
+    "HomeShingle": {
+      "kind": "building",
+      "size": 172,
+      "states": {
+        "LivedIn": {
+          "words": "small storybook cottage with its gable to the front. Of the roof only its front edge can be seen, no slope: a light brown board along the gable, and above it the thin edge of the brown shingles, with a sharp tip. Under it is a gable of dark brown planks with one small round window in the middle. A square grey stone chimney with a wide cap stands behind the right side of the roof. The front wall is dark brown planks lying across, with a strong post at both ends, a beam above the door and a beam along the bottom. In the middle a tall plank door in a warm light brown, clearly lighter than the wall, with two black iron strap hinges on the left and an iron ring to pull on the right. On each side of the door one square window with four panes of blue glass, in a light brown wooden frame with a sill",
+          "id": "9629cf61-ee66-4472-b9e8-1cf3115de563"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeThatch/LivedIn.png"
+      }
+    },
+    "HomeStone": {
+      "kind": "building",
+      "size": 172,
+      "states": {
+        "LivedIn": {
+          "words": "small storybook cottage with its long side to the front. The roof is a wide band of dark grey slate with a straight ridge along the top, so only its front slope can be seen. The slates lie in even rows, a few are broken, and green moss grows between them. A square light grey stone chimney with a wide cap stands on the left end of the ridge. The front wall is built of rounded grey field stones of different sizes with dark joints, clearly lighter than the roof, and a little moss grows at the bottom. In the middle a tall plank door in a warm medium brown under a thick wooden beam, with two black iron strap hinges on the left and an iron ring to pull on the right. On each side of the door one small window with four panes of blue glass, in a wooden frame, with a stone sill below and a long flat stone above",
+          "id": "37c69b54-4e60-46e1-a530-671ce5038207"
+        },
+        "Sealed": {
+          "words": "Boards close the door and both windows completely. They sit behind the frames, on the inside. No nails and no gap can be seen. Walls, roof, size and place stay exactly the same",
+          "id": "afc6aa66-f682-4bdc-81ed-d8c1bb46079e"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeThatch/LivedIn.png"
+      }
+    },
+    "HomeLog": {
+      "kind": "building",
+      "size": 172,
+      "states": {
+        "LivedIn": {
+          "words": "small storybook log cabin with its gable to the front. The roof is one thick cap of dark green turf, as dark as a pine wood and much darker than a meadow, with short dark grass and moss on it and no flowers. Its outline is a wide triangle with a round tip, and a few short dark blades of grass stick out along its upper edge. Both sides are dark green, the right side only a little darker, and a light brown board runs along its front edge. Under it is a gable of brown logs lying across. A square grey stone chimney with a wide cap stands on the right slope. The front wall is built of thick round brown logs lying across, and at both ends their pale round cut ends sit one above the other. In the middle a tall plank door in a warm medium brown, clearly lighter than the logs, with two black iron strap hinges on the left and an iron ring to pull on the right. On each side of the door one window with four panes of blue glass, in a light brown wooden frame with a sill. A low stack of firewood with pale round ends leans on the wall under the left window",
+          "id": "e369dfac-9a9c-487d-8988-bd0b63c94043"
+        },
+        "Boarded": {
+          "words": "Planks are nailed across the door and both windows. The two lowest boards over the door are broken off and leave a dark gap 24 pixels wide. Walls, roof, size and place stay exactly the same",
+          "id": "06b67094-a58b-40b5-bf3b-74fc5554bfd2"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeThatch/LivedIn.png"
+      }
+    },
+    "Bucket": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "wooden bucket with an iron handle, full of water",
+          "id": "e6f78d85-c6e7-4b4d-9f52-aa01e7b3f1d5"
+        }
+      },
+      "animations": {}
+    },
+    "AppleBasket": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "woven basket full of red apples",
+          "id": "bbb94027-5450-400e-b0ec-3f218f341ad9"
+        }
+      },
+      "animations": {}
+    },
+    "RopeCoil": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "coil of thick rope",
+          "id": "b6b37b16-7fda-4609-b230-f3d7e3f4be2b"
+        }
+      },
+      "animations": {}
+    },
+    "NailBox": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "open wooden box with nails and a small hammer",
+          "id": "a6b271c1-ace4-4519-a1fe-6d2692f8fd9b"
+        }
+      },
+      "animations": {}
+    },
+    "ArrowsStuck": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "two arrows stuck in the ground",
+          "id": "cfb6365c-1a10-4466-a579-233a9db8dba9"
+        }
+      },
+      "animations": {}
+    },
+    "HalfBlade": {
+      "kind": "flat",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "front half of a snapped sword blade",
+          "id": "d5a7efea-5a9c-4d68-8f2e-b5cf82a969f4"
+        }
+      },
+      "animations": {}
+    },
+    "FishBasket": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "woven basket with three silver fish",
+          "id": "07ee1b3b-18d7-45e8-95bc-07bca6cffc59"
+        }
+      },
+      "animations": {}
+    },
+    "LilyPad": {
+      "kind": "flat",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "round green lily pad",
+          "id": "b2da668a-5bdd-475c-a2ff-4213987adaa9"
+        }
+      },
+      "animations": {}
+    },
+    "LilyFlower": {
+      "kind": "flat",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "round green lily pad with a white flower",
+          "id": "ec3c5658-5f30-42ed-b32c-2db98ffe21aa"
+        }
+      },
+      "animations": {}
+    },
+    "GraveCandles": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "three burning candles of different heights on a flat stone",
+          "id": "58c34944-e4c4-4657-bd7f-e4e5238dd9fc"
+        }
+      },
+      "animations": {}
+    },
+    "GraveFlowers": {
+      "kind": "flat",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "small bunch of wilted flowers",
+          "id": "402faef9-6b47-4572-8aeb-c0ede6f97b14"
+        }
+      },
+      "animations": {}
+    },
+    "Cabbage": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "one large green cabbage",
+          "id": "47196700-f1c1-47aa-8780-6448223bb8a9"
+        }
+      },
+      "animations": {}
+    },
+    "Pumpkin": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "one orange pumpkin",
+          "id": "873f9f78-de40-42d0-96cd-0e1cbf88dc28"
+        }
+      },
+      "animations": {}
+    },
+    "Turnips": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "three turnips with leaves",
+          "id": "63a9c0a1-8cb4-4c42-a376-d4f6195820cc"
+        }
+      },
+      "animations": {}
+    },
+    "Chicken": {
+      "kind": "animal",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "white hen standing, seen from the side, facing left",
+          "id": "d046b977-a525-469f-a463-429f840b58ea"
+        }
+      },
+      "animations": {
+        "Pecking": {
+          "from": "Base",
+          "words": "The hen bends its neck all the way down until its beak touches the ground in front of its feet, pecks twice with its head at the ground, then lifts its head up again. Its feet stay in place",
+          "id": "768335e5-37f3-4528-853a-65b77ff6093b"
+        },
+        "Idle": {
+          "from": "Base",
+          "words": "The hen stands still and breathes calmly: its chest and its tail feathers rise and sink a little, it blinks once. Its head stays up, its feet stay in place",
+          "id": "dc9e0765-b95d-47e6-a937-aa0d0318f883"
+        }
+      }
+    },
+    "Crow": {
+      "kind": "animal",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "black crow standing, seen from the side, facing left",
+          "id": "af1dfe78-b86a-4963-8c9c-c1ee91c27db4"
+        }
+      },
+      "animations": {
+        "Hopping": {
+          "from": "Base",
+          "words": "The crow turns its head, hops once on the spot and folds its wings",
+          "id": "423ec9e9-584e-49ce-858a-c0cbdf300fbb"
+        }
+      }
+    },
+    "GrassTuft": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "small tuft of green grass, five blades",
+          "id": "f06db7db-235e-427f-b9cd-6da00d0679d3"
+        }
+      },
+      "animations": {}
+    },
+    "GrassDry": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "dry yellow tuft of grass",
+          "id": "94e1620f-8dfb-45cc-9e9a-9dcaa40e8e41"
+        }
+      },
+      "animations": {}
+    },
+    "FlowersWhite": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "three small white daisies",
+          "id": "1058dd12-7ee4-48ad-a98a-549a228ce0eb"
+        }
+      },
+      "animations": {}
+    },
+    "FlowersYellow": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "three yellow buttercups",
+          "id": "4c216b3d-48d1-461b-865e-809bf0ec8c7e"
+        }
+      },
+      "animations": {}
+    },
+    "FlowersBlue": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "small group of blue cornflowers",
+          "id": "715f96c7-4633-48c3-8fc4-786aff90af86"
+        }
+      },
+      "animations": {}
+    },
+    "FlowersRed": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "two red poppies",
+          "id": "0da854c8-cdcd-455f-9b24-3b327f7cce6b"
+        }
+      },
+      "animations": {}
+    },
+    "MushroomsBrown": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "two brown mushrooms",
+          "id": "379cf84e-cf84-4e59-8712-482ad313700f"
+        }
+      },
+      "animations": {}
+    },
+    "MushroomRed": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "one red mushroom with white dots",
+          "id": "a6df4256-e355-4349-8fdb-9d7bdd7313f0"
+        }
+      },
+      "animations": {}
+    },
+    "Pebbles": {
+      "kind": "flat",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "five small grey pebbles",
+          "id": "83ef8130-34c6-4141-ba20-ecaab141c264"
+        }
+      },
+      "animations": {}
+    },
+    "RockSmall": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "one small grey rock",
+          "id": "7cabaeb0-bf73-4f50-ad92-030a09c9b2e9"
+        }
+      },
+      "animations": {}
+    },
+    "FlowerBox": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "long wooden box full of red flowers",
+          "id": "1a139cac-df67-4bd5-b750-f3afba0070a6"
+        }
+      },
+      "animations": {}
+    },
+    "Wheelbarrow": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "wooden wheelbarrow full of brown earth",
+          "id": "7db0f61c-a288-4068-9256-b1fe87ee4f40"
+        }
+      },
+      "animations": {}
+    },
+    "Plough": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "old wooden plough, seen exactly from the side: one long level beam, two curved handles on the right, a flat iron blade under the middle",
+          "id": "84363b8c-3cb5-416d-9308-aee27ba86ba4"
+        }
+      },
+      "animations": {}
+    },
+    "CornTall": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "clump of three tall ripe corn stalks, long yellow-green leaves, a few yellow cobs",
+          "id": "89dc6568-1aff-41a3-b139-cbeacd23f220"
+        }
+      },
+      "animations": {}
+    },
+    "CornBent": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "clump of two ripe corn stalks and one that is bent over, dry yellow-green leaves, one yellow cob",
+          "id": "408a125c-e4d4-49c5-add1-afa2f4ec781e"
+        }
+      },
+      "animations": {}
+    },
+    "YoungPine": {
+      "kind": "tree",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "small dark green pine, as tall as a person",
+          "id": "93c907cb-32fc-4c74-984a-ba93cc615e8f"
+        }
+      },
+      "animations": {}
+    },
+    "Bench": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "long wooden bench without a back",
+          "id": "6a8807ec-aa21-4056-95d3-ae9ba6eceb7e"
+        }
+      },
+      "animations": {}
+    },
+    "WoodPile": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "neat stack of split firewood under a small slanted roof",
+          "id": "7f81535f-5317-4fe8-bc41-f48307984197"
+        }
+      },
+      "animations": {}
+    },
+    "Barricade": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "barricade of sharpened logs tied together crosswise",
+          "id": "10f88b76-95e2-40a4-8d33-c85352fc437d"
+        }
+      },
+      "animations": {}
+    },
+    "ArcheryTarget": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "round straw target on three legs, red and white rings, two arrows in it",
+          "id": "c5c1858e-e7ad-4288-854e-35fc98180703"
+        }
+      },
+      "animations": {}
+    },
+    "NetRack": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden rack with a brown fishing net hung up to dry",
+          "id": "dae08c3a-6e85-46d9-aff7-e7aa0e1ce865"
+        }
+      },
+      "animations": {}
+    },
+    "ChickenCoop": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "small wooden hen house, only its flat front: a square front wall of level planks on two short legs, a small dark doorway in the middle, above it the edge of a low pointed roof, a short ramp that comes straight down from the doorway",
+          "id": "16a36dbd-32fa-44ed-8e5d-32a8a57f709e"
+        }
+      },
+      "animations": {}
+    },
+    "WaterTrough": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "long wooden trough full of water",
+          "id": "7f87bdab-ab3d-48f3-a0fb-8cf6a86eadec"
+        }
+      },
+      "animations": {}
+    },
+    "Cart": {
+      "kind": "thing",
+      "size": 112,
+      "seed": 7,
+      "states": {
+        "Base": {
+          "words": "two-wheeled wooden hay cart that was turned over, seen exactly from the side: its long side wall lies upside down on the ground, above it one big spoked wheel stands up as a perfect circle, two straight shafts point to the left, golden hay lies on the ground to both sides",
+          "id": "364e4fa5-0f3d-4f62-8568-3c0b33b7eab9"
+        },
+        "Upright": {
+          "words": "The same cart stands upright again, seen exactly from the side, flat, without perspective: one big round spoked wheel stands on the ground in the middle, above it the long side wall of the cart is level, golden hay is heaped in it, the two straight shafts point to the left and rest on the ground. No hay lies on the ground",
+          "id": "10913671-169f-4eef-8d9f-b6b3b9264978"
+        }
+      },
+      "animations": {}
+    },
+    "DeadWolves": {
+      "kind": "thing",
+      "size": 112,
+      "states": {
+        "Base": {
+          "words": "pile of four dead grey wolves lying over each other, eyes closed, no blood",
+          "id": "3e4eeba2-8e3c-4ee9-ae21-ded86513c590"
+        }
+      },
+      "animations": {}
+    },
+    "MillWheel": {
+      "kind": "thing",
+      "size": 112,
+      "states": {
+        "Base": {
+          "words": "old wooden water wheel of a mill as a completely flat round disc, seen exactly from the front: a wooden ring, twelve flat boards that lie across it like spokes and stick out a little, a round hub in the middle. No depth, the same light all around",
+          "id": "dd576d2e-a7f1-45d5-a725-85d448d66501"
+        }
+      },
+      "animations": {}
+    },
+    "RowBoat": {
+      "kind": "flat",
+      "size": 112,
+      "states": {
+        "Base": {
+          "words": "small wooden row boat seen from above, two oars inside, bow pointing up",
+          "id": "958dd389-ba3e-4181-8049-0819558e45ef"
+        }
+      },
+      "animations": {}
+    },
+    "Birch": {
+      "kind": "tree",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "slim birch, white bark with dark marks, light green leaves",
+          "id": "c1fc77a8-1602-498d-8b3f-0c730357d0a5"
+        }
+      },
+      "animations": {}
+    },
+    "DeadTree": {
+      "kind": "tree",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "bare dead tree, grey, five crooked branches",
+          "id": "5d75b554-4789-4d99-9ad4-5b156a09a520"
+        }
+      },
+      "animations": {}
+    },
+    "WashingLine": {
+      "kind": "thing",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "two wooden posts with a rope between them, two shirts and a sheet hanging on it",
+          "id": "0f519acb-f8b9-4444-b715-a94ea5a2e4db"
+        }
+      },
+      "animations": {}
+    },
+    "FlagPole": {
+      "kind": "thing",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "tall wooden pole with a blue flag, a white lantern on the flag",
+          "id": "9330d729-98ef-4e23-a329-727a5f54460a"
+        }
+      },
+      "animations": {
+        "Waving": {
+          "from": "Base",
+          "words": "Only the flag moves, it waves slowly in the wind. The pole stands still",
+          "id": "d216ccea-848e-41d1-91a3-b835b379be1b"
+        }
+      }
+    },
+    "Dock": {
+      "kind": "flat",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "short wooden dock, twice as long as wide, grey planks across, six posts",
+          "id": "a645e8de-6802-4e82-8b79-ad20044b4938"
+        }
+      },
+      "animations": {}
+    },
+    "Inn": {
+      "kind": "hall",
+      "size": 256,
+      "states": {
+        "Base": {
+          "words": "two-storey timber-framed inn with its long side to the front, cream plaster between dark beams, the brown shingle roof is an even wide rectangle of level rows, a small gable in its middle shows only its front, two rows of small lit windows, wide plank door in the middle, a round hanging sign with a mug beside it, a straight stone chimney on the right",
+          "id": "ae8a02e2-5a36-4a5a-8a5d-1cfd9571e972"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeThatch/LivedIn.png",
+        "canvas": 256
+      }
+    },
+    "Blacksmith": {
+      "kind": "hall",
+      "size": 256,
+      "states": {
+        "Base": {
+          "words": "low wide smithy of grey stone, heavy dark slate roof as an even wide rectangle, a big stone chimney in the middle, an open arch on the left with an orange glow inside, plank door on the right, a hanging iron sign with a hammer",
+          "id": "fe988e8f-cc3d-420c-86c5-81c2332d7637"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeStone/LivedIn.png",
+        "canvas": 256
+      }
+    },
+    "GeneralStore": {
+      "kind": "hall",
+      "size": 256,
+      "states": {
+        "Base": {
+          "words": "one-storey timber shop, dark green shingle roof, as dark as a pine wood and much darker than a meadow, as an even wide rectangle, a straight cream and green striped awning over a wide window on the left, four crates that stand straight below it, plank door on the right, a hanging sign with a sack",
+          "id": "bb0ca21d-93df-4aa7-b5d0-e993065b985a"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeShingle/LivedIn.png",
+        "canvas": 256
+      }
+    },
+    "Alchemist": {
+      "kind": "hall",
+      "size": 224,
+      "states": {
+        "Base": {
+          "words": "narrow crooked timber house with its gable to the front, no side wall visible, of its tall bent roof only the front edge can be seen, a brown board and a narrow rim of blue-grey slate, one round window in the gable, plank door in the middle, herb bundles hanging under the eaves, a hanging sign with a flask, a thin crooked chimney",
+          "id": "2a25e2bc-12c4-4dcb-a9df-654ee187e866"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeShingle/LivedIn.png",
+        "canvas": 224
+      }
+    },
+    "KnightsQuarters": {
+      "kind": "hall",
+      "size": 256,
+      "states": {
+        "Base": {
+          "words": "solid hall of grey stone, flat roof with battlements, a double oak door with iron bands in the middle, a long blue banner with a white lantern on each side of it, four narrow windows",
+          "id": "b6a5608b-5589-4b47-9209-892abe4aafff"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeStone/LivedIn.png",
+        "canvas": 256
+      }
+    },
+    "Barn": {
+      "kind": "hall",
+      "size": 224,
+      "states": {
+        "Base": {
+          "words": "big red-brown plank barn, tall straw-colored curved roof, a wide double door with white cross braces in the middle, a small open hay loft above it",
+          "id": "e662de32-9b1b-4d8e-9df8-0416a958eede"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeLog/LivedIn.png",
+        "canvas": 224
+      }
+    },
+    "Stables": {
+      "kind": "hall",
+      "size": 256,
+      "states": {
+        "Base": {
+          "words": "long low timber stable, its thatch roof is one even wide block with both ends straight up, one wide open doorway in the middle, two closed half doors on each side of it",
+          "id": "d0395fc6-490b-4ef4-b550-cbae68e340d1"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeThatch/LivedIn.png",
+        "canvas": 256
+      }
+    },
+    "Mill": {
+      "kind": "hall",
+      "size": 224,
+      "states": {
+        "Base": {
+          "words": "two-storey water mill, ground floor of grey stone, upper floor of dark planks, steep shingle roof, plank door in the middle, a thick wooden axle sticking out of the right wall, no wheel",
+          "id": "263dd556-11f3-4b06-8a40-d31ca3eb7b80"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeStone/LivedIn.png",
+        "canvas": 224
+      }
+    },
+    "Watchtower": {
+      "kind": "hall",
+      "size": 256,
+      "states": {
+        "Base": {
+          "words": "tall watchtower of thick brown logs on a stone base, no side wall visible, a plank door in the middle of the base, an open platform at the top with a bronze bell, above it a small gable roof of which only the front edge can be seen, a light brown board and a narrow rim of dark green turf",
+          "id": "d16085b2-ec08-4b39-9d0d-9108c32b220a"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Things/HomeLog/LivedIn.png",
+        "canvas": 256
+      }
+    },
+    "TownGate": {
+      "kind": "thing",
+      "size": 192,
+      "states": {
+        "Base": {
+          "words": "wide open gate of a log palisade: two very thick upright logs, a heavy beam across them, a glowing lantern hanging from its middle, both plank doors swung away so that only their thin edges are visible, the whole way between the logs is empty and see-through",
+          "id": "048feea7-b738-4185-b118-97315e09eaa0"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Models/TownWall.png",
+        "canvas": 192
+      }
+    },
+    "StoneBridge": {
+      "kind": "flat",
+      "size": 256,
+      "states": {
+        "Base": {
+          "words": "old stone bridge as an orthographic map piece, with exactly the shape of the model: a straight upright rectangle, just as wide at the top as at the bottom, both sides exactly upright and parallel, no perspective, nothing gets narrower. Between them a flat way of worn light grey paving stones in level rows. Along the left and the right side a low parapet of thick grey stone blocks, seen from straight above, every block the same size and exactly above the next one, a bigger square block at each of the four corners. A little green moss, only grey stones, both ends open",
+          "id": "f0690a1f-ac2b-4808-8712-1d428e8f7609"
+        }
+      },
+      "animations": {},
+      "pro": true,
+      "like": {
+        "picture": "Models/StoneBridge.png",
+        "canvas": 256
+      }
+    },
+    "LoosePapers": {
+      "kind": "flat",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "three loose sheets of paper",
+          "id": "f331851d-781f-47f8-8f4f-7c6fcf728781"
+        }
+      },
+      "animations": {}
+    },
+    "Rat": {
+      "kind": "animal",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "brown rat, seen from the side, facing left",
+          "id": "9bdfee4b-d584-415c-aacd-f8e931f6339c"
+        }
+      },
+      "animations": {
+        "Sniffing": {
+          "from": "Base",
+          "words": "The rat sits up, sniffs and lowers itself again",
+          "id": "5bd192d6-c993-4135-acfd-fbc2a1e5369d"
+        }
+      }
+    },
+    "OldLantern": {
+      "kind": "thing",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "old rusty lantern lying on its side, still glowing",
+          "id": "546f4881-a27f-401b-8364-cbc1a8081e04"
+        }
+      },
+      "animations": {}
+    },
+    "WallCandle": {
+      "kind": "wall",
+      "size": 32,
+      "states": {
+        "Base": {
+          "words": "one burning candle on a small brass wall plate: a round shiny plate behind the candle, a small dish under it",
+          "id": "76833f30-2ec8-4e33-84c2-c78ad196d84b"
+        }
+      },
+      "animations": {}
+    },
+    "ForestDrawing": {
+      "kind": "wall",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "child's drawing of a green forest with a sun and two people, pinned with a nail",
+          "id": "96f50fe7-eae6-4f18-a06a-69e9f05ef396"
+        }
+      },
+      "animations": {}
+    },
+    "AlertBubble": {
+      "kind": "effect",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "small white speech bubble with one red exclamation mark",
+          "id": "26293e11-becc-4f72-83e2-f3c73399bcac"
+        }
+      },
+      "animations": {}
+    },
+    "TalkBubble": {
+      "kind": "effect",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "small white speech bubble with three dark dots",
+          "id": "11fd99ff-cc46-40cb-85e4-5cc208ebe0e5"
+        }
+      },
+      "animations": {}
+    },
+    "SleepBubble": {
+      "kind": "effect",
+      "size": 26,
+      "states": {
+        "Base": {
+          "words": "small white speech bubble with one blue letter Z",
+          "id": "08ccc076-187b-43bf-8e63-db69b0e517ee"
+        }
+      },
+      "animations": {}
+    },
+    "Doorstep": {
+      "kind": "flat",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "worn flat stone doorstep, one level slab",
+          "id": "a86631be-c0a8-47c0-bc65-c3e42f8a6d18"
+        }
+      },
+      "animations": {}
+    },
+    "BurnMark": {
+      "kind": "flat",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "black burn mark with a ragged edge",
+          "id": "fb28fb9d-afb3-4367-80d3-ebe7d4fd18c8"
+        }
+      },
+      "animations": {}
+    },
+    "StrawScatter": {
+      "kind": "flat",
+      "size": 42,
+      "states": {
+        "Base": {
+          "words": "a little loose straw",
+          "id": "ea520c35-2405-414d-be9a-80c2f1b4bd5b"
+        }
+      },
+      "animations": {}
+    },
+    "TableSquare": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "small square wooden table, thick top, four legs",
+          "id": "a3cace32-1de9-4f04-8acf-960ef1d4aad2"
+        }
+      },
+      "animations": {}
+    },
+    "TableRound": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "round wooden table on one thick leg",
+          "id": "b886a370-033a-48c9-b53a-efddb3343a9e"
+        }
+      },
+      "animations": {}
+    },
+    "Desk": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "small writing desk with one drawer, a candle and papers on it",
+          "id": "dfcd82b1-92f5-47da-80d2-ef399ab45d98"
+        }
+      },
+      "animations": {}
+    },
+    "BeerKeg": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "large beer barrel lying on its side on a wooden stand, a brass tap in the middle of its round front",
+          "id": "5b4e0c93-8219-4d4b-986a-704eed835d5f"
+        }
+      },
+      "animations": {}
+    },
+    "WineRack": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "square wooden wine rack, nine round dark green bottle ends look out of it in three even rows, its two posts end below the upper edge of the picture",
+          "id": "33aa96fb-325c-44c4-ad11-3f47e1cdfd23"
+        }
+      },
+      "animations": {}
+    },
+    "Bellows": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "large leather bellows on a wooden frame, seen exactly from the side",
+          "id": "ea3e4847-9ffd-4db4-ac54-8122dd40daaf"
+        }
+      },
+      "animations": {}
+    },
+    "QuenchTub": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "wide low wooden tub full of dark water",
+          "id": "76ed987e-d7ff-41d4-b75b-bc85dc9a9fbc"
+        }
+      },
+      "animations": {}
+    },
+    "CoalBin": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "open wooden bin full of black coal with a shovel in it",
+          "id": "0558a215-8f5a-47cb-9946-3bf5dd88990a"
+        }
+      },
+      "animations": {}
+    },
+    "ArmorStand": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "low wooden stand with a wide flat foot, on it a steel breastplate and a helmet, everything visible from the helmet down to the foot",
+          "id": "3521fdf7-04bf-4d22-9604-ada479a68f4c"
+        }
+      },
+      "animations": {}
+    },
+    "ScrapHeap": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "heap of bent swords, old horseshoes and iron plates",
+          "id": "85d6bbf2-96a7-419b-a99b-0c11cfe633c5"
+        }
+      },
+      "animations": {}
+    },
+    "ArrowRack": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "wooden stand with two bows and a full quiver of arrows",
+          "id": "eb47f747-01ad-4a13-802d-d21575cbc243"
+        }
+      },
+      "animations": {}
+    },
+    "PlankStack": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "neat low pile of new pale planks, only its long side: five long level planks lie exactly on top of each other",
+          "id": "9e44a73b-da70-4c58-adec-0c4f2641b8d2"
+        }
+      },
+      "animations": {}
+    },
+    "Pig": {
+      "kind": "animal",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "pink pig standing, seen from the side, facing left",
+          "id": "c44715a6-e6c4-42f7-841b-496d79899501"
+        }
+      },
+      "animations": {
+        "Sniffing": {
+          "from": "Base",
+          "words": "The pig sniffs the ground, lifts its head and wags its tail",
+          "id": "dfd02fe9-a563-44c4-ba43-d8c30b166ddd"
+        }
+      }
+    },
+    "FeedTrough": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "low wooden trough full of grain",
+          "id": "6e3d0cb8-3273-44d1-b929-8e90bbeb9b96"
+        }
+      },
+      "animations": {}
+    },
+    "FlourSacks": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "five white flour sacks stacked in a pile, flour dust around them",
+          "id": "96630f67-3a21-4d1b-b265-638ad6fed3e3"
+        }
+      },
+      "animations": {}
+    },
+    "Roots": {
+      "kind": "wall",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "bunch of thick brown roots that hang down and get thinner towards their lower ends",
+          "id": "bd874648-af18-45d9-a06d-9cf6a929a7a2"
+        }
+      },
+      "animations": {}
+    },
+    "RubbleHeap": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "heap of broken bricks, plaster and dust",
+          "id": "8d922c52-3212-4451-b9fd-510c1c245b57"
+        }
+      },
+      "animations": {}
+    },
+    "GoldHeap": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "heap of gold coins with two golden cups in it",
+          "id": "d232aaf2-8e94-4f19-9112-425dc2fb5924"
+        }
+      },
+      "animations": {}
+    },
+    "WallMap": {
+      "kind": "wall",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "old map with a town in the middle and four lands around it: green, yellow, blue and grey, no writing",
+          "id": "353ba6c5-fafc-4b5b-b5ee-f262d5a0742e"
+        }
+      },
+      "animations": {}
+    },
+    "HangingHerbs": {
+      "kind": "wall",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "four bundles of drying herbs hanging from a rope",
+          "id": "6bed4432-e919-44bd-b1c9-3bb48544b66a"
+        }
+      },
+      "animations": {}
+    },
+    "PanRack": {
+      "kind": "wall",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "wooden board with four copper pans hanging from it",
+          "id": "ba3d7b6d-f500-4aa6-9187-95c56e1ef42f"
+        }
+      },
+      "animations": {}
+    },
+    "ShovelHooks": {
+      "kind": "wall",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "three clean shovels hanging side by side on hooks",
+          "id": "8002345c-6c34-458b-ab90-f7588f4839cb"
+        }
+      },
+      "animations": {}
+    },
+    "Ladder": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden ladder leaning straight up against a wall",
+          "id": "8d4fadec-2fed-4042-bcd6-14376981a333"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfFood": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden shelf with three boards, bread, cheese and onions",
+          "id": "cc020bfc-7c60-471d-8e48-704f430e456d"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfGoods": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden shelf with three boards, pots, ropes, candles and boxes, a small price tag under each",
+          "id": "dd2effcf-9990-4410-aa30-6d7ef8c954df"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfCloth": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden shelf with three boards, folded cloth in red, blue and cream",
+          "id": "402f13f6-ca46-48f3-9077-4a96b75c50a0"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfTools": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden shelf with three boards, hammers, saws and axes",
+          "id": "aee1ee5c-9662-4ae0-a7b2-ac6174de1631"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfJars": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden shelf with three boards, clay and glass jars with paper labels, no writing",
+          "id": "7660517e-6cad-4231-98b5-7a1ebcc0e001"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfBooks": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden bookshelf with three rows of old books",
+          "id": "d8cfc7c0-b39c-4301-a95b-bbdf4513e902"
+        }
+      },
+      "animations": {}
+    },
+    "AlchemyTable": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden table with glass tubes, a mortar and three small flasks, burn marks on its top",
+          "id": "44fc81b3-5132-4fbf-a51e-8a939e4056a9"
+        }
+      },
+      "animations": {}
+    },
+    "SwordRack": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden rack with five plain swords standing upright side by side",
+          "id": "32bcca74-4ce3-4e74-a47b-edb4f94f35ba"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfLedgers": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden shelf stuffed with thick grey account books and loose papers",
+          "id": "6608ac56-75d0-4575-be11-b2bfc469f284"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfLanterns": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden shelf with six small iron lanterns, one of them lit",
+          "id": "cff9bf19-a5da-4dcc-a447-5ea87d4d6b9c"
+        }
+      },
+      "animations": {}
+    },
+    "SaddleRack": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "wooden beam on two legs with two leather saddles on it",
+          "id": "7ca9ffca-c380-4758-8fff-cdb417acd67c"
+        }
+      },
+      "animations": {}
+    },
+    "ShelfEmpty": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "old wooden shelf with three empty dusty boards, one hangs crooked",
+          "id": "3b48ff36-a6f7-4d1b-943e-89bd8410e1bc"
+        }
+      },
+      "animations": {}
+    },
+    "HangingNet": {
+      "kind": "wall",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "brown fishing net hanging in loops from two hooks, two glass floats in it",
+          "id": "15f08930-88a9-47d7-b6f1-87ffad446df5"
+        }
+      },
+      "animations": {}
+    },
+    "HorseStallBrown": {
+      "kind": "thing",
+      "size": 112,
+      "states": {
+        "Base": {
+          "words": "wooden stable stall with a closed low half door, a brown horse with a dark mane looks over it",
+          "id": "714d8039-a7ea-41fa-9f2a-12e7251f131d"
+        }
+      },
+      "animations": {
+        "Nodding": {
+          "from": "Base",
+          "words": "The horse nods its head once and flicks both ears. The stall and its door do not move",
+          "id": "ad7e7a7b-a29d-4af8-9ee7-f5450a48a6d6"
+        }
+      }
+    },
+    "HorseStallGrey": {
+      "kind": "thing",
+      "size": 112,
+      "states": {
+        "Base": {
+          "words": "wooden stable stall with a closed low half door, a grey horse with a white mane looks over it",
+          "id": "4278da7b-f19f-413e-993e-2ad2fa389711"
+        }
+      },
+      "animations": {
+        "Looking": {
+          "from": "Base",
+          "words": "The horse turns its head a little, blinks and turns it back. The stall and its door do not move",
+          "id": "4ad8c02b-05a0-43f5-8661-0553ea5d68ae"
+        }
+      }
+    },
+    "HorseStallBlack": {
+      "kind": "thing",
+      "size": 112,
+      "states": {
+        "Base": {
+          "words": "wooden stable stall with a closed low half door, a black horse with a white spot on its forehead looks over it",
+          "id": "79b87d0a-7519-41b8-91f9-7ace1aca4959"
+        }
+      },
+      "animations": {
+        "Shaking": {
+          "from": "Base",
+          "words": "The horse shakes its mane once and flicks both ears. The stall and its door do not move",
+          "id": "ab0d6146-9126-4b11-b39c-98bb20cfb113"
+        }
+      }
+    },
+    "EmptyStall": {
+      "kind": "thing",
+      "size": 112,
+      "states": {
+        "Base": {
+          "words": "wooden stable stall with a closed low half door, empty, clean straw behind it, a saddle hangs on the door",
+          "id": "ca3e2cd7-08d7-4921-9050-1da0208e1025"
+        }
+      },
+      "animations": {}
+    },
+    "RugRound": {
+      "kind": "flat",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "round woven rug seen from straight above, a perfect circle, just as wide as high, red and cream rings, a short fringe",
+          "id": "dc2f2655-2204-428b-889a-65a36a643b6f"
+        }
+      },
+      "animations": {}
+    },
+    "SwordWall": {
+      "kind": "wall",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "wide wooden board with six swords hanging upright side by side, each different",
+          "id": "55879835-9932-403c-a061-d0b2d49f1ea8"
+        },
+        "OneMissing": {
+          "words": "The third sword from the left is gone, only its two hooks and a clean outline in the dust are left. The board and the other five swords stay exactly the same",
+          "id": "c336a9ef-b611-407a-ac67-b62ee0c06bbb"
+        }
+      },
+      "animations": {}
+    },
+    "CaptainsDesk": {
+      "kind": "thing",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "wide dark oak desk with papers, an ink pot, a dagger and a lit lantern",
+          "id": "ccf182f4-0f8e-4e29-a047-35000748b475"
+        }
+      },
+      "animations": {}
+    },
+    "Millstone": {
+      "kind": "thing",
+      "size": 128,
+      "states": {
+        "Base": {
+          "words": "two thick round millstones that lie on top of each other on a wide low wooden bench, the bench has one level beam and two upright legs, out of the middle of the stones rises a thick upright axle with a level wooden gear",
+          "id": "18aa37c9-c279-459c-b85d-a1456ce18d27"
+        }
+      },
+      "animations": {}
+    },
+    "Forge": {
+      "kind": "thing",
+      "size": 160,
+      "states": {
+        "Base": {
+          "words": "wide open stone forge with a big hood and a chimney, glowing orange coals",
+          "id": "67ef4ac2-0330-42df-9f93-524f6b376b55"
+        }
+      },
+      "animations": {
+        "Glowing": {
+          "from": "Base",
+          "words": "Only the coals and small flames move, the glow gets a little stronger and weaker. The stones do not change",
+          "id": "61412c82-bf78-4052-ae29-695aebcbf6e5"
+        }
+      }
+    },
+    "MapTable": {
+      "kind": "thing",
+      "size": 160,
+      "states": {
+        "Base": {
+          "words": "huge heavy oak table, its top is an even rectangle with a painted map of four lands on it, small wooden figures stand on the map",
+          "id": "02499088-1e58-4706-9274-7f72e58d7237"
+        }
+      },
+      "animations": {}
+    },
+    "PaintedLine": {
+      "kind": "flat",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "one broad upright stripe of old white paint on a floor, as straight as a board, a little worn at its edges",
+          "id": "61051d11-b16c-485f-8112-27a92fc1be4a"
+        }
+      },
+      "animations": {}
+    },
+    "BrokenTable": {
+      "kind": "thing",
+      "size": 52,
+      "states": {
+        "Base": {
+          "words": "wooden table that has fallen over: its top of three level planks stands upright on the floor and faces us like a low wall, one plank is cracked, one broken leg lies on the floor in front of it",
+          "id": "08ea3f31-4652-4345-8206-b80b8409e6da"
+        }
+      },
+      "animations": {}
+    },
+    "BareBed": {
+      "kind": "thing",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "The pillow, the blanket and the mattress are gone. Between the head board and the foot board lie bare wooden slats with dark gaps, two of them are broken. The head board, the foot board, the posts, the size and the place stay exactly the same",
+          "id": "e4e44a5f-61f6-40de-b3fd-80313f617bd2"
+        }
+      },
+      "animations": {},
+      "from": "Bed"
+    },
+    "LooseTomb": {
+      "kind": "thing",
+      "size": 80,
+      "states": {
+        "Closed": {
+          "words": "Only the lid changes: it lies a little crooked on the stone box and leaves a thin dark gap at the front. The stone box, its panels, the carved lantern, size and place stay exactly the same",
+          "id": "8fdbd1f9-2e99-4017-b64b-7e464f4b3bcf"
+        },
+        "Open": {
+          "words": "The lid is broken into three pieces that lie beside the tomb. Inside, stone steps lead down into the dark. The stone box stays exactly the same",
+          "id": "6d7cc8fc-bb6b-416c-8489-9558b7f0f14b"
+        }
+      },
+      "animations": {},
+      "from": "Tomb",
+      "canvas": 124
+    },
+    "SwordSnap": {
+      "kind": "effect",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "bright white flash with three small steel splinters flying away from it",
+          "id": "8f7e8e9b-b484-418b-91ca-0f08659fd4c4"
+        }
+      },
+      "animations": {
+        "Snap": {
+          "from": "Base",
+          "words": "The flash fades quickly while the three splinters fly outward, spin and fall. Nothing is left in the last frame",
+          "once": true,
+          "id": "c24f167b-4d82-47ff-a62d-717e304ca6b9"
+        }
+      }
+    },
+    "SwordArc": {
+      "kind": "effect",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "thin white crescent, the trail of a sword swung from right to left",
+          "id": "d74758c5-5af3-45ef-8204-99fdec89c43f"
+        }
+      },
+      "animations": {
+        "Swing": {
+          "from": "Base",
+          "words": "The crescent sweeps from right to left and fades out",
+          "once": true,
+          "id": "379f251b-e54a-4319-87de-c807f85ce35c"
+        }
+      }
+    },
+    "BiteFlash": {
+      "kind": "effect",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "two curved rows of white fangs closing on each other",
+          "id": "20eb2159-0f07-4f03-87d2-10e6792e660d"
+        }
+      },
+      "animations": {
+        "Bite": {
+          "from": "Base",
+          "words": "The two rows of fangs snap shut and vanish",
+          "once": true,
+          "id": "861a386b-59f6-426c-8b89-af0a694773bc"
+        }
+      }
+    },
+    "ChimneySmoke": {
+      "kind": "effect",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "thin column of soft grey smoke rising straight up",
+          "id": "1986700a-eaa0-40d8-93a2-a6e21fcf601b"
+        }
+      },
+      "animations": {
+        "Rising": {
+          "from": "Base",
+          "words": "The smoke rises at a steady speed and drifts a little to the right",
+          "id": "b6701b5b-9298-4ca6-8495-96a7a3531ae9"
+        }
+      }
+    },
+    "AnvilSparks": {
+      "kind": "effect",
+      "size": 64,
+      "states": {
+        "Base": {
+          "words": "small burst of orange sparks flying up",
+          "id": "4572b6a1-e9f0-469a-974d-5aff8616709d"
+        }
+      },
+      "animations": {
+        "Spray": {
+          "from": "Base",
+          "words": "The sparks fly up, fall in small curves and are gone in the last frame",
+          "once": true,
+          "id": "0e38fee6-c103-46c5-99d4-311858a68be3"
+        }
+      }
+    },
+    "HomeThatch": {
+      "kind": "building",
+      "size": 172,
+      "states": {
+        "LivedIn": {
+          "words": "small storybook cottage with its gable to the front. Of the roof only its front edge can be seen, no slope: a thick soft roll of light brown straw along the gable, and above it a narrow rim of golden straw, equally thick everywhere. Its outline is a wide triangle with three round corners. Under it is a low cream plaster gable with a fan of three dark timber beams on one long dark cross beam. A square grey stone chimney with a wide cap stands behind the left side of the roof. The front wall is a heavy dark timber frame filled with cream plaster: strong posts at both ends and on both sides of the door, a slanted brace in each upper outer corner, a beam below the windows, a beam along the bottom. In three places the plaster has crumbled and shows brown and grey bricks. In the middle a tall plank door in a warm medium brown, clearly lighter than the beams, with two black iron strap hinges on the left, a round window in its upper half and an iron ring to pull on the right. On each side of the door a window of blue diamond lattice glass, between dark green plank shutters, with a green board above and below",
+          "id": "0c96408b-03cc-40eb-b2d1-b2c1aa1a00f5"
+        },
+        "Boarded": {
+          "words": "Planks are nailed across the door and both windows. The two lowest boards over the door are broken off and leave a dark gap 24 pixels wide. Weeds at the wall. Walls, roof, size and place stay exactly the same",
+          "id": "a21b2909-7b5c-4084-a12b-e873d25955e5"
+        }
+      },
+      "animations": {},
+      "pro": true
+    },
+    "WolfDen": {
+      "kind": "thing",
+      "size": 124,
+      "pro": true,
+      "like": {
+        "picture": "Things/LooseTomb/Open.png"
+      },
+      "states": {
+        "Whole": {
+          "words": "wolf den as a flat front view: a wide low heap of big round grey boulders, brown roots lie over the top, dark green moss between the boulders. In the middle at the bottom one round opening framed by smaller stones, completely black inside. One white bone leans on each side of the opening",
+          "id": "d54a3524-600e-44c4-b9da-1ca03327f875"
+        },
+        "Hurt": {
+          "words": "The same den after many sword blows. Dark cracks run through the big boulders, two small stones are missing from the top edge and leave a gap, one root is cut and hangs down loose, a few stone chips lie at the foot. The heap keeps its full width and height and its place, the black opening in the middle with its ring of stones, the two white bones and the moss stay exactly the same",
+          "id": "d6173b63-7999-46b0-9d5d-240c32ea8f6f"
+        },
+        "Broken": {
+          "words": "The same den has fallen in and is ruined. The top has sunk down: the heap is only half as tall as before and just as wide, still standing on the same line at the bottom. The black opening is gone, broken grey boulders and stones with fresh light edges fill the place where it was. Snapped brown roots stick out between them, a little dark green moss is left, one broken white bone lies in front. Same front view, same colors, same dark outline",
+          "id": "9c361699-24f6-4ddf-b291-31381ff52cc3"
+        }
+      },
+      "animations": {}
+    },
+    "MillWheelEdge": {
+      "kind": "flat",
+      "size": 112,
+      "like": {
+        "picture": "Models/MillWheelEdge.png"
+      },
+      "states": {
+        "Base": {
+          "words": "old wooden water wheel of a mill, seen exactly from its narrow edge, with exactly the shape of the model: one straight upright strip, just as wide at the top as at the bottom, both sides exactly upright. Seven thick level paddle boards of worn brown wood lie one below the other, all the same width, closer together near the top and near the bottom. Between them the dark drum of the wheel with a thin rim on its left and on its right. Every board has the same two grain lines, no moss. No circle, no spokes, no hub, nothing turned, no perspective",
+          "id": "5d32eb68-e08e-4db5-a8a0-6817f5f9efa3"
+        }
+      },
+      "animations": {
+        "Turning": {
+          "from": "Base",
+          "frames": 6,
+          "words": "The water wheel turns slowly and evenly toward the viewer: every level board glides straight down along the strip, a new board comes in at the top edge and the lowest one goes out at the bottom edge, until each board stands where the next one stood. The strip itself stays in its place, just as wide, just as tall and upright, seen from its edge the whole time",
+          "id": "5f39c5aa-abca-42cb-99a1-41987eb30cb7",
+          "made": {
+            "how": "Not animated. PixelLab painted all six pictures in one call from Models/MillWheelSheet.png, 256 px, pro, then a state took out the stubs. The upper six, each 32x101, were cut out and given back with save_to_asset, the first one once more at the end, and also as Base",
+            "sheet": "twelve pictures of the same old wooden water wheel of a mill, in two rows of six, with exactly the places and shapes of the model, each seen exactly from its narrow edge: one straight upright strip with level paddle boards of worn brown wood across it, and between them the dark drum of the wheel with a thin rim on its left and on its right. From one picture to the next only the boards sit a few pixels lower. Every single board is the same board: the same two long level grain lines, the same light upper edge. The drum is plain and dark. Dry clean wood, no moss, no circle, no spokes, no hub, nothing turned",
+            "state": "Only one thing changes: in each of the twelve wheels the small brown stubs that stick out to the left and to the right behind the middle of the wheel are gone, and the background is empty there. Beside the upright rims there is then nothing between the boards, just as further up and further down. Every board, every grain line, every rim, the dark drum, all sizes and all places stay exactly the same"
+          }
+        }
+      },
+      "pro": true
+    },
+    "MillAxle": {
+      "kind": "side",
+      "size": 112,
+      "pro": true,
+      "like": {
+        "picture": "Models/MillAxle.png"
+      },
+      "animations": {},
+      "states": {
+        "Base": {
+          "words": "thick round wooden axle of a water mill, one single whole beam cut from one tree trunk, lying exactly level, seen exactly from its side, with exactly the shape and size of the model: just as thick at the left end as at the right end, both ends cut off straight and upright. Long level wood grain runs through from end to end, light along the upper edge and dark along the lower edge so that it looks round. Two upright iron bands around it, each with three bolts. No end face visible, no perspective, nothing turned",
+          "id": "f9cdf0ee-9cb6-44f1-838e-4b11f2bfaceb"
+        }
+      }
+    }
+  },
+  "people": {
+    "Wolf": {
+      "kind": "animal",
+      "size": 64,
+      "body": "dog",
+      "like": {
+        "picture": "Wolf/First.png"
+      },
+      "words": "lean grey timber wolf standing on all four legs, head held low, dark grey back, pale belly and legs, ragged fur, eyes glowing faint violet",
+      "animations": {
+        "Run": {
+          "loop": "running",
+          "id": "afc55b4c-6ffa-4d3d-8e45-862056beb351",
+          "match": true
+        },
+        "Idle": {
+          "words": "stands low, growls and shows its teeth",
+          "id": "b5438fdf-5541-40cb-908d-8da404b7249b",
+          "match": "it stands still with its head low, all four paws stay where they are. It slowly opens its mouth a little, shows its white teeth and growls, its chest trembles"
+        },
+        "Leap": {
+          "words": "crouches, leaps forward with open jaws and lands",
+          "id": "b93151d1-e9a8-45fa-b92a-067c8a196ffb",
+          "match": "first it crouches low for a moment, then it leaps forward the way it looks, with open jaws, white fangs and a red tongue, both front legs stretched out ahead, all paws off the ground, the tail swings up, and it lands on its front paws. It never turns around: seen from behind, only its back, its tail and the back of its head can be seen all the time",
+          "own": {
+            "north": {
+              "words": "the camera stands right behind its tail. The tail and the two hind legs are closest to us in every frame, the grey back is beyond them, and the two ears are far ahead. The hind legs bend deep, push off hard, the whole wolf rises higher in the picture and hangs in the air with both hind legs stretched toward us and the tail lifted, then the hind legs land again",
+              "back": true,
+              "half": "its second half was made by half.py"
+            }
+          }
+        },
+        "Hurt": {
+          "words": "is hit, jerks to the side and catches itself",
+          "id": "d10b861b-31f1-40c3-b07c-4d39826a2f99",
+          "match": "its whole body jerks to one side, its legs slide apart, its tail swings out, then it stands again as before. Only the clean grey wolf is in the picture"
+        },
+        "Die": {
+          "words": "staggers, falls on its side and lies still",
+          "id": "b8ac9132-43e3-4c6b-8c28-997fa6397e0f",
+          "match": "it staggers, its legs give way, it falls on its side and lies flat and still on the ground, all four legs stretched out, the head on the ground. In the last three frames nothing moves."
+        }
+      },
+      "id": "ea19fd39-76e7-49aa-832d-706b175f9fc4"
+    },
+    "TaintedBear": {
+      "kind": "animal",
+      "size": 160,
+      "body": "bear",
+      "like": {
+        "picture": "Things/HomeThatch/LivedIn.png",
+        "area": [
+          8,
+          51,
+          164,
+          161
+        ]
+      },
+      "words": "huge old bear standing on all four legs, heavy shoulders, dark ragged brown fur, scars, long pale claws, open jaws, eyes glowing faint violet",
+      "animations": {
+        "Attack": {
+          "words": "heavy claw attack, hind legs planted, no stepping: rears back, lifts one huge front paw high, slams it down hard in front with wide open jaws, then a short recovery back to standing on all four legs",
+          "directions": [
+            "south",
+            "west"
+          ],
+          "id": "5cc09ac4-0124-4165-9c8f-454c0bc8da79",
+          "match": "heavy claw attack, hind legs planted, no stepping. First it growls and shifts its weight back. Then it lifts one huge front paw slowly, until the paw is high above its own head with the claws spread. Then it slams the paw down hard on the ground in front of it, jaws wide open. In the one frame of the hit a small white flash bursts out of the ground around the paw: a flat low splash with short pointed spikes, only as wide as its head, and one thin spike straight up. In the very next frame the flash is completely gone, and only five tiny white splinters fly off close to the paw. The head and the body are never covered. It ends on all four legs with open jaws, nothing white left"
+        }
+      },
+      "id": "1dacaa1e-ae32-41fc-b107-6d9f855f872d"
+    },
+    "Betta": {
+      "kind": "person",
+      "size": 48,
+      "words": "innkeeper woman in her fifties, broad, grey hair in a bun, round red cheeks, sleeves rolled up, brown dress, cream apron, a grey cloth over one shoulder, empty hands",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "2b8d096e-9a8f-4327-9a5b-3b18dac9260f",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "d7fb0dcd-a4d4-4e4f-b53f-83a7c11e2dac",
+          "match": true
+        },
+        "Wipe": {
+          "words": "holds a grey cloth in one hand and wipes in slow circles at the height of her belly, as if a counter stood before her, planted stance. Only she and the grey cloth are in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "id": "73f8b3d6-7517-4c14-8121-1e7f6c044f38"
+        },
+        "PourMug": {
+          "words": "holds a brown wooden mug upright in one hand in front of her belly and a small grey clay jug in the other hand right above the mug. She tips the jug, a thin golden stream runs from its spout straight down into the mug, the mug gets full, she sets the jug upright again. Her feet, her size and her dress stay the same, planted stance. Only she, the mug and the jug are in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "id": "b1bba355-7f0d-4784-97b8-5f94bdfd3e4b"
+        },
+        "GiveKey": {
+          "words": "holds out a small golden key toward us with one hand at the height of her chest, waits a moment, then takes the arm back, planted stance. Only she and the key are in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "id": "5d2d85cf-4bc7-4400-b517-05545c5781ad"
+        }
+      },
+      "id": "f45b16fb-64df-4287-9826-b46b1cf9715d"
+    },
+    "Chop": {
+      "kind": "person",
+      "size": 48,
+      "words": "blacksmith man in his thirties, huge bare arms, bald head, full red beard, brown leather apron over a grey shirt, thick brown leather gloves on both hands, nothing in his hands",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "0a13eb56-ccf7-4b1c-abf6-53027c70a7de",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "75e66d84-7345-4a04-b51d-fa5f9c6f6463",
+          "match": true
+        },
+        "Hammer": {
+          "words": "stands behind the anvil, lifts a heavy hammer with a brown handle straight up above his head, then strikes it straight down onto the middle of the flat top of the anvil in front of him, and lifts it again. The hammer always hits the top of the anvil. The anvil and its stump never move. Only he, the hammer and the anvil are in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "with": [
+            "Anvil",
+            20
+          ],
+          "id": "94d723e1-41ca-4031-9ffc-3eefbfc02122"
+        },
+        "TakeDown": {
+          "words": "seen from behind all the time, he never turns around: reaches up with both hands above his head, takes down a sword with a grey steel blade that lies level across, and lowers it in front of his chest, so that his back hides most of it. The whole sword always stays close to his body and inside the picture, planted stance. Only he and the sword are in the picture, nothing else appears",
+          "directions": [
+            "north"
+          ],
+          "id": "7b390602-10ad-458a-8315-4317634958a5"
+        },
+        "BlowDust": {
+          "words": "holds an old sword level in both hands in front of his chest, its grey steel blade points to the side, bends his head and blows a little pale dust off the blade, then holds the sword out toward us, planted stance. Only he, the sword and a little dust are in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "id": "f22828ab-3830-4c83-ac9b-e64daa8824f9"
+        }
+      },
+      "id": "f9333980-4e10-4a01-a067-82d824c27653"
+    },
+    "Garrick": {
+      "kind": "person",
+      "size": 48,
+      "words": "knight man in his forties, short brown hair, a scar through his left eyebrow, tired kind face, dented steel plate armor, long royal blue cloak with a small white lantern on it, sword in its sheath on the hip, no helmet, empty hands",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "aa649b32-ea83-45d9-8f72-599bf5111a9d",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "30e68d35-7355-458e-9c81-75829fec4a95",
+          "match": true
+        },
+        "Guard": {
+          "words": "walks toward us with slow heavy steps, one leg lifts after the other in every frame. All the time one hand rests on the hilt of the sword at his hip, and his head turns a little to the left and to the right",
+          "id": "84ab01b2-8b0a-4cd4-93e6-6c77edd6ae5d",
+          "match": "he walks with slow heavy steps the way he looks, one leg lifts after the other in every frame. All the time one hand rests on the hilt of the sword at his hip, and his head turns a little from side to side"
+        },
+        "TossCoin": {
+          "words": "lifts one fist to his chest, flicks a small copper coin up and forward with his thumb, the coin flies out of the picture, then he nods, planted stance. Only he and one coin are in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "id": "b40f4ad1-1ccc-4fbf-b172-f07d93d47896"
+        }
+      },
+      "id": "04706af1-5033-4f5e-b452-2f8f8a170ba1",
+      "states": {
+        "SwordOut": {
+          "words": "The same knight now holds a long steel sword in the right hand, low at the side. The blade points down and a little outward, and the whole blade is in front of the cloak and easy to see. The left hand stays empty. The sheath on the hip is empty. Face, hair, armor, cloak, stance and size stay exactly the same",
+          "canvas": 64,
+          "animations": {
+            "Idle": {
+              "loop": "idle breathing",
+              "id": "30265d6b-9b3e-40a5-b5bc-7a17b50bc60a",
+              "match": true
+            },
+            "Walk": {
+              "loop": "walking",
+              "id": "3dbab5f3-093b-4d67-8018-17c863cdf7c7",
+              "match": true
+            },
+            "Attack": {
+              "words": "fast hard sword attack, planted wide stance, no stepping: pulls the sword back and up behind the right shoulder, then cuts with full force in one wide arc down and across the front of the body, then a short recovery back to the same ready stance with the sword low at the right side",
+              "id": "e1760e5b-1a5c-493c-a267-04b1d4ee4263",
+              "own": {
+                "north": {
+                  "words": "seen from behind the whole time: only his blue cloak and the back of the head can be seen in every frame, the face is never seen. He stands with planted feet and strikes at something in front of him, up in the picture, away from us. The sword goes up over the right shoulder, then cuts down in one fast wide arc on the far side of his body, one white crescent flashes above the shoulders for two frames, then the sword is low at the right side again",
+                  "back": true
+                },
+                "north-west": {
+                  "words": "seen half from behind the whole time: only his blue cloak and the back of the head can be seen in every frame, the face is never seen. He stands with planted feet and strikes at something in front of him, up and to the left in the picture, away from us. The sword goes up over the right shoulder, then cuts down in one fast wide arc on the far side of his body, one white crescent flashes above the shoulders for two frames, then the sword is low at the right side again",
+                  "back": true
+                }
+              },
+              "match": "a fast hard sword attack in a wide planted stance, both feet stay on the ground, the body never turns to another side. First the sword goes up and back behind the shoulder. Then it cuts with full force in one wide arc down in front of his body, the way he looks, and in these two frames the blade leaves one white crescent. Then the crescent is gone and the sword is low at the side again, as before"
+            }
+          },
+          "id": "c0e7e946-f952-4045-9df5-bd59a93fb937"
+        }
+      }
+    },
+    "Bram": {
+      "kind": "person",
+      "size": 48,
+      "words": "old wide knight man, grey full beard, dented steel plate armor, royal blue cloak with a small white lantern on it, open helmet, sword in its sheath on the hip, empty hands",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "a34a2d94-abb8-499f-9b2d-e30b9cc2efdc",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "c91542fc-7be5-4cd9-b41c-aeadf95f962f",
+          "match": true
+        }
+      },
+      "id": "924614ca-3f49-4201-9826-fbb31d4ee8e0",
+      "states": {
+        "SwordOut": {
+          "words": "The same knight now holds a long steel sword in the right hand, low at the side. The blade points down and a little outward, and the whole blade is in front of the cloak and easy to see. The left hand stays empty. The sheath on the hip is empty. Face, hair, armor, cloak, stance and size stay exactly the same",
+          "canvas": 64,
+          "animations": {
+            "Idle": {
+              "loop": "idle breathing",
+              "id": "2dd63bb5-1def-4cc3-994f-7ffc42163be6",
+              "match": true
+            },
+            "Walk": {
+              "loop": "walking",
+              "id": "18561f9a-5375-4208-a445-af43002303ec",
+              "match": true
+            },
+            "Attack": {
+              "words": "fast hard sword attack, planted wide stance, no stepping: pulls the sword back and up behind the right shoulder, then cuts with full force in one wide arc down and across the front of the body, then a short recovery back to the same ready stance with the sword low at the right side",
+              "id": "6826a970-9dbd-4f78-9fe4-68702713bb49",
+              "match": "a fast hard sword attack in a wide planted stance, both feet stay on the ground, the body never turns to another side. First the sword goes up and back behind the shoulder. Then it cuts with full force in one wide arc down in front of his body, the way he looks, and in these two frames the blade leaves one white crescent. Then the crescent is gone and the sword is low at the side again, as before",
+              "own": {
+                "north": {
+                  "words": "the camera stands right behind his back. The blue cloak hangs from the shoulders toward us, covers the whole figure in every frame and only sways a little, above it the smooth back of the round helmet. Beyond the cloak the right arm lifts the sword up beside the head, then the blade sweeps fast over the head from the right to the left and back down to the right, one thin white crescent follows it for two frames. The feet stay planted. At the end the sword is low at the right side again",
+                  "back": true,
+                  "half": "its second half was made by half.py"
+                }
+              }
+            }
+          },
+          "id": "3ee80cee-b2d9-42ab-9683-7f51180df7e3"
+        }
+      }
+    },
+    "Tobin": {
+      "kind": "person",
+      "size": 48,
+      "words": "very young thin knight man, blond hair falling into his eyes, steel plate armor that is too big for him, royal blue cloak with a small white lantern on it, sword in its sheath on the hip, empty hands",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "09e7c61c-c754-479f-83fc-f3cf648d7e82",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "ac736c8b-c748-4321-a8fb-0ba76cf92822",
+          "match": true
+        }
+      },
+      "id": "01052207-1783-40f5-8992-76ade8bc55e9",
+      "states": {
+        "SwordOut": {
+          "words": "The same knight now holds a long steel sword in the right hand, low at the side. The blade points down and a little outward, and the whole blade is in front of the cloak and easy to see. The left hand stays empty. The sheath on the hip is empty. Face, hair, armor, cloak, stance and size stay exactly the same",
+          "canvas": 64,
+          "animations": {
+            "Idle": {
+              "loop": "idle breathing",
+              "id": "a66f41e9-944c-4723-8205-f1a102f1980a",
+              "match": true
+            },
+            "Walk": {
+              "loop": "walking",
+              "id": "b24a12b8-0075-4dff-9f8a-85f66e007340",
+              "match": true
+            },
+            "Attack": {
+              "words": "fast hard sword attack, planted wide stance, no stepping: pulls the sword back and up behind the right shoulder, then cuts with full force in one wide arc down and across the front of the body, then a short recovery back to the same ready stance with the sword low at the right side",
+              "id": "10cb7cdc-fc5e-4a61-bc44-2bda1b13ca01",
+              "match": "a fast hard sword attack in a wide planted stance, both feet stay on the ground, the body never turns to another side. First the sword goes up and back behind the shoulder. Then it cuts with full force in one wide arc down in front of his body, the way he looks, and in these two frames the blade leaves one white crescent. Then the crescent is gone and the sword is low at the side again, as before",
+              "own": {
+                "north": {
+                  "words": "the camera stands right behind his back. The blue cloak hangs from the shoulders toward us, covers the whole figure in every frame and only sways a little, above it the back of the blond hair. Beyond the cloak the right arm lifts the sword up beside the head, then the blade sweeps fast over the head from the right to the left and back down to the right, one thin white crescent follows it for two frames. The feet stay planted. At the end the sword is low at the right side again",
+                  "back": true,
+                  "half": "its second half was made by half.py"
+                }
+              }
+            }
+          },
+          "id": "19eb65aa-5625-46c5-83bc-c96005bf2341"
+        }
+      }
+    },
+    "Wilda": {
+      "kind": "person",
+      "size": 48,
+      "words": "tall knight woman, long black braid over one shoulder, sharp face, steel plate armor, royal blue cloak with a small white lantern on it, sword in its sheath on the hip, empty hands",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "b972fc02-9e2c-465f-9cd9-386516919897",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "2c8ee0c3-16d1-464e-a543-69f371e2016f",
+          "match": true
+        }
+      },
+      "id": "d334df9e-c623-42f2-b25c-de1d7fe64fb1",
+      "states": {
+        "SwordOut": {
+          "words": "The same knight now holds a long steel sword in the right hand, low at the side. The blade points down and a little outward, and the whole blade is in front of the cloak and easy to see. The left hand stays empty. The sheath on the hip is empty. Face, hair, armor, cloak, stance and size stay exactly the same",
+          "canvas": 64,
+          "animations": {
+            "Idle": {
+              "loop": "idle breathing",
+              "id": "89ab7d80-4854-41f7-82c6-7fbc8a52e3e2",
+              "match": true
+            },
+            "Walk": {
+              "loop": "walking",
+              "id": "19cabfa9-6979-43f7-b7c8-7570d4e60aeb",
+              "match": true
+            },
+            "Attack": {
+              "words": "fast hard sword attack, planted wide stance, no stepping: pulls the sword back and up behind the right shoulder, then cuts with full force in one wide arc down and across the front of the body, then a short recovery back to the same ready stance with the sword low at the right side",
+              "id": "ae9e978c-5e75-47f5-a7d6-b5f12fe7ef65",
+              "match": "a fast hard sword attack in a wide planted stance, both feet stay on the ground, the body never turns to another side. First the sword goes up and back behind the shoulder. Then it cuts with full force in one wide arc down in front of her body, the way she looks, and in these two frames the blade leaves one white crescent. Then the crescent is gone and the sword is low at the side again, as before",
+              "own": {
+                "north": {
+                  "words": "the camera stands right behind her back. The blue cloak hangs from the shoulders toward us, covers the whole figure in every frame and only sways a little, above it the long black hair that falls down the back. Beyond the cloak the right arm lifts the sword up beside the head, then the blade sweeps fast over the head from the right to the left and back down to the right, one thin white crescent follows it for two frames. The feet stay planted. At the end the sword is low at the right side again",
+                  "back": true,
+                  "half": "its second half was made by half.py"
+                }
+              }
+            }
+          },
+          "id": "edca4c97-e243-4ecd-b8e4-338ca82dc4a4"
+        }
+      }
+    },
+    "Isolde": {
+      "kind": "person",
+      "size": 48,
+      "words": "knight captain woman in her fifties, short silver hair, calm hard face, polished steel armor with gold edges, long navy blue cloak with a white lantern on it, sword in its sheath on the hip, no helmet, empty hands",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "59c5cff6-d6c7-4e1b-8027-92b088cb0bb4",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "a92d58b3-cd07-4394-8e03-3e5429926d74",
+          "match": true
+        },
+        "PointAtMap": {
+          "words": "seen from behind all the time, she never turns around: stretches her right arm out to her right side at the height of her shoulder with one finger pointing, holds still for a moment, then lowers the arm again, planted stance. Only she is in the picture, nothing else appears, the background stays empty",
+          "directions": [
+            "north"
+          ],
+          "id": "600f63e3-4cc1-4f63-b1b0-d757c3fead39"
+        }
+      },
+      "id": "640a6d07-642d-4e17-aa4e-5a44c54c8fae"
+    },
+    "Nettie": {
+      "kind": "person",
+      "size": 48,
+      "words": "shopkeeper woman in her twenties, thin, big round glasses, curly dark hair with a pencil behind each ear, green dress, cream apron with pockets, empty hands",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "a9fcc8b9-15a9-4910-8986-9b01ce855269",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "978fd0ae-6673-4a90-a432-9f6d766f297a",
+          "match": true
+        },
+        "Count": {
+          "words": "counts on her fingers, stops, shakes her head and starts again",
+          "directions": [
+            "south"
+          ],
+          "id": "1e08133a-7911-4327-bee6-f5c5e4019e99"
+        }
+      },
+      "id": "119e860a-ea0a-4eab-9b37-6cd5f1238de9"
+    },
+    "Fennel": {
+      "kind": "person",
+      "size": 48,
+      "words": "alchemist man in his sixties, wild white hair, one eyebrow burned off, long dark green coat with stains, many small pockets, green stained fingers, empty hands",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "2a8a006f-d208-4248-9137-de7be461c68a",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "70fcb2ad-786f-4791-81b9-4769c0d00c7a",
+          "match": true
+        },
+        "Stir": {
+          "words": "stands behind the big cauldron and stirs the green brew: both hands hold the upper end of a long brown wooden spoon in front of his chest, its lower end is in the brew, and it goes around in slow, even circles. The cauldron never moves. Only he, the spoon and the cauldron are in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "with": [
+            "Cauldron",
+            22
+          ],
+          "id": "206cc1d3-3b31-4479-a672-7410bb737ebb"
+        }
+      },
+      "id": "4bbf3a8e-3f84-4d13-b978-58039e25633f"
+    },
+    "Mort": {
+      "kind": "person",
+      "size": 48,
+      "words": "gravekeeper man in his seventies, very tall and thin, long black coat, black hat, white gloves, a shovel in his left hand like a walking stick, its blade on the ground",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "00bbaa05-de74-45d0-8b64-1dbed2d6a736",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "53b37b28-a246-4c62-970f-ef7db45a097c",
+          "match": true
+        },
+        "Bow": {
+          "words": "takes off his hat, bows slowly and puts it on again",
+          "directions": [
+            "south"
+          ],
+          "id": "839cdc5a-5a26-471b-aed6-4c1571398739"
+        }
+      },
+      "id": "77fcc2a8-ad67-41b9-b7f8-2229472a1a8c"
+    },
+    "Marlow": {
+      "kind": "person",
+      "size": 48,
+      "words": "fisher man in his forties, big yellow oilskin hat, grey beard, brown coat, high wet black boots, a small grey iron hook on a rope on his chest, empty hands",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "a51b698f-af0e-4da2-b99d-43aa2c4e9dd6",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "fd046abe-25a8-44ac-87f9-8a3c9f98dfee",
+          "match": true
+        }
+      },
+      "id": "bf444fdc-6219-40f7-947a-d42a6bcdab44"
+    },
+    "Dowell": {
+      "kind": "person",
+      "size": 48,
+      "words": "carpenter man in his forties, short brown beard, sawdust in his hair, blue work shirt, brown trousers with a tool belt, a thick dark brown wooden beam lies across both shoulders behind his head, his left hand holds it",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "a44b4bfb-25e6-466c-b9a4-acb2bc3d06f8",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "7d3de4b7-2435-44eb-be69-43d706885abc",
+          "match": true
+        }
+      },
+      "id": "4a124344-f41b-4f53-b183-7148fc8400f7",
+      "states": {
+        "EmptyHands": {
+          "words": "The same man without the wooden beam: the beam is gone, both arms hang down at his sides and both hands are empty. His face, hair, beard, blue work shirt, tool belt, trousers, boots, stance and size stay exactly the same",
+          "animations": {
+            "HammerBoard": {
+              "words": "holds a small hammer with a grey steel head and a short brown handle in his right hand, lifts it beside his head and strikes forward with it in an even rhythm, planted stance. Only he and the hammer are in the picture, nothing else appears",
+              "directions": [
+                "north"
+              ],
+              "id": "ce4df502-adf7-4d42-a4b5-151de26b5a0a"
+            }
+          },
+          "id": "574945b8-7f9e-45a1-9e5c-fc8c1bf8ab93"
+        }
+      }
+    },
+    "NanHilda": {
+      "kind": "person",
+      "size": 48,
+      "words": "tiny old woman in her seventies, white hair in a bun, big red knitted shawl, long grey skirt, a short wooden walking stick in her left hand",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "239e2025-9b74-4d0e-8180-a9dd98bd70bd",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "4f942605-795a-4178-81af-5a7f561c0ea7",
+          "match": true
+        },
+        "ShakeStick": {
+          "words": "lifts her walking stick high above her head, its tip points up to the sky, shakes it angrily twice, then sets it down on the ground again",
+          "directions": [
+            "south"
+          ],
+          "id": "95541b2e-ec9a-4532-b2d4-77805c88ccb7"
+        }
+      },
+      "id": "70071ac0-1c0d-42a0-a63d-89dc82b0f3b5"
+    },
+    "Pip": {
+      "kind": "person",
+      "size": 48,
+      "words": "child about eight years old, freckles, an iron cooking pot worn as a helmet, brown patched tunic, long brown trousers, a small toy sword of dark brown wood in the left hand, held out in front",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "774766df-318d-4005-b656-45b8be54bbf6",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "fffee920-e6d8-4db7-8f75-0941e70e3186",
+          "match": true
+        },
+        "PlayFight": {
+          "words": "swings his small wooden sword wide to one side and back to the other side, twice, both feet stay on the ground, then stands as before",
+          "directions": [
+            "south"
+          ],
+          "id": "e17531eb-3661-41d3-9d9c-33c6dabfca4f"
+        }
+      },
+      "id": "9cd671b8-b281-44f2-b458-158c8f68cacf"
+    },
+    "Wren": {
+      "kind": "person",
+      "size": 48,
+      "words": "woman in her thirties, pale, long straight dark hair, black shawl over a dark grey dress, holds a small glowing lantern in her left hand",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "73e7988a-6f45-4733-a948-5c5f48e98da2",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "729446f3-86d8-44f5-8608-873b15dec280",
+          "match": true
+        }
+      },
+      "id": "2dc98474-e8df-4415-b026-a133023df71a"
+    },
+    "Harrow": {
+      "kind": "person",
+      "size": 48,
+      "words": "farmer man in his fifties, sunburned face, straw hat, grey moustache, cream shirt, brown overalls, a pitchfork in his left hand, its points up, held out at arm's length so that it never covers his face",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "4d301ec4-9c29-49f2-ba7c-22eb8641acd9",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "23f37050-aec6-4978-96a3-814528f0158b",
+          "match": true
+        },
+        "Hoe": {
+          "words": "works the ground in front of him with a pitchfork in an even rhythm",
+          "directions": [
+            "south"
+          ],
+          "id": "8822ccbd-09b1-4bba-8fc0-b3691aa98d35"
+        }
+      },
+      "id": "aa6b7b8e-932c-4ed8-992e-a9cd6fdf5be1"
+    },
+    "WeakWolf": {
+      "kind": "animal",
+      "size": 64,
+      "body": "dog",
+      "words": "another, weak wolf: it is very thin, its ribs show through the fur, one ear is torn, it holds one front paw a little off the ground. Its size, its grey colors, its pale legs and its faint violet eyes stay the same",
+      "animations": {
+        "Idle": {
+          "words": "stands shakily and growls",
+          "id": "4a589c13-c828-4cdd-bb68-7dd833cc560d",
+          "match": "it stands shakily with its head low, one front paw held a little off the ground, its thin body trembles, it opens its mouth a little and growls, its legs stay where they are"
+        },
+        "Run": {
+          "words": "limps forward quickly on three legs",
+          "id": "ae3119cb-f399-47df-9ede-dc670303e3ab",
+          "match": "it limps forward quickly the way it looks, on three legs, one front paw never touches the ground, its body bobs up and down"
+        },
+        "Leap": {
+          "words": "leaps forward with open jaws, all four legs off the ground, and lands",
+          "id": "8610acfb-c876-4cab-817b-bfc9acfedbd0",
+          "match": "it crouches for a moment, then leaps forward the way it looks with wide open jaws, white fangs and a red tongue, both front legs stretched out ahead, all paws off the ground, and lands on its front paws",
+          "own": {
+            "north": {
+              "words": "the camera stands right behind its tail. The tail and the two hind legs are closest to us in every frame, the grey back is beyond them, and the two ears are far ahead. The hind legs bend deep, push off hard, the whole wolf rises higher in the picture and hangs in the air with both hind legs stretched toward us and the tail lifted, then the hind legs land again",
+              "back": true,
+              "half": "its second half was made by half.py"
+            }
+          }
+        },
+        "Die": {
+          "words": "falls on its side and lies still",
+          "id": "b13d76ce-db18-4e12-be2e-7933a2c26862",
+          "match": "its legs give way, it falls on its side and lies flat and still on the ground, its legs stretched out, the head on the ground. In the last three frames nothing moves."
+        }
+      },
+      "from": "Wolf",
+      "id": "2b9c639e-69f6-4dc5-bae0-7b631392cd11"
+    },
+    "Clyde": {
+      "kind": "person",
+      "size": 48,
+      "words": "man in his late twenties, messy dark brown hair, three days of stubble, tired eyes, white with black pupils, faded rust red travelling cloak with a torn hem and two tan patches, cream shirt, brown leather vest, long brown trousers with a tan patch on one knee, worn tall boots, hilt of a short sword at his belt half hidden by the cloak, empty hands",
+      "animations": {
+        "Walk": {
+          "loop": "walking",
+          "id": "2ae898ec-b2a9-485d-9c8e-ae0d2429005c",
+          "match": true
+        },
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "bd5a4515-1742-44ae-af2d-f3fb18414118",
+          "match": true
+        },
+        "Use": {
+          "words": "reaches forward with one open hand and pulls it back",
+          "id": "adef482e-87d3-43e6-a517-4cf95f5d3110",
+          "match": "one arm comes out from under the cloak at the height of his belt and reaches out ahead of him with an open empty hand, the sleeve is dark brown, holds still for a moment, then goes back under the cloak. His feet, his head and the rest of the cloak stay where they are, his eyes stay open"
+        },
+        "DrawSword": {
+          "words": "seen from behind all the time, he never turns around: his right hand pulls a short plain steel sword out from under his cloak at his right side and holds it low and outward at his right side. Only he and the sword are in the picture, nothing else appears",
+          "directions": [
+            "north"
+          ],
+          "id": "02632473-31ad-42a8-9e53-fffb419af32b",
+          "to": "SwordOut"
+        },
+        "LookAtHilt": {
+          "words": "his arm comes out of the cloak and lifts a broken sword in one fist beside his chest: a brown grip, a straight guard, and a stump of grey blade as short as his thumb with a jagged end. He looks at it, then the hand goes back under the cloak, his face is never covered, planted stance. Only he and the broken sword are in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "id": "2eb42734-fe92-4d4b-9141-3700a852bf35"
+        },
+        "FallOnBed": {
+          "words": "falls forward onto his face, arms spread, and lies still, flat, boots still on",
+          "directions": [
+            "north"
+          ],
+          "id": "4047591c-c9af-4525-b075-8645d1399e4b"
+        },
+        "PatHip": {
+          "words": "he looks down at his belt and pats his hip twice with one open empty hand, there is nothing at his belt, then he looks up again, planted stance. Only he is in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "id": "5c699ab1-1661-4aca-aa7d-47c6d6a25691"
+        },
+        "HoldUp": {
+          "words": "lifts an old sword with a plain grey steel blade above his head, both hands on its brown hilt, the blade points straight up, and holds it there proudly, planted stance. Only he and the sword are in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "id": "af4f19e7-48ce-48d6-80f1-61ecd82e3298"
+        },
+        "TakeNote": {
+          "words": "reaches up with one hand above his head and comes down again with a small sheet of yellow paper in it, planted stance. Only he and the paper are in the picture, nothing else appears",
+          "directions": [
+            "north"
+          ],
+          "id": "306a8feb-18c5-4077-859f-73f8cb92c0ac"
+        },
+        "Climb": {
+          "words": "seen from behind all the time, he never turns around: climbs straight up in an even rhythm, one hand reaches up above his head while the other pulls down to his chest, and his knees lift in turn. His sleeves are dark brown, his long trousers are brown down to his boots. He stays in the middle of the picture. Only he is in the picture, nothing else appears",
+          "directions": [
+            "north"
+          ],
+          "id": "2760bf0d-fb92-4ff9-a707-4e7fd5b207f7"
+        }
+      },
+      "id": "0476fb3c-3780-417e-aa83-e007cad9a9cd",
+      "states": {
+        "SwordOut": {
+          "words": "The same man now holds a short plain steel sword in his right hand, low at his side. The blade is as long as his arm, points down and a little outward, and the whole blade is in front of the cloak and easy to see. His left hand stays empty. The sheath on his hip is empty. His face, hair, stubble, torn red cloak with its patches, shirt, vest, trousers, boots, stance and size stay exactly the same",
+          "canvas": 64,
+          "animations": {
+            "Attack": {
+              "words": "fast hard sword attack, planted wide stance, no stepping: pulls the sword back and up behind his right shoulder, then cuts with full force in one wide arc down and across the front of his body until the blade points far to his left, then a short recovery back to the same ready stance with the sword low at his right side",
+              "id": "37590d68-3f8e-45bb-a463-0d4a598a4333",
+              "match": "a fast hard sword attack in a wide planted stance, both feet stay on the ground, the body never turns to another side. First the sword goes up and back behind the shoulder. Then it cuts with full force in one wide arc down in front of his body, the way he looks, and in these two frames the blade leaves one white crescent. Then the crescent is gone and the sword is low at the side again, as before",
+              "own": {
+                "north": {
+                  "words": "the camera stands right behind his back. The red cloak hangs from the shoulders toward us, covers the whole figure in every frame and only sways a little, above it the back of the dark brown hair. Beyond the cloak the right arm lifts the sword up beside the head, then the blade sweeps fast over the head from the right to the left and back down to the right, one thin white crescent follows it for two frames. The feet stay planted. At the end the sword is low at the right side again",
+                  "back": true,
+                  "half": "its second half was made by half.py"
+                },
+                "north-west": {
+                  "words": "the camera stands right behind his back. The red cloak hangs from the shoulders toward us, covers the whole figure in every frame and only sways a little, above it the back of the dark brown hair. Beyond the cloak the right arm lifts the sword up beside the head, then the blade sweeps fast over the head from the right to the left and back down to the right, one thin white crescent follows it for two frames. The feet stay planted. At the end the sword is low at the right side again",
+                  "back": true,
+                  "half": "its second half was made by half.py"
+                }
+              }
+            },
+            "Idle": {
+              "loop": "idle breathing",
+              "id": "84361b95-b121-4d03-9b6f-110d8cf71c1d",
+              "match": true
+            },
+            "Walk": {
+              "loop": "walking",
+              "id": "5faa4c62-64c8-4b8b-ae05-ee612e988b82",
+              "match": true
+            },
+            "Hurt": {
+              "words": "is bitten, jerks back with his arms up and catches himself",
+              "id": "4ae07fa1-e1a0-43cd-bf88-a85e48f32016",
+              "match": "he flinches with an open mouth, jerks back, throws both arms out so that his cloak flies open, the sword stays in his hand, and he catches himself again. His feet stay where they are. Only the clean man and his sword are in the picture"
+            },
+            "Die": {
+              "words": "sinks to his knees, falls forward and lies still",
+              "id": "2ea376a4-8e89-4711-93ec-057cca180ec0",
+              "match": "he sinks to his knees, falls forward onto his face the way he looks and lies flat and still under his red cloak, the sword lies on the ground beside his hand. In the last three frames nothing moves."
+            },
+            "DodgeRoll": {
+              "words": "a fast dodge roll toward the viewer: he ducks low, tucks in his head, rolls forward over his shoulder once as a tight round ball wrapped in his faded rust red cloak, comes out in a low crouch and stands up again in the same ready stance as at the start, facing the same way. His sleeves are dark brown, his long trousers are brown down to his boots, the sword stays in his right hand close to his body. He stays in the middle of the picture. Only he and the sword are in the picture",
+              "id": "f3cb3fe3-26f7-48cb-b61b-ee18b8baef68",
+              "match": "a fast dodge roll the way he looks. He ducks low and swings the sword up beside him, then he tips over forward, his faded rust red cloak wraps all around him, and for two frames he is one tight round ball of plain rust red cloak near the ground. Then he comes out in a low crouch, looking the same way as before, and stands in the same ready stance as at the start for the last frames. The sword stays in his right hand. He stays in the middle of the picture. Only he and the sword are in the picture",
+              "own": {
+                "south-west": {
+                  "words": "one quick somersault over the ground, down and to the left. Both his arms and everything he holds disappear under his faded rust red cloak at once. He bends down head first to the lower left, his curved back in the red cloak with its tan patches touches the ground, he is a small low round bundle of red cloak, his two brown boots point up in the air for a moment and go over. Then he is in a low crouch, looking down and to the left, and he stands up as at the start. He stays in the middle of the picture",
+                  "back": true
+                },
+                "west": {
+                  "words": "one quick somersault over the ground, always seen from his left side. He dives head first down to the left. His head tucks under his chest, his curved back in the faded rust red cloak with its tan patches touches the ground, his brown boots go up in the air and over his head. Then his boots come down on the left, he is in a low crouch looking to the left, and he stands up as at the start. The sword arm stays pressed against his body the whole time. He stays in the middle of the picture",
+                  "back": true
+                },
+                "north-west": {
+                  "words": "a forward somersault on the ground away from us, seen from behind: he bends forward until his head is gone behind his back, his two brown boots go up and over, and in the middle frames he is one small round ball of plain rust red cloak lying on the ground, half as tall as he is, without head, hands or feet. Then he crouches low with his back toward us and stands up as at the start. His sleeves are dark brown and his trousers are brown. The sword hangs still and low in his hand and is hidden inside the cloak while he is a ball. He stays in the middle of the picture. Only he and the sword are in the picture",
+                  "back": true
+                },
+                "north": {
+                  "words": "one quick somersault over the ground, away from us. The camera stands right behind his back in every frame and sees only the red cloak and the back of his dark brown hair. He bends down away from us, the hair disappears behind the red cloak, the cloak with its tan patches curls into a low round bundle on the ground, his two brown boots point up in the air for a moment and go over. Then he is in a low crouch, the red cloak and the back of his hair toward us, and he stands up as at the start",
+                  "back": true
+                }
+              }
+            }
+          },
+          "id": "c369a4a4-a112-4020-885b-1ac20a6a8a3d"
+        },
+        "NoSword": {
+          "words": "The same man without his sword: the small grey sword hilt at his belt is gone, there is only the plain brown leather belt over his dark brown vest and trousers. No sword and no sheath anywhere. His face, hair, stubble, torn red cloak with its patches, shirt, vest, trousers, boots, stance and size stay exactly the same",
+          "animations": {
+            "Idle": {
+              "loop": "idle breathing",
+              "id": "b2be54d4-ee46-4937-8c76-042696d80e64",
+              "match": true
+            },
+            "Walk": {
+              "loop": "walking",
+              "id": "405fa13a-3ccf-4f04-ba4f-048b70b1a9dc",
+              "match": true
+            }
+          },
+          "id": "d3e60ef5-2d4e-47f6-939d-2733a487f1e2"
+        }
+      }
+    },
+    "Chip": {
+      "kind": "person",
+      "size": 48,
+      "words": "blacksmith man in his thirties, huge bare arms, a full head of thick short red hair, smooth face without any beard, brown leather apron over a grey shirt, thick brown leather gloves on both hands, nothing in his hands",
+      "id": "4a1748ea-f889-4e10-8001-67c614ec4b13",
+      "animations": {
+        "Idle": {
+          "loop": "idle breathing",
+          "id": "58129c32-874f-4229-855c-36f61a612287",
+          "match": true
+        },
+        "Walk": {
+          "loop": "walking",
+          "id": "e1277483-2ffc-43d6-82ad-8fd3a3d20754",
+          "match": true
+        },
+        "Hammer": {
+          "words": "stands behind the anvil, lifts a heavy hammer with a brown handle straight up above his head, then strikes it straight down onto the middle of the flat top of the anvil in front of him, and lifts it again. The hammer always hits the top of the anvil. The anvil and its stump never move. Only he, the hammer and the anvil are in the picture, nothing else appears",
+          "directions": [
+            "south"
+          ],
+          "with": [
+            "Anvil",
+            20
+          ],
+          "id": "e4a6f60f-87ff-4f60-b8ee-4d8601f413bb"
+        }
+      }
+    }
+  }
+}

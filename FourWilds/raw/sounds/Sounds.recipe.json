@@ -1,0 +1,2063 @@
+{
+  "StepGrass": {
+    "folder": "Steps/Grass",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Grass steps",
+    "when": "Grass",
+    "top": 0.4,
+    "prompt": "One single footstep of a leather boot on short, soft grass: a low, muffled, cushioned thud with a faint brush of the blades. One step only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 4,
+    "made": 4,
+    "locked": {
+      "StepGrass1.wav": "e170064d-10ff-4c7c-a67f-c1985e4ccb59",
+      "StepGrass2.wav": "17789aaf-4e56-49e2-8ba7-f1a07428dab2",
+      "StepGrass3.wav": "a5472fc5-0318-4bc9-ab48-0513735a2e3c",
+      "StepGrass4.wav": "492bee43-de36-41c7-8bac-ed2bdbcf84a4"
+    }
+  },
+  "StepDirt": {
+    "folder": "Steps/Dirt",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Dirt steps",
+    "when": "Roads, barn, stables",
+    "top": 0.4,
+    "prompt": "One single footstep of a leather boot on a hard-packed dirt road: a soft, low, dull thud with a tiny bit of dry earth under the sole. One step only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 4,
+    "made": 4,
+    "locked": {
+      "StepDirt1.wav": "26c03461-2c14-4269-8083-d50c99185a3f",
+      "StepDirt2.wav": "57cedb6e-a15d-45a8-88e7-2ceb11b09c9a",
+      "StepDirt3.wav": "89e12a1b-fa19-405b-9f80-c2e45ab7f80e",
+      "StepDirt4.wav": "dae31bb6-8429-4bdb-a367-066220f84073"
+    }
+  },
+  "StepCobble": {
+    "folder": "Steps/Cobble",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Cobble steps",
+    "when": "Gate yard, inn square",
+    "top": 0.4,
+    "prompt": "One single footstep of a leather boot on old cobblestones: a soft, low, solid tap of the sole on rounded stone. One step only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 4,
+    "made": 4,
+    "locked": {
+      "StepCobble1.wav": "b278120c-b170-4228-8c68-d736bc4cb4b2",
+      "StepCobble2.wav": "3e5d4b74-46a5-4e87-b70d-2708057023b3",
+      "StepCobble3.wav": "86af2254-dce9-45b9-8bf7-99f7145b1fa9",
+      "StepCobble4.wav": "5faa8515-4437-49a3-8058-417875d1f880"
+    }
+  },
+  "StepWood": {
+    "folder": "Steps/Wood",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Wood steps",
+    "when": "Most rooms, dock",
+    "top": 0.4,
+    "prompt": "One single footstep of a leather boot on old wooden floor planks: a soft, low, hollow wooden thump. One step only, no creak. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 4,
+    "made": 4,
+    "locked": {
+      "StepWood1.wav": "8433f89d-f89c-4934-92f4-98c00be90aca",
+      "StepWood2.wav": "7f6abbda-bb80-4b34-b49e-69dfc652cd31",
+      "StepWood3.wav": "d9710841-97fc-4b8d-89c5-02aa8dc4c4f3",
+      "StepWood4.wav": "5fc6477b-34d9-469f-90d8-f1b03a577080"
+    }
+  },
+  "StepStone": {
+    "folder": "Steps/Stone",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Stone steps",
+    "when": "Blacksmith, crypt, bridge",
+    "top": 0.4,
+    "prompt": "One single footstep of a leather boot on a smooth, thick stone floor slab: a soft, low, firm thud. One step only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 4,
+    "made": 4,
+    "locked": {
+      "StepStone1.wav": "60c211ef-7734-4fe2-939d-cdf872b3045a",
+      "StepStone2.wav": "bcf11a84-757f-4c97-be72-c1479d734a9a",
+      "StepStone3.wav": "f243960d-d592-4ecb-876a-7f322c9c6497",
+      "StepStone4.wav": "c67a7ce6-674d-4dcc-b3f5-3781bb498b62"
+    }
+  },
+  "StepLeaves": {
+    "folder": "Steps/Leaves",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Leaves steps",
+    "when": "Forest floor, graveyard",
+    "top": 0.4,
+    "prompt": "One single footstep of a leather boot on damp fallen leaves on a forest floor: a soft, low thud with a gentle, muffled crunch of leaves. One step only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 4,
+    "made": 4,
+    "locked": {
+      "StepLeaves1.wav": "5252088b-1e44-4b84-b951-06a7508108cd",
+      "StepLeaves2.wav": "eed15d17-d3ca-4465-9602-98d3c5fdea7c",
+      "StepLeaves3.wav": "ab5805f2-1c67-44f3-b6e7-5719d2bc6130",
+      "StepLeaves4.wav": "c82ef737-8ecd-496d-8cbc-9a0c815903f6"
+    }
+  },
+  "StepStraw": {
+    "folder": "Steps/Straw",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Straw steps",
+    "when": "Straw in barn and stables",
+    "top": 0.4,
+    "prompt": "One single footstep of a leather boot on loose straw on a barn floor: a soft, low, muffled thud with a gentle rustle of dry stalks. One step only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 3,
+    "locked": {
+      "StepStraw1.wav": "3f74aef1-1299-428a-a90b-3b3e01ecf5ae",
+      "StepStraw2.wav": "f396db09-36ae-4500-b8c4-b94e3b457f67",
+      "StepStraw3.wav": "b8019d38-cf92-4172-9cc1-0d3f591cfc75"
+    }
+  },
+  "StepPuddle": {
+    "folder": "Steps/Puddle",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Puddle steps",
+    "when": "Puddles",
+    "top": 0.4,
+    "prompt": "One single footstep of a leather boot into a shallow puddle: a soft, low, round splash of a little water. One step only, no running water. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 3,
+    "locked": {
+      "StepPuddle1.wav": "198e8ccc-c7a4-42df-934c-28f33f7dddae",
+      "StepPuddle2.wav": "20196f50-97d9-42a6-9ea5-cfee89b20bf5",
+      "StepPuddle3.wav": "29bb1649-2a7c-4f72-90b3-22890b7fc0b5"
+    }
+  },
+  "LadderRung": {
+    "folder": "Steps/Ladder",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Ladder rung",
+    "when": "Every ladder",
+    "top": 0.45,
+    "prompt": "One leather boot is set on the rung of an old wooden ladder: a soft, low, hollow wooden knock. One rung only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 3,
+    "locked": {
+      "LadderRung1.wav": "9cc0cdd3-d113-4c1e-816d-d5737edc3141",
+      "LadderRung2.wav": "70748154-69fc-42f0-853d-82f6c497d77c",
+      "LadderRung3.wav": "031d037b-f0cf-42e7-ade5-703b76573810"
+    }
+  },
+  "GrassBrushed": {
+    "folder": "Steps/GrassBrushed",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Grass brushed",
+    "when": "High grass and reeds",
+    "top": 0.35,
+    "prompt": "Someone pushes once through knee-high grass: one short, soft, low swish of thick green stalks against trousers. No footstep. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "GrassBrushed1.wav": "0716202b-aa4c-447d-96f7-8c1a45a07a48",
+      "GrassBrushed2.wav": "04f989de-a502-4350-9cc0-fbf87932d714"
+    }
+  },
+  "CornBrushed": {
+    "folder": "Steps/CornBrushed",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Corn brushed",
+    "when": "Through the corn",
+    "top": 0.4,
+    "prompt": "Someone pushes once through a field of tall corn: one short, low rustle of big, broad leaves against cloth. No footstep. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "CornBrushed1.wav": "b63f009f-c255-4149-812c-c2a9ce67f4f4",
+      "CornBrushed2.wav": "3b8d95c5-5c4b-4827-b1b8-32389f597659"
+    }
+  },
+  "DoorOpens": {
+    "folder": "Door",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Door opens",
+    "when": "Every building",
+    "top": 0.6,
+    "prompt": "An old wooden house door is opened: a soft click of an iron latch, then a short, low swing of heavy wood. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "DoorOpens.wav": "aaa8d331-41df-4d0e-b40f-c1c955d90241"
+    }
+  },
+  "DoorCloses": {
+    "folder": "Door",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Door closes",
+    "when": "Every building",
+    "top": 0.6,
+    "prompt": "An old wooden house door falls shut: one low, solid wooden thump with a small click of the iron latch right after it. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "DoorCloses.wav": "729facbb-ada5-48e0-baf7-7963e6ce489a"
+    }
+  },
+  "DoorLocked": {
+    "folder": "Door",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Door locked",
+    "when": "A door that stays shut",
+    "top": 0.6,
+    "prompt": "Someone tries a locked wooden door: the iron latch is pressed and the heavy door knocks twice, dull and low, against its frame, and stays shut. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "DoorLocked.wav": "f9fa28c5-a314-4e85-a537-26ad0d2472da"
+    }
+  },
+  "DoorUnlocks": {
+    "folder": "Door",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Door unlocks",
+    "when": "The room key in the lock",
+    "top": 0.55,
+    "prompt": "A big old iron key turns in the lock of a wooden door: one low, solid clunk of the bolt sliding back. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "DoorUnlocks.wav": "f3367462-47cd-4c8a-bc5a-121c5397625b"
+    }
+  },
+  "HeavyDoorOpens": {
+    "folder": "Door/Heavy",
+    "shape": "Hit",
+    "seconds": 1.2,
+    "title": "Heavy door opens",
+    "when": "Knights' Quarters, barn, tower, crypt",
+    "top": 0.7,
+    "prompt": "A big, heavy oak door with iron bands is pushed open: one deep clunk of the latch, then a short, low groan of the thick wood. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "HeavyDoorOpens.wav": "b13213a2-35d4-4dfb-a802-aee0b8a77b0f"
+    }
+  },
+  "HeavyDoorCloses": {
+    "folder": "Door/Heavy",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Heavy door closes",
+    "when": "The same doors",
+    "top": 0.7,
+    "prompt": "A big, heavy oak door with iron bands falls shut: one deep, solid wooden boom, muffled, with the iron latch falling in. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "HeavyDoorCloses.wav": "80cd8013-7fef-4dde-881d-7f965cf75b49"
+    }
+  },
+  "ShopBell": {
+    "folder": "Door",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Shop bell",
+    "when": "Someone enters a shop",
+    "top": 0.45,
+    "prompt": "A small old brass bell above a shop door is nudged by the door: one or two soft, mellow, warm jingles that fade gently. Gentle, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "ShopBell.wav": "b043201b-9153-4153-b169-db85369842f6"
+    }
+  },
+  "BoardsSqueezed": {
+    "folder": "Secret",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Boards squeezed",
+    "when": "Through the gap of an empty home",
+    "top": 0.5,
+    "prompt": "Someone squeezes through a narrow gap between old wooden boards: one short, low creak of a plank and a soft scrape of cloth on wood. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "BoardsSqueezed.wav": "b9e13677-8862-4dfe-83b4-7237719b8718"
+    }
+  },
+  "TombMoves": {
+    "folder": "Secret",
+    "shape": "Hit",
+    "seconds": 1.6,
+    "title": "Tomb moves",
+    "when": "The loose lid in the crypt",
+    "top": 0.7,
+    "prompt": "The heavy stone lid of an old tomb is pushed aside: one short, deep, low grinding of thick stone on stone that ends with a dull thud. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TombMoves.wav": "2fd8299a-4c50-46eb-8277-a14e46fc7860"
+    }
+  },
+  "HatchOpens": {
+    "folder": "Secret",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Hatch opens",
+    "when": "Up into the secret house",
+    "top": 0.65,
+    "prompt": "A wooden hatch in a floor is pushed up and falls open: a short, low creak of an old hinge, then one dull wooden thud. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "HatchOpens.wav": "0d26a5bf-81f4-4ced-b8ac-6efe76614399"
+    }
+  },
+  "SecretFound": {
+    "folder": "Secret",
+    "shape": "Tune",
+    "seconds": 2.0,
+    "when": "A secret opens",
+    "top": 0.6,
+    "prompt": "Notes in tunes.py. The liked one, and it ends on the bell with soft horns only",
+    "made": 19,
+    "no": [
+      {
+        "prompt": "A small, mysterious discovery tune for a fantasy adventure game: four soft notes climbing upwards, picked on a warm nylon guitar with a low wooden flute on the last one, which rings out gently. Starts at once. Dark and warm, a little magical. No other sounds.",
+        "why": "I like the flute, but I want to hear a few of these"
+      },
+      {
+        "prompt": "A small, mysterious discovery tune for a fantasy adventure game: a low, warm wooden flute plays four soft notes that climb upwards, and the last one rings out gently. A picked nylon guitar follows it quietly. Starts at once. Dark and warm, a little magical. No other sounds.",
+        "why": "It should be short a triumphant, these all sound like dying elephants. It should be a melody with resolve. Like the zelda one feels amazing, we need a good secret sound"
+      },
+      {
+        "prompt": [
+          "A short, triumphant secret-found melody: a quick, sparkling run of six rising notes on a harp and a warm glockenspiel, then a full, ringing major chord. Bright major key, joyful, proud and magical, with a clear start and a clear, happy last note that feels like coming home. Clean, in tune, played quickly and neatly. Starts at once. Short jingle for a classic fantasy adventure game, no other sounds.",
+          "A short, triumphant secret-found melody: a nimble wooden flute and a picked nylon guitar play a quick, playful phrase of seven notes together, turning upwards and landing on the home note. Bright major key, joyful, proud and magical, with a clear start and a clear, happy last note that feels like coming home. Clean, in tune, played quickly and neatly. Starts at once. Short jingle for a classic fantasy adventure game, no other sounds.",
+          "A short, triumphant secret-found melody: a music box plays a quick, curious phrase of eight notes that climbs step by step and resolves on a bright, ringing high home chord. Bright major key, joyful, proud and magical, with a clear start and a clear, happy last note that feels like coming home. Clean, in tune, played quickly and neatly. Starts at once. Short jingle for a classic fantasy adventure game, no other sounds.",
+          "A short, triumphant secret-found fanfare: plucked strings and small bells play a quick, rising phrase of six notes, and soft horns join in on the proud, resolved last chord. Bright major key, joyful, proud and magical, with a clear start and a clear, happy last note that feels like coming home. Clean, in tune, played quickly and neatly. Starts at once. Short jingle for a classic fantasy adventure game, no other sounds."
+        ],
+        "why": "Try again, I don't like these. A few are close"
+      },
+      {
+        "prompt": [
+          "A very short, triumphant tune: a harp quickly plays five notes that climb, then one bright, full major chord with a small bell on top. Warm, clean and in tune, played quickly and neatly, major key. The last note is the home note and rings out, proud and happy. Starts at once. Reward jingle of a classic fantasy adventure game, no other sounds.",
+          "A very short, triumphant tune: a wooden flute quickly plays four happy notes that climb over a strummed nylon guitar, then holds the high home note. Warm, clean and in tune, played quickly and neatly, major key. The last note is the home note and rings out, proud and happy. Starts at once. Reward jingle of a classic fantasy adventure game, no other sounds.",
+          "A very short, triumphant tune: small bells and plucked strings quickly play two rising groups of three notes, then a full, ringing home chord. Warm, clean and in tune, played quickly and neatly, major key. The last note is the home note and rings out, proud and happy. Starts at once. Reward jingle of a classic fantasy adventure game, no other sounds."
+        ],
+        "why": "I like 3 but without the aggressive piano at the end, give a few like it"
+      }
+    ],
+    "title": "Secret found",
+    "notes": true,
+    "tries": 4,
+    "locked": {
+      "SecretFound.wav": ""
+    }
+  },
+  "ChestOpens": {
+    "folder": "Chest",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Chest opens",
+    "when": "Small finds",
+    "top": 0.6,
+    "prompt": "The lid of an old wooden chest with iron fittings is lifted: a small, dull clunk of the latch, then a short, low creak of the wood. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "ChestOpens.wav": "3e651ed8-75f2-461a-b03c-e496f63e6461"
+    }
+  },
+  "ChestCloses": {
+    "folder": "Chest",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Chest closes",
+    "when": "Every chest",
+    "top": 0.6,
+    "prompt": "The heavy wooden lid of an old chest with iron fittings falls shut: one solid, low wooden thunk. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "ChestCloses.wav": "29a8b616-1a42-43cb-9286-0f3aa90d1225"
+    }
+  },
+  "PotBreaks": {
+    "folder": "Pot",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Pot breaks",
+    "when": "Small finds",
+    "top": 0.65,
+    "prompt": "A big, empty clay pot is smashed to pieces on a stone floor: a low, heavy burst as it shatters, then many thick shards of pottery scatter, clatter and come to rest. It breaks completely. Not glass, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 4,
+    "no": [
+      {
+        "prompt": "One clay pot breaks on the ground: a low, dull crack and a few thick, heavy pieces of pottery tumbling. Not glass, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "This is more of a pot was hit, not a pot breaks"
+      },
+      {
+        "prompt": "One clay pot breaks on the ground: a low, dull crack and a few thick, heavy pieces of pottery tumbling. Not glass, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "Again, pot hit not broken"
+      }
+    ],
+    "locked": {
+      "PotBreaks1.wav": "aaf89fb4-3883-47c1-a391-270a615547f5",
+      "PotBreaks2.wav": "bd59ecd0-05f8-415e-8fba-f1749ed5a389"
+    }
+  },
+  "PickUp": {
+    "folder": "PickUp",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Pick up",
+    "when": "A small thing is taken",
+    "top": 0.45,
+    "prompt": "A hand picks up a small thing and puts it into a leather bag: one soft, low pat of leather and cloth. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "PickUp1.wav": "b45f4e7e-24d4-4a12-9503-be173d2cb607",
+      "PickUp2.wav": "4869b570-dee8-47dd-800d-c6d287d22ea5"
+    }
+  },
+  "CoinFound": {
+    "folder": "PickUp",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Coin found",
+    "when": "Copper is found",
+    "top": 0.45,
+    "prompt": "A hand picks up two thick old copper coins: one small, soft, low clink. Gentle, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "CoinFound1.wav": "1df0fbf0-dfb7-4167-a829-b2e97e4e4702",
+      "CoinFound2.wav": "1403bf46-ab7d-4dc5-bcec-20e3926d2e79"
+    }
+  },
+  "GoldTaken": {
+    "folder": "PickUp",
+    "shape": "Hit",
+    "seconds": 1.5,
+    "title": "Gold taken",
+    "when": "The gold in the secret house",
+    "top": 0.55,
+    "prompt": "Two hands scoop up a big heap of heavy gold coins and let them fall into a leather bag: a rich, low, soft pouring of many thick coins. Mellow, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "GoldTaken.wav": "55a639d3-bc48-4b1f-8737-53acf0c5355e"
+    }
+  },
+  "PageTurns": {
+    "folder": "PickUp",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Page turns",
+    "when": "Notes, books, the map",
+    "top": 0.4,
+    "prompt": "One thick, old parchment page is turned: one short, soft, low flap of heavy paper. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "PageTurns.wav": "d0af15dd-3a85-4ed2-bc59-2a7a36ca594c"
+    }
+  },
+  "SwordHitsWood": {
+    "folder": "Sword",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Sword hits wood",
+    "when": "The sword hits something of wood",
+    "top": 0.65,
+    "prompt": "The iron blade of a sword strikes a thick wooden post: one dull, low, solid chop into wood. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "SwordHitsWood1.wav": "20716a9a-7886-4fc6-8f2a-6c39796874dc",
+      "SwordHitsWood2.wav": "9ccde60b-7da6-4c99-b8d5-d2a5b859cd6c"
+    }
+  },
+  "SwordHitsStone": {
+    "folder": "Sword",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Sword hits stone",
+    "when": "The sword hits stone or a wall",
+    "top": 0.55,
+    "prompt": "The iron blade of a sword strikes a stone wall: one short, low, dull clank of metal on rock. Mellow, not sharp, hardly any ring. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "SwordHitsStone1.wav": "0a7eabc8-e6d9-4f57-8bb2-3f1c77db2adf",
+      "SwordHitsStone2.wav": "6af60d00-e211-4756-a864-81df5041bae3"
+    }
+  },
+  "NailHammered": {
+    "folder": "Work/Nail",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Nail hammered",
+    "when": "Dowell",
+    "top": 0.55,
+    "prompt": "A carpenter strikes an iron nail into a thick wooden beam with a hammer: one low, solid knock of iron into wood. One strike only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 3,
+    "locked": {
+      "NailHammered1.wav": "ac356b0a-4b7f-44ab-ac25-f54e6e57e39e",
+      "NailHammered2.wav": "7d5f8ffb-bf8a-46c1-975b-c01bce167a43",
+      "NailHammered3.wav": "c0ea2aa0-8387-4e74-8b64-dec0d00d4ea0"
+    }
+  },
+  "SoilDug": {
+    "folder": "Work/Soil",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Soil dug",
+    "when": "Harrow in the field, Mort at a grave",
+    "top": 0.5,
+    "prompt": "A spade is pushed into soft, heavy earth and lifts it: one low, dull crunch of soil, then a soft thud of falling dirt. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 3,
+    "locked": {
+      "SoilDug1.wav": "0faa4444-1357-48e8-8409-c2f4b785bd61",
+      "SoilDug2.wav": "f4b609b4-7b77-42e8-ac0c-05d2005792e3",
+      "SoilDug3.wav": "34fc549c-1519-4a8a-b74a-5ce481e12ccc"
+    }
+  },
+  "SpoonStirs": {
+    "folder": "Work",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Spoon stirs",
+    "when": "Fennel",
+    "top": 0.4,
+    "prompt": "A big wooden spoon stirs once around in a thick iron cauldron full of stew: a soft, low slosh and a gentle, dull knock of wood on iron. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "SpoonStirs.wav": "a877ce6e-2c9e-4014-9b59-aff49e3cd355"
+    }
+  },
+  "ClothWipes": {
+    "folder": "Work",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Cloth wipes",
+    "when": "Betta",
+    "top": 0.35,
+    "prompt": "A hand wipes a wooden counter with a damp cloth: two short, soft, low rubs of cloth on smooth wood. No squeak. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "ClothWipes.wav": "45bbccf5-6fb6-41df-a014-d61935b966b7"
+    }
+  },
+  "DrinkPours": {
+    "folder": "Inn",
+    "shape": "Hit",
+    "seconds": 1.5,
+    "title": "Drink pours",
+    "when": "Betta fills a mug",
+    "top": 0.45,
+    "prompt": "Ale is poured from a jug into a wooden mug: a soft, low, round gurgle that ends as the mug is full. No hiss, no fizz. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "DrinkPours.wav": "cd6b68ae-4ef7-48ca-886d-988d435b7912"
+    }
+  },
+  "BellowsBlow": {
+    "folder": "Smithy",
+    "shape": "Hit",
+    "seconds": 1.2,
+    "title": "Bellows blow",
+    "when": "Chop and Chip",
+    "top": 0.45,
+    "prompt": "Big leather bellows of a blacksmith are pressed once: a low, deep, breathy push of air with a soft creak of leather. No sharp hiss. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "BellowsBlow.wav": "6b77a254-2df6-4b1f-b143-e24d884f81fc"
+    }
+  },
+  "ToySwordSwings": {
+    "folder": "Work/ToySword",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Toy sword swings",
+    "when": "Pip",
+    "top": 0.4,
+    "prompt": "A child swings a small wooden toy sword through the air once: one short, light, soft, low whoosh. No impact. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "ToySwordSwings1.wav": "c40325f0-8755-4459-ba8c-12d6a757078a",
+      "ToySwordSwings2.wav": "272a6527-b1ce-4a2f-bb35-79a2cd4053ee"
+    }
+  },
+  "StickTaps": {
+    "folder": "Work/Stick",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Stick taps",
+    "when": "Nan Hilda walks",
+    "top": 0.45,
+    "prompt": "Someone knocks the end of a thick wooden walking stick on a stone floor: one clear, short, low wooden knock. One knock only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 3,
+    "no": [
+      {
+        "prompt": "The tip of an old wooden walking stick is set on hard ground: one soft, low, dull wooden tap. One tap only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "There is no tap"
+      }
+    ],
+    "locked": {
+      "StickTaps1.wav": "8f3929a4-83ce-4bcb-9a1e-37883e2b3155",
+      "StickTaps2.wav": "b49ffa3c-ad85-4fef-8483-75b7641106d3"
+    }
+  },
+  "ArmorMoves": {
+    "folder": "Knights/Armor",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Armor moves",
+    "when": "Every knight walks",
+    "top": 0.35,
+    "prompt": "A knight in leather and iron plates takes one step: one soft, low, muffled clink of plates with a dull creak of leather. No footstep, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 4,
+    "made": 4,
+    "locked": {
+      "ArmorMoves1.wav": "df663718-b1c5-4f04-b0a0-651d3742ea6c",
+      "ArmorMoves2.wav": "869ddb92-a11f-4f29-b6a0-9a120e9b6e13",
+      "ArmorMoves3.wav": "091ed47a-68ca-4d69-a334-fa293548de52",
+      "ArmorMoves4.wav": "862bfa29-63f3-454a-8c05-ad489654a676"
+    }
+  },
+  "TrainingHit": {
+    "folder": "Knights/Training",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Training hit",
+    "when": "Tobin and Wilda train",
+    "top": 0.6,
+    "prompt": "A wooden training sword strikes a dummy of straw and cloth on a wooden post: one low, dull, solid thump. One hit only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 3,
+    "locked": {
+      "TrainingHit1.wav": "987fd772-68a1-4e74-b9df-0adaa7363d3a",
+      "TrainingHit2.wav": "e77e1200-b848-4b11-93fc-a2b038c46c61",
+      "TrainingHit3.wav": "4f84a607-1913-435a-a4f6-8f3268be01ee"
+    }
+  },
+  "ArrowHits": {
+    "folder": "Knights/Arrow",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Arrow hits",
+    "when": "The archery target",
+    "top": 0.55,
+    "prompt": "An arrow strikes a thick target of packed straw: one short, low, dull thud with a tiny wooden quiver of the shaft. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "ArrowHits1.wav": "0e56e9c8-0ad7-423d-b6f2-52b5545270db",
+      "ArrowHits2.wav": "e2af229a-e356-4e4a-a03d-25cb8731ee04"
+    }
+  },
+  "NetPulled": {
+    "folder": "Work",
+    "shape": "Hit",
+    "seconds": 1.2,
+    "title": "Net pulled",
+    "when": "Marlow at the dock",
+    "top": 0.45,
+    "prompt": "A wet, heavy fishing net is pulled onto a wooden dock: a soft, low drag of wet rope with a few dull drops of water. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "NetPulled.wav": "92ff47d9-e9d0-4706-a61a-e0ae67ef19af"
+    }
+  },
+  "BellRings": {
+    "folder": "Knights",
+    "shape": "Hit",
+    "seconds": 3.0,
+    "title": "Bell rings",
+    "when": "Bram rings it",
+    "top": 0.6,
+    "prompt": "One single stroke of a big old bronze bell in a stone tower: a deep, warm, mellow toll that rings out slowly. One stroke only, not sharp, no music. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "BellRings.wav": "284e6110-02b5-47cb-b6dc-f572b9b86bdd"
+    }
+  },
+  "CoinToss": {
+    "folder": "Inn",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Coin toss",
+    "when": "Garrick pays",
+    "top": 0.45,
+    "prompt": "One thick copper coin is flicked into the air with a thumb and caught in a hand: one small, soft, low ping, then a dull pat of the palm. Gentle, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "CoinToss.wav": "ac8c2d7d-9f85-4153-b5d1-b7314c313ab3"
+    }
+  },
+  "MugDown": {
+    "folder": "Inn",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Mug down",
+    "when": "Betta fills a mug",
+    "top": 0.5,
+    "prompt": "A full wooden mug is set down on a thick wooden bar: one low, solid knock with a tiny slosh of ale. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "MugDown.wav": "ef84b7ef-1101-421c-b867-e51b0f436023"
+    }
+  },
+  "CoinsOnBar": {
+    "folder": "Inn",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Coins on bar",
+    "when": "Clyde pays, Nettie counts",
+    "top": 0.45,
+    "prompt": "A small handful of thick copper coins is put down on a wooden counter: a few low, soft, dull clinks that settle quickly. Gentle, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "CoinsOnBar.wav": "dc9b77d4-d003-4469-8381-c2bda4244755"
+    }
+  },
+  "KeySlides": {
+    "folder": "Inn",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Key slides",
+    "when": "The room key",
+    "top": 0.45,
+    "prompt": "A big old iron key slides a short way across a wooden counter and stops: one low, soft scrape of iron on wood with a small, dull clink. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "KeySlides.wav": "564b59f3-77be-4930-bf04-e26f7b0e31ab"
+    }
+  },
+  "FallsOnBed": {
+    "folder": "Inn",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Falls on bed",
+    "when": "The night",
+    "top": 0.5,
+    "prompt": "A tired man in clothes falls onto a straw mattress in a wooden bed: one low, soft, heavy thump and a short, dull creak of the bed frame. No voice. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "FallsOnBed.wav": "100be0a6-1123-48d9-bbce-891c1bf3c57a"
+    }
+  },
+  "WellCreaks": {
+    "folder": "Village",
+    "shape": "Hit",
+    "seconds": 1.5,
+    "title": "Well creaks",
+    "when": "The next morning",
+    "top": 0.4,
+    "prompt": "The wooden crank of an old village well is turned once: one slow, low, soft creak of old wood and rope. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "WellCreaks.wav": "ae292e4c-594b-4707-bc39-10762ab2943e"
+    }
+  },
+  "AnvilHit": {
+    "folder": "Smithy/Anvil",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Anvil hit",
+    "when": "Chop and Chip",
+    "top": 0.5,
+    "prompt": "A blacksmith strikes a glowing piece of iron on a heavy anvil with a hammer: one low, solid, mellow clank with a short, dark ring. One strike only, not sharp, not high. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 3,
+    "locked": {
+      "AnvilHit1.wav": "a5f04924-054e-4c18-9eed-436cf7d4c517",
+      "AnvilHit2.wav": "9723a561-37fe-4412-b825-a342eff7dad2",
+      "AnvilHit3.wav": "88160004-93be-4377-baa9-73c1e66fe8eb"
+    }
+  },
+  "BlowsDust": {
+    "folder": "Smithy",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Blows dust",
+    "when": "The old sword",
+    "top": 0.4,
+    "prompt": "A man blows dust off an old thing once: one short, soft, low puff of breath. No voice, no whistle, no sharp hiss. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "BlowsDust.wav": "a15e32c3-0602-40ad-8e7e-be477e88298c"
+    }
+  },
+  "HenCall": {
+    "folder": "Animals/Hen",
+    "shape": "Voice",
+    "seconds": 0.8,
+    "title": "Hen call",
+    "when": "Now and then",
+    "top": 0.4,
+    "prompt": "One calm hen clucks softly: two or three short, low, round clucks. One hen only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music, no other animals.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "HenCall1.wav": "1330be40-a9ce-44ef-9d18-21edb7e438ae",
+      "HenCall2.wav": "599a7b4f-d976-43e0-bd76-e9cacd9f02ca"
+    }
+  },
+  "CrowCall": {
+    "folder": "Animals/Crow",
+    "shape": "Voice",
+    "seconds": 1.0,
+    "title": "Crow call",
+    "when": "Now and then",
+    "top": 0.4,
+    "prompt": "One crow caws once from a tree a little way off: one low, hoarse, soft caw. One crow only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music, no other animals.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "CrowCall1.wav": "5c00c2c7-c1ee-4576-a8d1-53caa3a93e7c",
+      "CrowCall2.wav": "27c6796a-283e-486f-81b7-1f60107eafc9"
+    }
+  },
+  "CowCall": {
+    "folder": "Animals",
+    "shape": "Voice",
+    "seconds": 1.5,
+    "title": "Cow call",
+    "when": "Barn",
+    "top": 0.45,
+    "prompt": "One calm cow moos once in a barn: one long, low, warm, soft moo. One cow only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music, no other animals.",
+    "made": 1,
+    "locked": {
+      "CowCall.wav": "de96b51a-3dfa-426a-9a3b-f428bc70dd6a"
+    }
+  },
+  "PigGrunt": {
+    "folder": "Animals",
+    "shape": "Voice",
+    "seconds": 0.8,
+    "title": "Pig grunt",
+    "when": "Barn",
+    "top": 0.45,
+    "prompt": "One calm pig grunts: two short, low, soft, round snorts. No squeal. One pig only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music, no other animals.",
+    "made": 1,
+    "locked": {
+      "PigGrunt.wav": "c671c30e-80d8-48e1-9e2e-75811f605360"
+    }
+  },
+  "HorseSnort": {
+    "folder": "Animals/Horse",
+    "shape": "Voice",
+    "seconds": 1.0,
+    "title": "Horse snort",
+    "when": "Stables",
+    "top": 0.45,
+    "prompt": "One calm horse breathes out through its nose: one low, soft, fluttering snort. No neigh. One horse only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music, no other animals.",
+    "made": 1,
+    "locked": {
+      "HorseSnort.wav": "430fa213-5fab-487c-8180-31be0b16a28f"
+    }
+  },
+  "RatSqueak": {
+    "folder": "Animals",
+    "shape": "Voice",
+    "seconds": 0.5,
+    "title": "Rat squeak",
+    "when": "Tunnel",
+    "top": 0.3,
+    "prompt": "One small rat squeaks once in a dark tunnel: one tiny, short, soft, dull squeak. Quiet, not piercing. One rat only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music, no other animals.",
+    "made": 1,
+    "locked": {
+      "RatSqueak.wav": "47b02ae6-ffdd-4d24-b3aa-abfd5d7756fb"
+    }
+  },
+  "HenFlaps": {
+    "folder": "Animals/Hen",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Hen flaps",
+    "when": "A hen gets out of the way",
+    "top": 0.4,
+    "prompt": "A hen jumps out of the way and flaps its wings a few times: short, soft, low, feathery beats. No call. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "HenFlaps.wav": "fb793d28-0010-4410-ab94-3d093948e280"
+    }
+  },
+  "CrowFlies": {
+    "folder": "Animals/Crow",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Crow flies",
+    "when": "Someone comes close",
+    "top": 0.4,
+    "prompt": "A crow takes off from the ground: a few slow, soft, low beats of big feathered wings that move away. No call. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "CrowFlies.wav": "d53d37ce-af96-44c3-a8d2-e7ef5139507d"
+    }
+  },
+  "HorseStomps": {
+    "folder": "Animals/Horse",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Horse stomps",
+    "when": "Stables",
+    "top": 0.5,
+    "prompt": "A horse stamps one hoof on a barn floor of earth and straw: one low, heavy, dull thud. One hoof only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "HorseStomps1.wav": "1df23fb7-1411-487b-a60e-a939a7913baf",
+      "HorseStomps2.wav": "2ba0d5c8-7bf9-4923-b9d3-f0de820db3cb"
+    }
+  },
+  "SongBird": {
+    "folder": "Animals/SongBird",
+    "shape": "Voice",
+    "seconds": 1.5,
+    "title": "Song bird",
+    "when": "Trees, now and then",
+    "top": 0.3,
+    "prompt": "One small bird sings a short, sweet phrase in a tree a little way off: three or four soft, round, mellow notes. Quiet and gentle, not shrill. One bird only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music, no other animals.",
+    "takes": 3,
+    "made": 3,
+    "locked": {
+      "SongBird1.wav": "2b2929e1-fdd0-4935-92a0-cc6f002f61d1",
+      "SongBird2.wav": "e6f98237-22c2-4f12-af93-9de19b77abd0",
+      "SongBird3.wav": "d9e01865-0279-496b-9137-c6fbbdacdc38"
+    }
+  },
+  "FrogCroaks": {
+    "folder": "Animals/Frog",
+    "shape": "Voice",
+    "seconds": 0.8,
+    "title": "Frog croaks",
+    "when": "Reeds",
+    "top": 0.35,
+    "prompt": "One frog croaks in the reeds: one short, low, round, soft croak. One frog only. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music, no other animals.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "FrogCroaks1.wav": "9964c9fc-288f-4cc4-a185-11174675233a",
+      "FrogCroaks2.wav": "f4f2456d-1ecd-4a59-a580-00945b2b14f5"
+    }
+  },
+  "FishJumps": {
+    "folder": "Animals",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Fish jumps",
+    "when": "River",
+    "top": 0.2,
+    "prompt": "A small fish breaks the surface of a calm pond a little way off: one tiny, soft, low, round plip of water. Quiet and gentle, barely noticed. No big splash, no running water. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 2,
+    "no": [
+      {
+        "prompt": "A fish jumps out of a calm river and drops back in: one small, soft, low, round splash. No running water. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "This needs to be a bit more subtle"
+      }
+    ],
+    "locked": {
+      "FishJumps.wav": "5cf7a74a-5989-4bda-aae8-1cc3a7aba113"
+    }
+  },
+  "BeesHum": {
+    "folder": "Animals",
+    "shape": "Loop",
+    "seconds": 6.0,
+    "title": "Bees hum",
+    "when": "Beside a beehive",
+    "top": 0.3,
+    "prompt": "Steady, gentle hum of a few calm bees around a beehive, heard from a little way off: a low, warm, soft, muffled drone. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "BeesHum.wav": "0a947134-9708-49c0-bf3a-55eecf5bca93"
+    }
+  },
+  "LeavesRustle": {
+    "folder": "Ambience/Leaves",
+    "shape": "Hit",
+    "seconds": 1.5,
+    "title": "Leaves rustle",
+    "when": "Trees",
+    "top": 0.3,
+    "prompt": "A light breeze goes once through the leaves of a big old oak: one soft, low, slow rustle that swells and fades. No hiss, no birds. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "LeavesRustle1.wav": "f441f81d-9985-45e9-ba03-f534d17d8680",
+      "LeavesRustle2.wav": "50a62146-727f-41bd-bd6e-3db2a783866a"
+    }
+  },
+  "WoodCreaks": {
+    "folder": "Ambience/Creak",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Wood creaks",
+    "when": "Old houses, mill, tower",
+    "top": 0.35,
+    "prompt": "One old wooden beam of a house creaks once: one slow, low, soft creak that fades. One creak only, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 3,
+    "locked": {
+      "WoodCreaks1.wav": "664436e8-46de-4d2d-9cad-a10a19d6b1be",
+      "WoodCreaks2.wav": "95f56e5d-2286-4b1d-afc3-5eff839a4931",
+      "WoodCreaks3.wav": "3f9848c2-88ea-4d43-9220-9699e31bf964"
+    }
+  },
+  "ClothFlaps": {
+    "folder": "Ambience/Cloth",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Cloth flaps",
+    "when": "Flags, washing lines",
+    "top": 0.3,
+    "prompt": "A heavy cloth flag moves in a light breeze: two soft, low, slow flaps of thick cloth. No hiss of wind. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "ClothFlaps1.wav": "24cd8e93-7912-4042-ad09-4baeb868ab80",
+      "ClothFlaps2.wav": "fb03df7e-fc69-4d16-9302-37fe4bbac608"
+    }
+  },
+  "BoatKnocks": {
+    "folder": "Ambience/Boat",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Boat knocks",
+    "when": "Dock",
+    "top": 0.35,
+    "prompt": "A small wooden rowing boat bumps gently against a wooden dock: one low, soft, hollow knock with a tiny lap of water. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "BoatKnocks1.wav": "0d7d64ae-4fb1-45d2-ba7a-5f0a9c6214ac",
+      "BoatKnocks2.wav": "c87f49ee-2a72-4326-9a67-400f35b9c960"
+    }
+  },
+  "DripFalls": {
+    "folder": "Ambience/Drip",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Drip falls",
+    "when": "Marlow's home, tunnel, crypt",
+    "top": 0.35,
+    "prompt": "A water drop lands in a small puddle: one clear, soft, round, low plop, then silence. Only the drop is heard. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 4,
+    "no": [
+      {
+        "prompt": "One single drop of water falls into a small puddle on stone: one soft, round, low plop. One drop only, no running water. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "This is just a droning, no drip"
+      }
+    ],
+    "locked": {
+      "DripFalls1.wav": "d7d31189-dd90-4c8c-9aee-bf8e82503cd2",
+      "DripFalls2.wav": "864c419a-4deb-4d7a-8176-bcc197dc2805",
+      "DripFalls3.wav": "a7bd1b6c-b6a1-4cbd-845e-0ea2f744868d"
+    }
+  },
+  "ChairRocks": {
+    "folder": "Ambience",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Chair rocks",
+    "when": "Nan Hilda's home",
+    "top": 0.35,
+    "prompt": "An old wooden rocking chair rocks once on floor planks: one soft, low creak and a dull, gentle knock of wood. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "ChairRocks.wav": "5ec5f4ae-fc58-4404-91f4-68bef53dd211"
+    }
+  },
+  "StonesTrickle": {
+    "folder": "Ambience",
+    "shape": "Hit",
+    "seconds": 1.2,
+    "title": "Stones trickle",
+    "when": "Tunnel",
+    "top": 0.35,
+    "prompt": "A few small stones and some earth trickle down the wall of a tunnel: a short, soft, low patter that dies away. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "StonesTrickle.wav": "8d02ff12-d83a-4e01-9bb9-5603445f6a3d"
+    }
+  },
+  "LastlightDay": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 12.0,
+    "title": "Lastlight day",
+    "when": "The town",
+    "top": 0.35,
+    "prompt": "Outdoors in a small village on a calm day: a gentle wind moves through long grass and through the leaves of big trees. Soft, slow, natural rustling of grass and leaves, close enough to know what it is, warm and peaceful. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 2,
+    "no": [
+      {
+        "prompt": "Steady, peaceful background ambience of a small village outdoors on a calm day: a soft, warm, low breeze moving slowly over grass and roofs, wide open air. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+        "why": "Is this just ambiance? It sounds like just noise. We should have grass and trees in the wind"
+      }
+    ],
+    "locked": {
+      "LastlightDay.wav": "af467bcd-648e-4bca-a3cc-e2ec37e63d7b"
+    }
+  },
+  "WoodsAir": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 12.0,
+    "title": "Woods air",
+    "when": "The path",
+    "top": 0.35,
+    "prompt": "Steady, calm background ambience deep in an old forest: a low, soft, slow breath of air through tall trees, thick and muffled, a little lonely. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "WoodsAir.wav": "339be39c-c165-4632-952a-246f992722e3"
+    }
+  },
+  "CryptAir": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 12.0,
+    "title": "Crypt air",
+    "when": "Crypt and tunnel",
+    "top": 0.35,
+    "prompt": "Steady background ambience in an old stone crypt under the ground: a low, hollow, slow breath of still air and a deep, faint rumble of the earth. No water drops, no buzzing. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "CryptAir.wav": "70c8fa95-4623-4bf8-a5b4-98e26d2b76ad"
+    }
+  },
+  "RiverFlows": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 10.0,
+    "title": "River flows",
+    "when": "By the river",
+    "top": 0.35,
+    "prompt": "A calm, wide river flows slowly past a grassy bank: a low, soft, even, round gurgle of deep water. No splashing, no waterfall. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "RiverFlows.wav": "9c8a34a3-ad62-493b-a1c6-1f154d7902c2"
+    }
+  },
+  "MillWheelTurns": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 6.0,
+    "title": "Mill wheel turns",
+    "when": "Mill",
+    "top": 0.35,
+    "prompt": "A big old wooden water wheel turns slowly in a stream: a low, soft, even churn of water over broad wooden paddles. No gears, no squeaking. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "MillWheelTurns.wav": "26d86c67-11ab-48b3-a4bd-9234cac493a9"
+    }
+  },
+  "FireCrackles": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 8.0,
+    "title": "Fire crackles",
+    "when": "Every open fire",
+    "top": 0.35,
+    "prompt": "A small, cozy wood fire in a stone fireplace: a low, warm, soft, even burning with small, dull, gentle crackles. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "FireCrackles.wav": "78f2b2f2-f946-4e89-9cab-7b269292b38e"
+    }
+  },
+  "ForgeBurns": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 8.0,
+    "title": "Forge burns",
+    "when": "Blacksmith",
+    "top": 0.35,
+    "prompt": "The big coal fire of a blacksmith burns in a brick forge: a deep, low, warm, even, muffled roar of glowing coals. No steam, no hammering. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "ForgeBurns.wav": "03ca6a2f-e7c7-4c4b-b405-b6d8a73e2ffb"
+    }
+  },
+  "CauldronBubbles": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 8.0,
+    "title": "Cauldron bubbles",
+    "when": "Alchemist",
+    "top": 0.35,
+    "prompt": "A thick brew simmers in a big iron cauldron: slow, low, soft, round, even bubbles, warm and cozy. No fizz. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "CauldronBubbles.wav": "d2faa94a-fbef-45d3-8ad1-355b60e0e5a4"
+    }
+  },
+  "FieldsAir": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 12.0,
+    "title": "Fields air",
+    "when": "Farms",
+    "top": 0.35,
+    "prompt": "Steady, peaceful background ambience in wide farm fields on a warm day: a low, soft, slow breeze moving through tall corn and wheat. No insects, no birds. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "FieldsAir.wav": "5cfee8a7-9adc-422b-a7e3-f7ec0b26722d"
+    }
+  },
+  "HillWind": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 12.0,
+    "title": "Hill wind",
+    "when": "Knights' hill, tower, graveyard",
+    "top": 0.35,
+    "prompt": "Steady, lonely wind on top of a bare hill: a low, soft, wide, slow, dark flow of air. No whistling, no howling. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "HillWind.wav": "da9a0c0f-fac9-4eaf-9c31-06fb7562c17d"
+    }
+  },
+  "HomeAir": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 10.0,
+    "title": "Home air",
+    "when": "Homes, shops, the inn",
+    "top": 0.12,
+    "prompt": "The almost silent inside of a small, cozy wooden house: very faint, still, warm room tone, so quiet that it is hardly there. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 2,
+    "no": [
+      {
+        "prompt": "Steady, cozy background ambience in a small, old wooden house: very quiet, warm, still room air with a low, soft, muffled breath of wind behind the thick walls. No ticking, no buzzing. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+        "why": "This is too present"
+      }
+    ],
+    "locked": {
+      "HomeAir.wav": "4fff5b83-e866-49a2-a493-4e15022ea947"
+    }
+  },
+  "HallAir": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 10.0,
+    "title": "Hall air",
+    "when": "Knights' Quarters, blacksmith",
+    "top": 0.35,
+    "prompt": "Steady background ambience in a big old stone hall: quiet, still, wide, low room air with a soft, dark, hollow depth. No footsteps, no buzzing. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "HallAir.wav": "4339b5cc-45f3-4d8d-bece-552914949aaf"
+    }
+  },
+  "BarnAir": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 10.0,
+    "title": "Barn air",
+    "when": "Barn, stables",
+    "top": 0.35,
+    "prompt": "Steady, warm background ambience in a big wooden barn full of straw: quiet, still, muffled air with a low, soft breath of wind against the thick boards. No animals, no buzzing. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 1,
+    "locked": {
+      "BarnAir.wav": "ca4952a2-f5d2-4547-b09a-6871a6c11b40"
+    }
+  },
+  "EmptyHomeAir": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 10.0,
+    "title": "Empty home air",
+    "when": "Empty homes, secret house",
+    "top": 0.12,
+    "prompt": "The almost silent inside of an old, empty wooden room: very faint, still, dark room tone, so quiet that it is hardly there. Closed and calm. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 2,
+    "no": [
+      {
+        "prompt": "Steady, lonely background ambience in an old, empty wooden house with gaps in its boards: a low, soft, hollow draft of air moving slowly through dark rooms. No whistling, no creaking. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+        "why": "Why is there a wind sound? This is too much I think for indoors"
+      }
+    ],
+    "locked": {
+      "EmptyHomeAir.wav": "cb60d6d3-5236-4468-803f-43f1bf1a6c53"
+    }
+  },
+  "MillstoneGrinds": {
+    "folder": "Ambience",
+    "shape": "Loop",
+    "seconds": 8.0,
+    "title": "Millstone grinds",
+    "when": "Inside the mill",
+    "top": 0.35,
+    "prompt": "Standing right beside a big, heavy millstone that turns slowly and grinds grain: a deep, full, rich, natural rumble of stone on stone with a soft, grainy crunch of wheat. Clear, close recording with full bass. No gears, no squeaking. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+    "made": 2,
+    "no": [
+      {
+        "prompt": "A big, heavy millstone turns slowly and grinds grain: a deep, low, soft, even rumble of stone on stone. No gears, no squeaking. Dark and mellow, soft on the ears. The same quiet loudness all the way through. No hiss, no high-pitched sound, no single loud sounds, no voices, no music, no fade in or out.",
+        "why": "There's some weird artifacting here, the sound itself is decent but it sounds distant like through a telephone"
+      }
+    ],
+    "locked": {
+      "MillstoneGrinds.wav": "14cc6cbb-0b30-4f30-aa33-5ef764f54511"
+    }
+  },
+  "TalkClyde": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Clyde talks",
+    "when": "His letters appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a muted, plucked nylon guitar string, middle pitch. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkClyde.wav": "c6fc2dea-e954-4b34-82df-717dcc1eada1"
+    }
+  },
+  "TalkGarrick": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Garrick talks",
+    "when": "His letters appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a muted, low, warm cello string plucked once. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkGarrick.wav": "53e77bfe-32ae-4db2-aac0-cc622c8568f7"
+    }
+  },
+  "TalkBetta": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Betta talks",
+    "when": "Her letters appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a small, round, warm wooden marimba note, middle pitch. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkBetta.wav": "298137c1-846f-4dec-a518-a527ab7ed7f4"
+    }
+  },
+  "TalkChop": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Chop talks",
+    "when": "His letters appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a low, dull tap on a small block of iron, warm and muffled. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkChop.wav": "a4a03854-7f56-42b5-8608-89d447f4ab26"
+    }
+  },
+  "TalkChip": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Chip talks",
+    "when": "The letters of Chip appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a slightly higher, dull tap on a small block of iron, warm and muffled. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkChip.wav": "c5e3c588-00a0-462d-ad17-87542cf3d9e8"
+    }
+  },
+  "TalkIsolde": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Captain Isolde talks",
+    "when": "The letters of Captain Isolde appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a fingertip taps once on a steel breastplate, low, firm and muffled. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 2,
+    "no": [
+      {
+        "prompt": "One very short, soft blip for the letters of someone who talks in a game: a firm, low, short note of a muffled horn. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "Sounds like a cow"
+      }
+    ],
+    "locked": {
+      "TalkIsolde.wav": "ca328e51-14c0-4c28-84d7-440cec4551b9"
+    }
+  },
+  "TalkBram": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Bram talks",
+    "when": "The letters of Bram appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a deep, soft, round note of a big wooden drum. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkBram.wav": "cc588e64-237c-45ae-a4f6-497e238e1bcd"
+    }
+  },
+  "TalkTobin": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Tobin talks",
+    "when": "The letters of Tobin appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a light, quick, warm tap on a small wooden drum, middle pitch. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 2,
+    "no": [
+      {
+        "prompt": "One very short, soft blip for the letters of someone who talks in a game: a light, quick tap on a leather shield, middle pitch. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "What is this?"
+      }
+    ],
+    "locked": {
+      "TalkTobin.wav": "2f51efa4-16de-4e18-b265-50323440ee22"
+    }
+  },
+  "TalkWilda": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Wilda talks",
+    "when": "The letters of Wilda appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a short, tight pluck of a bow string, middle pitch. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkWilda.wav": "46f3335d-460d-4748-bef5-2bca66fe8162"
+    }
+  },
+  "TalkNettie": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Nettie talks",
+    "when": "The letters of Nettie appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a small, neat, warm click of two wooden beads. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkNettie.wav": "3a67103a-945b-450c-8e38-6154af54ea5b"
+    }
+  },
+  "TalkFennel": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Fennel talks",
+    "when": "The letters of Fennel appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a soft, round, low bubble that pops. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkFennel.wav": "f7b17956-6c25-4639-8308-3a2b26b57c12"
+    }
+  },
+  "TalkDowell": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Dowell talks",
+    "when": "The letters of Dowell appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a dry, friendly knock on a hollow wooden box. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkDowell.wav": "9d4cbceb-2759-4c17-885d-d1efe68564fa"
+    }
+  },
+  "TalkNanHilda": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Nan Hilda talks",
+    "when": "The letters of Nan Hilda appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a soft, old, low note of a wooden flute, very short. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkNanHilda.wav": "7105b877-9775-4b06-a352-0bbaa484f7c5"
+    }
+  },
+  "TalkPip": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Pip talks",
+    "when": "The letters of Pip appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a small, cheerful, soft pluck of a high ukulele string, not sharp. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkPip.wav": "2f702895-50b6-48f8-b52e-770334a278ad"
+    }
+  },
+  "TalkWren": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Wren talks",
+    "when": "The letters of Wren appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a gentle, soft, muted harp string, middle pitch. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkWren.wav": "0800a657-7044-46ec-8f5e-c0dcb4f3077c"
+    }
+  },
+  "TalkHarrow": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Harrow talks",
+    "when": "The letters of Harrow appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a low, earthy, dull thump on a clay jug. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkHarrow.wav": "76f3919c-4b8d-402f-8808-7be884c4d778"
+    }
+  },
+  "TalkMort": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Mort talks",
+    "when": "The letters of Mort appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a very low, dark, soft pluck of a double bass string. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkMort.wav": "31a241be-6ca4-4cc9-9313-69a50c132be7"
+    }
+  },
+  "TalkMarlow": {
+    "folder": "Talk",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Marlow talks",
+    "when": "The letters of Marlow appear",
+    "top": 0.35,
+    "prompt": "One very short, soft blip for the letters of someone who talks in a game: a low, round, wet, wooden plop. One single dry note only, no melody. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "TalkMarlow.wav": "820860f7-e973-40ce-a915-89371c8380af"
+    }
+  },
+  "PaperPulled": {
+    "folder": "Menu",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Paper pulled",
+    "when": "A job is taken",
+    "top": 0.4,
+    "prompt": "A sheet of thick paper is pulled off a small nail on a wooden board: one short, soft, low rip and flap of paper. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "PaperPulled.wav": "d702e1db-3fea-4c49-a2fe-8fa43abd52ce"
+    }
+  },
+  "MenuMove": {
+    "folder": "Menu",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Menu move",
+    "when": "Every menu, on to the next words",
+    "top": 0.3,
+    "prompt": "One tiny, soft, low pop of a game menu, very short, like a cork. Exactly one pop, then silence.",
+    "made": 4,
+    "no": [
+      {
+        "prompt": "One small, soft, low tap of a fingertip on a wooden box. Very gentle. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "This sound has two clicks, we need it to be one quick sound"
+      }
+    ],
+    "tries": 3,
+    "locked": {
+      "MenuMove.wav": "fdc02675-7a5e-47d9-af01-1c58600eac9a"
+    }
+  },
+  "MenuChoose": {
+    "folder": "Menu",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Menu choose",
+    "when": "The job board",
+    "top": 0.4,
+    "prompt": "One small wooden latch clicks softly into place: one low, round, pleasant wooden click. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "MenuChoose.wav": "938d9547-6f81-4116-b504-269dd0f4db9b"
+    }
+  },
+  "MenuBack": {
+    "folder": "Menu",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Menu back",
+    "when": "Every menu",
+    "top": 0.35,
+    "prompt": "One small, soft, low, dull tap on a leather book cover. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "MenuBack.wav": "0a29adb2-744f-4572-bd50-2a548ddf6bc4"
+    }
+  },
+  "MenuOpens": {
+    "folder": "Menu",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Menu opens",
+    "when": "Pause, bag, shop",
+    "top": 0.4,
+    "prompt": "A leather bag is opened: one short, soft, low flap of leather with a tiny, dull buckle. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "MenuOpens.wav": "9f37eda7-655d-4c73-9881-f9a0b95e7a9f"
+    }
+  },
+  "MenuCloses": {
+    "folder": "Menu",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Menu closes",
+    "when": "Pause, bag, shop",
+    "top": 0.4,
+    "prompt": "A leather bag is closed: one short, soft, low pat of leather. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "MenuCloses.wav": "7cb876b9-c55f-4f2b-9a3c-41b3e8f1038c"
+    }
+  },
+  "NotAllowed": {
+    "folder": "Menu",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Not allowed",
+    "when": "The red job",
+    "top": 0.6,
+    "prompt": "Two quick, clear, firm, low knocks on a thick wooden board that say no in a game menu. Easy to hear, warm, not harsh. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 2,
+    "no": [
+      {
+        "prompt": "Two quick, soft, low, dull knocks on a thick wooden board that say no. Mellow, not harsh. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "More pronounced but not too much"
+      }
+    ],
+    "locked": {
+      "NotAllowed.wav": "afbcb179-6690-4728-9ba3-4f82e435abc2"
+    }
+  },
+  "GearWorn": {
+    "folder": "Menu",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Gear worn",
+    "when": "Gear is put on or off",
+    "top": 0.45,
+    "prompt": "Someone pulls a leather strap tight and closes a small iron buckle: one short, soft creak of leather and a low, dull click. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "GearWorn.wav": "613bda26-82f7-4b6f-b3f2-8a5d836473dd"
+    }
+  },
+  "ItemFound": {
+    "folder": "Tunes",
+    "shape": "Tune",
+    "seconds": 2.0,
+    "title": "Item found",
+    "when": "OLD SWORD",
+    "top": 0.6,
+    "prompt": "Notes in tunes.py. Bells and harp climb over C and D and land on G",
+    "notes": true,
+    "made": 1,
+    "locked": {
+      "ItemFound.wav": ""
+    }
+  },
+  "QuestAccepted": {
+    "folder": "Tunes",
+    "shape": "Tune",
+    "seconds": 2.5,
+    "title": "Quest accepted",
+    "when": "QUEST ACCEPTED",
+    "top": 0.6,
+    "prompt": "Notes in tunes.py. A proud call: three short notes, then a climb to the home chord",
+    "notes": true,
+    "made": 1,
+    "locked": {
+      "QuestAccepted.wav": ""
+    }
+  },
+  "QuestDone": {
+    "folder": "Tunes",
+    "shape": "Tune",
+    "seconds": 2.5,
+    "title": "Quest done",
+    "when": "A job is handed in",
+    "top": 0.6,
+    "prompt": "Notes in tunes.py. Joyful: two runs that answer each other, then home",
+    "notes": true,
+    "made": 1,
+    "locked": {
+      "QuestDone.wav": ""
+    }
+  },
+  "MorningTune": {
+    "folder": "Tunes",
+    "shape": "Tune",
+    "seconds": 3.0,
+    "title": "Morning tune",
+    "when": "The next morning",
+    "top": 0.6,
+    "prompt": "Notes in tunes.py. Calm: a flute wakes up over a slow harp",
+    "notes": true,
+    "made": 1,
+    "locked": {
+      "MorningTune.wav": ""
+    }
+  },
+  "GameOverTune": {
+    "folder": "Tunes",
+    "shape": "Tune",
+    "seconds": 3.0,
+    "title": "Game over tune",
+    "when": "Game over",
+    "top": 0.6,
+    "prompt": "Notes in tunes.py. Sad and slow: a flute sinks to the low home note",
+    "notes": true,
+    "made": 1,
+    "locked": {
+      "GameOverTune.wav": ""
+    }
+  },
+  "WolfHowl": {
+    "folder": "Fight/Wolf",
+    "shape": "Voice",
+    "seconds": 3.0,
+    "title": "Wolf howl",
+    "when": "On the path",
+    "top": 0.5,
+    "prompt": "One big wolf howls in a dark forest, far away: one long, low, lonely howl that rises and slowly falls. One wolf only, dark and muffled, no music.",
+    "made": 1,
+    "locked": {
+      "WolfHowl.wav": "0b6b5a1e-d986-4be4-8b5b-d2ac79878eda"
+    }
+  },
+  "SteelRings": {
+    "folder": "Fight/Far",
+    "shape": "Hit",
+    "seconds": 1.0,
+    "title": "Steel rings",
+    "when": "Far away, on the path",
+    "top": 0.35,
+    "prompt": "Far away, one sword strikes another: one dull, muffled clash of steel, heard from a long way off. Not sharp, no voices, no music. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "SteelRings1.wav": "ba65e2bc-bf42-42e9-9f13-a2669c80f7ea",
+      "SteelRings2.wav": "564ce090-d436-496c-b605-4609596b75cc"
+    }
+  },
+  "SwordDrawn": {
+    "folder": "Sword",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Sword drawn",
+    "when": "Before the gate",
+    "top": 0.5,
+    "prompt": "A sword is pulled from a leather sheath: one short, low, smooth slide of steel on leather. Not high, not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "SwordDrawn.wav": "84b53287-9c88-4d7e-8b56-9ddc079a63e5"
+    }
+  },
+  "ShuttersSlam": {
+    "folder": "Fight/Shutters",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Shutters slam",
+    "when": "The attack",
+    "top": 0.6,
+    "prompt": "Heavy wooden window shutters are slammed shut in fear: one low, hard, solid wooden bang. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "ShuttersSlam1.wav": "c2fa3629-bfee-40f4-9f35-af41c4cb969f",
+      "ShuttersSlam2.wav": "7c1ae443-dc4c-44fb-88dc-55e44ba03f5a"
+    }
+  },
+  "WolfGrowl": {
+    "folder": "Fight/Wolf",
+    "shape": "Voice",
+    "seconds": 1.5,
+    "title": "Wolf growl",
+    "when": "Wolves stand",
+    "top": 0.5,
+    "prompt": "A big, angry wolf growls: one long, very low, rough, threatening rumble in its throat. One wolf only. Starts at once. Dark and deep, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "WolfGrowl1.wav": "4f29ceca-f52b-4067-a09c-d51b50ba175e",
+      "WolfGrowl2.wav": "e3882c39-5994-4f53-ab30-3d93e2721f77"
+    }
+  },
+  "TimeSlows": {
+    "folder": "Fight/Time",
+    "shape": "Build",
+    "seconds": 1.2,
+    "title": "Time slows",
+    "when": "ATTACK comes up",
+    "top": 0.5,
+    "prompt": "Time slows down in a game: a deep, soft, dark whoosh that sinks lower and lower and melts into a warm, low hum. No impact, no melody, no hiss.",
+    "made": 1,
+    "locked": {
+      "TimeSlows.wav": "eb804ca7-7ad7-42e4-9513-3980c6cb9d8c"
+    }
+  },
+  "TimeRuns": {
+    "folder": "Fight/Time",
+    "shape": "Build",
+    "seconds": 0.8,
+    "title": "Time runs",
+    "when": "After the press",
+    "top": 0.5,
+    "prompt": "Time runs again in a game: a short, soft, low whoosh that rises quickly and lands with a gentle, deep thump. No melody, no hiss.",
+    "made": 1,
+    "locked": {
+      "TimeRuns.wav": "f41caf85-1562-40bc-8651-482aeeaacff3"
+    }
+  },
+  "SwordSwing": {
+    "folder": "Sword",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Sword swing",
+    "when": "Every attack",
+    "top": 0.6,
+    "prompt": "One fast swing of an iron sword through the air: a short, deep whoosh. No impact, no ring of metal. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 3,
+    "locked": {
+      "SwordSwing1.wav": "51fa0ea5-bb80-4104-9b8f-1de750e8141f",
+      "SwordSwing2.wav": "ef65bd6f-0a4e-4a6e-891a-4f7c189edcae",
+      "SwordSwing3.wav": "de3bfc91-edb7-47a8-addf-0962463bd0ed"
+    }
+  },
+  "SwordHitsWolf": {
+    "folder": "Fight/Hit",
+    "shape": "Hit",
+    "seconds": 0.5,
+    "title": "Sword hits wolf",
+    "when": "A hit lands",
+    "top": 0.7,
+    "prompt": "A steel sword cuts deep through thick fur and flesh in a fantasy game: one fast, fleshy, tearing slash with a short, dark scrape of steel. One hit only, no voice. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "takes": 3,
+    "made": 7,
+    "no": [
+      {
+        "prompt": "A sword strikes a big wolf with thick fur: one low, heavy, dull thud, soft and full. One hit only, no voice, nothing wet. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "This sounds like hitting wood"
+      },
+      {
+        "prompt": "A sword strikes the thick, furry side of a big animal: one low, heavy, soft, padded thump, like a fist into a full sack of wool. One hit only, no voice, nothing wet, nothing hard. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+        "why": "Still sounds like wood, this is steel hitting flesh here"
+      }
+    ],
+    "locked": {
+      "SwordHitsWolf1.wav": "3d1152c3-c20f-41df-9af2-b08c24cc1309",
+      "SwordHitsWolf2.wav": "ae66bafc-bec1-4ed4-a5e5-0cf78ea29507",
+      "SwordHitsWolf3.wav": "4375c43d-cf37-46df-8e4e-3d49d2743b0f"
+    },
+    "tries": 5
+  },
+  "WolfBite": {
+    "folder": "Fight/Wolf",
+    "shape": "Voice",
+    "seconds": 0.6,
+    "title": "Wolf bite",
+    "when": "A leap lands",
+    "top": 0.6,
+    "prompt": "A big wolf leaps and snaps its jaws shut: one short, fierce, low snarl that ends with a dull snap of teeth. One wolf only. Starts at once. Dark and deep, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "WolfBite1.wav": "eff8054d-a08f-4ca6-a9ef-c4cdb0e880cd",
+      "WolfBite2.wav": "4fccacda-5ee4-4343-a395-0f1dfed3a9ef"
+    }
+  },
+  "WolfYelp": {
+    "folder": "Fight/Wolf",
+    "shape": "Voice",
+    "seconds": 0.6,
+    "title": "Wolf yelp",
+    "when": "A wolf is hit",
+    "top": 0.5,
+    "prompt": "Right in front of you, a big wolf is hit and yelps: one short, low, rough, full yelp, very close and clear. One wolf only. Starts at once. Dark, dry, no echo, no music.",
+    "takes": 2,
+    "made": 3,
+    "no": [
+      {
+        "prompt": "A big wolf is hit and yelps: one short, low, rough yelp. One wolf only. Starts at once. Dark and deep, dry, close, no echo, no music.",
+        "why": "Sounds distant"
+      }
+    ],
+    "locked": {
+      "WolfYelp1.wav": "ec579629-52ae-4077-89db-641991c879c3",
+      "WolfYelp2.wav": "c5ead580-5a71-4d8c-ad23-1cad53b8ec96"
+    }
+  },
+  "WolfFalls": {
+    "folder": "Fight/Wolf",
+    "shape": "Voice",
+    "seconds": 1.2,
+    "title": "Wolf falls",
+    "when": "A wolf falls",
+    "top": 0.6,
+    "prompt": "A big wolf falls: one low, fading, tired growl, then one heavy, soft thud of its body on the ground. One wolf only. Starts at once. Dark and deep, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "WolfFalls.wav": "dddce611-1512-4b29-a6b6-9e60af865094"
+    }
+  },
+  "ClydeEffort": {
+    "folder": "Fight/Clyde",
+    "shape": "Voice",
+    "seconds": 0.5,
+    "title": "Clyde effort",
+    "when": "He strikes",
+    "top": 0.5,
+    "prompt": "One short effort grunt of a young man swinging a sword: a quick, breathy, low 'hah' that starts at once. One voice, no words, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "ClydeEffort1.wav": "2ceec64d-6e34-4a4e-a91a-7991026a9f95",
+      "ClydeEffort2.wav": "0e245f58-b809-4365-8c23-6574bde74c93"
+    }
+  },
+  "ClydeHurt": {
+    "folder": "Fight/Clyde",
+    "shape": "Voice",
+    "seconds": 0.6,
+    "title": "Clyde hurt",
+    "when": "A bite",
+    "top": 0.5,
+    "prompt": "One short grunt of a young man who is bitten: a quick, low, pained 'ugh' that starts at once. One voice, no words, dry, close, no echo, no music.",
+    "takes": 2,
+    "made": 2,
+    "locked": {
+      "ClydeHurt1.wav": "62713a05-abbf-4700-8eb7-d662f0bca1b7",
+      "ClydeHurt2.wav": "4b11d9af-d600-4010-8f51-f45ea200ea97"
+    }
+  },
+  "ClydeFalls": {
+    "folder": "Fight/Clyde",
+    "shape": "Voice",
+    "seconds": 1.2,
+    "title": "Clyde falls",
+    "when": "Game over",
+    "top": 0.6,
+    "prompt": "A young man is beaten and falls: one low, tired, breathy groan, then the soft, heavy thud of a body on the ground. One voice, no words, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "ClydeFalls.wav": "f476ad3b-cd29-4524-bca2-87f45c0f6d7c"
+    }
+  },
+  "SwordBreaks": {
+    "folder": "Fight/Break",
+    "shape": "Hit",
+    "seconds": 1.2,
+    "title": "Sword breaks",
+    "when": "CLANG",
+    "top": 0.75,
+    "prompt": "An old iron sword breaks in two against thick bone: one loud, low, heavy clang and a dull crack of metal. Dark, not high. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "SwordBreaks.wav": "73eee9b7-d4ef-458e-b63e-9540c28a93b1"
+    }
+  },
+  "BladeSkids": {
+    "folder": "Fight/Break",
+    "shape": "Hit",
+    "seconds": 0.8,
+    "title": "Blade skids",
+    "when": "Half a blade on the stones",
+    "top": 0.5,
+    "prompt": "Half of a broken iron blade slides over cobblestones and stops: a short, low, dull scrape with two small clinks. Not sharp. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 1,
+    "locked": {
+      "BladeSkids.wav": "1542ac8d-8d46-4f9c-b180-6c27a5a281e1"
+    }
+  },
+  "LastlightSong": {
+    "folder": "Music",
+    "shape": "Music",
+    "seconds": 90,
+    "title": "Lastlight song",
+    "when": "The town",
+    "prompt": "Warm, hopeful and a little tired theme of a small village at the edge of the wilds, for a pixel art adventure game: a picked nylon guitar has a simple melody that is easy to hum, a low wooden flute answers it with small phrases, a soft cello holds the long notes and a very light hand drum keeps the time. Peaceful and homely, steady in loudness from start to end, ending on a held home chord.",
+    "tries": 2,
+    "bpm": 84,
+    "exclude": "synths, electric guitar, big drums, choir, piano, fade out",
+    "made": 4,
+    "locked": {
+      "LastlightSong.ogg": "8b6d9ba1-745f-42eb-a287-aa14f18e6fd5"
+    }
+  },
+  "InnSong": {
+    "folder": "Music",
+    "shape": "Music",
+    "seconds": 60,
+    "title": "Inn song",
+    "when": "The inn",
+    "prompt": "Cozy evening song of a small village inn, for a pixel art adventure game: a picked nylon guitar plays a gentle, swaying melody of its own in three-four time, with a playful little turn at the end of each phrase, a low wooden flute answers it, a soft cello plucks the bass and a very light hand drum taps the beat. Warm as a fireplace, friendly, a little sleepy, steady in loudness from start to end, ending on a held home chord.",
+    "tries": 2,
+    "bpm": 92,
+    "exclude": "synths, electric guitar, big drums, choir, piano, fade out",
+    "made": 8,
+    "no": [
+      {
+        "prompt": "Cozy evening song of a small village inn, for a pixel art adventure game: a picked nylon guitar plays a gentle, swaying melody in three-four time, a low wooden flute hums along, a soft cello plucks the bass and a very light hand drum taps the beat. Warm as a fireplace, friendly, a little sleepy, steady in loudness from start to end, ending on a held home chord.",
+        "why": "Kevin liked take 1, but the music service refused its loop: it matches a recording in its catalog. Do not use song d71b3993-699f-4821-959a-bb3ace40d4ce"
+      }
+    ],
+    "locked": {
+      "InnSong.ogg": "10d6132d-b1aa-4be4-aca6-e4597727d881"
+    }
+  },
+  "GraveyardSong": {
+    "folder": "Music",
+    "shape": "Music",
+    "seconds": 60,
+    "title": "Graveyard song",
+    "when": "Graveyard",
+    "prompt": "Quiet, thoughtful song of an old graveyard on a hill, for a pixel art adventure game: a lone low wooden flute has a slow, sad but kind melody, a picked nylon guitar answers with few single notes and a soft cello holds long, dark notes below. Lonely and gentle, not scary, with much space, steady in loudness from start to end, ending on a held chord.",
+    "tries": 2,
+    "bpm": 66,
+    "exclude": "synths, electric guitar, big drums, choir, piano, fade out",
+    "made": 4,
+    "locked": {
+      "GraveyardSong.ogg": "567e5947-6f1c-47fa-890b-15fa16d05538"
+    }
+  },
+  "WolfSong": {
+    "folder": "Music",
+    "shape": "Music",
+    "seconds": 60,
+    "title": "Wolf song",
+    "when": "The fight",
+    "prompt": "Tense, driving fight song against a pack of wolves, for a pixel art adventure game: a nylon guitar strums a fast, dark, restless rhythm, a cello plays short, biting low notes and a bold melody, a low wooden flute cries out above it and quick hand drums push forward. Brave and dangerous, in a minor key, steady in loudness from start to end, ending on a held low chord.",
+    "tries": 2,
+    "bpm": 138,
+    "exclude": "synths, electric guitar, big drums, choir, piano, fade out",
+    "made": 4,
+    "locked": {
+      "WolfSong.ogg": "eb21bbe1-033a-400a-b4d2-a1586714b605"
+    }
+  }
+}
