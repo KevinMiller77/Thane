@@ -7,6 +7,7 @@
 #include <sounds.h>
 #include <try_it/all_pages.h>
 #include <try_it/station_page.h>
+#include <try_it/try_scenes.h>
 
 using namespace Thane;
 
@@ -42,6 +43,8 @@ namespace Demo {
     void TryIt::OnAttach() {
         if (std::getenv("THANE_DEBUG_BACKGROUND"))
             SetSilent(true);
+        if (!m_HasDemoBehind)
+            RegisterTryRooms();
 
         m_LogSink = Log::AddSink([this](LogLevel, const char* text) {
             const std::string line = text;

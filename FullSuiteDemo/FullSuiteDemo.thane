@@ -15,3 +15,8 @@ Collision:
     - [Oil, Body]
   Overlap:
     - [Attack, Solid]
+Languages:
+  - {Code: en, Name: English}
+  - {Code: de, Name: Deutsch, DecimalPoint: ",", Thousands: .}
+  - {Code: pl, Name: Polski, DecimalPoint: ",", Thousands: " "}
+  - {Code: ru, Name: Русский, DecimalPoint: ",", Thousands: " "}

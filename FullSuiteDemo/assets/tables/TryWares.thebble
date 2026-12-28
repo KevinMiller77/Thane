@@ -1,0 +1,12 @@
+Thebble: 1
+Type: DataTable
+Id: 47472a36-2e6f-44de-a909-48e86cf91aa6
+CodeName: TryWares
+TypeVersion: 1
+Data:
+  Row: Demo.Ware
+  Rows:
+    Apple: { Name: Apple, Price: 2 }
+    Lamp: { Name: Lamp, Price: 30, ComesWith: Oil }
+    Oil: { Name: Bottle of oil, Price: 5 }
+    Rope: { Name: Rope, Price: 12 }

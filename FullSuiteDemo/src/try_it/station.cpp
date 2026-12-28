@@ -6,7 +6,7 @@ namespace Demo {
     const std::vector<StationPart>& GetStationParts() {
         static const std::vector<StationPart> s_Parts = {
             MakeKeyStations(), MakeMouseStations(), MakeScrollStations(), MakeLetterStations(), MakeMotionStations(), MakeTimeStations(), MakeWindowStations(), MakeTalkStations(), MakePlayStations(),
-            MakePictureStations(), MakePhysicsStations(), MakeSoundStations(), MakeInputStations()
+            MakePictureStations(), MakePhysicsStations(), MakeSoundStations(), MakeSavedStations(), MakeInputStations()
         };
 
         return s_Parts;

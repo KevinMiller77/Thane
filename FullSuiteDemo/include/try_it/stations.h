@@ -15,5 +15,6 @@ namespace Demo {
     StationPart MakePictureStations();
     StationPart MakePhysicsStations();
     StationPart MakeSoundStations();
+    StationPart MakeSavedStations();
     StationPart MakeInputStations();
 }

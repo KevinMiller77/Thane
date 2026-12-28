@@ -1,0 +1,38 @@
+Thebble: 1
+Type: TextTable
+Id: 5c52d467-351a-4fa6-a3be-b4da172a3c66
+CodeName: TryTexts
+TypeVersion: 1
+Data:
+  Texts:
+    Try.Hello:
+      en: "Good morning! The shop is open."
+      de: "Guten Morgen! Der Laden ist geöffnet."
+      pl: "Dzień dobry! Sklep jest już otwarty, zażółć gęślą jaźń."
+      ru: "Доброе утро! Магазин открыт."
+    Try.Coins:
+      Count: Coins
+      en: { One: "You have {Coins} coin.", Other: "You have {Coins} coins." }
+      de: { One: "Du hast {Coins} Münze.", Other: "Du hast {Coins} Münzen." }
+      pl: { One: "Masz {Coins} monetę.", Few: "Masz {Coins} monety.", Many: "Masz {Coins} monet.", Other: "Masz {Coins} monety." }
+      ru: { One: "У тебя {Coins} монета.", Few: "У тебя {Coins} монеты.", Many: "У тебя {Coins} монет.", Other: "У тебя {Coins} монеты." }
+    Try.Number:
+      en: "A long number: {Number:2}"
+      de: "Eine lange Zahl: {Number:2}"
+      pl: "Długa liczba: {Number:2}"
+      ru: "Длинное число: {Number:2}"
+    Try.InWorld:
+      en: "This stands in the world"
+      de: "Das steht in der Welt"
+      pl: "To stoi w świecie"
+      ru: "Это стоит в мире"
+    Try.OnlyEnglish:
+      en: "This one is only there in English"
+    Try.Talk.Evening:
+      de: "Guten Abend. Die Lampe brennt, und niemand ist gekommen."
+      pl: "Dobry wieczór. Lampa się pali i nikt nie przyszedł."
+      ru: "Добрый вечер. Лампа горит, и никто не пришёл."
+    Try.Talk.Wind:
+      de: "Es war nur der Wind. Gute Nacht!"
+      pl: "To był tylko wiatr. Dobranoc!"
+      ru: "Это был только ветер. Спокойной ночи!"

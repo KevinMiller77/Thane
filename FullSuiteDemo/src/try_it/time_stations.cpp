@@ -255,7 +255,7 @@ namespace Demo {
             { Str::SecondRoom, [](Scene& scene) { BuildBusyRoom(scene, OtherRoomColor, BlueColor); } },
             { Str::TalkRoom, BuildTalkRoom }
         };
-        for (const auto list : { ListPictureScenes, ListPhysicsScenes, ListSoundScenes }) {
+        for (const auto list : { ListPictureScenes, ListPhysicsScenes, ListSoundScenes, ListSavedScenes }) {
             const std::vector<SceneFunction> more = list();
             all.insert(all.end(), more.begin(), more.end());
         }

@@ -10,4 +10,6 @@ namespace Demo {
     std::vector<Thane::SceneFunction> ListPictureScenes();
     std::vector<Thane::SceneFunction> ListPhysicsScenes();
     std::vector<Thane::SceneFunction> ListSoundScenes();
+    std::vector<Thane::SceneFunction> ListSavedScenes();
+    void RegisterTryRooms();
 }

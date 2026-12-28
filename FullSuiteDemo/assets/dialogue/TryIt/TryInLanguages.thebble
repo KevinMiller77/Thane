@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Dialogue
+Id: 26ae2358-f4c4-488e-8f0f-fbfa3fc1aab9
+CodeName: TryInLanguages
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Keeper, Say: { ID: Try.Talk.Evening, Text: "Good evening. The lamp is lit, and nobody has come." } }
+      - { By: Visitor, Say: { ID: Try.Talk.Wind, Text: "It was only the wind. Good night!" } }
