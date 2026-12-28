@@ -2059,5 +2059,73 @@
     "locked": {
       "WolfSong.ogg": "eb21bbe1-033a-400a-b4d2-a1586714b605"
     }
+  },
+  "DodgeRoll": {
+    "folder": "Fight/Clyde",
+    "shape": "Hit",
+    "seconds": 0.6,
+    "title": "Dodge roll",
+    "when": "Clyde rolls out of the way",
+    "top": 0.5,
+    "tries": 2,
+    "prompt": [
+      "A man in a cloak and leather rolls over his shoulder on grassy ground: one quick, soft, low rustle of heavy cloth with a dull bump of the back in the middle. No voice. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+      "One fast whoosh of a heavy wool cloak, low and soft, that ends with two boots landing on earth with a dull thump. No voice. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music."
+    ],
+    "made": 2
+  },
+  "DenFallsIn": {
+    "folder": "Fight/Break",
+    "shape": "Sequence",
+    "seconds": 2.5,
+    "title": "Den falls in",
+    "when": "The wolf den breaks",
+    "top": 0.8,
+    "tries": 2,
+    "prompt": [
+      "A den of big boulders falls in: one deep crack, then heavy rocks tumble down on each other with low, dull thuds, and a little earth trickles at the end. Starts at once. Dark and warm, no hiss, close, no echo, no voices, no music.",
+      "The earth roof of an animal's den gives way at one blow: roots snap, then a big, soft, deep thump of soil and stones that settles quickly. Starts at once. Dark and warm, no hiss, close, no echo, no voices, no music."
+    ],
+    "made": 2
+  },
+  "SkorbTaken": {
+    "folder": "PickUp",
+    "shape": "Hit",
+    "seconds": 1.5,
+    "title": "Skorb",
+    "when": "Clyde gets a Skorb, and when Mort turns it into a heart",
+    "top": 0.5,
+    "tries": 2,
+    "prompt": [
+      "A small glowing magic orb is taken into the hand in a fantasy game: one soft, round, deep glass chime that hums warmly and fades away. Mellow, not sharp, no high-pitched sound. Starts at once. No voices, no music.",
+      "A little spirit of light sinks into a man's chest in a fantasy game: one soft, breathy, low shimmer that is drawn in and ends in one warm, gentle heartbeat. Mellow, no hiss, no high-pitched sound. Starts at once. No voices, no music."
+    ],
+    "made": 2
+  },
+  "PotionDrunk": {
+    "folder": "PickUp",
+    "shape": "Hit",
+    "seconds": 1.2,
+    "title": "Potion",
+    "when": "Clyde drinks the red potion",
+    "top": 0.5,
+    "tries": 2,
+    "prompt": [
+      "A small cork pops softly out of a glass bottle, then a man takes two quick, low gulps. No voice, no slurping. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+      "A man drinks a small bottle in three quick, round, low gulps and sets the empty glass down with a dull clink. No voice, no slurping. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music."
+    ],
+    "made": 2
+  },
+  "LevelUp": {
+    "folder": "Tunes",
+    "shape": "Tune",
+    "seconds": 2.5,
+    "title": "Level up",
+    "when": "LEVEL 2",
+    "top": 0.6,
+    "tries": 2,
+    "notes": true,
+    "prompt": "Notes in tunes.py",
+    "made": 2
   }
 }

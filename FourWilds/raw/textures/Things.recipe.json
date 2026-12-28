@@ -5522,6 +5522,11 @@
               "words": "sinks to his knees, falls forward and lies still",
               "id": "2ea376a4-8e89-4711-93ec-057cca180ec0",
               "match": "he sinks to his knees, falls forward onto his face the way he looks and lies flat and still under his red cloak, the sword lies on the ground beside his hand. In the last three frames nothing moves."
+            },
+            "DodgeRoll": {
+              "words": "one full forward roll on the ground. Made from a skeleton that is worked out for every side at once, not from words: README.md, \"A move from its own skeleton\"",
+              "id": "d10c488f-dcc3-4c8f-99b3-3381913bbd1d",
+              "match": "the same skeleton from each side"
             }
           },
           "id": "c369a4a4-a112-4020-885b-1ac20a6a8a3d"

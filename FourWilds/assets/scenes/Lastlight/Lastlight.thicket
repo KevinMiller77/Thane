@@ -42313,7 +42313,7 @@ Data:
           TilingFactor: 1
           FlipX: false
           FlipY: false
-          SortLayer: 0
+          SortLayer: -1
           YSort: true
           SortOffset: 0
     - Name: ArrowsStuck1
@@ -42334,7 +42334,7 @@ Data:
           TilingFactor: 1
           FlipX: false
           FlipY: false
-          SortLayer: 0
+          SortLayer: -1
           YSort: true
           SortOffset: 0
     - Name: ArrowBundle1

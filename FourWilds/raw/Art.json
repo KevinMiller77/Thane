@@ -460,7 +460,8 @@
    "states": [
     "Base"
    ],
-   "solid": {}
+   "solid": {},
+   "flat": true
   },
   "BarCloth": {
    "group": "Items",
@@ -10364,6 +10365,15 @@
      "speed": 12,
      "loop": false,
      "raw": "SwordOut/Die"
+    },
+    "SwordOutDodgeRoll": {
+     "pivot": [
+      42.0,
+      18.0
+     ],
+     "speed": 16,
+     "loop": false,
+     "raw": "SwordOut/DodgeRoll"
     },
     "SwordOutHurt": {
      "pivot": [
