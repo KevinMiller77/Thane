@@ -29,6 +29,31 @@ namespace {
         Button& Skip = AddButton("Skip", 150.0f, 100.0f);
     };
 
+    struct PlayedRows : PlayedPage {
+        explicit PlayedRows(bool hasSkip) {
+            Answers.Width = Answers.Height = Size::Fill();
+            for (int i = 0; i < 3; i++) {
+                Rows[i] = &Answers.Add<Panel>();
+                Rows[i]->Width = Rows[i]->Height = Size::Fill();
+                AddButton("Answer " + std::to_string(i + 1), 0.0f, 200.0f - i * 100.0f, Rows[i]);
+            }
+            if (hasSkip)
+                AddButton("Skip", 150.0f, 0.0f);
+
+            RunFrame(2);
+            PressKey(KeyCode::Down);
+            PressKey(KeyCode::Down);
+        }
+
+        void ShowRows(int count) {
+            for (int i = 0; i < 3; i++)
+                Rows[i]->IsShown = i < count;
+        }
+
+        Panel& Answers = Window.Add<Panel>();
+        Panel* Rows[3] = {};
+    };
+
     struct PlayedSaves : PlayedPage {
         PlayedSaves() {
             Saves.Width = 300.0f;
@@ -89,6 +114,58 @@ TEST_SUITE("Focus in a group") {
         page.Answers.Opacity = 0.1f;
         page.RunFrame(2);
         CHECK(page.GetFocused() == "Old 1");
+    }
+
+    TEST_CASE("Answers in rows of their own that are hidden and used again are new too") {
+        for (bool hasSkip : { false, true }) {
+            for (int count : { 3, 2 }) {
+                for (bool saysSo : { false, true }) {
+                    CAPTURE(hasSkip);
+                    CAPTURE(count);
+                    CAPTURE(saysSo);
+                    PlayedRows page(hasSkip);
+                    REQUIRE(page.GetFocused() == "Answer 3");
+
+                    page.Window.Get<Button>("Answer 2").StartsFocused = saysSo;
+                    for (int time = 0; time < 2; time++) {
+                        page.ShowRows(0);
+                        page.RunFrame(3);
+                        CHECK(page.GetFocused() == (hasSkip ? "Skip" : ""));
+
+                        page.ShowRows(count);
+                        page.RunFrame(2);
+                        CHECK(page.GetFocused() == (saysSo ? "Answer 2" : "Answer 1"));
+                    }
+                }
+            }
+        }
+    }
+
+    TEST_CASE("One row that is hidden leaves the focus to the nearest") {
+        PlayedRows page(true);
+        page.ShowRows(2);
+        page.RunFrame(2);
+        CHECK(page.GetFocused() == "Answer 2");
+
+        page.ShowRows(0);
+        page.RunFrame(2);
+        CHECK(page.GetFocused() == "Skip");
+        page.ShowRows(3);
+        page.RunFrame(2);
+        CHECK(page.GetFocused() == "Answer 1");
+    }
+
+    TEST_CASE("Answers that are off first, and only then replaced, are replaced all the same") {
+        PlayedAnswers page;
+        page.Answers.IsEnabled = false;
+        page.RunFrame(3);
+        REQUIRE(page.GetFocused() == "Skip");
+
+        page.Answers.Clear();
+        page.Answers.IsEnabled = true;
+        page.Show("New");
+        page.RunFrame(2);
+        CHECK(page.GetFocused() == "New 1");
     }
 
     TEST_CASE("Who has chosen another one meanwhile keeps it") {

@@ -387,28 +387,34 @@ namespace Thane {
         return parents;
     }
 
-    // The closest parent of the focus that wasn't removed. Nothing if none ever had the focus
+    // The closest parent of the focus that wasn't removed. If none of the old ones is left in it, the outermost for which that is so, because each answer can have a row of its own. Nothing if none ever had the focus
     Widget* ScreenFocus::FindGroup() const {
-        const auto group = std::find_if(m_Parents.begin(), m_Parents.end(), [](const WidgetLink& parent) { return parent.Get(); });
-        return group != m_Parents.end() ? group->Get() : nullptr;
+        Widget* group = nullptr;
+        for (const WidgetLink& parent : m_Parents) {
+            if (!parent)
+                continue;
+
+            const bool hasKnown = HasKnownInside(*parent);
+            if (!group || !hasKnown)
+                group = parent.Get();
+            if (hasKnown)
+                break;
+        }
+
+        return group;
     }
 
     bool ScreenFocus::HasKnownInside(const Widget& group) const {
         return std::any_of(m_Known.begin(), m_Known.end(), [&](const WidgetLink& known) { return known && (known == &group || IsInside(*known, group)); });
     }
 
-    // Those that came for all that were there, from the inside out. The focus starts in them as in a menu that opens. None if one of the old ones is still there
+    // Those that came for all that were there. The focus starts in them as in a menu that opens. None if one of the old ones is still there
     std::vector<Widget*> ScreenFocus::FindReplacements(const std::vector<Widget*>& all) const {
-        for (const WidgetLink& group : m_Parents) {
-            if (!group)
-                continue;
-            if (HasKnownInside(*group))
-                return {};
-            if (const std::vector<Widget*> inside = FindInside(*group, all); !inside.empty())
-                return inside;
-        }
+        const Widget* group = FindGroup();
+        if (!group)
+            return all;
 
-        return m_Parents.empty() ? all : std::vector<Widget*>();
+        return HasKnownInside(*group) ? std::vector<Widget*>() : FindInside(*group, all);
     }
 
     // Not if it only stands in while the group is empty, such as a button beside the answers. Once the player chooses that one, its own group counts
@@ -418,8 +424,7 @@ namespace Thane {
     }
 
     bool ScreenFocus::IsGroupFilledAgain() const {
-        const Widget* group = FindGroup();
-        return group && !HasKnownInside(*group) && !FindInside(*group, ListAll()).empty();
+        return FindGroup() && !FindReplacements(ListAll()).empty();
     }
 
     // Who could have the focus together with this one. The list around it too, because it hasn't made all its items. Only when the focus has moved, so a frame in which nothing changes looks for nobody
