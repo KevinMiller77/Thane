@@ -100,6 +100,11 @@ namespace Demo {
         void WriteWays();
         void WriteSequences();
 
+        void WriteMenus();
+        void WriteControls();
+        void WriteGridAndScroll();
+        void WriteLongList();
+
         void WriteFirstVisit();
         void WriteReturn();
         void WriteTwoKeys();
@@ -126,6 +131,9 @@ namespace Demo {
         void WaitFor(const Words& words, float mostSeconds, const std::function<bool()>& isDone);
         void Watch(const Words& words, float seconds);
         void OpenScene(const Words& words, const std::string& scene);
+
+        void Tap(const Words& words, Thane::KeyCode key, int times);
+        void ShowMenu(const Words& words, const std::function<void(Thane::Screen&)>& build);
 
         void Save(const Words& words, const std::string& slot);
         void Load(const Words& words, const std::string& slot);

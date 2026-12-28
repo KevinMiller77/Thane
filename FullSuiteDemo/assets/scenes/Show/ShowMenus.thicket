@@ -1,0 +1,80 @@
+Thebble: 1
+Type: Scene
+Id: d30e9912-c458-5318-a32d-a1efc83f474e
+CodeName: ShowMenus
+TypeVersion: 1
+Data:
+  ClearColor: [0.05, 0.07, 0.11, 1]
+  Entities:
+    - Name: Camera
+      Id: 6b11f284-194c-5f5e-8133-5e661fa9e8c2
+      Components:
+        Transform:
+          Translation: [2.8, -1.3, 0]
+        Camera:
+          Main: true
+          Projection: Orthographic
+          OrthographicSize: 11.25
+    - Name: Hill0
+      Id: a5f9a70a-0ae7-5654-9861-512884d8d305
+      Components:
+        Transform:
+          Translation: [-6, -3.4, 0]
+          Scale: [2.4, 1.6, 1]
+        SpriteRenderer:
+          Color: [0.2, 0.3, 0.5, 1]
+          SortLayer: -1
+    - Name: Hill1
+      Id: e087e10e-f031-516c-8158-1e5f59392e1b
+      Components:
+        Transform:
+          Translation: [-3.8, -3.05, 0]
+          Scale: [2.4, 2.3, 1]
+        SpriteRenderer:
+          Color: [0.2, 0.3, 0.5, 1]
+          SortLayer: -1
+    - Name: Hill2
+      Id: 11af7215-c832-5cd9-9be5-3b578291c381
+      Components:
+        Transform:
+          Translation: [-1.6, -2.7, 0]
+          Scale: [2.4, 3, 1]
+        SpriteRenderer:
+          Color: [0.2, 0.3, 0.5, 1]
+          SortLayer: -1
+    - Name: Hill3
+      Id: 767c1827-f389-5c78-8210-d1a842d4d4c0
+      Components:
+        Transform:
+          Translation: [0.6, -3.4, 0]
+          Scale: [2.4, 1.6, 1]
+        SpriteRenderer:
+          Color: [0.2, 0.3, 0.5, 1]
+          SortLayer: -1
+    - Name: Hill4
+      Id: 189103d6-686b-550a-8583-d9ac2b1969ca
+      Components:
+        Transform:
+          Translation: [2.8, -3.05, 0]
+          Scale: [2.4, 2.3, 1]
+        SpriteRenderer:
+          Color: [0.2, 0.3, 0.5, 1]
+          SortLayer: -1
+    - Name: Hill5
+      Id: 0acad938-fc45-5a89-95cc-d893c3bb3f1b
+      Components:
+        Transform:
+          Translation: [5, -2.7, 0]
+          Scale: [2.4, 3, 1]
+        SpriteRenderer:
+          Color: [0.2, 0.3, 0.5, 1]
+          SortLayer: -1
+    - Name: Hill6
+      Id: e090f484-a55e-5eae-9c74-869969f8f49c
+      Components:
+        Transform:
+          Translation: [7.2, -3.4, 0]
+          Scale: [2.4, 1.6, 1]
+        SpriteRenderer:
+          Color: [0.2, 0.3, 0.5, 1]
+          SortLayer: -1
