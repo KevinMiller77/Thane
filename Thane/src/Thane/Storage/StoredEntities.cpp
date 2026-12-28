@@ -26,8 +26,11 @@ namespace Thane {
     }
 
     void StoredEntities::Save(YAML::Node& data) const {
+        YAML::Node changed;
         for (const auto& [name, changes] : Changed)
-            data[Str::Changed][name] = YAML::Clone(changes);
+            changed.force_insert(name, YAML::Clone(changes));
+        if (!Changed.empty())
+            data[Str::Changed] = changed;
 
         for (const std::string& id : Removed)
             data[Str::Removed].push_back(id);

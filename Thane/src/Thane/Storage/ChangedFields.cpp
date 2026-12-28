@@ -21,8 +21,27 @@ namespace Thane {
         return node.IsMap() && std::all_of(node.begin(), node.end(), [](const auto& field) { return field.first.IsScalar(); });
     }
 
+    // What a file has marks a value as plain or in quotes. In code there is no mark, and the value is the same
+    static bool HaveSameTag(const YAML::Node& one, const YAML::Node& other) {
+        const auto isOwn = [](const std::string& tag) { return !tag.empty() && tag != "?" && tag != "!"; };
+        return one.Tag() == other.Tag() || (!isOwn(one.Tag()) && !isOwn(other.Tag()));
+    }
+
     static bool AreEqual(const YAML::Node& one, const YAML::Node& other) {
-        return YAML::Dump(one) == YAML::Dump(other);
+        if (one.is(other))
+            return true;
+        if (one.Type() != other.Type() || !HaveSameTag(one, other) || one.size() != other.size())
+            return false;
+        if (one.IsScalar())
+            return one.Scalar() == other.Scalar();
+
+        for (auto left = one.begin(), right = other.begin(); left != one.end(); ++left, ++right) {
+            const bool isSame = one.IsMap() ? AreEqual(left->first, right->first) && AreEqual(left->second, right->second) : AreEqual(*left, *right);
+            if (!isSame)
+                return false;
+        }
+
+        return true;
     }
 
     // What isn't a map of names counts as one field

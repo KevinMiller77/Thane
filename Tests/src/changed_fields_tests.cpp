@@ -55,6 +55,20 @@ TEST_SUITE("ChangedFields") {
         CHECK_FALSE(FindChangedFields(YAML::Load("{}"), YAML::Load("~")));
     }
 
+    TEST_CASE("How a value is written is no change, but its own tag, its kind and its length are") {
+        YAML::Node inCode;
+        inCode["A"] = "5";
+        CHECK_FALSE(FindChangedFields(YAML::Load("A: \"5\""), inCode));
+        CHECK_FALSE(FindChangedFields(YAML::Load("A: 5"), inCode));
+        CHECK_FALSE(FindChangedFields(YAML::Load("A: {X: [1, 2]}"), YAML::Load("A:\n  X:\n    - 1\n    - 2\n")));
+
+        const YAML::Node before = YAML::Load("A: {X: [1, 2]}");
+        for (const char* now : { "A: {X: [1, 3]}", "A: {X: [1, 2, 3]}", "A: {X: [1]}", "A: {Y: [1, 2]}", "A: {X: !Own [1, 2]}", "A: {X: ~}", "A: 1" }) {
+            CAPTURE(now);
+            CHECK(FindChangedFields(before, YAML::Load(now)));
+        }
+    }
+
     TEST_CASE("Changes and their result are copies") {
         const YAML::Node before = YAML::Load("{A: {X: 1}, B: {X: 1}}"), now = YAML::Load("{A: {X: 1}, B: {X: 2}}");
         YAML::Node changes = *FindChangedFields(before, now);

@@ -150,7 +150,7 @@ namespace Thane {
     YAML::Node Variables::Save() const {
         YAML::Node saved(YAML::NodeType::Map);
         for (const auto& [name, value] : m_Values)
-            saved[name] = SaveVariable(value);
+            saved.force_insert(name, SaveVariable(value));
 
         return saved;
     }

@@ -234,7 +234,7 @@ namespace Thane {
         } else if constexpr (IsMapType<T>) {
             saved = YAML::Node(YAML::NodeType::Map);
             for (const auto& [key, item] : value)
-                saved[SaveValue(key)] = SaveValue(item);
+                saved.force_insert(SaveValue(key), SaveValue(item));
         } else if constexpr (IsListType<T> || IsArrayType<T>) {
             saved = YAML::Node(YAML::NodeType::Sequence);
             for (const auto& item : value)
@@ -254,7 +254,7 @@ namespace Thane {
             static_assert(!HasBrokenSave<T>(), "Save and Load of this type don't fit. They are void Save(YAML::Node& data) const and void Load(const YAML::Node& data), both public and in the type itself");
 
             saved = YAML::Node(YAML::NodeType::Map);
-            VisitSavedFields(value, [&](std::string_view name, const auto& field) { saved[std::string(name)] = SaveValue(field); });
+            VisitSavedFields(value, [&](std::string_view name, const auto& field) { saved.force_insert(std::string(name), SaveValue(field)); });
         } else {
             static_assert(AlwaysFalse<T>, "This type can't be saved. Name its fields with Fields( ... ), leave it out with Unsaved( ... ), or give it Save and Load");
         }
