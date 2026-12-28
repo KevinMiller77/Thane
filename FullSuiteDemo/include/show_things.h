@@ -50,6 +50,50 @@ namespace Demo {
         void OnUpdate(float ts) override;
     };
 
+    // Flies straight on, and back from whatever it hits
+    class BounceOff : public Thane::NativeScript {
+    public:
+        int GetBounces() const { return m_Bounces; }
+
+    protected:
+        void OnCreate() override;
+        void OnContactBegin(const Thane::Contact2D& contact) override;
+
+    private:
+        Thane::Vec2f m_Velocity;
+        int m_Bounces = 0;
+    };
+
+    // A coin for the first who walks over it
+    class GiveGold : public Thane::NativeScript {
+    protected:
+        void OnOverlapBegin(const Thane::Contact2D& contact) override;
+    };
+
+    // Puts 1000 things into the room, and sends the two on their way
+    class FillRoom : public Thane::NativeScript {
+    public:
+        int GetGoldAtStart() const { return m_GoldAtStart; }
+        int GetRounds() const { return m_Rounds; }
+        int GetStarsDone() const { return m_StarsDone; }
+        int GetTicks() const { return m_Ticks; }
+
+    protected:
+        void OnCreate() override;
+        void OnUpdate(float ts) override;
+
+    private:
+        std::vector<Thane::Vec2f> AddCoins();
+        void AddBalls(const std::vector<Thane::Vec2f>& coins);
+        void AddStars();
+
+        std::map<std::string, Thane::Vec2f> m_LastPlaces;
+        int m_GoldAtStart = 0;
+        int m_Rounds = 0;
+        int m_StarsDone = 0;
+        int m_Ticks = 0;
+    };
+
     void RegisterShowThings();
 
     bool IsNear(float value, float wanted, float by = 0.03f);

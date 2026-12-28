@@ -45,6 +45,7 @@ namespace Demo {
     struct HeardSounds;
     struct HeardRooms;
     struct MadeThings;
+    struct BusyRoom;
 
     class Director : public Thane::Layer,
                      public Thane::EventListener<Thane::SceneEntered, Thane::SaveFinished, PartChosen>,
@@ -144,6 +145,10 @@ namespace Demo {
         void WriteMadePictures(const Ref<MadeThings>& made);
         void WriteMadeWords(const Ref<MadeThings>& made);
         void WriteMadeRoom(const Ref<MadeThings>& made);
+
+        void WriteTogether();
+        void WriteBusyRoom(const Ref<BusyRoom>& room);
+        void WriteBusyEnd(const Ref<BusyRoom>& room);
 
         void WriteFirstVisit();
         void WriteReturn();
