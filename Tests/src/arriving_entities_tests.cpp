@@ -569,6 +569,21 @@ TEST_SUITE("Arriving entities") {
         CHECK(game.HeroX == 5.0f);
     }
 
+    TEST_CASE("Those that arrive keep their depth, and what lies on the screen its place") {
+        Game game;
+        const auto getPlace = [](const char* name) -> Vec3f& { return Game::Find(name).GetComponent<TransformComponent>().Translation; };
+        getPlace(Str::Hero) = { 1.0f, 2.0f, 0.5f };
+        getPlace(Str::Wolf) = { 1.0f, 2.0f, 0.4f };
+        getPlace(Str::Owl) = { 3.0f, 4.0f, 0.3f };
+        Game::Find(Str::Owl).AddComponent<ScreenOverlayComponent>();
+
+        game.GoTo(Str::Clearing, Str::Cave);
+        CHECK(getPlace(Str::Hero) == Vec3f(9.0f, 0.0f, 0.5f));
+        CHECK(getPlace(Str::Wolf) == Vec3f(9.0f, 0.0f, 0.4f));
+        CHECK(getPlace(Str::Owl) == Vec3f(3.0f, 4.0f, 0.3f));
+        CHECK(game.Arrived == Names { Str::Hero, Str::Wolf, Str::Owl });
+    }
+
     TEST_CASE("A game can place those that arrive itself") {
         Game game;
         Scenes::SetPlacesArrivals(false);

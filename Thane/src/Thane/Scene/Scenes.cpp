@@ -145,7 +145,7 @@ namespace Thane {
             s_Scenes.Current->SetPaused(s_Scenes.IsPaused || isStopped);
     }
 
-    // A save already has their places
+    // A save already has their places. Each keeps the depth it is drawn at, and what lies on the screen isn't at a place in the world
     static void PlaceArrivals(const std::vector<Entity>& arrived) {
         if (arrived.empty() || !s_Scenes.PlacesArrivals || s_Scenes.Entry.Reason == EntryReason::Load)
             return;
@@ -154,8 +154,12 @@ namespace Thane {
         if (!entryPoint)
             return;
 
-        for (Entity entity : arrived)
-            entity.GetComponent<TransformComponent>().Translation = entryPoint.GetWorldTransform().Translation;
+        const Vec3f entry = entryPoint.GetWorldTransform().Translation;
+        for (Entity entity : arrived) {
+            Vec3f& place = entity.GetComponent<TransformComponent>().Translation;
+            if (!entity.HasComponent<ScreenOverlayComponent>())
+                place = { entry.X, entry.Y, place.Z };
+        }
     }
 
     // The old scene is deleted last, so assets that both use stay loaded. A snapshot is restored once the old scene can't change storage any more
