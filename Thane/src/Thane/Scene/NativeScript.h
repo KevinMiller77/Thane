@@ -21,7 +21,7 @@ namespace Thane {
 
 	enum class ScriptStart { Waiting, Running, Done };
 
-	class NativeScript: protected TaskOwner
+	class NativeScript : protected TaskOwner
 	{
 	public:
 		virtual ~NativeScript();

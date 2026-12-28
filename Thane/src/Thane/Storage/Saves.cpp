@@ -217,13 +217,13 @@ namespace Thane {
         return true;
     }
 
-    // Counts at the end of the frame. False if the save can't be loaded, or if another one is being loaded
+    // Counts at the end of the frame. False if the save can't be loaded, or while another one is being loaded or a new playthrough begins
     bool Saves::Load(const std::string& slot, const Ref<SceneTransition>& transition) {
         if (!CanUseSlot(slot))
             return false;
 
         if (IsLoadAsked() || Scenes::IsWaitingForSnapshot()) {
-            LOG_WRN("[Saves] %s isn't loaded, because another load is on its way\n", slot.c_str());
+            LOG_WRN("[Saves] %s isn't loaded, because another load or a new playthrough is on its way\n", slot.c_str());
             return false;
         }
 

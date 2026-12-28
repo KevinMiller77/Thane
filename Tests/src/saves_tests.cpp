@@ -528,6 +528,19 @@ TEST_SUITE("Saves") {
         CHECK(game.Has("Points: 10"));
     }
 
+    TEST_CASE("A load while a new playthrough begins is refused, and the warning says why") {
+        Game game;
+        Saves::Write(Str::Slot1);
+        Game::EndFrame();
+        CHECK(Scenes::StartOver(Game::MakeFade()));
+        Game::EndFrame();
+
+        const WarningLog log;
+        CHECK_FALSE(Saves::Load(Str::Slot1));
+        REQUIRE(log.Warnings.size() == 1);
+        CHECK(log.Warnings[0].find("another load or a new playthrough is on its way") != std::string::npos);
+    }
+
     TEST_CASE("A switch can begin a new playthrough, as from a title") {
         Game game;
         Scenes::Switch(Str::Garage);
