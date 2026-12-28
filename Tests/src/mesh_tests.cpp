@@ -119,6 +119,34 @@ TEST_SUITE("Mesh") {
         CHECK_FALSE(loaded.DeserializeChunks(chunks, 1));
     }
 
+    TEST_CASE("Every line of a material sets its own value, and the color of the mesh stays") {
+        Model model;
+        const char* filter = "";
+        SUBCASE("A filter of three colors") { filter = "Tf 0.5 0.5 0.5"; }
+        SUBCASE("A filter of one number") { filter = "Tf 0.5"; }
+        SUBCASE("A filter in xyz") { filter = "Tf xyz 0.5 0.5 0.5"; }
+        SUBCASE("A filter in xyz with one number") { filter = "Tf xyz 0.5"; }
+        model.Write("tree.mtl", std::string("newmtl leaf\nKd 0.25 0.5 1\nKs 0.75 0.75 0.75\nNs 10\nNi 1.5\nd -halo 0.25\n") + filter + "\nnewmtl bark\nTr 0.25\n");
+
+        const Ref<MeshFile> file = Importer::s_ImportMesh((model.Folder / "tree.obj").string());
+        REQUIRE(file);
+        const std::vector<Ref<iMeshMaterial>>& materials = file->meshScene->mMaterials;
+        REQUIRE(materials.size() == 2);
+
+        const iMeshMaterial& leaf = *materials[0];
+        CHECK(leaf.mDiffuseColor == Vec3f(0.25f, 0.5f, 1.0f));
+        CHECK(leaf.mSpecularColor == Vec3f(0.75f));
+        CHECK(leaf.mTransmissiveColor == Vec3f(0.5f));
+        CHECK(leaf.mSpecular == 10.0f);
+        CHECK(leaf.mRefractionIndex == 1.5f);
+        CHECK(leaf.mDissolve == 0.25f);
+
+        const iMeshMaterial& bark = *materials[1];
+        CHECK(bark.mDissolve == 0.75f);
+        CHECK(iMeshHasFlag(bark.mMatFlags, iMeshMaterialFlags::Dissolve));
+        CHECK_FALSE(iMeshHasFlag(bark.mMatFlags, iMeshMaterialFlags::RefractionIndex));
+    }
+
     TEST_CASE("Every part of a mesh has a name of its own") {
         Model model;
         model.Write("tree.obj", s_Corners + "f 1/1/1 2/2/1 3/2/1\no Leaf\nf 1/1/1 2/2/1 3/2/1\no Leaf\nf 1/1/1 2/2/1 3/2/1\n");

@@ -145,6 +145,15 @@ namespace Thane {
             return true;
         }
 
+        // Tf r g b, or Tf xyz x y z. One number counts for all three
+        static Vec3f ReadFilter(const std::vector<std::string>& tokensOnLine) {
+            const size_t first = tokensOnLine.at(1) == MtlKeywords::XYZ ? 2 : 1;
+            if (tokensOnLine.size() == first + 1)
+                return Vec3f(std::stof(tokensOnLine.at(first)));
+
+            return { std::stof(tokensOnLine.at(first)), std::stof(tokensOnLine.at(first + 1)), std::stof(tokensOnLine.at(first + 2)) };
+        }
+
         bool LoadMaterialsFromFile(Ref<iMeshScene> scene, const std::string& filepath) {
             std::string currentDirectory = std::filesystem::path(filepath).parent_path().string() + "/";
 
@@ -195,7 +204,7 @@ namespace Thane {
                 }
                 else if (tokensOnLine[0] == MtlKeywords::Specular) {
                     currentMaterialRef->AddFlag(iMeshMaterialFlags::SpecularColor);
-                    currentMaterialRef->mDiffuseColor = { std::stof(tokensOnLine.at(1)), std::stof(tokensOnLine.at(2)), std::stof(tokensOnLine.at(3)) } ; 
+                    currentMaterialRef->mSpecularColor = { std::stof(tokensOnLine.at(1)), std::stof(tokensOnLine.at(2)), std::stof(tokensOnLine.at(3)) } ; 
                 }
                 else if (tokensOnLine[0] == MtlKeywords::Emissive) {
                     currentMaterialRef->AddFlag(iMeshMaterialFlags::EmissiveColor);
@@ -203,33 +212,23 @@ namespace Thane {
                 }
                 else if (tokensOnLine[0] == MtlKeywords::RefractionIndex) {
                     currentMaterialRef->AddFlag(iMeshMaterialFlags::RefractionIndex);
-                    currentMaterialRef->mSpecular = std::stof(tokensOnLine.at(1));
+                    currentMaterialRef->mRefractionIndex = std::stof(tokensOnLine.at(1));
                 }
                 else if (tokensOnLine[0] == MtlKeywords::SpecularExponent) {
                     currentMaterialRef->AddFlag(iMeshMaterialFlags::SpecularHighlights);
                     currentMaterialRef->mSpecular = std::stof(tokensOnLine.at(1));
                 }
                 else if (tokensOnLine[0] == MtlKeywords::Dissolve) {
-                    currentMaterialRef->AddFlag(iMeshMaterialFlags::RefractionIndex);
-                    currentMaterialRef->mSpecular = std::stof(tokensOnLine.at(1));
+                    currentMaterialRef->AddFlag(iMeshMaterialFlags::Dissolve);
+                    currentMaterialRef->mDissolve = std::stof(tokensOnLine.back());
                 }
                 else if (tokensOnLine[0] == MtlKeywords::Transparency) {
-                    currentMaterialRef->AddFlag(iMeshMaterialFlags::RefractionIndex);
-                    currentMaterialRef->mSpecular = 1.0f - std::stof(tokensOnLine.at(1));
-                    
+                    currentMaterialRef->AddFlag(iMeshMaterialFlags::Dissolve);
+                    currentMaterialRef->mDissolve = 1.0f - std::stof(tokensOnLine.at(1));
                 }
                 else if (tokensOnLine[0] == MtlKeywords::TransmissionFilter) {
                     currentMaterialRef->AddFlag(iMeshMaterialFlags::TransmissionColor);
-                    // Fuck this
-                    if (tokensOnLine.at(1) == MtlKeywords::XYZ) {
-                        if (tokensOnLine.size() == 5) {
-                            currentMaterialRef->mDiffuseColor = { std::stof(tokensOnLine.at(2)), std::stof(tokensOnLine.at(3)), std::stof(tokensOnLine.at(4)) } ; 
-                        } else {
-                            currentMaterialRef->mDiffuseColor = { std::stof(tokensOnLine.at(1)), std::stof(tokensOnLine.at(1)), std::stof(tokensOnLine.at(1)) } ; 
-                        }
-                    } else {
-                        currentMaterialRef->mDiffuseColor = { std::stof(tokensOnLine.at(1)), std::stof(tokensOnLine.at(2)), std::stof(tokensOnLine.at(3)) } ; 
-                    }
+                    currentMaterialRef->mTransmissiveColor = ReadFilter(tokensOnLine);
                 }
                 else if (tokensOnLine[0] == MtlKeywords::Illumination) {
                     currentMaterialRef->AddFlag(iMeshMaterialFlags::Illumination);
