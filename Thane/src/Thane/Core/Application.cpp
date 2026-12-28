@@ -399,8 +399,11 @@ namespace Thane {
     // While somebody holds the window, or the computer sleeps, no frame runs. The rest is dropped for everybody alike, usually what physics would drop anyway
     float Application::LimitFrame(float seconds, const ApplicationSpecification& spec)
     {
-        const float longest = spec.LongestFrame.value_or(spec.FixedStep * spec.MaxFixedSteps);
-        return std::clamp(seconds, 0.0f, longest);
+        const ApplicationSpecification usual;
+        const float ofPhysics = spec.FixedStep * spec.MaxFixedSteps;
+        const float longest = ofPhysics > 0.0f ? ofPhysics : usual.FixedStep * usual.MaxFixedSteps;
+
+        return std::clamp(seconds, 0.0f, spec.LongestFrame.value_or(longest));
     }
 
     // Only the game dev's own runs, because the file is part of the project

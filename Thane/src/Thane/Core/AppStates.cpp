@@ -106,10 +106,12 @@ namespace Thane {
         state->RunAttach();
     }
 
+    static void WarnThatItIsOff(const std::string& name) { LOG_WRN("[App] The state %s isn't on, so it can't be popped\n", name.c_str()); }
+
     static void RemoveState(const AppState* state, const std::string& name) {
         size_t index = FindState(state);
         if (index == s_AppStates.FromBottom.size()) {
-            LOG_WRN("[App] The state %s isn't on, so it can't be popped\n", name.c_str());
+            WarnThatItIsOff(name);
             return;
         }
 
@@ -168,8 +170,15 @@ namespace Thane {
         Pop(state.get());
     }
 
+    // As with Push, one that is off is no change
     void AppStates::Pop(const AppState* state) {
         std::string name = state ? state->GetName() : "";
+        const bool staysOff = state && !IsStateOn(state) && s_AppStates.Changes.empty();
+        if (staysOff) {
+            WarnThatItIsOff(name);
+            return;
+        }
+
         AddChange(state != nullptr, [=] { RemoveState(state, name); });
     }
 

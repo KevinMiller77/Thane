@@ -170,6 +170,10 @@ TEST_SUITE("Scene steps") {
 
         spec.LongestFrame = 0.05f;
         CHECK(Application::LimitFrame(1.0f, spec) == 0.05f);
+
+        CHECK(Application::LimitFrame(1.0f, { .MaxFixedSteps = 0 }) == doctest::Approx(5.0f / 60.0f));
+        CHECK(Application::LimitFrame(1.0f, { .FixedStep = 0.0f }) == doctest::Approx(5.0f / 60.0f));
+        CHECK(Application::LimitFrame(1.0f, { .FixedStep = -1.0f }) == doctest::Approx(5.0f / 60.0f));
     }
 
     TEST_CASE("In a frame with several steps, layers, scene and states take turns, and the first step has the press") {

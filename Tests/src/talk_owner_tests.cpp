@@ -373,19 +373,22 @@ TEST_SUITE("Talk owners") {
         CHECK(state->Words->Text.Get().Get() == "Hello");
     }
 
-    TEST_CASE("A state that is pushed again in every frame doesn't hold up a talk") {
+    TEST_CASE("A state that is pushed or popped again in every frame doesn't hold up a talk") {
         Game game;
         TalkBox box;
         const Ref<AppState> gameOver = CreateRef<AppState>();
         const Entity trigger = AddScript<Trigger>();
         RunTalkFrame();
-        trigger.GetScript<Trigger>()->OnEachUpdate = [&] { AppStates::Push(gameOver); };
+        bool isPushed = false;
+        SUBCASE("Pushed") { isPushed = true; }
+        SUBCASE("Popped") {}
+        trigger.GetScript<Trigger>()->OnEachUpdate = [&] { isPushed ? AppStates::Push(gameOver) : AppStates::Pop(gameOver); };
         RunTalkFrame();
 
         Scenes::GetCurrent()->StartDialogue(MakeHello());
         RunTalkFrame();
         CHECK(box.Heard == "start Hello ");
-        CHECK(AppStates::GetFromBottom().size() == 1);
+        CHECK(AppStates::GetFromBottom().size() == (isPushed ? 1 : 0));
     }
 
     TEST_CASE("A talk that is stopped when it begins ends in the same frame, also while a state waits") {
