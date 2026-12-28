@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 52d89278-fd0c-4fc3-a0ec-acf5e69c581f
+CodeName: CrateSprite
+TypeVersion: 1
+Data:
+  Texture: 9b871ac9-7f62-4c94-9b8e-ed09ccf68b9d
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[1.5, 3], [41.5, 3], [41.5, 16], [1.5, 16]]

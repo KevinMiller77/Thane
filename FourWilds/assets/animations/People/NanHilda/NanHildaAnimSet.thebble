@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: f3ccf96f-cb86-43c9-973c-5de87bd1155a
+CodeName: NanHildaAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 3749f405-1fbd-4af7-a715-b00ec34f9e25
+    Idle: fa608f6c-f5bc-444c-b83c-50cc2442470c
+    ShakeStick: c7e90f36-2564-4154-bbf4-21a5f3475441
+    Walk: 10acf74e-cf8c-4753-bfed-23f1d46f6ceb

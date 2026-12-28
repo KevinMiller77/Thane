@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 09285a62-dcfe-41aa-b29d-43abc671c7d6
+CodeName: KeyRackSprite
+TypeVersion: 1
+Data:
+  Texture: 886632d9-e311-4235-af4e-edb54b9771fb
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 4]
+  PixelsPerUnit: 32

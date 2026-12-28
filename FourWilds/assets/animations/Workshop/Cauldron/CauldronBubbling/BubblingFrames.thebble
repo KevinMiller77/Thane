@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: 95c669d1-895b-4f5d-97d8-122023afdc19
+CodeName: CauldronBubblingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: e4c48f27-c231-418a-9122-ade69966b4fa
+    - Sprite: 63b7c920-99e4-4bf2-a717-48b8f07a7f7a
+    - Sprite: 07ee7347-1a12-4016-b5f5-37e80de0de01
+    - Sprite: 779f86b7-9bd6-4f81-bbe1-007f267d9271
+    - Sprite: ce07ff81-c9f3-46b1-8733-a263e0a7a218
+    - Sprite: fdb529fd-8898-41e8-aa3b-f336e8144b04
+    - Sprite: 211c13d5-1571-4156-b2f5-c36fd5013cef
+    - Sprite: 40ac4324-e001-4727-8f99-a740302101ea
+    - Sprite: 3e238949-58a6-4075-8bff-804caf49b970

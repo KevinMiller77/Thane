@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 2c0e69e3-d12a-43b8-a290-5b62239de59c
+CodeName: WoodPileSprite
+TypeVersion: 1
+Data:
+  Texture: b12d2e35-86fe-4e52-82a0-e484dc4a825e
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 9]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-2, 9], [65, 9], [65, 25], [-2, 25]]

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 47f7e504-59af-4432-a7a3-b503cdc0be42
+CodeName: DustPuffBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: cbe19ef7-230c-4bfd-9c4c-f167ba8c30ca

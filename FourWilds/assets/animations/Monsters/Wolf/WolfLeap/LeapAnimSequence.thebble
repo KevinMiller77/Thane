@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 38b52d27-4df8-4fb7-8015-20c9b41b9d45
+CodeName: WolfLeapAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 7ffe79ba-7a49-4bcb-90e5-526da112fc0f
+      FlipX: true
+    - Angle: 45
+      Flipbook: 05ee73fc-1779-4c67-a19f-5e516464f487
+      FlipX: true
+    - Angle: 90
+      Flipbook: b072836b-a107-4d50-9783-cec7ec22c5e8
+    - Angle: 135
+      Flipbook: 05ee73fc-1779-4c67-a19f-5e516464f487
+    - Angle: 180
+      Flipbook: 7ffe79ba-7a49-4bcb-90e5-526da112fc0f
+    - Angle: 225
+      Flipbook: b8d6cc3a-2019-44e4-a970-56e79caa38a7
+    - Angle: 270
+      Flipbook: 207dce78-ae4c-44a6-a130-1018f5660d81
+    - Angle: 315
+      Flipbook: b8d6cc3a-2019-44e4-a970-56e79caa38a7
+      FlipX: true
+  FramesPerSecond: 14
+  Loop: false

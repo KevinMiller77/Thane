@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 9a9201f0-726c-4de2-b62b-37774b176b03
+CodeName: LeatherBootsSprite
+TypeVersion: 1
+Data:
+  Texture: 2b5fcfff-2d5a-48d3-b6ca-c0301f75e0af
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 4]
+  PixelsPerUnit: 32

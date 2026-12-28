@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: a89019f7-a784-4283-b92f-88e9a3ef0999
+CodeName: DustPuffPuffAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 49f8c16a-acae-4ba6-bfd3-e6448943e77e
+  FramesPerSecond: 14
+  Loop: false

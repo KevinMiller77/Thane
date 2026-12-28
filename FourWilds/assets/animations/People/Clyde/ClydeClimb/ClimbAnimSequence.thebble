@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 967931ee-26d7-42aa-92e3-0ebc83e7ce8c
+CodeName: ClydeClimbAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 1eb41e03-f6ae-43ce-a2f5-2fbc725f37f6
+  FramesPerSecond: 10
+  Loop: true

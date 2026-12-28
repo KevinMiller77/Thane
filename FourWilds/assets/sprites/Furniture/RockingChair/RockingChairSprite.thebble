@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 532bf419-248e-4a27-86fc-78c4440c6c6e
+CodeName: RockingChairSprite
+TypeVersion: 1
+Data:
+  Texture: 235e6084-7f92-4ed0-90bb-bad88aa16032
+  Region: [0, 0, 42, 42]
+  Pivot: [21, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[1, 2], [40, 2], [40, 14], [1, 14]]

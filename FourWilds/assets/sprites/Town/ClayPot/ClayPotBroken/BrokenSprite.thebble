@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 2614e37b-bf3a-4b48-8302-edc868fd2375
+CodeName: ClayPotBrokenSprite
+TypeVersion: 1
+Data:
+  Texture: d2d1b0c6-0106-441e-84a8-12bd5810878d
+  Region: [48, 0, 48, 48]
+  Pivot: [24, 10]
+  PixelsPerUnit: 32

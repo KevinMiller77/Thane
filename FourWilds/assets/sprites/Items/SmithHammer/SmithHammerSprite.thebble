@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: ca8ff8b0-ee27-4329-83aa-f8d51beb3948
+CodeName: SmithHammerSprite
+TypeVersion: 1
+Data:
+  Texture: 9525d898-c742-4823-93b7-e59da7a3a1df
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 1]
+  PixelsPerUnit: 32

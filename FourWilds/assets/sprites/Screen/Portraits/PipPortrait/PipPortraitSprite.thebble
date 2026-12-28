@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 0aade5ca-bccb-4c9a-8f3d-8673cfea95c6
+CodeName: PipPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 438d2842-c427-4371-b490-95e0441e046d
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

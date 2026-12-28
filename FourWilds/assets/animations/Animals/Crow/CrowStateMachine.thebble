@@ -1,0 +1,24 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 198c0bca-6342-4480-b91c-e2add22f95de
+CodeName: CrowStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 5e241300-cfd9-4cd1-8c15-92b881f8c503
+  EntryState: Base
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Hopping
+      Sequence: Hopping
+      PlayRate: 1
+  Transitions:
+    - From: Base
+      To: Hopping
+      Conditions:
+        - {Type: Trigger, Param: Hopping}
+    - From: Hopping
+      To: Base
+      Conditions:
+        - {Type: SequenceEnded}

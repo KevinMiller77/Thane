@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 44da5e1d-bbf0-4142-b0d3-1656dbdd0570
+CodeName: BramSwordOutStillFramesSouthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 5edb138d-3b07-4ef7-8775-5bbafbb6f4d1

@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 856397b7-ea06-43db-af1f-bb659732eece
+CodeName: MortIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 457fe6ee-d738-4c8b-a81b-2ac94ab17afd
+      FlipX: true
+    - Angle: 45
+      Flipbook: d8d79219-e88c-4590-b6cd-c2da05d6e49a
+      FlipX: true
+    - Angle: 90
+      Flipbook: 96525a74-9960-4649-9400-13127744acd4
+    - Angle: 135
+      Flipbook: d8d79219-e88c-4590-b6cd-c2da05d6e49a
+    - Angle: 180
+      Flipbook: 457fe6ee-d738-4c8b-a81b-2ac94ab17afd
+    - Angle: 225
+      Flipbook: 2906bf08-e764-464d-a06a-b4b5703199b0
+    - Angle: 270
+      Flipbook: 3cd13f47-ad06-4974-b3a2-70ac24e0ae88
+    - Angle: 315
+      Flipbook: 2906bf08-e764-464d-a06a-b4b5703199b0
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

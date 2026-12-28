@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: f9cd67ef-ccab-4c9a-bd2c-ab25154e2269
+CodeName: PriceSlateSprite
+TypeVersion: 1
+Data:
+  Texture: fd663469-e04f-40cc-aa21-a1a4931d257f
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 5]
+  PixelsPerUnit: 32

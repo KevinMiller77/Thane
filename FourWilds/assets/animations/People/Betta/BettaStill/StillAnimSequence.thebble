@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 55ddda94-be4d-46f4-979b-0e811ed2b982
+CodeName: BettaStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 95ba258e-c105-4eca-be19-82787340e4fb
+      FlipX: true
+    - Angle: 45
+      Flipbook: db8d601c-a10e-48fa-b98a-c8ef5af69d52
+      FlipX: true
+    - Angle: 90
+      Flipbook: 6f9c4cb6-2fa2-400c-a9db-6e382c49a26b
+    - Angle: 135
+      Flipbook: db8d601c-a10e-48fa-b98a-c8ef5af69d52
+    - Angle: 180
+      Flipbook: 95ba258e-c105-4eca-be19-82787340e4fb
+    - Angle: 225
+      Flipbook: a20e16d7-93ec-42fe-a748-db57b7c91c77
+    - Angle: 270
+      Flipbook: abea51f9-52d8-454a-a7fd-d547e5b515aa
+    - Angle: 315
+      Flipbook: a20e16d7-93ec-42fe-a748-db57b7c91c77
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: be53fd06-9937-4c61-a4b9-024081815d81
+CodeName: BarClothSprite
+TypeVersion: 1
+Data:
+  Texture: 9138f231-0c6b-46e4-a59b-e9e28afc6ff5
+  Region: [0, 0, 20, 20]
+  Pivot: [9.5, 3]
+  PixelsPerUnit: 32

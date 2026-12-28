@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 28228290-5b3c-4776-95cc-e02e2dc4ec57
+CodeName: GarrickStillFramesSouthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: cb6c1ffa-7f1f-4dcc-a6b7-0a35a886caf0

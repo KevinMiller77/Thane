@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 4a631372-439f-4e0b-b3e7-48e192b68c1b
+CodeName: WindowDaySprite
+TypeVersion: 1
+Data:
+  Texture: b446792f-bb38-4169-994f-0507fed79408
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 3]
+  PixelsPerUnit: 32

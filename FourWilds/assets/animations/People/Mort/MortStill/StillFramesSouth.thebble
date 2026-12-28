@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 1d11fde1-2b43-4bad-bd8d-71c514185198
+CodeName: MortStillFramesSouth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 37ba16d4-3c3e-4a2c-b502-3960034faf19

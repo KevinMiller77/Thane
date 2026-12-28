@@ -1,0 +1,49 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 3636e8de-f1c8-4e5f-a4fe-7ec4692c2cc0
+CodeName: ChestStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 953a776c-476f-4ac3-abea-99b0de7b3ca6
+  EntryState: Closed
+  States:
+    - Name: Closed
+      Sequence: Closed
+      PlayRate: 1
+    - Name: Open
+      Sequence: Open
+      PlayRate: 1
+    - Name: OpenGold
+      Sequence: OpenGold
+      PlayRate: 1
+    - Name: Opening
+      Sequence: Opening
+      PlayRate: 1
+    - Name: Closing
+      Sequence: Closing
+      PlayRate: 1
+  Transitions:
+    - From: Closed
+      To: Opening
+      Conditions:
+        - {Type: Bool, Param: Open, Value: true}
+    - From: Opening
+      To: Open
+      Conditions:
+        - {Type: SequenceEnded}
+    - From: Open
+      To: Closing
+      Conditions:
+        - {Type: Bool, Param: Open, Value: false}
+    - From: Closing
+      To: Closed
+      Conditions:
+        - {Type: SequenceEnded}
+    - From: Open
+      To: OpenGold
+      Conditions:
+        - {Type: Bool, Param: OpenGold, Value: true}
+    - From: OpenGold
+      To: Open
+      Conditions:
+        - {Type: Bool, Param: OpenGold, Value: false}

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: fe62ef5f-8972-4a84-9caf-37a9a3970bd6
+CodeName: RoomKeySprite
+TypeVersion: 1
+Data:
+  Texture: 3f27bcd7-5d4d-4e09-8d0f-45ccc18a64c8
+  Region: [0, 0, 20, 20]
+  Pivot: [10.5, 3]
+  PixelsPerUnit: 32

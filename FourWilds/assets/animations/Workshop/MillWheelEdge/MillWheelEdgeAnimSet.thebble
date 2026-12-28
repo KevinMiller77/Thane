@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: f186c6f4-9674-4cd4-b734-f49cf8d4a155
+CodeName: MillWheelEdgeAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 93ef456c-8315-4d9a-a8bf-a8d84a2186e3
+    Turning: 8dea4fa9-ac0f-43dd-881a-ecbc921c8a9e

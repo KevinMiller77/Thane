@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: a0805063-8ac9-4dec-af42-3aecd4d3b63f
+CodeName: GarrickPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: dcacb9ce-d15c-4a7f-92ac-7ad57b772ce9
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

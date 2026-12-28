@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 03930c26-13b4-4e5f-92cf-7ad04ac1522e
+CodeName: WheelWaterSprite
+TypeVersion: 1
+Data:
+  Texture: 3d93bbbc-26d7-4e22-b11e-8e3b1878d086
+  Region: [0, 0, 34, 20]
+  Pivot: [17, 0]
+  PixelsPerUnit: 32

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 05e6e55a-3c76-443c-ba4c-b5a3715f7e9d
+CodeName: WolfStillNorthSprite
+TypeVersion: 1
+Data:
+  Texture: 27a5ed02-3c1f-4db8-9e60-a20c4073c215
+  Region: [128, 0, 64, 64]
+  Pivot: [32, 11]
+  PixelsPerUnit: 32

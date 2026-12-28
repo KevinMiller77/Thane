@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 0898f2db-913c-4023-a243-b197ee13f23f
+CodeName: TwigsSprite
+TypeVersion: 1
+Data:
+  Texture: a62883c3-22bf-4af8-839d-25f8f76017a4
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 4]
+  PixelsPerUnit: 32

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 423ed1c9-4fe7-4e6a-b2cc-bc720f11f863
+CodeName: SmallFlasksSprite
+TypeVersion: 1
+Data:
+  Texture: 8aab585d-69d7-4ec9-b6a7-6353711b8c53
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 1]
+  PixelsPerUnit: 32

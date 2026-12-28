@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 8509e5de-ffe0-428d-a50e-defde994497d
+CodeName: PawPrintsSprite
+TypeVersion: 1
+Data:
+  Texture: 4194b4e0-f6d1-4e39-8dad-3e157c4144e8
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

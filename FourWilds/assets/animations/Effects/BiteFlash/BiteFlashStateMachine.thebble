@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: b3aca441-0be7-4c3a-bc73-abfbe41f58bc
+CodeName: BiteFlashStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: a3db989c-44ef-4f22-887d-96a23739e0bf
+  EntryState: Bite
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Bite
+      Sequence: Bite
+      PlayRate: 1

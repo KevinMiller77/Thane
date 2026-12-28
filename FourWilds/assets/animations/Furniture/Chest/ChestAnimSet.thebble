@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSet
+Id: 953a776c-476f-4ac3-abea-99b0de7b3ca6
+CodeName: ChestAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Closed: 97e8258d-3bee-4d2b-91cc-37d0f0b0cef0
+    Open: 8a031146-9e23-4503-a9c6-98c02dbae820
+    OpenGold: 064a86f7-e43a-4b70-8948-72b3a4290249
+    Opening: d74cdb90-5063-42a4-bb63-53b8268945f5
+    Closing: c40e4a8e-720d-455e-9411-8d7854ffc896

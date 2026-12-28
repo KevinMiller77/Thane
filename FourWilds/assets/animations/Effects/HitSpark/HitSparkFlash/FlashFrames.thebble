@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: e47082c8-6d84-4a28-ad70-da6b596cca94
+CodeName: HitSparkFlashFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: c2215eae-8d03-46a5-99e5-cf66376cf8c2
+    - Sprite: 679eaa74-247c-418b-80ce-19b3ea481f63
+    - Sprite: f900ee35-fdb8-4536-aa76-cecc94f28735
+    - Sprite: 5d52d5ec-d1b3-4502-97b2-fb7aa0c0726b
+    - Sprite: 2e927b33-0d47-4185-808d-47f1cc20fcb9
+    - Sprite: 613551cf-3697-44f0-a07a-2a0ef1177c2a
+    - Sprite: abf58482-b7a7-442e-b60b-a368c9b39d4d
+    - Sprite: bda2c98d-fd16-41f2-b13f-7e4e4da2b529
+    - Sprite: 5a8d5ed4-4ee3-480c-a51a-905832fd094c

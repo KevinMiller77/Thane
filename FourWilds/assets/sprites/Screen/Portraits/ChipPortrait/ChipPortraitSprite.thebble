@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 90602e46-591a-4375-9c73-8a79b3d6d609
+CodeName: ChipPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 10579bd4-f3cf-4afa-a55a-f47bb681f2d7
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 12174750-92bf-450b-bd7d-29c0975372c5
+CodeName: MillWheelEdgeBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: f15e62d4-39e7-474f-a675-6cf9d2c163c5

@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: a2455f89-b640-4181-8cee-543654e64cca
+CodeName: BramStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 3d70d50e-0453-4c8a-a4f3-c63d3cfd01df
+      FlipX: true
+    - Angle: 45
+      Flipbook: ef41bc5c-8ee4-4b40-bad9-ee19832ff01d
+      FlipX: true
+    - Angle: 90
+      Flipbook: 3a2acf9b-2f41-4102-a1d2-c64f0dd2e9c1
+    - Angle: 135
+      Flipbook: ef41bc5c-8ee4-4b40-bad9-ee19832ff01d
+    - Angle: 180
+      Flipbook: 3d70d50e-0453-4c8a-a4f3-c63d3cfd01df
+    - Angle: 225
+      Flipbook: a92912ee-b67b-4895-8324-1c81813ffece
+    - Angle: 270
+      Flipbook: d790c5ba-c44e-4579-a0de-59aab5375732
+    - Angle: 315
+      Flipbook: a92912ee-b67b-4895-8324-1c81813ffece
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

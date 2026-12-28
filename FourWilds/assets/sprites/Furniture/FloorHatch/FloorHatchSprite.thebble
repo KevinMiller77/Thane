@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 4710fab7-b4eb-427b-97f9-bbc4e138a032
+CodeName: FloorHatchSprite
+TypeVersion: 1
+Data:
+  Texture: b87d871b-e4f0-4388-9144-becf3103a82f
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[5.5, 20], [37.5, 20], [37.5, 26], [5.5, 26]]

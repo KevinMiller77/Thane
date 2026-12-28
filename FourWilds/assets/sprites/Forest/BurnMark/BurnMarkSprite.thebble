@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 741e4709-3f6a-4cab-a35f-d521d2081901
+CodeName: BurnMarkSprite
+TypeVersion: 1
+Data:
+  Texture: f1f52afe-9467-45d2-8bf6-e55f909f3816
+  Region: [0, 0, 42, 42]
+  Pivot: [21, 4]
+  PixelsPerUnit: 32

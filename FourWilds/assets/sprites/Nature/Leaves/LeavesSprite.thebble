@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 6d55b393-8c5d-4714-9ed1-6883529c09a9
+CodeName: LeavesSprite
+TypeVersion: 1
+Data:
+  Texture: 7f65f939-9def-45d2-8a0c-5e78a44c0e0e
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 5]
+  PixelsPerUnit: 32

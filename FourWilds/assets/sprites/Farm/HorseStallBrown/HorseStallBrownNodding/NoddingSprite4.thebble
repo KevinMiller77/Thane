@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 655472e9-a13c-4ed3-b282-a5586d4d5021
+CodeName: HorseStallBrownNoddingSprite4
+TypeVersion: 1
+Data:
+  Texture: 7addaad4-363c-4c9e-ba16-916b9afbdf78
+  Region: [448, 0, 112, 112]
+  Pivot: [56, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-1, 6], [112, 6], [112, 46], [-1, 46]]

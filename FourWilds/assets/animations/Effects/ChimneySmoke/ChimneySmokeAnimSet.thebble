@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 90fa414a-4129-4f38-a5b6-0ac7f535ec75
+CodeName: ChimneySmokeAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: bd784f79-4b1d-483a-a941-6db1377cdd0d
+    Rising: 712b8c2a-eec5-4731-a01b-c83544f50b4c

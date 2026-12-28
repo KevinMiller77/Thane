@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 03e0646f-f1db-4799-bfe0-872d725d4664
+CodeName: SignpostSprite
+TypeVersion: 1
+Data:
+  Texture: a5635828-6ce2-4211-a54e-63d5877dc842
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[11, 3], [50, 3], [53, 5], [53, 8], [50, 10], [11, 10], [8, 8], [8, 5]]

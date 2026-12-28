@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 1f74649a-a257-47c4-bcc1-91dea22c63f0
+CodeName: ToyBoxSprite
+TypeVersion: 1
+Data:
+  Texture: c2368f34-28fc-4d62-8d4a-ad8f19d61f36
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-2.5, 2], [44.5, 2], [44.5, 17], [-2.5, 17]]

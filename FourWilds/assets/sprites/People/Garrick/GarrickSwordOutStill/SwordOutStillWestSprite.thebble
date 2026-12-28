@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 4707f709-dc13-48f2-a800-4f69ede9bbfb
+CodeName: GarrickSwordOutStillWestSprite
+TypeVersion: 1
+Data:
+  Texture: f6a74017-b4cf-42da-a3e3-7582e73f8a59
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 8]
+  PixelsPerUnit: 32

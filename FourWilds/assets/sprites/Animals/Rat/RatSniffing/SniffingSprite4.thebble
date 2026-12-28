@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 257a7e47-8984-4a9b-b703-2abef261243a
+CodeName: RatSniffingSprite4
+TypeVersion: 1
+Data:
+  Texture: 3649c4cc-aed8-46fb-9fb0-adf66935b33e
+  Region: [104, 0, 26, 26]
+  Pivot: [14, 4]
+  PixelsPerUnit: 32

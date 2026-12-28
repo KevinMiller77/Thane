@@ -1,0 +1,31 @@
+Thebble: 1
+Type: Sprite
+Id: 631004ca-4a13-416f-a874-9cf48188b3eb
+CodeName: MillSprite
+TypeVersion: 1
+Data:
+  Texture: 5f9cfe89-1538-4dc6-be1f-0357da08394d
+  Region: [0, 0, 224, 224]
+  Pivot: [124.5, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[30.5, 20], [192.5, 20], [192.5, 68], [30.5, 68]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[30.5, 4], [95.5, 4], [95.5, 20], [30.5, 20]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[127.5, 4], [192.5, 4], [192.5, 20], [127.5, 20]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[192.5, 21], [221.5, 21], [221.5, 49], [192.5, 49]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[24.5, 21], [227.5, 21], [227.5, 29], [24.5, 29]]

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 78262a44-c255-49bb-8875-7f744291184d
+CodeName: WildaStillFramesSouth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: a21ed59e-ec6f-490d-8af6-64d9c69f33f5

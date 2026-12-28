@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 8dea4fa9-ac0f-43dd-881a-ecbc921c8a9e
+CodeName: MillWheelEdgeTurningAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 6e9b07aa-7bbc-4316-bc82-ff0ebf6e17b7
+  FramesPerSecond: 8
+  Loop: true

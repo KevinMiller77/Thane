@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 9f395ef9-1499-4707-a986-c4b599bb0c57
+CodeName: WashingLineSprite
+TypeVersion: 1
+Data:
+  Texture: b5f1e3b8-7eae-4fa6-9ccc-7d01f2d441c9
+  Region: [0, 0, 128, 128]
+  Pivot: [65, 29]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[5, 29], [124, 29], [124, 37], [5, 37]]

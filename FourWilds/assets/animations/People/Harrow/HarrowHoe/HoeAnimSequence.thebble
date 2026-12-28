@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: c5cf9542-766d-4085-99bd-9efa59601917
+CodeName: HarrowHoeAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: e3348bca-3183-4a78-af5c-5b8f766c44b2
+  FramesPerSecond: 10
+  Loop: true

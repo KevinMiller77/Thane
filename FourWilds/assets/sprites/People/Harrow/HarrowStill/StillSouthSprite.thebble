@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 2baf3131-3654-444d-83f2-8023cf0c604c
+CodeName: HarrowStillSouthSprite
+TypeVersion: 1
+Data:
+  Texture: 6d6fa48a-2281-46ea-b55b-43bb0b8f4dca
+  Region: [192, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

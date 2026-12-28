@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 58c4f38e-a8fc-454a-8ba0-f74af87dcae6
+CodeName: HorseStallGreyLookingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 879c18b1-2f7a-4b78-b4b6-3929bf7113c8
+  FramesPerSecond: 7
+  Loop: false

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: aaf67399-2874-4bfa-95ba-ee840ac70859
+CodeName: StrawScatterSprite
+TypeVersion: 1
+Data:
+  Texture: ee35472c-84f5-4883-a914-24c878564be0
+  Region: [0, 0, 42, 42]
+  Pivot: [21, 10]
+  PixelsPerUnit: 32

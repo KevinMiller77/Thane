@@ -1,0 +1,16 @@
+Thebble: 1
+Type: AnimSet
+Id: 8db411ef-7538-42c4-a7e2-6c719dffd0b7
+CodeName: GarrickAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 739d3b51-341e-4620-aa85-47b634bce803
+    SwordOutStill: 6f863497-5991-4069-a8fd-fc2baadb6623
+    Guard: c2cd9bda-c9fd-4167-a13a-0e8e954bf89d
+    Idle: 099cc245-e553-446f-a1a8-1684fc190417
+    SwordOutAttack: 38622392-71d4-4e0c-b71a-049b31271879
+    SwordOutIdle: 4d845efb-f9c9-434a-a2b9-f6b3b98fe482
+    SwordOutWalk: 28015b4a-cd20-4e44-a337-b7491db7921e
+    TossCoin: 5cf4a45c-3add-4438-afca-d4a3f675f246
+    Walk: 27c5ba48-4a90-4a57-8dd2-8a5cff235321

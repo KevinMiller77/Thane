@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 0597bb6a-7835-4a1b-a5eb-44f0a4f6f1d9
+CodeName: ShelfFoodSprite
+TypeVersion: 1
+Data:
+  Texture: 6284c15e-e1fd-44fc-9c91-b2f6a5ace0ea
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-4, 1], [67, 1], [67, 11], [-4, 11]]

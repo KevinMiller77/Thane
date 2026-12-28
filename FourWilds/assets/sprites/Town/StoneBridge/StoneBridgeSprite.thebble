@@ -1,0 +1,19 @@
+Thebble: 1
+Type: Sprite
+Id: 80405a45-f8a5-4e9c-a24b-9aa3a7f62ffe
+CodeName: StoneBridgeSprite
+TypeVersion: 1
+Data:
+  Texture: 7ebd2a1c-5990-4de0-a873-13642bb85322
+  Region: [0, 0, 256, 256]
+  Pivot: [128, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[17, 4], [44, 4], [44, 249], [17, 249]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[212, 4], [239, 4], [239, 249], [212, 249]]

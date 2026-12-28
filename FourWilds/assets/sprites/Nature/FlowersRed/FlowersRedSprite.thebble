@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 63d2f880-4703-4844-89e6-670a54d08a15
+CodeName: FlowersRedSprite
+TypeVersion: 1
+Data:
+  Texture: 9fba22d4-fc3e-493f-b120-d06ebc7e9495
+  Region: [0, 0, 26, 26]
+  Pivot: [13, 2]
+  PixelsPerUnit: 32

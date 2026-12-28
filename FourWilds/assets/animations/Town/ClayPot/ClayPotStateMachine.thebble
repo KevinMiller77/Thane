@@ -1,0 +1,27 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: fe546e77-dc05-4c2e-99d1-b943de4169ef
+CodeName: ClayPotStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: b64ad88d-1d72-4189-a456-33bc69800d9d
+  EntryState: Base
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Broken
+      Sequence: Broken
+      PlayRate: 1
+    - Name: Breaking
+      Sequence: Breaking
+      PlayRate: 1
+  Transitions:
+    - From: Base
+      To: Breaking
+      Conditions:
+        - {Type: Bool, Param: Broken, Value: true}
+    - From: Breaking
+      To: Broken
+      Conditions:
+        - {Type: SequenceEnded}

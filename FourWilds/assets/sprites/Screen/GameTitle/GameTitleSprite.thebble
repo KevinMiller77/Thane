@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 9cb21f45-00f9-43cc-bab9-8c9958cf6e81
+CodeName: GameTitleSprite
+TypeVersion: 1
+Data:
+  Texture: c974c3c6-00e8-43b7-8d80-b760590b3a6a
+  Region: [0, 0, 173, 105]
+  Pivot: [86.5, 52.5]
+  PixelsPerUnit: 32

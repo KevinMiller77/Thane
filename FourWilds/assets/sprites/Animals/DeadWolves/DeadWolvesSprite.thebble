@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: ae006c95-14f6-4887-bb97-481bbaa17884
+CodeName: DeadWolvesSprite
+TypeVersion: 1
+Data:
+  Texture: 20043e28-fd78-411d-9fbb-f03bffe6d435
+  Region: [0, 0, 112, 112]
+  Pivot: [55, 11]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[23, 11], [89, 11], [113, 16], [113, 54], [89, 59], [23, 59], [-1, 54], [-1, 16]]

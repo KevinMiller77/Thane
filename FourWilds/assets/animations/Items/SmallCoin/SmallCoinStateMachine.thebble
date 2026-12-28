@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 887af80d-9251-4a87-8fe6-04087ef12825
+CodeName: SmallCoinStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: ed75e648-c0ad-4bdb-804b-1823da388edf
+  EntryState: Spinning
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Spinning
+      Sequence: Spinning
+      PlayRate: 1

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: cacbf941-a525-4618-bc1a-00b31c932e7b
+CodeName: WildaStillFramesNorthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: bd6f3864-5a30-4a76-8cab-f8ecd207281c

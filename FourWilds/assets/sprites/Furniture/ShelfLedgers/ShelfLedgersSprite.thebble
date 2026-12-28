@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 50df18f5-46d7-4fb3-bb69-5ffe0ec3ce38
+CodeName: ShelfLedgersSprite
+TypeVersion: 1
+Data:
+  Texture: 105f2e0c-fc2c-44ef-bc20-07c0651b3d2c
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-4, 4], [67, 4], [67, 14], [-4, 14]]

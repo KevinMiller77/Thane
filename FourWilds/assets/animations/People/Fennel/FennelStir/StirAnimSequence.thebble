@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 4592b740-d06a-4386-b5b2-5c65dadacb4b
+CodeName: FennelStirAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 14198b03-2a83-4073-b3e1-7df5f6dc0688
+  FramesPerSecond: 10
+  Loop: true

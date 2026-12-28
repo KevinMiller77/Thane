@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 8381faf9-edb1-4b60-b110-ccedad523ee5
+CodeName: GraveSlabSprite
+TypeVersion: 1
+Data:
+  Texture: 60603580-020e-405a-8255-49af44b39e9f
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-2, 2], [33, 2], [33, 11], [-2, 11]]

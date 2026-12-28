@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 60937eb9-1bcc-4719-a346-bb08399e586c
+CodeName: RatBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 1007edd7-de39-47f2-888c-a39fe428cb10

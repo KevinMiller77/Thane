@@ -1,0 +1,127 @@
+Thebble: 1
+Type: TileSet
+Id: 9ac26608-ef2d-424a-9fc3-33f4130348a1
+CodeName: SoilTileSet
+TypeVersion: 1
+Data:
+  Texture: fa2ac1b9-c951-4310-ae7e-a15901e2eccb
+  TileSize: [32, 32]
+  Margin: 0
+  Spacing: 0
+  Tiles:
+    - Tile: 0
+      Tags: [Floor]
+    - Tile: 1
+      Tags: [Soil]
+    - Tile: 2
+      Tags: [Soil]
+    - Tile: 3
+      Tags: [Soil]
+    - Tile: 4
+      Tags: [Soil]
+    - Tile: 5
+      Tags: [Soil]
+    - Tile: 6
+      Tags: [Soil]
+    - Tile: 7
+      Tags: [Soil]
+    - Tile: 8
+      Tags: [Soil]
+    - Tile: 9
+      Tags: [Soil]
+    - Tile: 10
+      Tags: [Soil]
+    - Tile: 11
+      Tags: [Soil]
+    - Tile: 12
+      Tags: [Soil]
+    - Tile: 13
+      Tags: [Soil]
+    - Tile: 14
+      Tags: [Soil]
+    - Tile: 15
+      Tags: [Soil]
+    - Tile: 16
+      Tags: [Soil]
+    - Tile: 17
+      Tags: [Soil]
+    - Tile: 18
+      Tags: [Soil]
+    - Tile: 19
+      Tags: [Soil]
+    - Tile: 20
+      Tags: [Soil]
+    - Tile: 21
+      Tags: [Soil]
+    - Tile: 22
+      Tags: [Soil]
+    - Tile: 23
+      Tags: [Soil]
+    - Tile: 24
+      Tags: [Soil]
+    - Tile: 25
+      Tags: [Soil]
+    - Tile: 26
+      Tags: [Soil]
+    - Tile: 27
+      Tags: [Soil]
+    - Tile: 28
+      Tags: [Soil]
+    - Tile: 29
+      Tags: [Soil]
+    - Tile: 30
+      Tags: [Soil]
+    - Tile: 31
+      Tags: [Soil]
+    - Tile: 32
+      Tags: [Soil]
+    - Tile: 33
+      Tags: [Soil]
+    - Tile: 34
+      Tags: [Soil]
+    - Tile: 35
+      Tags: [Soil]
+    - Tile: 36
+      Tags: [Soil]
+    - Tile: 37
+      Tags: [Soil]
+    - Tile: 38
+      Tags: [Soil]
+    - Tile: 39
+      Tags: [Soil]
+    - Tile: 40
+      Tags: [Soil]
+    - Tile: 41
+      Tags: [Soil]
+    - Tile: 42
+      Tags: [Soil]
+    - Tile: 43
+      Tags: [Soil]
+    - Tile: 44
+      Tags: [Soil]
+    - Tile: 45
+      Tags: [Soil]
+    - Tile: 46
+      Tags: [Soil]
+    - Tile: 47
+      Tags: [Soil]
+    - Tile: 48
+      Tags: [Soil]
+    - Tile: 49
+      Tags: [Soil]
+    - Tile: 50
+      Tags: [Soil]
+    - Tile: 51
+      Tags: [Soil]
+    - Tile: 52
+      Tags: [Soil]
+    - Tile: 53
+      Tags: [Soil]
+    - Tile: 54
+      Tags: [Soil]
+    - Tile: 55
+      Tags: [Soil]
+    - Tile: 56
+      Tags: [Soil]
+    - Tile: 57
+      Tags: [Soil]

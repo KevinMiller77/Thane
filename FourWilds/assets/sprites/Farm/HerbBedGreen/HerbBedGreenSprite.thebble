@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: ea11e67e-3499-4e4c-b266-68c6da9a9f94
+CodeName: HerbBedGreenSprite
+TypeVersion: 1
+Data:
+  Texture: c3dd2070-eb4c-4f2a-be05-089f54c4651d
+  Region: [0, 0, 80, 80]
+  Pivot: [40.5, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[0.5, 6], [80.5, 6], [80.5, 50], [0.5, 50]]

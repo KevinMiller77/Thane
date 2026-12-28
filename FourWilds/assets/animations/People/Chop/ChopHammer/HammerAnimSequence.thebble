@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: a33f0376-0d4c-4f7e-9b0d-85140edb98eb
+CodeName: ChopHammerAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 5c586bfd-23b1-4333-a6c3-62b2ff0235a7
+  FramesPerSecond: 10
+  Loop: true

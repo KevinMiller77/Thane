@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 97d21361-431c-445f-a309-a33374bdd364
+CodeName: SwordSnapSnapAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: ce5df8fb-095d-4528-b285-e352b6528a72
+  FramesPerSecond: 16
+  Loop: false

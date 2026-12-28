@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 713cd864-2dda-44b5-bda6-53de8eec027e
+CodeName: MortStillSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: c4b454bf-c274-431f-8a22-ae3bbda1ee31
+  Region: [144, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

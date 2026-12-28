@@ -1,0 +1,27 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: d41ac924-6342-4429-ac59-2d23b68ab4b4
+CodeName: ChickenStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: c4ae0b86-9d95-4024-8591-855762262a7c
+  EntryState: Idle
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Idle
+      Sequence: Idle
+      PlayRate: 1
+    - Name: Pecking
+      Sequence: Pecking
+      PlayRate: 1
+  Transitions:
+    - From: Idle
+      To: Pecking
+      Conditions:
+        - {Type: Trigger, Param: Pecking}
+    - From: Pecking
+      To: Idle
+      Conditions:
+        - {Type: SequenceEnded}

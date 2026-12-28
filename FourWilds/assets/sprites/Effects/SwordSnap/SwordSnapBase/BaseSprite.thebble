@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 5115827c-f907-4247-8d09-b2742add1225
+CodeName: SwordSnapBaseSprite
+TypeVersion: 1
+Data:
+  Texture: d808a120-67da-4959-ab5d-23fed454b7ae
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 8]
+  PixelsPerUnit: 32

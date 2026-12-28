@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: bf3aef7b-f765-4c61-b3ac-f6d49bf9c351
+CodeName: BettaStillNorthWestSprite
+TypeVersion: 1
+Data:
+  Texture: e1a98c17-62df-4209-828e-ccc087e1ccdc
+  Region: [48, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

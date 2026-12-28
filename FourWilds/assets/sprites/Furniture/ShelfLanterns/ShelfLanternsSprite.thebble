@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 0fcc804c-5e99-4d8b-a9e9-1ba26b3b5a52
+CodeName: ShelfLanternsSprite
+TypeVersion: 1
+Data:
+  Texture: 9a01ce6e-fe8e-4067-987f-5aed45bcfe01
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 11]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-4, 11], [67, 11], [67, 21], [-4, 21]]

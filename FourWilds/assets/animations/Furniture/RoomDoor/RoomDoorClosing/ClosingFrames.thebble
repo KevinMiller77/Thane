@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: 3b1f942f-2425-464a-acaa-2e74d7443fed
+CodeName: RoomDoorClosingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 93018838-3998-42bd-99bd-ef6dc80ad300
+    - Sprite: c3e5b1c5-2317-453b-b9a9-b850eceab34b
+    - Sprite: 8160b098-85f1-48b2-b3ca-2a11acc3cf29
+    - Sprite: 455a4ef6-86fb-4a28-9cc0-03116899240d
+    - Sprite: aaef3e61-abbe-437f-82f5-aa0db1e2d033
+    - Sprite: 5ff1f298-275e-4b30-8bfe-98776a2e134c
+    - Sprite: db502c56-ce6c-4d1b-8028-86a29e1b44fc

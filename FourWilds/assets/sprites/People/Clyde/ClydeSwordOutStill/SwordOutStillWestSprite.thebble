@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 8e8d9000-679d-4398-85bd-2cb228108400
+CodeName: ClydeSwordOutStillWestSprite
+TypeVersion: 1
+Data:
+  Texture: 3f50ca79-36ac-45da-9b26-492ce94fc335
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 8]
+  PixelsPerUnit: 32

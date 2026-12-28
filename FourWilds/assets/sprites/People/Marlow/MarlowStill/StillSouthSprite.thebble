@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: c9f7ee2f-d58b-4667-8b19-2e006e5b7c6e
+CodeName: MarlowStillSouthSprite
+TypeVersion: 1
+Data:
+  Texture: 7b36c649-4e89-4074-bca3-f2c18a7131be
+  Region: [192, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

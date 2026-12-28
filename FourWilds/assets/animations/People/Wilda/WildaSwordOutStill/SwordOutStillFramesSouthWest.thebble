@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: e3da5072-c432-4e70-8213-55eaba172f06
+CodeName: WildaSwordOutStillFramesSouthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: c7216184-1e2d-4d5e-8e3a-350f36bf176b

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: c5d1379b-6a9a-4e07-ad60-fbc5b24d31bf
+CodeName: NanHildaStillNorthSprite
+TypeVersion: 1
+Data:
+  Texture: b0a92d64-f410-4211-b63e-5e036106dfa0
+  Region: [96, 0, 48, 48]
+  Pivot: [24, 1]
+  PixelsPerUnit: 32

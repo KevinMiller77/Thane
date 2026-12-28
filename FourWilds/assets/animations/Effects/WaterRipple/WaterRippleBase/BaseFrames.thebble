@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 13274972-6647-4278-a03c-dc0205135d62
+CodeName: WaterRippleBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: ceedbe53-ff29-45bb-aef1-7a6571947e88

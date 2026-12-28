@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: a5b7a0f4-992b-4f75-843e-7115ee21f8f0
+CodeName: BiteFlashBiteFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 15905bcc-0ab5-4160-9596-4c72e122a3b4
+    - Sprite: 61f01eb2-3f57-48ed-8731-198589efa14b
+    - Sprite: 514851f6-b8c9-4ceb-9e65-76810f335b8f
+    - Sprite: 8e807dbb-741a-4290-8824-b81b4ab8d87b
+    - Sprite: bfe012c2-b273-4a7a-8cbf-b1ee1adb4e7c
+    - Sprite: 9b4b5d99-633a-4c55-b153-c36bc415c6f3
+    - Sprite: 621e0dcd-abc5-42ac-9beb-9a95bd36d2e2
+    - Sprite: 9eff49b5-794e-4892-9567-f88d9d0e1f67
+    - Sprite: ef69d5ed-4ee5-43bf-85b5-02b50600534d

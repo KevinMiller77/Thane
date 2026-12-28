@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: c3f5a981-b934-4f94-be89-79759cbee9ab
+CodeName: HorseStallGreyBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 2c50dbfa-e337-4656-af58-b78d9f6294c7

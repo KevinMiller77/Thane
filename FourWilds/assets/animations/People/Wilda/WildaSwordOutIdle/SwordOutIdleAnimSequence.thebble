@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: f67db7f0-75bb-4f04-af7e-6d1524eaf1c6
+CodeName: WildaSwordOutIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 0344a542-8b9b-4b9d-a983-72d20c597470
+      FlipX: true
+    - Angle: 45
+      Flipbook: ace2f517-301b-4ec2-b92e-36d7d2154129
+      FlipX: true
+    - Angle: 90
+      Flipbook: b1ffaf9d-52cf-42e1-9cf1-a07443216683
+    - Angle: 135
+      Flipbook: ace2f517-301b-4ec2-b92e-36d7d2154129
+    - Angle: 180
+      Flipbook: 0344a542-8b9b-4b9d-a983-72d20c597470
+    - Angle: 225
+      Flipbook: 262092ad-004d-42aa-ba55-b232fe0b1c01
+    - Angle: 270
+      Flipbook: c62780a9-e937-4d81-9c4f-2379df76c99a
+    - Angle: 315
+      Flipbook: 262092ad-004d-42aa-ba55-b232fe0b1c01
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

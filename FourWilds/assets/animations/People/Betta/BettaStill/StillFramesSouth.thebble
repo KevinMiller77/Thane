@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: abea51f9-52d8-454a-a7fd-d547e5b515aa
+CodeName: BettaStillFramesSouth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 75a521e1-a3fd-47bf-b5a2-870c9db3a911

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: cc222bf0-421a-4b75-84ac-4d3d2953ddce
+CodeName: GatePostSprite
+TypeVersion: 1
+Data:
+  Texture: dbcb7e35-6669-469e-b9a6-406f171b9ce1
+  Region: [0, 0, 80, 80]
+  Pivot: [42, 0]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[26, 0], [56, 0], [68, 5], [68, 19], [56, 24], [26, 24], [14, 19], [14, 5]]

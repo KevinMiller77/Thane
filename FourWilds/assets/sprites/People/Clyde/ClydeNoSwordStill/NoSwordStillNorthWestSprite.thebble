@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 2403217b-57b7-452b-b422-dfb67143945f
+CodeName: ClydeNoSwordStillNorthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 0d640620-aeaf-4caf-bdfc-925b539b39fa
+  Region: [48, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

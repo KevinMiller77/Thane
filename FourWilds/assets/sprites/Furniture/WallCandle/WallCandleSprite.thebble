@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e5c52baf-8ba9-4487-ad8d-1d8c9e820877
+CodeName: WallCandleSprite
+TypeVersion: 1
+Data:
+  Texture: 77bd8fca-b420-48b1-b09b-858864ce214c
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 5]
+  PixelsPerUnit: 32

@@ -1,0 +1,19 @@
+Thebble: 1
+Type: Sprite
+Id: e17f83b6-49de-4de1-9d79-0e967e04a2d5
+CodeName: TableRoundSprite
+TypeVersion: 1
+Data:
+  Texture: 0320ddb1-3ba3-44d7-a1d2-a1bfe5509efd
+  Region: [0, 0, 52, 52]
+  Pivot: [27, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[16, 8], [38, 8], [50, 16], [50, 24], [38, 32], [16, 32], [4, 24], [4, 16]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[1, 6], [52, 6], [52, 14], [1, 14]]

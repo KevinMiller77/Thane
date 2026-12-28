@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 519b8034-eb02-4a4b-9466-47c39bca8b5b
+CodeName: AnvilSparksAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: be628457-1e08-4b38-b06b-01cbeee00cd0
+    Spray: 02195d24-1cab-4fea-b3cc-09a701e2480c

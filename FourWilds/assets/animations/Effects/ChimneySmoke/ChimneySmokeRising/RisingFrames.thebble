@@ -1,0 +1,16 @@
+Thebble: 1
+Type: Flipbook
+Id: d097573f-9f84-4407-82a1-06bf893b14ce
+CodeName: ChimneySmokeRisingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 5197e4ce-66f7-41b5-872a-95b9ca8cad9c
+    - Sprite: e5c2e1fa-5462-46ff-8c87-84ce2bd48fde
+    - Sprite: e56d6445-66c3-4d07-be7d-fa7cd30a7099
+    - Sprite: f59de8eb-e57a-4f23-b012-c862f74ef9b0
+    - Sprite: 67905ffc-d582-4b1c-bc09-336721c37cd2
+    - Sprite: 71bac9a2-ee36-4cf5-a502-1e847bd443ee
+    - Sprite: dbf897d5-c776-4fda-85f8-787ac1ab6d32
+    - Sprite: ee7f36f3-5bd6-4a4d-bcb3-eee9fb0ac351

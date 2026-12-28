@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 63f6e328-286a-4b3f-bf14-dac23853843d
+CodeName: PortraitFrameSprite
+TypeVersion: 1
+Data:
+  Texture: de993c48-1374-4dd1-a3a0-40970e379fff
+  Region: [0, 0, 47, 45]
+  Pivot: [23.5, 22.5]
+  PixelsPerUnit: 32

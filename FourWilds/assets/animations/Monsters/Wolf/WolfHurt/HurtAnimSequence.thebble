@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 504049f5-af03-4d3c-a477-087303d4f2a7
+CodeName: WolfHurtAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 81442310-eed6-46b6-809a-16ab59fc0b8c
+      FlipX: true
+    - Angle: 45
+      Flipbook: 5d8e2fbf-f583-40d6-afa2-b07da63bf3f4
+      FlipX: true
+    - Angle: 90
+      Flipbook: c8e3a81e-a572-4e31-bb52-ae7ad60b868d
+    - Angle: 135
+      Flipbook: 5d8e2fbf-f583-40d6-afa2-b07da63bf3f4
+    - Angle: 180
+      Flipbook: 81442310-eed6-46b6-809a-16ab59fc0b8c
+    - Angle: 225
+      Flipbook: 3b1a92f8-0719-4cac-86e1-662741a0b2bb
+    - Angle: 270
+      Flipbook: db6134cd-adb5-4da4-98b9-d0f489a83cf5
+    - Angle: 315
+      Flipbook: 3b1a92f8-0719-4cac-86e1-662741a0b2bb
+      FlipX: true
+  FramesPerSecond: 16
+  Loop: false

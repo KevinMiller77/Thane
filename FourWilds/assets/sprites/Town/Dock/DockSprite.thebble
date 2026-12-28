@@ -1,0 +1,35 @@
+Thebble: 1
+Type: Sprite
+Id: 394ef8fe-fbbb-4041-86ba-2f37403a761f
+CodeName: DockSprite
+TypeVersion: 1
+Data:
+  Texture: f383bfe2-65e1-4d18-96cb-a6e82d946418
+  Region: [0, 0, 128, 128]
+  Pivot: [64, 11]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[20, 11], [30, 11], [30, 19], [20, 19]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[20, 48], [30, 48], [30, 56], [20, 56]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[20, 86], [30, 86], [30, 94], [20, 94]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[98, 11], [108, 11], [108, 19], [98, 19]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[98, 48], [108, 48], [108, 56], [98, 56]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[98, 86], [108, 86], [108, 94], [98, 94]]

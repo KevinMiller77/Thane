@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: e02d7f78-b016-48a6-a63c-564d97cc5cb0
+CodeName: ClydeNoSwordStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 3adac677-5a39-45c6-9dfe-dde55d217167
+      FlipX: true
+    - Angle: 45
+      Flipbook: 5e9e4178-ae16-4c67-b99e-31623319b5f9
+      FlipX: true
+    - Angle: 90
+      Flipbook: e3c2f15f-cda4-4eb8-8530-c0ccdef01a47
+    - Angle: 135
+      Flipbook: 5e9e4178-ae16-4c67-b99e-31623319b5f9
+    - Angle: 180
+      Flipbook: 3adac677-5a39-45c6-9dfe-dde55d217167
+    - Angle: 225
+      Flipbook: 41f02e56-baea-4ab8-a0b1-84fe8ce8fa5e
+    - Angle: 270
+      Flipbook: bd0519e1-ae4c-41c0-a9d4-1f7657412664
+    - Angle: 315
+      Flipbook: 41f02e56-baea-4ab8-a0b1-84fe8ce8fa5e
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

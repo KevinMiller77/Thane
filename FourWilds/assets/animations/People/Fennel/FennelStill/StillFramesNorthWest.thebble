@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 547aebd2-9cd9-4b2f-8e1c-005bfa627ce1
+CodeName: FennelStillFramesNorthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 366efaea-48e6-427b-bfba-fc2c0caa710e

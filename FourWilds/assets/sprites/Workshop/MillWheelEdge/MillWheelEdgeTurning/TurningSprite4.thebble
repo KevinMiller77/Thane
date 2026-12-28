@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 1ad07a01-6a35-4267-8548-a25ec3055b9b
+CodeName: MillWheelEdgeTurningSprite4
+TypeVersion: 1
+Data:
+  Texture: fc754eb8-914c-46bb-9f01-328868706dff
+  Region: [448, 0, 112, 112]
+  Pivot: [56, 5]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[33, 5], [78, 5], [78, 45], [33, 45]]

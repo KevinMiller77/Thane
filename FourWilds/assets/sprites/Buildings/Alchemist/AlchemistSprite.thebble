@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: 5bf47bc3-dae6-499f-9497-c4ff397d2776
+CodeName: AlchemistSprite
+TypeVersion: 1
+Data:
+  Texture: 56af4561-334b-4b55-a27d-5a03f8e9c22a
+  Region: [0, 0, 224, 224]
+  Pivot: [112, 5]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[54, 21], [170, 21], [170, 53], [54, 53]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[54, 5], [100, 5], [100, 21], [54, 21]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[128, 5], [170, 5], [170, 21], [128, 21]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[51, 22], [172, 22], [172, 30], [51, 30]]

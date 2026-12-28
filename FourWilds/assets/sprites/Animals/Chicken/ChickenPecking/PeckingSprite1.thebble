@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 5891400f-daa8-47d4-8e83-d49d47568cff
+CodeName: ChickenPeckingSprite1
+TypeVersion: 1
+Data:
+  Texture: adc9a5d3-e717-4599-8124-1f1f709484c1
+  Region: [234, 0, 26, 26]
+  Pivot: [12.5, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-0.5, 1], [25.5, 1], [28.5, 2], [28.5, 6], [25.5, 7], [-0.5, 7], [-3.5, 6], [-3.5, 2]]

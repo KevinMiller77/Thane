@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 64fb957d-107d-4e04-a997-ce6ef94d6774
+CodeName: BrazierBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 2b1c304c-b119-41f4-820b-fc895429bb2d

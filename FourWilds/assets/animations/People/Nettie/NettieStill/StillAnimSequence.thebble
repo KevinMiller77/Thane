@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 2c8e96ed-5209-4278-bad9-eab61e229fe7
+CodeName: NettieStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: f61fde21-4e64-4350-b2a5-6031ed747721
+      FlipX: true
+    - Angle: 45
+      Flipbook: 2b0a4a68-7e39-48ca-8716-b7195b48a178
+      FlipX: true
+    - Angle: 90
+      Flipbook: 2f589008-9307-4707-b8bf-f7e0c40fa5fb
+    - Angle: 135
+      Flipbook: 2b0a4a68-7e39-48ca-8716-b7195b48a178
+    - Angle: 180
+      Flipbook: f61fde21-4e64-4350-b2a5-6031ed747721
+    - Angle: 225
+      Flipbook: ba7e16da-96cd-41ac-ab3e-70e589bd9309
+    - Angle: 270
+      Flipbook: 88709a9b-2443-4372-bfab-60bc146990de
+    - Angle: 315
+      Flipbook: ba7e16da-96cd-41ac-ab3e-70e589bd9309
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 4314341b-0327-445c-880a-626e187ebd14
+CodeName: IsoldeStillSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 3d7e14d3-561d-4cdf-87ae-1f8cfddb7577
+  Region: [144, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

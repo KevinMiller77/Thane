@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: cf248047-aafa-41a3-9c9e-e00c5e303f90
+CodeName: CobwebSprite
+TypeVersion: 1
+Data:
+  Texture: 50b18ef4-c574-48b7-87f3-10d1aeab0e4c
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

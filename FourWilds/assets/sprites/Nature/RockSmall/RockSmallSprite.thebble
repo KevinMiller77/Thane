@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 38b56968-94d1-49c9-872c-48b16f4c8ef7
+CodeName: RockSmallSprite
+TypeVersion: 1
+Data:
+  Texture: b81f7a86-2e84-4d30-beff-984fd3bfb6c3
+  Region: [0, 0, 26, 26]
+  Pivot: [13.5, 6]
+  PixelsPerUnit: 32

@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 401d0161-3de5-4902-9e48-3cd7b7fb6df0
+CodeName: ChickenIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 945e1519-d069-4e6a-bd91-d91ac070d818
+  FramesPerSecond: 6
+  Loop: true

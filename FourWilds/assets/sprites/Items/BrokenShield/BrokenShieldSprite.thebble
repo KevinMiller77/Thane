@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 22e6ad87-b3d6-4d82-bc60-45a9c53e89fa
+CodeName: BrokenShieldSprite
+TypeVersion: 1
+Data:
+  Texture: 26202d04-ea14-4d74-a301-08c146923d90
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

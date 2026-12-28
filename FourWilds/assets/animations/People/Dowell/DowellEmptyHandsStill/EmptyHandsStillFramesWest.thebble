@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 2fa7976b-72f3-449c-b070-dbd6eb8abe96
+CodeName: DowellEmptyHandsStillFramesWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 34c9d2fe-82bd-405a-acbe-65f9cab36b22

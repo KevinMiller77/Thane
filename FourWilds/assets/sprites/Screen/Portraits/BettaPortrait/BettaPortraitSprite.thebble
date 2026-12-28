@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: aec8badb-4340-4a91-ac3e-843897d92fd3
+CodeName: BettaPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 1770f1ab-8dac-435e-8058-324d4c3d93a9
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

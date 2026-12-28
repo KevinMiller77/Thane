@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: f79126ad-2e79-4433-9c63-b38bd1c693d0
+CodeName: CowAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 71cfbf4b-ec3d-4048-bd57-b5715dd1f485
+    Chewing: 67d18d5d-4acf-4eee-990e-f6d7a8a57e83

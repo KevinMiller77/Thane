@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 525d2416-5b08-4474-a694-96c2ba87e6c4
+CodeName: MushroomRedSprite
+TypeVersion: 1
+Data:
+  Texture: c27bae7b-b039-4e90-80fc-ef43772c263e
+  Region: [0, 0, 26, 26]
+  Pivot: [12.5, 3]
+  PixelsPerUnit: 32

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 302ec873-d420-49bd-ad7f-a677ef606d0e
+CodeName: PigBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 8424e02f-b019-4b00-9284-b420e7bdf0b4

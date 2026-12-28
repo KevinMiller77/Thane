@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: aade1114-c8a5-44b9-91ac-c8054c996022
+CodeName: WoodFenceWestSprite
+TypeVersion: 1
+Data:
+  Texture: 6b3eee93-c01f-444b-9414-a7e085b9fe47
+  Region: [114, 0, 38, 87]
+  Pivot: [19, 15]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[3, 19], [29, 19], [29, 28], [3, 28]]

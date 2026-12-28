@@ -1,0 +1,16 @@
+Thebble: 1
+Type: Flipbook
+Id: 87d48d54-b579-4b50-9fc2-b8feef2e50c7
+CodeName: FlagPoleWavingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 94832e31-138a-4162-abd4-f340ef0c915d
+    - Sprite: aaf44ea8-09a8-4dd7-880f-df762839f173
+    - Sprite: d359a921-735b-42d0-bd28-1d48d807b5b4
+    - Sprite: 16121575-f4d7-4929-b795-867065b43497
+    - Sprite: 51682a5b-cb09-4456-bfcd-e2a70fbfef09
+    - Sprite: 412a2b06-ff11-4d05-ad24-da122210c4e4
+    - Sprite: 4b394ac4-7c51-4916-bef9-dbb8040552dc
+    - Sprite: 4c806a23-dbb7-4103-877a-908607c8da8f

@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 064a86f7-e43a-4b70-8948-72b3a4290249
+CodeName: ChestOpenGoldAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 40479819-0cc9-4c32-a86d-93e5e90d5f47
+  FramesPerSecond: 1
+  Loop: false

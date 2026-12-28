@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 122e3f6d-1234-455d-b5bf-76f6aad50459
+CodeName: BrokenHiltSprite
+TypeVersion: 1
+Data:
+  Texture: 994ab3d2-54e2-454e-ac9c-86357fc0b099
+  Region: [0, 0, 32, 32]
+  Pivot: [16.5, 3]
+  PixelsPerUnit: 32

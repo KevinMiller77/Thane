@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 7dcd7d62-0757-4b14-9988-c542e21143ca
+CodeName: CloakHooksSprite
+TypeVersion: 1
+Data:
+  Texture: f6d64450-e1df-4dce-83e1-c82d19486545
+  Region: [0, 0, 42, 42]
+  Pivot: [20.5, 3]
+  PixelsPerUnit: 32

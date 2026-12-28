@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: ed75e648-c0ad-4bdb-804b-1823da388edf
+CodeName: SmallCoinAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 4efc7111-c1c6-4ee3-a08e-fa1d48a1b998
+    Spinning: ea0a4db6-44e7-4a31-9024-f7da5b356f2e

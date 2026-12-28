@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 017aeb9b-6cf6-4238-be40-858a21a21ac6
+CodeName: HitSparkStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 425cc7db-8cc8-4010-99c1-2cafcc58e2fc
+  EntryState: Flash
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Flash
+      Sequence: Flash
+      PlayRate: 1

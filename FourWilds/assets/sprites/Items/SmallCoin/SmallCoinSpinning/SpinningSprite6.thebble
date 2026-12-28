@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 8fc7339c-692c-4029-ab26-6a8dd656f051
+CodeName: SmallCoinSpinningSprite6
+TypeVersion: 1
+Data:
+  Texture: 959be360-db62-4e22-aea4-e66ab3ca602d
+  Region: [120, 0, 20, 20]
+  Pivot: [10, 6]
+  PixelsPerUnit: 32

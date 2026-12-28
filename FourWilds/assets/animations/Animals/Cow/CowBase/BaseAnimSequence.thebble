@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 71cfbf4b-ec3d-4048-bd57-b5715dd1f485
+CodeName: CowBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: b21f33fb-a31a-4969-b09b-18103c54b51e
+  FramesPerSecond: 1
+  Loop: false

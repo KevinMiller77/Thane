@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 73fa99a5-47b2-4699-b535-625c02cd3efe
+CodeName: BrazierStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 7cc6f64b-16f9-4f25-ab72-450b8a8caeb9
+  EntryState: Burning
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Burning
+      Sequence: Burning
+      PlayRate: 1

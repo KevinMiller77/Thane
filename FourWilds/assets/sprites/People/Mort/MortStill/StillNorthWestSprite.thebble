@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 527b9869-2f16-4726-bea9-729079bfa104
+CodeName: MortStillNorthWestSprite
+TypeVersion: 1
+Data:
+  Texture: c4b454bf-c274-431f-8a22-ae3bbda1ee31
+  Region: [48, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

@@ -1,0 +1,23 @@
+Thebble: 1
+Type: Sprite
+Id: bea8861c-e23c-432a-9d7d-d0cb1594d58b
+CodeName: StairsUpSprite
+TypeVersion: 1
+Data:
+  Texture: 5290ed62-aecb-42f1-b8e5-18c99f4ce03b
+  Region: [0, 0, 80, 80]
+  Pivot: [42, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[9, 1], [16, 1], [16, 51], [9, 51]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[68, 1], [75, 1], [75, 51], [68, 51]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[16, 21], [68, 21], [68, 51], [16, 51]]

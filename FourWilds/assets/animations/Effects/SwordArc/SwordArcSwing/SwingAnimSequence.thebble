@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: bad5dafd-bd5b-4bc8-8234-ca2a1afc9ca3
+CodeName: SwordArcSwingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 0c3a452e-a32a-4343-a854-d37d23b6da21
+  FramesPerSecond: 20
+  Loop: false

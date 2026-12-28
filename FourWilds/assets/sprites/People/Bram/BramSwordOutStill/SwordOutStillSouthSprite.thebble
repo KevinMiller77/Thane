@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: c008bf21-ae14-4752-a6e7-6b47c594e7e1
+CodeName: BramSwordOutStillSouthSprite
+TypeVersion: 1
+Data:
+  Texture: d3741512-440c-4189-a59b-2f96b96ecd03
+  Region: [256, 0, 64, 64]
+  Pivot: [32, 8]
+  PixelsPerUnit: 32

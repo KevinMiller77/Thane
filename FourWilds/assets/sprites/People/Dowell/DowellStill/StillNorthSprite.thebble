@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: feded326-2d62-4a17-80cb-318a09f09feb
+CodeName: DowellStillNorthSprite
+TypeVersion: 1
+Data:
+  Texture: 72f2eea1-766e-4fe0-a744-16ceabd78fae
+  Region: [96, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

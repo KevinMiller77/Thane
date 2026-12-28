@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 2f589008-9307-4707-b8bf-f7e0c40fa5fb
+CodeName: NettieStillFramesNorth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 748c4059-6945-45cb-a668-d947de579361

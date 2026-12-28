@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: f900ee35-fdb8-4536-aa76-cecc94f28735
+CodeName: HitSparkFlashSprite3
+TypeVersion: 1
+Data:
+  Texture: 12845237-8f8c-4baa-9e80-97e59c2517ce
+  Region: [192, 0, 64, 64]
+  Pivot: [32, 3]
+  PixelsPerUnit: 32

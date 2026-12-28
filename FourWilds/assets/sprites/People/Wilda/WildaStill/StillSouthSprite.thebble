@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: a21ed59e-ec6f-490d-8af6-64d9c69f33f5
+CodeName: WildaStillSouthSprite
+TypeVersion: 1
+Data:
+  Texture: d7ad12df-f2c6-4a64-a93a-446f09624205
+  Region: [192, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

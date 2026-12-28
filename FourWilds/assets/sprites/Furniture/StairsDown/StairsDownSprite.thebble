@@ -1,0 +1,23 @@
+Thebble: 1
+Type: Sprite
+Id: 931e1c28-b1fe-495b-b1ac-3e28fbc7960b
+CodeName: StairsDownSprite
+TypeVersion: 1
+Data:
+  Texture: fc52dfe0-f300-4ed7-b9f4-9b2687348189
+  Region: [0, 0, 80, 80]
+  Pivot: [41, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[3, 6], [13, 6], [13, 50], [3, 50]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[69, 6], [79, 6], [79, 50], [69, 50]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[13, 28], [69, 28], [69, 50], [13, 50]]

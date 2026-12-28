@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b4264437-0164-4d25-96f5-fcce54e088b3
+CodeName: FernSprite
+TypeVersion: 1
+Data:
+  Texture: 4be5f66d-8061-4abf-b2c8-c822013d091d
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 2]
+  PixelsPerUnit: 32

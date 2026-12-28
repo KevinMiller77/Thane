@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: be628457-1e08-4b38-b06b-01cbeee00cd0
+CodeName: AnvilSparksBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 58cf27bb-739a-4a85-a864-9c72f397d6cc
+  FramesPerSecond: 1
+  Loop: false

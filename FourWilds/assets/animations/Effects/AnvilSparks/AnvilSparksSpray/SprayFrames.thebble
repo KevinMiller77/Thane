@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: acb6f42f-48ed-4177-9873-77867f0815e1
+CodeName: AnvilSparksSprayFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: a54981a1-f9df-4e84-a660-9316f980f268
+    - Sprite: 321cc188-7245-492b-85d4-3083b84436f5
+    - Sprite: 52025bdc-15da-4211-b918-1f63952779a0
+    - Sprite: 6593eb4e-f5e9-43cc-b2d5-0108feb30c5e
+    - Sprite: f25a50e4-0b42-4078-b27d-24f7fa111802
+    - Sprite: 7a3b9735-4c2a-4af2-a575-accf80a066ae
+    - Sprite: b9b8f420-9ce1-4d8d-9b79-be8ddb79a9f3
+    - Sprite: 7f82e6c1-489c-41da-bc94-b19105ab2462
+    - Sprite: 1de22910-702b-4542-b79f-8dbd9ba76dac

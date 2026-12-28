@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 8f795fe1-963f-4a9d-8c2f-ae8caef9cd23
+CodeName: SparkleAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 23770614-15ab-460f-b53c-789f2e9f028d
+    Twinkle: 13252b3a-7ba3-490a-a065-8b8226d8bc9b

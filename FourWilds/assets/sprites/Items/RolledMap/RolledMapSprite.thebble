@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 7972e6b2-eb53-4c25-b828-78ade8b24eea
+CodeName: RolledMapSprite
+TypeVersion: 1
+Data:
+  Texture: 7b393eb5-314c-4c8d-80bd-8d395bc309cb
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 2]
+  PixelsPerUnit: 32

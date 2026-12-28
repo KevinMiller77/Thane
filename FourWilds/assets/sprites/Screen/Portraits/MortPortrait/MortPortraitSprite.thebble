@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 59accb90-678b-4dd9-8814-5d79f2e19e39
+CodeName: MortPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 69d91cff-0a5f-4dda-bd2b-5bacd974fedd
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

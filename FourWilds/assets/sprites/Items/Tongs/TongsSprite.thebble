@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: f8c41de0-8ca9-4a66-9bad-906c9e9ed850
+CodeName: TongsSprite
+TypeVersion: 1
+Data:
+  Texture: 2ec7d469-a7f5-45f5-b2f3-1b574e7c353f
+  Region: [0, 0, 20, 20]
+  Pivot: [9.5, 1]
+  PixelsPerUnit: 32

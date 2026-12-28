@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: c97c21c2-1974-41bf-87bb-d491598017b7
+CodeName: ArcheryTargetSprite
+TypeVersion: 1
+Data:
+  Texture: 12d94164-03f1-4c44-aa8f-b427201f1218
+  Region: [0, 0, 64, 64]
+  Pivot: [35.5, 7]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[9.5, 7], [60.5, 7], [60.5, 17], [9.5, 17]]

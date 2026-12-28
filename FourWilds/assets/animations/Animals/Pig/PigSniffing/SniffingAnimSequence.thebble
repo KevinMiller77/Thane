@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: bae712ff-3905-48e5-a6b0-92bb37fd128d
+CodeName: PigSniffingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: d3e3bcc5-edde-46ca-aa42-4afb7c17c7ac
+  FramesPerSecond: 8
+  Loop: false

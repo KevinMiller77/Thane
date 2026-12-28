@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: d8cb8377-2214-4d69-b89f-4ec1b5bff118
+CodeName: RoomDoorOpenFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: e060b207-dc58-4dfa-ab69-350958e7912f

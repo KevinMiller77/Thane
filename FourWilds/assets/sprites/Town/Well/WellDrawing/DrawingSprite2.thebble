@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: a8b866db-54c0-48e6-858d-d6974cc4762e
+CodeName: WellDrawingSprite2
+TypeVersion: 1
+Data:
+  Texture: bc281e55-666b-4baa-b103-4b67d4ea5961
+  Region: [160, 0, 80, 80]
+  Pivot: [43.5, 0]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[23.5, 0], [59.5, 0], [73.5, 5], [73.5, 23], [59.5, 28], [23.5, 28], [9.5, 23], [9.5, 5]]

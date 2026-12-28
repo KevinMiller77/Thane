@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: 49bc4c28-52f8-494d-b591-c5fc183c5051
+CodeName: CryptSprite
+TypeVersion: 1
+Data:
+  Texture: 03dd50f5-331a-4e0a-9485-9448d8301ca9
+  Region: [0, 0, 172, 172]
+  Pivot: [86, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[6, 19], [166, 19], [166, 59], [6, 59]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[6, 3], [69, 3], [69, 19], [6, 19]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[103, 3], [166, 3], [166, 19], [103, 19]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2, 20], [169, 20], [169, 28], [2, 28]]

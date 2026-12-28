@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: e7745f33-ee0e-440a-8f7e-20ab1ee0bbf6
+CodeName: FlowerBoxSprite
+TypeVersion: 1
+Data:
+  Texture: b13b87ad-d67a-47e0-bedb-e1308de10382
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 10]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-4, 10], [55, 10], [55, 22], [-4, 22]]

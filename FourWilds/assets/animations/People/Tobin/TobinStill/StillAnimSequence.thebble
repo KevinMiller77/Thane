@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 088be939-0df7-447e-bdd1-dea4ac5641f3
+CodeName: TobinStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 2ee4b141-8484-4135-8811-2da9c21c5d9a
+      FlipX: true
+    - Angle: 45
+      Flipbook: 45cea189-759f-4cd2-8730-25e177ebbfb4
+      FlipX: true
+    - Angle: 90
+      Flipbook: 6ebdada6-2b40-4abb-bad8-779a292c7bbc
+    - Angle: 135
+      Flipbook: 45cea189-759f-4cd2-8730-25e177ebbfb4
+    - Angle: 180
+      Flipbook: 2ee4b141-8484-4135-8811-2da9c21c5d9a
+    - Angle: 225
+      Flipbook: 3d077447-add8-47b2-83c1-8e750b29062d
+    - Angle: 270
+      Flipbook: 54a2592b-e3f9-4df5-9861-4a63578f2024
+    - Angle: 315
+      Flipbook: 3d077447-add8-47b2-83c1-8e750b29062d
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

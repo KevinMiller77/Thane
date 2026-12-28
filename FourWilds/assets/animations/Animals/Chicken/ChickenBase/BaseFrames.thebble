@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: a2c80f2b-29fb-426c-9053-238654d493d9
+CodeName: ChickenBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 257bf81f-242c-4fd3-8821-2a65605ced71

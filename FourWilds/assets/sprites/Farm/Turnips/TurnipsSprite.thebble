@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: f3e80386-090d-4a81-a4eb-0d2a4b231595
+CodeName: TurnipsSprite
+TypeVersion: 1
+Data:
+  Texture: d6729e7d-8c04-460f-9462-c09ffe6e5ee6
+  Region: [0, 0, 26, 26]
+  Pivot: [12.5, 1]
+  PixelsPerUnit: 32

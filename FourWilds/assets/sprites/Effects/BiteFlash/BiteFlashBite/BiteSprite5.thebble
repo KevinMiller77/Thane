@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: bfe012c2-b273-4a7a-8cbf-b1ee1adb4e7c
+CodeName: BiteFlashBiteSprite5
+TypeVersion: 1
+Data:
+  Texture: 229b7518-528d-42f9-81b0-58aaa96f102c
+  Region: [320, 0, 64, 64]
+  Pivot: [32.5, 13]
+  PixelsPerUnit: 32

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 167e9ef8-af78-4ba0-a091-1c48f44e0714
+CodeName: SteppingStoneSprite
+TypeVersion: 1
+Data:
+  Texture: 59683bd2-29ba-4cb8-9df7-03d952655f28
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 6]
+  PixelsPerUnit: 32

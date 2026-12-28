@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 5e241300-cfd9-4cd1-8c15-92b881f8c503
+CodeName: CrowAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: a92b58b5-23ce-4534-a5cc-831ebe1c6684
+    Hopping: 360c8b1c-f0d4-469c-b955-9875e908c3ca

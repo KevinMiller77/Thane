@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: af31cc88-258f-43f3-98ad-3b05b29c40fd
+CodeName: LostShoeSprite
+TypeVersion: 1
+Data:
+  Texture: db03657c-beed-4938-a0b6-91edecdfe3a8
+  Region: [0, 0, 20, 20]
+  Pivot: [10.5, 4]
+  PixelsPerUnit: 32

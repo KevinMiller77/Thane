@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 5254cec2-2ec8-41ff-940e-f3af3b3d5849
+CodeName: SwordArcSwingSprite3
+TypeVersion: 1
+Data:
+  Texture: e0a25e4b-2778-49f5-a618-edc0e9680fb0
+  Region: [192, 0, 64, 64]
+  Pivot: [33, 13]
+  PixelsPerUnit: 32

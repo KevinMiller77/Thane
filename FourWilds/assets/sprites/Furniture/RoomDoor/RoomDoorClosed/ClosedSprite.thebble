@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 0888f084-8bb1-430c-b5a2-21f5a41427be
+CodeName: RoomDoorClosedSprite
+TypeVersion: 1
+Data:
+  Texture: 4ddfa493-3e74-49a4-8fb8-fba786f19525
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[8, 2], [56, 2], [56, 11], [8, 11]]

@@ -1,0 +1,14 @@
+Thebble: 1
+Type: AnimSet
+Id: 77f8ec13-c320-4c31-a19f-dff5cca014ad
+CodeName: BramAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: a2455f89-b640-4181-8cee-543654e64cca
+    SwordOutStill: 18683900-da94-4c01-9b3c-75b8f963f6c6
+    Idle: 667690a6-15b3-4cfc-bddf-51ffea184b89
+    SwordOutAttack: 88ff7ca4-1557-4cfe-9c34-7ce657014c31
+    SwordOutIdle: e56ade48-7e1b-4572-8ee6-a87d50398bff
+    SwordOutWalk: ca610353-c446-4f81-854a-4b78389576c7
+    Walk: 83ac5ec5-f4e8-49d8-bbec-f2db862fa16d

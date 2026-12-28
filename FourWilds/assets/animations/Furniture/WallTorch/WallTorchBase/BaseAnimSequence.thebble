@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 60a535f0-ffc9-4c30-a959-0a4cb6606ae2
+CodeName: WallTorchBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 288c0205-fa51-4bc3-83bf-4d32b94eadeb
+  FramesPerSecond: 1
+  Loop: false

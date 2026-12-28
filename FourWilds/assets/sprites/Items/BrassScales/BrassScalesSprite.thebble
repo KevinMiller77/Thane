@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: d99d687c-1bd3-45a0-9eb2-449e09d469ce
+CodeName: BrassScalesSprite
+TypeVersion: 1
+Data:
+  Texture: 0930ce84-8766-4caf-8db3-b121b5f2cec1
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 1]
+  PixelsPerUnit: 32

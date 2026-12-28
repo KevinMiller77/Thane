@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: af809e72-f75d-4ee5-821c-e927517c83a2
+CodeName: CounterNorthSprite
+TypeVersion: 1
+Data:
+  Texture: 71da9f51-ec9e-4189-858f-368852dd72c0
+  Region: [0, 174, 38, 87]
+  Pivot: [19, 15]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[6, 13], [32, 13], [32, 54], [6, 54]]

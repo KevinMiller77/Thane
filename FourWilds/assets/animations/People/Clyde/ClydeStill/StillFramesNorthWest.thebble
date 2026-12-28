@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 68091edc-7e55-4735-aee4-b23709355563
+CodeName: ClydeStillFramesNorthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 8452a3af-ad88-46e1-bb32-e33d25cc4563

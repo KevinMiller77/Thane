@@ -1,0 +1,1424 @@
+Thebble: 1
+Type: TileSet
+Id: 815f5ace-ee61-437b-b8e6-6ddb6732f298
+CodeName: PlankWallsTileSet
+TypeVersion: 1
+Data:
+  Texture: c91a131b-ff42-4947-8a30-d9e5abaf3ea1
+  TileSize: [32, 32]
+  Margin: 0
+  Spacing: 0
+  Tiles:
+    - Tile: 0
+      Tags: [Floor]
+    - Tile: 1
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 2
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 32], [16, 32]]
+    - Tile: 3
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+    - Tile: 4
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+    - Tile: 5
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 6
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 7
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+    - Tile: 8
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 32], [0, 32]]
+    - Tile: 9
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 10
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 11
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+    - Tile: 12
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+    - Tile: 13
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 14
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 15
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+    - Tile: 16
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 18], [18, 18], [14, 14]]
+    - Tile: 17
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+    - Tile: 18
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 14], [14, 18], [0, 18]]
+    - Tile: 19
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 20
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [27, 0], [27, 16], [0, 16]]
+    - Tile: 21
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 22
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 17], [32, 32], [0, 32]]
+    - Tile: 23
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+    - Tile: 24
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[5, 0], [32, 0], [32, 16], [5, 16]]
+    - Tile: 25
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[5, 0], [32, 0], [32, 16], [5, 16]]
+    - Tile: 26
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 18], [23, 18], [15, 11], [14, 9]]
+    - Tile: 27
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+    - Tile: 28
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 9], [11, 17], [9, 18], [0, 18]]
+    - Tile: 29
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 17], [11, 16], [18, 23], [18, 32], [0, 32]]
+    - Tile: 30
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 18], [24, 18], [14, 8]]
+    - Tile: 31
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+    - Tile: 32
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 8], [8, 18], [0, 18]]
+    - Tile: 33
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 34
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [25, 0], [25, 16], [0, 16]]
+    - Tile: 35
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 36
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [25, 0], [25, 16], [0, 16]]
+    - Tile: 37
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 17], [10, 16], [18, 24], [18, 32], [0, 32]]
+    - Tile: 38
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[7, 0], [32, 0], [32, 16], [7, 16]]
+    - Tile: 39
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[7, 0], [32, 0], [32, 16], [7, 16]]
+    - Tile: 40
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[15, 0], [32, 0], [32, 17], [29, 15], [17, 3]]
+    - Tile: 41
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+    - Tile: 42
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [17, 0], [15, 3], [3, 15], [0, 17]]
+    - Tile: 43
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [12, 32], [0, 20]]
+    - Tile: 44
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [20, 0], [32, 12], [32, 32], [12, 32], [0, 20]]
+    - Tile: 45
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 20], [20, 32], [0, 32]]
+    - Tile: 46
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [20, 0], [32, 12], [32, 32], [0, 32]]
+    - Tile: 47
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+    - Tile: 48
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [12, 0], [32, 0], [32, 20], [20, 32], [0, 32]]
+    - Tile: 49
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 12], [12, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 50
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 32], [16, 32]]
+    - Tile: 51
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+    - Tile: 52
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 32], [16, 32]]
+    - Tile: 53
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 54
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+    - Tile: 55
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 56
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 57
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+    - Tile: 58
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 59
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 32], [0, 32]]
+    - Tile: 60
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 61
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 62
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 63
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+    - Tile: 64
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 65
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+    - Tile: 66
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 67
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 68
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 69
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+    - Tile: 70
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 71
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 32], [0, 32]]
+    - Tile: 72
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 73
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 74
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 75
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+    - Tile: 76
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 77
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 78
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 21], [21, 14], [32, 14], [32, 32], [14, 32]]
+    - Tile: 79
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 80
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 81
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 82
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 83
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 84
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 14], [32, 32], [0, 32]]
+    - Tile: 85
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 86
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 87
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 88
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 89
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 14], [32, 32], [0, 32]]
+    - Tile: 90
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 91
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [11, 14], [18, 21], [18, 32], [0, 32]]
+    - Tile: 92
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 93
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 94
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 95
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 96
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 97
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 98
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 99
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 100
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 14], [32, 32], [0, 32]]
+    - Tile: 101
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 102
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 22], [22, 14], [32, 14], [32, 32], [14, 32]]
+    - Tile: 103
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 104
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 105
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 106
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 107
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 108
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 14], [32, 32], [0, 32]]
+    - Tile: 109
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 110
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 111
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 112
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 113
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 14], [32, 32], [0, 32]]
+    - Tile: 114
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 115
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [10, 14], [18, 22], [18, 32], [0, 32]]
+    - Tile: 116
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 117
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 118
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 119
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 120
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 121
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 122
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 123
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 124
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 14], [32, 32], [0, 32]]
+    - Tile: 125
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 126
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 32], [15, 29], [29, 15], [32, 14], [32, 32]]
+    - Tile: 127
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[14, 0], [32, 0], [32, 32], [14, 32]]
+    - Tile: 128
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [12, 32], [0, 20]]
+    - Tile: 129
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [22, 0], [32, 10], [32, 32], [12, 32], [0, 20]]
+    - Tile: 130
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [12, 32], [0, 20]]
+    - Tile: 131
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 132
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [22, 0], [32, 10], [32, 32], [0, 32]]
+    - Tile: 133
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 134
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 135
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 20], [20, 32], [0, 32]]
+    - Tile: 136
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 137
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [22, 0], [32, 10], [32, 32], [0, 32]]
+    - Tile: 138
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 139
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [3, 15], [17, 29], [18, 32], [0, 32]]
+    - Tile: 140
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 10], [10, 0], [32, 0], [32, 20], [20, 32], [0, 32]]
+    - Tile: 141
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 10], [10, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 142
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 10], [10, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 143
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 10], [10, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 144
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [18, 32], [0, 32]]
+    - Tile: 145
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 20], [20, 32], [0, 32]]
+    - Tile: 146
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 147
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 148
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [22, 0], [32, 10], [32, 32], [0, 32]]
+    - Tile: 149
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 32], [16, 32]]
+    - Tile: 150
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 16], [32, 16], [32, 32], [16, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 151
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 152
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 153
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[16, 0], [32, 0], [32, 16], [16, 16]]
+    - Tile: 154
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 32], [0, 32]]
+    - Tile: 155
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [16, 16], [16, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 16], [0, 16]]
+    - Tile: 156
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 157
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 158
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 16], [32, 16], [32, 32], [0, 32]]
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [16, 0], [16, 16], [0, 16]]
+    - Tile: 159
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 160
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 161
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 162
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 163
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 164
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 165
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 166
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 167
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 14], [32, 32], [0, 32]]
+    - Tile: 168
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 169
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 170
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [14, 32], [0, 18]]
+    - Tile: 171
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 172
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 14], [14, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 173
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 18], [18, 32], [0, 32]]
+    - Tile: 174
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 175
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [18, 0], [32, 14], [32, 32], [0, 32]]
+    - Tile: 176
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 177
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 178
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [12, 32], [0, 20]]
+    - Tile: 179
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 180
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 10], [10, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 181
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 20], [20, 32], [0, 32]]
+    - Tile: 182
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 183
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [22, 0], [32, 10], [32, 32], [0, 32]]
+    - Tile: 184
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]
+    - Tile: 185
+      Tags: [PlankWalls]
+      Colliders:
+        - Name: Box
+          Tag: Solid
+          Type: Polygon
+          Points: [[0, 0], [32, 0], [32, 32], [0, 32]]

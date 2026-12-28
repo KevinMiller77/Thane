@@ -1,0 +1,127 @@
+Thebble: 1
+Type: TileSet
+Id: 5bbbda41-6e00-4cee-b03d-3c43cdeb8f2c
+CodeName: ForestFloorTileSet
+TypeVersion: 1
+Data:
+  Texture: b6f300b8-9fb2-4506-8bf7-2c61866dbb12
+  TileSize: [32, 32]
+  Margin: 0
+  Spacing: 0
+  Tiles:
+    - Tile: 0
+      Tags: [Floor]
+    - Tile: 1
+      Tags: [ForestFloor]
+    - Tile: 2
+      Tags: [ForestFloor]
+    - Tile: 3
+      Tags: [ForestFloor]
+    - Tile: 4
+      Tags: [ForestFloor]
+    - Tile: 5
+      Tags: [ForestFloor]
+    - Tile: 6
+      Tags: [ForestFloor]
+    - Tile: 7
+      Tags: [ForestFloor]
+    - Tile: 8
+      Tags: [ForestFloor]
+    - Tile: 9
+      Tags: [ForestFloor]
+    - Tile: 10
+      Tags: [ForestFloor]
+    - Tile: 11
+      Tags: [ForestFloor]
+    - Tile: 12
+      Tags: [ForestFloor]
+    - Tile: 13
+      Tags: [ForestFloor]
+    - Tile: 14
+      Tags: [ForestFloor]
+    - Tile: 15
+      Tags: [ForestFloor]
+    - Tile: 16
+      Tags: [ForestFloor]
+    - Tile: 17
+      Tags: [ForestFloor]
+    - Tile: 18
+      Tags: [ForestFloor]
+    - Tile: 19
+      Tags: [ForestFloor]
+    - Tile: 20
+      Tags: [ForestFloor]
+    - Tile: 21
+      Tags: [ForestFloor]
+    - Tile: 22
+      Tags: [ForestFloor]
+    - Tile: 23
+      Tags: [ForestFloor]
+    - Tile: 24
+      Tags: [ForestFloor]
+    - Tile: 25
+      Tags: [ForestFloor]
+    - Tile: 26
+      Tags: [ForestFloor]
+    - Tile: 27
+      Tags: [ForestFloor]
+    - Tile: 28
+      Tags: [ForestFloor]
+    - Tile: 29
+      Tags: [ForestFloor]
+    - Tile: 30
+      Tags: [ForestFloor]
+    - Tile: 31
+      Tags: [ForestFloor]
+    - Tile: 32
+      Tags: [ForestFloor]
+    - Tile: 33
+      Tags: [ForestFloor]
+    - Tile: 34
+      Tags: [ForestFloor]
+    - Tile: 35
+      Tags: [ForestFloor]
+    - Tile: 36
+      Tags: [ForestFloor]
+    - Tile: 37
+      Tags: [ForestFloor]
+    - Tile: 38
+      Tags: [ForestFloor]
+    - Tile: 39
+      Tags: [ForestFloor]
+    - Tile: 40
+      Tags: [ForestFloor]
+    - Tile: 41
+      Tags: [ForestFloor]
+    - Tile: 42
+      Tags: [ForestFloor]
+    - Tile: 43
+      Tags: [ForestFloor]
+    - Tile: 44
+      Tags: [ForestFloor]
+    - Tile: 45
+      Tags: [ForestFloor]
+    - Tile: 46
+      Tags: [ForestFloor]
+    - Tile: 47
+      Tags: [ForestFloor]
+    - Tile: 48
+      Tags: [ForestFloor]
+    - Tile: 49
+      Tags: [ForestFloor]
+    - Tile: 50
+      Tags: [ForestFloor]
+    - Tile: 51
+      Tags: [ForestFloor]
+    - Tile: 52
+      Tags: [ForestFloor]
+    - Tile: 53
+      Tags: [ForestFloor]
+    - Tile: 54
+      Tags: [ForestFloor]
+    - Tile: 55
+      Tags: [ForestFloor]
+    - Tile: 56
+      Tags: [ForestFloor]
+    - Tile: 57
+      Tags: [ForestFloor]

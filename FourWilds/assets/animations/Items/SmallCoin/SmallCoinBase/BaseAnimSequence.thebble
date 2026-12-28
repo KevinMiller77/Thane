@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 4efc7111-c1c6-4ee3-a08e-fa1d48a1b998
+CodeName: SmallCoinBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 2c6bbcb5-752a-4af4-827b-fb0bb052905f
+  FramesPerSecond: 1
+  Loop: false

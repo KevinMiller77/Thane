@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 6e73a135-f95c-40c2-b33f-be80e3d2b9ef
+CodeName: FennelStillWestSprite
+TypeVersion: 1
+Data:
+  Texture: 9c2d22ea-e6dc-4969-9d69-f997fa4e892a
+  Region: [0, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

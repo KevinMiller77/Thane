@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: ed23aed9-06c3-4b37-b8eb-f54df46f79fe
+CodeName: HarrowStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: f1d02f7c-51ab-4bd9-b35c-25ff3e6fe392
+      FlipX: true
+    - Angle: 45
+      Flipbook: afce7cff-3efa-4753-861c-879a4b2aea65
+      FlipX: true
+    - Angle: 90
+      Flipbook: cc93e278-93dc-4b34-80b6-dafd8f68f322
+    - Angle: 135
+      Flipbook: afce7cff-3efa-4753-861c-879a4b2aea65
+    - Angle: 180
+      Flipbook: f1d02f7c-51ab-4bd9-b35c-25ff3e6fe392
+    - Angle: 225
+      Flipbook: 2e5c1629-54a3-48e1-bf19-7fc11e90353f
+    - Angle: 270
+      Flipbook: e3dc401b-cd0c-4aa5-b839-45f7f00a0d3b
+    - Angle: 315
+      Flipbook: 2e5c1629-54a3-48e1-bf19-7fc11e90353f
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: ac0d5c1e-16ec-4978-a4ea-212cb81f60c9
+CodeName: RatAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 68ed7d50-0cb3-4075-aba6-da819c3f4a97
+    Sniffing: d6736ea6-2c3b-47d2-95f4-b7b19385baf9

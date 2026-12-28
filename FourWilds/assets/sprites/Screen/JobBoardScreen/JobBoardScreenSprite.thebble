@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e713dde9-fd22-473e-b8fa-e9dcf725d5e7
+CodeName: JobBoardScreenSprite
+TypeVersion: 1
+Data:
+  Texture: 88f6dcdd-a67a-48c8-aa16-a35e90048f32
+  Region: [0, 0, 449, 250]
+  Pivot: [224.5, 125]
+  PixelsPerUnit: 32

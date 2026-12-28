@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 9d459ece-5d4d-4ddb-8d7c-0882618fbe24
+CodeName: SparkleStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 8f795fe1-963f-4a9d-8c2f-ae8caef9cd23
+  EntryState: Twinkle
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Twinkle
+      Sequence: Twinkle
+      PlayRate: 1

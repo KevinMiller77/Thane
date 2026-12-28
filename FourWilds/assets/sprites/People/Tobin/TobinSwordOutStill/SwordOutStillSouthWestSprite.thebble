@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 44feafc4-9ca2-47b1-bf38-ccfe71ef58de
+CodeName: TobinSwordOutStillSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 9479b9d4-a9dd-4604-be49-ecf4f2635a4e
+  Region: [192, 0, 64, 64]
+  Pivot: [32, 8]
+  PixelsPerUnit: 32

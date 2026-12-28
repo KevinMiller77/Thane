@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: dea33bc0-0f28-46da-b103-51eb4acadda1
+CodeName: SwordArcBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 9cd79e4e-7399-4728-bd34-248935049aef
+  FramesPerSecond: 1
+  Loop: false

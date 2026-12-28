@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 46c0aedd-37b9-429a-85a9-ce7969f2ea19
+CodeName: WolfStillSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 27a5ed02-3c1f-4db8-9e60-a20c4073c215
+  Region: [192, 0, 64, 64]
+  Pivot: [32, 11]
+  PixelsPerUnit: 32

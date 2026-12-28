@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: c2df3717-7b85-4d74-b0bd-29712ba8519d
+CodeName: TownBarrelSprite
+TypeVersion: 1
+Data:
+  Texture: 45fefb94-3098-4a1d-9f56-ad085c8aa674
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[7.5, 2], [35.5, 2], [42.5, 6], [42.5, 12], [35.5, 16], [7.5, 16], [0.5, 12], [0.5, 6]]

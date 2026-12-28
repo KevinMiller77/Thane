@@ -1,0 +1,10 @@
+Thebble: 1
+Type: AnimSet
+Id: b64ad88d-1d72-4189-a456-33bc69800d9d
+CodeName: ClayPotAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: d97b601c-733f-45d5-bf74-90e4347a51b2
+    Broken: 93140191-d315-44dd-b92b-f2d9666391ac
+    Breaking: 3a38318e-ab99-4065-ac20-0b8416fd49ed

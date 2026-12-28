@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: f80625a6-d1aa-4037-950c-1c9f70210796
+CodeName: WellDrawingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: a9c7a955-6695-4c5a-a612-7259d3461862
+    - Sprite: a8b866db-54c0-48e6-858d-d6974cc4762e
+    - Sprite: f0d5f09d-e49d-481d-a673-e182474db521
+    - Sprite: 1c0fd4cb-a7f3-407b-ac81-b17a8c84b0f3
+    - Sprite: 0f2822d7-c8ee-4faa-861d-c751e7af7bc1
+    - Sprite: 8ef8d0f3-3b02-499d-8934-e420e4def5ed
+    - Sprite: 7f28e334-a75f-4049-8baf-073ae8ca3f03

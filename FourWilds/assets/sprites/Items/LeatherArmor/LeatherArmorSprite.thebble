@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 3603581e-e30d-49b3-ab88-1daf92cf8ab2
+CodeName: LeatherArmorSprite
+TypeVersion: 1
+Data:
+  Texture: b4110c87-ace3-498d-975d-bddd0d83baae
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 2]
+  PixelsPerUnit: 32

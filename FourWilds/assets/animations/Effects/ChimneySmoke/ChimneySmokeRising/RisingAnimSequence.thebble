@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 712b8c2a-eec5-4731-a01b-c83544f50b4c
+CodeName: ChimneySmokeRisingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: d097573f-9f84-4407-82a1-06bf893b14ce
+  FramesPerSecond: 7
+  Loop: true

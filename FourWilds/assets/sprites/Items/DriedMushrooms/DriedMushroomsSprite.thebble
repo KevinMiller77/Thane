@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 64bc11ed-8325-49e6-b276-8cc8bf1d4f5f
+CodeName: DriedMushroomsSprite
+TypeVersion: 1
+Data:
+  Texture: b2df7290-edbb-4919-a9a7-3522366cc678
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 3b45cd62-5d7e-4cab-8526-afb979513f62
+CodeName: BenchSprite
+TypeVersion: 1
+Data:
+  Texture: 58e02dad-d279-4496-9cca-8e9ae9fc8b52
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 9]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-6, 9], [69, 9], [69, 21], [-6, 21]]

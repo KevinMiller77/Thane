@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 59459a1a-5c6d-48dc-be07-2e06a4dba6d4
+CodeName: ChopStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: cb72c3cb-b43e-4f1e-8945-839908e92afc
+      FlipX: true
+    - Angle: 45
+      Flipbook: 05625528-2066-4c28-938b-265288e6774b
+      FlipX: true
+    - Angle: 90
+      Flipbook: b769ca28-aeb9-43cc-962c-3602561e1b1b
+    - Angle: 135
+      Flipbook: 05625528-2066-4c28-938b-265288e6774b
+    - Angle: 180
+      Flipbook: cb72c3cb-b43e-4f1e-8945-839908e92afc
+    - Angle: 225
+      Flipbook: a204dc6a-0ab1-42b8-87c1-87f72c39d792
+    - Angle: 270
+      Flipbook: 56ac57eb-cbb7-42f5-8710-dad21d37aa63
+    - Angle: 315
+      Flipbook: a204dc6a-0ab1-42b8-87c1-87f72c39d792
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

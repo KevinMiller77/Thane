@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: d0509729-e850-4e87-8a8d-c4fddf742b07
+CodeName: IronHelmetSprite
+TypeVersion: 1
+Data:
+  Texture: d46e57ae-b1f9-4172-bb82-5c42e50275d6
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 3]
+  PixelsPerUnit: 32

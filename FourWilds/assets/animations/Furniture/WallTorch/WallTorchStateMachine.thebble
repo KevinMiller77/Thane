@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: db8061ad-f3fd-4600-b5b7-93af1bf1add8
+CodeName: WallTorchStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: f71bef27-45e7-4688-a716-2b1bb14b0a55
+  EntryState: Burning
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Burning
+      Sequence: Burning
+      PlayRate: 1

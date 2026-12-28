@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: 833e4939-736a-4acd-bc7d-36c58a4b3c5d
+CodeName: ChestOpeningFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: cd55d8fa-f0a0-4652-887b-f7d353cd03fb
+    - Sprite: 1636a065-fb7b-4ee9-9589-120125e3116c
+    - Sprite: c095457b-95fa-43d0-90c3-ff0c6047e38f
+    - Sprite: f5b0f24d-8945-4ce1-a13e-24f8831b7b8e
+    - Sprite: 080be327-17bb-4584-bf5d-7eb0df7c422f
+    - Sprite: 35dad68e-2ed2-481e-b220-221d16792d6a
+    - Sprite: ca95d834-262d-4f42-b69d-ccde969adc1f

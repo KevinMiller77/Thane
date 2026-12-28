@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: ca610353-c446-4f81-854a-4b78389576c7
+CodeName: BramSwordOutWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 11ee3e2e-1c94-4063-9984-336cec540268
+      FlipX: true
+    - Angle: 45
+      Flipbook: f8023afe-1d14-449b-8505-7fde92aabfe6
+      FlipX: true
+    - Angle: 90
+      Flipbook: 3e15e302-929d-4ca2-93aa-3bb6708de2d7
+    - Angle: 135
+      Flipbook: f8023afe-1d14-449b-8505-7fde92aabfe6
+    - Angle: 180
+      Flipbook: 11ee3e2e-1c94-4063-9984-336cec540268
+    - Angle: 225
+      Flipbook: d301eb4d-e061-4e78-8377-740718c6d860
+    - Angle: 270
+      Flipbook: 6b21d609-9f3e-477a-8d24-427b7968d8f7
+    - Angle: 315
+      Flipbook: d301eb4d-e061-4e78-8377-740718c6d860
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 80c83395-dc37-493d-b8b4-8445415f7644
+CodeName: PipStillFramesSouth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 67e612b5-4517-4242-81ef-48a6da07e966

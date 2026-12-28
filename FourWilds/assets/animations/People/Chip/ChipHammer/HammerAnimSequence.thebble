@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: f58cdcf7-b98a-468e-9f28-0a298a679074
+CodeName: ChipHammerAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 03881f87-7cf2-4bc5-8329-ff1c2a5cb18b
+  FramesPerSecond: 10
+  Loop: true

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 5a60486c-63f4-4c6d-b6bb-71fb851e6964
+CodeName: WineBottleSprite
+TypeVersion: 1
+Data:
+  Texture: 2af8a131-d371-417d-96b4-a12c3ffe99da
+  Region: [0, 0, 20, 20]
+  Pivot: [9.5, 1]
+  PixelsPerUnit: 32

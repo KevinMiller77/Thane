@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 86285537-b313-4df8-b8e7-89b4f743dafe
+CodeName: BreadLoafSprite
+TypeVersion: 1
+Data:
+  Texture: c46460b5-0ab7-4092-beab-4d79de4b8f98
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 3]
+  PixelsPerUnit: 32

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 708af390-6481-4494-a9d8-01bb8f19f59d
+CodeName: NanHildaStillFramesNorthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 92097931-3aae-4ff6-b39d-c41327a8ab73

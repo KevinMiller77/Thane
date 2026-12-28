@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 108a3248-18da-4fb7-a065-e09922683171
+CodeName: CrowHoppingSprite7
+TypeVersion: 1
+Data:
+  Texture: 37d5d009-2c05-4445-8767-3712ebb2023d
+  Region: [182, 0, 26, 26]
+  Pivot: [12.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-0.5, 2], [24.5, 2], [26.5, 3], [26.5, 6], [24.5, 7], [-0.5, 7], [-2.5, 6], [-2.5, 3]]

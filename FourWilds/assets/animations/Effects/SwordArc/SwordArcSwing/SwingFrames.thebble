@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: 0c3a452e-a32a-4343-a854-d37d23b6da21
+CodeName: SwordArcSwingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 32a5d7c8-3fae-48e2-abb5-80436e3d7475
+    - Sprite: 19e33150-9052-4d32-a722-153027f03028
+    - Sprite: 5254cec2-2ec8-41ff-940e-f3af3b3d5849
+    - Sprite: 6ecb5889-8a2b-44e4-9636-bb59e0b0e2dc
+    - Sprite: 323d1780-1649-4255-92bf-c84cb0644088
+    - Sprite: a48ee0a2-6f41-4140-9623-5ada57b29bbc
+    - Sprite: bc64eda4-0c7c-4d9c-9085-b0d4aeb2e032
+    - Sprite: 23ff6564-a098-4571-b714-79efbfeb8593
+    - Sprite: ac0ab16f-b758-454c-813d-8a1899f7aa75

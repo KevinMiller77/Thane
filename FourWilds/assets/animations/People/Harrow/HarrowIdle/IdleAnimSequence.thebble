@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 1f706bbd-4896-43cd-8445-40df6c301772
+CodeName: HarrowIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 3b836e3e-cc39-48c1-9597-11ad3fa795b9
+      FlipX: true
+    - Angle: 45
+      Flipbook: bb8d8f3f-f101-4a8b-9e01-5e591680fecd
+      FlipX: true
+    - Angle: 90
+      Flipbook: b15c5145-e8d7-4671-ae43-99c528c7bc54
+    - Angle: 135
+      Flipbook: bb8d8f3f-f101-4a8b-9e01-5e591680fecd
+    - Angle: 180
+      Flipbook: 3b836e3e-cc39-48c1-9597-11ad3fa795b9
+    - Angle: 225
+      Flipbook: dac5e2ce-1892-45c4-bef7-7975e89d28bb
+    - Angle: 270
+      Flipbook: ca9d7137-8434-41db-9405-92664da7aad7
+    - Angle: 315
+      Flipbook: dac5e2ce-1892-45c4-bef7-7975e89d28bb
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

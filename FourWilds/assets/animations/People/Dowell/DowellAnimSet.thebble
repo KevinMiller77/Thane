@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSet
+Id: 9340908e-da9a-42c8-a5b1-5ddec4f7e346
+CodeName: DowellAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    EmptyHandsStill: 01edd931-609f-46b9-b964-e0e21b9be13d
+    Still: 0a942611-764d-48e0-8018-a181bff69ae0
+    EmptyHandsHammerBoard: 9fc9de12-fc6a-49a8-bec0-67a32ec53648
+    Idle: d2aa1d9b-affd-4faa-b489-065628f939ae
+    Walk: 13c34308-5794-4091-aaaa-51eb8070568c

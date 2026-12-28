@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: cc68d8da-7fa4-445f-bec4-7aa357b6bcf0
+CodeName: RubbleHeapSprite
+TypeVersion: 1
+Data:
+  Texture: 8c63c530-744c-45cb-bdc6-91aea14c326c
+  Region: [0, 0, 52, 52]
+  Pivot: [25.5, 10]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[6.5, 10], [44.5, 10], [54.5, 15], [54.5, 25], [44.5, 30], [6.5, 30], [-3.5, 25], [-3.5, 15]]

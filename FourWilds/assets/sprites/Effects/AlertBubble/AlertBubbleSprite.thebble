@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: ac0ea185-b383-4194-89bc-30e81d2f70b9
+CodeName: AlertBubbleSprite
+TypeVersion: 1
+Data:
+  Texture: 8eb0a638-37b9-427b-91c3-85999a4d0847
+  Region: [0, 0, 26, 26]
+  Pivot: [12.5, 2]
+  PixelsPerUnit: 32

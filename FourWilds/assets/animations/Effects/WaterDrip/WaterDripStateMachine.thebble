@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 0cb6d9ee-d134-4a55-a12c-0996e0cca8e0
+CodeName: WaterDripStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: dc6d7aa8-7d51-4c5f-a436-0fc4dcd26f3f
+  EntryState: Falling
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Falling
+      Sequence: Falling
+      PlayRate: 1

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 682c2faa-3799-4aa2-9359-79f69b20e103
+CodeName: BedSprite
+TypeVersion: 1
+Data:
+  Texture: b32e20df-b676-4d53-919e-dc2e20b1521b
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-1, 1], [64, 1], [64, 41], [-1, 41]]

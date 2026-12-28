@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 5163f6c7-93fb-4e05-bf62-c10629b542da
+CodeName: ItemSlotChosenSprite
+TypeVersion: 1
+Data:
+  Texture: e7a42b8a-98ec-431a-8ad5-af8e823a92b7
+  Region: [0, 0, 21, 22]
+  Pivot: [10.5, 11]
+  PixelsPerUnit: 32

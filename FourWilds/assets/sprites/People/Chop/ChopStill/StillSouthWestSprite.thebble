@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b4114d58-cbc3-4fa1-ba64-143426095e80
+CodeName: ChopStillSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 1429c96a-c642-4a5e-af35-a05f68cdc01b
+  Region: [144, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

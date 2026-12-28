@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 9badb04d-890b-4174-9586-e40208199412
+CodeName: CheeseWedgeSprite
+TypeVersion: 1
+Data:
+  Texture: 25755afb-d8a4-4f9c-b255-74f764839520
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 3]
+  PixelsPerUnit: 32

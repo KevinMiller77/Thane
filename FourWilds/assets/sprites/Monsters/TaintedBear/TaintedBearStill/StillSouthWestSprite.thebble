@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 4c657064-6cb4-4e5b-9d71-4e7df1d19cf9
+CodeName: TaintedBearStillSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 3f387629-f633-4fab-8a95-5e921f1dca0d
+  Region: [480, 0, 160, 160]
+  Pivot: [80, 23]
+  PixelsPerUnit: 32

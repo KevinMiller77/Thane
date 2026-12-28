@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 9e49e02e-cb9e-4f2b-be58-0432590625f4
+CodeName: ClydeStillSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 7040ee59-b7ff-4427-8513-d1813e38e84a
+  Region: [144, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: ef764901-3f23-406f-9f68-a56e97c682d6
+CodeName: BeerKegSprite
+TypeVersion: 1
+Data:
+  Texture: 7f03636b-2ed3-4792-a88b-97061e9d22c3
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2, 3], [49, 3], [49, 19], [2, 19]]

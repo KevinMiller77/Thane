@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 7f9c4375-a6a1-457b-b490-dd6e1c3c5d8a
+CodeName: WrenStillFramesNorth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 37faa059-ff4d-466d-81fc-bb4cbbdd57b1

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b00d6684-2078-45c7-b936-0949a60f67fa
+CodeName: TobinStillWestSprite
+TypeVersion: 1
+Data:
+  Texture: 15f9f851-7eab-4ce3-819c-1c403307c58a
+  Region: [0, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

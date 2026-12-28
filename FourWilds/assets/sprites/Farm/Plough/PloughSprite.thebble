@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: fdffb3c7-1c07-436e-a1f1-01867570383a
+CodeName: PloughSprite
+TypeVersion: 1
+Data:
+  Texture: 001fe098-d0a3-46b9-9233-1053b22ce91b
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 9]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-4, 9], [59, 9], [59, 19], [-4, 19]]

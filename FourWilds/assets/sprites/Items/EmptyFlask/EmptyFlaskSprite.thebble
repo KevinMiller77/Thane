@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: ee029344-a5c0-43da-8f12-2d1d701fb1d6
+CodeName: EmptyFlaskSprite
+TypeVersion: 1
+Data:
+  Texture: a2bdac67-2b45-40af-ae44-f17ce0c81871
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

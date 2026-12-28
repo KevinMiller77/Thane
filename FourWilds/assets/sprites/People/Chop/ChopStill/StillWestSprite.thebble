@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 10545052-81ed-494c-8020-15b1cdebb0fd
+CodeName: ChopStillWestSprite
+TypeVersion: 1
+Data:
+  Texture: 1429c96a-c642-4a5e-af35-a05f68cdc01b
+  Region: [0, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

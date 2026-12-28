@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 9a531729-88a1-4ff3-ad0d-83f7fcb91412
+CodeName: DustPuffAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 8079a0a1-b1d2-4bfe-a41a-252396d433b2
+    Puff: a89019f7-a784-4283-b92f-88e9a3ef0999

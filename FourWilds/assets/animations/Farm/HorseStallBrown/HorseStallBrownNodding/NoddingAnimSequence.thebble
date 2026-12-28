@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 4a7031f6-ebf8-40e0-acb9-e1449487a789
+CodeName: HorseStallBrownNoddingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 5d07635e-dea6-4017-ba50-7d367e933ee0
+  FramesPerSecond: 8
+  Loop: false

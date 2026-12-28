@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 6c654f11-1adc-43e4-933e-b8ffd115eb02
+CodeName: OldSwordSprite
+TypeVersion: 1
+Data:
+  Texture: 2ac22ab0-811e-48e3-97e9-a431439e8695
+  Region: [0, 0, 32, 32]
+  Pivot: [15.5, 1]
+  PixelsPerUnit: 32

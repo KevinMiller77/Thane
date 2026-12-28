@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: f0260bb3-d1c4-4349-93a0-23e658ac05c6
+CodeName: CauldronAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: a0b2967a-3c6a-46e2-bd38-878ac7b9879f
+    Bubbling: 9688ad74-01c9-4ef6-a31d-2b31f0fb8904

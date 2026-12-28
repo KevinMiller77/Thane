@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 278bf9b3-9782-4b96-94d2-139bc992d03c
+CodeName: WellDrawingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: f80625a6-d1aa-4037-950c-1c9f70210796
+  FramesPerSecond: 7
+  Loop: false

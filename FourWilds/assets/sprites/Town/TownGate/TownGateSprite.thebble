@@ -1,0 +1,35 @@
+Thebble: 1
+Type: Sprite
+Id: 188a30e0-9df3-4036-abd4-c4be4aa5d311
+CodeName: TownGateSprite
+TypeVersion: 1
+Data:
+  Texture: 8f33e756-aa9c-4ddf-962c-fe6f6a972d35
+  Region: [0, 0, 192, 192]
+  Pivot: [97.5, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[23.5, 3], [52.5, 3], [52.5, 21], [23.5, 21]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[143.5, 3], [172.5, 3], [172.5, 21], [143.5, 21]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[52.5, 9], [66.5, 9], [66.5, 47], [52.5, 47]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[129.5, 9], [143.5, 9], [143.5, 47], [129.5, 47]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[14.5, 3], [73.5, 3], [73.5, 11], [14.5, 11]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[122.5, 3], [179.5, 3], [179.5, 11], [122.5, 11]]

@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: d3f9bbff-db61-44d4-b400-341e32c99055
+CodeName: HomeShingleSprite
+TypeVersion: 1
+Data:
+  Texture: 0cb5cbd0-4541-45f9-894f-d189723f4666
+  Region: [0, 0, 172, 172]
+  Pivot: [86, 11]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[19, 27], [153, 27], [153, 59], [19, 59]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[19, 11], [71, 11], [71, 27], [19, 27]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[101, 11], [153, 11], [153, 27], [101, 27]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[9, 28], [162, 28], [162, 36], [9, 36]]

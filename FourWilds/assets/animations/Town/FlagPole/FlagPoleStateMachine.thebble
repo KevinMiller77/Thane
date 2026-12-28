@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 1da3acae-ba00-4192-8977-24ed534bbb39
+CodeName: FlagPoleStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: c0b46a98-7453-40aa-9aa5-20fc0ac0579c
+  EntryState: Waving
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Waving
+      Sequence: Waving
+      PlayRate: 1

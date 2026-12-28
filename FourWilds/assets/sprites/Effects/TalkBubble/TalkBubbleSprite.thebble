@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 585a1e32-b726-4c3d-9c88-1ba145b34e29
+CodeName: TalkBubbleSprite
+TypeVersion: 1
+Data:
+  Texture: 2f20fe04-d652-4a87-b1d5-b8045c496205
+  Region: [0, 0, 26, 26]
+  Pivot: [12.5, 4]
+  PixelsPerUnit: 32

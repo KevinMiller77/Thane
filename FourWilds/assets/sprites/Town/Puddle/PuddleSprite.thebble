@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: c762148b-5ad1-4d1b-98f0-bf55499637f9
+CodeName: PuddleSprite
+TypeVersion: 1
+Data:
+  Texture: 9166ba95-044c-4439-9221-3e951a0ed6f8
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 7]
+  PixelsPerUnit: 32

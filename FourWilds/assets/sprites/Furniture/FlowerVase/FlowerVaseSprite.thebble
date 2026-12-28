@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 7f16f04e-72ac-489c-9362-7ef82e878e9a
+CodeName: FlowerVaseSprite
+TypeVersion: 1
+Data:
+  Texture: 246cc374-b35e-43b6-a7f2-92748e23921b
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 1]
+  PixelsPerUnit: 32

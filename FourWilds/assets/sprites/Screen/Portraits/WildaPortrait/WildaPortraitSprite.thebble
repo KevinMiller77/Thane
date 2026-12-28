@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 209ee23b-3ab5-4931-ab8f-202e087cbdf2
+CodeName: WildaPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 5b671751-0adc-46f5-b58f-f1089c8b5692
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

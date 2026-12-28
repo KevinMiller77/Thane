@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 13252b3a-7ba3-490a-a065-8b8226d8bc9b
+CodeName: SparkleTwinkleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 2808d6cb-8b8c-4f07-b42e-1d62593c5103
+  FramesPerSecond: 12
+  Loop: false

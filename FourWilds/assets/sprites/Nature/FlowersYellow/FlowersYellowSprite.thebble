@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 87b18717-fb36-4fc3-a188-f286e109ed3e
+CodeName: FlowersYellowSprite
+TypeVersion: 1
+Data:
+  Texture: 327b4324-a869-4f63-bd14-4110ed762859
+  Region: [0, 0, 26, 26]
+  Pivot: [13, 2]
+  PixelsPerUnit: 32

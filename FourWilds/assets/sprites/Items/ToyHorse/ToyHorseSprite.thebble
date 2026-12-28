@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 9ce19e16-3513-4dc5-af3d-b725587c1442
+CodeName: ToyHorseSprite
+TypeVersion: 1
+Data:
+  Texture: 536e200e-0cde-49ef-93ff-d05b3e1bd22e
+  Region: [0, 0, 20, 20]
+  Pivot: [10.5, 2]
+  PixelsPerUnit: 32

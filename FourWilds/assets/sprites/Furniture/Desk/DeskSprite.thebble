@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 4c613b1e-0e8a-4edc-8a62-592501ca8f20
+CodeName: DeskSprite
+TypeVersion: 1
+Data:
+  Texture: ff4658fd-0efb-44cd-9748-516af2c8e063
+  Region: [0, 0, 52, 52]
+  Pivot: [25.5, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-3.5, 6], [54.5, 6], [54.5, 26], [-3.5, 26]]

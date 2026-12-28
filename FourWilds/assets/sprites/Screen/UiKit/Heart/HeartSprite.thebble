@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 026ed6a7-6b14-4435-91c0-416e085f0bbc
+CodeName: HeartSprite
+TypeVersion: 1
+Data:
+  Texture: 21b19983-2f8e-4abd-aef4-3f5893d5f59d
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 16]
+  PixelsPerUnit: 32

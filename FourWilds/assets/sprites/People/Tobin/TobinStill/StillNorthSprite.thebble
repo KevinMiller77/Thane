@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e825632e-c000-415a-b5d7-b6783505287e
+CodeName: TobinStillNorthSprite
+TypeVersion: 1
+Data:
+  Texture: 15f9f851-7eab-4ce3-819c-1c403307c58a
+  Region: [96, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

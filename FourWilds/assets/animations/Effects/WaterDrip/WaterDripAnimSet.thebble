@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: dc6d7aa8-7d51-4c5f-a436-0fc4dcd26f3f
+CodeName: WaterDripAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 62038e5d-1967-4c7d-942b-4d3358b3097f
+    Falling: 0c361db6-349c-438c-82a4-2df496e63d42

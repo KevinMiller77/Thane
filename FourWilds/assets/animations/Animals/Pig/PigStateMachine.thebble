@@ -1,0 +1,24 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 57efc9a3-b208-4ebb-a6bc-21dbe76ad3e3
+CodeName: PigStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 45df531e-4e60-47ce-ab04-b174bfde1fd8
+  EntryState: Base
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Sniffing
+      Sequence: Sniffing
+      PlayRate: 1
+  Transitions:
+    - From: Base
+      To: Sniffing
+      Conditions:
+        - {Type: Trigger, Param: Sniffing}
+    - From: Sniffing
+      To: Base
+      Conditions:
+        - {Type: SequenceEnded}

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 40f648b9-16ea-4d91-9e6a-62f3d413b2a3
+CodeName: GarrickStillNorthSprite
+TypeVersion: 1
+Data:
+  Texture: 0df390ca-054c-4f04-9ba1-13e8eebefb7d
+  Region: [96, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

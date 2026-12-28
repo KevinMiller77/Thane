@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 75860cee-10ad-49e4-9a76-6f4e28c209bf
+CodeName: ClydeSwordOutStillFramesWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 8e8d9000-679d-4398-85bd-2cb228108400

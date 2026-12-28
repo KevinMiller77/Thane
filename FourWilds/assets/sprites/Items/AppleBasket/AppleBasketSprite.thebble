@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 2d65401f-2aad-4889-8efa-b83cbe9eefc9
+CodeName: AppleBasketSprite
+TypeVersion: 1
+Data:
+  Texture: 30e9bfbd-b21f-4506-9cc9-e8412ac99998
+  Region: [0, 0, 26, 26]
+  Pivot: [13.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[1.5, 2], [25.5, 2], [29.5, 4], [29.5, 9], [25.5, 11], [1.5, 11], [-2.5, 9], [-2.5, 4]]

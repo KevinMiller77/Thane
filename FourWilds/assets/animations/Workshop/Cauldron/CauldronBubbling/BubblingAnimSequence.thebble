@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 9688ad74-01c9-4ef6-a31d-2b31f0fb8904
+CodeName: CauldronBubblingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 95c669d1-895b-4f5d-97d8-122023afdc19
+  FramesPerSecond: 8
+  Loop: true

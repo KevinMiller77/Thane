@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 89e263ae-a63a-4cf0-afa6-4657f3bd287d
+CodeName: WrenPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 2dff0328-42e5-447e-959e-1108509867bb
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

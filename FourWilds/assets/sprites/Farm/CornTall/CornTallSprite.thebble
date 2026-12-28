@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 43d1e254-d431-4be3-8439-18cde896d363
+CodeName: CornTallSprite
+TypeVersion: 1
+Data:
+  Texture: 308f2844-b0dd-400b-b66f-cc15159a316e
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-3, 4], [54, 4], [54, 12], [-3, 12]]

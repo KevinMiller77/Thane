@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 3099de4e-be36-4243-ac1f-2d7125e7637a
+CodeName: WallShieldSprite
+TypeVersion: 1
+Data:
+  Texture: 398615b7-ca49-438c-a033-f0eff343654e
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

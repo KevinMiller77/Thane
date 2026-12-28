@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 18d5b50c-f431-4d74-88a9-167f4837920e
+CodeName: BettaGiveKeyAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 37dadb88-86cf-4f80-93bc-983b03b5db25
+  FramesPerSecond: 10
+  Loop: false

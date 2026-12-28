@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: ecd25675-fdb4-4eaf-89d6-bfc3cff35838
+CodeName: BroomSprite
+TypeVersion: 1
+Data:
+  Texture: 171607c0-e306-46d3-8119-5efdcb4f64c3
+  Region: [0, 0, 42, 42]
+  Pivot: [21, 2]
+  PixelsPerUnit: 32

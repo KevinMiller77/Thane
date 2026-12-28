@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: 7ee03377-f7b3-4b53-ab56-7320dce5abe4
+CodeName: ClayPotBreakingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 2f381bf7-47e3-4f81-908a-a92a508de413
+    - Sprite: 10a08d52-90b2-41d3-b1c0-b3f6c84e9abb
+    - Sprite: d40a468c-c4ad-42a0-a317-5cc4134f24b9
+    - Sprite: 7deafe81-f984-47c5-9053-26f47a66ef38
+    - Sprite: 439ba8f2-0f54-4f6d-a597-dcf969a85194
+    - Sprite: 4af7564f-6eb1-469c-87d8-4ca210bc62f1
+    - Sprite: 9b77fdca-1743-4057-9edd-72b48ceae491

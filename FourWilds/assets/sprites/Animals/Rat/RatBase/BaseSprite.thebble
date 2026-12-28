@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 1007edd7-de39-47f2-888c-a39fe428cb10
+CodeName: RatBaseSprite
+TypeVersion: 1
+Data:
+  Texture: 3649c4cc-aed8-46fb-9fb0-adf66935b33e
+  Region: [0, 0, 26, 26]
+  Pivot: [14, 4]
+  PixelsPerUnit: 32

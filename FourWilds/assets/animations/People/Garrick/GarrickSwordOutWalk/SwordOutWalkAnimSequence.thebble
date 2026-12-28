@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 28015b4a-cd20-4e44-a337-b7491db7921e
+CodeName: GarrickSwordOutWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: ffae6db1-6fbe-4edb-bab2-5a5be6e2b1f3
+      FlipX: true
+    - Angle: 45
+      Flipbook: 7fd4de9e-ae9f-4de6-b836-ae83adc173a9
+      FlipX: true
+    - Angle: 90
+      Flipbook: eab851f3-b4ea-40ae-9d52-709f1d16bb4b
+    - Angle: 135
+      Flipbook: 7fd4de9e-ae9f-4de6-b836-ae83adc173a9
+    - Angle: 180
+      Flipbook: ffae6db1-6fbe-4edb-bab2-5a5be6e2b1f3
+    - Angle: 225
+      Flipbook: 323e2131-3602-4492-bed0-07ae2fc6b50c
+    - Angle: 270
+      Flipbook: 3e25ddd2-853c-4204-a2e6-1a08872dc3c9
+    - Angle: 315
+      Flipbook: 323e2131-3602-4492-bed0-07ae2fc6b50c
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

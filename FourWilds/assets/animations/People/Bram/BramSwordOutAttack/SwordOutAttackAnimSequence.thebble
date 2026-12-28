@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 88ff7ca4-1557-4cfe-9c34-7ce657014c31
+CodeName: BramSwordOutAttackAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 8237230f-6634-41a8-be1b-a7c07f82b925
+      FlipX: true
+    - Angle: 45
+      Flipbook: d5123104-ee13-4e27-9380-d8806afa7dd0
+      FlipX: true
+    - Angle: 90
+      Flipbook: 352f5178-e0f7-47f5-99be-4f91741e6333
+    - Angle: 135
+      Flipbook: d5123104-ee13-4e27-9380-d8806afa7dd0
+    - Angle: 180
+      Flipbook: 8237230f-6634-41a8-be1b-a7c07f82b925
+    - Angle: 225
+      Flipbook: 1b86162d-0af1-453f-a35c-02f3dec1538c
+    - Angle: 270
+      Flipbook: 2037e730-1a84-4658-ad62-d08ec6a64b50
+    - Angle: 315
+      Flipbook: 1b86162d-0af1-453f-a35c-02f3dec1538c
+      FlipX: true
+  FramesPerSecond: 16
+  Loop: false

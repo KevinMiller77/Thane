@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 7f9b67bb-4eba-4397-b856-ba2a7874e39a
+CodeName: WildaStillFramesNorth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: b014872f-08d4-47d7-98cd-9a85055e2d27

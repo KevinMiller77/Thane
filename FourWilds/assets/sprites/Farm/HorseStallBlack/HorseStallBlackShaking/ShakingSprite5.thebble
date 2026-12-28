@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: b87d4ca8-9a91-4a69-b881-323a36a44f65
+CodeName: HorseStallBlackShakingSprite5
+TypeVersion: 1
+Data:
+  Texture: 0f9060fa-88cd-4099-86e7-1507ecbe61b8
+  Region: [560, 0, 112, 112]
+  Pivot: [56, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-1, 6], [112, 6], [112, 46], [-1, 46]]

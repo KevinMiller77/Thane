@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 2310c666-a585-4690-aa3b-8e47e11bc1e6
+CodeName: WoodenShieldSprite
+TypeVersion: 1
+Data:
+  Texture: be8f43c3-c235-42fc-9bc9-5e4f0393b2b0
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 2]
+  PixelsPerUnit: 32

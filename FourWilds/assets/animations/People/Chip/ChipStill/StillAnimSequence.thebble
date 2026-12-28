@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: f6dd7fbc-8d0d-4e7e-8b05-8a8a41fe5181
+CodeName: ChipStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: c47536eb-a715-4a5e-96d1-b6cf8103fd43
+      FlipX: true
+    - Angle: 45
+      Flipbook: d44c6a65-99d0-46ae-8289-f9180070c45e
+      FlipX: true
+    - Angle: 90
+      Flipbook: a3303a68-96dc-4cd3-9358-7a511dd898fd
+    - Angle: 135
+      Flipbook: d44c6a65-99d0-46ae-8289-f9180070c45e
+    - Angle: 180
+      Flipbook: c47536eb-a715-4a5e-96d1-b6cf8103fd43
+    - Angle: 225
+      Flipbook: e9b43452-5576-4887-b555-b02e1272c020
+    - Angle: 270
+      Flipbook: e33e6842-0e1e-4f0c-bdc1-36b477e8ed12
+    - Angle: 315
+      Flipbook: e9b43452-5576-4887-b555-b02e1272c020
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

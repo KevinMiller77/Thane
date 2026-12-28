@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 61781d00-f3e8-4b6b-ac75-958bce64a603
+CodeName: MillWheelEdgeStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: f186c6f4-9674-4cd4-b734-f49cf8d4a155
+  EntryState: Turning
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Turning
+      Sequence: Turning
+      PlayRate: 1

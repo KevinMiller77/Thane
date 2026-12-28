@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 83ddae55-c8e9-426f-ac67-63b7fd21aa92
+CodeName: SkorbSprite
+TypeVersion: 1
+Data:
+  Texture: 14982b88-082e-4399-9ed0-7e70faed185b
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 4]
+  PixelsPerUnit: 32

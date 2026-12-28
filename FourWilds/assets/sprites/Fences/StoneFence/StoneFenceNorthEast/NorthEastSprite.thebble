@@ -1,0 +1,19 @@
+Thebble: 1
+Type: Sprite
+Id: 28c850ce-766e-4485-95e3-09b143df6ddf
+CodeName: StoneFenceNorthEastSprite
+TypeVersion: 1
+Data:
+  Texture: 63e6e0ba-6d03-4301-9d52-43555e2c5a5a
+  Region: [38, 174, 38, 87]
+  Pivot: [19, 15]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[8.5, 15], [34.5, 15], [34.5, 26], [8.5, 26]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[8.5, 15], [30.5, 15], [30.5, 51], [8.5, 51]]

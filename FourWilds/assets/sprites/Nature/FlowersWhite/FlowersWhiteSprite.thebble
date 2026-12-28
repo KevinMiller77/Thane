@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 08d3f942-72c5-40e9-a927-cb369a223ab5
+CodeName: FlowersWhiteSprite
+TypeVersion: 1
+Data:
+  Texture: 02dc8955-026f-4278-8d54-0865c38e868c
+  Region: [0, 0, 26, 26]
+  Pivot: [13.5, 3]
+  PixelsPerUnit: 32

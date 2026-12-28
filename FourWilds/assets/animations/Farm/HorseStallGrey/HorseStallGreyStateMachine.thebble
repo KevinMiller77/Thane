@@ -1,0 +1,24 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 619adc91-3482-48d9-8184-35ca68e29df4
+CodeName: HorseStallGreyStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 34c527e0-cfb2-4f3a-af8a-d6dbbfed14ed
+  EntryState: Base
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Looking
+      Sequence: Looking
+      PlayRate: 1
+  Transitions:
+    - From: Base
+      To: Looking
+      Conditions:
+        - {Type: Trigger, Param: Looking}
+    - From: Looking
+      To: Base
+      Conditions:
+        - {Type: SequenceEnded}

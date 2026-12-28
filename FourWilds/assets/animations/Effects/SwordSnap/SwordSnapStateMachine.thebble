@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: a8cd61fe-13f2-45fc-a99c-99b5884b17b6
+CodeName: SwordSnapStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 6a54d6d8-cd43-4d64-8b6e-8acccafa7cd8
+  EntryState: Snap
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Snap
+      Sequence: Snap
+      PlayRate: 1

@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: c7e90f36-2564-4154-bbf4-21a5f3475441
+CodeName: NanHildaShakeStickAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: fb1c2e11-2399-4ff8-8950-8c6ee8a98f62
+  FramesPerSecond: 10
+  Loop: false

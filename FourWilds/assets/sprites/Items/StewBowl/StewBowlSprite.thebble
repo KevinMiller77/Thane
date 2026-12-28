@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 79cba841-3cef-4b7f-8506-81ed40e15666
+CodeName: StewBowlSprite
+TypeVersion: 1
+Data:
+  Texture: 63537458-0ce8-4a8a-9ea1-ba32f78935d6
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 3]
+  PixelsPerUnit: 32

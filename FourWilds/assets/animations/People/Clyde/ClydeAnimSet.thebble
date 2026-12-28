@@ -1,0 +1,28 @@
+Thebble: 1
+Type: AnimSet
+Id: e2d0528a-5ad9-452f-937d-9e89fdda8e27
+CodeName: ClydeAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    NoSwordStill: e02d7f78-b016-48a6-a63c-564d97cc5cb0
+    Still: 1b31c8e9-1c0a-4094-9700-5ac4fa626d5d
+    SwordOutStill: 8b3f51ff-5430-4cc5-9a76-fd2adf7af456
+    Climb: 967931ee-26d7-42aa-92e3-0ebc83e7ce8c
+    DrawSword: eecc6bae-2e97-43c7-8484-0a587719b5ba
+    FallOnBed: 12d87d40-e0f7-41cd-874e-ea6051b31772
+    HoldUp: aa721ab3-7c4b-443d-bedf-4904c0219064
+    Idle: dcb6a5aa-be62-4edb-b9a5-02bcce1d388d
+    LookAtHilt: efcab0b9-cf44-481c-b213-d8943655dff3
+    NoSwordIdle: 1c999e99-6f24-4be5-8811-76aa3cf8af0b
+    NoSwordWalk: ce2f36ef-ea4d-4410-bebc-00e246e67f39
+    PatHip: e5b3040b-8366-4da2-869b-32ee2b9c0e3f
+    SwordOutAttack: d88b44d1-1890-48d7-a680-89079fa5b47e
+    SwordOutDie: 36fce5d8-91f3-4c9d-9c8d-3bddb64735a1
+    SwordOutDodgeRoll: fd869214-b3e9-4f23-809f-eda10c78f70e
+    SwordOutHurt: 35e16cec-237a-46db-9d10-99de7d28c0c8
+    SwordOutIdle: f0f3c5a6-facb-4ace-825f-25e1a2558e16
+    SwordOutWalk: da52167d-1d6c-46e7-a23f-588db11672e7
+    TakeNote: 4c6bf7eb-30a2-40a9-a52b-3a4a000df4f4
+    Use: 178eeca6-00fd-4a1b-bb17-dde3a7cf0165
+    Walk: f6269540-70de-45ac-a200-c7483ad82749

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 7b3b9fcc-0430-4567-b94e-bca5cc2ac5fa
+CodeName: CornBentSprite
+TypeVersion: 1
+Data:
+  Texture: 32f2afa9-904f-4fcf-bb9d-5e442eae3ef9
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 5]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-3, 5], [51, 5], [51, 13], [-3, 13]]

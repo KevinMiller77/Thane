@@ -1,0 +1,19 @@
+Thebble: 1
+Type: Sprite
+Id: add5f477-c007-4e08-9079-2cbaf48034d3
+CodeName: LooseTombClosedSprite
+TypeVersion: 1
+Data:
+  Texture: 4a26ead1-289b-41cf-b7e3-eac47943b3bd
+  Region: [0, 0, 124, 124]
+  Pivot: [63.5, 23]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[33.5, 23], [93.5, 23], [93.5, 61], [33.5, 61]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[26.5, 23], [100.5, 23], [100.5, 31], [26.5, 31]]

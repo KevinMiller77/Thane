@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 5a908e73-f3b0-4ced-bf87-06c1f12cc8eb
+CodeName: PipStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: f4216ce0-2de8-403a-870a-10563e077f4b
+      FlipX: true
+    - Angle: 45
+      Flipbook: 78185351-630b-4aca-adef-b55f90486f19
+      FlipX: true
+    - Angle: 90
+      Flipbook: 86e6d8b8-e18e-498c-a74c-1951f30ed444
+    - Angle: 135
+      Flipbook: 78185351-630b-4aca-adef-b55f90486f19
+    - Angle: 180
+      Flipbook: f4216ce0-2de8-403a-870a-10563e077f4b
+    - Angle: 225
+      Flipbook: 80c6fc81-9485-4829-8b1e-6090529a3a2d
+    - Angle: 270
+      Flipbook: 80c83395-dc37-493d-b8b4-8445415f7644
+    - Angle: 315
+      Flipbook: 80c6fc81-9485-4829-8b1e-6090529a3a2d
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: bf11071f-1e29-415e-a3c5-c2e6c5ff5415
+CodeName: RootsSprite
+TypeVersion: 1
+Data:
+  Texture: 558aa3f2-fd29-4330-88f2-4b869a3491ad
+  Region: [0, 0, 52, 52]
+  Pivot: [25.5, 3]
+  PixelsPerUnit: 32

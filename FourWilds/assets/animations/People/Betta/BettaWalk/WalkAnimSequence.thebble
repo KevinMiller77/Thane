@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 1177691e-5903-4b8f-8772-6bfb790bdb71
+CodeName: BettaWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 8c7b38bd-9cd5-45df-b002-32fda4b6e4a3
+      FlipX: true
+    - Angle: 45
+      Flipbook: 6d5e9452-ce53-46cd-bb8c-0ed0fb59fc1f
+      FlipX: true
+    - Angle: 90
+      Flipbook: 961bbd9d-5223-4d32-b3b4-5b6b3fb6123e
+    - Angle: 135
+      Flipbook: 6d5e9452-ce53-46cd-bb8c-0ed0fb59fc1f
+    - Angle: 180
+      Flipbook: 8c7b38bd-9cd5-45df-b002-32fda4b6e4a3
+    - Angle: 225
+      Flipbook: 581d65d8-93e9-4bb5-8967-d27d27d1fa22
+    - Angle: 270
+      Flipbook: dc81649d-3968-4304-b151-0b0891a67d74
+    - Angle: 315
+      Flipbook: 581d65d8-93e9-4bb5-8967-d27d27d1fa22
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 878cedc9-4a77-4c8a-b825-0f27dd0d1b83
+CodeName: JobNoteSprite
+TypeVersion: 1
+Data:
+  Texture: e48dcfcb-4400-4de4-84bf-758cb005e438
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 2]
+  PixelsPerUnit: 32

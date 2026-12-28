@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 4070f650-8516-4565-8bff-c5a55a97028f
+CodeName: EmptyStallSprite
+TypeVersion: 1
+Data:
+  Texture: 38d83d66-c6d1-40cb-9d28-8ced3f7f3857
+  Region: [0, 0, 112, 112]
+  Pivot: [56, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-1, 6], [112, 6], [112, 46], [-1, 46]]

@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 8cdc4757-5432-4e6f-ac3b-1b7ea73a05dc
+CodeName: MarlowStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: dc2f09c0-693d-418b-9ce6-a194e6c01675
+      FlipX: true
+    - Angle: 45
+      Flipbook: 38965a15-0653-4557-b38a-20a9bd6a7a76
+      FlipX: true
+    - Angle: 90
+      Flipbook: 4a6c5808-8c8f-4ee6-a0fe-608aeb835e7c
+    - Angle: 135
+      Flipbook: 38965a15-0653-4557-b38a-20a9bd6a7a76
+    - Angle: 180
+      Flipbook: dc2f09c0-693d-418b-9ce6-a194e6c01675
+    - Angle: 225
+      Flipbook: 72ff9b6c-7d32-4fa7-a223-15eafb6dc8bd
+    - Angle: 270
+      Flipbook: 614327d5-24e1-408f-9a37-0e5dc2c5808b
+    - Angle: 315
+      Flipbook: 72ff9b6c-7d32-4fa7-a223-15eafb6dc8bd
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

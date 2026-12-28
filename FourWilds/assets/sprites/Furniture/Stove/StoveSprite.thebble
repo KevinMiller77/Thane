@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 7b86af63-33b8-4c61-b361-f96d2ac9f0dc
+CodeName: StoveSprite
+TypeVersion: 1
+Data:
+  Texture: 4ebf1905-8b20-4607-b9f9-1821d5a8ff26
+  Region: [0, 0, 64, 64]
+  Pivot: [32.5, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[11.5, 1], [53.5, 1], [53.5, 15], [11.5, 15]]

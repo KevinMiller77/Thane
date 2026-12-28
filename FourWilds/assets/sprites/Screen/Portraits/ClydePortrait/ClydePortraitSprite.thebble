@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b0ac9837-e86b-4d2d-9ec1-91159eb7a8ff
+CodeName: ClydePortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 9b1f5d49-dc77-4379-bfe1-6a653d98030d
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

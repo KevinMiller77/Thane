@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: aaede122-f7af-4e66-a870-a4ad03a54690
+CodeName: NamePlateSprite
+TypeVersion: 1
+Data:
+  Texture: 8e318ddf-f720-4470-bcfe-4706480893f8
+  Region: [0, 0, 76, 17]
+  Pivot: [38, 8.5]
+  PixelsPerUnit: 32

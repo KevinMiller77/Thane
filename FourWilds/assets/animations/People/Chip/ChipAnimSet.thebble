@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: f0a4b9c5-58d3-4cab-963a-5631a96e71f5
+CodeName: ChipAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: f6dd7fbc-8d0d-4e7e-8b05-8a8a41fe5181
+    Hammer: f58cdcf7-b98a-468e-9f28-0a298a679074
+    Idle: 311b3391-c410-4d36-b874-82fb1a23dd88
+    Walk: 938d2d9c-bd66-44f4-a677-6f186e3ce6d6

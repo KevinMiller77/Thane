@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 81907f0d-bcdd-4f95-adf3-c1bbaa2fed6b
+CodeName: WrenStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 08ce91c7-d13c-4fb5-86c7-fc26f00a5e25
+      FlipX: true
+    - Angle: 45
+      Flipbook: f6c5d70e-976e-47e7-b67b-656bb30ba164
+      FlipX: true
+    - Angle: 90
+      Flipbook: 7f9c4375-a6a1-457b-b490-dd6e1c3c5d8a
+    - Angle: 135
+      Flipbook: f6c5d70e-976e-47e7-b67b-656bb30ba164
+    - Angle: 180
+      Flipbook: 08ce91c7-d13c-4fb5-86c7-fc26f00a5e25
+    - Angle: 225
+      Flipbook: 4940d60f-dd30-4bc8-b3d2-b3dd6a12ef59
+    - Angle: 270
+      Flipbook: ff2d6ac9-45ad-4c72-a4a2-47e077a16dd8
+    - Angle: 315
+      Flipbook: 4940d60f-dd30-4bc8-b3d2-b3dd6a12ef59
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

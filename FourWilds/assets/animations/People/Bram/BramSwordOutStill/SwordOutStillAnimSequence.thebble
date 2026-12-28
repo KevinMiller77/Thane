@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 18683900-da94-4c01-9b3c-75b8f963f6c6
+CodeName: BramSwordOutStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 63d313d0-6ddc-4c17-ad60-8235489b3d48
+      FlipX: true
+    - Angle: 45
+      Flipbook: ff558b34-8003-4621-a3b0-0227ec745be7
+      FlipX: true
+    - Angle: 90
+      Flipbook: eca4b576-41ca-4b30-98d2-f50e96755a10
+    - Angle: 135
+      Flipbook: ff558b34-8003-4621-a3b0-0227ec745be7
+    - Angle: 180
+      Flipbook: 63d313d0-6ddc-4c17-ad60-8235489b3d48
+    - Angle: 225
+      Flipbook: 44da5e1d-bbf0-4142-b0d3-1656dbdd0570
+    - Angle: 270
+      Flipbook: 1ce74446-1b31-4487-b562-75a7f047481a
+    - Angle: 315
+      Flipbook: 44da5e1d-bbf0-4142-b0d3-1656dbdd0570
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

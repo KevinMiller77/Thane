@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: e5b3040b-8366-4da2-869b-32ee2b9c0e3f
+CodeName: ClydePatHipAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 74f781a6-e49e-4e4e-955b-d16f3368bda4
+  FramesPerSecond: 10
+  Loop: false

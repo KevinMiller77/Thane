@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 2c6bbcb5-752a-4af4-827b-fb0bb052905f
+CodeName: SmallCoinBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 2a4d6c9d-47c0-443b-8d1f-a8b588e5b2f5

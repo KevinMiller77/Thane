@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: a92912ee-b67b-4895-8324-1c81813ffece
+CodeName: BramStillFramesSouthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 1414b3be-b35a-4674-82ad-53f88b50aabe

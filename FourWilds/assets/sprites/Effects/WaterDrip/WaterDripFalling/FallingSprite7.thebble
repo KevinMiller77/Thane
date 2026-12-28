@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b0eb6171-a0d1-4927-b706-1853d1549562
+CodeName: WaterDripFallingSprite7
+TypeVersion: 1
+Data:
+  Texture: 0e98381b-ab48-4224-997b-119cbc7e72e7
+  Region: [224, 0, 32, 32]
+  Pivot: [16, 6]
+  PixelsPerUnit: 32

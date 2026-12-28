@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 8552855b-b759-4922-91b1-7aff91cc63ed
+CodeName: HalfBladeSprite
+TypeVersion: 1
+Data:
+  Texture: 8e309c3f-d7fd-4d9b-bd5a-3ed8fa5744c4
+  Region: [0, 0, 26, 26]
+  Pivot: [12.5, 3]
+  PixelsPerUnit: 32

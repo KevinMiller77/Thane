@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 0a942611-764d-48e0-8018-a181bff69ae0
+CodeName: DowellStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 08c7d93c-3390-46dd-a84d-c714252e81c6
+      FlipX: true
+    - Angle: 45
+      Flipbook: d5dd1e8b-baa3-4d00-a272-4efb56f4accf
+      FlipX: true
+    - Angle: 90
+      Flipbook: 0c9264e6-c571-4c3a-9bb9-8b984bc4f0b2
+    - Angle: 135
+      Flipbook: d5dd1e8b-baa3-4d00-a272-4efb56f4accf
+    - Angle: 180
+      Flipbook: 08c7d93c-3390-46dd-a84d-c714252e81c6
+    - Angle: 225
+      Flipbook: ca60b4d6-9c69-4982-8d6c-8562df90339e
+    - Angle: 270
+      Flipbook: 4daa5b30-2ca4-4695-ab2c-90eed59c22ad
+    - Angle: 315
+      Flipbook: ca60b4d6-9c69-4982-8d6c-8562df90339e
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

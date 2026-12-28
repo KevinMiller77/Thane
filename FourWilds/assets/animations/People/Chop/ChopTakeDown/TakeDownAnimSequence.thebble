@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 86950e7c-8621-4480-9fcd-2191e71e0771
+CodeName: ChopTakeDownAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 54372c7f-beb8-49bd-98c7-6d6341456da2
+  FramesPerSecond: 10
+  Loop: false

@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: d59adfb9-fa6d-4e70-aa2b-787f259080c0
+CodeName: HomeStoneLivedInSprite
+TypeVersion: 1
+Data:
+  Texture: 51ce80df-4469-4432-b729-b2ad54ffccc3
+  Region: [0, 0, 172, 172]
+  Pivot: [86, 11]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[7, 27], [165, 27], [165, 59], [7, 59]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[7, 11], [68, 11], [68, 27], [7, 27]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[104, 11], [165, 11], [165, 27], [104, 27]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[0, 28], [171, 28], [171, 36], [0, 36]]

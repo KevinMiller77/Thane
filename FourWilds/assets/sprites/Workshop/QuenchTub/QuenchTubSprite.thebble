@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: de99a483-8fb0-4843-a94e-2d04ed854798
+CodeName: QuenchTubSprite
+TypeVersion: 1
+Data:
+  Texture: b7440719-3515-47b2-bf36-cc6e13c92df8
+  Region: [0, 0, 52, 52]
+  Pivot: [27.5, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[10.5, 6], [44.5, 6], [55.5, 11], [55.5, 23], [44.5, 28], [10.5, 28], [-0.5, 23], [-0.5, 11]]

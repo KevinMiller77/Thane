@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 54f78e41-b637-4c90-af21-36f6cc3549af
+CodeName: WrenStillWestSprite
+TypeVersion: 1
+Data:
+  Texture: 2062a27e-7dab-4d1e-863a-913a04728229
+  Region: [0, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

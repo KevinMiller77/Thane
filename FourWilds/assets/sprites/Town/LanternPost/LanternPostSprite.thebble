@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 60fb1427-522c-4098-b258-71992cc7295f
+CodeName: LanternPostSprite
+TypeVersion: 1
+Data:
+  Texture: 48c906c9-c7db-4509-8459-a0e0dc143289
+  Region: [0, 0, 80, 80]
+  Pivot: [40.5, 0]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[14.5, 0], [53.5, 0], [57.5, 2], [57.5, 6], [53.5, 8], [14.5, 8], [10.5, 6], [10.5, 2]]

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 97ae0c56-9710-4826-abf1-6573efef6fec
+CodeName: HorseStallBrownAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 23467467-9e3c-416a-8d3d-f2951287f7d0
+    Nodding: 4a7031f6-ebf8-40e0-acb9-e1449487a789

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: a90e10da-ee3c-42f6-932a-c5c6757043e4
+CodeName: ChipStillNorthSprite
+TypeVersion: 1
+Data:
+  Texture: 0af64ba3-1250-4cce-a717-059cdc1f23b7
+  Region: [96, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

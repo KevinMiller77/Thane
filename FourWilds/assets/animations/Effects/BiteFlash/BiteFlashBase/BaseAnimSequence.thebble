@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 6e2bfbcb-8084-4929-a7bd-ce795bec9270
+CodeName: BiteFlashBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: e2a060fd-53c9-4c27-b7bb-b59ccee55b6b
+  FramesPerSecond: 1
+  Loop: false

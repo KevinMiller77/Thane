@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: b0ceb691-181d-41c9-a8ef-b1d8b5992c94
+CodeName: PipAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 5a908e73-f3b0-4ced-bf87-06c1f12cc8eb
+    Idle: 47ee8f81-9a03-4f4f-9feb-beec791c7d83
+    PlayFight: 9858c468-901d-45a9-bce2-b0a6da8bd6cc
+    Walk: 3ab05249-9c2d-49a2-9b52-ef330560c5b7

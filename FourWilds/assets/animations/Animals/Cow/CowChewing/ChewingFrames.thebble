@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: 7b7e50c0-1061-44fc-aba2-b48df01e227f
+CodeName: CowChewingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: a511dad5-6d90-4db8-963b-06a397a5d417
+    - Sprite: e86a2e0e-eb80-4509-b5f2-4a3d21819084
+    - Sprite: 6d5db28e-22d6-4fa3-82b5-3b4a670e1100
+    - Sprite: 6b110a2e-8abb-425e-a5a9-898f0c18b174
+    - Sprite: d770537b-1332-44b3-8db3-3d8f21c9f79e
+    - Sprite: 3c6c253e-0f48-4227-9a9b-e33ce9678c6f
+    - Sprite: 4907e1b1-037b-4cda-8616-83f233eeef12

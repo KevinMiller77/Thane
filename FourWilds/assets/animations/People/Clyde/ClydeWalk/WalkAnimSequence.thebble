@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: f6269540-70de-45ac-a200-c7483ad82749
+CodeName: ClydeWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 04c612dc-77bf-4aa7-9f2c-c3d08212acb9
+      FlipX: true
+    - Angle: 45
+      Flipbook: 32c68cd9-2c78-443b-8a02-f166b8e91c16
+      FlipX: true
+    - Angle: 90
+      Flipbook: 0eb14503-2fbc-4763-b16c-0bf51c026c6e
+    - Angle: 135
+      Flipbook: 32c68cd9-2c78-443b-8a02-f166b8e91c16
+    - Angle: 180
+      Flipbook: 04c612dc-77bf-4aa7-9f2c-c3d08212acb9
+    - Angle: 225
+      Flipbook: 569228aa-58fc-4d4b-ac1d-08746da7456c
+    - Angle: 270
+      Flipbook: faa2942f-3416-4b59-b0ce-66e461c222eb
+    - Angle: 315
+      Flipbook: 569228aa-58fc-4d4b-ac1d-08746da7456c
+      FlipX: true
+  FramesPerSecond: 20
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

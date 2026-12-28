@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 6f568fa7-41b4-41fc-8fd8-81ab81c3c03d
+CodeName: AnvilSparksStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 519b8034-eb02-4a4b-9466-47c39bca8b5b
+  EntryState: Spray
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Spray
+      Sequence: Spray
+      PlayRate: 1

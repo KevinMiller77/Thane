@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 1184327d-09c3-4f33-afb8-61a7a1bc2892
+CodeName: WellBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 1f50560b-b760-4223-9ccc-0e9c1384eeec

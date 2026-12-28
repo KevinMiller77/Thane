@@ -1,0 +1,31 @@
+Thebble: 1
+Type: Sprite
+Id: 374fc206-677a-4810-8558-1dc4157e4e32
+CodeName: GeneralStoreSprite
+TypeVersion: 1
+Data:
+  Texture: 593aaf7d-a8a2-4f4f-9c47-954be69213cc
+  Region: [0, 0, 256, 256]
+  Pivot: [128, 8]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[29, 34], [226, 34], [226, 82], [29, 82]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[29, 18], [160, 18], [160, 34], [29, 34]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[200, 18], [226, 18], [226, 34], [200, 34]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[29, 8], [134, 8], [134, 18], [29, 18]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[21, 35], [232, 35], [232, 43], [21, 43]]

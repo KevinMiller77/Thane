@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 91302a52-7cb6-4ee6-b6e0-5ac3a12b99e1
+CodeName: TobinSwordOutStillFramesSouthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 44feafc4-9ca2-47b1-bf38-ccfe71ef58de

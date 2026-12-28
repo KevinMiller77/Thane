@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: ee7f36f3-5bd6-4a4d-bcb3-eee9fb0ac351
+CodeName: ChimneySmokeRisingSprite8
+TypeVersion: 1
+Data:
+  Texture: 66255b07-e0e4-4e46-a21a-aaa4ea313a1b
+  Region: [512, 0, 64, 64]
+  Pivot: [31.5, 3]
+  PixelsPerUnit: 32

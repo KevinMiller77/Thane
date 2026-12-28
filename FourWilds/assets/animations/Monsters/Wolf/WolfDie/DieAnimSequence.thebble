@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 6099dfbe-5137-4ea7-8b2f-1c2a43ac9158
+CodeName: WolfDieAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 5f8c1a0b-ab71-43e7-9322-eb3f16125948
+      FlipX: true
+    - Angle: 45
+      Flipbook: 498ce17b-f8c6-428d-9826-664de393deb2
+      FlipX: true
+    - Angle: 90
+      Flipbook: ce659e9a-83fb-4a41-8a75-e643a956fab0
+    - Angle: 135
+      Flipbook: 498ce17b-f8c6-428d-9826-664de393deb2
+    - Angle: 180
+      Flipbook: 5f8c1a0b-ab71-43e7-9322-eb3f16125948
+    - Angle: 225
+      Flipbook: 97433eaa-303c-45fb-bfa8-6b772a66f60e
+    - Angle: 270
+      Flipbook: f4c39c6d-ae31-4831-8b79-d3ff9cc66ac1
+    - Angle: 315
+      Flipbook: 97433eaa-303c-45fb-bfa8-6b772a66f60e
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: false

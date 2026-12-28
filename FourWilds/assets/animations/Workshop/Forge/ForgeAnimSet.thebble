@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: a7fe0d65-39d7-4cdc-9705-08f7e4f74079
+CodeName: ForgeAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: c0b1678a-9735-4fd5-8c12-f7ac37e09910
+    Glowing: a10d2745-594c-4ea3-a882-385360073532

@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: bf07bf6e-f6d8-4db1-b39c-1aad4d782e90
+CodeName: IsoldeIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 41125248-2d41-4eb9-840f-f55f006f3148
+      FlipX: true
+    - Angle: 45
+      Flipbook: 1ed8ef15-a11d-4a0d-8f65-504dce492031
+      FlipX: true
+    - Angle: 90
+      Flipbook: a50e665e-facf-486c-9eae-ab5fdbdde359
+    - Angle: 135
+      Flipbook: 1ed8ef15-a11d-4a0d-8f65-504dce492031
+    - Angle: 180
+      Flipbook: 41125248-2d41-4eb9-840f-f55f006f3148
+    - Angle: 225
+      Flipbook: 0a7af0a8-9b4f-42c0-84c7-e5e915949633
+    - Angle: 270
+      Flipbook: f0adcc6a-8d60-41e0-83e8-5581d1e2084a
+    - Angle: 315
+      Flipbook: 0a7af0a8-9b4f-42c0-84c7-e5e915949633
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

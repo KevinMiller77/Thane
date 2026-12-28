@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 4f96390b-502f-4fee-8f81-8cabb56eea7f
+CodeName: WindowBarredSprite
+TypeVersion: 1
+Data:
+  Texture: dd78a1b2-bdac-4bdc-b45f-69eacc166e06
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 3]
+  PixelsPerUnit: 32

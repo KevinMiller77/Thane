@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 3b2b9adf-375d-4895-a66d-6a323511a7cd
+CodeName: NettieIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 50fe0e91-3666-4116-9c1a-ba0eb70681c8
+      FlipX: true
+    - Angle: 45
+      Flipbook: bf6eb867-0032-47c4-8a91-189b4dc237b0
+      FlipX: true
+    - Angle: 90
+      Flipbook: 7ae233f1-b577-44d8-8622-3d4ca6edd143
+    - Angle: 135
+      Flipbook: bf6eb867-0032-47c4-8a91-189b4dc237b0
+    - Angle: 180
+      Flipbook: 50fe0e91-3666-4116-9c1a-ba0eb70681c8
+    - Angle: 225
+      Flipbook: 3cb82a99-93f6-4c6e-8c52-46faf77a48b6
+    - Angle: 270
+      Flipbook: 45446aad-c790-43f7-bdc6-286c82e791c9
+    - Angle: 315
+      Flipbook: 3cb82a99-93f6-4c6e-8c52-46faf77a48b6
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

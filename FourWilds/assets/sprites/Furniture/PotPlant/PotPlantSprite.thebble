@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: ad3fb363-eda3-4ec1-b69a-93a70a682f0e
+CodeName: PotPlantSprite
+TypeVersion: 1
+Data:
+  Texture: 3a7af2c8-5eba-4fe5-a2a1-d84865d1bc90
+  Region: [0, 0, 42, 42]
+  Pivot: [20, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2, 2], [38, 2], [42, 4], [42, 9], [38, 11], [2, 11], [-2, 9], [-2, 4]]

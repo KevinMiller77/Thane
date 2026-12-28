@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 9fc9de12-fc6a-49a8-bec0-67a32ec53648
+CodeName: DowellEmptyHandsHammerBoardAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 674d7e71-7244-4c7d-a66d-f84844ede455
+  FramesPerSecond: 10
+  Loop: true

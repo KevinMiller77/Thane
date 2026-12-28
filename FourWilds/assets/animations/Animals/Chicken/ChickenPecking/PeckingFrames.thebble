@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: 1a1dbe2f-09d7-42aa-a5ce-1ad1ded4f57a
+CodeName: ChickenPeckingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 5891400f-daa8-47d4-8e83-d49d47568cff
+    - Sprite: 309acdc4-ccb4-46ca-806f-de5d6fd33bc6
+    - Sprite: d7c48b07-476d-40af-9719-93fd5318d00f
+    - Sprite: d156606a-9bce-4369-8ebf-e8a3d62b429e
+    - Sprite: a89f9ef6-a5c5-4a41-803c-777dc04f1bfd
+    - Sprite: 32866461-1f24-462e-bd44-d0e3ba39f52a
+    - Sprite: c48775f4-3a24-491d-8ff4-f2497fe7fd46

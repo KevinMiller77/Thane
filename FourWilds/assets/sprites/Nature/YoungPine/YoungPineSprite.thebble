@@ -1,0 +1,19 @@
+Thebble: 1
+Type: Sprite
+Id: 2f640a6d-50bb-4989-87fa-c58d7cbf7b14
+CodeName: YoungPineSprite
+TypeVersion: 1
+Data:
+  Texture: 420453c8-872a-48ee-8746-1e3f95418796
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[27, 2], [35, 2], [37, 4], [37, 7], [35, 9], [27, 9], [25, 7], [25, 4]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[4, 2], [58, 2], [58, 10], [4, 10]]

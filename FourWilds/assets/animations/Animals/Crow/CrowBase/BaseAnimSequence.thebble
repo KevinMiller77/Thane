@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: a92b58b5-23ce-4534-a5cc-831ebe1c6684
+CodeName: CrowBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 4dc33c39-5e12-42b3-a73f-56895f104f80
+  FramesPerSecond: 1
+  Loop: false

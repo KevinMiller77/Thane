@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: f2bca8f9-120a-446a-bc01-358ddb259d4b
+CodeName: StumpSprite
+TypeVersion: 1
+Data:
+  Texture: c659d94f-cd40-42c3-b6b3-15611c1a428c
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[3.5, 2], [39.5, 2], [46.5, 6], [46.5, 13], [39.5, 17], [3.5, 17], [-3.5, 13], [-3.5, 6]]

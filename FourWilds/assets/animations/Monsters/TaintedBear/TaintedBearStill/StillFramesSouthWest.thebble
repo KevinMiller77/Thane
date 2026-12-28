@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 4ed4ebd4-1184-4835-91d1-073dce6b9110
+CodeName: TaintedBearStillFramesSouthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 4c657064-6cb4-4e5b-9d71-4e7df1d19cf9

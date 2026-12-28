@@ -1,0 +1,14 @@
+Thebble: 1
+Type: AnimSet
+Id: 15a32768-5f95-4e5a-9412-d55364b17536
+CodeName: TobinAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 088be939-0df7-447e-bdd1-dea4ac5641f3
+    SwordOutStill: 8e973ce6-d4e2-4d89-903a-8c6b69759612
+    Idle: cd2f378a-36e6-4eae-a3d5-d81f18e0cb20
+    SwordOutAttack: ca144464-01a8-4f6d-a015-267e482727a6
+    SwordOutIdle: a4e54c5a-4fb8-48f8-bd6b-b4c9518b9953
+    SwordOutWalk: ab47276d-ae11-4b9b-9a38-143e6ee4a01c
+    Walk: 8f2a5f62-9e14-480f-aa4e-9ba24b03b203

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 44e3bdab-1175-4747-bf2b-2427b8746a9c
+CodeName: SparkleBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 0f820183-3e27-4508-af74-af023376b3e9

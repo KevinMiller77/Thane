@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 798b7570-1bdf-43e8-a04b-a9b0c05bd4cb
+CodeName: IsoldeStillFramesSouthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 4314341b-0327-445c-880a-626e187ebd14

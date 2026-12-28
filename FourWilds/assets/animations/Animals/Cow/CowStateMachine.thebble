@@ -1,0 +1,24 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 157ffe3a-ee33-454a-868e-437954842e5a
+CodeName: CowStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: f79126ad-2e79-4433-9c63-b38bd1c693d0
+  EntryState: Base
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Chewing
+      Sequence: Chewing
+      PlayRate: 1
+  Transitions:
+    - From: Base
+      To: Chewing
+      Conditions:
+        - {Type: Trigger, Param: Chewing}
+    - From: Chewing
+      To: Base
+      Conditions:
+        - {Type: SequenceEnded}

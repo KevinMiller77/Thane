@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 4439a4b2-38c8-4cd9-ba19-725cc248cc26
+CodeName: WineRackSprite
+TypeVersion: 1
+Data:
+  Texture: 65faadb0-a007-4af0-830f-351fa331ad41
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-2, 3], [53, 3], [53, 14], [-2, 14]]

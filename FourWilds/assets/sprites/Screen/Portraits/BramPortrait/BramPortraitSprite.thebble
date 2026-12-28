@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: fb39ac67-0c19-4ed6-a412-6e8026835d92
+CodeName: BramPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: a207d571-7811-4c19-ac6b-dcf0e17d81fd
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: cd4c715b-74b6-45a7-bfcd-042451024bd0
+CodeName: DowellPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: ff944f8e-da6b-4278-8439-eadcdaaa75e2
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: b962abd4-8457-4c9b-b01e-861adac84fa0
+CodeName: MarlowIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: f4b4a282-1a57-44ed-ad8d-9522859d5397
+      FlipX: true
+    - Angle: 45
+      Flipbook: bff5c04d-c1c6-49d0-8457-da48948dc726
+      FlipX: true
+    - Angle: 90
+      Flipbook: 70bac44b-9134-41d1-808e-0cc7233d6d94
+    - Angle: 135
+      Flipbook: bff5c04d-c1c6-49d0-8457-da48948dc726
+    - Angle: 180
+      Flipbook: f4b4a282-1a57-44ed-ad8d-9522859d5397
+    - Angle: 225
+      Flipbook: 18ef71e9-d0f7-459a-8d22-0b0d7caea85e
+    - Angle: 270
+      Flipbook: f5d4b1dd-a2cd-4af8-a798-b7b04f67c838
+    - Angle: 315
+      Flipbook: 18ef71e9-d0f7-459a-8d22-0b0d7caea85e
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

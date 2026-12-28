@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 40c857a6-2969-4a65-9248-117554b46a9c
+CodeName: ClawMarksSprite
+TypeVersion: 1
+Data:
+  Texture: 25f023da-46e6-4f45-96b9-ab79673c61aa
+  Region: [0, 0, 32, 32]
+  Pivot: [16.5, 2]
+  PixelsPerUnit: 32

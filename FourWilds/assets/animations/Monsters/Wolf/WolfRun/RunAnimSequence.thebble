@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: f571767c-3472-4e3f-a158-4e92987316b7
+CodeName: WolfRunAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 5ff4616b-faed-4eb1-b590-cee288d4aa70
+      FlipX: true
+    - Angle: 45
+      Flipbook: 24e655e1-4454-4d58-a5c7-b8a7b0a9457e
+      FlipX: true
+    - Angle: 90
+      Flipbook: 5469cf98-a53f-4aba-80df-556d7f1f5248
+    - Angle: 135
+      Flipbook: 24e655e1-4454-4d58-a5c7-b8a7b0a9457e
+    - Angle: 180
+      Flipbook: 5ff4616b-faed-4eb1-b590-cee288d4aa70
+    - Angle: 225
+      Flipbook: 515177e0-a3fd-4a5a-ac9b-48a6da01c94a
+    - Angle: 270
+      Flipbook: cd7263e7-c970-4786-9445-799ebac340b2
+    - Angle: 315
+      Flipbook: 515177e0-a3fd-4a5a-ac9b-48a6da01c94a
+      FlipX: true
+  FramesPerSecond: 14
+  Loop: true

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 345f7ebb-7315-433f-bebb-8903b5e9fec7
+CodeName: MonsterClawSprite
+TypeVersion: 1
+Data:
+  Texture: 59b49215-5680-4a63-baa9-bc6f8d8c7514
+  Region: [0, 0, 32, 32]
+  Pivot: [16.5, 4]
+  PixelsPerUnit: 32

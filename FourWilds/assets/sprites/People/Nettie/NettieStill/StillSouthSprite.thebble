@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e19beed3-1449-484f-8fba-782052dbeb4b
+CodeName: NettieStillSouthSprite
+TypeVersion: 1
+Data:
+  Texture: 2fb3aa8f-342b-4878-8d1a-08369e6ca894
+  Region: [192, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

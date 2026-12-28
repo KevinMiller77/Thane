@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: d159638d-d43e-4992-a344-35eec90396e5
+CodeName: RugRoundSprite
+TypeVersion: 1
+Data:
+  Texture: 5ea46e48-634c-473c-a9dc-ec667a6060bf
+  Region: [0, 0, 128, 128]
+  Pivot: [64, 10]
+  PixelsPerUnit: 32

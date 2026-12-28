@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 54dba389-cce0-4ba0-9dd1-64b89c084b71
+CodeName: ChairFrontSprite
+TypeVersion: 1
+Data:
+  Texture: c44d4737-3722-4488-93e7-43bc43c1eba2
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2.5, 2], [40.5, 2], [40.5, 13], [2.5, 13]]

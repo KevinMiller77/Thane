@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 36afe2a9-88cf-43b3-b307-4a7e3090524c
+CodeName: DowellStillSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 72f2eea1-766e-4fe0-a744-16ceabd78fae
+  Region: [144, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

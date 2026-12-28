@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 9a60bd0e-52a9-4f00-8cb5-f5d7f26f6c8c
+CodeName: NettiePortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 1407dd84-b3fd-422e-b071-c86d69003f89
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

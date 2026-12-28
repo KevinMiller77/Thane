@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 5cc76cfb-0ab3-48f0-b020-73a809bff981
+CodeName: CauldronBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 3c211f07-1b87-4337-9c57-50ee8a3b16b4

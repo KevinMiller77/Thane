@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 52033d1b-8558-4808-8c8a-1c1cd4a0366f
+CodeName: HarrowPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: a5ee03f3-23df-4301-8121-835ca45b3686
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

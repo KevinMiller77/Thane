@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: dc2f09c0-693d-418b-9ce6-a194e6c01675
+CodeName: MarlowStillFramesWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 982d9047-e459-474b-8dc3-66c15d62b868

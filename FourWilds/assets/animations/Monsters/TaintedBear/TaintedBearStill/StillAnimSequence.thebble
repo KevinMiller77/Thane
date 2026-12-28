@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 4a76bac0-b1f2-43e9-9970-9c5dd03c0fe3
+CodeName: TaintedBearStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: b2d9b07f-b478-48a1-b7ff-2accb14a0c4d
+      FlipX: true
+    - Angle: 45
+      Flipbook: bb902256-a745-4519-ab37-8d28e7741d5a
+      FlipX: true
+    - Angle: 90
+      Flipbook: d96b8e87-0b91-4aeb-a75f-89eff00b08c5
+    - Angle: 135
+      Flipbook: bb902256-a745-4519-ab37-8d28e7741d5a
+    - Angle: 180
+      Flipbook: b2d9b07f-b478-48a1-b7ff-2accb14a0c4d
+    - Angle: 225
+      Flipbook: 4ed4ebd4-1184-4835-91d1-073dce6b9110
+    - Angle: 270
+      Flipbook: 05890fd2-c97e-478e-9f26-e9bea2a9e45c
+    - Angle: 315
+      Flipbook: 4ed4ebd4-1184-4835-91d1-073dce6b9110
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

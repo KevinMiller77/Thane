@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 3a38318e-ab99-4065-ac20-0b8416fd49ed
+CodeName: ClayPotBreakingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 7ee03377-f7b3-4b53-ab56-7320dce5abe4
+  FramesPerSecond: 16
+  Loop: false

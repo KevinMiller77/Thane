@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 68f804d6-1a6b-4dd9-812b-2094db1978a7
+CodeName: BeehiveSprite
+TypeVersion: 1
+Data:
+  Texture: a45128b7-c9e6-4d07-aca5-cf1436d6a7ca
+  Region: [0, 0, 42, 42]
+  Pivot: [21, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[0, 3], [41, 3], [41, 16], [0, 16]]

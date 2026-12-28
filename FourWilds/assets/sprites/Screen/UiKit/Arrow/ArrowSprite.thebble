@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 2af83e62-2ae9-4cb4-b0db-ad04746fec64
+CodeName: ArrowSprite
+TypeVersion: 1
+Data:
+  Texture: f33192a0-9348-4c42-8620-1b97419129b1
+  Region: [0, 0, 13, 10]
+  Pivot: [6.5, 5]
+  PixelsPerUnit: 32

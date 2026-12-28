@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 13c34308-5794-4091-aaaa-51eb8070568c
+CodeName: DowellWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 65c6b3d6-62ce-4dba-b97d-f3fab08f1842
+      FlipX: true
+    - Angle: 45
+      Flipbook: ab045ca9-b58a-4768-a21a-05702360cca7
+      FlipX: true
+    - Angle: 90
+      Flipbook: 09988a9c-14a8-4d13-b625-4e04c67d1a08
+    - Angle: 135
+      Flipbook: ab045ca9-b58a-4768-a21a-05702360cca7
+    - Angle: 180
+      Flipbook: 65c6b3d6-62ce-4dba-b97d-f3fab08f1842
+    - Angle: 225
+      Flipbook: bd170c01-b53f-4ff3-b6c3-2d159e521938
+    - Angle: 270
+      Flipbook: 8e9734ec-9728-43a1-be9d-d39488f0cad4
+    - Angle: 315
+      Flipbook: bd170c01-b53f-4ff3-b6c3-2d159e521938
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

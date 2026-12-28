@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: 9769f8b9-5fc0-4992-a588-15b2a084b4a6
+CodeName: WatchtowerSprite
+TypeVersion: 1
+Data:
+  Texture: 37ce6deb-7194-4471-876f-7162c4d10f27
+  Region: [0, 0, 256, 256]
+  Pivot: [131.5, 8]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[93.5, 24], [169.5, 24], [169.5, 40], [93.5, 40]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[93.5, 8], [118.5, 8], [118.5, 24], [93.5, 24]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[144.5, 8], [169.5, 8], [169.5, 24], [144.5, 24]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[86.5, 25], [176.5, 25], [176.5, 33], [86.5, 33]]

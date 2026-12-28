@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: d927c495-162e-475d-96f0-f7a8e0992403
+CodeName: CandleStandSprite
+TypeVersion: 1
+Data:
+  Texture: a9e99540-2daf-4d2a-8e2c-fd0144b1d84d
+  Region: [0, 0, 42, 42]
+  Pivot: [20.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[8.5, 2], [32.5, 2], [35.5, 4], [35.5, 7], [32.5, 9], [8.5, 9], [5.5, 7], [5.5, 4]]

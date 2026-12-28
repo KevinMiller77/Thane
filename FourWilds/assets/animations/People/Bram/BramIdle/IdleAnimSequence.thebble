@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 667690a6-15b3-4cfc-bddf-51ffea184b89
+CodeName: BramIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 634ffdd4-b809-4c0d-b529-76e1ff6caf8b
+      FlipX: true
+    - Angle: 45
+      Flipbook: b6b0a867-b02c-4c18-a31e-d31ab740982d
+      FlipX: true
+    - Angle: 90
+      Flipbook: a79350db-1309-46e3-9b92-8c057966f095
+    - Angle: 135
+      Flipbook: b6b0a867-b02c-4c18-a31e-d31ab740982d
+    - Angle: 180
+      Flipbook: 634ffdd4-b809-4c0d-b529-76e1ff6caf8b
+    - Angle: 225
+      Flipbook: 93fc89fb-b239-4d73-8336-b40ae176de14
+    - Angle: 270
+      Flipbook: b8171015-3f33-4425-9043-ae6edc8fc881
+    - Angle: 315
+      Flipbook: 93fc89fb-b239-4d73-8336-b40ae176de14
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

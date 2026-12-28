@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: bd6f3864-5a30-4a76-8cab-f8ecd207281c
+CodeName: WildaStillNorthWestSprite
+TypeVersion: 1
+Data:
+  Texture: d7ad12df-f2c6-4a64-a93a-446f09624205
+  Region: [48, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

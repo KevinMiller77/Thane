@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 5f7d4464-d24f-43eb-8819-08b6c8193c6f
+CodeName: MillWheelSprite
+TypeVersion: 1
+Data:
+  Texture: 4409bc6c-0bc0-409a-b4e4-933c79c1f094
+  Region: [0, 0, 112, 112]
+  Pivot: [55.5, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[14.5, 6], [96.5, 6], [102.5, 9], [102.5, 15], [96.5, 18], [14.5, 18], [8.5, 15], [8.5, 9]]

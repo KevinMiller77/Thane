@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: c7b3ef6a-69a7-4701-896a-96b38822e9fb
+CodeName: WindowBoardedSprite
+TypeVersion: 1
+Data:
+  Texture: 58a34a88-d336-4e0c-86f3-bb044ca3562c
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 3]
+  PixelsPerUnit: 32

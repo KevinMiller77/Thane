@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 28d6f259-1f9c-4981-9a86-dc3f05b28d46
+CodeName: HerbBedMushroomSprite
+TypeVersion: 1
+Data:
+  Texture: 60adedee-cb2b-4f92-8c4a-d69f186a61da
+  Region: [0, 0, 80, 80]
+  Pivot: [42, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2, 6], [81, 6], [81, 50], [2, 50]]

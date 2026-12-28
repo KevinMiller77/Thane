@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 7f9848a0-4df7-4bc4-863c-b5026233a021
+CodeName: FishBarrelSprite
+TypeVersion: 1
+Data:
+  Texture: c1ddab1e-4d75-48f9-831f-a4f9778f5d54
+  Region: [0, 0, 42, 42]
+  Pivot: [20.5, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[6.5, 1], [34.5, 1], [41.5, 5], [41.5, 11], [34.5, 15], [6.5, 15], [-0.5, 11], [-0.5, 5]]

@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 6f863497-5991-4069-a8fd-fc2baadb6623
+CodeName: GarrickSwordOutStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 3d55a89d-88e7-469a-81b2-77adcdcfcf26
+      FlipX: true
+    - Angle: 45
+      Flipbook: da9968b7-dca6-421e-a108-ef33b6ffde7e
+      FlipX: true
+    - Angle: 90
+      Flipbook: fc9ce5e6-5b46-4e55-9d94-9dfe29beecc9
+    - Angle: 135
+      Flipbook: da9968b7-dca6-421e-a108-ef33b6ffde7e
+    - Angle: 180
+      Flipbook: 3d55a89d-88e7-469a-81b2-77adcdcfcf26
+    - Angle: 225
+      Flipbook: 5afb6701-a0dd-432b-8af2-c0259873d0dc
+    - Angle: 270
+      Flipbook: 33883c25-ff25-4e89-ad57-bc0ece4de1c8
+    - Angle: 315
+      Flipbook: 5afb6701-a0dd-432b-8af2-c0259873d0dc
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

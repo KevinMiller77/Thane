@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 06e14db5-b749-46ec-b032-55714b804df2
+CodeName: WildaWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 4465c703-44fc-4f2a-8ff9-d876d4b75a80
+      FlipX: true
+    - Angle: 45
+      Flipbook: f0ce3744-1a22-4e16-b553-7cf7fac01820
+      FlipX: true
+    - Angle: 90
+      Flipbook: b20223ed-764f-474b-a3fc-ba49130a26ac
+    - Angle: 135
+      Flipbook: f0ce3744-1a22-4e16-b553-7cf7fac01820
+    - Angle: 180
+      Flipbook: 4465c703-44fc-4f2a-8ff9-d876d4b75a80
+    - Angle: 225
+      Flipbook: 89285ba5-5fa7-4e90-bfab-20eef6a1b0c3
+    - Angle: 270
+      Flipbook: 60448c3c-382b-4eda-b450-38207f7defde
+    - Angle: 315
+      Flipbook: 89285ba5-5fa7-4e90-bfab-20eef6a1b0c3
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

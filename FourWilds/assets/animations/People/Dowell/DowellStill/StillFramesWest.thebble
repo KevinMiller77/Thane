@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 08c7d93c-3390-46dd-a84d-c714252e81c6
+CodeName: DowellStillFramesWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 5c20a820-6b86-4854-aa31-b31263e4ca03

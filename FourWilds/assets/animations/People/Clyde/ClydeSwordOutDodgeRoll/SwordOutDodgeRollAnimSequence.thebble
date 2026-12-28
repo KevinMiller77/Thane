@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: fd869214-b3e9-4f23-809f-eda10c78f70e
+CodeName: ClydeSwordOutDodgeRollAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 75ab25a5-fb6f-4a19-93cb-ec8f1c8010f4
+      FlipX: true
+    - Angle: 45
+      Flipbook: b26f6ba2-cebd-4523-bf57-14ebb13d1900
+      FlipX: true
+    - Angle: 90
+      Flipbook: 9e6dad84-f7fd-4061-9660-f4dee49a02a0
+    - Angle: 135
+      Flipbook: b26f6ba2-cebd-4523-bf57-14ebb13d1900
+    - Angle: 180
+      Flipbook: 75ab25a5-fb6f-4a19-93cb-ec8f1c8010f4
+    - Angle: 225
+      Flipbook: a8d256d6-56f8-4c77-9013-5cb027a5bcfc
+    - Angle: 270
+      Flipbook: 1d9300c0-4023-4164-b5c6-c240b640ef50
+    - Angle: 315
+      Flipbook: a8d256d6-56f8-4c77-9013-5cb027a5bcfc
+      FlipX: true
+  FramesPerSecond: 18
+  Loop: false

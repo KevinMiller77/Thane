@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 65deca60-6892-4f0e-b5d1-e0b341e1b17e
+CodeName: PanRackSprite
+TypeVersion: 1
+Data:
+  Texture: 5d7d53a4-5acf-4813-a1b9-cf28f255c3fe
+  Region: [0, 0, 52, 52]
+  Pivot: [25.5, 15]
+  PixelsPerUnit: 32

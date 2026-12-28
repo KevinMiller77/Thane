@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 870c44f1-c977-4686-b4b0-c4a56707ff32
+CodeName: GrassDrySprite
+TypeVersion: 1
+Data:
+  Texture: bc1e0860-9ef4-4b5a-b223-66c62e0cf36d
+  Region: [0, 0, 26, 26]
+  Pivot: [13, 4]
+  PixelsPerUnit: 32

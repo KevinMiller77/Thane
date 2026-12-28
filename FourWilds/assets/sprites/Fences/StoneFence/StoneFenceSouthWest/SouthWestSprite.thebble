@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: c76e727a-847e-4864-8f61-c8175ed17c6a
+CodeName: StoneFenceSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 63e6e0ba-6d03-4301-9d52-43555e2c5a5a
+  Region: [76, 0, 38, 87]
+  Pivot: [19, 15]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[3.5, 15], [29.5, 15], [29.5, 26], [3.5, 26]]

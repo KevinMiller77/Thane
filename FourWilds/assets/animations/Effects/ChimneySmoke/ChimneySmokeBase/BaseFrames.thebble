@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: c5a3dd35-38c6-412c-8acc-e5b97442aeac
+CodeName: ChimneySmokeBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: f8661fe9-96cc-4e41-b75d-57d76696f2b4

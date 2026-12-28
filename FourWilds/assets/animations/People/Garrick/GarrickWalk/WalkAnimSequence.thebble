@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 27c5ba48-4a90-4a57-8dd2-8a5cff235321
+CodeName: GarrickWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 1c112b4a-af00-4e1b-ad9b-ca1a7467d6fd
+      FlipX: true
+    - Angle: 45
+      Flipbook: c5f4e68b-1da9-4032-8524-de0e0afc3a51
+      FlipX: true
+    - Angle: 90
+      Flipbook: d772c17f-610e-48a3-95de-5efbe0415f83
+    - Angle: 135
+      Flipbook: c5f4e68b-1da9-4032-8524-de0e0afc3a51
+    - Angle: 180
+      Flipbook: 1c112b4a-af00-4e1b-ad9b-ca1a7467d6fd
+    - Angle: 225
+      Flipbook: dfca2035-3638-4cf7-b471-f4f1b9824f13
+    - Angle: 270
+      Flipbook: d028585a-e7db-416d-961c-db566169a2a2
+    - Angle: 315
+      Flipbook: dfca2035-3638-4cf7-b471-f4f1b9824f13
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

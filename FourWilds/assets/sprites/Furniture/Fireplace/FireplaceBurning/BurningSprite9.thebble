@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 2ebbe89b-4688-443c-8e8f-f9241c98288e
+CodeName: FireplaceBurningSprite9
+TypeVersion: 1
+Data:
+  Texture: 2cce9640-34fb-4cdb-b86b-bed8d297dbfc
+  Region: [720, 0, 80, 80]
+  Pivot: [42, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-1, 1], [84, 1], [84, 19], [-1, 19]]

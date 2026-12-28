@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: d7f27475-a7c9-415a-ae75-1d4169eb41f6
+CodeName: ChopBlowDustAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 1e4bfc2b-f436-4c4e-927a-1c8a21c3b9ba
+  FramesPerSecond: 10
+  Loop: false

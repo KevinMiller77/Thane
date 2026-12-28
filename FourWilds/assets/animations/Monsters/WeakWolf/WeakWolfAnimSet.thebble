@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSet
+Id: a42bccdf-7a25-4f22-8596-5d69c10777e1
+CodeName: WeakWolfAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: bf77ae70-e00b-4353-82e4-a56006dedbd3
+    Die: 2702cd85-f1cf-4187-9e5f-c1b1914af6d2
+    Idle: b8baf435-29a2-4514-8fce-f35c37d380c1
+    Leap: dfed6a44-3b33-444e-b179-c2ad1421bed6
+    Run: c15a004b-ad67-4a72-9bf6-40f3a94710cf

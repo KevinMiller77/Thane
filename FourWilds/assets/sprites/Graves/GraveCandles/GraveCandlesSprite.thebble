@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: a236539c-32f7-4d55-aa65-854c10588a4a
+CodeName: GraveCandlesSprite
+TypeVersion: 1
+Data:
+  Texture: 2c2e21ba-3f27-4700-a7fd-72e632378a14
+  Region: [0, 0, 26, 26]
+  Pivot: [13.5, 2]
+  PixelsPerUnit: 32

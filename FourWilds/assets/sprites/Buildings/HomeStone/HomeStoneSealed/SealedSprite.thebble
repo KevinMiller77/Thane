@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: 8702a46e-80dc-45b0-9665-6c79366eeec0
+CodeName: HomeStoneSealedSprite
+TypeVersion: 1
+Data:
+  Texture: 51ce80df-4469-4432-b729-b2ad54ffccc3
+  Region: [172, 0, 172, 172]
+  Pivot: [86, 11]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[7, 27], [165, 27], [165, 59], [7, 59]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[7, 11], [68, 11], [68, 27], [7, 27]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[104, 11], [165, 11], [165, 27], [104, 27]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[0, 28], [171, 28], [171, 36], [0, 36]]

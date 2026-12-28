@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 9d6916e6-0f92-45ff-9d3b-412cdcce3676
+CodeName: LanternBadgeSprite
+TypeVersion: 1
+Data:
+  Texture: 5cc38016-7011-46ab-8163-d007766f066f
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 2]
+  PixelsPerUnit: 32

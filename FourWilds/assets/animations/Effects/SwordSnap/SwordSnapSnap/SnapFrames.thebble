@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: ce5df8fb-095d-4528-b285-e352b6528a72
+CodeName: SwordSnapSnapFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 1e41c546-3565-44f6-a22b-71fdc6e1fcdc
+    - Sprite: 8bfa00dd-67fa-413f-8720-c43cd65fda61
+    - Sprite: 18e929bc-83ff-42a3-ac39-9712da5820d9
+    - Sprite: 2b8cc8ed-1dd2-47c1-91a9-60daba8daf43
+    - Sprite: 297844e8-64e2-45cc-8196-30f88b91401b
+    - Sprite: 7740233b-40cc-41cb-81b0-801c19414470
+    - Sprite: cf34d976-15a9-4073-8962-f0c1ee19e275
+    - Sprite: 77e26863-add7-4fb9-b1bf-44408f7aed72
+    - Sprite: 6ccc0bb7-d18b-4603-85cf-7d7080531890

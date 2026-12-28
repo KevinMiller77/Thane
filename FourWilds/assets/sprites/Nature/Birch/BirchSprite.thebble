@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 936f39a1-4306-4975-b8de-051a932ceead
+CodeName: BirchSprite
+TypeVersion: 1
+Data:
+  Texture: 75fbadd8-3642-45f4-bebb-62c89db7849e
+  Region: [0, 0, 128, 128]
+  Pivot: [64.5, 9]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[39.5, 9], [86.5, 9], [90.5, 11], [90.5, 16], [86.5, 18], [39.5, 18], [35.5, 16], [35.5, 11]]

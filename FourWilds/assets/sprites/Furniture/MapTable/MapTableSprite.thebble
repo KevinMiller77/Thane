@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 789a821f-ddaa-456e-ad76-e0cc4c78284d
+CodeName: MapTableSprite
+TypeVersion: 1
+Data:
+  Texture: 3f2bb378-eb73-4753-a238-5621903234ea
+  Region: [0, 0, 160, 160]
+  Pivot: [81.5, 24]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[9.5, 24], [153.5, 24], [153.5, 72], [9.5, 72]]

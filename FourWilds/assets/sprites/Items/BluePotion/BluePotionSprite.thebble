@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 8ddacf72-b221-4cd3-b86d-1d42fa96a282
+CodeName: ItemsBluePotionSprite
+TypeVersion: 1
+Data:
+  Texture: 33f0d5ab-0ab9-4949-b3dc-ddc87146dc79
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

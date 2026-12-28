@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 58cf27bb-739a-4a85-a864-9c72f397d6cc
+CodeName: AnvilSparksBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 0caadc18-01a7-4507-a714-b1fdf1fc5588

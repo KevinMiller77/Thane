@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: e3c2f15f-cda4-4eb8-8530-c0ccdef01a47
+CodeName: ClydeNoSwordStillFramesNorth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: b918bfa4-acc0-4907-b03f-48cb2b86294b

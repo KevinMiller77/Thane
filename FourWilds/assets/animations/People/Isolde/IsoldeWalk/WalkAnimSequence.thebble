@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: c88a7c93-2f85-475c-b81a-4881cd64bd03
+CodeName: IsoldeWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 1a4311ff-c0af-42b2-80a6-25d6e777681b
+      FlipX: true
+    - Angle: 45
+      Flipbook: e1ca620b-9386-46d0-9bec-292d8f0764ae
+      FlipX: true
+    - Angle: 90
+      Flipbook: 83fa7d15-bfe3-4979-83a8-90461ff38889
+    - Angle: 135
+      Flipbook: e1ca620b-9386-46d0-9bec-292d8f0764ae
+    - Angle: 180
+      Flipbook: 1a4311ff-c0af-42b2-80a6-25d6e777681b
+    - Angle: 225
+      Flipbook: bd854034-f2e0-4366-a4df-8a8359de5b12
+    - Angle: 270
+      Flipbook: 459d1e14-4b59-491f-834c-dbe6d458880f
+    - Angle: 315
+      Flipbook: bd854034-f2e0-4366-a4df-8a8359de5b12
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

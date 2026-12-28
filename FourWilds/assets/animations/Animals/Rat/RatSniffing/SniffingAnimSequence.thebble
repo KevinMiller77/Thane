@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: d6736ea6-2c3b-47d2-95f4-b7b19385baf9
+CodeName: RatSniffingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 98cca35d-458f-4bb9-bc3c-bc8192d2a359
+  FramesPerSecond: 8
+  Loop: false

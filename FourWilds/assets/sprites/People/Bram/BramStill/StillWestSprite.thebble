@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 53d29fab-3291-4a2d-958a-ccb78aada540
+CodeName: BramStillWestSprite
+TypeVersion: 1
+Data:
+  Texture: c10b490b-46d0-4104-804f-e215aa6c24bc
+  Region: [0, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

@@ -1,0 +1,16 @@
+Thebble: 1
+Type: Flipbook
+Id: 58b841cc-2dc9-4e57-b599-a90397e948cf
+CodeName: SmallCoinSpinningFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 25ff956d-a661-4bd2-8b94-69398d9896c8
+    - Sprite: 1e6ac54b-d914-4f30-84e3-e99e2b449508
+    - Sprite: 226ebf7a-70e8-4db6-9a20-45ea61e215a4
+    - Sprite: 7440ebe2-d37e-4193-895e-0724829bd177
+    - Sprite: fc45c096-aa10-4e9d-a761-0b6c5cfe3221
+    - Sprite: 8fc7339c-692c-4029-ab26-6a8dd656f051
+    - Sprite: ffc03fc7-616a-409e-a2c6-8158cf248f53
+    - Sprite: b88508cd-0695-4336-9793-43f50a05b087

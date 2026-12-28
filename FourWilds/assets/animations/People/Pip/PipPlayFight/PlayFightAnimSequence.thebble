@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 9858c468-901d-45a9-bce2-b0a6da8bd6cc
+CodeName: PipPlayFightAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: a9eb0778-bdc4-4690-bf80-61ce76bb772d
+  FramesPerSecond: 10
+  Loop: false

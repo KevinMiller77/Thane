@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 82c5d074-b10c-44e5-954c-0471767d2608
+CodeName: RugLongSprite
+TypeVersion: 1
+Data:
+  Texture: e54ac282-6151-40f1-b1c4-e7aa93ea466f
+  Region: [0, 0, 128, 128]
+  Pivot: [64, 46]
+  PixelsPerUnit: 32

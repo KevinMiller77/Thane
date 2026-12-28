@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 9cd79e4e-7399-4728-bd34-248935049aef
+CodeName: SwordArcBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 14289a98-e267-44b1-b7c9-ddb9cce5c9a7

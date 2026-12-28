@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 5cf4a45c-3add-4438-afca-d4a3f675f246
+CodeName: GarrickTossCoinAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: e28280ff-d31e-4086-b74b-c76bfa70f073
+  FramesPerSecond: 10
+  Loop: false

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: eaa0b431-b44d-46ea-92a6-0ef86ec79c3e
+CodeName: PebblesSprite
+TypeVersion: 1
+Data:
+  Texture: 6949b00c-ce49-4698-9703-997cd4502eda
+  Region: [0, 0, 26, 26]
+  Pivot: [13.5, 5]
+  PixelsPerUnit: 32

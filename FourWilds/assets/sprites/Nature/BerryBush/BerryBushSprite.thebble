@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 3017fe33-a315-463a-9424-16f5c94912c6
+CodeName: BerryBushSprite
+TypeVersion: 1
+Data:
+  Texture: 6bc7eef0-0622-4727-b1ac-3b12a326523a
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2.5, 2], [40.5, 2], [46.5, 5], [46.5, 12], [40.5, 15], [2.5, 15], [-3.5, 12], [-3.5, 5]]

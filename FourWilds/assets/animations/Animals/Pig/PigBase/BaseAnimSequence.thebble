@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: f80599bc-b481-4672-b764-b3ac3b6829b6
+CodeName: PigBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 302ec873-d420-49bd-ad7f-a677ef606d0e
+  FramesPerSecond: 1
+  Loop: false

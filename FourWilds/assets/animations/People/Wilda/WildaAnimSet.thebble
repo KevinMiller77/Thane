@@ -1,0 +1,14 @@
+Thebble: 1
+Type: AnimSet
+Id: d877726b-0a67-462f-992e-be6fc6858435
+CodeName: WildaAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: d9df2383-2347-4f0b-94cb-dc17a33c1828
+    SwordOutStill: 1c75e494-a681-4b62-88bc-d14ac395b3a1
+    Idle: c18b1818-6ee6-4dd7-9a24-c527cbb1576b
+    SwordOutAttack: 3debb91a-2160-48b5-80cd-20219dc341a9
+    SwordOutIdle: f67db7f0-75bb-4f04-af7e-6d1524eaf1c6
+    SwordOutWalk: 63a57b7d-6d8a-43f9-9e62-3625115ad2b7
+    Walk: 06e14db5-b749-46ec-b032-55714b804df2

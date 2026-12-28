@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 7f82e6c1-489c-41da-bc94-b19105ab2462
+CodeName: AnvilSparksSpraySprite8
+TypeVersion: 1
+Data:
+  Texture: a702cde9-b340-4dbc-ad1a-3af640274ad3
+  Region: [512, 0, 64, 64]
+  Pivot: [32.5, 9]
+  PixelsPerUnit: 32

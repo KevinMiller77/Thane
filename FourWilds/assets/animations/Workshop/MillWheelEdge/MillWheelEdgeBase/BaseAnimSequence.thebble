@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 93ef456c-8315-4d9a-a8bf-a8d84a2186e3
+CodeName: MillWheelEdgeBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 12174750-92bf-450b-bd7d-29c0975372c5
+  FramesPerSecond: 1
+  Loop: false

@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 073e2fa9-0327-4ba1-87a0-9035e779a251
+CodeName: IsoldePointAtMapAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 665d0743-ef90-4a5e-a30a-5660fdb09c73
+  FramesPerSecond: 10
+  Loop: false

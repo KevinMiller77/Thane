@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: b6276aa5-ae94-4a05-9af1-b18c1a515ed5
+CodeName: FeedTroughSprite
+TypeVersion: 1
+Data:
+  Texture: 7abfe67e-0d1e-4d9b-8138-7822bf184d4b
+  Region: [0, 0, 52, 52]
+  Pivot: [26.5, 9]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-3.5, 9], [56.5, 9], [56.5, 21], [-3.5, 21]]

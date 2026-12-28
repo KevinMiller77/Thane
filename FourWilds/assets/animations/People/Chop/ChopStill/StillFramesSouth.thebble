@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 56ac57eb-cbb7-42f5-8710-dad21d37aa63
+CodeName: ChopStillFramesSouth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: d680f213-fd9a-4bc5-9dca-86528a292eb6

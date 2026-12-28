@@ -1,0 +1,14 @@
+Thebble: 1
+Type: Flipbook
+Id: 6e9b07aa-7bbc-4316-bc82-ff0ebf6e17b7
+CodeName: MillWheelEdgeTurningFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: e08802c9-d660-4968-be3c-60d7faab0315
+    - Sprite: 3d668966-112a-4dcb-b48d-2403ab826325
+    - Sprite: 40db577a-76fa-408a-903e-1f763bc5efab
+    - Sprite: 1ad07a01-6a35-4267-8548-a25ec3055b9b
+    - Sprite: e1ad81d2-6420-4e1e-85ee-1e0622ea5fa3
+    - Sprite: f473a070-c4e8-4a1b-a3ba-fac36bf1f68a

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e14e3d56-488b-4d8f-9432-572e3efbab8f
+CodeName: ForestDrawingSprite
+TypeVersion: 1
+Data:
+  Texture: 16fe5f81-0b33-40f4-9280-c8ec280bb510
+  Region: [0, 0, 26, 26]
+  Pivot: [13, 3]
+  PixelsPerUnit: 32

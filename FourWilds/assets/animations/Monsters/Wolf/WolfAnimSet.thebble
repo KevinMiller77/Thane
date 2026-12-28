@@ -1,0 +1,13 @@
+Thebble: 1
+Type: AnimSet
+Id: d7ef5ff6-8210-4e7f-a57b-700520a29a8f
+CodeName: WolfAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 8b81a8ea-4af3-48b5-b2d0-444ad9e12dd0
+    Die: 6099dfbe-5137-4ea7-8b2f-1c2a43ac9158
+    Hurt: 504049f5-af03-4d3c-a477-087303d4f2a7
+    Idle: 06fff1a5-cf6a-4c9f-aa9e-7b10c86e709c
+    Leap: 38b52d27-4df8-4fb7-8015-20c9b41b9d45
+    Run: f571767c-3472-4e3f-a158-4e92987316b7

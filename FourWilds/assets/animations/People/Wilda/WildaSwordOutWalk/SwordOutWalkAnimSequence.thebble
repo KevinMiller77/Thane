@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 63a57b7d-6d8a-43f9-9e62-3625115ad2b7
+CodeName: WildaSwordOutWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: cbd42bf6-739d-468b-8e81-bf2f7978980d
+      FlipX: true
+    - Angle: 45
+      Flipbook: 3ca690e3-f7b3-45da-98f0-42a183c51001
+      FlipX: true
+    - Angle: 90
+      Flipbook: 3fca7b96-6daa-4543-b703-b3d651782830
+    - Angle: 135
+      Flipbook: 3ca690e3-f7b3-45da-98f0-42a183c51001
+    - Angle: 180
+      Flipbook: cbd42bf6-739d-468b-8e81-bf2f7978980d
+    - Angle: 225
+      Flipbook: 67e507c8-a310-4b8c-9bf7-bb7be60437c6
+    - Angle: 270
+      Flipbook: 7953316d-e48e-4bb7-8d5d-2b14f9aa5e99
+    - Angle: 315
+      Flipbook: 67e507c8-a310-4b8c-9bf7-bb7be60437c6
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

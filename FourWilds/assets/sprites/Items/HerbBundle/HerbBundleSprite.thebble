@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 53c71b02-2c4b-4b35-8908-03644d12523a
+CodeName: HerbBundleSprite
+TypeVersion: 1
+Data:
+  Texture: e2f45d55-4312-4141-b0d4-2cdee836ee5e
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

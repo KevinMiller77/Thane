@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 23467467-9e3c-416a-8d3d-f2951287f7d0
+CodeName: HorseStallBrownBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: d81fbf49-62d0-4098-bc50-a419d8f9ca01
+  FramesPerSecond: 1
+  Loop: false

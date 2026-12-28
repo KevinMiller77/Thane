@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: f303d521-cc6f-43f7-a05c-677b3888dc19
+CodeName: ChairBackSprite
+TypeVersion: 1
+Data:
+  Texture: dd0fc7da-d7b2-42f3-95f1-70974c4c90ea
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[3.5, 2], [39.5, 2], [39.5, 13], [3.5, 13]]

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 27b784d1-4e5b-43d0-9352-e28254580ba2
+CodeName: WolfFangSprite
+TypeVersion: 1
+Data:
+  Texture: 11742fae-605d-4414-a28d-e88295a3fa27
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 2]
+  PixelsPerUnit: 32

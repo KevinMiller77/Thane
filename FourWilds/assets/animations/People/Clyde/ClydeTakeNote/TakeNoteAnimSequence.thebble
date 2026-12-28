@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 4c6bf7eb-30a2-40a9-a52b-3a4a000df4f4
+CodeName: ClydeTakeNoteAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 8ed9ea6d-04f4-454d-92cf-bb066dce8bfc
+  FramesPerSecond: 10
+  Loop: false

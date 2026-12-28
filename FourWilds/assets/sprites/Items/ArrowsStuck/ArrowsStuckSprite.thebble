@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e4dab19c-bcc9-40eb-9433-3b01e038aedd
+CodeName: ArrowsStuckSprite
+TypeVersion: 1
+Data:
+  Texture: 033ce47c-242a-49e8-a87d-e8abf86ce78b
+  Region: [0, 0, 26, 26]
+  Pivot: [12.5, 3]
+  PixelsPerUnit: 32

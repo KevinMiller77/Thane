@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 178eeca6-00fd-4a1b-bb17-dde3a7cf0165
+CodeName: ClydeUseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 0b5e8507-e225-49c2-84ad-e27f4be927ae
+      FlipX: true
+    - Angle: 45
+      Flipbook: b2452642-5ca5-4f14-bc42-16feeebcb93c
+      FlipX: true
+    - Angle: 90
+      Flipbook: 3af2dde9-5277-41d2-a1ab-e931af0f149a
+    - Angle: 135
+      Flipbook: b2452642-5ca5-4f14-bc42-16feeebcb93c
+    - Angle: 180
+      Flipbook: 0b5e8507-e225-49c2-84ad-e27f4be927ae
+    - Angle: 225
+      Flipbook: 4f917e93-1679-425d-bb19-0beed9d0531a
+    - Angle: 270
+      Flipbook: 86d7047f-ed87-4e2f-92be-d7fdcd2b1096
+    - Angle: 315
+      Flipbook: 4f917e93-1679-425d-bb19-0beed9d0531a
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: false

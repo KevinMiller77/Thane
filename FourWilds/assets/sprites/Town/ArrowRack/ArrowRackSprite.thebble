@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: c8089241-0a60-407a-b107-35bb24b3c280
+CodeName: ArrowRackSprite
+TypeVersion: 1
+Data:
+  Texture: 99ce587c-f185-45ce-bea6-5f2154579a92
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-3, 4], [54, 4], [54, 14], [-3, 14]]

@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 06fff1a5-cf6a-4c9f-aa9e-7b10c86e709c
+CodeName: WolfIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: b604a671-370f-4aa3-8ad5-1872f6dc2609
+      FlipX: true
+    - Angle: 45
+      Flipbook: 5bdcfe70-79fc-4d6e-bc66-32707fd68c7b
+      FlipX: true
+    - Angle: 90
+      Flipbook: ce5424a7-e0b1-45b1-b0c0-32b606a81f63
+    - Angle: 135
+      Flipbook: 5bdcfe70-79fc-4d6e-bc66-32707fd68c7b
+    - Angle: 180
+      Flipbook: b604a671-370f-4aa3-8ad5-1872f6dc2609
+    - Angle: 225
+      Flipbook: c089d25e-bf11-47eb-ba5e-d2e22844a2f5
+    - Angle: 270
+      Flipbook: 9fe9efe6-06c5-4378-a25b-95cdf9c661cd
+    - Angle: 315
+      Flipbook: c089d25e-bf11-47eb-ba5e-d2e22844a2f5
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

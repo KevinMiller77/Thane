@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b270ddd5-90bc-49c4-8c44-4f8a32bedec8
+CodeName: ChopStillNorthSprite
+TypeVersion: 1
+Data:
+  Texture: 1429c96a-c642-4a5e-af35-a05f68cdc01b
+  Region: [96, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b9097c35-9090-4d44-950f-08f11d8f8893
+CodeName: TalkBoxSprite
+TypeVersion: 1
+Data:
+  Texture: e4cc7678-46e7-4a22-a003-1573f81f56f2
+  Region: [0, 0, 250, 60]
+  Pivot: [125, 30]
+  PixelsPerUnit: 32

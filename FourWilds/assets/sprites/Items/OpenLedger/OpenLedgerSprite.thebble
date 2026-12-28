@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 24c51b6e-b659-434b-9b79-b9ab4faf07c7
+CodeName: OpenLedgerSprite
+TypeVersion: 1
+Data:
+  Texture: 110726b1-d4c4-45bc-8d9b-ccabd560a9ae
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 2]
+  PixelsPerUnit: 32

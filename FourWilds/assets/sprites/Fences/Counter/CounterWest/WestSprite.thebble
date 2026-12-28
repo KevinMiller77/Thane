@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: a4c88f98-22bc-469c-9c97-59a1d7f9e249
+CodeName: CounterWestSprite
+TypeVersion: 1
+Data:
+  Texture: 71da9f51-ec9e-4189-858f-368852dd72c0
+  Region: [114, 0, 38, 87]
+  Pivot: [19, 15]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2.5, 13], [32.5, 13], [32.5, 32], [2.5, 32]]

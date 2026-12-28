@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 7b01b77c-08f9-412e-b67c-cf059278a622
+CodeName: WeakWolfStillSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 67db054f-7888-4e9a-9b43-c062c85700c7
+  Region: [192, 0, 64, 64]
+  Pivot: [32, 11]
+  PixelsPerUnit: 32

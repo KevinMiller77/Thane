@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 32d0add6-a1b7-4a06-979c-2733d1c69b28
+CodeName: AnvilSprite
+TypeVersion: 1
+Data:
+  Texture: 11ecbde8-9385-4685-81a2-1688c5914239
+  Region: [0, 0, 42, 42]
+  Pivot: [21, 0]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[8, 0], [37, 0], [44, 4], [44, 11], [37, 15], [8, 15], [1, 11], [1, 4]]

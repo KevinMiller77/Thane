@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: 8385a361-6ce2-4f28-8a2a-10aa05bd8f63
+CodeName: IsoldeAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 9810a9ee-52e3-4216-8261-4264efea6b88
+    Idle: bf07bf6e-f6d8-4db1-b39c-1aad4d782e90
+    PointAtMap: 073e2fa9-0327-4ba1-87a0-9035e779a251
+    Walk: c88a7c93-2f85-475c-b81a-4881cd64bd03

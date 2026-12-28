@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 7774d735-22f9-40c2-bf3f-66a0a0e39cba
+CodeName: PlankStackSprite
+TypeVersion: 1
+Data:
+  Texture: 8db47eb5-4988-4ba1-b345-f8ed55bf6499
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 13]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-5, 13], [56, 13], [56, 28], [-5, 28]]

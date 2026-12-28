@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: a87ad736-6302-428b-b081-81c0ee10d43b
+CodeName: CopperStackSprite
+TypeVersion: 1
+Data:
+  Texture: 1ea7ca88-b67d-41e7-acdb-95bbdba87a74
+  Region: [0, 0, 20, 20]
+  Pivot: [10.5, 3]
+  PixelsPerUnit: 32

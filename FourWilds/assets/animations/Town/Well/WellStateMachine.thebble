@@ -1,0 +1,24 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: a7e90b7b-016a-44f8-8c00-454ed55619ea
+CodeName: WellStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: ff63c3fa-bab1-4af1-bf6f-ef536ac40cd7
+  EntryState: Base
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Drawing
+      Sequence: Drawing
+      PlayRate: 1
+  Transitions:
+    - From: Base
+      To: Drawing
+      Conditions:
+        - {Type: Trigger, Param: Drawing}
+    - From: Drawing
+      To: Base
+      Conditions:
+        - {Type: SequenceEnded}

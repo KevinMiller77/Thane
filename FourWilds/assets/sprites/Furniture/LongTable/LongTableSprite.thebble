@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 3def6001-ab83-43c6-83e6-2453119285dd
+CodeName: LongTableSprite
+TypeVersion: 1
+Data:
+  Texture: 81fbf4e0-e0b4-4243-bafa-daad1db67cd5
+  Region: [0, 0, 80, 80]
+  Pivot: [41.5, 5]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[3.5, 5], [79.5, 5], [79.5, 33], [3.5, 33]]

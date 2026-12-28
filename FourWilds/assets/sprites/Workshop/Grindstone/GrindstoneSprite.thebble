@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 7128f587-1cb0-45f5-92d2-8f8cc425ca5b
+CodeName: GrindstoneSprite
+TypeVersion: 1
+Data:
+  Texture: 9bbcc122-b5fa-4ae7-9ce1-bd47c5becf04
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-0.5, 1], [43.5, 1], [43.5, 15], [-0.5, 15]]

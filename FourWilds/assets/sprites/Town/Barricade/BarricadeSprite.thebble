@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: a8599e82-39a2-4d32-9d7b-e98b5f3add9d
+CodeName: BarricadeSprite
+TypeVersion: 1
+Data:
+  Texture: e361591d-007d-46c8-b642-152862893e9a
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 7]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-4, 7], [68, 7], [68, 19], [-4, 19]]

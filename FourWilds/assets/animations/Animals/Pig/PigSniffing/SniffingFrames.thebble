@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: d3e3bcc5-edde-46ca-aa42-4afb7c17c7ac
+CodeName: PigSniffingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: e90fc9d3-0e47-4c59-9dde-f788fbe45b2a
+    - Sprite: ddaf4127-f26e-4b1c-b158-fe3d598ac149
+    - Sprite: 5b0f4f96-102f-4b7f-8df1-457d6fe47881
+    - Sprite: 92e1be32-3023-44b6-8f2c-15db7baade67
+    - Sprite: 32d0fed4-1c33-4ee7-8067-75bda87bbc72
+    - Sprite: 307115e1-60e5-4eac-94f0-d339c8cf4ca9
+    - Sprite: 671858dd-1f0c-4671-a643-2b44f385bcad

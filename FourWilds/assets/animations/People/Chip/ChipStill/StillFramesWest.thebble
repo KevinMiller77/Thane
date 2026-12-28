@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: c47536eb-a715-4a5e-96d1-b6cf8103fd43
+CodeName: ChipStillFramesWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 13b73c49-a92e-4858-8735-39e15ba814d4

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b0a2b931-b71d-42f4-8da1-ca09a543af3a
+CodeName: SparkleTwinkleSprite2
+TypeVersion: 1
+Data:
+  Texture: 9c2c9345-5aad-46c1-b2a3-d79f707e0655
+  Region: [64, 0, 32, 32]
+  Pivot: [16.5, 5]
+  PixelsPerUnit: 32

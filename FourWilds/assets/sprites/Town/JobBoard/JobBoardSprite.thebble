@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: de7fb4b1-d130-479f-a1a5-7f583ad230c3
+CodeName: JobBoardSprite
+TypeVersion: 1
+Data:
+  Texture: 02231c1f-de2b-443a-abe7-e29a0e906bfb
+  Region: [0, 0, 80, 80]
+  Pivot: [42, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[3, 3], [80, 3], [80, 12], [3, 12]]

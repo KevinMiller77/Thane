@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 39091feb-d289-4045-986e-406f0e81bc1d
+CodeName: OldLanternSprite
+TypeVersion: 1
+Data:
+  Texture: d0374a37-4909-49b2-a104-042b7b668c9d
+  Region: [0, 0, 26, 26]
+  Pivot: [13.5, 1]
+  PixelsPerUnit: 32

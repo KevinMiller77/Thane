@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: 9c4b09be-b5fc-4a9d-8d0f-9265a931134a
+CodeName: ForgeGlowingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: a86ec12d-7e20-4e29-bbc6-bc6c8df9e6ae
+    - Sprite: 7ed63bd2-075a-4baa-814e-4ba95e54c004
+    - Sprite: b3da2c55-b632-478c-958f-1f80a7b4b0cc
+    - Sprite: 8ba29a35-f639-4a7b-af72-22729f25b7b8
+    - Sprite: 48c8bd97-34fb-4cc6-b049-9a2517c1a3ae
+    - Sprite: 8695bb60-708d-4c8c-acef-21a0c7d55afe
+    - Sprite: 88480806-88c3-4cdc-894b-549d86a87d1a
+    - Sprite: 44722419-6b5a-47a8-96ba-2d6888dede9e
+    - Sprite: a2123180-da7a-49b1-b17c-6f44f0bf35e7

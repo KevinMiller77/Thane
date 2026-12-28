@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e716ca8e-f896-48ea-8b74-844c5f225ef2
+CodeName: SmallNoteSprite
+TypeVersion: 1
+Data:
+  Texture: db156d3e-3654-4a64-85b8-6514c114e554
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 3]
+  PixelsPerUnit: 32

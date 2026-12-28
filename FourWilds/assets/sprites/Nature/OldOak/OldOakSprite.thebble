@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 23124285-42f9-4e7f-821c-f3837d3b86c8
+CodeName: OldOakSprite
+TypeVersion: 1
+Data:
+  Texture: 3b5e0f9e-7e1b-4a7c-9fd9-cd4195f32a19
+  Region: [0, 0, 128, 128]
+  Pivot: [63.5, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[20.5, 6], [101.5, 6], [109.5, 10], [109.5, 18], [101.5, 22], [20.5, 22], [12.5, 18], [12.5, 10]]

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 786bd869-c659-4a2d-9c96-8c1f1af8a3bf
+CodeName: FlourSacksSprite
+TypeVersion: 1
+Data:
+  Texture: 8cb508a5-a32f-4d1e-8d35-cdfa8449c559
+  Region: [0, 0, 52, 52]
+  Pivot: [27.5, 0]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[5.5, 0], [48.5, 0], [57.5, 5], [57.5, 13], [48.5, 18], [5.5, 18], [-3.5, 13], [-3.5, 5]]

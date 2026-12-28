@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 93c5a4de-02a3-45a0-b79f-5b39f5afac8a
+CodeName: LetterSprite
+TypeVersion: 1
+Data:
+  Texture: 40263c85-0e85-4a04-97b6-37032efa4da0
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 6]
+  PixelsPerUnit: 32

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: AnimSet
+Id: 8c263877-bddb-4234-87ac-cc88570d0df9
+CodeName: WrenAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 81907f0d-bcdd-4f95-adf3-c1bbaa2fed6b
+    Idle: f16f45c3-84a0-4d18-a762-827914479600
+    Walk: 3f2e12af-758d-444f-8372-6d68954bcba4

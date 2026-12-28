@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 68ed7d50-0cb3-4075-aba6-da819c3f4a97
+CodeName: RatBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 60937eb9-1bcc-4719-a346-bb08399e586c
+  FramesPerSecond: 1
+  Loop: false

@@ -1,0 +1,13 @@
+Thebble: 1
+Type: AnimSet
+Id: 7bcb1864-f10e-4c25-9991-cc20289bb8db
+CodeName: BettaAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 55ddda94-be4d-46f4-979b-0e811ed2b982
+    GiveKey: 18d5b50c-f431-4d74-88a9-167f4837920e
+    Idle: a768ab76-c813-4583-8ca7-8e283b5dbfee
+    PourMug: 99daf012-958e-4838-9659-c8fa07658bb3
+    Walk: 1177691e-5903-4b8f-8772-6bfb790bdb71
+    Wipe: 8983e024-3a34-4ce1-a0b0-94059a819bcd

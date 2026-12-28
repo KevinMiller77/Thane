@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: af7a4ff3-4c7b-4f57-87a8-e57cc251c23e
+CodeName: WallMapSprite
+TypeVersion: 1
+Data:
+  Texture: 58f9a41f-ed65-4210-9ea7-8cf6ad02191f
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 12]
+  PixelsPerUnit: 32

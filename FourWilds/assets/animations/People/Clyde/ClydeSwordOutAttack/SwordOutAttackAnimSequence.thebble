@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: d88b44d1-1890-48d7-a680-89079fa5b47e
+CodeName: ClydeSwordOutAttackAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: a4f06c3f-03cb-43ee-ac97-cc844612ca7a
+      FlipX: true
+    - Angle: 45
+      Flipbook: 0d258674-700b-4863-bd67-de11132c3351
+      FlipX: true
+    - Angle: 90
+      Flipbook: 754a1af4-8b36-45ad-b370-e3cabcd55416
+    - Angle: 135
+      Flipbook: 0d258674-700b-4863-bd67-de11132c3351
+    - Angle: 180
+      Flipbook: a4f06c3f-03cb-43ee-ac97-cc844612ca7a
+    - Angle: 225
+      Flipbook: 5d7991a6-80ac-4eaf-978e-0833e4f1da44
+    - Angle: 270
+      Flipbook: 5dad5b68-4349-4e18-8c19-d80c69abc5e8
+    - Angle: 315
+      Flipbook: 5d7991a6-80ac-4eaf-978e-0833e4f1da44
+      FlipX: true
+  FramesPerSecond: 16
+  Loop: false

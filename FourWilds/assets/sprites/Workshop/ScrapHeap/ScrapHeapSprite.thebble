@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 7ad7ac6b-e522-4dcd-931f-e0198b873e27
+CodeName: ScrapHeapSprite
+TypeVersion: 1
+Data:
+  Texture: 66a7fc1e-58f7-452f-b5d0-f8895956a5dc
+  Region: [0, 0, 52, 52]
+  Pivot: [25.5, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[5.5, 1], [45.5, 1], [56.5, 6], [56.5, 18], [45.5, 23], [5.5, 23], [-5.5, 18], [-5.5, 6]]

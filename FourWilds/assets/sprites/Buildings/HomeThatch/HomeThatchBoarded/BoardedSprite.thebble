@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: 6e11c8ae-3721-4cc9-adc2-8e82fc971823
+CodeName: HomeThatchBoardedSprite
+TypeVersion: 1
+Data:
+  Texture: 38c745f2-24e7-4e3d-852d-79eaac5c46ba
+  Region: [172, 0, 172, 172]
+  Pivot: [86, 11]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[19, 27], [153, 27], [153, 59], [19, 59]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[19, 11], [71, 11], [71, 27], [19, 27]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[101, 11], [153, 11], [153, 27], [101, 27]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[10, 28], [161, 28], [161, 36], [10, 36]]

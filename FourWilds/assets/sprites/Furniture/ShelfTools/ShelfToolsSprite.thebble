@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 2b03703c-8ac0-4540-a7b2-4f0dc4eb2606
+CodeName: ShelfToolsSprite
+TypeVersion: 1
+Data:
+  Texture: 4e24d8d9-c1ef-4e04-8c8f-f15f53d6b0bc
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-4, 2], [67, 2], [67, 12], [-4, 12]]

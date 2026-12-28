@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 8545b7e8-514b-4c35-81ae-88e7d326e1ed
+CodeName: CopperCoinSprite
+TypeVersion: 1
+Data:
+  Texture: f009d9e6-f878-4877-b1c9-426f0cef1767
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 3]
+  PixelsPerUnit: 32

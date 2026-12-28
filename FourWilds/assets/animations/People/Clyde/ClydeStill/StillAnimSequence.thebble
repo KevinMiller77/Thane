@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 1b31c8e9-1c0a-4094-9700-5ac4fa626d5d
+CodeName: ClydeStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 4502876e-28d6-4e54-87bf-3e71347cf3aa
+      FlipX: true
+    - Angle: 45
+      Flipbook: 68091edc-7e55-4735-aee4-b23709355563
+      FlipX: true
+    - Angle: 90
+      Flipbook: 90d72b3c-5504-49f3-afd1-87018724551a
+    - Angle: 135
+      Flipbook: 68091edc-7e55-4735-aee4-b23709355563
+    - Angle: 180
+      Flipbook: 4502876e-28d6-4e54-87bf-3e71347cf3aa
+    - Angle: 225
+      Flipbook: b99d6774-1fc8-483c-b282-79dfaf3968f4
+    - Angle: 270
+      Flipbook: d8c1e3af-0955-4ce0-888d-504600f410cb
+    - Angle: 315
+      Flipbook: b99d6774-1fc8-483c-b282-79dfaf3968f4
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

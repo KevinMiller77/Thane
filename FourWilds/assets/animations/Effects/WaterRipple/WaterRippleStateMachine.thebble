@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: bccf50bf-6e74-476e-812e-90d65e5cdf14
+CodeName: WaterRippleStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 5d9c9fd7-96f3-49d6-8f47-6f2a768d37aa
+  EntryState: Spread
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Spread
+      Sequence: Spread
+      PlayRate: 1

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 659bb4a6-0fee-4ec0-8d03-418ce4fa0ab2
+CodeName: NanHildaPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 647e9e1a-3161-4946-a7de-edeb169c46cb
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

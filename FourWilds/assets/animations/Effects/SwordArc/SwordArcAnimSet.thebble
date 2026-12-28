@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: f120aa01-ef63-4e4b-8d76-1cae03f603c0
+CodeName: SwordArcAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: dea33bc0-0f28-46da-b103-51eb4acadda1
+    Swing: bad5dafd-bd5b-4bc8-8234-ca2a1afc9ca3

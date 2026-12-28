@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: d9df2383-2347-4f0b-94cb-dc17a33c1828
+CodeName: WildaStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 3279144f-deea-4f72-a11e-cce7ad3a236f
+      FlipX: true
+    - Angle: 45
+      Flipbook: cacbf941-a525-4618-bc1a-00b31c932e7b
+      FlipX: true
+    - Angle: 90
+      Flipbook: 7f9b67bb-4eba-4397-b856-ba2a7874e39a
+    - Angle: 135
+      Flipbook: cacbf941-a525-4618-bc1a-00b31c932e7b
+    - Angle: 180
+      Flipbook: 3279144f-deea-4f72-a11e-cce7ad3a236f
+    - Angle: 225
+      Flipbook: 15c13d6f-8941-4395-84b2-24e74833d461
+    - Angle: 270
+      Flipbook: 78262a44-c255-49bb-8875-7f744291184d
+    - Angle: 315
+      Flipbook: 15c13d6f-8941-4395-84b2-24e74833d461
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

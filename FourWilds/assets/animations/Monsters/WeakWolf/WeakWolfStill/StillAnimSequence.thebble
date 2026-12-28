@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: bf77ae70-e00b-4353-82e4-a56006dedbd3
+CodeName: WeakWolfStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: c96ea9cf-dc19-4775-8f48-8ec8a3b7acae
+      FlipX: true
+    - Angle: 45
+      Flipbook: ea3de5ca-de53-4c59-b23c-bb907ff90039
+      FlipX: true
+    - Angle: 90
+      Flipbook: 1971780f-f739-4a5e-87e9-56a67f6adf45
+    - Angle: 135
+      Flipbook: ea3de5ca-de53-4c59-b23c-bb907ff90039
+    - Angle: 180
+      Flipbook: c96ea9cf-dc19-4775-8f48-8ec8a3b7acae
+    - Angle: 225
+      Flipbook: e2b53054-267c-489c-8873-a2013c664838
+    - Angle: 270
+      Flipbook: 572dd822-6e24-4e96-a4fc-b6ea88734b48
+    - Angle: 315
+      Flipbook: e2b53054-267c-489c-8873-a2013c664838
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

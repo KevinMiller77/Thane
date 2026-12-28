@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 0d5d406b-7f35-4168-9437-52c217f30470
+CodeName: BrazierBurningAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 9c9cf1c1-eb11-47f5-97b6-a91755d5d83e
+  FramesPerSecond: 10
+  Loop: true

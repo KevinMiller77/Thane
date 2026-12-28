@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: e1fdfaaa-27c4-4da4-8080-7a052daf9c08
+CodeName: NanHildaStillFramesNorth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: c5d1379b-6a9a-4e07-ad60-fbc5b24d31bf

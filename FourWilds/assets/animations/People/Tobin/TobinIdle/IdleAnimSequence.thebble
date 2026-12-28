@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: cd2f378a-36e6-4eae-a3d5-d81f18e0cb20
+CodeName: TobinIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 2deb4dcb-80b1-4028-aac8-d7b0d3c0db1d
+      FlipX: true
+    - Angle: 45
+      Flipbook: 141b6538-76d8-4323-b894-9ce6cd523f50
+      FlipX: true
+    - Angle: 90
+      Flipbook: 49714a0e-6bb5-4b96-ae12-cb1b81084c31
+    - Angle: 135
+      Flipbook: 141b6538-76d8-4323-b894-9ce6cd523f50
+    - Angle: 180
+      Flipbook: 2deb4dcb-80b1-4028-aac8-d7b0d3c0db1d
+    - Angle: 225
+      Flipbook: d0b1b861-0ddf-4b6a-a8d2-bc9058e12b08
+    - Angle: 270
+      Flipbook: f8e1877d-b0b5-4423-9613-d340db996d79
+    - Angle: 315
+      Flipbook: d0b1b861-0ddf-4b6a-a8d2-bc9058e12b08
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

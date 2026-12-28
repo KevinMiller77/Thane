@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 099cc245-e553-446f-a1a8-1684fc190417
+CodeName: GarrickIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: dbceaf13-f880-46c8-b024-b1b5ac91e7c2
+      FlipX: true
+    - Angle: 45
+      Flipbook: 9a75c942-842c-4be0-a1a2-de813ae628ff
+      FlipX: true
+    - Angle: 90
+      Flipbook: 0b2128c9-075f-4eab-ad34-3f2c70d2e8c5
+    - Angle: 135
+      Flipbook: 9a75c942-842c-4be0-a1a2-de813ae628ff
+    - Angle: 180
+      Flipbook: dbceaf13-f880-46c8-b024-b1b5ac91e7c2
+    - Angle: 225
+      Flipbook: 6564f6f7-8462-4106-87ad-67d4cea5675f
+    - Angle: 270
+      Flipbook: 958fe1cf-5375-4507-8a9f-9e52aff3cbfa
+    - Angle: 315
+      Flipbook: 6564f6f7-8462-4106-87ad-67d4cea5675f
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

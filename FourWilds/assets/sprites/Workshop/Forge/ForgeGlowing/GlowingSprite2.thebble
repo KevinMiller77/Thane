@@ -1,0 +1,19 @@
+Thebble: 1
+Type: Sprite
+Id: 7ed63bd2-075a-4baa-814e-4ba95e54c004
+CodeName: ForgeGlowingSprite2
+TypeVersion: 1
+Data:
+  Texture: 5a5d2860-68aa-403c-9a2d-fbb402b93bae
+  Region: [320, 0, 160, 160]
+  Pivot: [85, 12]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[32, 12], [126, 12], [126, 52], [32, 52]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[25, 12], [143, 12], [143, 20], [25, 20]]

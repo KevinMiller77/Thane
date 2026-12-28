@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 360c8b1c-f0d4-469c-b955-9875e908c3ca
+CodeName: CrowHoppingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: c1988f87-b82f-495d-9b86-984c6c49c66f
+  FramesPerSecond: 10
+  Loop: false

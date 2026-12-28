@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: b353d0b8-5f2b-43ee-8fb7-4d37318e7c70
+CodeName: FennelWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 53f48925-8ad2-44f9-82ff-a569071db927
+      FlipX: true
+    - Angle: 45
+      Flipbook: 482f244e-23d8-48e3-a533-da4ef8d11012
+      FlipX: true
+    - Angle: 90
+      Flipbook: 9acac1c9-fd87-49ac-9e13-841930bf43b4
+    - Angle: 135
+      Flipbook: 482f244e-23d8-48e3-a533-da4ef8d11012
+    - Angle: 180
+      Flipbook: 53f48925-8ad2-44f9-82ff-a569071db927
+    - Angle: 225
+      Flipbook: 33f0b827-0e5e-4a49-a9f9-1c2989da8b02
+    - Angle: 270
+      Flipbook: f1049f4a-3dcd-415e-b37b-6b281c0dfbf2
+    - Angle: 315
+      Flipbook: 33f0b827-0e5e-4a49-a9f9-1c2989da8b02
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

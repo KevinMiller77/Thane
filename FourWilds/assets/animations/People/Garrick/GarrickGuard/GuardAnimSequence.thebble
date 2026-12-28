@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: c2cd9bda-c9fd-4167-a13a-0e8e954bf89d
+CodeName: GarrickGuardAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 3e76388a-2e5e-4b00-9939-2cec4bbe459a
+      FlipX: true
+    - Angle: 45
+      Flipbook: 805569ca-da0b-4dbc-8dc8-83d41c3ce36d
+      FlipX: true
+    - Angle: 90
+      Flipbook: 2fb6d712-48c7-4ce6-bdb7-da4c43134176
+    - Angle: 135
+      Flipbook: 805569ca-da0b-4dbc-8dc8-83d41c3ce36d
+    - Angle: 180
+      Flipbook: 3e76388a-2e5e-4b00-9939-2cec4bbe459a
+    - Angle: 225
+      Flipbook: 4279ed99-a2f7-4d00-8c76-c457df67f7ee
+    - Angle: 270
+      Flipbook: 8dbe1072-121e-490f-94c9-186eb0ada792
+    - Angle: 315
+      Flipbook: 4279ed99-a2f7-4d00-8c76-c457df67f7ee
+      FlipX: true
+  FramesPerSecond: 10
+  Loop: false

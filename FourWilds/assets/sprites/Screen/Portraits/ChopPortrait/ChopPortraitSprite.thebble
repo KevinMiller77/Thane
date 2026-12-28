@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 0d9daf19-160e-4c0d-82b3-7766901cbcc5
+CodeName: ChopPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: f6792fc0-bdb9-4dfc-a322-a24f3073a446
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: c2f6d994-03af-42af-846c-16e088e454d0
+CodeName: ChipStillSouthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 0af64ba3-1250-4cce-a717-059cdc1f23b7
+  Region: [144, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

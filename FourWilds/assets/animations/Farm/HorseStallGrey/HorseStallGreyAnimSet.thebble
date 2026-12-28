@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 34c527e0-cfb2-4f3a-af8a-d6dbbfed14ed
+CodeName: HorseStallGreyAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: e24ff6db-17c6-4c3c-9221-bda8a21eef61
+    Looking: 58c4f38e-a8fc-454a-8ba0-f74af87dcae6

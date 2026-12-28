@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: b8baf435-29a2-4514-8fce-f35c37d380c1
+CodeName: WeakWolfIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: bb88f2e8-8c0e-46bf-a619-77b4a183e5a2
+      FlipX: true
+    - Angle: 45
+      Flipbook: e41a917b-5b73-4d78-9077-f55dc00e4031
+      FlipX: true
+    - Angle: 90
+      Flipbook: 5fc6eb52-5792-47ff-95db-0411cad6f3c8
+    - Angle: 135
+      Flipbook: e41a917b-5b73-4d78-9077-f55dc00e4031
+    - Angle: 180
+      Flipbook: bb88f2e8-8c0e-46bf-a619-77b4a183e5a2
+    - Angle: 225
+      Flipbook: 2a6c7d61-b78a-401a-b496-b0571f5a2b15
+    - Angle: 270
+      Flipbook: 96aa8912-557e-498a-9e96-320aa0a9ae49
+    - Angle: 315
+      Flipbook: 2a6c7d61-b78a-401a-b496-b0571f5a2b15
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 56eda5e4-5a9b-41f6-b936-8976ce41a542
+CodeName: FurnitureChestOpenSprite
+TypeVersion: 1
+Data:
+  Texture: dff4a57c-8230-4af4-82db-ad0cc9f9f6de
+  Region: [64, 0, 64, 64]
+  Pivot: [32.5, 15]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[7.5, 15], [57.5, 15], [57.5, 30], [7.5, 30]]

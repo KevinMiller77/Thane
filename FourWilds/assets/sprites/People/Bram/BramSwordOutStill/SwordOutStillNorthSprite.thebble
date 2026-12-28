@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 1bf2617a-331a-4873-9204-cc07ad1892bb
+CodeName: BramSwordOutStillNorthSprite
+TypeVersion: 1
+Data:
+  Texture: d3741512-440c-4189-a59b-2f96b96ecd03
+  Region: [128, 0, 64, 64]
+  Pivot: [32, 8]
+  PixelsPerUnit: 32

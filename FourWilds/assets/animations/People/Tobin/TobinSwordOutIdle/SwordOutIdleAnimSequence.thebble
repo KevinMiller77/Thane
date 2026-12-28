@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: a4e54c5a-4fb8-48f8-bd6b-b4c9518b9953
+CodeName: TobinSwordOutIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: ea9bbeca-e2b3-4f2d-b16c-284b4c8ebd9f
+      FlipX: true
+    - Angle: 45
+      Flipbook: dd99467f-67c9-4987-b2b0-22a66daad79e
+      FlipX: true
+    - Angle: 90
+      Flipbook: bf909ec6-606e-4f83-8600-849570ab8c3e
+    - Angle: 135
+      Flipbook: dd99467f-67c9-4987-b2b0-22a66daad79e
+    - Angle: 180
+      Flipbook: ea9bbeca-e2b3-4f2d-b16c-284b4c8ebd9f
+    - Angle: 225
+      Flipbook: 5cb964fa-6f80-4111-82d1-1f59d0430b58
+    - Angle: 270
+      Flipbook: 78ade22d-1816-4602-ab50-6f5b585e9e5a
+    - Angle: 315
+      Flipbook: 5cb964fa-6f80-4111-82d1-1f59d0430b58
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 5607fd22-8aa3-4050-af12-1148c514df9c
+CodeName: ClydeNoSwordStillSouthSprite
+TypeVersion: 1
+Data:
+  Texture: 0d640620-aeaf-4caf-bdfc-925b539b39fa
+  Region: [192, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

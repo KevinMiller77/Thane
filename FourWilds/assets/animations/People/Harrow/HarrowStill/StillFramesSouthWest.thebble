@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 2e5c1629-54a3-48e1-bf19-7fc11e90353f
+CodeName: HarrowStillFramesSouthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: fb377f68-57be-4623-aacd-a2669ea82c74

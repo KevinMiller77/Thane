@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 51306c01-aa18-4db0-b39b-5a9bb32ee41d
+CodeName: WildaSwordOutStillNorthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 282f12b5-8403-423b-b5c4-2077377f19d5
+  Region: [64, 0, 64, 64]
+  Pivot: [32, 8]
+  PixelsPerUnit: 32

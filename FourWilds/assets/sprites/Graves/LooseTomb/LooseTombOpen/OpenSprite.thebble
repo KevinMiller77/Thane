@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: 210ecede-b345-49f2-9055-621317ca8f89
+CodeName: LooseTombOpenSprite
+TypeVersion: 1
+Data:
+  Texture: 4a26ead1-289b-41cf-b7e3-eac47943b3bd
+  Region: [124, 0, 124, 124]
+  Pivot: [63.5, 23]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[32, 23], [92, 23], [92, 61], [32, 61]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[1, 27], [31, 27], [31, 51], [1, 51]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[96, 35], [123, 35], [123, 55], [96, 55]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-2, 23], [122, 23], [122, 31], [-2, 31]]

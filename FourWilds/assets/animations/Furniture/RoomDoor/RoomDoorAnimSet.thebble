@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: 0352833a-7780-49c6-81bc-cbba89544565
+CodeName: RoomDoorAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Closed: 9f834557-9d2c-4b86-adb2-7dcf1b11c41d
+    Open: 79253ce2-faaa-41d9-b518-361ed1f5eaee
+    Opening: 65d84e66-bcc1-4d45-bfd7-d989a404d807
+    Closing: b5f4a591-7728-423d-93dc-6d08d1605a2e

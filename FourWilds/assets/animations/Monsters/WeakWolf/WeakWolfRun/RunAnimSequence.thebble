@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: c15a004b-ad67-4a72-9bf6-40f3a94710cf
+CodeName: WeakWolfRunAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 211e6004-8e4b-425b-b12e-0bf65f0d9174
+      FlipX: true
+    - Angle: 45
+      Flipbook: 93d3b51b-0451-413f-aad6-7d5ca9a0ed90
+      FlipX: true
+    - Angle: 90
+      Flipbook: 5c23fc69-55b6-41ed-a0ef-8027d5a09c48
+    - Angle: 135
+      Flipbook: 93d3b51b-0451-413f-aad6-7d5ca9a0ed90
+    - Angle: 180
+      Flipbook: 211e6004-8e4b-425b-b12e-0bf65f0d9174
+    - Angle: 225
+      Flipbook: 0e43d25b-ff80-4510-9544-4001e6682096
+    - Angle: 270
+      Flipbook: d1d996e5-c190-4ab9-bf2f-7c2b4064d82e
+    - Angle: 315
+      Flipbook: 0e43d25b-ff80-4510-9544-4001e6682096
+      FlipX: true
+  FramesPerSecond: 14
+  Loop: true

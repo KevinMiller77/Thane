@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: e8fd940d-b4af-4b1e-9bbd-eda1477cc857
+CodeName: WaterRippleSpreadFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: d2b0c84a-34ec-4aa6-8fc7-b6ae9246c7e5
+    - Sprite: ef58cca8-e92a-4c39-b90e-90d8395739ee
+    - Sprite: a60b2fa8-1762-44c4-919e-65f27e89f287
+    - Sprite: 045afe87-84c0-40e4-b923-3f2398a0a8b7
+    - Sprite: 8b8ef51f-a5a8-49b4-a946-6329859111a5
+    - Sprite: 66f1203b-539b-442a-a137-9a152d1cf5f1
+    - Sprite: a0af5f9a-9ec8-4581-b97e-a63dd7a994e2
+    - Sprite: cb6da788-56b2-4f3a-ab96-6976bc9b72dc
+    - Sprite: 749f04c9-ed1a-4b97-b901-8ffe4c9d8ce5

@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: d97b601c-733f-45d5-bf74-90e4347a51b2
+CodeName: ClayPotBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 538da90c-25c8-4420-9784-fd68e0d8f336
+  FramesPerSecond: 1
+  Loop: false

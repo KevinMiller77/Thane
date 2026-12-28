@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 302f3ef5-5c40-45f4-b4e3-52e7949ba28a
+CodeName: CupboardSprite
+TypeVersion: 1
+Data:
+  Texture: d91d0f75-2a7f-4a31-9c94-8a96c91c9978
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2, 1], [61, 1], [61, 17], [2, 17]]

@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: eef86b21-2758-4797-85de-df22af57cbb4
+CodeName: MortWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: e3bf18f7-e360-4544-af43-522e453e8d6a
+      FlipX: true
+    - Angle: 45
+      Flipbook: 27f1077a-e6aa-46fd-8650-6c096cd6ae92
+      FlipX: true
+    - Angle: 90
+      Flipbook: 93fcd898-c6b4-4b7e-8a93-255747845fc4
+    - Angle: 135
+      Flipbook: 27f1077a-e6aa-46fd-8650-6c096cd6ae92
+    - Angle: 180
+      Flipbook: e3bf18f7-e360-4544-af43-522e453e8d6a
+    - Angle: 225
+      Flipbook: 1f5513cd-0a2a-45d6-94e8-106514a7642d
+    - Angle: 270
+      Flipbook: ccffcabf-5311-485a-8acf-a1957894db31
+    - Angle: 315
+      Flipbook: 1f5513cd-0a2a-45d6-94e8-106514a7642d
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

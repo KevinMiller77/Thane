@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 3f1d1a9b-73ca-4c02-8e48-9d76e438b648
+CodeName: LilyPadSprite
+TypeVersion: 1
+Data:
+  Texture: 9b7682c0-dcf1-4f26-b9bc-31af0fb1e866
+  Region: [0, 0, 26, 26]
+  Pivot: [13.5, 4]
+  PixelsPerUnit: 32

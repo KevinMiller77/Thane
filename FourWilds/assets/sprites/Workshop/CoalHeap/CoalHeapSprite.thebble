@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: a34d4e49-dbbe-41f0-8f63-9586eaa885ec
+CodeName: CoalHeapSprite
+TypeVersion: 1
+Data:
+  Texture: 6fcfdddf-21e2-4f47-a579-1d75c5f5e629
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2, 2], [30, 2], [35, 5], [35, 10], [30, 13], [2, 13], [-3, 10], [-3, 5]]

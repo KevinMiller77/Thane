@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 8aeec31c-3b8c-405f-a3cc-b40aa298f389
+CodeName: FlagPoleBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: f8fec8b7-c557-4853-a0a4-a1ba3b958943

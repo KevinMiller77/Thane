@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 0e621e44-e14c-4f13-9f7a-31dfe75e6b68
+CodeName: WolfPeltSprite
+TypeVersion: 1
+Data:
+  Texture: b00773b7-668a-4ba3-b31e-a10cbdb30901
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 2]
+  PixelsPerUnit: 32

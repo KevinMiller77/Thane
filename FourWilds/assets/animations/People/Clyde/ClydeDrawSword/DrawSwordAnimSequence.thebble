@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: eecc6bae-2e97-43c7-8484-0a587719b5ba
+CodeName: ClydeDrawSwordAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: f0756038-ec13-4c6d-b82c-1f648d436d92
+  FramesPerSecond: 14
+  Loop: false

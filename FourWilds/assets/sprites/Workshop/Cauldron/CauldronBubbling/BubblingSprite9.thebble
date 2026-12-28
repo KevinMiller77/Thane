@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 3e238949-58a6-4075-8bff-804caf49b970
+CodeName: CauldronBubblingSprite9
+TypeVersion: 1
+Data:
+  Texture: bc495f3e-f966-4886-8099-7786fe35a33a
+  Region: [576, 0, 64, 64]
+  Pivot: [32, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[16, 1], [47, 1], [58, 6], [58, 18], [47, 23], [16, 23], [5, 18], [5, 6]]

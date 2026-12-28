@@ -1,0 +1,24 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 0e8e55b8-4bc6-48f2-ab2c-3a5d40eeebee
+CodeName: HorseStallBrownStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 97ae0c56-9710-4826-abf1-6573efef6fec
+  EntryState: Base
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Nodding
+      Sequence: Nodding
+      PlayRate: 1
+  Transitions:
+    - From: Base
+      To: Nodding
+      Conditions:
+        - {Type: Trigger, Param: Nodding}
+    - From: Nodding
+      To: Base
+      Conditions:
+        - {Type: SequenceEnded}

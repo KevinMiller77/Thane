@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 10acf74e-cf8c-4753-bfed-23f1d46f6ceb
+CodeName: NanHildaWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 2a4f5e3c-3625-45df-84ba-552300064a26
+      FlipX: true
+    - Angle: 45
+      Flipbook: 752ce2dc-3d12-4993-9c1f-e70f6bbcc037
+      FlipX: true
+    - Angle: 90
+      Flipbook: 0c611a3c-7271-4c2e-bb09-665ff6ebe5a6
+    - Angle: 135
+      Flipbook: 752ce2dc-3d12-4993-9c1f-e70f6bbcc037
+    - Angle: 180
+      Flipbook: 2a4f5e3c-3625-45df-84ba-552300064a26
+    - Angle: 225
+      Flipbook: 7ed70d24-c9d3-4e7d-a2ff-e393deab1acb
+    - Angle: 270
+      Flipbook: 0325c26b-3102-44a1-a2d3-f67db5783ac3
+    - Angle: 315
+      Flipbook: 7ed70d24-c9d3-4e7d-a2ff-e393deab1acb
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

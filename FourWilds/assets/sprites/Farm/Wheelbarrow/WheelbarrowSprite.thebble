@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 9ab6bd41-70eb-4720-9d78-c4b06dc60c9a
+CodeName: WheelbarrowSprite
+TypeVersion: 1
+Data:
+  Texture: 7a76ccbd-01c1-46a3-830e-e264975b071e
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[5, 4], [46, 4], [46, 20], [5, 20]]

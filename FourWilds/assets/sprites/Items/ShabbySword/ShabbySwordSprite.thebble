@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: bc7b0492-0cca-4d27-bb3e-019c7371e9ba
+CodeName: ShabbySwordSprite
+TypeVersion: 1
+Data:
+  Texture: eb2aa826-d713-49f1-8367-f96db86875f7
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

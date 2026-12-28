@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 7cc6f64b-16f9-4f25-ab72-450b8a8caeb9
+CodeName: BrazierAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: a690a059-81a1-4f44-83ad-a69683b84aa3
+    Burning: 0d5d406b-7f35-4168-9437-52c217f30470

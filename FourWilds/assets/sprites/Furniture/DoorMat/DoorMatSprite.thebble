@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b2b1b850-54e4-42fb-9bd3-6710350d1166
+CodeName: DoorMatSprite
+TypeVersion: 1
+Data:
+  Texture: 8e957fe4-1a7d-400f-a190-c96208c729fe
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 7]
+  PixelsPerUnit: 32

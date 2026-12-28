@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 6a54d6d8-cd43-4d64-8b6e-8acccafa7cd8
+CodeName: SwordSnapAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: ba6ba2a2-5cf1-4193-8856-a445e93a5d7c
+    Snap: 97d21361-431c-445f-a309-a33374bdd364

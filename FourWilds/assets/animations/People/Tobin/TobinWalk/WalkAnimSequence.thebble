@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 8f2a5f62-9e14-480f-aa4e-9ba24b03b203
+CodeName: TobinWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: e5c12d02-6461-4785-a727-4fcb78f26327
+      FlipX: true
+    - Angle: 45
+      Flipbook: 86f9f4e5-e56a-4cc4-8813-8920906ab9d6
+      FlipX: true
+    - Angle: 90
+      Flipbook: e1270d5c-e506-460a-b3fa-e8f269424666
+    - Angle: 135
+      Flipbook: 86f9f4e5-e56a-4cc4-8813-8920906ab9d6
+    - Angle: 180
+      Flipbook: e5c12d02-6461-4785-a727-4fcb78f26327
+    - Angle: 225
+      Flipbook: 931b0c66-d7fd-4b28-9280-87d7095d9745
+    - Angle: 270
+      Flipbook: 9f7c0235-dc25-40a0-ad2a-859b7848734f
+    - Angle: 315
+      Flipbook: 931b0c66-d7fd-4b28-9280-87d7095d9745
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

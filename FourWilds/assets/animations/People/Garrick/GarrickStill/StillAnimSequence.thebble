@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 739d3b51-341e-4620-aa85-47b634bce803
+CodeName: GarrickStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: f4717e27-3efa-4cb1-9911-dde16dfea4f6
+      FlipX: true
+    - Angle: 45
+      Flipbook: d514ad49-4389-42ba-a87b-f98421910b2a
+      FlipX: true
+    - Angle: 90
+      Flipbook: 07b29cc4-fc7f-4740-86f8-7df863ac79eb
+    - Angle: 135
+      Flipbook: d514ad49-4389-42ba-a87b-f98421910b2a
+    - Angle: 180
+      Flipbook: f4717e27-3efa-4cb1-9911-dde16dfea4f6
+    - Angle: 225
+      Flipbook: 28228290-5b3c-4776-95cc-e02e2dc4ec57
+    - Angle: 270
+      Flipbook: 30f9df2d-068e-4217-a2aa-548b6c6e1a8f
+    - Angle: 315
+      Flipbook: 28228290-5b3c-4776-95cc-e02e2dc4ec57
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

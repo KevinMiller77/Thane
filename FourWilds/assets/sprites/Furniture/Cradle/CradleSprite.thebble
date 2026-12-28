@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 2c214121-3676-4adf-95ff-066f2922602e
+CodeName: CradleSprite
+TypeVersion: 1
+Data:
+  Texture: 0d50418b-7dc8-4f30-b975-62a33fe731ad
+  Region: [0, 0, 42, 42]
+  Pivot: [21.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-3.5, 2], [46.5, 2], [46.5, 18], [-3.5, 18]]

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: b8f77a54-568b-4ffd-85aa-6ca982956ce1
+CodeName: SwordArcStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: f120aa01-ef63-4e4b-8d76-1cae03f603c0
+  EntryState: Swing
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Swing
+      Sequence: Swing
+      PlayRate: 1

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: a3db989c-44ef-4f22-887d-96a23739e0bf
+CodeName: BiteFlashAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 6e2bfbcb-8084-4929-a7bd-ce795bec9270
+    Bite: d6139a11-2603-4193-adfe-e8f908d32599

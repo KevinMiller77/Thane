@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: d2aa1d9b-affd-4faa-b489-065628f939ae
+CodeName: DowellIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 8b1f5fa0-6ac5-4a4e-864a-89d5273793ed
+      FlipX: true
+    - Angle: 45
+      Flipbook: 6076a506-f225-4fcc-8a93-44f493e1c70a
+      FlipX: true
+    - Angle: 90
+      Flipbook: 2c58edab-c53f-4723-9c1c-02dac2ce7c62
+    - Angle: 135
+      Flipbook: 6076a506-f225-4fcc-8a93-44f493e1c70a
+    - Angle: 180
+      Flipbook: 8b1f5fa0-6ac5-4a4e-864a-89d5273793ed
+    - Angle: 225
+      Flipbook: 5caed343-25c2-43c9-aa19-f61953ce1b63
+    - Angle: 270
+      Flipbook: f46aebb6-2382-4c17-aa34-1b104c9a6785
+    - Angle: 315
+      Flipbook: 5caed343-25c2-43c9-aa19-f61953ce1b63
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

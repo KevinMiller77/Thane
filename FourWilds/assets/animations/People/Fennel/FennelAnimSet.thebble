@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: 3ed78761-5102-4f24-adb2-59d44f002c2f
+CodeName: FennelAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 7abf80e0-bd1d-4a99-8db7-fb3f41684b19
+    Idle: 6c7381eb-c1b5-4749-80a4-3a6445fa5fae
+    Stir: 4592b740-d06a-4386-b5b2-5c65dadacb4b
+    Walk: b353d0b8-5f2b-43ee-8fb7-4d37318e7c70

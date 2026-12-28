@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: eda5e3a5-e1d2-47d6-be44-e6dc0037412a
+CodeName: MilkChurnSprite
+TypeVersion: 1
+Data:
+  Texture: 9cc82a39-31db-4a64-95ad-72cbb07e2020
+  Region: [0, 0, 42, 42]
+  Pivot: [21, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[10, 2], [31, 2], [36, 5], [36, 9], [31, 12], [10, 12], [5, 9], [5, 5]]

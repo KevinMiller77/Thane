@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 20276482-be08-4e09-8b8c-83a07e30f302
+CodeName: HorseStallBlackAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 9b8e07d8-51ab-4735-988f-65bbcc2fa2f6
+    Shaking: cd3ca6e8-6296-4400-aae0-1c121afb2a7b

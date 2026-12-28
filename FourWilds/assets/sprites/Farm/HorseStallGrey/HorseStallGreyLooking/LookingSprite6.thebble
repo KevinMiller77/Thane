@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: c0a87035-1701-4431-a018-9d31038c7e6b
+CodeName: HorseStallGreyLookingSprite6
+TypeVersion: 1
+Data:
+  Texture: fcd4667c-96af-4155-b4ee-15bcf7bef075
+  Region: [672, 0, 112, 112]
+  Pivot: [56, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-1, 6], [112, 6], [112, 46], [-1, 46]]

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 41139eb9-efed-478d-b30a-1ab17103e0b9
+CodeName: SleepBubbleSprite
+TypeVersion: 1
+Data:
+  Texture: a9e4c209-2836-4ad1-9d83-6c82412b243a
+  Region: [0, 0, 26, 26]
+  Pivot: [12.5, 3]
+  PixelsPerUnit: 32

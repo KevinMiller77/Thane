@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 36a59281-0b12-41ad-aa2a-57dcb9d0caee
+CodeName: ShovelHooksSprite
+TypeVersion: 1
+Data:
+  Texture: 655f3bd0-ddbb-496c-9de5-c02521178033
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 6]
+  PixelsPerUnit: 32

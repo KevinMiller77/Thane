@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: f16f45c3-84a0-4d18-a762-827914479600
+CodeName: WrenIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 5e014684-1fc0-4fd0-bed6-7b504d66e845
+      FlipX: true
+    - Angle: 45
+      Flipbook: e099b022-8e21-479d-9277-b3d4e0ca2dd0
+      FlipX: true
+    - Angle: 90
+      Flipbook: ff8483ff-e7b5-4128-9408-7c52eab62abb
+    - Angle: 135
+      Flipbook: e099b022-8e21-479d-9277-b3d4e0ca2dd0
+    - Angle: 180
+      Flipbook: 5e014684-1fc0-4fd0-bed6-7b504d66e845
+    - Angle: 225
+      Flipbook: d86dd31f-9d1d-4d7e-b4f8-331954620bfc
+    - Angle: 270
+      Flipbook: 56808650-562e-4e45-8439-6892d9148bfb
+    - Angle: 315
+      Flipbook: d86dd31f-9d1d-4d7e-b4f8-331954620bfc
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

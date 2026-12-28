@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 01e348eb-d20f-422c-9e8e-9f8d0a2abb43
+CodeName: TombSprite
+TypeVersion: 1
+Data:
+  Texture: 36acc2f9-c2b3-4aa2-af79-f55451bb57a6
+  Region: [0, 0, 80, 80]
+  Pivot: [41.5, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[4.5, 1], [78.5, 1], [78.5, 39], [4.5, 39]]

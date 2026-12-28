@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 3f375ff8-41c8-4fcf-b520-18b3d982c69c
+CodeName: CandleSprite
+TypeVersion: 1
+Data:
+  Texture: 62c4bc29-8683-4b04-bc05-cd5bfe3ed268
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 1]
+  PixelsPerUnit: 32

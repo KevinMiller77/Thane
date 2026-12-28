@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: a768ab76-c813-4583-8ca7-8e283b5dbfee
+CodeName: BettaIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 2cdef283-a46a-47f4-bcdb-88b3a064ad99
+      FlipX: true
+    - Angle: 45
+      Flipbook: 631dd418-a408-49bd-8fc2-fd4d878e9ea5
+      FlipX: true
+    - Angle: 90
+      Flipbook: 5fffef97-21c0-4dfc-95a4-4475d4840c36
+    - Angle: 135
+      Flipbook: 631dd418-a408-49bd-8fc2-fd4d878e9ea5
+    - Angle: 180
+      Flipbook: 2cdef283-a46a-47f4-bcdb-88b3a064ad99
+    - Angle: 225
+      Flipbook: 17310ae9-f010-4c0b-87b2-2de136289e04
+    - Angle: 270
+      Flipbook: b6ad3563-3fbf-4abe-9690-e4877a2fefd9
+    - Angle: 315
+      Flipbook: 17310ae9-f010-4c0b-87b2-2de136289e04
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

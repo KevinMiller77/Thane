@@ -1,0 +1,16 @@
+Thebble: 1
+Type: Flipbook
+Id: 97408160-3c60-4947-b0ac-7f3cc3a794d7
+CodeName: WallTorchBurningFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 05ee9c2f-bb10-4f5d-b25f-3c36b533479b
+    - Sprite: e0d563c4-1efa-4687-bd33-0385659cfdaa
+    - Sprite: 20e24c85-a31f-49aa-bb61-23a99c3c85a3
+    - Sprite: 516aa0a2-89b9-415e-916a-46c69a75f294
+    - Sprite: d659332e-ffb8-46bf-9fd5-a54054b3c700
+    - Sprite: f4d367f3-73af-4f76-9388-9ba1430faa5d
+    - Sprite: a6c7006f-b984-4e2e-ad22-55c038ae7c05
+    - Sprite: a1f16529-4f68-4ee0-808a-37abf494e1e9

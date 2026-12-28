@@ -1,0 +1,16 @@
+Thebble: 1
+Type: Flipbook
+Id: 945e1519-d069-4e6a-bd91-d91ac070d818
+CodeName: ChickenIdleFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: a56178a4-ffb3-4b89-bff3-011b939f246f
+    - Sprite: aea1640b-3fee-48af-880f-c972cf6914d1
+    - Sprite: e97c76a6-d759-46a4-b72b-2f3bcad5828a
+    - Sprite: de256688-0b0a-4515-a7df-cc2d6ca5cfa3
+    - Sprite: 479f5286-abba-405b-ac80-fe03091d5a05
+    - Sprite: 47c58e66-74f9-4606-ae12-a43424936c0b
+    - Sprite: 0661ca06-e3f1-4a3d-86e1-389cebe66886
+    - Sprite: af19c70f-144f-40a0-8b9b-2b8831c00593

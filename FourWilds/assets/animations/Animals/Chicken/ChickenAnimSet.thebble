@@ -1,0 +1,10 @@
+Thebble: 1
+Type: AnimSet
+Id: c4ae0b86-9d95-4024-8591-855762262a7c
+CodeName: ChickenAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: b5db289a-34dc-431e-b1cd-d53337ffc56d
+    Idle: 401d0161-3de5-4902-9e48-3cd7b7fb6df0
+    Pecking: 44beae49-570a-4155-a4b1-63c126cc753e

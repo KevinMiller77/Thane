@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 36093e6e-3bdf-48e6-bf28-ad0a5e95613d
+CodeName: CoinPlateSprite
+TypeVersion: 1
+Data:
+  Texture: d1e912e9-8a1e-48a9-819b-59299f7b3e00
+  Region: [0, 0, 51, 17]
+  Pivot: [25.5, 8.5]
+  PixelsPerUnit: 32

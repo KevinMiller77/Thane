@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 8424e02f-b019-4b00-9284-b420e7bdf0b4
+CodeName: PigBaseSprite
+TypeVersion: 1
+Data:
+  Texture: 0e2c92ff-7f20-4d75-ab8c-b2377c605091
+  Region: [0, 0, 52, 52]
+  Pivot: [27, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-2, 4], [53, 4], [53, 15], [-2, 15]]

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: e86a2e0e-eb80-4509-b5f2-4a3d21819084
+CodeName: CowChewingSprite2
+TypeVersion: 1
+Data:
+  Texture: 0a051114-2eb7-4f71-835e-1797ff13e7d0
+  Region: [160, 0, 80, 80]
+  Pivot: [41, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[6, 3], [81, 3], [81, 17], [6, 17]]

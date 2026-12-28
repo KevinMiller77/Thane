@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: fa608f6c-f5bc-444c-b83c-50cc2442470c
+CodeName: NanHildaIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: f4b011d1-ab76-4a53-809d-066b99642fac
+      FlipX: true
+    - Angle: 45
+      Flipbook: 9a300821-4d16-437f-9d84-209402a7e4f9
+      FlipX: true
+    - Angle: 90
+      Flipbook: 197bfc4d-00c6-49ab-bc25-ed321816d4f0
+    - Angle: 135
+      Flipbook: 9a300821-4d16-437f-9d84-209402a7e4f9
+    - Angle: 180
+      Flipbook: f4b011d1-ab76-4a53-809d-066b99642fac
+    - Angle: 225
+      Flipbook: b49e867a-7d6c-4ee6-86cc-b2e8d9a46d64
+    - Angle: 270
+      Flipbook: aaa4ab70-0eb8-4e59-a4d4-7d461f00d3c4
+    - Angle: 315
+      Flipbook: b49e867a-7d6c-4ee6-86cc-b2e8d9a46d64
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

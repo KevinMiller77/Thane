@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: d0e3aa80-1732-46c5-aee4-3e260b33ad55
+CodeName: SaddleRackSprite
+TypeVersion: 1
+Data:
+  Texture: 92e6423e-cb5f-463a-ba2e-d9c66d879522
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 11]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-3, 11], [66, 11], [66, 23], [-3, 23]]

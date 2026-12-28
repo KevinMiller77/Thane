@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: cd3ca6e8-6296-4400-aae0-1c121afb2a7b
+CodeName: HorseStallBlackShakingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 2281f6e2-f4d8-464a-bd8e-6bff7c663278
+  FramesPerSecond: 8
+  Loop: false

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: f71bef27-45e7-4688-a716-2b1bb14b0a55
+CodeName: WallTorchAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 60a535f0-ffc9-4c30-a959-0a4cb6606ae2
+    Burning: 129a0a3c-e1ee-4bb3-9157-69bee2b5eee6

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: a60b2fa8-1762-44c4-919e-65f27e89f287
+CodeName: WaterRippleSpreadSprite3
+TypeVersion: 1
+Data:
+  Texture: ea5217f4-ee38-46a2-ab9c-0529b577dd2c
+  Region: [96, 0, 32, 32]
+  Pivot: [16, 7]
+  PixelsPerUnit: 32

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: ddaf4127-f26e-4b1c-b158-fe3d598ac149
+CodeName: PigSniffingSprite2
+TypeVersion: 1
+Data:
+  Texture: 0e2c92ff-7f20-4d75-ab8c-b2377c605091
+  Region: [104, 0, 52, 52]
+  Pivot: [27, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-2, 4], [53, 4], [53, 15], [-2, 15]]

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: c7e79cbc-c122-4703-acaf-82ecb22b66ea
+CodeName: WrensLanternSprite
+TypeVersion: 1
+Data:
+  Texture: 81e3439d-0b72-4136-affe-ca8a8c068a11
+  Region: [0, 0, 32, 32]
+  Pivot: [18.5, 1]
+  PixelsPerUnit: 32

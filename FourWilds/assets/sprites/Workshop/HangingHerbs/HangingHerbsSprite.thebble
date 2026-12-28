@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 2caccf32-2b2a-44f1-832d-3ec7a00f87e8
+CodeName: HangingHerbsSprite
+TypeVersion: 1
+Data:
+  Texture: 330cf428-7d31-43e2-9b3f-4d7e85de3d49
+  Region: [0, 0, 52, 52]
+  Pivot: [27, 17]
+  PixelsPerUnit: 32

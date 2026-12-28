@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 44beae49-570a-4155-a4b1-63c126cc753e
+CodeName: ChickenPeckingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 1a1dbe2f-09d7-42aa-a5ce-1ad1ded4f57a
+  FramesPerSecond: 9
+  Loop: false

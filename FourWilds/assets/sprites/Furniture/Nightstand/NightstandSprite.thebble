@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: d6fea358-7da9-40ec-ab7b-ed655f4e37a0
+CodeName: NightstandSprite
+TypeVersion: 1
+Data:
+  Texture: b1a7bf09-f29e-4188-adf1-3d3644cce846
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-2, 1], [33, 1], [33, 14], [-2, 14]]

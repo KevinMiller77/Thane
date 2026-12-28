@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: 03ffe755-b3de-4f12-ac25-b7088bda4312
+CodeName: MortAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 94977f90-0d92-4f82-a83a-6955ee4a2c70
+    Bow: 8d892ea0-dd95-4bd2-ab2a-23b511c18eb2
+    Idle: 856397b7-ea06-43db-af1f-bb659732eece
+    Walk: eef86b21-2758-4797-85de-df22af57cbb4

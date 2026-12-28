@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 0b6537db-3f38-4f30-88f7-fbc4bda5153e
+CodeName: ItemsRedPotionSprite
+TypeVersion: 1
+Data:
+  Texture: 675aab33-5792-4d28-aebe-f11858ccad9b
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

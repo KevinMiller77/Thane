@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: e115bd56-c248-4bed-8e01-d28899cd4b2a
+CodeName: FireplaceBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 9d682a77-29e6-4369-a7ca-7d0bab92d7a4

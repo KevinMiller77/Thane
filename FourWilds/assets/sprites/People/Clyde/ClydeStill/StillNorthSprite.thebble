@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: dc17abdb-7025-4cad-a339-33e6f4c50ea0
+CodeName: ClydeStillNorthSprite
+TypeVersion: 1
+Data:
+  Texture: 7040ee59-b7ff-4427-8513-d1813e38e84a
+  Region: [96, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e0345b82-caef-4491-acfe-95422937c928
+CodeName: LeatherGlovesSprite
+TypeVersion: 1
+Data:
+  Texture: b814dddc-f6e4-4c07-bf01-a67021ab6f3a
+  Region: [0, 0, 32, 32]
+  Pivot: [16.5, 3]
+  PixelsPerUnit: 32

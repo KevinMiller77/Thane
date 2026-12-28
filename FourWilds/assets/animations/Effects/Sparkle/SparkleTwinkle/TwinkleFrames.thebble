@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: 2808d6cb-8b8c-4f07-b42e-1d62593c5103
+CodeName: SparkleTwinkleFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 98044dbc-ceaf-4d9b-a36e-375105490869
+    - Sprite: b0a2b931-b71d-42f4-8da1-ca09a543af3a
+    - Sprite: 482fff69-ba5e-4a3f-9e19-c88460d6403b
+    - Sprite: 330ccbbf-22d2-44a6-a375-3c5a6f26ee86
+    - Sprite: 76ac69eb-25b0-4548-9824-e8a1558782e5
+    - Sprite: 3ad171eb-24a5-4595-843c-c067888f65c3
+    - Sprite: 6f7b892f-493b-43ea-9325-80d8b1616d83
+    - Sprite: 965a3a1b-bee7-412b-8162-a55b4d2c367f
+    - Sprite: 6320cfd0-5b16-48a7-b141-f71883c6a462

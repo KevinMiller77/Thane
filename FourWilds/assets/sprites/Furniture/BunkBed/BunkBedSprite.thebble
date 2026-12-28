@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: f92a9eda-778f-467f-a935-f1ec0d0d6e87
+CodeName: BunkBedSprite
+TypeVersion: 1
+Data:
+  Texture: ca2242bc-5ecb-4102-b87d-31ad641826a6
+  Region: [0, 0, 80, 80]
+  Pivot: [42, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[3, 3], [80, 3], [80, 23], [3, 23]]

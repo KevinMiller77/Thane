@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 38622392-71d4-4e0c-b71a-049b31271879
+CodeName: GarrickSwordOutAttackAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: c4397718-390a-42ff-ba70-4c4ef9667da3
+      FlipX: true
+    - Angle: 45
+      Flipbook: a9a0f845-5d59-468d-b01d-38db85689e62
+      FlipX: true
+    - Angle: 90
+      Flipbook: b117721a-6ebd-407a-b681-4fc7f15738e5
+    - Angle: 135
+      Flipbook: a9a0f845-5d59-468d-b01d-38db85689e62
+    - Angle: 180
+      Flipbook: c4397718-390a-42ff-ba70-4c4ef9667da3
+    - Angle: 225
+      Flipbook: b6c27aad-91fb-491c-b68c-7ba8b13022ec
+    - Angle: 270
+      Flipbook: 0587c7be-8e70-430b-a029-2924fe459935
+    - Angle: 315
+      Flipbook: b6c27aad-91fb-491c-b68c-7ba8b13022ec
+      FlipX: true
+  FramesPerSecond: 16
+  Loop: false

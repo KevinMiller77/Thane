@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e4d82f10-a602-4bfb-a84b-b14a76082179
+CodeName: RopeCoilSprite
+TypeVersion: 1
+Data:
+  Texture: 4e7ccf1b-e201-400d-abd7-aa8c0eda9289
+  Region: [0, 0, 26, 26]
+  Pivot: [13.5, 2]
+  PixelsPerUnit: 32

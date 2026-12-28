@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: f6e51d56-681c-47ff-ba69-5cb357572d91
+CodeName: TowerBellSprite
+TypeVersion: 1
+Data:
+  Texture: 219ed3de-899f-4235-9524-42199878313c
+  Region: [0, 0, 80, 80]
+  Pivot: [41, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2, 2], [79, 2], [79, 14], [2, 14]]

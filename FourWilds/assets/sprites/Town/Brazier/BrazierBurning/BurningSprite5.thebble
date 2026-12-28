@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 427dea6d-7bfc-4b02-b8c6-becfbfd9c895
+CodeName: BrazierBurningSprite5
+TypeVersion: 1
+Data:
+  Texture: 23397f92-7771-4106-ab4f-04ccddf62af9
+  Region: [210, 0, 42, 42]
+  Pivot: [21, 0]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[6, 0], [35, 0], [41, 3], [41, 9], [35, 12], [6, 12], [0, 9], [0, 3]]

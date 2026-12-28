@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: a39e21c9-459e-44d5-88f0-d3a1608e0786
+CodeName: LedgerPileSprite
+TypeVersion: 1
+Data:
+  Texture: c5b065d5-b766-4112-bdd3-a78e182f4a6b
+  Region: [0, 0, 42, 42]
+  Pivot: [20.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[1.5, 2], [39.5, 2], [39.5, 14], [1.5, 14]]

@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 9810a9ee-52e3-4216-8261-4264efea6b88
+CodeName: IsoldeStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: a1ef056f-8f07-4071-b8c4-b5a47cda81f5
+      FlipX: true
+    - Angle: 45
+      Flipbook: 11c8d0af-6f72-4df8-8e6a-d82efff23475
+      FlipX: true
+    - Angle: 90
+      Flipbook: 4ec09186-b720-404b-b57e-163e7e9d8fff
+    - Angle: 135
+      Flipbook: 11c8d0af-6f72-4df8-8e6a-d82efff23475
+    - Angle: 180
+      Flipbook: a1ef056f-8f07-4071-b8c4-b5a47cda81f5
+    - Angle: 225
+      Flipbook: 798b7570-1bdf-43e8-a04b-a9b0c05bd4cb
+    - Angle: 270
+      Flipbook: 6e3a29e4-689c-46f8-9117-dbea1aedfa9a
+    - Angle: 315
+      Flipbook: 798b7570-1bdf-43e8-a04b-a9b0c05bd4cb
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

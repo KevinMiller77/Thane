@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 0c9264e6-c571-4c3a-9bb9-8b984bc4f0b2
+CodeName: DowellStillFramesNorth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: feded326-2d62-4a17-80cb-318a09f09feb

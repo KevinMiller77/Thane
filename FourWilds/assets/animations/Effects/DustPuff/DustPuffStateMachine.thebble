@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 950a013f-9593-4ec3-8368-521056ee4ea2
+CodeName: DustPuffStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 9a531729-88a1-4ff3-ad0d-83f7fcb91412
+  EntryState: Puff
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Puff
+      Sequence: Puff
+      PlayRate: 1

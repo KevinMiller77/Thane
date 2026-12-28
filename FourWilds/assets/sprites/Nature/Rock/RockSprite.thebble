@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: a1ac0131-66da-4731-9938-4f07fc88d7d8
+CodeName: RockSprite
+TypeVersion: 1
+Data:
+  Texture: 0e5b182c-ced0-4d26-9a6b-1c38acf3a4df
+  Region: [0, 0, 42, 42]
+  Pivot: [21, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[4, 6], [37, 6], [44, 10], [44, 17], [37, 21], [4, 21], [-3, 17], [-3, 10]]

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 5aaa3c12-5eb8-4e8d-86eb-1d96c37d93ca
+CodeName: MushroomsBrownSprite
+TypeVersion: 1
+Data:
+  Texture: 8ff5fef6-af67-4b3d-8796-2bb399e862ba
+  Region: [0, 0, 26, 26]
+  Pivot: [12.5, 3]
+  PixelsPerUnit: 32

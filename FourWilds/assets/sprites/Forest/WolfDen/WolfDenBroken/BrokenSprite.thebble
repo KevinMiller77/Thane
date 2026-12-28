@@ -1,0 +1,19 @@
+Thebble: 1
+Type: Sprite
+Id: 7d4311f0-5948-4ff7-9e4d-6c6c74d1e4a2
+CodeName: WolfDenBrokenSprite
+TypeVersion: 1
+Data:
+  Texture: 826c93fd-51a7-4681-afee-5e15fed6cf2d
+  Region: [248, 0, 124, 124]
+  Pivot: [62, 22]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[28, 18], [94, 18], [94, 54], [28, 54]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-2, 18], [125, 18], [125, 26], [-2, 26]]

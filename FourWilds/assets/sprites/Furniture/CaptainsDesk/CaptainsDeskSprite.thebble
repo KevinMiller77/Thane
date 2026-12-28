@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 17d3fcbb-665e-4659-88be-611afcd13cf9
+CodeName: CaptainsDeskSprite
+TypeVersion: 1
+Data:
+  Texture: 19df0699-f6b3-4fd4-bf9d-b343203f4d4e
+  Region: [0, 0, 128, 128]
+  Pivot: [64, 16]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[5, 16], [122, 16], [122, 50], [5, 50]]

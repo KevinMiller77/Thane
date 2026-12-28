@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 99daf012-958e-4838-9659-c8fa07658bb3
+CodeName: BettaPourMugAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: cc46186b-2975-4fff-ad84-49293eb3d48e
+  FramesPerSecond: 10
+  Loop: false

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 59e59d1e-b889-4cad-9751-d488b6a29830
+CodeName: GoldHeapSprite
+TypeVersion: 1
+Data:
+  Texture: 12f67e78-13f6-4524-a8d1-7ae8cb55d7a8
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 11]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[4, 11], [47, 11], [55, 15], [55, 23], [47, 27], [4, 27], [-4, 23], [-4, 15]]

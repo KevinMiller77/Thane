@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: c18b1818-6ee6-4dd7-9a24-c527cbb1576b
+CodeName: WildaIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 032fbc29-c69c-42f5-a47e-6e95bc5e8cf2
+      FlipX: true
+    - Angle: 45
+      Flipbook: 772baf73-8119-4a91-a055-215e488c2ce0
+      FlipX: true
+    - Angle: 90
+      Flipbook: 87e0db2f-28f5-4149-a62f-759a8d5db0a8
+    - Angle: 135
+      Flipbook: 772baf73-8119-4a91-a055-215e488c2ce0
+    - Angle: 180
+      Flipbook: 032fbc29-c69c-42f5-a47e-6e95bc5e8cf2
+    - Angle: 225
+      Flipbook: 92333222-6852-4a2b-b6ca-b5266a72338d
+    - Angle: 270
+      Flipbook: fafb11ef-db75-4a7d-8965-eca1e890ca09
+    - Angle: 315
+      Flipbook: 92333222-6852-4a2b-b6ca-b5266a72338d
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

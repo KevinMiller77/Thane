@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 5e195b25-7f91-4a46-8994-d2135c51aa6c
+CodeName: FlowersBlueSprite
+TypeVersion: 1
+Data:
+  Texture: d0b00168-e438-418f-a00c-d6bbf20c68ab
+  Region: [0, 0, 26, 26]
+  Pivot: [12.5, 2]
+  PixelsPerUnit: 32

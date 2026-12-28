@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 675044c6-a025-4509-a9cf-dacbe3a6b44f
+CodeName: ScarecrowSprite
+TypeVersion: 1
+Data:
+  Texture: 4a8b66fa-a1b0-4e83-91d5-4154e9b85a64
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[11, 2], [52, 2], [55, 3], [55, 7], [52, 8], [11, 8], [8, 7], [8, 3]]

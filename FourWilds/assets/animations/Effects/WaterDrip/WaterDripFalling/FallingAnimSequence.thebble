@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 0c361db6-349c-438c-82a4-2df496e63d42
+CodeName: WaterDripFallingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: c6dd48fc-03a2-40fb-8181-45f2336f32a5
+  FramesPerSecond: 12
+  Loop: false

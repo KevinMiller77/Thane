@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 01edd931-609f-46b9-b964-e0e21b9be13d
+CodeName: DowellEmptyHandsStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 2fa7976b-72f3-449c-b070-dbd6eb8abe96
+      FlipX: true
+    - Angle: 45
+      Flipbook: 3b1472ff-2e16-4857-8f8e-75094ec774d8
+      FlipX: true
+    - Angle: 90
+      Flipbook: 011d07e9-4e62-49d9-8e2a-fb98ae0ef5bb
+    - Angle: 135
+      Flipbook: 3b1472ff-2e16-4857-8f8e-75094ec774d8
+    - Angle: 180
+      Flipbook: 2fa7976b-72f3-449c-b070-dbd6eb8abe96
+    - Angle: 225
+      Flipbook: f4e5b125-ee41-48de-99e0-6fe807518a86
+    - Angle: 270
+      Flipbook: c9b4430b-4e20-4747-851a-ce65b12e22a9
+    - Angle: 315
+      Flipbook: f4e5b125-ee41-48de-99e0-6fe807518a86
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

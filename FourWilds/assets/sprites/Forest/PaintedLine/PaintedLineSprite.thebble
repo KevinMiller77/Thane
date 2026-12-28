@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 3cde0905-cfda-4157-b06f-bc6d3c1760fb
+CodeName: PaintedLineSprite
+TypeVersion: 1
+Data:
+  Texture: 3f538a6a-5900-43a4-ad19-37ae775989c8
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 3]
+  PixelsPerUnit: 32

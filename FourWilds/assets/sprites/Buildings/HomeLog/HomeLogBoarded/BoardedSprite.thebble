@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: 5a6b60fe-2fad-4b8b-b728-3365f90adb38
+CodeName: HomeLogBoardedSprite
+TypeVersion: 1
+Data:
+  Texture: fa864907-683b-4a8c-844e-37c0f324bbc7
+  Region: [172, 0, 172, 172]
+  Pivot: [86, 9]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[12, 25], [160, 25], [160, 57], [12, 57]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[12, 9], [70, 9], [70, 25], [12, 25]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[102, 9], [160, 9], [160, 25], [102, 25]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[5, 26], [166, 26], [166, 34], [5, 34]]

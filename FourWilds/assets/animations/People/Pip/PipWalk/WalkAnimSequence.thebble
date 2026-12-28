@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 3ab05249-9c2d-49a2-9b52-ef330560c5b7
+CodeName: PipWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: ff2e0cd2-2f15-42db-a3c7-f022cf10acf1
+      FlipX: true
+    - Angle: 45
+      Flipbook: 61551362-675e-4951-a595-f1a418a95042
+      FlipX: true
+    - Angle: 90
+      Flipbook: bd5855a3-be34-4166-aff3-e9f89c8b0449
+    - Angle: 135
+      Flipbook: 61551362-675e-4951-a595-f1a418a95042
+    - Angle: 180
+      Flipbook: ff2e0cd2-2f15-42db-a3c7-f022cf10acf1
+    - Angle: 225
+      Flipbook: 9c0c0287-13d1-4543-a64b-9872ef4a2011
+    - Angle: 270
+      Flipbook: abe0c94c-d1bf-4571-8d69-db9efb33de29
+    - Angle: 315
+      Flipbook: 9c0c0287-13d1-4543-a64b-9872ef4a2011
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

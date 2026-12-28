@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: b5db289a-34dc-431e-b1cd-d53337ffc56d
+CodeName: ChickenBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: a2c80f2b-29fb-426c-9053-238654d493d9
+  FramesPerSecond: 1
+  Loop: false

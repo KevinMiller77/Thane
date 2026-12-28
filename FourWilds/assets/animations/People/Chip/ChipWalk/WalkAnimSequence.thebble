@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 938d2d9c-bd66-44f4-a677-6f186e3ce6d6
+CodeName: ChipWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: f7f4f62a-b7bf-463f-a8d4-39c6ff23a39a
+      FlipX: true
+    - Angle: 45
+      Flipbook: 1fc63120-c524-4964-9797-32ba12b1bdfc
+      FlipX: true
+    - Angle: 90
+      Flipbook: f3511844-92cf-4997-97f3-020fe1e87953
+    - Angle: 135
+      Flipbook: 1fc63120-c524-4964-9797-32ba12b1bdfc
+    - Angle: 180
+      Flipbook: f7f4f62a-b7bf-463f-a8d4-39c6ff23a39a
+    - Angle: 225
+      Flipbook: 36b14bc4-c146-4470-b8fe-f5519bbb719f
+    - Angle: 270
+      Flipbook: 80edd44f-cb1d-4624-a3bf-9e6cf51c917f
+    - Angle: 315
+      Flipbook: 36b14bc4-c146-4470-b8fe-f5519bbb719f
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: c0b46a98-7453-40aa-9aa5-20fc0ac0579c
+CodeName: FlagPoleAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 830cd1eb-1501-4a9e-8e84-bb6884f1539b
+    Waving: 05eceb33-1ef7-4bce-804f-f884678b94b3

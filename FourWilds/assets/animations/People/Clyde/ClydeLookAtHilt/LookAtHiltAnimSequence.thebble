@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: efcab0b9-cf44-481c-b213-d8943655dff3
+CodeName: ClydeLookAtHiltAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 5c511ee3-b0d7-4eb3-a8a7-95f4014e67de
+  FramesPerSecond: 10
+  Loop: false

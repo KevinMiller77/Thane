@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: fa708fbe-7000-4b7f-a682-67f57fb572b0
+CodeName: SpinningWheelSprite
+TypeVersion: 1
+Data:
+  Texture: 6437d8ba-5a7b-450e-ad68-bf856590fcba
+  Region: [0, 0, 42, 42]
+  Pivot: [22.5, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-0.5, 2], [43.5, 2], [43.5, 13], [-0.5, 13]]

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: eca4b576-41ca-4b30-98d2-f50e96755a10
+CodeName: BramSwordOutStillFramesNorth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 1bf2617a-331a-4873-9204-cc07ad1892bb

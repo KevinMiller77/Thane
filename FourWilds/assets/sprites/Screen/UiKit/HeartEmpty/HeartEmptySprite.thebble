@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: d02e194e-bb1d-4d2c-a89a-d2fb3b0cd47d
+CodeName: HeartEmptySprite
+TypeVersion: 1
+Data:
+  Texture: 79cbcbda-fd23-45bb-b416-fb3050fff157
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 16]
+  PixelsPerUnit: 32

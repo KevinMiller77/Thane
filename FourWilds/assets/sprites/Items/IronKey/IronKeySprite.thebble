@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: ed3350df-364a-4627-8924-0b676bbfdb90
+CodeName: IronKeySprite
+TypeVersion: 1
+Data:
+  Texture: cf0fe1ca-4939-4fc2-af20-9c55524f2f56
+  Region: [0, 0, 32, 32]
+  Pivot: [16.5, 1]
+  PixelsPerUnit: 32

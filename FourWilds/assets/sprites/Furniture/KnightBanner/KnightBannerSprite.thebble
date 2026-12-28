@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 26668116-1bc2-47b9-8991-a00f38400060
+CodeName: KnightBannerSprite
+TypeVersion: 1
+Data:
+  Texture: b85b8a76-9469-416d-9c77-a95726de1795
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 2]
+  PixelsPerUnit: 32

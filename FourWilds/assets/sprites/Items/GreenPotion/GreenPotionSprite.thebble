@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 52d3cd3c-c3a0-4b76-a8f1-661c2240c093
+CodeName: GreenPotionSprite
+TypeVersion: 1
+Data:
+  Texture: 87fb23ea-bc7b-4fe0-a5b6-c06d5c56ece1
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

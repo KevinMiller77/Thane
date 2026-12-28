@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 8885693e-2b99-4395-a318-57fccc11fd86
+CodeName: CookedFishSprite
+TypeVersion: 1
+Data:
+  Texture: c9bf3f57-0d0c-4d6f-ac12-cee042cc5f9d
+  Region: [0, 0, 20, 20]
+  Pivot: [9.5, 3]
+  PixelsPerUnit: 32

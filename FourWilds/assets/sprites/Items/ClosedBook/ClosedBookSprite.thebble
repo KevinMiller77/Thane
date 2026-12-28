@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: df7c2c81-7219-49ba-8655-6edf9990936b
+CodeName: ClosedBookSprite
+TypeVersion: 1
+Data:
+  Texture: c056a457-dc25-4401-8652-52b9d2b2d902
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 2]
+  PixelsPerUnit: 32

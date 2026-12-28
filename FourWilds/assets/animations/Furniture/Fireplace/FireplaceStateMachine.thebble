@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: e4524b2f-0a19-48c2-920d-daa56093f5df
+CodeName: FireplaceStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 5e4ca376-5123-428e-a91d-c7fcf2624a76
+  EntryState: Burning
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Burning
+      Sequence: Burning
+      PlayRate: 1

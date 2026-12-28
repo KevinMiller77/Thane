@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: f2e8d12b-a83c-45dd-af40-35f3ee14d831
+CodeName: ArrowBundleSprite
+TypeVersion: 1
+Data:
+  Texture: 8d0421be-b863-4688-a3f9-43f321157859
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 0]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[1, 0], [28, 0], [32, 2], [32, 7], [28, 9], [1, 9], [-3, 7], [-3, 2]]

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: ac66c421-f75a-4d48-8266-014f8c51175f
+CodeName: SeedJarSprite
+TypeVersion: 1
+Data:
+  Texture: 14377c32-1aae-4fa8-aede-be7296489bdb
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 2]
+  PixelsPerUnit: 32

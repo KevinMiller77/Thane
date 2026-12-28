@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: ed452bd3-5191-4a94-963b-96c56ec3d345
+CodeName: CauldronStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: f0260bb3-d1c4-4349-93a0-23e658ac05c6
+  EntryState: Bubbling
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Bubbling
+      Sequence: Bubbling
+      PlayRate: 1

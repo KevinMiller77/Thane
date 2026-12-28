@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: ee91e36a-7742-4cc4-a53f-affff00a6b92
+CodeName: BoneSprite
+TypeVersion: 1
+Data:
+  Texture: db9da33d-9cf2-42fa-9d23-563b20bcea96
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

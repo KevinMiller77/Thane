@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 94832e31-138a-4162-abd4-f340ef0c915d
+CodeName: FlagPoleWavingSprite1
+TypeVersion: 1
+Data:
+  Texture: e51a3b99-ca19-4600-8fa5-fc336922c617
+  Region: [128, 0, 128, 128]
+  Pivot: [65.5, 9]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[34.5, 9], [49.5, 9], [52.5, 11], [52.5, 14], [49.5, 16], [34.5, 16], [31.5, 14], [31.5, 11]]

@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: da52167d-1d6c-46e7-a23f-588db11672e7
+CodeName: ClydeSwordOutWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 9acd3db9-a50e-49c8-a50d-09a258976c0e
+      FlipX: true
+    - Angle: 45
+      Flipbook: a58ddf56-0bf3-484b-8719-d99fea1bc671
+      FlipX: true
+    - Angle: 90
+      Flipbook: 9365f091-f56c-4a98-9394-cd7e72fc7f50
+    - Angle: 135
+      Flipbook: a58ddf56-0bf3-484b-8719-d99fea1bc671
+    - Angle: 180
+      Flipbook: 9acd3db9-a50e-49c8-a50d-09a258976c0e
+    - Angle: 225
+      Flipbook: 90a905c3-e78b-4bdf-8279-3a34bfaf6634
+    - Angle: 270
+      Flipbook: 68f1b80d-c535-447a-888b-1c70d9467bf5
+    - Angle: 315
+      Flipbook: 90a905c3-e78b-4bdf-8279-3a34bfaf6634
+      FlipX: true
+  FramesPerSecond: 20
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

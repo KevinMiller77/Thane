@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: d7dd1111-d931-42e0-9901-a0efc80a7671
+CodeName: ButtonChosenSprite
+TypeVersion: 1
+Data:
+  Texture: d1803a88-f346-4992-accc-b25eb6cf12a9
+  Region: [0, 0, 67, 19]
+  Pivot: [33.5, 9.5]
+  PixelsPerUnit: 32

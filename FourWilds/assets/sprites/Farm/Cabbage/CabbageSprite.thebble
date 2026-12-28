@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 171fe816-624e-44a7-9957-d1114c49529d
+CodeName: CabbageSprite
+TypeVersion: 1
+Data:
+  Texture: 055d6c0f-05c9-400f-81b3-13983f04abef
+  Region: [0, 0, 26, 26]
+  Pivot: [13, 3]
+  PixelsPerUnit: 32

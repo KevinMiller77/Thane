@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: ff63c3fa-bab1-4af1-bf6f-ef536ac40cd7
+CodeName: WellAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 2a04f893-37bb-446c-96df-b12cd68518d9
+    Drawing: 278bf9b3-9782-4b96-94d2-139bc992d03c

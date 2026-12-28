@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: a10d2745-594c-4ea3-a882-385360073532
+CodeName: ForgeGlowingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 9c4b09be-b5fc-4a9d-8d0f-9265a931134a
+  FramesPerSecond: 8
+  Loop: true

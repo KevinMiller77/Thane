@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 2c28964e-5cb1-44df-8d41-2e343984eb7a
+CodeName: DustPuffPuffSprite7
+TypeVersion: 1
+Data:
+  Texture: 3ee0156f-0a3d-4fa6-9a69-caa96aec9459
+  Region: [224, 0, 32, 32]
+  Pivot: [16, 5]
+  PixelsPerUnit: 32

@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: a690a059-81a1-4f44-83ad-a69683b84aa3
+CodeName: BrazierBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 64fb957d-107d-4e04-a997-ce6ef94d6774
+  FramesPerSecond: 1
+  Loop: false

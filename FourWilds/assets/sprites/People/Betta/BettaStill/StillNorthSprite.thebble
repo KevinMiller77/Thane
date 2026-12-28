@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 1cf37835-b4da-47a0-b4e4-84428982f5e2
+CodeName: BettaStillNorthSprite
+TypeVersion: 1
+Data:
+  Texture: e1a98c17-62df-4209-828e-ccc087e1ccdc
+  Region: [96, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

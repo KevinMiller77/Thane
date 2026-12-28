@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b9eb2fdf-ebe9-4616-844a-8e6e329b5c9b
+CodeName: HarrowStillNorthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 6d6fa48a-2281-46ea-b55b-43bb0b8f4dca
+  Region: [48, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

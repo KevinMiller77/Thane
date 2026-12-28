@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 2702cd85-f1cf-4187-9e5f-c1b1914af6d2
+CodeName: WeakWolfDieAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 4bdcf7f2-2c73-4faa-8ced-e64d259f3818
+      FlipX: true
+    - Angle: 45
+      Flipbook: 5eee5e98-335e-418d-a367-9e503396ea98
+      FlipX: true
+    - Angle: 90
+      Flipbook: f0f799ea-e49e-42de-a61d-375810b0afc8
+    - Angle: 135
+      Flipbook: 5eee5e98-335e-418d-a367-9e503396ea98
+    - Angle: 180
+      Flipbook: 4bdcf7f2-2c73-4faa-8ced-e64d259f3818
+    - Angle: 225
+      Flipbook: df7e2441-f0e8-4d73-8f37-ccefaea983f9
+    - Angle: 270
+      Flipbook: 2b25b273-dc34-421d-832b-6c4763fc8b6c
+    - Angle: 315
+      Flipbook: df7e2441-f0e8-4d73-8f37-ccefaea983f9
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: false

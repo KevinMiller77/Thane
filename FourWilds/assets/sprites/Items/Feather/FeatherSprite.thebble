@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: bf464891-7a39-4722-beb2-9d015d4f6959
+CodeName: FeatherSprite
+TypeVersion: 1
+Data:
+  Texture: cf070711-e454-4a43-b081-995debf8a0c6
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: dfed6a44-3b33-444e-b179-c2ad1421bed6
+CodeName: WeakWolfLeapAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: ae0bb484-867a-47e6-b51c-acb7ccb51714
+      FlipX: true
+    - Angle: 45
+      Flipbook: db54f538-c418-4609-940a-8499c75e07b4
+      FlipX: true
+    - Angle: 90
+      Flipbook: 82ae1fa9-9770-4f1f-aa92-33c1682d7bee
+    - Angle: 135
+      Flipbook: db54f538-c418-4609-940a-8499c75e07b4
+    - Angle: 180
+      Flipbook: ae0bb484-867a-47e6-b51c-acb7ccb51714
+    - Angle: 225
+      Flipbook: 2b5a85b0-9456-4c3d-9adc-161833c39274
+    - Angle: 270
+      Flipbook: 7e8e468d-d759-43ab-b94f-8524d677a54e
+    - Angle: 315
+      Flipbook: 2b5a85b0-9456-4c3d-9adc-161833c39274
+      FlipX: true
+  FramesPerSecond: 14
+  Loop: false

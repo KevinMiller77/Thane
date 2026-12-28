@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 622e08ae-ea15-4bb5-b3a6-1581253be66f
+CodeName: BellowsSprite
+TypeVersion: 1
+Data:
+  Texture: ab7b756b-c621-42f7-8854-7587610d54d0
+  Region: [0, 0, 52, 52]
+  Pivot: [26.5, 5]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-3.5, 5], [56.5, 5], [56.5, 19], [-3.5, 19]]

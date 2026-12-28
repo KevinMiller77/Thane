@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: 5733e769-7160-4cd6-be15-cbf8067cadb1
+CodeName: KnightsQuartersSprite
+TypeVersion: 1
+Data:
+  Texture: 5e4d8400-4166-49af-842c-d9a5aa630d0d
+  Region: [0, 0, 256, 256]
+  Pivot: [128, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[8, 20], [248, 20], [248, 76], [8, 76]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[8, 4], [111, 4], [111, 20], [8, 20]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[145, 4], [248, 4], [248, 20], [145, 20]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[1, 21], [254, 21], [254, 29], [1, 29]]

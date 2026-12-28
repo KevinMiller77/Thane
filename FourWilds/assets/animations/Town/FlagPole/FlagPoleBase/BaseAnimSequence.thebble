@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 830cd1eb-1501-4a9e-8e84-bb6884f1539b
+CodeName: FlagPoleBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 8aeec31c-3b8c-405f-a3cc-b40aa298f389
+  FramesPerSecond: 1
+  Loop: false

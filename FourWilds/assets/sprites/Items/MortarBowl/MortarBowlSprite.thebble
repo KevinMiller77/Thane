@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 4356b8a1-bd07-40b9-96c8-a5e5f7e50d5c
+CodeName: MortarBowlSprite
+TypeVersion: 1
+Data:
+  Texture: 453081bd-84fc-4c20-bb84-258b7d2e2932
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 3]
+  PixelsPerUnit: 32

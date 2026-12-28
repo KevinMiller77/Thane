@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: f0d380ac-ef96-416f-823f-714e39fa2b4b
+CodeName: DoorstepSprite
+TypeVersion: 1
+Data:
+  Texture: 04b9e869-1bc0-429f-848d-e710a27e4d85
+  Region: [0, 0, 42, 42]
+  Pivot: [21, 7]
+  PixelsPerUnit: 32

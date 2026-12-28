@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e5bb71c4-a08b-43cc-aed9-b3a6a2ea6f8e
+CodeName: DowellEmptyHandsStillNorthWestSprite
+TypeVersion: 1
+Data:
+  Texture: d0f98877-ab53-480a-bc40-cac0dc081507
+  Region: [48, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

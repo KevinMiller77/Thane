@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 47ee8f81-9a03-4f4f-9feb-beec791c7d83
+CodeName: PipIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: b09e6838-52f3-4ccc-a933-48243b898743
+      FlipX: true
+    - Angle: 45
+      Flipbook: 274e65c6-7d5d-4e9e-8ee8-804d1b5bd60a
+      FlipX: true
+    - Angle: 90
+      Flipbook: c985499d-a0c0-4aa7-b402-418b53e3fd19
+    - Angle: 135
+      Flipbook: 274e65c6-7d5d-4e9e-8ee8-804d1b5bd60a
+    - Angle: 180
+      Flipbook: b09e6838-52f3-4ccc-a933-48243b898743
+    - Angle: 225
+      Flipbook: 6d3655e1-9d5c-4e80-b112-472af84362ab
+    - Angle: 270
+      Flipbook: 0bb3f700-03d6-429b-837b-a871cc2a550e
+    - Angle: 315
+      Flipbook: 6d3655e1-9d5c-4e80-b112-472af84362ab
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 5b7b92d1-fa90-4454-b2f0-2fd5725f8718
+CodeName: PipStillNorthWestSprite
+TypeVersion: 1
+Data:
+  Texture: 3f30a764-1d46-4e22-ac3c-7e93b0846cbf
+  Region: [48, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

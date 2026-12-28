@@ -1,0 +1,17 @@
+Thebble: 1
+Type: AnimSequence
+Id: fee636c6-3746-4b2a-83e3-000a0a2be672
+CodeName: TaintedBearAttackAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 4
+  Directions:
+    - Angle: 0
+      Flipbook: ef35bbd2-8543-435e-bceb-c2b1fe44eda2
+      FlipX: true
+    - Angle: 180
+      Flipbook: ef35bbd2-8543-435e-bceb-c2b1fe44eda2
+    - Angle: 270
+      Flipbook: 219d6d7a-fcd1-45e5-b48a-b254c6f908d2
+  FramesPerSecond: 16
+  Loop: false

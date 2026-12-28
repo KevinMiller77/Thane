@@ -1,0 +1,24 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 2731672d-4644-440e-8a70-3c45cae87099
+CodeName: RatStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: ac0d5c1e-16ec-4978-a4ea-212cb81f60c9
+  EntryState: Base
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Sniffing
+      Sequence: Sniffing
+      PlayRate: 1
+  Transitions:
+    - From: Base
+      To: Sniffing
+      Conditions:
+        - {Type: Trigger, Param: Sniffing}
+    - From: Sniffing
+      To: Base
+      Conditions:
+        - {Type: SequenceEnded}

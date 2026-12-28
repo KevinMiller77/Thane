@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: 3f2e12af-758d-444f-8372-6d68954bcba4
+CodeName: WrenWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: d97ac3f1-ba44-4b21-b6d7-1dbf7674086c
+      FlipX: true
+    - Angle: 45
+      Flipbook: 1a53c003-3313-47b1-8ce7-c054d5f19155
+      FlipX: true
+    - Angle: 90
+      Flipbook: 94e0f409-3041-4b83-b597-46e9554bfc52
+    - Angle: 135
+      Flipbook: 1a53c003-3313-47b1-8ce7-c054d5f19155
+    - Angle: 180
+      Flipbook: d97ac3f1-ba44-4b21-b6d7-1dbf7674086c
+    - Angle: 225
+      Flipbook: 8dadef4a-241e-4ff2-9551-eab1d600c06b
+    - Angle: 270
+      Flipbook: 00f8a811-8105-465d-9c97-782a76e488a0
+    - Angle: 315
+      Flipbook: 8dadef4a-241e-4ff2-9551-eab1d600c06b
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

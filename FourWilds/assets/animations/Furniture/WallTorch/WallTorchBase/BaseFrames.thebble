@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 288c0205-fa51-4bc3-83bf-4d32b94eadeb
+CodeName: WallTorchBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: d5f3df15-c0b4-434f-af72-445cad1d2460

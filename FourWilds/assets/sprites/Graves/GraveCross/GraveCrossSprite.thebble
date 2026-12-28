@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 2d128611-6c65-44d0-94b7-8e16b56b2a64
+CodeName: GraveCrossSprite
+TypeVersion: 1
+Data:
+  Texture: e25bad19-8f87-454a-8abd-93726575e285
+  Region: [0, 0, 32, 32]
+  Pivot: [16.5, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[4.5, 1], [29.5, 1], [32.5, 3], [32.5, 6], [29.5, 8], [4.5, 8], [1.5, 6], [1.5, 3]]

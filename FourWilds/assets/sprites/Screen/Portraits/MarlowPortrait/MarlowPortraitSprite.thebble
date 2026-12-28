@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 6b0c4065-5d98-40a6-a8e3-bb503ceb05bd
+CodeName: MarlowPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: ee23a2cd-fb79-4858-a43d-257ffd2e8dc1
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

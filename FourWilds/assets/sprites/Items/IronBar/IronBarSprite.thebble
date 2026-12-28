@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e44792b9-55d4-4427-8de8-46b88a2f98af
+CodeName: IronBarSprite
+TypeVersion: 1
+Data:
+  Texture: bc13965a-53e1-43b0-a06e-53dbbc4dbb88
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 3]
+  PixelsPerUnit: 32

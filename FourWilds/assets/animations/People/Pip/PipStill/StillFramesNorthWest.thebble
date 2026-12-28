@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 78185351-630b-4aca-adef-b55f90486f19
+CodeName: PipStillFramesNorthWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 5b7b92d1-fa90-4454-b2f0-2fd5725f8718

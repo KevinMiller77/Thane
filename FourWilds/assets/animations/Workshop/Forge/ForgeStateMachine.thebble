@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 207d96c2-7a0f-46ed-8aaf-6ee563ce2c79
+CodeName: ForgeStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: a7fe0d65-39d7-4cdc-9705-08f7e4f74079
+  EntryState: Glowing
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Glowing
+      Sequence: Glowing
+      PlayRate: 1

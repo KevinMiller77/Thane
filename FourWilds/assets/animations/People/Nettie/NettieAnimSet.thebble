@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: dbd09d39-2111-480c-897b-a3f04842154a
+CodeName: NettieAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 2c8e96ed-5209-4278-bad9-eab61e229fe7
+    Count: 0c1e6fef-cc15-4483-ab16-2d9cec693da0
+    Idle: 3b2b9adf-375d-4895-a66d-6a323511a7cd
+    Walk: c55a8c50-22a5-45e4-8e54-3e032e35408a

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 5e4ca376-5123-428e-a91d-c7fcf2624a76
+CodeName: FireplaceAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: 32f5c058-3440-4751-8c22-bd7bc27109b3
+    Burning: ef4f40df-16c3-4e4c-b3e2-0a806618f00e

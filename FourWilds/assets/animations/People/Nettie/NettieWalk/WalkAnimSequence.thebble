@@ -1,0 +1,34 @@
+Thebble: 1
+Type: AnimSequence
+Id: c55a8c50-22a5-45e4-8e54-3e032e35408a
+CodeName: NettieWalkAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 5c4cf5d8-b19d-4bd2-8c22-93a977561d52
+      FlipX: true
+    - Angle: 45
+      Flipbook: cdae4f23-1e3b-42fe-a6c5-88f089a5dc4c
+      FlipX: true
+    - Angle: 90
+      Flipbook: 4914d388-ddc8-47df-bdcd-dbc9dd985efa
+    - Angle: 135
+      Flipbook: cdae4f23-1e3b-42fe-a6c5-88f089a5dc4c
+    - Angle: 180
+      Flipbook: 5c4cf5d8-b19d-4bd2-8c22-93a977561d52
+    - Angle: 225
+      Flipbook: ac9c273b-a8de-4f71-8528-8f20df81e900
+    - Angle: 270
+      Flipbook: b3723ced-74ba-4732-9da4-0196a1fcfd14
+    - Angle: 315
+      Flipbook: ac9c273b-a8de-4f71-8528-8f20df81e900
+      FlipX: true
+  FramesPerSecond: 12
+  Loop: true
+  Notifies:
+    - Frame: 0
+      Name: Step
+    - Frame: 4
+      Name: Step

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e0fdef96-f202-4e70-838a-78f9a3cee306
+CodeName: FennelPortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 46c6f73f-199a-4cf7-90e5-c838acaf3e7c
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

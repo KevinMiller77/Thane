@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 54a2592b-e3f9-4df5-9861-4a63578f2024
+CodeName: TobinStillFramesSouth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: ac1ca4e7-c003-4257-9992-75d13ce7b27e

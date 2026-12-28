@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 7ce167d9-e5ee-47db-a24b-f8d2387739d2
+CodeName: IsoldePortraitSprite
+TypeVersion: 1
+Data:
+  Texture: 124a7f51-32c6-4a0a-b536-8e1787301bf8
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 32]
+  PixelsPerUnit: 32

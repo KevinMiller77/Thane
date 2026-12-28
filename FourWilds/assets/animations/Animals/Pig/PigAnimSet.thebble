@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 45df531e-4e60-47ce-ab04-b174bfde1fd8
+CodeName: PigAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: f80599bc-b481-4672-b764-b3ac3b6829b6
+    Sniffing: bae712ff-3905-48e5-a6b0-92bb37fd128d

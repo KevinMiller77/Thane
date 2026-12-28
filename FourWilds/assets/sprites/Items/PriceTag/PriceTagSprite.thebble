@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e4a40db1-f549-42e3-bbef-56b54449ad78
+CodeName: PriceTagSprite
+TypeVersion: 1
+Data:
+  Texture: 6206d659-4af0-4601-8255-1f553722f61c
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 2]
+  PixelsPerUnit: 32

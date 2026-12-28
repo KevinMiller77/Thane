@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 845618f8-9380-4c99-b4c3-64712d81618e
+CodeName: MillAxleSprite
+TypeVersion: 1
+Data:
+  Texture: a0c95ffd-d82c-40af-b566-8b8856cc15bb
+  Region: [0, 0, 112, 112]
+  Pivot: [56, 43]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[24, 43], [88, 43], [88, 75], [24, 75]]

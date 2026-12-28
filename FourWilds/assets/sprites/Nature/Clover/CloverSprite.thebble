@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 385c68b5-7be4-416d-8572-9fc8030164e8
+CodeName: CloverSprite
+TypeVersion: 1
+Data:
+  Texture: de205290-d477-4b92-b486-81329e67715e
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 3]
+  PixelsPerUnit: 32

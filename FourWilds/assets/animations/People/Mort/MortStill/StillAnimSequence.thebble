@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 94977f90-0d92-4f82-a83a-6955ee4a2c70
+CodeName: MortStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 082a8f00-1d3f-44a5-a14e-fec09cc604cd
+      FlipX: true
+    - Angle: 45
+      Flipbook: 450a1c9d-0d3c-4616-8165-2cc101babb2e
+      FlipX: true
+    - Angle: 90
+      Flipbook: 12b1d8ac-d0bb-4642-a026-532c5eb2629e
+    - Angle: 135
+      Flipbook: 450a1c9d-0d3c-4616-8165-2cc101babb2e
+    - Angle: 180
+      Flipbook: 082a8f00-1d3f-44a5-a14e-fec09cc604cd
+    - Angle: 225
+      Flipbook: 1b6fd3ea-ef2a-4382-b887-1feca357b6b2
+    - Angle: 270
+      Flipbook: 1d11fde1-2b43-4bad-bd8d-71c514185198
+    - Angle: 315
+      Flipbook: 1b6fd3ea-ef2a-4382-b887-1feca357b6b2
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

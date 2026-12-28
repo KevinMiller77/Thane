@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: b8b48b70-c9f2-4e4c-8341-f4c9e40353f3
+CodeName: SwordWallOneMissingSprite
+TypeVersion: 1
+Data:
+  Texture: 9fe21ae2-56a8-469b-b6cc-3173a1fa465a
+  Region: [128, 0, 128, 128]
+  Pivot: [64, 24]
+  PixelsPerUnit: 32

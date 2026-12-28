@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 57da1268-ff4e-4ecb-ab09-a91013c8d1d0
+CodeName: BombSprite
+TypeVersion: 1
+Data:
+  Texture: 77a43e6b-690d-47bb-bb83-4f24456f2ad8
+  Region: [0, 0, 32, 32]
+  Pivot: [18, 2]
+  PixelsPerUnit: 32

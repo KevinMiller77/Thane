@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 02195d24-1cab-4fea-b3cc-09a701e2480c
+CodeName: AnvilSparksSprayAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: acb6f42f-48ed-4177-9873-77867f0815e1
+  FramesPerSecond: 16
+  Loop: false

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: AnimSet
+Id: 2652c093-47f8-463f-9390-674888f7430f
+CodeName: MarlowAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: 8cdc4757-5432-4e6f-ac3b-1b7ea73a05dc
+    Idle: b962abd4-8457-4c9b-b01e-861adac84fa0
+    Walk: 20749680-3d7d-40cb-8933-1d5d1b462819

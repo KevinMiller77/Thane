@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: 2281f6e2-f4d8-464a-bd8e-6bff7c663278
+CodeName: HorseStallBlackShakingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 76ae0f47-fdf4-4871-90f6-c51ad1c3a4be
+    - Sprite: cd641a28-1176-4dfd-93fb-ba434dd4e389
+    - Sprite: 71502d21-9c38-402b-adc7-c9fb8675b2d6
+    - Sprite: 116dd308-fd8b-41f9-8baa-b0c31cae0a01
+    - Sprite: b87d4ca8-9a91-4a69-b881-323a36a44f65
+    - Sprite: 73bc5ab8-7c34-497a-9f56-5b0cdf39f458
+    - Sprite: 8cd2c39b-fa06-44ea-a636-55ef4016cefe

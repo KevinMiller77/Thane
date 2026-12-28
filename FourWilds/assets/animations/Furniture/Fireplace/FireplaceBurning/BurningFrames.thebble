@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: 6d178e60-e995-4b11-9310-b3ad7f922c06
+CodeName: FireplaceBurningFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 070eac70-5753-4943-8032-958e18b2eac6
+    - Sprite: fdbc9be8-08c1-43a4-8d2a-b413c37f15e9
+    - Sprite: d1270bb3-2f5a-4b70-afbe-4b6255820bc5
+    - Sprite: e21397f6-ed8b-4d41-8c4c-eb38143b963e
+    - Sprite: 7875a290-fc7d-4778-a588-4bc91d0fff41
+    - Sprite: 4c35de20-26c6-4699-89e2-8bfd1270eecd
+    - Sprite: 18510780-052b-47ee-80d5-2963fbe9382f
+    - Sprite: 458da5c0-c2c6-46cd-b4ac-eb84141cdb6c
+    - Sprite: 2ebbe89b-4688-443c-8e8f-f9241c98288e

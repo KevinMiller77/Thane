@@ -1,0 +1,19 @@
+Thebble: 1
+Type: Sprite
+Id: b6279b9f-45e0-4afb-942f-8448078beee1
+CodeName: RowBoatSprite
+TypeVersion: 1
+Data:
+  Texture: 5c7a076b-d886-49d2-90cb-a845691596af
+  Region: [0, 0, 112, 112]
+  Pivot: [58, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[43, 4], [73, 4], [82, 34], [80, 68], [64, 98], [52, 98], [36, 68], [34, 34]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[11, 4], [104, 4], [104, 12], [11, 12]]

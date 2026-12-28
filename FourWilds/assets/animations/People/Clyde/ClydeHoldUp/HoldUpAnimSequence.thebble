@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: aa721ab3-7c4b-443d-bedf-4904c0219064
+CodeName: ClydeHoldUpAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 2312347a-ac66-4a6a-a922-a2b2f8bbe3ef
+  FramesPerSecond: 10
+  Loop: false

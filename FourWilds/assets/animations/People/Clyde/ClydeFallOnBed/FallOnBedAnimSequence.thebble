@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 12d87d40-e0f7-41cd-874e-ea6051b31772
+CodeName: ClydeFallOnBedAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: c3c84fa5-1cc2-4a8b-9ec7-a7c2ad501061
+  FramesPerSecond: 10
+  Loop: false

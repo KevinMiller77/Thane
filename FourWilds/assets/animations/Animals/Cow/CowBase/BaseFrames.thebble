@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: b21f33fb-a31a-4969-b09b-18103c54b51e
+CodeName: CowBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 18bf650b-ec14-4f80-ad5b-48afd551a1d0

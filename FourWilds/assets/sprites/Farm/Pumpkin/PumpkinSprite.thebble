@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 05eeb836-3841-4fb1-a952-576ab247d167
+CodeName: PumpkinSprite
+TypeVersion: 1
+Data:
+  Texture: dade43e5-2022-4921-b407-26dae0c80916
+  Region: [0, 0, 26, 26]
+  Pivot: [13, 2]
+  PixelsPerUnit: 32

@@ -1,0 +1,38 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: dcbf6c8c-285b-44f8-9f97-6b200b2b93a2
+CodeName: RoomDoorStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 0352833a-7780-49c6-81bc-cbba89544565
+  EntryState: Closed
+  States:
+    - Name: Closed
+      Sequence: Closed
+      PlayRate: 1
+    - Name: Open
+      Sequence: Open
+      PlayRate: 1
+    - Name: Opening
+      Sequence: Opening
+      PlayRate: 1
+    - Name: Closing
+      Sequence: Closing
+      PlayRate: 1
+  Transitions:
+    - From: Closed
+      To: Opening
+      Conditions:
+        - {Type: Bool, Param: Open, Value: true}
+    - From: Opening
+      To: Open
+      Conditions:
+        - {Type: SequenceEnded}
+    - From: Open
+      To: Closing
+      Conditions:
+        - {Type: Bool, Param: Open, Value: false}
+    - From: Closing
+      To: Closed
+      Conditions:
+        - {Type: SequenceEnded}

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 3e22f34c-e276-45ba-a70a-f39e0a73f037
+CodeName: BareBedSprite
+TypeVersion: 1
+Data:
+  Texture: d4b8a319-1d48-45a4-9d5b-dec97c5bcd5d
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-1, 1], [64, 1], [64, 41], [-1, 41]]

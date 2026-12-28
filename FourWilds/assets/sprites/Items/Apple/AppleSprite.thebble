@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 2c2b3cdc-0290-454d-abbb-97589cd1d13f
+CodeName: AppleSprite
+TypeVersion: 1
+Data:
+  Texture: 7cfaaf50-362e-42a9-b23b-1b630730da8d
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 4]
+  PixelsPerUnit: 32

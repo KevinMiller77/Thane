@@ -1,0 +1,11 @@
+Thebble: 1
+Type: AnimSet
+Id: 12a30d3b-daa9-4947-9402-dcd0f80054b9
+CodeName: HarrowAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Still: ed23aed9-06c3-4b37-b8eb-f54df46f79fe
+    Hoe: c5cf9542-766d-4085-99bd-9efa59601917
+    Idle: 1f706bbd-4896-43cd-8445-40df6c301772
+    Walk: 45b1fae7-8500-419e-a6a3-f07196f61b79

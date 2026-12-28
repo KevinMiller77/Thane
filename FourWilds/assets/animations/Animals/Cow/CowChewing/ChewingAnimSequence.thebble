@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 67d18d5d-4acf-4eee-990e-f6d7a8a57e83
+CodeName: CowChewingAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 7b7e50c0-1061-44fc-aba2-b48df01e227f
+  FramesPerSecond: 7
+  Loop: false

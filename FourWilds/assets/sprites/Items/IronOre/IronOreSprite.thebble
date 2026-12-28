@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 027d3aad-812d-4735-af92-12cce194b0a8
+CodeName: IronOreSprite
+TypeVersion: 1
+Data:
+  Texture: 0c8d51dc-2536-4146-8d6f-475a8cf3b7a2
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 4]
+  PixelsPerUnit: 32

@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 13c701f0-d609-4a7e-984a-f0ab9fa39eb8
+CodeName: WolfStillFramesWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 3c1c8553-8359-46e0-8d87-2e556cb38220

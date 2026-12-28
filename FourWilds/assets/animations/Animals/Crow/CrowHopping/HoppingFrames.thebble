@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: c1988f87-b82f-495d-9b86-984c6c49c66f
+CodeName: CrowHoppingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: c7ff6ae7-ba80-48c5-846b-e769860179c4
+    - Sprite: 7eec0a8e-79d8-4ee3-8714-c98a47bb2b5c
+    - Sprite: 8f84b4a1-140a-4cc2-a207-37254fb37ceb
+    - Sprite: 3e6186c0-1d84-4ec1-9c1a-eed1d949bca8
+    - Sprite: 5959b3fc-0c03-4801-b897-284dd1f9b5e8
+    - Sprite: 0e2813d9-7fd0-4905-90a4-be0e499b5139
+    - Sprite: 108a3248-18da-4fb7-a065-e09922683171

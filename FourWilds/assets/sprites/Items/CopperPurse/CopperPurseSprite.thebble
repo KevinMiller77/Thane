@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 969968a4-0f67-4402-bba8-be9536c5ede1
+CodeName: CopperPurseSprite
+TypeVersion: 1
+Data:
+  Texture: d5c9e921-b78c-475a-a74e-e516dd223cd9
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 1]
+  PixelsPerUnit: 32

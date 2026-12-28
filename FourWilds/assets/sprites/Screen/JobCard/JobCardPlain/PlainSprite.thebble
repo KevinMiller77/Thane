@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: bc7876da-3e5d-423e-8f33-b11b7df4c33c
+CodeName: JobCardPlainSprite
+TypeVersion: 1
+Data:
+  Texture: 7168e932-a7a3-4b62-8173-69b3ae390837
+  Region: [0, 0, 96, 108]
+  Pivot: [48, 54]
+  PixelsPerUnit: 32

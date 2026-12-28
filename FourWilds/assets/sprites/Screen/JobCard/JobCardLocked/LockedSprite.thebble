@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 1630adf4-b103-40b6-8fd4-e1b9dc265a7d
+CodeName: JobCardLockedSprite
+TypeVersion: 1
+Data:
+  Texture: 7168e932-a7a3-4b62-8173-69b3ae390837
+  Region: [192, 0, 96, 108]
+  Pivot: [48, 54]
+  PixelsPerUnit: 32

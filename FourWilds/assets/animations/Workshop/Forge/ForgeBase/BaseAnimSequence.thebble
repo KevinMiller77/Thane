@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: c0b1678a-9735-4fd5-8c12-f7ac37e09910
+CodeName: ForgeBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 706ada2c-a5b0-4622-99dd-0422e0115188
+  FramesPerSecond: 1
+  Loop: false

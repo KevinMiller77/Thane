@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: fe94f6be-f1d6-411a-9bd9-2a19b68fd382
+CodeName: BrokenTableSprite
+TypeVersion: 1
+Data:
+  Texture: 4438e225-4947-46a9-b526-91ad60575064
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 4]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-3, 4], [54, 4], [54, 18], [-3, 18]]

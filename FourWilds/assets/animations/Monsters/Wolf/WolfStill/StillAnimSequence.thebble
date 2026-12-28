@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 8b81a8ea-4af3-48b5-b2d0-444ad9e12dd0
+CodeName: WolfStillAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 13c701f0-d609-4a7e-984a-f0ab9fa39eb8
+      FlipX: true
+    - Angle: 45
+      Flipbook: e8a28a94-ad79-4f65-927f-dbc66c91a09d
+      FlipX: true
+    - Angle: 90
+      Flipbook: be073214-5b2d-4112-94e5-133dfc266e1b
+    - Angle: 135
+      Flipbook: e8a28a94-ad79-4f65-927f-dbc66c91a09d
+    - Angle: 180
+      Flipbook: 13c701f0-d609-4a7e-984a-f0ab9fa39eb8
+    - Angle: 225
+      Flipbook: 8adb6f0a-3bc9-46c8-997f-db80fb8c8267
+    - Angle: 270
+      Flipbook: 202bdb06-086e-4c14-91fe-61d0c4fd781e
+    - Angle: 315
+      Flipbook: 8adb6f0a-3bc9-46c8-997f-db80fb8c8267
+      FlipX: true
+  FramesPerSecond: 1
+  Loop: false

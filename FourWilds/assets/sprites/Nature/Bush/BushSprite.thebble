@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 58f53ab5-feda-477e-b99a-6a33b254b747
+CodeName: BushSprite
+TypeVersion: 1
+Data:
+  Texture: e398d55f-521c-475c-afdd-b0dc64a3f68b
+  Region: [0, 0, 42, 42]
+  Pivot: [20.5, 3]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2.5, 3], [39.5, 3], [45.5, 6], [45.5, 13], [39.5, 16], [2.5, 16], [-3.5, 13], [-3.5, 6]]

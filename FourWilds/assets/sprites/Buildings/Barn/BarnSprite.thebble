@@ -1,0 +1,27 @@
+Thebble: 1
+Type: Sprite
+Id: 850d295f-4e6c-493f-8d96-775ee5aa7d6f
+CodeName: BarnSprite
+TypeVersion: 1
+Data:
+  Texture: bd86e642-9324-4a8b-a3aa-cc3582d6a844
+  Region: [0, 0, 224, 224]
+  Pivot: [112, 7]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[19, 23], [214, 23], [214, 79], [19, 79]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[19, 7], [80, 7], [80, 23], [19, 23]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[144, 7], [214, 7], [214, 23], [144, 23]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[13, 24], [215, 24], [215, 32], [13, 32]]

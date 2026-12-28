@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 706ada2c-a5b0-4622-99dd-0422e0115188
+CodeName: ForgeBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 34109523-6091-4254-aef8-06fb15421ab5

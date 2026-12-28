@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: b31c27b5-9037-4163-9272-4505e933a29b
+CodeName: NaturePineSprite
+TypeVersion: 1
+Data:
+  Texture: 1e02d52e-55eb-4373-ba27-0030844020d5
+  Region: [0, 0, 128, 128]
+  Pivot: [64, 5]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[35, 5], [92, 5], [97, 8], [97, 12], [92, 15], [35, 15], [30, 12], [30, 8]]

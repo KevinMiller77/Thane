@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: e5c94556-c7fb-4afa-9dfd-7e8533fc83ce
+CodeName: LilyFlowerSprite
+TypeVersion: 1
+Data:
+  Texture: e1447276-6c33-4f4c-acf3-8fcbca29e171
+  Region: [0, 0, 26, 26]
+  Pivot: [13.5, 3]
+  PixelsPerUnit: 32

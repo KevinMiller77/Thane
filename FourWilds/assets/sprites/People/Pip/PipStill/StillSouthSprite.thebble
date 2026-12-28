@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 67e612b5-4517-4242-81ef-48a6da07e966
+CodeName: PipStillSouthSprite
+TypeVersion: 1
+Data:
+  Texture: 3f30a764-1d46-4e22-ac3c-7e93b0846cbf
+  Region: [192, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: AnimStateMachine
+Id: 89377251-36c5-4631-a315-d12767cd9b70
+CodeName: ChimneySmokeStateMachine
+TypeVersion: 1
+Data:
+  AnimSet: 90fa414a-4129-4f38-a5b6-0ac7f535ec75
+  EntryState: Rising
+  States:
+    - Name: Base
+      Sequence: Base
+      PlayRate: 1
+    - Name: Rising
+      Sequence: Rising
+      PlayRate: 1

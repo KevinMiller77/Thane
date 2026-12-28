@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: ef4f40df-16c3-4e4c-b3e2-0a806618f00e
+CodeName: FireplaceBurningAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 6d178e60-e995-4b11-9310-b3ad7f922c06
+  FramesPerSecond: 10
+  Loop: true

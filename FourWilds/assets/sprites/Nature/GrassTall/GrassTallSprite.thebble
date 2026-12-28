@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 2a7cc08e-16ad-4ded-89a9-c8310d766487
+CodeName: GrassTallSprite
+TypeVersion: 1
+Data:
+  Texture: d9691146-ff9a-4210-a588-12c07d943497
+  Region: [0, 0, 32, 32]
+  Pivot: [16.5, 2]
+  PixelsPerUnit: 32

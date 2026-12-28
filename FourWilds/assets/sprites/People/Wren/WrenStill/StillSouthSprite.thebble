@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 898441e3-d65e-4f3a-91b2-7224711b993a
+CodeName: WrenStillSouthSprite
+TypeVersion: 1
+Data:
+  Texture: 2062a27e-7dab-4d1e-863a-913a04728229
+  Region: [192, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

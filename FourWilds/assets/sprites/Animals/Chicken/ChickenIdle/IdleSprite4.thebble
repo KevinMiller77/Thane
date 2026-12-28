@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: de256688-0b0a-4515-a7df-cc2d6ca5cfa3
+CodeName: ChickenIdleSprite4
+TypeVersion: 1
+Data:
+  Texture: adc9a5d3-e717-4599-8124-1f1f709484c1
+  Region: [104, 0, 26, 26]
+  Pivot: [12.5, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-0.5, 1], [25.5, 1], [28.5, 2], [28.5, 6], [25.5, 7], [-0.5, 7], [-3.5, 6], [-3.5, 2]]

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 16c7f60a-cd1c-4e0f-8d89-971ff401bc2e
+CodeName: MillstoneSprite
+TypeVersion: 1
+Data:
+  Texture: 3b7423c1-dcbe-457a-b5f6-82a1c6235a86
+  Region: [0, 0, 128, 128]
+  Pivot: [64, 8]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[11, 8], [116, 8], [116, 42], [11, 42]]

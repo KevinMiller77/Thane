@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: ebef7b4f-2ee5-489e-b254-aae700a7fc52
+CodeName: QuillAndInkSprite
+TypeVersion: 1
+Data:
+  Texture: b69eb7cb-4478-4177-846c-1f3d12d1731e
+  Region: [0, 0, 20, 20]
+  Pivot: [10.5, 1]
+  PixelsPerUnit: 32

@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: c7e60c4b-5bb7-4c1b-bee6-be6299fc2d08
+CodeName: ChopIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: b8bb9492-5712-48fd-a03e-5149f479e91e
+      FlipX: true
+    - Angle: 45
+      Flipbook: 982f0ed2-c3fe-4e53-a649-d9cdaf06f4e6
+      FlipX: true
+    - Angle: 90
+      Flipbook: ce802fdf-c0ad-4d3b-b4dc-2ac817b49f5d
+    - Angle: 135
+      Flipbook: 982f0ed2-c3fe-4e53-a649-d9cdaf06f4e6
+    - Angle: 180
+      Flipbook: b8bb9492-5712-48fd-a03e-5149f479e91e
+    - Angle: 225
+      Flipbook: 0f4e21da-0af5-46dc-a480-805ce7457ceb
+    - Angle: 270
+      Flipbook: 6460d76d-265f-46f5-b42b-776b127240c8
+    - Angle: 315
+      Flipbook: 0f4e21da-0af5-46dc-a480-805ce7457ceb
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: ec828f16-ea79-41ca-9a64-57ff88a35fbe
+CodeName: WardrobeSprite
+TypeVersion: 1
+Data:
+  Texture: 4860ae81-41b0-4e44-997f-c2944ed25e2e
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[1, 1], [62, 1], [62, 15], [1, 15]]

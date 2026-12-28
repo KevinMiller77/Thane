@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 33a1795d-3c33-4edb-97a7-b1a69ca8d64a
+CodeName: BannerSprite
+TypeVersion: 1
+Data:
+  Texture: cad58cc9-ec7d-435a-86ce-b24b41c6a724
+  Region: [0, 0, 252, 58]
+  Pivot: [126, 29]
+  PixelsPerUnit: 32

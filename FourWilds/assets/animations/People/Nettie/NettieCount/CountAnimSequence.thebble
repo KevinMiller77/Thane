@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 0c1e6fef-cc15-4483-ab16-2d9cec693da0
+CodeName: NettieCountAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 6074ae1e-3013-48b7-9729-71c509593fcb
+  FramesPerSecond: 10
+  Loop: false

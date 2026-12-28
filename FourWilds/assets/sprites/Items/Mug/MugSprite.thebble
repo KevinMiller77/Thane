@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: aafe2bc8-f783-4fbe-a1a1-2c6c42915e54
+CodeName: MugSprite
+TypeVersion: 1
+Data:
+  Texture: 8631ba23-b845-4e2e-9018-a5f99a1b0ef2
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 1]
+  PixelsPerUnit: 32

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 982d9047-e459-474b-8dc3-66c15d62b868
+CodeName: MarlowStillWestSprite
+TypeVersion: 1
+Data:
+  Texture: 7b36c649-4e89-4074-bca3-f2c18a7131be
+  Region: [0, 0, 48, 48]
+  Pivot: [24, 0]
+  PixelsPerUnit: 32

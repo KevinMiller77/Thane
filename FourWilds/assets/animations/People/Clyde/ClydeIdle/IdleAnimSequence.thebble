@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: dcb6a5aa-be62-4edb-b9a5-02bcce1d388d
+CodeName: ClydeIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: cd65c058-d04e-42c2-be50-4a4c791d6f67
+      FlipX: true
+    - Angle: 45
+      Flipbook: c24789ed-1dee-415a-8dc9-2b1b4c59e5b0
+      FlipX: true
+    - Angle: 90
+      Flipbook: 61eb477a-35e1-444b-bdb7-5e9f718133af
+    - Angle: 135
+      Flipbook: c24789ed-1dee-415a-8dc9-2b1b4c59e5b0
+    - Angle: 180
+      Flipbook: cd65c058-d04e-42c2-be50-4a4c791d6f67
+    - Angle: 225
+      Flipbook: f7783786-4b37-44dd-a6b4-b7e459e114fa
+    - Angle: 270
+      Flipbook: 8d97845d-5a89-47ea-9592-f19608f1cbee
+    - Angle: 315
+      Flipbook: f7783786-4b37-44dd-a6b4-b7e459e114fa
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 6a098666-2c06-4f28-81ee-ff9ed33d81b8
+CodeName: NailBoxSprite
+TypeVersion: 1
+Data:
+  Texture: ae001369-f250-40d4-85e2-2a366398ebaa
+  Region: [0, 0, 26, 26]
+  Pivot: [13, 3]
+  PixelsPerUnit: 32

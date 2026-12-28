@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: c49956b5-024b-440e-813c-22a72f954ed6
+CodeName: HandSawSprite
+TypeVersion: 1
+Data:
+  Texture: 552ffccd-6b25-4fee-af95-20c6194184bf
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 2]
+  PixelsPerUnit: 32

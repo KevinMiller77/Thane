@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 3f8fb13e-e1a6-4f12-9e59-0f32f0668088
+CodeName: NailsSprite
+TypeVersion: 1
+Data:
+  Texture: 24e66b47-8ca3-4407-8de8-c6845b0313ac
+  Region: [0, 0, 20, 20]
+  Pivot: [10, 2]
+  PixelsPerUnit: 32

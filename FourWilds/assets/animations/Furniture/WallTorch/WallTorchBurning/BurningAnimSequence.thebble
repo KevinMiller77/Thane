@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 129a0a3c-e1ee-4bb3-9157-69bee2b5eee6
+CodeName: WallTorchBurningAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: 97408160-3c60-4947-b0ac-7f3cc3a794d7
+  FramesPerSecond: 10
+  Loop: true

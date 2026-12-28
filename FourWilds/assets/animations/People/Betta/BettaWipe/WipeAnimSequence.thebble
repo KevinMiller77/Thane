@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 8983e024-3a34-4ce1-a0b0-94059a819bcd
+CodeName: BettaWipeAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: a1bcd76d-b13e-48ed-8cd8-681096f1ad3d
+  FramesPerSecond: 10
+  Loop: true

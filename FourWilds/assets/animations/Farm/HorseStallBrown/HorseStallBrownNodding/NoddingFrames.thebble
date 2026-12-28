@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Flipbook
+Id: 5d07635e-dea6-4017-ba50-7d367e933ee0
+CodeName: HorseStallBrownNoddingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 68b44bea-f068-4c13-92d2-769f2ac3edb3
+    - Sprite: d7dafbfc-ddf8-4837-9c7d-b8ca4067402c
+    - Sprite: 86f831b4-6ec1-4858-9cf9-6be1392d4b85
+    - Sprite: 655472e9-a13c-4ed3-b282-a5586d4d5021
+    - Sprite: 5f674631-596e-4477-9999-a9669110e082
+    - Sprite: a7152836-e8a7-4383-86a5-b7766484ad56
+    - Sprite: 639e93fe-95c5-4e2c-b57f-c0a83b7ca0f8

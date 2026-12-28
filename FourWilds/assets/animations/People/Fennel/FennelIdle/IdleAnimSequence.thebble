@@ -1,0 +1,29 @@
+Thebble: 1
+Type: AnimSequence
+Id: 6c7381eb-c1b5-4749-80a4-3a6445fa5fae
+CodeName: FennelIdleAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 8
+  Directions:
+    - Angle: 0
+      Flipbook: 401a7364-fdf7-40c9-9ea8-05971fbd1553
+      FlipX: true
+    - Angle: 45
+      Flipbook: d94aacb4-20a1-467d-9425-ac9fbbf90ed4
+      FlipX: true
+    - Angle: 90
+      Flipbook: 74bf0da0-30c3-4ac3-918f-24fe07297a2a
+    - Angle: 135
+      Flipbook: d94aacb4-20a1-467d-9425-ac9fbbf90ed4
+    - Angle: 180
+      Flipbook: 401a7364-fdf7-40c9-9ea8-05971fbd1553
+    - Angle: 225
+      Flipbook: 21ed1606-3d85-4631-aaed-f807e11477cf
+    - Angle: 270
+      Flipbook: e15dd57a-6936-45a2-abea-9e6f4a6bb958
+    - Angle: 315
+      Flipbook: 21ed1606-3d85-4631-aaed-f807e11477cf
+      FlipX: true
+  FramesPerSecond: 6
+  Loop: true

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: fdc329fb-3033-48fe-8915-9648d556ca8d
+CodeName: CounterEastSprite
+TypeVersion: 1
+Data:
+  Texture: 71da9f51-ec9e-4189-858f-368852dd72c0
+  Region: [0, 261, 38, 87]
+  Pivot: [19, 15]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[5.5, 13], [35.5, 13], [35.5, 32], [5.5, 32]]

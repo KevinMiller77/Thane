@@ -1,0 +1,9 @@
+Thebble: 1
+Type: AnimSet
+Id: 5d9c9fd7-96f3-49d6-8f47-6f2a768d37aa
+CodeName: WaterRippleAnimSet
+TypeVersion: 1
+Data:
+  Sequences:
+    Base: ab6539fc-1df0-43c5-9285-b3b57468b167
+    Spread: 35ebdd69-a387-4689-b578-b0fc64dbe7b7

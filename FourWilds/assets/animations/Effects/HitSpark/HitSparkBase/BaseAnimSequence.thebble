@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 6b31471d-7b3c-47f5-972a-331628383a07
+CodeName: HitSparkBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: fddd56eb-022a-4e30-a316-8a1e4e880dea
+  FramesPerSecond: 1
+  Loop: false

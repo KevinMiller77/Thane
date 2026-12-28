@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: ba483f06-ed8c-4422-89c7-fb437dc7d3a7
+CodeName: FirewoodBasketSprite
+TypeVersion: 1
+Data:
+  Texture: 70a21403-7b20-413a-b674-9a81596da96f
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[2, 1], [29, 1], [35, 4], [35, 11], [29, 14], [2, 14], [-4, 11], [-4, 4]]

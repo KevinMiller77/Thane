@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: a6c7006f-b984-4e2e-ad22-55c038ae7c05
+CodeName: WallTorchBurningSprite7
+TypeVersion: 1
+Data:
+  Texture: c635ba14-badf-4928-bf62-1121aec5624f
+  Region: [294, 0, 42, 42]
+  Pivot: [21.5, 2]
+  PixelsPerUnit: 32

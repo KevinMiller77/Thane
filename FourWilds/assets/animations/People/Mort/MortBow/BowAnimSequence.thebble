@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 8d892ea0-dd95-4bd2-ab2a-23b511c18eb2
+CodeName: MortBowAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: d6ee18fd-68d4-4f0e-8daf-3b64f0fc5af6
+  FramesPerSecond: 10
+  Loop: false

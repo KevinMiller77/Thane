@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: 79253ce2-faaa-41d9-b518-361ed1f5eaee
+CodeName: RoomDoorOpenAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: d8cb8377-2214-4d69-b89f-4ec1b5bff118
+  FramesPerSecond: 1
+  Loop: false

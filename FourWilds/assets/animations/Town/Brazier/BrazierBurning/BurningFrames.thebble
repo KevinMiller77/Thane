@@ -1,0 +1,16 @@
+Thebble: 1
+Type: Flipbook
+Id: 9c9cf1c1-eb11-47f5-97b6-a91755d5d83e
+CodeName: BrazierBurningFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 2de70f5a-e10d-4a24-97d9-449cf727b433
+    - Sprite: 7ce9bec2-bfca-4b5a-8123-0e9adb9b0c88
+    - Sprite: d52eb1df-7296-4b81-9a0a-2af6e47f9350
+    - Sprite: 166468c0-909e-411d-a1d8-372d9effa320
+    - Sprite: 427dea6d-7bfc-4b02-b8c6-becfbfd9c895
+    - Sprite: cd247585-42bf-4d06-b2ac-041a72eb5288
+    - Sprite: 469f698a-ca83-4378-aa74-2b917eb095fa
+    - Sprite: b3d28501-de5b-4e8f-bfd4-6bd5777834c9

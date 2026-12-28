@@ -1,0 +1,127 @@
+Thebble: 1
+Type: TileSet
+Id: 4138bfd9-c4df-4b5c-8c43-0302c7252d28
+CodeName: RoadTileSet
+TypeVersion: 1
+Data:
+  Texture: 0fc87d9a-41cd-4818-b7a7-75b8cc95f8a3
+  TileSize: [32, 32]
+  Margin: 0
+  Spacing: 0
+  Tiles:
+    - Tile: 0
+      Tags: [Floor]
+    - Tile: 1
+      Tags: [Road]
+    - Tile: 2
+      Tags: [Road]
+    - Tile: 3
+      Tags: [Road]
+    - Tile: 4
+      Tags: [Road]
+    - Tile: 5
+      Tags: [Road]
+    - Tile: 6
+      Tags: [Road]
+    - Tile: 7
+      Tags: [Road]
+    - Tile: 8
+      Tags: [Road]
+    - Tile: 9
+      Tags: [Road]
+    - Tile: 10
+      Tags: [Road]
+    - Tile: 11
+      Tags: [Road]
+    - Tile: 12
+      Tags: [Road]
+    - Tile: 13
+      Tags: [Road]
+    - Tile: 14
+      Tags: [Road]
+    - Tile: 15
+      Tags: [Road]
+    - Tile: 16
+      Tags: [Road]
+    - Tile: 17
+      Tags: [Road]
+    - Tile: 18
+      Tags: [Road]
+    - Tile: 19
+      Tags: [Road]
+    - Tile: 20
+      Tags: [Road]
+    - Tile: 21
+      Tags: [Road]
+    - Tile: 22
+      Tags: [Road]
+    - Tile: 23
+      Tags: [Road]
+    - Tile: 24
+      Tags: [Road]
+    - Tile: 25
+      Tags: [Road]
+    - Tile: 26
+      Tags: [Road]
+    - Tile: 27
+      Tags: [Road]
+    - Tile: 28
+      Tags: [Road]
+    - Tile: 29
+      Tags: [Road]
+    - Tile: 30
+      Tags: [Road]
+    - Tile: 31
+      Tags: [Road]
+    - Tile: 32
+      Tags: [Road]
+    - Tile: 33
+      Tags: [Road]
+    - Tile: 34
+      Tags: [Road]
+    - Tile: 35
+      Tags: [Road]
+    - Tile: 36
+      Tags: [Road]
+    - Tile: 37
+      Tags: [Road]
+    - Tile: 38
+      Tags: [Road]
+    - Tile: 39
+      Tags: [Road]
+    - Tile: 40
+      Tags: [Road]
+    - Tile: 41
+      Tags: [Road]
+    - Tile: 42
+      Tags: [Road]
+    - Tile: 43
+      Tags: [Road]
+    - Tile: 44
+      Tags: [Road]
+    - Tile: 45
+      Tags: [Road]
+    - Tile: 46
+      Tags: [Road]
+    - Tile: 47
+      Tags: [Road]
+    - Tile: 48
+      Tags: [Road]
+    - Tile: 49
+      Tags: [Road]
+    - Tile: 50
+      Tags: [Road]
+    - Tile: 51
+      Tags: [Road]
+    - Tile: 52
+      Tags: [Road]
+    - Tile: 53
+      Tags: [Road]
+    - Tile: 54
+      Tags: [Road]
+    - Tile: 55
+      Tags: [Road]
+    - Tile: 56
+      Tags: [Road]
+    - Tile: 57
+      Tags: [Road]

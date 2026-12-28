@@ -1,0 +1,19 @@
+Thebble: 1
+Type: Sprite
+Id: eea87a3a-e228-49ff-9b8f-ef5653f39676
+CodeName: CartBaseSprite
+TypeVersion: 1
+Data:
+  Texture: 03a45644-726b-46ee-815b-4805bb3161a5
+  Region: [0, 0, 128, 128]
+  Pivot: [65, 26]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[35, 26], [111, 26], [111, 48], [35, 48]]
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[3, 26], [128, 26], [128, 34], [3, 34]]

@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 7edc81d8-326e-4414-a0d2-0b7fa018a749
+CodeName: DeadTreeSprite
+TypeVersion: 1
+Data:
+  Texture: f1a9d780-447b-4485-98dd-0abcefe79b9c
+  Region: [0, 0, 128, 128]
+  Pivot: [65, 7]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[39, 7], [85, 7], [90, 10], [90, 15], [85, 18], [39, 18], [34, 15], [34, 10]]

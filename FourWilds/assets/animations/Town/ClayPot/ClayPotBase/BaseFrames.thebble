@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 538da90c-25c8-4420-9784-fd68e0d8f336
+CodeName: ClayPotBaseFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: e87f319c-e516-40db-a6ad-070b8256e5f4

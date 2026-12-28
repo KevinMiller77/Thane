@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: 9f2d96d9-b01a-4888-a221-16971160bbfd
+CodeName: TableSquareSprite
+TypeVersion: 1
+Data:
+  Texture: 737e9f76-da9b-48c3-82bb-c3069f7672ae
+  Region: [0, 0, 52, 52]
+  Pivot: [26, 6]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-2, 6], [53, 6], [53, 28], [-2, 28]]

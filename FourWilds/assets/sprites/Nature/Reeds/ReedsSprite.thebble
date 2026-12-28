@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Sprite
+Id: 9fe0804a-f4e1-4f41-bd21-72432b2f7031
+CodeName: ReedsSprite
+TypeVersion: 1
+Data:
+  Texture: 2c1dabe7-12ff-4901-8b97-fe5116dc19a7
+  Region: [0, 0, 32, 32]
+  Pivot: [16, 1]
+  PixelsPerUnit: 32

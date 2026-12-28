@@ -1,0 +1,15 @@
+Thebble: 1
+Type: Sprite
+Id: e2cc1858-17e0-42c7-91c1-92b812aa8cea
+CodeName: CoffinTableSprite
+TypeVersion: 1
+Data:
+  Texture: 574af6b6-cd9d-4462-91d1-c24778926909
+  Region: [0, 0, 64, 64]
+  Pivot: [32, 2]
+  PixelsPerUnit: 32
+  Colliders:
+    - Name: Box
+      Tag: Solid
+      Type: Polygon
+      Points: [[-4, 2], [67, 2], [67, 26], [-4, 26]]

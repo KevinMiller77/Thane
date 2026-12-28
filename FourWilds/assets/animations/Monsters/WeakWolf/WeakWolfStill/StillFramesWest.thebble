@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: c96ea9cf-dc19-4775-8f48-8ec8a3b7acae
+CodeName: WeakWolfStillFramesWest
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 711e150c-c273-4499-a6d4-5492819f77cf

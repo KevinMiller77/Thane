@@ -1,0 +1,17 @@
+Thebble: 1
+Type: Flipbook
+Id: c6dd48fc-03a2-40fb-8181-45f2336f32a5
+CodeName: WaterDripFallingFrames
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: 87b0a639-bfc0-46e2-ae78-1932f5f72b54
+    - Sprite: e371f34b-9a08-4649-bd92-d93384d4d8ce
+    - Sprite: 5620d83f-e3ba-4049-8554-1b454ddf6cb7
+    - Sprite: c63c9891-59a1-46cf-a6a9-e41ef16257b7
+    - Sprite: 87f4efa9-6eb2-498e-865c-cf5a1f5eb158
+    - Sprite: 627d59cc-9907-4e59-be9a-48222b60c9c3
+    - Sprite: b0eb6171-a0d1-4927-b706-1853d1549562
+    - Sprite: d1df55cd-97ce-47ab-9416-7450886d4192
+    - Sprite: 4e23e451-5923-4b90-a475-0de20286346a

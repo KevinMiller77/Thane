@@ -1,0 +1,9 @@
+Thebble: 1
+Type: Flipbook
+Id: 05890fd2-c97e-478e-9f26-e9bea2a9e45c
+CodeName: TaintedBearStillFramesSouth
+TypeVersion: 1
+Data:
+  PixelsPerUnit: 32
+  Frames:
+    - Sprite: e717453f-72ab-4381-aa63-33dbd1742788

@@ -1,0 +1,12 @@
+Thebble: 1
+Type: AnimSequence
+Id: bd784f79-4b1d-483a-a941-6db1377cdd0d
+CodeName: ChimneySmokeBaseAnimSequence
+TypeVersion: 1
+Data:
+  DirectionCount: 1
+  Directions:
+    - Angle: 0
+      Flipbook: c5a3dd35-38c6-412c-8acc-e5b97442aeac
+  FramesPerSecond: 1
+  Loop: false
