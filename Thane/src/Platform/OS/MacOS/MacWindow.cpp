@@ -5,6 +5,7 @@
 
 #include "MacWindow.h"
 #include "MacInput.h"
+#include "MacModifiers.h"
 #include "../../Graphics/Metal/MetalContext.h"
 
 #include <Metal/Metal.hpp>
@@ -12,7 +13,6 @@
 #include <AppKit/AppKit.hpp>
 #include <GameController/GameController.hpp>
 #include <Foundation/Foundation.hpp>
-#include <IOKit/hidsystem/IOLLEvent.h>
 
 #include <Core/Application.h>
 #include <Events/InputCodes.h>
@@ -52,21 +52,7 @@ namespace Thane {
 
     static constexpr NS::Point s_StartPosition = { 100, 100 };
 
-    // Modifier keys only report their combined state, not which one changed
-    static const std::pair<NS::UInteger, KeyCode> s_Modifiers[] = {
-        { NS::EventModifierFlagCapsLock,   KeyCode::CapsLock },
-        { NX_DEVICELSHIFTKEYMASK,          KeyCode::LeftShift },
-        { NX_DEVICERSHIFTKEYMASK,          KeyCode::RightShift },
-        { NX_DEVICELCTLKEYMASK,            KeyCode::LeftControl },
-        { NX_DEVICERCTLKEYMASK,            KeyCode::RightControl },
-        { NX_DEVICELALTKEYMASK,            KeyCode::Alt },
-        { NX_DEVICERALTKEYMASK,            KeyCode::Alt },
-        { NX_DEVICELCMDKEYMASK,            KeyCode::LeftSuper },
-        { NX_DEVICERCMDKEYMASK,            KeyCode::RightSuper },
-        { NS::EventModifierFlagNumericPad, KeyCode::NumLock }
-    };
-
-    static NS::UInteger s_HeldModifiers = 0;
+    static MacModifiers s_Modifiers;
     static int s_KeyRepeats = 0;
 
     Vec2f s_CurrentMouseLocation = Vec2(0.0f, 0.0f);
@@ -121,12 +107,14 @@ namespace Thane {
             QueueResize();
 
         if (name == Notifications::DidBecomeKey) {
+            s_Modifiers.BeginWith((uint64_t)NS::Event::modifierFlags());
+
             WindowFocusEvent event;
             m_Data.EventCallback(event);
         }
 
         if (name == Notifications::DidResignKey) {
-            s_HeldModifiers = 0;
+            s_Modifiers.BeginWith((uint64_t)NS::Event::modifierFlags());
 
             WindowLostFocusEvent event;
             m_Data.EventCallback(event);
@@ -305,15 +293,8 @@ namespace Thane {
                 break;
             }
             case(NS::EventTypeFlagsChanged): {
-                NS::UInteger held = (NS::UInteger)event->kb_ModifierFlags();
-                NS::UInteger changed = held ^ s_HeldModifiers;
-                s_HeldModifiers = held;
-
-                for (const auto& [flag, key] : s_Modifiers) {
-                    if (!(changed & flag))
-                        continue;
-
-                    if (held & flag) {
+                for (const auto& [key, isPressed] : s_Modifiers.ChangeTo((uint64_t)event->kb_ModifierFlags())) {
+                    if (isPressed) {
                         KeyPressedEvent pressed((int)key, 0);
                         m_Data.EventCallback(pressed);
                     }

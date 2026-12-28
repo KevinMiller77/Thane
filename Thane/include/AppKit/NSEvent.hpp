@@ -237,6 +237,8 @@ namespace NS {
         // Screen coordinates
         static NS::Point mouseLocation();
         static NS::UInteger pressedMouseButtons();
+        // Those that are held now, without an event
+        static NS::UInteger modifierFlags();
 
         // Scroll wheel
         NS::Float m_DeltaX();
@@ -279,6 +281,10 @@ _NS_INLINE NS::Point NS::Event::mouseLocation() {
 
 _NS_INLINE NS::UInteger NS::Event::pressedMouseButtons() {
     return _OBJ_C_SEND_S( NS::UInteger, NSEvent, ns_event_class_pressed_mouse_buttons_ );
+}
+
+_NS_INLINE NS::UInteger NS::Event::modifierFlags() {
+    return _OBJ_C_SEND_S( NS::UInteger, NSEvent, ns_event_modifier_flags_ );
 }
 
 _NS_INLINE NS::Integer NS::Event::m_ButtonNumber() {
