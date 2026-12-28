@@ -188,6 +188,7 @@ namespace Thane{
         void DrawColliderOutlines();
 
         void RenderScreenOverlay();
+        Vec2u GetSizeInRealPixels() const;
         void PreparePostPasses();
         void RenderPostEffects();
 

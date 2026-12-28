@@ -1172,9 +1172,17 @@ namespace Thane {
 		m_PostEffects.erase(std::remove_if(m_PostEffects.begin(), m_PostEffects.end(), [&](const AssetRef<Material>& added) { return added.Get() == effect; }), m_PostEffects.end());
 	}
 
+	// The viewport of a scene in the window is in points
+	Vec2u Scene::GetSizeInRealPixels() const
+	{
+		const bool isInWindow = Application::Get() && !m_RenderPass->GetSpecification().TargetFramebuffer;
+		return isInWindow ? Application::Get()->GetWindow()->GetSizeInRealPixels() : Vec2u(m_ViewportWidth, m_ViewportHeight);
+	}
+
 	void Scene::PreparePostPasses()
 	{
-		if (m_PostEffects.empty() || m_ViewportWidth == 0 || m_ViewportHeight == 0)
+		const Vec2u size = GetSizeInRealPixels();
+		if (m_PostEffects.empty() || size.X == 0 || size.Y == 0)
 			return;
 
 		uint32_t needed = m_PostEffects.size() > 1 ? 2 : 1;
@@ -1183,8 +1191,8 @@ namespace Thane {
 			if (!m_PostPasses[i])
 			{
 				FramebufferSpecification fbSpec;
-				fbSpec.Width = m_ViewportWidth;
-				fbSpec.Height = m_ViewportHeight;
+				fbSpec.Width = size.X;
+				fbSpec.Height = size.Y;
 				fbSpec.Attachments = { FramebufferTextureFormat::RGBA8, FramebufferTextureFormat::Depth };
 				fbSpec.ClearColor = m_RenderPass->GetSpecification().ClearColor;
 
@@ -1195,8 +1203,8 @@ namespace Thane {
 			}
 
 			Ref<Framebuffer> fb = m_PostPasses[i]->GetSpecification().TargetFramebuffer;
-			if (fb->GetSpecification().Width != m_ViewportWidth || fb->GetSpecification().Height != m_ViewportHeight)
-				fb->Resize(m_ViewportWidth, m_ViewportHeight);
+			if (fb->GetSpecification().Width != size.X || fb->GetSpecification().Height != size.Y)
+				fb->Resize(size.X, size.Y);
 		}
 	}
 
