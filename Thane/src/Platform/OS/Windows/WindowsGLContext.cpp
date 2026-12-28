@@ -163,6 +163,7 @@ namespace Thane {
         wglDeleteContext(dummy_context);
         ReleaseDC(dummy_window, dummy_dc);
         DestroyWindow(dummy_window);
+        UnregisterClassA(window_class.lpszClassName, window_class.hInstance);
     }
 
     bool GLContext::InitContext_Int(void* window) {
