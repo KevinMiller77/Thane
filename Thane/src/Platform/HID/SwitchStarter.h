@@ -1,17 +1,19 @@
 #pragma once
 
+#include <atomic>
 #include <functional>
 #include <future>
 #include <optional>
-#include <stop_token>
 #include <unordered_map>
+
+#include <Core/Ref.h>
 
 #include "HidGamepads.h"
 
 namespace Thane {
     class SwitchStarter {
     public:
-        using StartFn = std::function<std::optional<StickRanges>(const std::stop_token& stop)>;
+        using StartFn = std::function<std::optional<StickRanges>(const std::atomic<bool>& isCancelled)>;
 
         SwitchStarter() = default;
         ~SwitchStarter();
@@ -30,7 +32,7 @@ namespace Thane {
             HidDevice Device;
             StartFn Start;
 
-            std::stop_source Stop;
+            Ref<std::atomic<bool>> IsCancelled = CreateRef<std::atomic<bool>>(false);
             std::future<std::optional<StickRanges>> Answer;
             float SecondsToNextTry = 0.0f;
         };

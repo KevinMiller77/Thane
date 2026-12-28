@@ -1,8 +1,8 @@
 #pragma once
 
+#include <atomic>
 #include <functional>
 #include <optional>
-#include <stop_token>
 #include <vector>
 
 #include <Core/ThaneCommon.h>
@@ -15,5 +15,5 @@ namespace Thane {
         std::function<std::vector<uint8>()> WaitForReport;
     };
 
-    std::optional<StickRanges> StartSwitchPro(const SwitchProChannel& channel, bool isBluetooth, const std::stop_token& stop);
+    std::optional<StickRanges> StartSwitchPro(const SwitchProChannel& channel, bool isBluetooth, const std::atomic<bool>& isCancelled);
 }

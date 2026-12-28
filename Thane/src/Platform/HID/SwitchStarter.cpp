@@ -10,11 +10,11 @@ namespace Thane {
     // All at once, because after that each one is waited for
     SwitchStarter::~SwitchStarter() {
         for (auto& [handle, attempt] : m_Attempts)
-            attempt.Stop.request_stop();
+            *attempt.IsCancelled = true;
     }
 
     void SwitchStarter::AskGamepad(Attempt& attempt) {
-        attempt.Answer = std::async(std::launch::async, attempt.Start, attempt.Stop.get_token());
+        attempt.Answer = std::async(std::launch::async, [start = attempt.Start, isCancelled = attempt.IsCancelled] { return start(*isCancelled); });
     }
 
     void SwitchStarter::Begin(const void* handle, const HidDevice& device, const StartFn& start) {
@@ -33,7 +33,7 @@ namespace Thane {
         if (attempt == m_Attempts.end())
             return;
 
-        attempt->second.Stop.request_stop();
+        *attempt->second.IsCancelled = true;
         m_Attempts.erase(attempt);
     }
 

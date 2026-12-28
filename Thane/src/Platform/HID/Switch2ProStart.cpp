@@ -39,8 +39,8 @@ namespace Thane {
     }
 
     // It sends no inputs until it gets the start command, and again after each time it is plugged in. When it is unplugged meanwhile, nothing more is asked
-    std::optional<StickRanges> StartSwitch2Pro(const AskSwitchFn& askAlways, const std::stop_token& stop) {
-        const AskSwitchFn ask = [&](const std::vector<uint8>& command) { return stop.stop_requested() ? std::vector<uint8>() : askAlways(command); };
+    std::optional<StickRanges> StartSwitch2Pro(const AskSwitchFn& askAlways, const std::atomic<bool>& isCancelled) {
+        const AskSwitchFn ask = [&](const std::vector<uint8>& command) { return isCancelled ? std::vector<uint8>() : askAlways(command); };
         StickRanges ranges = { AskForStickRange(ask, s_LeftStick), AskForStickRange(ask, s_RightStick) };
 
         std::vector<uint8> answer = ask(s_StartCommand);

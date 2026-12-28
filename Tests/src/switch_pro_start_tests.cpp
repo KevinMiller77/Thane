@@ -62,13 +62,13 @@ namespace {
         }
 
         std::optional<StickRanges> Start(bool isBluetooth = false) {
-            return StartSwitchPro({ [this](const Bytes& report) { return Hear(report); }, [this] { return TakeReport(); } }, isBluetooth, Stop.get_token());
+            return StartSwitchPro({ [this](const Bytes& report) { return Hear(report); }, [this] { return TakeReport(); } }, isBluetooth, IsCancelled);
         }
 
         Bytes TakeReport() {
             Waits++;
             if (Waits == UnpluggedAfter)
-                Stop.request_stop();
+                IsCancelled = true;
             if (Reports.empty())
                 return {};
 
@@ -83,7 +83,7 @@ namespace {
         Bytes LastAnswer = { 0x21 };
         int Waits = 0;
 
-        std::stop_source Stop;
+        std::atomic<bool> IsCancelled = false;
         int UnpluggedAfter = 0;
 
         bool IsAnswering = true;

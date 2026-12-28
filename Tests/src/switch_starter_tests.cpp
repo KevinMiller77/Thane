@@ -19,9 +19,9 @@ namespace {
 
     struct Starting {
         void Begin() {
-            Starter.Begin(Handle, { Switch2Pro }, [this](const std::stop_token& stop) -> std::optional<StickRanges> {
+            Starter.Begin(Handle, { Switch2Pro }, [this](const std::atomic<bool>& isCancelled) -> std::optional<StickRanges> {
                 Tries++;
-                for (int i = 0; i < QuestionsLeft && !stop.stop_requested(); i++)
+                for (int i = 0; i < QuestionsLeft && !isCancelled; i++)
                     std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
                 return CanStart ? std::optional(StickRanges { HalfRange, HalfRange }) : std::nullopt;

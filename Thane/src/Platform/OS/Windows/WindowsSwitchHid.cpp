@@ -79,13 +79,13 @@ namespace Thane {
         HIDP_CAPS m_Sizes = {};
     };
 
-    std::optional<StickRanges> StartSwitchProOverHid(const std::wstring& path, bool isBluetooth, const std::stop_token& stop) {
+    std::optional<StickRanges> StartSwitchProOverHid(const std::wstring& path, bool isBluetooth, const std::atomic<bool>& isCancelled) {
         HidChannel hid(path);
         SwitchProChannel channel;
         channel.Send = [&hid](const std::vector<uint8>& report) { return hid.Send(report); };
         channel.WaitForReport = [&hid] { return hid.WaitForReport(); };
 
-        return StartSwitchPro(channel, isBluetooth, stop);
+        return StartSwitchPro(channel, isBluetooth, isCancelled);
     }
 }
 

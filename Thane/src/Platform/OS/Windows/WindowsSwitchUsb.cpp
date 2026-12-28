@@ -103,7 +103,7 @@ namespace Thane {
         return paths;
     }
 
-    std::optional<StickRanges> StartSwitch2ProOnCable(const std::wstring& inputPath, const std::stop_token& stop) {
+    std::optional<StickRanges> StartSwitch2ProOnCable(const std::wstring& inputPath, const std::atomic<bool>& isCancelled) {
         std::wstring gamepad = FindUsbDevice(inputPath);
         if (gamepad.empty())
             return std::nullopt;
@@ -113,7 +113,7 @@ namespace Thane {
                 continue;
 
             SwitchUsb usb(path);
-            return StartSwitch2Pro([&usb](const std::vector<uint8>& command) { return usb.Ask(command); }, stop);
+            return StartSwitch2Pro([&usb](const std::vector<uint8>& command) { return usb.Ask(command); }, isCancelled);
         }
 
         return std::nullopt;

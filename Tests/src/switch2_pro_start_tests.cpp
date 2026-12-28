@@ -26,7 +26,7 @@ namespace {
         Bytes Answer(const Bytes& command) {
             Commands.push_back(command);
             if (Commands.size() == UnpluggedAfter)
-                Stop.request_stop();
+                IsCancelled = true;
             if (command == StartCommand)
                 return AnswerToStart;
 
@@ -43,7 +43,7 @@ namespace {
         }
 
         std::optional<StickRanges> Start() {
-            return StartSwitch2Pro([this](const Bytes& command) { return Answer(command); }, Stop.get_token());
+            return StartSwitch2Pro([this](const Bytes& command) { return Answer(command); }, IsCancelled);
         }
 
         std::map<int, Bytes> Memory = {
@@ -53,7 +53,7 @@ namespace {
         Bytes AnswerToStart = StartAnswer;
         std::vector<Bytes> Commands;
 
-        std::stop_source Stop;
+        std::atomic<bool> IsCancelled = false;
         size_t UnpluggedAfter = 0;
     };
 }
