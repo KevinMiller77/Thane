@@ -8,6 +8,7 @@
 
 #include "error_log.h"
 #include "temp_folder.h"
+#include "warning_log.h"
 
 using namespace Thane;
 
@@ -311,6 +312,35 @@ TEST_SUITE("Saves") {
         ErrorLog log;
         CHECK_FALSE(Saves::Load(Str::Slot1));
         CHECK(log.Errors.size() == 1);
+    }
+
+    TEST_CASE("A second load is refused until the first one is done") {
+        Game game;
+        Game::SetPoints(1);
+        Saves::Write(Str::Slot1);
+        Game::EndFrame();
+        Game::SetPoints(2);
+        Saves::Write(Str::Slot2);
+        Game::EndFrame();
+
+        const WarningLog log;
+        CHECK(Saves::Load(Str::Slot1, Game::MakeFade()));
+        CHECK_FALSE(Saves::Load(Str::Slot1));
+        Game::EndFrame();
+        Game::EndFrame(0.5f);
+        CHECK_FALSE(Saves::Load(Str::Slot2));
+        CHECK(log.Warnings.size() == 2);
+
+        for (int frame = 0; frame < 4; frame++)
+            Game::EndFrame(1.0f);
+        CHECK(Game::GetPoints() == 1);
+        Game::SetPoints(5);
+        Game::EndFrame();
+        CHECK(Game::GetPoints() == 5);
+
+        CHECK(Saves::Load(Str::Slot2));
+        Game::EndFrame();
+        CHECK(Game::GetPoints() == 2);
     }
 
     TEST_CASE("A save that is asked for before a switch holds the scene that is left") {
