@@ -10309,6 +10309,15 @@
       "south"
      ]
     },
+    "NoSwordDodgeRoll": {
+     "pivot": [
+      34.0,
+      10.0
+     ],
+     "speed": 16,
+     "loop": false,
+     "raw": "NoSword/DodgeRoll"
+    },
     "NoSwordIdle": {
      "pivot": [
       34.0,

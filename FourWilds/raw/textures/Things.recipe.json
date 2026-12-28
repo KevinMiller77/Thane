@@ -5543,6 +5543,11 @@
               "loop": "walking",
               "id": "405fa13a-3ccf-4f04-ba4f-048b70b1a9dc",
               "match": true
+            },
+            "DodgeRoll": {
+              "words": "one full forward roll on the ground. Made from a skeleton that is worked out for every side at once, not from words: README.md, \"A move from its own skeleton\"",
+              "id": "2d1094d3-9f69-4f03-b05f-817cf2fd64cd",
+              "match": "the same skeleton from each side"
             }
           },
           "id": "d3e60ef5-2d4e-47f6-939d-2733a487f1e2"
