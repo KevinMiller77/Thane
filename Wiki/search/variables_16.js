@@ -1,10 +1,20 @@
 var searchData=
 [
-  ['wantedname_0',['WantedName',['../struct_thane_1_1_identity_component.html#a7f9e88ff3cec9e17610b3f8433ed454d',1,'Thane::IdentityComponent']]],
-  ['wasinuse_1',['WasInUse',['../struct_thane_1_1_device_lost.html#aff6235e566d15f1392a666130016830a',1,'Thane::DeviceLost']]],
-  ['when_2',['When',['../struct_thane_1_1_action.html#a1bcf606bf3adc47d91c23cfbd5973852',1,'Thane::Action']]],
-  ['width_3',['Width',['../struct_thane_1_1_window_info.html#a2db7997220d818892d8ecf3957b358b6',1,'Thane::WindowInfo::Width'],['../struct_thane_1_1_framebuffer_specification.html#a0ade7bbafb3a5dccc516a70e22586762',1,'Thane::FramebufferSpecification::Width']]],
-  ['windowsize_4',['WindowSize',['../struct_thane_1_1_project_settings.html#a5e8ac0d0ef65bbdab2d6b7f47efa038c',1,'Thane::ProjectSettings']]],
-  ['worked_5',['Worked',['../struct_thane_1_1_save_finished.html#a879683c3f8b35014110bbe1632830de3',1,'Thane::SaveFinished']]],
-  ['wraps_6',['Wraps',['../struct_thane_1_1_text_params.html#a95c45661cfef8802b7f68bfe6c4921a3',1,'Thane::TextParams']]]
+  ['wait_0',['Wait',['../struct_thane_1_1_typed_letter.html#a0f3b1301d8859aaedd30b6bed414785a',1,'Thane::TypedLetter']]],
+  ['waitatend_1',['WaitAtEnd',['../struct_thane_1_1_text_layout.html#a5e9dc84b2113ed36272254b863ce9e8b',1,'Thane::TextLayout']]],
+  ['wantedname_2',['WantedName',['../struct_thane_1_1_identity_component.html#a7f9e88ff3cec9e17610b3f8433ed454d',1,'Thane::IdentityComponent']]],
+  ['wasinuse_3',['WasInUse',['../struct_thane_1_1_device_lost.html#aff6235e566d15f1392a666130016830a',1,'Thane::DeviceLost']]],
+  ['waspicked_4',['WasPicked',['../struct_thane_1_1_talk_answer.html#a746980cb454e501edb5509d9da6b4839',1,'Thane::TalkAnswer']]],
+  ['wasseen_5',['WasSeen',['../struct_thane_1_1_talk_line.html#ac46763e6dc226f172f59afc438329f46',1,'Thane::TalkLine']]],
+  ['wasstopped_6',['WasStopped',['../struct_thane_1_1_dialogue_ended.html#a683a105ef32cb04c318eb5b2277f2e13',1,'Thane::DialogueEnded']]],
+  ['wheelstep_7',['WheelStep',['../class_thane_1_1_scroll_area.html#ad3ce1ee58be428134c54bed54d60937b',1,'Thane::ScrollArea']]],
+  ['when_8',['When',['../struct_thane_1_1_action.html#a1bcf606bf3adc47d91c23cfbd5973852',1,'Thane::Action']]],
+  ['whenskipped_9',['WhenSkipped',['../struct_thane_1_1_talk_options.html#ab484af827646978b91f70f6b5b4da22f',1,'Thane::TalkOptions']]],
+  ['wholesteps_10',['WholeSteps',['../struct_thane_1_1_u_i_settings.html#ab80ac4010cff6f1714f90158f32d583d',1,'Thane::UISettings']]],
+  ['width_11',['Width',['../struct_thane_1_1_window_info.html#a2db7997220d818892d8ecf3957b358b6',1,'Thane::WindowInfo::Width'],['../struct_thane_1_1_framebuffer_specification.html#a0ade7bbafb3a5dccc516a70e22586762',1,'Thane::FramebufferSpecification::Width'],['../class_thane_1_1_widget.html#a1db70002b119421d738c4fc1cad1d48c',1,'Thane::Widget::Width']]],
+  ['windowsize_12',['WindowSize',['../struct_thane_1_1_project_settings.html#a5e8ac0d0ef65bbdab2d6b7f47efa038c',1,'Thane::ProjectSettings']]],
+  ['words_13',['Words',['../struct_thane_1_1_translation.html#ab86ee5a225996f3329f1145a7bd5a0e9',1,'Thane::Translation::Words'],['../struct_thane_1_1_talk_line.html#a49ad3af2ce15e35e25237342d2d43fcc',1,'Thane::TalkLine::Words'],['../struct_thane_1_1_talk_answer.html#a1892623558d682cb3cb3dd08abf22eda',1,'Thane::TalkAnswer::Words']]],
+  ['wordsbyform_14',['WordsByForm',['../struct_thane_1_1_translation.html#a185eb743bec139c629966e0b055d4e48',1,'Thane::Translation']]],
+  ['worked_15',['Worked',['../struct_thane_1_1_save_finished.html#a879683c3f8b35014110bbe1632830de3',1,'Thane::SaveFinished']]],
+  ['wraps_16',['Wraps',['../struct_thane_1_1_text_params.html#a95c45661cfef8802b7f68bfe6c4921a3',1,'Thane::TextParams::Wraps'],['../class_thane_1_1_label.html#a726b92f4c01e1dd8c137186e4b9ef872',1,'Thane::Label::Wraps']]]
 ];

@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 <div class="contents">
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Overview</h2>
 <div class="textblock"><p>Makes a camera follow an entity. </p>
-<p>Add it to the camera entity. The camera keeps the target in view, waits while the target is inside the dead zone, and stays inside the bounds. The camera must not have a parent. While something else moves the camera, such as <span class="tt">MoveTo</span>, it doesn't follow.</p>
+<p>Add it to the camera entity. The camera keeps the target in view, waits while the target is inside the dead zone, and stays inside the bounds. The camera must not have a parent. While something else moves the camera, such as <a class="el" href="class_thane_1_1_task_owner.html#a7e80c399bbf00fcdfd9c7bc47d5c9ef6" title="TaskOwner::MoveTo">TaskOwner::MoveTo</a>, it doesn't follow.</p>
 <dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> camera = scene-&gt;CreateEntity(<span class="stringliteral">&quot;Camera&quot;</span>);</div>
 <div class="line">camera.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_camera_component.html">CameraComponent</a>&gt;().Camera.SetOrthographicSize(10.0f);</div>
 <div class="line">camera.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="class_thane_1_1_camera_follow_component2_d.html">CameraFollowComponent2D</a>&gt;(player);</div>

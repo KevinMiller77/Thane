@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['mouse_20buttons_0',['Keys and mouse buttons',['../group__input__codes.html',1,'']]]
+  ['layout_0',['Text layout',['../group__text__types.html',1,'']]],
+  ['logging_1',['Logging',['../group__log__macros.html',1,'']]]
 ];

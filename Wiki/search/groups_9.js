@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['values_0',['Registering, renames and kept values',['../group__world__types.html',1,'']]]
+  ['text_20layout_0',['Text layout',['../group__text__types.html',1,'']]]
 ];

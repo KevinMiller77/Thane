@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('fixed_step.htm
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2fixed-step"></a></p>
 <p>Multiplying by the frame time is enough for walking. It isn't for things that speed up or bounce: a jump would reach a different height at 30 frames a second than at 144. Code like that belongs in <span class="tt">OnFixedUpdate</span>, which always runs in equal steps.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md213"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md271"></a>
 Change the speed in steps</h1>
 <p>This <span class="tt">Ball</span> falls and bounces. In each step it gets a little faster downward, and at the ground it's thrown up again:</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>Ball : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_native_script.html">NativeScript</a> {</div>
@@ -136,11 +136,11 @@ Change the speed in steps</h1>
 <div class="line">ball.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_native_script_component.html">NativeScriptComponent</a>&gt;().Bind&lt;Ball&gt;();</div>
 </div><!-- fragment --><p>A 144 Hz screen shows more frames than there are steps, so something that only moves in steps would look jerky. The engine draws a mover between its last two steps, and it looks smooth on every screen. What you see is at most one step late, which nobody notices.</p>
 <p>An entity without a mover has no such help. If it speeds up or bounces, give it a mover, also when it has nothing to bump into.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md214"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md272"></a>
 Read the player's actions</h1>
 <p><span class="tt">Actions</span> works in <span class="tt">OnFixedUpdate</span> as it does in <span class="tt">OnUpdate</span>. A fast frame may have no step and a slow one several, but a press counts in exactly one of them.</p>
 <p>Raw keys from <span class="tt">Input</span> don't wait for a step. Compare them with the frame before in <span class="tt">OnUpdate</span>, as on <a class="el" href="input.html" title="Input">Input</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md215"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md273"></a>
 Change the rate</h1>
 <p>The rate is part of the application's settings, <span class="tt">ApplicationSpecification</span>. <span class="tt">GameSettings</span> is a function of your own that fills them in:</p>
 <div class="fragment"><div class="line"><span class="keyword">static</span> <a class="code hl_class" href="struct_thane_1_1_application_specification.html">ApplicationSpecification</a> GameSettings() {</div>

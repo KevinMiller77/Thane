@@ -1,15 +1,21 @@
 var searchData=
 [
   ['icon_0',['Icon',['../struct_thane_1_1_project_settings.html#a3abc5619eaeac13757173df5763dd2bb',1,'Thane::ProjectSettings']]],
-  ['id_1',['ID',['../struct_thane_1_1_identity_component.html#a26c70c27d24d1722951c48edcfd3a8de',1,'Thane::IdentityComponent::ID'],['../struct_thane_1_1_component_type.html#a967ae5cfc8283168cdc43882b3e2584e',1,'Thane::ComponentType::ID']]],
+  ['id_1',['ID',['../struct_thane_1_1_identity_component.html#a26c70c27d24d1722951c48edcfd3a8de',1,'Thane::IdentityComponent::ID'],['../struct_thane_1_1_component_type.html#a967ae5cfc8283168cdc43882b3e2584e',1,'Thane::ComponentType::ID'],['../struct_thane_1_1_translated_text.html#a7167633210631b14fee6f46956d8d882',1,'Thane::TranslatedText::ID']]],
   ['ignored_2',['Ignored',['../struct_thane_1_1_query_filter2_d.html#a0c2a8c8e900968fa8748968ba6908f9d',1,'Thane::QueryFilter2D']]],
-  ['imgui_3',['ImGui',['../struct_thane_1_1_application_specification.html#a7d3b8a1787ab463458fddd812c119dcc',1,'Thane::ApplicationSpecification']]],
-  ['index_4',['Index',['../struct_thane_1_1_glyph.html#a7ac9b51ddb0b0ebe331e50aad0eaf3cd',1,'Thane::Glyph']]],
-  ['indexcount_5',['IndexCount',['../struct_thane_1_1_submesh.html#a21bf7ac58e287ed4e9ce5aea6b449316',1,'Thane::Submesh']]],
-  ['inheritscale_6',['InheritScale',['../struct_thane_1_1_transform_component.html#a54bbeda254d145b0ea44aca78c0835a7',1,'Thane::TransformComponent']]],
-  ['input_7',['Input',['../struct_thane_1_1_project_settings.html#af90395f5c086ad33b9f905a8c3936436',1,'Thane::ProjectSettings']]],
-  ['inputs_8',['Inputs',['../struct_thane_1_1_action.html#a1d1d0d82a584b332e147ac2305a2fbc2',1,'Thane::Action']]],
-  ['inseconds_9',['InSeconds',['../class_thane_1_1_scene_transition.html#a932ce5aa6b38214d2d8377c160a59e03',1,'Thane::SceneTransition']]],
-  ['isactivelistener_10',['IsActiveListener',['../struct_thane_1_1_audio_listener_component.html#aaed84c9b85704c4da8177c12c9dbf447',1,'Thane::AudioListenerComponent']]],
-  ['isdefault_11',['IsDefault',['../struct_thane_1_1_entry_point_component.html#a0349f6239395d9875e117ffd809dddba',1,'Thane::EntryPointComponent']]]
+  ['ignoresscenespeed_3',['IgnoresSceneSpeed',['../struct_thane_1_1_speed_component.html#a6375fa7990689387830f7f5af99486c8',1,'Thane::SpeedComponent']]],
+  ['imgui_4',['ImGui',['../struct_thane_1_1_application_specification.html#a7d3b8a1787ab463458fddd812c119dcc',1,'Thane::ApplicationSpecification']]],
+  ['index_5',['Index',['../struct_thane_1_1_glyph.html#a7ac9b51ddb0b0ebe331e50aad0eaf3cd',1,'Thane::Glyph']]],
+  ['indexcount_6',['IndexCount',['../struct_thane_1_1_submesh.html#a21bf7ac58e287ed4e9ce5aea6b449316',1,'Thane::Submesh']]],
+  ['inheritscale_7',['InheritScale',['../struct_thane_1_1_transform_component.html#a54bbeda254d145b0ea44aca78c0835a7',1,'Thane::TransformComponent']]],
+  ['input_8',['Input',['../struct_thane_1_1_project_settings.html#af90395f5c086ad33b9f905a8c3936436',1,'Thane::ProjectSettings::Input'],['../struct_thane_1_1_placed_prompt.html#a24c2ceb68eb64377d1a47e1f34e0b160',1,'Thane::PlacedPrompt::Input']]],
+  ['inputs_9',['Inputs',['../struct_thane_1_1_action.html#a1d1d0d82a584b332e147ac2305a2fbc2',1,'Thane::Action']]],
+  ['inseconds_10',['InSeconds',['../class_thane_1_1_scene_transition.html#a932ce5aa6b38214d2d8377c160a59e03',1,'Thane::SceneTransition']]],
+  ['isactivelistener_11',['IsActiveListener',['../struct_thane_1_1_audio_listener_component.html#aaed84c9b85704c4da8177c12c9dbf447',1,'Thane::AudioListenerComponent']]],
+  ['isclosed_12',['IsClosed',['../struct_thane_1_1_path_options.html#a1c703d250565d4ab2f5848a1dac6755e',1,'Thane::PathOptions']]],
+  ['iscurved_13',['IsCurved',['../struct_thane_1_1_path_options.html#a325af47cf3f6dba0afea04e1bf63b128',1,'Thane::PathOptions']]],
+  ['isdefault_14',['IsDefault',['../struct_thane_1_1_entry_point_component.html#a0349f6239395d9875e117ffd809dddba',1,'Thane::EntryPointComponent']]],
+  ['isenabled_15',['IsEnabled',['../class_thane_1_1_widget.html#a587049c56d0ccc6c1bc80b1e3f6659f0',1,'Thane::Widget']]],
+  ['isshown_16',['IsShown',['../class_thane_1_1_widget.html#ab7e875286e7f7bb82ce3b8998dcf1a63',1,'Thane::Widget']]],
+  ['isskipping_17',['IsSkipping',['../class_thane_1_1_dialogue_sent.html#a0c80732e16de3a4b93148e18d3946299',1,'Thane::DialogueSent']]]
 ];

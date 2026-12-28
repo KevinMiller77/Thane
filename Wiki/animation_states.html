@@ -117,14 +117,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('animation_stat
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2animation-states"></a></p>
 <p>The player's animation had two states and one value that switched between them. This page covers the rest: other ways to make a flipbook, animations that play once, and more kinds of transition.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md122"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md123"></a>
 Make a flipbook</h1>
 <p>So far each flipbook came from a folder of pictures. If your animation is a sheet, take the pictures from a tile set instead:</p>
 <div class="fragment"><div class="line">Ref&lt;Flipbook&gt; spin = CreateRef&lt;Flipbook&gt;();</div>
 <div class="line"><span class="keywordflow">for</span> (uint32_t column = 0; column &lt; 4; column++)</div>
 <div class="line">    spin-&gt;AddFrame(sheet, sheet-&gt;Index(column, 0));</div>
 </div><!-- fragment --><p><span class="tt">AddFrame</span> takes a tile set and a tile number. A tile is drawn one unit wide. <span class="tt">AddFrame</span> also takes a <span class="tt">Sprite</span>, which brings its own pivot and size, or a plain texture.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md123"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md124"></a>
 Hold a picture longer</h1>
 <p>A flipbook counts time in <b>ticks</b>. Each picture lasts one tick unless you say otherwise, and the sequence that plays the flipbook sets how many ticks pass each second:</p>
 <div class="fragment"><div class="line">Ref&lt;Flipbook&gt; blink = CreateRef&lt;Flipbook&gt;();</div>
@@ -132,14 +132,14 @@ Hold a picture longer</h1>
 <div class="line">blink-&gt;AddFrame(sheet, 1);</div>
 </div><!-- fragment --><p>The last number of <span class="tt">AddFrame</span> is how many ticks to hold the picture. In a sequence at 10 frames a second, these eyes stay open for 2 seconds and close for a tenth. <span class="tt">SetHoldTicks</span> changes a frame that's already there, such as one from a folder.</p>
 <p>A flipbook's <span class="tt">SetPivot</span> applies to all its pictures and tiles, as on <a class="el" href="animation.html" title="Animate the player">Animate the player</a>. <span class="tt">SetPixelsPerUnit</span> sets the size of the pictures from a folder. A frame made from a <span class="tt">Sprite</span> keeps the sprite's own.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md124"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md125"></a>
 Play something once</h1>
 <p>A sequence repeats unless you turn that off:</p>
 <div class="fragment"><div class="line">Ref&lt;AnimSequence&gt; attack = source-&gt;AddSequence(<span class="stringliteral">&quot;Attack&quot;</span>);</div>
 <div class="line">attack-&gt;SetFlipbook(spin);</div>
 <div class="line">attack-&gt;SetLooping(<span class="keyword">false</span>);</div>
 </div><!-- fragment --><p><span class="tt">SetFlipbook</span> is for an animation that looks the same in every direction. <span class="tt">SetLooping(false)</span> makes it play once, and the last picture stays up when the sequence is over.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md125"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md126"></a>
 Switch between states</h1>
 <div class="fragment"><div class="line">Ref&lt;AnimStateMachine&gt; states = CreateRef&lt;AnimStateMachine&gt;(source);</div>
 <div class="line">states-&gt;AddState(<span class="stringliteral">&quot;Idle&quot;</span>, <span class="stringliteral">&quot;Idle&quot;</span>);</div>
@@ -173,7 +173,7 @@ Switch between states</h1>
 <div class="line">animator-&gt;SetFloat(<span class="stringliteral">&quot;Height&quot;</span>, 1.5f);</div>
 <div class="line">animator-&gt;SetTrigger(<span class="stringliteral">&quot;Attack&quot;</span>);</div>
 </div><!-- fragment --><p><span class="tt">SetFloat</span> and <span class="tt">SetBool</span> keep their value until you change it. <span class="tt">SetTrigger</span> is for a single moment, such as a button press. It counts only if a transition from the current state asks for it. Then it waits for that transition's other conditions, and is forgotten when the state is left. So an attack pressed in the middle of a jump doesn't go off later, unless the jump has a transition for it.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md126"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md127"></a>
 Play over the top</h1>
 <p>Sometimes an animation doesn't belong in the state machine, such as a one-off wave in a cutscene. Play it as an override:</p>
 <div class="fragment"><div class="line">animator-&gt;PlayOverride(attack);</div>

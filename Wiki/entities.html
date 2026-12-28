@@ -195,7 +195,7 @@ Attach one entity to another</h1>
 <div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> sword = scene-&gt;CreateEntity(<span class="stringliteral">&quot;Sword&quot;</span>);</div>
 <div class="line"> </div>
 <div class="line">sword.<a class="code hl_function" href="class_thane_1_1_entity.html#a3b3c4e13e369aec8137a8a2fa75482fe">SetParent</a>(knight);</div>
-<div class="line">sword.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().Translation = { 0.6f, 0.0f, 0.0f };</div>
+<div class="line">sword.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().<a class="code hl_struct" href="struct_thane_1_1_translation.html">Translation</a> = { 0.6f, 0.0f, 0.0f };</div>
 </div><!-- fragment --><p>After <span class="tt">SetParent</span>, the child's <span class="tt">Translation</span> is measured from the parent, so the sword stays 0.6 units to the knight's right wherever the knight goes. <span class="tt">GetParent</span> returns the parent, and <span class="tt">ClearParent</span> lets go.</p>
 <p>A few details:</p>
 <ul>

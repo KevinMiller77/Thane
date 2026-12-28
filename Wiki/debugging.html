@@ -117,18 +117,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('debugging.html
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2debugging"></a></p>
 <p>Thane can play your game from a script and save pictures of it. That's handy for repeating a bug exactly, and for checking that a change didn't break anything. You switch it on with environment variables, and your code doesn't change.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md239"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md369"></a>
 Record a session</h1>
 <p>Start the game with a file to record to, then play:</p>
 <div class="fragment"><div class="line">THANE_DEBUG_RECORD=bug.thumb bin/Debug/macosxARM64/MyGame/MyGame</div>
 </div><!-- fragment --><p>In PowerShell, set the variable first: <span class="tt">$env:THANE_DEBUG_RECORD = "bug.thumb"</span>.</p>
 <p>Every key, mouse movement and window change goes into the file, along with the frame it happened in. So does the random seed.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md240"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md370"></a>
 Play it back</h1>
 <p>Give the file to <span class="tt">THANE_DEBUG_SCRIPT</span>:</p>
 <div class="fragment"><div class="line">THANE_DEBUG_SCRIPT=bug.thumb bin/Debug/macosxARM64/MyGame/MyGame</div>
 </div><!-- fragment --><p>While a script plays, the real keyboard and mouse are ignored. Frame times still vary a little from run to run, so positions can differ slightly.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md241"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md371"></a>
 Write a script by hand</h1>
 <p>A script is a text file with one command on each line. This one walks to the right for a second, takes a picture and quits:</p>
 <div class="fragment"><div class="line">wait 0.5</div>
@@ -174,7 +174,7 @@ Write a script by hand</h1>
 <td class="markdownTableBodyNone"><span class="tt">quit</span>, <span class="tt">quit 3</span>  </td><td class="markdownTableBodyNone">Ends the game, with an exit code if you give one  </td></tr>
 </table>
 <p>A <span class="tt">#</span> starts a comment.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md242"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md372"></a>
 Save pictures</h1>
 <div class="fragment"><div class="line">THANE_DEBUG_CAP_ENABLED=1 bin/Debug/macosxARM64/MyGame/MyGame</div>
 </div><!-- fragment --><p>This writes 10 PNG files a second to a <span class="tt">ThaneCaptures</span> folder.</p>
@@ -202,10 +202,10 @@ Save pictures</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">THANE_DEBUG_SEQUENCES</span>  </td><td class="markdownTableBodyNone"><span class="tt">1</span> prints each step of a sequence as it starts  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md243"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md373"></a>
 See collision shapes</h1>
 <p><span class="tt">ShapeOutlines::SetEnabled(true)</span> draws every collider as an outline, in the world, over the sprites. Hook it to a key while you build a level.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md244"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md374"></a>
 Automatic tests</h1>
 <p>Put together, these make an automatic test: play a script, end it with <span class="tt">quit</span>, and compare the pictures and the exit code.</p>
 <div class="turns"><div class="turn prev">Previous: <a class="el" href="logging.html" title="Logging and random numbers">Logging and random numbers</a></div><div class="turn next">Next: <a class="el" href="how_do_i.html" title="How do I...?">How do I...?</a></div></div> </div></div><!-- contents -->

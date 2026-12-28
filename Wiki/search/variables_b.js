@@ -1,11 +1,21 @@
 var searchData=
 [
-  ['languages_0',['Languages',['../struct_thane_1_1_project_settings.html#a56b5c494e1b0777d6cf63cfc4984c0f5',1,'Thane::ProjectSettings']]],
-  ['largestatlassize_1',['LargestAtlasSize',['../class_thane_1_1_font.html#af2ed0b6ea87fc5d2fcf1aa69beb66ca9',1,'Thane::Font']]],
-  ['largestsharpness_2',['LargestSharpness',['../class_thane_1_1_font.html#a06e8b40907171d7537ac95ba0b2ab7c8',1,'Thane::Font']]],
-  ['letgobelow_3',['LetGoBelow',['../struct_thane_1_1_press_point.html#a8f5e809de95fe95259ecea67c086bf0a',1,'Thane::PressPoint']]],
-  ['lifetime_4',['Lifetime',['../class_thane_1_1_persistent_component.html#add689bd88f11ab183a3dbed3dc333f6f',1,'Thane::PersistentComponent::Lifetime'],['../struct_thane_1_1_storage_home.html#a7ba5e79563828ca25faf21c698d9a2a4',1,'Thane::StorageHome::Lifetime']]],
-  ['linecount_5',['LineCount',['../struct_thane_1_1_renderer2_d_statistics.html#a9142d1c37e530ec70cf347345527ffec',1,'Thane::Renderer2DStatistics']]],
-  ['load_6',['Load',['../struct_thane_1_1_component_type.html#ad090b1980ba2bff866af3ef5fb7f5256',1,'Thane::ComponentType']]],
-  ['longestframe_7',['LongestFrame',['../struct_thane_1_1_application_specification.html#a34528e9d051f25a1fd306a76040196cb',1,'Thane::ApplicationSpecification']]]
+  ['languagecode_0',['LanguageCode',['../struct_thane_1_1_translation.html#a4243f8a7974ea417187f5b0576274cbd',1,'Thane::Translation']]],
+  ['languages_1',['Languages',['../struct_thane_1_1_project_settings.html#a56b5c494e1b0777d6cf63cfc4984c0f5',1,'Thane::ProjectSettings']]],
+  ['largestatlassize_2',['LargestAtlasSize',['../class_thane_1_1_font.html#af2ed0b6ea87fc5d2fcf1aa69beb66ca9',1,'Thane::Font']]],
+  ['largestsharpness_3',['LargestSharpness',['../class_thane_1_1_font.html#a06e8b40907171d7537ac95ba0b2ab7c8',1,'Thane::Font']]],
+  ['layer_4',['Layer',['../class_thane_1_1_screen.html#a415eaf6d262dd2f97e4d0d64625db7d7',1,'Thane::Screen']]],
+  ['left_5',['Left',['../struct_thane_1_1_sprite_border.html#a577280aca6c3883b9c99f46196192d55',1,'Thane::SpriteBorder']]],
+  ['letgobelow_6',['LetGoBelow',['../struct_thane_1_1_press_point.html#a8f5e809de95fe95259ecea67c086bf0a',1,'Thane::PressPoint']]],
+  ['letter_7',['Letter',['../struct_thane_1_1_placed_glyph.html#a9a1bbd1e0e23ad2c1eb706db4fc0a6d8',1,'Thane::PlacedGlyph::Letter'],['../struct_thane_1_1_placed_prompt.html#aa04fe674a6160892ba9dd0d899b23106',1,'Thane::PlacedPrompt::Letter'],['../struct_thane_1_1_typed_letter.html#a484af1e08216e17119b42d03671fbf5e',1,'Thane::TypedLetter::Letter']]],
+  ['letters_8',['Letters',['../struct_thane_1_1_text_layout.html#a177cc17634c24e31176475f850fa784a',1,'Thane::TextLayout']]],
+  ['lettersize_9',['LetterSize',['../struct_thane_1_1_text_layout.html#a07ea22c9b2c68547eaee7add5fff36d4',1,'Thane::TextLayout']]],
+  ['letterspersecond_10',['LettersPerSecond',['../struct_thane_1_1_typewriter.html#a16cc2a4f2d7c7f363090c1be79ffdab2',1,'Thane::Typewriter']]],
+  ['lifetime_11',['Lifetime',['../class_thane_1_1_persistent_component.html#add689bd88f11ab183a3dbed3dc333f6f',1,'Thane::PersistentComponent::Lifetime'],['../struct_thane_1_1_storage_home.html#a7ba5e79563828ca25faf21c698d9a2a4',1,'Thane::StorageHome::Lifetime']]],
+  ['line_12',['Line',['../struct_thane_1_1_dialogue_said.html#ac9afa4b3ca5aef8288d0f0f0a8972459',1,'Thane::DialogueSaid']]],
+  ['linear_13',['Linear',['../class_thane_1_1_ease.html#ac76d5180eec4b08aa10a417d17fc9bfc',1,'Thane::Ease']]],
+  ['linecount_14',['LineCount',['../struct_thane_1_1_renderer2_d_statistics.html#a9142d1c37e530ec70cf347345527ffec',1,'Thane::Renderer2DStatistics']]],
+  ['load_15',['Load',['../struct_thane_1_1_component_type.html#ad090b1980ba2bff866af3ef5fb7f5256',1,'Thane::ComponentType']]],
+  ['longestframe_16',['LongestFrame',['../struct_thane_1_1_application_specification.html#a34528e9d051f25a1fd306a76040196cb',1,'Thane::ApplicationSpecification']]],
+  ['loops_17',['Loops',['../class_thane_1_1_picture.html#a419934d8255a8941f3ba90e00e49e6b8',1,'Thane::Picture']]]
 ];

@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['kept_20values_0',['Registering, renames and kept values',['../group__world__types.html',1,'']]],
-  ['keys_20and_20mouse_20buttons_1',['Keys and mouse buttons',['../group__input__codes.html',1,'']]]
+  ['for_20dialogues_0',['Choices for dialogues',['../group__dialogue__types.html',1,'']]],
+  ['for_20widgets_1',['Choices for widgets',['../group__ui__types.html',1,'']]]
 ];

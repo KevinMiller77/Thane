@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('collision.html
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2collision"></a></p>
 <p><a class="el" href="walls.html" title="Add walls">Add walls</a> gave the player feet and made trees solid. This page covers the rest of 2D collision: triggers, telling scripts what they touched, your own tags, and asking the world questions.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md170"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md171"></a>
 The parts</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -139,7 +139,7 @@ The parts</h1>
 </table>
 <p>An entity with colliders and no mover stays where you put it, like a wall. Setting its position moves it at once, with nothing checked on the way. An entity with a mover goes at the speed a script sets.</p>
 <p>All of it runs in the scene's fixed step, see <a class="el" href="frame.html" title="What happens in a frame">What happens in a frame</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md171"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md172"></a>
 Shapes</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -155,7 +155,7 @@ Shapes</h1>
 </table>
 <p>The numbers are pixels on the picture for sprite and tile colliders, and world units from the entity's position for a <span class="tt">ColliderComponent2D</span>. The entity's scale and rotation apply to all of them.</p>
 <p>A character's shapes should come from a <span class="tt">ColliderComponent2D</span>, never from its picture. The picture changes with every frame of an animation, and the character mustn't change size with it.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md172"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md173"></a>
 Tags and what they do</h1>
 <p>Every collider has one tag. For each pair of tags, the project gives one answer:</p>
 <table class="markdownTable">
@@ -187,14 +187,14 @@ Tags and what they do</h1>
 <div class="line">  Overlap:</div>
 <div class="line">    - [PlayerAttack, MonsterHurtbox]</div>
 </div><!-- fragment --><p>This adds <span class="tt">Water</span>, which blocks bodies, and lets a <span class="tt">PlayerAttack</span> shape overlap a <span class="tt">MonsterHurtbox</span>. <span class="tt">Ignore</span> is a third list, only needed to change a built-in pair.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md173"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md174"></a>
 Walls around a map</h1>
 <p>To keep everything on the map, set <span class="tt">EdgeTag</span> on its <span class="tt">TileMapColliderComponent</span> to a tag, such as <span class="tt">CollisionTags::Solid</span>. Four walls with that tag then stand at the map's edges. <span class="tt">EdgeInsetLeftBottom</span> and <span class="tt">EdgeInsetRightTop</span> move them inward, in world units.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md174"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md175"></a>
 Colliders in code</h1>
 <p>This wall is a box one unit wide and four tall, with its left edge at the entity's position:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> wall = scene-&gt;CreateEntity(<span class="stringliteral">&quot;Wall&quot;</span>);</div>
-<div class="line">wall.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().Translation = { 3.0f, 0.0f, 0.0f };</div>
+<div class="line">wall.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().<a class="code hl_struct" href="struct_thane_1_1_translation.html">Translation</a> = { 3.0f, 0.0f, 0.0f };</div>
 <div class="line">wall.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="class_thane_1_1_collider_component2_d.html">ColliderComponent2D</a>&gt;().Add({ <a class="code hl_function" href="struct_thane_1_1_collision_shape2_d.html#a6d4970612ae92143a39875b881493337">CollisionShape2D::Box</a>({ 0.0f, -2.0f }, { 1.0f, 4.0f }), <a class="code hl_variable" href="class_thane_1_1_collision_tags.html#a09ea135339af7ab3a98d72c08c206f52">CollisionTags::Solid</a> });</div>
 </div><!-- fragment --><p><span class="tt">Add</span> takes a collider: the shape, the tag and, if you like, a name. It returns the name it gave, which has a number added when the entity already has one by that name:</p>
 <div class="fragment"><div class="line">std::string feet = collider.<a class="code hl_function" href="class_thane_1_1_collider_component2_d.html#afd877c23610ad03a99b936a12a9ec9d3">Add</a>({ <a class="code hl_function" href="struct_thane_1_1_collision_shape2_d.html#a42c97fd3f60179873199cedebaccab9d">CollisionShape2D::Circle</a>({ 0.0f, 0.0f }, 0.3f), <a class="code hl_variable" href="class_thane_1_1_collision_tags.html#a3e55f17bcd715a6c7203bfed05bba039">CollisionTags::Body</a>, <span class="stringliteral">&quot;Feet&quot;</span> });</div>
@@ -215,7 +215,7 @@ Colliders in code</h1>
 <td class="markdownTableBodyNone"><span class="tt">Find(name)</span>  </td><td class="markdownTableBodyNone">Returns the collider, or <span class="tt">nullptr</span>  </td></tr>
 </table>
 <p>A sprite or tile set holds a list of colliders too, added with <span class="tt">AddCollider</span>. The sprite and tile map colliders have one setting, <span class="tt">Enabled</span>, for all their shapes at once.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md175"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md176"></a>
 Tell a script what it touched</h1>
 <p>A script on an entity with colliders hears when they meet others. A trigger only overlaps, so the <span class="tt">Coin</span> script hears <span class="tt">OnOverlapBegin</span>:</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>Coin : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_native_script.html">NativeScript</a> {</div>
@@ -227,7 +227,7 @@ Tell a script what it touched</h1>
 <div class="line">};</div>
 </div><!-- fragment --><p>Give the coin a <span class="tt">Trigger</span> shape and the script:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> coin = scene-&gt;CreateEntity(<span class="stringliteral">&quot;Coin&quot;</span>);</div>
-<div class="line">coin.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().Translation = { 1.5f, 0.0f, 0.0f };</div>
+<div class="line">coin.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().<a class="code hl_struct" href="struct_thane_1_1_translation.html">Translation</a> = { 1.5f, 0.0f, 0.0f };</div>
 <div class="line">coin.AddComponent&lt;<a class="code hl_class" href="class_thane_1_1_collider_component2_d.html">ColliderComponent2D</a>&gt;().Add({ <a class="code hl_function" href="struct_thane_1_1_collision_shape2_d.html#a42c97fd3f60179873199cedebaccab9d">CollisionShape2D::Circle</a>({ 0.0f, 0.0f }, 0.25f), <a class="code hl_variable" href="class_thane_1_1_collision_tags.html#ae64ecc420f012725a8988915c3c71da4">CollisionTags::Trigger</a> });</div>
 <div class="line">coin.AddComponent&lt;<a class="code hl_class" href="struct_thane_1_1_native_script_component.html">NativeScriptComponent</a>&gt;().Bind&lt;Coin&gt;();</div>
 </div><!-- fragment --><p>A mover that walks into something solid hears <span class="tt">OnContactBegin</span>. This <span class="tt">Bumper</span> script counts its bumps in <span class="tt">m_Bumps</span>, and <span class="tt">GetBumps</span> returns the count:</p>
@@ -274,7 +274,7 @@ Tell a script what it touched</h1>
 <td class="markdownTableBodyNone"><span class="tt">AlreadyInside</span>  </td><td class="markdownTableBodyNone">True when one appeared inside the other, instead of moving into it  </td></tr>
 </table>
 <p>A script can remove its entity, or others, from inside these functions.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md176"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md177"></a>
 Ask the world</h1>
 <p>The scene's <span class="tt">PhysicsWorld2D</span>, from <span class="tt">GetPhysics</span>, answers questions at any time:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_physics_world2_d.html">PhysicsWorld2D</a>&amp; physics = scene-&gt;GetPhysics();</div>
@@ -310,7 +310,11 @@ Ask the world</h1>
 </div><!-- fragment --><p>It looks at the colliders in the shape, and at the entities they belong to and their parents. Closest means the edge of the collider, and the middle when two edges are as close. It returns an empty <span class="tt">Entity</span> if there's none.</p>
 <p><span class="tt">Fits</span> asks before something grows, such as a character standing up from a crouch:</p>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> roomToGrow = physics.<a class="code hl_function" href="class_thane_1_1_physics_world2_d.html#aeacb02b5dd5903c5a2e54c59ac8033b0">Fits</a>(player, <a class="code hl_function" href="struct_thane_1_1_collision_shape2_d.html#a42c97fd3f60179873199cedebaccab9d">CollisionShape2D::Circle</a>({ 0.0f, 0.0f }, 0.6f), <a class="code hl_variable" href="class_thane_1_1_collision_tags.html#a3e55f17bcd715a6c7203bfed05bba039">CollisionTags::Body</a>);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md177"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md178"></a>
+Large scenes</h1>
+<p>What stands still costs nothing in a fixed step, so a town can have thousands of walls, trees and signs. The engine finds out by itself what has changed. Write into a <span class="tt">TransformComponent</span> or a collider whenever you like, there's nothing to call afterwards.</p>
+<p>Only what moves takes time. The first step of a scene is slower than the others, because it places every collider.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md179"></a>
 See the shapes</h1>
 <p><span class="tt">ShapeOutlines::SetEnabled(true)</span> draws every collider as an outline. A gray one does nothing yet: it's on a sprite whose entity has no <span class="tt">SpriteColliderComponent</span>. A key that turns the outlines on and off is handy while you build a level.</p>
 <div class="turns"><div class="turn prev">Previous: <a class="el" href="audio.html" title="Sound">Sound</a></div><div class="turn next">Next: <a class="el" href="events.html" title="Events">Events</a></div></div> </div></div><!-- contents -->

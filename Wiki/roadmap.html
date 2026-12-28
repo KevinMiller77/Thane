@@ -117,8 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('roadmap.html',
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2roadmap"></a></p>
 <p>Thane is being built in the open, and its API still changes between versions. This page lists what's planned and not ready yet. The other pages only describe what works today.</p>
-<p>Some parts are built, but don't have a guide yet: menus and other screens, timers and motion, slow motion, data tables, dialogue and translations. Their guides come next.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md272"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md419"></a>
 Next: a world to walk in</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -128,7 +127,23 @@ Next: a world to walk in</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Rigid bodies  </td><td class="markdownTableBodyNone">Mass, forces, gravity, spin, friction and bounce, and joints  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md273"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md420"></a>
+Menus, next steps</h1>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Area  </th><th class="markdownTableHeadNone">What it brings  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">A line to type in  </td><td class="markdownTableBodyNone"><span class="tt">TextField</span>, with copy and paste, for a name or a search  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Drag and drop  </td><td class="markdownTableBodyNone">Move things between widgets, and small windows that explain what's under the mouse  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Menus at an entity  </td><td class="markdownTableBodyNone">A name or a health bar over a character's head  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">The mouse pointer  </td><td class="markdownTableBodyNone">A picture of your game, hidden while a gamepad is used  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Screens as files  </td><td class="markdownTableBodyNone">A menu that is an asset  </td></tr>
+</table>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md421"></a>
 Save files, next steps</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -144,7 +159,7 @@ Save files, next steps</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Pictures  </td><td class="markdownTableBodyNone">A small picture of each slot  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md274"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md422"></a>
 The Thane app</h1>
 <p>An optional app, also called Thane, for the work that's easier to see than to type. Every tool saves the same assets that code can make.</p>
 <ul>
@@ -152,22 +167,22 @@ The Thane app</h1>
 <li>Drawing collision shapes, making collision tags and action sets</li>
 <li>Painting tile maps, placing things in scenes</li>
 <li>Editing animations, data tables and dialogue</li>
-<li>Assets that reload in the running game when a tool saves them</li>
+<li>Pictures, shaders, maps and shapes that reload in the running game when their file changes. Data tables, texts and dialogues do it today, in a Debug build</li>
 <li><span class="tt">thane package</span>, to make a folder you can hand to someone</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md275"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md423"></a>
 After that</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Area  </th><th class="markdownTableHeadNone">What it brings  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Story systems  </td><td class="markdownTableBodyNone">Pathfinding, and prefabs: an entity to place many times  </td></tr>
+<td class="markdownTableBodyNone">Story systems  </td><td class="markdownTableBodyNone">Pathfinding, a clock for the time of day, a debug console, and prefabs: an entity to place many times  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Look and sound  </td><td class="markdownTableBodyNone">Particles, hit effects, parallax, 2D lights, day and night, music and mixing, cutscenes  </td></tr>
+<td class="markdownTableBodyNone">Look and sound  </td><td class="markdownTableBodyNone">Particles, hit effects, parallax, 2D lights, day and night, music and mixing, a timeline for cutscenes  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Shipping  </td><td class="markdownTableBodyNone">Release archives, signed installers, player settings, accessibility, crash reports  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md276"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md424"></a>
 3D</h1>
 <p>3D models, perspective cameras and mixed 2D and 3D scenes work today. Still to come:</p>
 <ul>
@@ -177,10 +192,10 @@ After that</h1>
 <li>3D physics</li>
 <li>Cube maps and skyboxes</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md277"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md425"></a>
 Side-view games</h1>
 <p>Jumping, slopes, ladders and platforms you can jump up through.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md278"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md426"></a>
 Follow along</h1>
 <p>The engine repository has a more detailed <a href="https://github.com/KevinMiller77/Thane/blob/master/ROADMAP.md">roadmap</a> with the state of each task.</p>
 <div class="turns"><div class="turn prev">Previous: <a class="el" href="how_do_i.html" title="How do I...?">How do I...?</a></div></div> </div></div><!-- contents -->

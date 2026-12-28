@@ -1,13 +1,24 @@
 var searchData=
 [
   ['camera_0',['Camera',['../struct_thane_1_1_camera_component.html#afc7372bc2d9471f35217d65d54650eda',1,'Thane::CameraComponent']]],
-  ['children_1',['Children',['../struct_thane_1_1_children_component.html#a400410b2820abb0eb42f0ed353253bb9',1,'Thane::ChildrenComponent']]],
-  ['clearcolor_2',['ClearColor',['../struct_thane_1_1_framebuffer_specification.html#aef035a917efc3a8e2ce5ce64c28376c2',1,'Thane::FramebufferSpecification::ClearColor'],['../struct_thane_1_1_render_pass_specification.html#ac264001fe9025c96247e8023ab5a84d7',1,'Thane::RenderPassSpecification::ClearColor']]],
-  ['codes_3',['Codes',['../struct_thane_1_1_action_input.html#a769625533269128f6e6e208dafdde0b9',1,'Thane::ActionInput']]],
-  ['collider_4',['Collider',['../struct_thane_1_1_hit2_d.html#a9adb23d9d0e45fc96ee40764095ff45b',1,'Thane::Hit2D']]],
-  ['colliders_5',['Colliders',['../struct_thane_1_1_flipbook_frame.html#a1bebfc07743d268c37e3324fda30f76d',1,'Thane::FlipbookFrame']]],
-  ['collision_6',['Collision',['../struct_thane_1_1_project_settings.html#a091af3227c70dc1d9630acb8c15ae0f8',1,'Thane::ProjectSettings']]],
-  ['collisioncellsize_7',['CollisionCellSize',['../struct_thane_1_1_project_settings.html#a9599251fc42deed7cf5798ea2eb5d6a8',1,'Thane::ProjectSettings']]],
-  ['color_8',['Color',['../struct_thane_1_1_text_params.html#af7d726d71e5acbc2cca13c62bbc7a6ab',1,'Thane::TextParams::Color'],['../struct_thane_1_1_sprite_renderer_component.html#a878eaa15d036054cebe56e24e841878b',1,'Thane::SpriteRendererComponent::Color'],['../struct_thane_1_1_text_component.html#a7031f02c777ed30e3a96a9d59d22f33d',1,'Thane::TextComponent::Color'],['../class_thane_1_1_fade_transition.html#a7beed40564fa07ec54ad422e23aa17da',1,'Thane::FadeTransition::Color']]],
-  ['conditions_9',['Conditions',['../struct_thane_1_1_anim_transition.html#a8a897c92ef55935045b66ecfede9af65',1,'Thane::AnimTransition']]]
+  ['canbepicked_1',['CanBePicked',['../struct_thane_1_1_talk_answer.html#a76083193cd34d734dfd2f9afc7a36ff0',1,'Thane::TalkAnswer']]],
+  ['canfocuswhenoff_2',['CanFocusWhenOff',['../class_thane_1_1_widget.html#a59dbdff669d510c182edf1f4bece75bf',1,'Thane::Widget']]],
+  ['cellwidth_3',['CellWidth',['../class_thane_1_1_grid.html#ae1e4d4c8643720bd0c7dcda98825775c',1,'Thane::Grid']]],
+  ['center_4',['Center',['../struct_thane_1_1_placed_prompt.html#a22cd91115bffcd4744bf248fb904055c',1,'Thane::PlacedPrompt']]],
+  ['changeseconds_5',['ChangeSeconds',['../struct_thane_1_1_look.html#ac96be1a59b7d6171de07e9dc9e5bdeab',1,'Thane::Look']]],
+  ['children_6',['Children',['../struct_thane_1_1_children_component.html#a400410b2820abb0eb42f0ed353253bb9',1,'Thane::ChildrenComponent']]],
+  ['chosen_7',['Chosen',['../struct_thane_1_1_look.html#a83c535d53258235b79552214fe926f4c',1,'Thane::Look']]],
+  ['clearcolor_8',['ClearColor',['../struct_thane_1_1_framebuffer_specification.html#aef035a917efc3a8e2ce5ce64c28376c2',1,'Thane::FramebufferSpecification::ClearColor'],['../struct_thane_1_1_render_pass_specification.html#ac264001fe9025c96247e8023ab5a84d7',1,'Thane::RenderPassSpecification::ClearColor']]],
+  ['closing_9',['Closing',['../class_thane_1_1_screen.html#a9a0653e6c18595b2e273c2a6c3e0b2a7',1,'Thane::Screen']]],
+  ['code_10',['Code',['../struct_thane_1_1_language.html#a528f4e8ce33ac6550ab45ab288bac20a',1,'Thane::Language']]],
+  ['codes_11',['Codes',['../struct_thane_1_1_action_input.html#a769625533269128f6e6e208dafdde0b9',1,'Thane::ActionInput']]],
+  ['collider_12',['Collider',['../struct_thane_1_1_hit2_d.html#a9adb23d9d0e45fc96ee40764095ff45b',1,'Thane::Hit2D']]],
+  ['colliders_13',['Colliders',['../struct_thane_1_1_flipbook_frame.html#a1bebfc07743d268c37e3324fda30f76d',1,'Thane::FlipbookFrame']]],
+  ['collision_14',['Collision',['../struct_thane_1_1_project_settings.html#a091af3227c70dc1d9630acb8c15ae0f8',1,'Thane::ProjectSettings']]],
+  ['collisioncellsize_15',['CollisionCellSize',['../struct_thane_1_1_project_settings.html#a9599251fc42deed7cf5798ea2eb5d6a8',1,'Thane::ProjectSettings']]],
+  ['color_16',['Color',['../struct_thane_1_1_text_params.html#af7d726d71e5acbc2cca13c62bbc7a6ab',1,'Thane::TextParams::Color'],['../struct_thane_1_1_placed_glyph.html#a8a80d2084b30f68f94b42da2aec279c3',1,'Thane::PlacedGlyph::Color'],['../struct_thane_1_1_placed_prompt.html#ad3141adf6a7b6871400bb54368c0d6cb',1,'Thane::PlacedPrompt::Color'],['../struct_thane_1_1_sprite_renderer_component.html#a878eaa15d036054cebe56e24e841878b',1,'Thane::SpriteRendererComponent::Color'],['../struct_thane_1_1_text_component.html#a7031f02c777ed30e3a96a9d59d22f33d',1,'Thane::TextComponent::Color'],['../class_thane_1_1_fade_transition.html#a7beed40564fa07ec54ad422e23aa17da',1,'Thane::FadeTransition::Color'],['../class_thane_1_1_label.html#a0f51d46f049e369d90648e2db7a4b0a9',1,'Thane::Label::Color'],['../struct_thane_1_1_live_paint.html#abe75f09cb4eb120b31589d7663ca4641',1,'Thane::LivePaint::Color'],['../struct_thane_1_1_paint.html#a4d2c8e39d60ba657ebb203562b6630bd',1,'Thane::Paint::Color'],['../class_thane_1_1_picture.html#ab61aed2b9ce6a80e69e909b1a8cfeffc',1,'Thane::Picture::Color']]],
+  ['columns_17',['Columns',['../class_thane_1_1_grid.html#aa6b9e24948421daae9cf865eceeae6c5',1,'Thane::Grid']]],
+  ['conditions_18',['Conditions',['../struct_thane_1_1_anim_transition.html#a8a897c92ef55935045b66ecfede9af65',1,'Thane::AnimTransition']]],
+  ['count_19',['Count',['../class_thane_1_1_list.html#abf8648fd44899134915c826cbad138e1',1,'Thane::List::Count'],['../struct_thane_1_1_translated_text.html#aa935cb76d846a745c6c179262fee15f6',1,'Thane::TranslatedText::Count']]],
+  ['cropsemptyspace_20',['CropsEmptySpace',['../class_thane_1_1_bar.html#a98d78fa9c4c4670df5616761d51f832a',1,'Thane::Bar']]]
 ];

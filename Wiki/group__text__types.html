@@ -141,13 +141,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('group__text__t
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">Shrink</span>  </td><td class="markdownTableBodyNone">Gets a smaller size, down to <span class="tt">MinSize</span>, then ends in dots  </td></tr>
 </table>
-<dl class="section user"><dt>LayoutText</dt><dd><span class="tt">LayoutText(text, font, params)</span> works out where each letter goes, without drawing anything. It returns a <span class="tt">TextLayout</span>, whose <span class="tt">Glyphs</span> are the letters. Each has a <span class="tt">Pen</span>, which is where the letter starts, a <span class="tt">Color</span> and whether it's <span class="tt">Bold</span>. Positions are measured from the start of the first line, and Y is negative for the lines below. <span class="tt">Bounds</span> is the box around the text.</dd></dl>
+<dl class="section user"><dt>LayoutText</dt><dd><span class="tt">LayoutText(text, font, params)</span> works out where each letter goes, without drawing anything. It returns a <a class="el" href="struct_thane_1_1_text_layout.html" title="Thane::TextLayout">TextLayout</a>.</dd></dl>
 <div class="fragment"><div class="line"><a class="code hl_class" href="struct_thane_1_1_text_params.html">TextParams</a> params;</div>
 <div class="line">params.<a class="code hl_variable" href="struct_thane_1_1_text_params.html#ab03b6b1a1a6e02733f88c461039813c9">Size</a> = 0.5f;</div>
 <div class="line">params.<a class="code hl_variable" href="struct_thane_1_1_text_params.html#ac3b8dd04654128e913e9ec5759a4e6a0">MaxWidth</a> = 4.0f;</div>
 <div class="line"> </div>
-<div class="line">TextLayout layout = LayoutText(<span class="stringliteral">&quot;A sign that needs two lines&quot;</span>, *<a class="code hl_function" href="class_thane_1_1_font.html#a1004c599a6ba5f217ff69100ad9e829e">Font::GetDefault</a>(), params);</div>
-<div class="line"><span class="keywordtype">float</span> bottom = layout.Glyphs.back().Pen.Y;</div>
+<div class="line"><a class="code hl_struct" href="struct_thane_1_1_text_layout.html">TextLayout</a> layout = LayoutText(<span class="stringliteral">&quot;A sign that needs two lines&quot;</span>, *<a class="code hl_function" href="class_thane_1_1_font.html#a1004c599a6ba5f217ff69100ad9e829e">Font::GetDefault</a>(), params);</div>
+<div class="line"><span class="keywordtype">float</span> bottom = layout.<a class="code hl_variable" href="struct_thane_1_1_text_layout.html#ab7a00ec352696044c68d454fba408ce9">Glyphs</a>.back().Pen.Y;</div>
 </div><!-- fragment --> </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

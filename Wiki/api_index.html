@@ -116,8 +116,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('api_index.html
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>Every class in the API, grouped by what you'd use it for. They're all in the namespace <span class="tt">Thane</span>, and <span class="tt">#include &lt;Thane.h&gt;</span> brings them in.</p>
-<p>The names of keys, directions and other lists are under <a class="el" href="group__input__codes.html" title="Keys and mouse buttons">Keys and mouse buttons</a>, <a class="el" href="group__directions.html" title="Directions">Directions</a>, <a class="el" href="group__anim__compare.html" title="Comparisons">Comparisons</a>, <a class="el" href="group__text__types.html" title="Text layout">Text layout</a> and <a class="el" href="group__log__macros.html" title="Logging">Logging</a>. Functions for saving are under <a class="el" href="group__world__types.html" title="Registering, renames and kept values">Registering, renames and kept values</a>.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md279"></a>
+<p>The names of keys, directions and other lists are under <a class="el" href="group__input__codes.html" title="Keys and mouse buttons">Keys and mouse buttons</a>, <a class="el" href="group__directions.html" title="Directions">Directions</a>, <a class="el" href="group__anim__compare.html" title="Comparisons">Comparisons</a>, <a class="el" href="group__text__types.html" title="Text layout">Text layout</a> and <a class="el" href="group__log__macros.html" title="Logging">Logging</a>. Those of menus are under <a class="el" href="group__ui__types.html" title="Choices for widgets">Choices for widgets</a>, and those of dialogues under <a class="el" href="group__dialogue__types.html" title="Choices for dialogues">Choices for dialogues</a>. Functions for saving are under <a class="el" href="group__world__types.html" title="Registering, renames and kept values">Registering, renames and kept values</a>.</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md427"></a>
 The program</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -145,7 +145,7 @@ The program</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_press_point.html" title="Thane::PressPoint">PressPoint</a>  </td><td class="markdownTableBodyNone">How far a trigger moves before it counts  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md280"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md428"></a>
 Scenes and entities</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -163,25 +163,27 @@ Scenes and entities</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_scene_entered.html" title="Thane::SceneEntered">SceneEntered</a>  </td><td class="markdownTableBodyNone">Sent when a scene is built  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_scene_switch_failed.html" title="Thane::SceneSwitchFailed">SceneSwitchFailed</a>  </td><td class="markdownTableBodyNone">Sent when a scene can't be loaded  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_scene_transition.html" title="Thane::SceneTransition">SceneTransition</a>  </td><td class="markdownTableBodyNone">Covers the screen during a switch  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_fade_transition.html" title="Thane::FadeTransition">FadeTransition</a>  </td><td class="markdownTableBodyNone">Fades to a color and back  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_scene.html" title="Thane::Scene">Scene</a>  </td><td class="markdownTableBodyNone">A world of entities  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_entity.html" title="Thane::Entity">Entity</a>  </td><td class="markdownTableBodyNone">A handle to one thing in a scene  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_native_script.html" title="Thane::NativeScript">NativeScript</a>  </td><td class="markdownTableBodyNone">The base of every script  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_scene_asset.html" title="Thane::SceneAsset">SceneAsset</a>  </td><td class="markdownTableBodyNone">A scene saved as a file  </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_script_types.html" title="Thane::ScriptTypes">ScriptTypes</a>  </td><td class="markdownTableBodyNone">Names for script classes, for saving  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_component_types.html" title="Thane::ComponentTypes">ComponentTypes</a>  </td><td class="markdownTableBodyNone">Names for your components, for saving  </td></tr>
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_script_types.html" title="Thane::ScriptTypes">ScriptTypes</a>  </td><td class="markdownTableBodyNone">Names for script classes, for saving  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_component_types.html" title="Thane::ComponentTypes">ComponentTypes</a>  </td><td class="markdownTableBodyNone">Names for your components, for saving  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_component_type.html" title="Thane::ComponentType">ComponentType</a>  </td><td class="markdownTableBodyNone">How one component is saved and loaded  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md281"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md429"></a>
 Keeping and saving</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -202,7 +204,7 @@ Keeping and saving</h2>
 <td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_save_finished.html" title="Thane::SaveFinished">SaveFinished</a>  </td><td class="markdownTableBodyNone">Sent when a save is written  </td></tr>
 </table>
 <p><span class="tt">RegisterTypes</span>, <span class="tt">RenamedField</span>, <span class="tt">RenamedValue</span>, <span class="tt">Reach</span>, <span class="tt">Lifetime</span> and <span class="tt">EntryReason</span> are under <a class="el" href="group__world__types.html" title="Registering, renames and kept values">Registering, renames and kept values</a>.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md282"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md430"></a>
 Assets</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -222,15 +224,17 @@ Assets</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_sprite.html" title="Thane::Sprite">Sprite</a>  </td><td class="markdownTableBodyNone">A part of a picture, with a pivot  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_sprite_border.html" title="Thane::SpriteBorder">SpriteBorder</a>  </td><td class="markdownTableBodyNone">The sides of a sprite that keep their size  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_tile_map.html" title="Thane::TileMap">TileMap</a>  </td><td class="markdownTableBodyNone">A grid of tiles in layers  </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_font_asset.html" title="Thane::FontAsset">FontAsset</a>  </td><td class="markdownTableBodyNone">A font file  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_shader_asset.html" title="Thane::ShaderAsset">ShaderAsset</a>  </td><td class="markdownTableBodyNone">A shader file  </td></tr>
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_font_asset.html" title="Thane::FontAsset">FontAsset</a>  </td><td class="markdownTableBodyNone">A font file  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_shader_asset.html" title="Thane::ShaderAsset">ShaderAsset</a>  </td><td class="markdownTableBodyNone">A shader file  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_sound.html" title="Thane::Sound">Sound</a>  </td><td class="markdownTableBodyNone">A sound file  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md283"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md431"></a>
 Components</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -273,8 +277,154 @@ Components</h2>
 <td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_parent_component.html" title="Thane::ParentComponent">ParentComponent</a>  </td><td class="markdownTableBodyNone">An entity's parent  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_entry_point_component.html" title="Thane::EntryPointComponent">EntryPointComponent</a>  </td><td class="markdownTableBodyNone">Where the player arrives in a scene  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_speed_component.html" title="Thane::SpeedComponent">SpeedComponent</a>  </td><td class="markdownTableBodyNone">The speed of one entity  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_path_component.html" title="Thane::PathComponent">PathComponent</a>  </td><td class="markdownTableBodyNone">A path to move along  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md284"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md432"></a>
+Time and motion</h2>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Class  </th><th class="markdownTableHeadNone">What it is  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_task_owner.html" title="Thane::TaskOwner">TaskOwner</a>  </td><td class="markdownTableBodyNone">Starts timers, motion, sequences and talks  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_time_handle.html" title="Thane::TimeHandle">TimeHandle</a>  </td><td class="markdownTableBodyNone">Stops one, or says how far it is  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_sequence.html" title="Thane::Sequence">Sequence</a>  </td><td class="markdownTableBodyNone">Steps that run one after the other  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_ease.html" title="Thane::Ease">Ease</a>  </td><td class="markdownTableBodyNone">How a motion is spread over its time  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_path.html" title="Thane::Path">Path</a>  </td><td class="markdownTableBodyNone">A way through the world  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_path_options.html" title="Thane::PathOptions">PathOptions</a>  </td><td class="markdownTableBodyNone">Curved or closed  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_path_outlines.html" title="Thane::PathOutlines">PathOutlines</a>  </td><td class="markdownTableBodyNone">Draws paths for debugging  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_after_options.html" title="Thane::AfterOptions">AfterOptions</a>, <a class="el" href="struct_thane_1_1_every_options.html" title="Thane::EveryOptions">EveryOptions</a>  </td><td class="markdownTableBodyNone">Options of a timer  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_animate_options.html" title="Thane::AnimateOptions">AnimateOptions</a>, <a class="el" href="struct_thane_1_1_animate_value_options.html" title="Thane::AnimateValueOptions">AnimateValueOptions</a>  </td><td class="markdownTableBodyNone">Options of a changing value  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_move_to_options.html" title="Thane::MoveToOptions">MoveToOptions</a>, <a class="el" href="struct_thane_1_1_move_along_options.html" title="Thane::MoveAlongOptions">MoveAlongOptions</a>, <a class="el" href="struct_thane_1_1_follow_options.html" title="Thane::FollowOptions">FollowOptions</a>  </td><td class="markdownTableBodyNone">Options of a moving entity  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_speed_options.html" title="Thane::SpeedOptions">SpeedOptions</a>  </td><td class="markdownTableBodyNone">How long another speed lasts  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_sequence_options.html" title="Thane::SequenceOptions">SequenceOptions</a>  </td><td class="markdownTableBodyNone">Whether a sequence goes on in a pause  </td></tr>
+</table>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md433"></a>
+Menus</h2>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Class  </th><th class="markdownTableHeadNone">What it is  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_screen.html" title="Thane::Screen">Screen</a>  </td><td class="markdownTableBodyNone">Holds the widgets of a menu or display  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_screen_motion.html" title="Thane::ScreenMotion">ScreenMotion</a>  </td><td class="markdownTableBodyNone">How a screen comes and goes  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_widget.html" title="Thane::Widget">Widget</a>  </td><td class="markdownTableBodyNone">What all parts of a menu have in common  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_panel.html" title="Thane::Panel">Panel</a>  </td><td class="markdownTableBodyNone">A box, with or without a picture  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_row.html" title="Thane::Row">Row</a>, <a class="el" href="class_thane_1_1_column.html" title="Thane::Column">Column</a>  </td><td class="markdownTableBodyNone">Widgets side by side, or below each other  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_grid.html" title="Thane::Grid">Grid</a>  </td><td class="markdownTableBodyNone">Widgets in rows and columns  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_space.html" title="Thane::Space">Space</a>  </td><td class="markdownTableBodyNone">An empty place  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_label.html" title="Thane::Label">Label</a>  </td><td class="markdownTableBodyNone">Words  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_typewriter.html" title="Thane::Typewriter">Typewriter</a>  </td><td class="markdownTableBodyNone">Shows words letter by letter  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_picture.html" title="Thane::Picture">Picture</a>  </td><td class="markdownTableBodyNone">A sprite or flipbook  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_bar.html" title="Thane::Bar">Bar</a>  </td><td class="markdownTableBodyNone">A bar that fills up  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_button.html" title="Thane::Button">Button</a>  </td><td class="markdownTableBodyNone">Something to press  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_toggle.html" title="Thane::Toggle">Toggle</a>  </td><td class="markdownTableBodyNone">On or off  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_slider.html" title="Thane::Slider">Slider</a>  </td><td class="markdownTableBodyNone">A number to drag  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_choice.html" title="Thane::Choice">Choice</a>  </td><td class="markdownTableBodyNone">One of several words  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_scroll.html" title="Thane::Scroll">Scroll</a>  </td><td class="markdownTableBodyNone">Widgets that need more room than there is  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_list.html" title="Thane::List">List</a>  </td><td class="markdownTableBodyNone">Very many rows  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_live.html" title="Thane::Live">Live</a>  </td><td class="markdownTableBodyNone">A value, or a function that gives one  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_size.html" title="Thane::Size">Size</a>  </td><td class="markdownTableBodyNone">A width or height  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_u_i_style.html" title="Thane::UIStyle">UIStyle</a>  </td><td class="markdownTableBodyNone">How widgets look, as an asset  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_look.html" title="Thane::Look">Look</a>, <a class="el" href="struct_thane_1_1_look_part.html" title="Thane::LookPart">LookPart</a>, <a class="el" href="struct_thane_1_1_paint.html" title="Thane::Paint">Paint</a>  </td><td class="markdownTableBodyNone">One look and its parts  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_live_paint.html" title="Thane::LivePaint">LivePaint</a>  </td><td class="markdownTableBodyNone">A picture and color of a single widget  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_u_i_settings.html" title="Thane::UISettings">UISettings</a>  </td><td class="markdownTableBodyNone">The size of the design, from the project file  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_row_or_column.html" title="Thane::RowOrColumn">RowOrColumn</a>, <a class="el" href="class_thane_1_1_row_with_text.html" title="Thane::RowWithText">RowWithText</a>, <a class="el" href="class_thane_1_1_scroll_area.html" title="Thane::ScrollArea">ScrollArea</a>  </td><td class="markdownTableBodyNone">What some widgets have in common  </td></tr>
+</table>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md434"></a>
+Words and tables</h2>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Class  </th><th class="markdownTableHeadNone">What it is  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_text.html" title="Thane::Text">Text</a>  </td><td class="markdownTableBodyNone">Words, plain or by ID  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_text_value.html" title="Thane::TextValue">TextValue</a>  </td><td class="markdownTableBodyNone">A value in a text  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_name_in_text.html" title="Thane::NameInText">NameInText</a>  </td><td class="markdownTableBodyNone">A name in braces  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_languages.html" title="Thane::Languages">Languages</a>  </td><td class="markdownTableBodyNone">The languages of the project  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_language.html" title="Thane::Language">Language</a>  </td><td class="markdownTableBodyNone">One of them  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_language_changed.html" title="Thane::LanguageChanged">LanguageChanged</a>  </td><td class="markdownTableBodyNone">Sent after another language was turned on  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_text_table.html" title="Thane::TextTable">TextTable</a>  </td><td class="markdownTableBodyNone">Texts in all languages, as an asset  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_translated_text.html" title="Thane::TranslatedText">TranslatedText</a>, <a class="el" href="struct_thane_1_1_translation.html" title="Thane::Translation">Translation</a>  </td><td class="markdownTableBodyNone">One text, and its words in one language  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_tables.html" title="Thane::Tables">Tables</a>  </td><td class="markdownTableBodyNone">Finds rows by type and ID  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_data_table.html" title="Thane::DataTable">DataTable</a>  </td><td class="markdownTableBodyNone">Rows of your own struct, as an asset  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_row_ref.html" title="Thane::RowRef">RowRef</a>  </td><td class="markdownTableBodyNone">A field that names a row  </td></tr>
+</table>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md435"></a>
+Dialogue</h2>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Class  </th><th class="markdownTableHeadNone">What it is  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_talk.html" title="Thane::Talk">Talk</a>  </td><td class="markdownTableBodyNone">A dialogue that's running  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_talk_options.html" title="Thane::TalkOptions">TalkOptions</a>  </td><td class="markdownTableBodyNone">How it's started  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_talk_line.html" title="Thane::TalkLine">TalkLine</a>, <a class="el" href="struct_thane_1_1_talk_answer.html" title="Thane::TalkAnswer">TalkAnswer</a>  </td><td class="markdownTableBodyNone">What is said, and what the player can answer  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_talk_place.html" title="Thane::TalkPlace">TalkPlace</a>  </td><td class="markdownTableBodyNone">Where it is, to go on later  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_dialogue_started.html" title="Thane::DialogueStarted">DialogueStarted</a>, <a class="el" href="struct_thane_1_1_dialogue_ended.html" title="Thane::DialogueEnded">DialogueEnded</a>  </td><td class="markdownTableBodyNone">Sent when it begins and ends  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_dialogue_said.html" title="Thane::DialogueSaid">DialogueSaid</a>  </td><td class="markdownTableBodyNone">Sent for each line and its answers  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_dialogue_sent.html" title="Thane::DialogueSent">DialogueSent</a>  </td><td class="markdownTableBodyNone">Sent when a file tells the game something  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_known_variable.html" title="Thane::KnownVariable">KnownVariable</a>  </td><td class="markdownTableBodyNone">A row that lists a variable  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_variable_changed.html" title="Thane::VariableChanged">VariableChanged</a>  </td><td class="markdownTableBodyNone">Sent when a listed variable changes  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_dialogues.html" title="Thane::Dialogues">Dialogues</a>  </td><td class="markdownTableBodyNone">Questions that files can ask  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_dialogue.html" title="Thane::Dialogue">Dialogue</a>  </td><td class="markdownTableBodyNone">A dialogue as an asset  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_dialogue_steps.html" title="Thane::DialogueSteps">DialogueSteps</a>, <a class="el" href="class_thane_1_1_answer.html" title="Thane::Answer">Answer</a>, <a class="el" href="class_thane_1_1_step_words.html" title="Thane::StepWords">StepWords</a>  </td><td class="markdownTableBodyNone">Its parts, made in code  </td></tr>
+</table>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md436"></a>
 Input and events</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -287,7 +437,7 @@ Input and events</h2>
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_event_dispatcher.html" title="Thane::EventDispatcher">EventDispatcher</a>  </td><td class="markdownTableBodyNone">Sorts events by kind  </td></tr>
 </table>
 <p>The events themselves are listed on the page of <a class="el" href="class_thane_1_1_event.html" title="Thane::Event">Event</a>.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md285"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md437"></a>
 Actions and prompts</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -313,7 +463,7 @@ Actions and prompts</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_prompt_set.html" title="Thane::PromptSet">PromptSet</a>  </td><td class="markdownTableBodyNone">The pictures for one kind of device  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md286"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md438"></a>
 Your own events</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -323,7 +473,7 @@ Your own events</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_listener.html" title="Thane::Listener">Listener</a>  </td><td class="markdownTableBodyNone">Stops listening when it's destroyed  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md287"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md439"></a>
 Collision</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -353,7 +503,7 @@ Collision</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_shape_outlines.html" title="Thane::ShapeOutlines">ShapeOutlines</a>  </td><td class="markdownTableBodyNone">Draws the shapes for debugging  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md288"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md440"></a>
 Pictures and models</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -375,7 +525,7 @@ Pictures and models</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_material.html" title="Thane::Material">Material</a>  </td><td class="markdownTableBodyNone">A shader with values  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md289"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md441"></a>
 Text</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -386,8 +536,12 @@ Text</h2>
 <td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_glyph.html" title="Thane::Glyph">Glyph</a>  </td><td class="markdownTableBodyNone">One character  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_text_params.html" title="Thane::TextParams">TextParams</a>  </td><td class="markdownTableBodyNone">Settings for text you lay out yourself  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_text_layout.html" title="Thane::TextLayout">TextLayout</a>  </td><td class="markdownTableBodyNone">Where each letter goes  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_placed_glyph.html" title="Thane::PlacedGlyph">PlacedGlyph</a>, <a class="el" href="struct_thane_1_1_placed_prompt.html" title="Thane::PlacedPrompt">PlacedPrompt</a>, <a class="el" href="struct_thane_1_1_typed_letter.html" title="Thane::TypedLetter">TypedLetter</a>  </td><td class="markdownTableBodyNone">Its parts  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md290"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md442"></a>
 Animation</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -411,7 +565,7 @@ Animation</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_anim_instance.html" title="Thane::AnimInstance">AnimInstance</a>  </td><td class="markdownTableBodyNone">Plays a state machine for one entity  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md291"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md443"></a>
 Sound</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -421,7 +575,7 @@ Sound</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_audio.html" title="Thane::Audio">Audio</a>  </td><td class="markdownTableBodyNone">The sound system  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md292"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md444"></a>
 Math</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -437,7 +591,7 @@ Math</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="struct_thane_1_1_mat4.html" title="Thane::Mat4">Mat4</a>  </td><td class="markdownTableBodyNone">A 4x4 matrix  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md293"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md445"></a>
 Files and tools</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -455,7 +609,7 @@ Files and tools</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="class_thane_1_1_timer.html" title="Thane::Timer">Timer</a>  </td><td class="markdownTableBodyNone">A stopwatch  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md294"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md446"></a>
 Advanced</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">

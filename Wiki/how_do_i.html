@@ -117,85 +117,136 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('how_do_i.html'
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2how-do-i"></a></p>
 <p>Short answers to common questions. Each one links to the page with the details.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md245"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md375"></a>
 ...flip a sprite?</h1>
 <p>Set <span class="tt">FlipX</span> or <span class="tt">FlipY</span> on its <span class="tt">SpriteRendererComponent</span>. If the entity has an animator, that sets <span class="tt">FlipX</span> for you, so mirror the direction there. See <a class="el" href="sprites.html" title="Sprites and draw order">Sprites and draw order</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md246"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md376"></a>
 ...rotate something by 90 degrees?</h1>
 <p><span class="tt">Rotation</span> is in radians, so convert: <span class="tt">transform.Rotation.Z = DEG_TO_RAD(90.0f)</span>. See <a class="el" href="coordinates.html" title="Coordinates and units">Coordinates and units</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md247"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md377"></a>
 ...make the camera follow the player?</h1>
 <p>Give the camera a <span class="tt">CameraFollowComponent2D</span> with the player as its target. See <a class="el" href="cameras.html" title="Cameras">Cameras</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md248"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md378"></a>
 ...do something once per key press?</h1>
 <p>Make it an action, and listen for <span class="tt">Triggered</span>, or ask <span class="tt">Actions::WasTriggered</span>. See <a class="el" href="actions.html" title="Actions and gamepads">Actions and gamepads</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md249"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md379"></a>
 ...support a gamepad?</h1>
 <p>List its buttons and sticks in your actions. A gamepad works as soon as it's plugged in, and drives the same actions as the keys. <span class="tt">thane input</span> tests one. See <a class="el" href="actions.html" title="Actions and gamepads">Actions and gamepads</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md250"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md380"></a>
 ...show which key to press?</h1>
 <p>Write <span class="tt">{Interact}</span> in a rich text, and Thane shows the key's picture. See <a class="el" href="prompts.html" title="Button prompts">Button prompts</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md251"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md381"></a>
 ...stop the player walking through walls?</h1>
 <p>Give the walls <span class="tt">Solid</span> colliders, and the player a <span class="tt">Body</span> collider and a mover. See <a class="el" href="walls.html" title="Add walls">Add walls</a> and <a class="el" href="collision.html" title="Collision">Collision</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md252"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md382"></a>
 ...know when the player reaches a spot?</h1>
 <p>Put a <span class="tt">Trigger</span> collider there, and override <span class="tt">OnOverlapBegin</span> in a script on it. See <a class="el" href="collision.html" title="Collision">Collision</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md253"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md383"></a>
 ...tell the rest of the game that something happened?</h1>
 <p>Send an event with <span class="tt">Events::Send</span>, and listen for it where it matters. See <a class="el" href="events.html" title="Events">Events</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md254"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md384"></a>
 ...change the window's size?</h1>
 <p>Set <span class="tt">WindowSize</span> in the project file for the start, and call <span class="tt">SetWindowSize</span> on the window later. See <a class="el" href="window_control.html" title="The window">The window</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md255"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md385"></a>
 ...spawn an entity while the game is running?</h1>
 <p>Call <span class="tt">CreateEntity</span> on the scene. Its scripts start on the next update. See <a class="el" href="scripts.html" title="Scripts">Scripts</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md256"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md386"></a>
 ...find an entity again later?</h1>
 <p>Call <span class="tt">FindEntity</span> on the scene with its name. If the name can change, keep its ID from <span class="tt">IdentityComponent</span> and give <span class="tt">FindEntity</span> that. See <a class="el" href="entities.html" title="Entities and components">Entities and components</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md257"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md387"></a>
 ...find all enemies?</h1>
 <p>Give them a component of their own and loop over <span class="tt">GetView</span>. See <a class="el" href="entities.html" title="Entities and components">Entities and components</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md258"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md388"></a>
 ...reach another script?</h1>
 <p>On the same entity, <span class="tt">GetScript&lt;Door&gt;()</span>. On another one, <span class="tt">other.GetScript&lt;Door&gt;()</span>. Both return <span class="tt">nullptr</span> if it isn't there. See <a class="el" href="scripts.html" title="Scripts">Scripts</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md259"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md389"></a>
 ...draw one sprite in front of another?</h1>
 <p>Raise its <span class="tt">SortLayer</span>. See <a class="el" href="sprites.html" title="Sprites and draw order">Sprites and draw order</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md260"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md390"></a>
 ...show a score that doesn't move with the camera?</h1>
-<p>Give the entity a <span class="tt">ScreenOverlayComponent</span>. See <a class="el" href="text.html" title="Text">Text</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md261"></a>
+<p>Add a screen with a <span class="tt">Label</span> in the script that knows the score. See <a class="el" href="menus.html" title="Menus">Menus</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md391"></a>
+...show a health bar?</h1>
+<p>Add a <span class="tt">Bar</span> to a screen, and give its <span class="tt">Value</span> a function that returns the health from 0 to 1. See <a class="el" href="menus.html" title="Menus">Menus</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md392"></a>
+...make a menu?</h1>
+<p>Add a screen in an <span class="tt">AppState</span>, and put buttons into a <span class="tt">Column</span>. See <a class="el" href="menus.html" title="Menus">Menus</a>. Keys and gamepads work in it without extra code. See <a class="el" href="menu_keys.html" title="Keys and gamepads in menus">Keys and gamepads in menus</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md393"></a>
+...ask "Are you sure?" before something happens?</h1>
+<p>Push a second <span class="tt">AppState</span> with two buttons, and pop it when one is pressed. See <a class="el" href="menu_keys.html" title="Keys and gamepads in menus">Keys and gamepads in menus</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md394"></a>
+...show hundreds of things in a menu?</h1>
+<p>Use a <span class="tt">List</span>. It only makes the rows that can be seen. See <a class="el" href="lists.html" title="Lists and scrolling">Lists and scrolling</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md395"></a>
+...show a menu softly?</h1>
+<p>Set <span class="tt">Opening</span> and <span class="tt">Closing</span> of its screen. See <a class="el" href="menu_motion.html" title="Motion in menus">Motion in menus</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md396"></a>
+...type out words letter by letter?</h1>
+<p>Give a <span class="tt">Label</span> a <span class="tt">Typewriter</span>. See <a class="el" href="menu_motion.html" title="Motion in menus">Motion in menus</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md397"></a>
 ...fade to black?</h1>
 <p>Between scenes, set a <span class="tt">FadeTransition</span>. See <a class="el" href="switching_scenes.html" title="Switching scenes">Switching scenes</a>. Anywhere else, use the engine's <span class="tt">Fade</span> effect. See <a class="el" href="post_effects.html" title="Post effects">Post effects</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md262"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md398"></a>
 ...write in other alphabets?</h1>
 <p>Write the text in UTF-8, and list a font that has the letters under <span class="tt">FallbackFonts</span> in the project file. See <a class="el" href="text.html" title="Text">Text</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md263"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md399"></a>
 ...play the same sound twice at once?</h1>
 <p>Make two <span class="tt">SoundPlayer</span> players from the same sound. Each plays once at a time. See <a class="el" href="audio.html" title="Sound">Sound</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md264"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md400"></a>
 ...go to another scene?</h1>
 <p>Call <span class="tt">Scenes::Switch</span> with its name. Put an <span class="tt">EntryPointComponent</span> where the player should arrive. See <a class="el" href="switching_scenes.html" title="Switching scenes">Switching scenes</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md265"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md401"></a>
 ...make an animation without an editor?</h1>
 <p>Make it in code and save it. It becomes a normal asset file. See <a class="el" href="files.html" title="Projects and assets">Projects and assets</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md266"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md402"></a>
+...do something in two seconds?</h1>
+<p>Call <span class="tt">After(2.0f, ...)</span> in the script. <span class="tt">Every</span> does it again and again. See <a class="el" href="timers.html" title="Time and slow motion">Time and slow motion</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md403"></a>
+...make slow motion?</h1>
+<p>Call <span class="tt">ChangeSpeed</span>. A <span class="tt">SpeedComponent</span> slows down a single entity. See <a class="el" href="timers.html" title="Time and slow motion">Time and slow motion</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md404"></a>
+...move something softly?</h1>
+<p>Call <span class="tt">AnimateValue</span> with the field, where it should end and an <span class="tt">Ease</span>. See <a class="el" href="motion.html" title="Moving things">Moving things</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md405"></a>
+...let something walk along a path?</h1>
+<p>Call <span class="tt">MoveAlong</span> with a <span class="tt">Path</span>, or <span class="tt">MoveTo</span> for a single place. See <a class="el" href="motion.html" title="Moving things">Moving things</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md406"></a>
+...play an intro or a cutscene?</h1>
+<p>Add its steps to <span class="tt">StartSequence</span>. <span class="tt">Finish</span> skips it. See <a class="el" href="motion.html" title="Moving things">Moving things</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md407"></a>
+...let two people talk?</h1>
+<p>Write a dialogue file and start it with <span class="tt">StartDialogue</span>. See <a class="el" href="dialogue.html" title="Dialogue">Dialogue</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md408"></a>
+...remember what the player chose?</h1>
+<p>List a variable, and set it with <span class="tt">Set</span> in the dialogue. It's in the save too. See <a class="el" href="known_variables.html" title="Conditions and variables">Conditions and variables</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md409"></a>
+...keep prices and strengths out of the code?</h1>
+<p>Put them into a data table, with a row for each thing. See <a class="el" href="data_tables.html" title="Data tables">Data tables</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md410"></a>
+...translate the game?</h1>
+<p>Give each text an ID, and list the languages in the project file. See <a class="el" href="languages.html" title="Languages">Languages</a>. <span class="tt">thane texts</span> makes a spreadsheet for a translator. See <a class="el" href="translating.html" title="Check and translate a project">Check and translate a project</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md411"></a>
+...find mistakes in my files?</h1>
+<p>Run <span class="tt">thane check</span> in the project's folder. See <a class="el" href="thane_command.html" title="The thane command">The thane command</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md412"></a>
 ...pause the game?</h1>
 <p>Push an <span class="tt">AppState</span> whose <span class="tt">PausesBelow</span> is <span class="tt">true</span>. See <a class="el" href="app_states.html" title="App states">App states</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md267"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md413"></a>
 ...keep an opened chest open?</h1>
 <p>Give it a <span class="tt">PersistentComponent</span>. See <a class="el" href="keeping_things.html" title="Keeping things">Keeping things</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md268"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md414"></a>
 ...take the player from scene to scene?</h1>
 <p>Give the player a <span class="tt">PersistentComponent</span> with <span class="tt">Reach::EveryScene</span>. See <a class="el" href="keeping_things.html" title="Keeping things">Keeping things</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md269"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md415"></a>
 ...save the game?</h1>
 <p>Call <span class="tt">Saves::Write</span> with a slot name, and <span class="tt">Saves::Load</span> to go on. See <a class="el" href="save_files.html" title="Save files">Save files</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md270"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md416"></a>
+...make a large map fast?</h1>
+<p>There's nothing to do. What is off screen isn't drawn, and walls that stand still take no time. See <a class="el" href="sprites.html" title="Sprites and draw order">Sprites and draw order</a> and <a class="el" href="collision.html" title="Collision">Collision</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md417"></a>
 ...draw debug windows with ImGui?</h1>
 <p>Turn on <span class="tt">ImGui</span> in the application's settings. See <a class="el" href="fixed_step.html" title="Moving at a fixed rate">Moving at a fixed rate</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md271"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md418"></a>
 ...give my game to a friend?</h1>
 <p>Not easily yet. The program looks for its project file in its own folder, then inside its Mac app, and last at the full path in <span class="tt">THN_PROJECT_FILE</span>, which only the computer that built it has. A command that packs a game for someone else is on the roadmap.</p>
 <div class="turns"><div class="turn prev">Previous: <a class="el" href="debugging.html" title="Replays and screenshots">Replays and screenshots</a></div><div class="turn next">Next: <a class="el" href="roadmap.html" title="Roadmap">Roadmap</a></div></div> </div></div><!-- contents -->

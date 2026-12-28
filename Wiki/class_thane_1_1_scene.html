@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 <p>You rarely make one yourself. <a class="el" href="class_thane_1_1_scenes.html" title="Scenes">Scenes</a> makes the scene, calls your build function to fill it, and runs it every frame. The calls below are for tools and tests that run a scene by hand.</p>
 <p><span class="tt">#include &lt;Thane.h&gt;</span></p>
 <dl class="section user"><dt>In short</dt><dd>A build function fills the scene that <a class="el" href="class_thane_1_1_scenes.html" title="Scenes">Scenes</a> made: <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> crate = scene.<a class="code hl_function" href="#a7262754b25d17589b07d1f0f9ee4866f">CreateEntity</a>(<span class="stringliteral">&quot;Crate&quot;</span>);</div>
-<div class="line">crate.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().Translation = { 3.0f, 0.0f, 0.0f };</div>
+<div class="line">crate.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().<a class="code hl_struct" href="struct_thane_1_1_translation.html">Translation</a> = { 3.0f, 0.0f, 0.0f };</div>
 <div class="line">crate.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_sprite_renderer_component.html">SpriteRendererComponent</a>&gt;(Vec4f(0.6f, 0.4f, 0.2f, 1.0f));</div>
 </div><!-- fragment --> By hand, fill a scene and start it: <div class="fragment"><div class="line">Ref&lt;Scene&gt; scene = CreateRef&lt;Scene&gt;(<a class="code hl_class" href="struct_thane_1_1_render_pass_specification.html">RenderPassSpecification</a>());</div>
 <div class="line"> </div>
@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A handle to the new entity. Copy it freely; copies refer to the same entity.</dd></dl>
 <dl class="section user"><dt>Example</dt><dd>A brown square, three units right of the center: <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> crate = scene.<a class="code hl_function" href="#a7262754b25d17589b07d1f0f9ee4866f">CreateEntity</a>(<span class="stringliteral">&quot;Crate&quot;</span>);</div>
-<div class="line">crate.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().Translation = { 3.0f, 0.0f, 0.0f };</div>
+<div class="line">crate.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().<a class="code hl_struct" href="struct_thane_1_1_translation.html">Translation</a> = { 3.0f, 0.0f, 0.0f };</div>
 <div class="line">crate.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_sprite_renderer_component.html">SpriteRendererComponent</a>&gt;(Vec4f(0.6f, 0.4f, 0.2f, 1.0f));</div>
 </div><!-- fragment --></dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a98a9bd0b601ab7453a50a42574998db9" title="RemoveEntity">RemoveEntity</a>, and <a class="el" href="#a44c9595db185c379018cc6b13bc681bc" title="OnPlay">OnPlay</a> for scripts on entities created during play </dd></dl>
@@ -315,7 +315,7 @@ template&lt;typename T, typename... Args&gt; </div>
 <div class="line">    }</div>
 <div class="line">};</div>
 </div><!-- fragment --> Create one with 30 health: <div class="fragment"><div class="line">Enemy enemy = scene.<a class="code hl_function" href="#a7262754b25d17589b07d1f0f9ee4866f">CreateEntity</a>&lt;Enemy&gt;(<span class="stringliteral">&quot;Slime&quot;</span>, 30);</div>
-<div class="line">enemy.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().Translation = { -3.0f, 0.0f, 0.0f };</div>
+<div class="line">enemy.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().<a class="code hl_struct" href="struct_thane_1_1_translation.html">Translation</a> = { -3.0f, 0.0f, 0.0f };</div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -676,14 +676,14 @@ template&lt;typename T, typename... Args&gt; </div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">TimeHandle Thane::Scene::ChangeSpeed </td>
+          <td class="memname"><a class="el" href="class_thane_1_1_time_handle.html">TimeHandle</a> Thane::Scene::ChangeSpeed </td>
           <td>(</td>
           <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>speed</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const SpeedOptions &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="struct_thane_1_1_speed_options.html">SpeedOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -739,7 +739,7 @@ template&lt;typename T, typename... Args&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">Screen &amp; Thane::Scene::AddScreen </td>
+          <td class="memname"><a class="el" href="class_thane_1_1_screen.html">Screen</a> &amp; Thane::Scene::AddScreen </td>
           <td>(</td>
           <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span></td><td>)</td>
           <td></td>

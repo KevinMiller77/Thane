@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('save_files.htm
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2save-files"></a></p>
 <p>A save file is the playthrough's storage from <a class="el" href="keeping_things.html" title="Keeping things">Keeping things</a>, written to disk. Nothing is collected for it that the storage doesn't hold already. So loading a save is the same as coming back through a door: what survives one survives the other.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md229"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md287"></a>
 Write and load</h1>
 <div class="fragment"><div class="line"><a class="code hl_function" href="class_thane_1_1_saves.html#ab748294cad13d62e4731c8f9bda5c8c3">Saves::Write</a>(Str::Slot1);</div>
 </div><!-- fragment --><p><span class="tt">Saves::Write</span> takes the name of a slot, here <span class="tt">Str::Slot1</span>. A slot is one save file, and a game can have as many as it likes. The file is written at the end of the frame, after every script has run, so a script is never caught halfway through a change. Then <span class="tt">SaveFinished</span> is sent:</p>
@@ -134,7 +134,7 @@ Write and load</h1>
 </ul>
 <div class="fragment"><div class="line"><a class="code hl_function" href="class_thane_1_1_saves.html#acae47948876fdcff67ffac4e3c7802f7">Saves::Remove</a>(Str::Slot1);</div>
 </div><!-- fragment --><p><span class="tt">Saves::Remove</span> deletes a slot. <span class="tt">Saves::Exists</span> tells you whether there is one, and counts a save that waits for the end of the frame.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md230"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md288"></a>
 Go on where you left off</h1>
 <p>The project names the save to go on with, beside the first scene:</p>
 <div class="fragment"><div class="line"><span class="keyword">static</span> <a class="code hl_struct" href="struct_thane_1_1_project_settings.html">ProjectSettings</a> GameProject() {</div>
@@ -159,7 +159,7 @@ Go on where you left off</h1>
 <td class="markdownTableBodyNone">Is empty  </td><td class="markdownTableBodyNone"><span class="tt">StartScene</span>, always. Every start is a new game  </td></tr>
 </table>
 <p>When to save is the game's choice. The rooms game saves after each switch, in <span class="tt">SceneEntered</span>, and when it closes, in its layer's <span class="tt">OnDetach</span>. F5 calls <span class="tt">Scenes::StartOver()</span> for a new game. The old save stays until the game writes again.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md231"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md289"></a>
 Where the files are</h1>
 <p>They're in the player's own folder, under the project's <span class="tt">PlayerFolder</span>, or its name when that's empty:</p>
 <table class="markdownTable">
@@ -173,7 +173,7 @@ Where the files are</h1>
 <p>Never change <span class="tt">PlayerFolder</span> after your game is out, or players lose their saves.</p>
 <p>While you work on the game, set <span class="tt">THANE_DEBUG_SAVES</span> to a folder to keep the saves there instead. Otherwise your test runs go on from, and write over, your own save.</p>
 <p>A slot is a file name, so a name that some system can't use, such as <span class="tt">a/b</span> or <span class="tt">con</span>, is refused on every system.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md232"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md290"></a>
 What is in the file</h1>
 <p>Text in YAML. This one is from the rooms game, after the chest was opened, a bit shortened:</p>
 <div class="fragment"><div class="line">Save: 1</div>
@@ -200,7 +200,7 @@ What is in the file</h1>
 <li><span class="tt">Scenes</span> has, for each scene, only what differs from how it's built, by ID, under <span class="tt">Changed</span>. Scenes that were never entered, and entities that never changed, aren't in it. So a save stays small.</li>
 </ul>
 <p>Because only changed fields are stored, a new version of your game reaches old saves. If you move the chest, players who opened it see it in the new place.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md233"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md291"></a>
 A new version of your game</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -224,7 +224,7 @@ A new version of your game</h1>
 <div class="fragment"><div class="line"><a class="code hl_function" href="group__world__types.html#ga3332f17607fcda477a0f45b3df9a2aea">RenamedField&lt;Pushed&gt;</a>(<span class="stringliteral">&quot;Moved&quot;</span>, <span class="stringliteral">&quot;Distance&quot;</span>);</div>
 <div class="line"><a class="code hl_function" href="group__world__types.html#gaaba2870aa33ec474e86a3fc82098eb9e">RenamedValue&lt;Weather&gt;</a>(<span class="stringliteral">&quot;Rain&quot;</span>, Weather::Rainy);</div>
 </div><!-- fragment --><p><span class="tt">RenamedField</span> takes the type, here <span class="tt">Pushed</span>, then the old field name and the new one. <span class="tt">RenamedValue</span> takes the enum, here <span class="tt">Weather</span>, then the old name and the value it is now, here <span class="tt">Weather::Rainy</span>. A Debug run writes <span class="tt">SavedNames.yaml</span> into your project folder, the names your saves use, and warns when one disappears.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md234"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md292"></a>
 When something is off</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -246,7 +246,7 @@ When something is off</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">The same file on Mac and Windows  </td><td class="markdownTableBodyNone">It works on both  </td></tr>
 </table>
-<div class="turns"><div class="turn prev">Previous: <a class="el" href="keeping_things.html" title="Keeping things">Keeping things</a></div><div class="turn next">Next: <a class="el" href="window_control.html" title="The window">The window</a></div></div> </div></div><!-- contents -->
+<div class="turns"><div class="turn prev">Previous: <a class="el" href="keeping_things.html" title="Keeping things">Keeping things</a></div><div class="turn next">Next: <a class="el" href="data_tables.html" title="Data tables">Data tables</a></div></div> </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
