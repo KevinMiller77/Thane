@@ -8,6 +8,8 @@
 #include <Platform/Graphics/Metal/MetalFramebuffer.h>
 #include <Platform/Graphics/Metal/MetalRendererAPI.h>
 
+#include "error_log.h"
+
 using namespace Thane;
 
 namespace {
@@ -39,6 +41,21 @@ TEST_SUITE("Framebuffer on the Mac") {
             CreateRef<MetalFramebuffer>(spec);
 
         CHECK(device->currentAllocatedSize() < before + memoryOfOne * 2);
+    }
+
+    TEST_CASE("A picture after the last one is an error, and nothing is read from there") {
+        if (!MetalRendererAPI::GetDevice())
+            return;
+
+        const Ref<Framebuffer> framebuffer = CreateRef<MetalFramebuffer>(WindowSized());
+        ErrorLog log;
+        CHECK(framebuffer->ReadPixel(2, 0, 0) == -1);
+        framebuffer->ClearTextureAttachment(2, 1);
+        framebuffer->ClearTextureAttachment(2, 1.0f);
+
+        REQUIRE(log.Errors.size() == 3);
+        for (const std::string& error : log.Errors)
+            CHECK(error.find("out of bounds") != std::string::npos);
     }
 
     TEST_CASE("The picture of a framebuffer outlives it") {

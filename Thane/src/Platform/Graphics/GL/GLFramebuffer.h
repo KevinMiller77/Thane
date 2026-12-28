@@ -27,6 +27,8 @@ namespace Thane{
 
 		virtual const FramebufferSpecification& GetSpecification() const override { return Spec; }
     private:
+        bool HasColorAttachment(uint32 attachmentID) const;
+
         uint32 ID = 0;
       
         FramebufferSpecification Spec;

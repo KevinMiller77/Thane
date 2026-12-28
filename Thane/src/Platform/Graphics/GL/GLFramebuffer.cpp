@@ -129,11 +129,15 @@ namespace Thane{
 
     int GLFramebuffer::ReadPixel(uint32 colorAttachmentID, int x, int y) 
     {
+        if (!HasColorAttachment(colorAttachmentID))
+            return -1;
+        if (x < 0 || y < 0 || (uint32)x >= Spec.Width || (uint32)y >= Spec.Height)
+            return -1;
+
         int previous = 0;
         glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, ID);
 
-        assert((colorAttachmentID < m_ColorAttachments.size()));
         glReadBuffer(GL_COLOR_ATTACHMENT0 + colorAttachmentID);
         int pixel;
         glReadPixels(x, y, 1, 1, GL_RED_INTEGER, GL_INT, &pixel);
@@ -143,12 +147,26 @@ namespace Thane{
         return pixel;
     }
 
+    bool GLFramebuffer::HasColorAttachment(uint32 attachmentID) const {
+        if (attachmentID < m_ColorAttachments.size())
+            return true;
+
+        LOG_ERR("[GL][Framebuffer] Color attachment ID is out of bounds\n");
+        return false;
+    }
+
     void GLFramebuffer::ClearTextureAttachment(uint32 attachmentID, const int value) {
+        if (!HasColorAttachment(attachmentID))
+            return;
+
         FramebufferTextureFormat format = m_ColorAttachmentSpecs[attachmentID].TextureFormat;
         uint32_t att = ((uint32_t*)m_ColorAttachments.data())[attachmentID];
         glClearTexImage(att, 0, Utils::FBTextureFormatToGL(format), GL_INT, &value);
     }
     void GLFramebuffer::ClearTextureAttachment(uint32 attachmentID, const float value) {
+        if (!HasColorAttachment(attachmentID))
+            return;
+
         FramebufferTextureFormat format = m_ColorAttachmentSpecs[attachmentID].TextureFormat;
         uint32_t att = ((uint32_t*)m_ColorAttachments.data())[attachmentID];
         glClearTexImage(att, 0, Utils::FBTextureFormatToGL(format), GL_FLOAT, &value);

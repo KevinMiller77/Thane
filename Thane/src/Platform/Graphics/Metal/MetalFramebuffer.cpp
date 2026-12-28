@@ -164,7 +164,7 @@ namespace Thane {
 	};
 
     int MetalFramebuffer::ReadPixel(uint32 colorAttachmentID, int x, int y) {
-        if (m_ColorAttachments.size() < colorAttachmentID) {
+        if (colorAttachmentID >= m_ColorAttachments.size()) {
             LOG_ERR("[Metal][Framebuffer] Color attachment ID is out of bounds\n");
             return -1;
         }
@@ -187,7 +187,7 @@ namespace Thane {
 	};
 
     void MetalFramebuffer::ClearTextureAttachment(uint32 attachmentID, const int value) {
-        if (m_ColorAttachments.size() < attachmentID) {
+        if (attachmentID >= m_ColorAttachments.size()) {
             LOG_ERR("[Metal][Framebuffer] Color attachment ID is out of bounds\n");
             return;
         }
@@ -201,7 +201,7 @@ namespace Thane {
         m_RenderPassDescriptor->colorAttachments()->object(attachmentID)->setClearColor(MTL::ClearColor::Make(value, 0.0f, 0.0f, 0.0f));
 	};
     void MetalFramebuffer::ClearTextureAttachment(uint32 attachmentID, const float value) {
-        if (m_ColorAttachments.size() < attachmentID) {
+        if (attachmentID >= m_ColorAttachments.size()) {
             LOG_ERR("[Metal][Framebuffer] Color attachment ID is out of bounds\n");
             return;
         }
