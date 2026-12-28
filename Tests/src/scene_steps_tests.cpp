@@ -183,15 +183,26 @@ TEST_SUITE("Scene steps") {
         const ErrorLog errors;
         for (float wrong : { 0.0f, -1.0f, NAN, INFINITY })
             CHECK(Application::ReplaceWrongNumbers({ .FixedStep = wrong }).FixedStep == usual.FixedStep);
-        CHECK(Application::ReplaceWrongNumbers({ .MaxFixedSteps = 0 }).MaxFixedSteps == usual.MaxFixedSteps);
         CHECK_FALSE(Application::ReplaceWrongNumbers({ .LongestFrame = 0.0f }).LongestFrame);
-        CHECK(errors.Errors.size() == 6);
+        CHECK(errors.Errors.size() == 5);
 
-        const ApplicationSpecification own = Application::ReplaceWrongNumbers({ .FixedStep = 0.01f, .MaxFixedSteps = 1, .LongestFrame = INFINITY });
+        const ApplicationSpecification own = Application::ReplaceWrongNumbers({ .FixedStep = 0.01f, .MaxFixedSteps = 0, .LongestFrame = INFINITY });
         CHECK(own.FixedStep == 0.01f);
-        CHECK(own.MaxFixedSteps == 1);
+        CHECK(own.MaxFixedSteps == 0);
         CHECK(own.LongestFrame == INFINITY);
-        CHECK(errors.Errors.size() == 6);
+        CHECK(errors.Errors.size() == 5);
+    }
+
+    TEST_CASE("With MaxFixedSteps of 0 no step ever runs, and the timers go on") {
+        const Game game;
+        int rings = 0;
+        Scenes::GetCurrent()->After(s_Step * 2.5f, [&] { rings++; });
+
+        s_Log.clear();
+        for (int i = 0; i < 4; i++)
+            RunAppFrame(s_Step, s_Step, 0, [](float) { LogStep("layer"); });
+        CHECK(s_Log.empty());
+        CHECK(rings == 1);
     }
 
     TEST_CASE("In a frame with several steps, layers, scene and states take turns, and the first step has the press") {

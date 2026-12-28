@@ -376,7 +376,7 @@ namespace Thane {
         m_RequestSeconds = (float)spent.GetTimePassed();
     }
 
-    // With these no step would ever run, or no time would go by
+    // With these no step would ever run, or no time would go by. A MaxFixedSteps of 0 stays, because with it a game says that it has no fixed steps
     ApplicationSpecification Application::ReplaceWrongNumbers(ApplicationSpecification spec)
     {
         const ApplicationSpecification usual;
@@ -384,12 +384,6 @@ namespace Thane {
         {
             LOG_ERR("[Application] FixedStep is %.3f, so physics and OnFixedUpdate would never run. It has to be above 0, so it is %.4f\n", spec.FixedStep, usual.FixedStep);
             spec.FixedStep = usual.FixedStep;
-        }
-
-        if (spec.MaxFixedSteps == 0)
-        {
-            LOG_ERR("[Application] MaxFixedSteps is 0, so physics and OnFixedUpdate would never run. It has to be above 0, so it is %u\n", usual.MaxFixedSteps);
-            spec.MaxFixedSteps = usual.MaxFixedSteps;
         }
 
         if (spec.LongestFrame && !(*spec.LongestFrame > 0.0f))
