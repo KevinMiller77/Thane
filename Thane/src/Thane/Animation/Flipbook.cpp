@@ -12,6 +12,7 @@
 #include <Math/MathYAML.h>
 #include <Utils/FileIO.h>
 #include <Utils/Logging.h>
+#include <Utils/StringOps.h>
 
 namespace Thane {
     static constexpr char s_PictureExtension[] = ".png";
@@ -65,12 +66,13 @@ namespace Thane {
             LOG_WRN("[Flipbook] %s was imported again with another size of %s. The shapes there are where they were\n", GetCodeNameOrID().c_str(), resized.c_str());
     }
 
+    // In the order of their names, with numbers by their size, so walk_2 comes before walk_10
     bool Flipbook::Import(const std::filesystem::path& folder) {
         std::vector<std::filesystem::path> paths;
 
         std::error_code error;
         for (std::filesystem::directory_iterator file(folder, error), end; !error && file != end; file.increment(error)) {
-            if (file->path().extension() == s_PictureExtension)
+            if (ToLowercase(file->path().extension().u8string()) == s_PictureExtension)
                 paths.push_back(file->path());
         }
 
@@ -79,7 +81,7 @@ namespace Thane {
             return false;
         }
 
-        std::sort(paths.begin(), paths.end());
+        std::sort(paths.begin(), paths.end(), [](const std::filesystem::path& a, const std::filesystem::path& b) { return ComesBeforeByNumber(a.filename().u8string(), b.filename().u8string()); });
 
         std::vector<FlipbookFrame> frames;
         for (const std::filesystem::path& path : paths) {

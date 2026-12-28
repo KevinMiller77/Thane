@@ -89,6 +89,16 @@ TEST_SUITE("Flipbook") {
         CHECK(book->GetFrame(1).Picture.File == std::vector<uint8_t>(s_Blue.begin(), s_Blue.end()));
     }
 
+    TEST_CASE("The numbers in the names count by their size, and .PNG is a picture too") {
+        Project project;
+        for (const char* name : { "run/run_1.png", "run/run_10.PNG", "run/run_2.png", "run/run_12.png" })
+            project.Write(name, s_Red);
+
+        Flipbook book;
+        REQUIRE(book.Import(project.Raw("run")));
+        CHECK(PictureNames(book) == "run_1.png run_2.png run_10.PNG run_12.png ");
+    }
+
     TEST_CASE("Changes in the folder are imported at the next start") {
         Project project;
         AssetHandle<Flipbook> walk { "Walk", "walk" };

@@ -15,6 +15,40 @@ namespace Thane{
         return text;
     }
 
+    // Its digits without zeros in front, so the longer one is the bigger number, however long it is
+    static std::string TakeNumber(const std::string& text, size_t& place) {
+        const auto isDigit = [](unsigned char letter) { return std::isdigit(letter) != 0; };
+        const auto end = std::find_if_not(text.begin() + place, text.end(), isDigit);
+        const auto start = std::find_if(text.begin() + place, end, [](char digit) { return digit != '0'; });
+        place = (size_t)(end - text.begin());
+
+        return std::string(start, end);
+    }
+
+    // As a person sorts names: "walk_2" before "walk_10"
+    bool ComesBeforeByNumber(const std::string& first, const std::string& second) {
+        size_t i = 0, j = 0;
+        while (i < first.size() && j < second.size()) {
+            const unsigned char a = (unsigned char)first[i], b = (unsigned char)second[j];
+            if (std::isdigit(a) && std::isdigit(b)) {
+                const std::string number = TakeNumber(first, i), other = TakeNumber(second, j);
+                if (number != other)
+                    return number.size() != other.size() ? number.size() < other.size() : number < other;
+
+                continue;
+            }
+
+            if (a != b)
+                return a < b;
+
+            i++;
+            j++;
+        }
+
+        const bool isFirstOver = i == first.size(), isSecondOver = j == second.size();
+        return isFirstOver != isSecondOver ? isFirstOver : first < second;
+    }
+
     bool EndsWith(std::string str1, std::string str2)
     {
         size_t sizeStr1 = str1.size();
