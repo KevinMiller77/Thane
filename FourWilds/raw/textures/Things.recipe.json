@@ -5522,29 +5522,6 @@
               "words": "sinks to his knees, falls forward and lies still",
               "id": "2ea376a4-8e89-4711-93ec-057cca180ec0",
               "match": "he sinks to his knees, falls forward onto his face the way he looks and lies flat and still under his red cloak, the sword lies on the ground beside his hand. In the last three frames nothing moves."
-            },
-            "DodgeRoll": {
-              "words": "a fast dodge roll toward the viewer: he ducks low, tucks in his head, rolls forward over his shoulder once as a tight round ball wrapped in his faded rust red cloak, comes out in a low crouch and stands up again in the same ready stance as at the start, facing the same way. His sleeves are dark brown, his long trousers are brown down to his boots, the sword stays in his right hand close to his body. He stays in the middle of the picture. Only he and the sword are in the picture",
-              "id": "f3cb3fe3-26f7-48cb-b61b-ee18b8baef68",
-              "match": "a fast dodge roll the way he looks. He ducks low and swings the sword up beside him, then he tips over forward, his faded rust red cloak wraps all around him, and for two frames he is one tight round ball of plain rust red cloak near the ground. Then he comes out in a low crouch, looking the same way as before, and stands in the same ready stance as at the start for the last frames. The sword stays in his right hand. He stays in the middle of the picture. Only he and the sword are in the picture",
-              "own": {
-                "south-west": {
-                  "words": "one quick somersault over the ground, down and to the left. Both his arms and everything he holds disappear under his faded rust red cloak at once. He bends down head first to the lower left, his curved back in the red cloak with its tan patches touches the ground, he is a small low round bundle of red cloak, his two brown boots point up in the air for a moment and go over. Then he is in a low crouch, looking down and to the left, and he stands up as at the start. He stays in the middle of the picture",
-                  "back": true
-                },
-                "west": {
-                  "words": "one quick somersault over the ground, always seen from his left side. He dives head first down to the left. His head tucks under his chest, his curved back in the faded rust red cloak with its tan patches touches the ground, his brown boots go up in the air and over his head. Then his boots come down on the left, he is in a low crouch looking to the left, and he stands up as at the start. The sword arm stays pressed against his body the whole time. He stays in the middle of the picture",
-                  "back": true
-                },
-                "north-west": {
-                  "words": "a forward somersault on the ground away from us, seen from behind: he bends forward until his head is gone behind his back, his two brown boots go up and over, and in the middle frames he is one small round ball of plain rust red cloak lying on the ground, half as tall as he is, without head, hands or feet. Then he crouches low with his back toward us and stands up as at the start. His sleeves are dark brown and his trousers are brown. The sword hangs still and low in his hand and is hidden inside the cloak while he is a ball. He stays in the middle of the picture. Only he and the sword are in the picture",
-                  "back": true
-                },
-                "north": {
-                  "words": "one quick somersault over the ground, away from us. The camera stands right behind his back in every frame and sees only the red cloak and the back of his dark brown hair. He bends down away from us, the hair disappears behind the red cloak, the cloak with its tan patches curls into a low round bundle on the ground, his two brown boots point up in the air for a moment and go over. Then he is in a low crouch, the red cloak and the back of his hair toward us, and he stands up as at the start",
-                  "back": true
-                }
-              }
             }
           },
           "id": "c369a4a4-a112-4020-885b-1ac20a6a8a3d"

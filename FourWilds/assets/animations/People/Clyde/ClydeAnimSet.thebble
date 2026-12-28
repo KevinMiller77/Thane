@@ -19,7 +19,6 @@ Data:
     PatHip: e5b3040b-8366-4da2-869b-32ee2b9c0e3f
     SwordOutAttack: d88b44d1-1890-48d7-a680-89079fa5b47e
     SwordOutDie: 36fce5d8-91f3-4c9d-9c8d-3bddb64735a1
-    SwordOutDodgeRoll: fd869214-b3e9-4f23-809f-eda10c78f70e
     SwordOutHurt: 35e16cec-237a-46db-9d10-99de7d28c0c8
     SwordOutIdle: f0f3c5a6-facb-4ace-825f-25e1a2558e16
     SwordOutWalk: da52167d-1d6c-46e7-a23f-588db11672e7
