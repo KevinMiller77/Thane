@@ -190,6 +190,7 @@ namespace Thane{
 
 		s_2DData.DepthTest = depthTest;
 		s_2DData.viewProj = RendererConfig::ToClipSpace(viewProj);
+		s_2DData.SeenArea = SeenArea2D(viewProj);
 
 		s_2DData.TextureShader->SetUniformBuffer(ShaderUniforms::Camera, s_2DData.viewProj.elements, sizeof(Mat4f));
 
@@ -201,6 +202,11 @@ namespace Thane{
 		FlushQuads();
 		FlushLines();
 		DropOpenClips();
+	}
+
+	const SeenArea2D& Renderer2D::GetSeenArea()
+	{
+		return s_2DData.SeenArea;
 	}
 
 	// What is drawn until PopClip is cut at the area, which is in the units of what is drawn. One inside another cuts at both.

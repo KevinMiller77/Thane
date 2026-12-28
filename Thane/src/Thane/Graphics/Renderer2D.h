@@ -12,6 +12,7 @@
 #include "Material.h"
 #include "Font.h"
 #include "RecordedDrawing.h"
+#include "SeenArea2D.h"
 #include "SpriteParts.h"
 #include "TextLayout.h"
 #include <map>
@@ -63,7 +64,8 @@ namespace Thane{
 		static const uint32_t MaxTextureSlots = 32; 
 
 		Mat4f viewProj;
-		
+		SeenArea2D SeenArea;
+
 		Ref<VertexArray> 	QuadVertexArray;
 		Ref<VertexBuffer> 	QuadVertexBuffer;
 		Ref<IndexBuffer>	QuadIndexBuffer;
@@ -149,6 +151,8 @@ namespace Thane{
 		static Renderer2DStatistics GetStats();
 
 	THANE_INTERNAL:
+		static const SeenArea2D& GetSeenArea();
+
 		static void DrawWaitingLines();
 		static void Record(RecordedDrawing& into, const std::function<void()>& draw);
 		static void DrawRecorded(const RecordedDrawing& drawing, const Vec2f& offset, float opacity);

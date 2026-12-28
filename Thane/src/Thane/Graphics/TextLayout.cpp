@@ -570,6 +570,12 @@ namespace Thane {
             layout.Fonts.push_back(shared);
     }
 
+    // Which corner is the lower one depends on the size of the text, which can be negative
+    static AABB2D GetBoxBetween(const Vec2f& corner, const Vec2f& opposite)
+    {
+        return AABB2D { corner, corner }.GetUnion({ opposite, opposite });
+    }
+
     TextLayout LayoutText(const std::string& text, const Font& font, const TextParams& wanted)
     {
         TextParams params = wanted;
@@ -607,7 +613,7 @@ namespace Thane {
             const Glyph* previous = nullptr;
 
             float top = y + font.GetAscent() * params.Size;
-            AABB2D box = { { x, top - params.Size }, { x + current.Width, top } };
+            AABB2D box = GetBoxBetween({ x, top - params.Size }, { x + current.Width, top });
             layout.Bounds = line == 0 ? box : layout.Bounds.GetUnion(box);
 
             for (size_t i = current.Begin; i < current.End; i++) {
@@ -619,7 +625,7 @@ namespace Thane {
                     Vec2f size = { chars[i].WidthPerHeight * height, height };
                     float middleOfLine = y + (font.GetAscent() - 0.5f) * params.Size;
                     layout.Prompts.push_back({ *chars[i].Prompt, { x + size.X * 0.5f, middleOfLine }, size, chars[i].Color, letter });
-                    layout.Bounds = layout.Bounds.GetUnion({ layout.Prompts.back().Center - size * 0.5f, layout.Prompts.back().Center + size * 0.5f });
+                    layout.Bounds = layout.Bounds.GetUnion(GetBoxBetween(layout.Prompts.back().Center - size * 0.5f, layout.Prompts.back().Center + size * 0.5f));
 
                     x += size.X;
                     previous = nullptr;

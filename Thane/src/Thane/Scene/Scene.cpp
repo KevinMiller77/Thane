@@ -1,8 +1,10 @@
 
 #include "Scene.h"
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <numeric>
+#include <optional>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -41,6 +43,32 @@ namespace Thane {
 
 		return world;
 	}
+
+	enum class QueuedKind { Sprite, TileLayer, Text };
+
+	struct Scene::QueuedDraw
+	{
+		int Layer;
+		float SortY;
+
+		entt::entity Source;
+		TransformComponent World;
+
+		QueuedKind Kind;
+		int TileLayer;
+	};
+
+	struct SpriteBox
+	{
+		Vec3f Center;
+		Vec3f Size;
+	};
+
+	struct CellRange
+	{
+		uint32_t Left, Right;
+		uint32_t Top, Bottom;
+	};
 
     Scene::Scene(RenderPassSpecification spec)
 		: m_Physics(CreateScope<PhysicsWorld2D>(*this)), m_EntityMoves(CreateScope<EntityMoves>())
@@ -642,57 +670,46 @@ namespace Thane {
 		Renderer::EndRenderPass();
 	}
 
+	static bool IsSeen(const Vec3f& center, const Vec2f& size, const Vec3f& rotation)
+	{
+		Quat turn(rotation);
+
+		return Renderer2D::GetSeenArea().CanSee(center, turn.Rotate({ size.X * 0.5f, 0.0f, 0.0f }), turn.Rotate({ 0.0f, size.Y * 0.5f, 0.0f }));
+	}
+
+	static void DrawLineIfSeen(const Vec3f& start, const Vec3f& end, const Vec4f& color)
+	{
+		if (Renderer2D::GetSeenArea().CanSee((start + end) * 0.5f, (end - start) * 0.5f, Vec3f(0.0f)))
+			Renderer2D::DrawLine(start, end, color);
+	}
+
+	// A child can be seen when its parent can't, so each is judged by itself
 	void Scene::SubmitEntity(Entity entity, const Mat4f& modelMat)
 	{
 		THN_PROFILE_FUNCTION();
 		TransformComponent transform = m_Physics->GetDrawnLocal(entity);
 
-		bool hasSRC = entity.HasComponent<SpriteRendererComponent>(); 
-
-		// If there is no src, it can't be hidden. If there is, isHidden - entity.src.hidden 
-		bool isHidden = hasSRC ? entity.GetComponent<SpriteRendererComponent>().Hidden : false;
-		if (hasSRC)
+		const SpriteRendererComponent* sprite = entity.HasComponent<SpriteRendererComponent>() ? &entity.GetComponent<SpriteRendererComponent>() : nullptr;
+		const bool isHidden = sprite && sprite->Hidden;
+		if (sprite && !isHidden)
 		{
-            if (!isHidden)
-            {
-                auto sprite = entity.GetComponent<SpriteRendererComponent>();
-                
-                switch(sprite.Type)
-                {
-                    case(SpriteRendererComponent::RenderType::QUAD):
-                    {
-                        float sortY = sprite.YSort ? SpriteSortY(entity, modelMat) + sprite.SortOffset : std::numeric_limits<float>::max();
-                        m_DrawQueue.push_back({ sprite.SortLayer, sortY, entity, modelMat, QueuedKind::Sprite, -1 });
-                        break;
-                    }
-                    case(SpriteRendererComponent::RenderType::LINE):
-                    {
-                        Renderer2D::DrawLine(transform.LineCoords[0], transform.LineCoords[1], sprite.Color);
-                        break;
-                    }
-                    default:
-                    {
-                        break;
-                    }
-                }
-            }
+			if (sprite->Type == SpriteRendererComponent::RenderType::QUAD)
+				QueueSprite(entity, WorldTransform(entity, modelMat));
+			else if (sprite->Type == SpriteRendererComponent::RenderType::LINE)
+				DrawLineIfSeen(transform.LineCoords[0], transform.LineCoords[1], sprite->Color);
 		}
 
 		if (entity.HasComponent<TileMapComponent>() && entity.GetComponent<TileMapComponent>().Map.Get())
-		{
-			const auto& layers = entity.GetComponent<TileMapComponent>().Map.Get()->GetLayers();
-			for (size_t i = 0; i < layers.size(); i++)
-			{
-				if (layers[i].Visible)
-					m_DrawQueue.push_back({ layers[i].SortLayer, std::numeric_limits<float>::max(), entity, modelMat, QueuedKind::TileLayer, (int)i });
-			}
-		}
+			QueueTileMap(entity, WorldTransform(entity, modelMat));
 
 		if (entity.HasComponent<TextComponent>())
 		{
 			const auto& text = entity.GetComponent<TextComponent>();
 			if (!text.Hidden)
-				m_DrawQueue.push_back({ text.SortLayer, WorldTransform(entity, modelMat).Translation.Y, entity, modelMat, QueuedKind::Text, -1 });
+			{
+				const TransformComponent world = WorldTransform(entity, modelMat);
+				m_DrawQueue.push_back({ text.SortLayer, world.Translation.Y, entity, world, QueuedKind::Text, -1 });
+			}
 		}
 
 		if(entity.HasComponent<MeshComponent>()) {
@@ -713,13 +730,51 @@ namespace Thane {
 		}
 	}
 
-	float Scene::SpriteSortY(Entity entity, const Mat4f& modelMat)
+	static SpriteBox GetSpriteBox(const SpriteRendererComponent& sprite, const TransformComponent& world)
 	{
-		TransformComponent world = WorldTransform(entity, modelMat);
-		if (entity.GetComponent<SpriteRendererComponent>().Sprite.Get())
-			return world.Translation.Y;
+		const Ref<Sprite>& asset = sprite.Sprite.Get();
+		if (!asset)
+			return { world.Translation, world.Scale };
 
-		return world.Translation.Y - world.Scale.Y * 0.5f;
+		const Vec2f size = asset->GetWorldSize();
+		const Vec2f center = asset->GetCenterFromPivot(sprite.FlipX, sprite.FlipY);
+
+		return {
+			world.Translation + Quat(world.Rotation).Rotate({ center.X * world.Scale.X, center.Y * world.Scale.Y, 0.0f }),
+			{ size.X * world.Scale.X, size.Y * world.Scale.Y, world.Scale.Z }
+		};
+	}
+
+	static float GetSortY(const SpriteRendererComponent& sprite, const TransformComponent& world)
+	{
+		if (!sprite.YSort)
+			return std::numeric_limits<float>::max();
+
+		const float foot = sprite.Sprite.Get() ? world.Translation.Y : world.Translation.Y - world.Scale.Y * 0.5f;
+
+		return foot + sprite.SortOffset;
+	}
+
+	// The shapes of a picture can be much larger than itself, so with their outlines on every sprite is drawn
+	void Scene::QueueSprite(Entity entity, const TransformComponent& world)
+	{
+		const auto& sprite = entity.GetComponent<SpriteRendererComponent>();
+		const SpriteBox box = GetSpriteBox(sprite, world);
+		if (ShapeOutlines::IsEnabled() || IsSeen(box.Center, { box.Size.X, box.Size.Y }, world.Rotation))
+			m_DrawQueue.push_back({ sprite.SortLayer, GetSortY(sprite, world), entity, world, QueuedKind::Sprite, -1 });
+	}
+
+	void Scene::QueueTileMap(Entity entity, const TransformComponent& world)
+	{
+		const TileMap& map = *entity.GetComponent<TileMapComponent>().Map.Get();
+		ReportWrongTiles(map);
+
+		const auto& layers = map.GetLayers();
+		for (size_t i = 0; i < layers.size(); i++)
+		{
+			if (layers[i].Visible)
+				m_DrawQueue.push_back({ layers[i].SortLayer, std::numeric_limits<float>::max(), entity, world, QueuedKind::TileLayer, (int)i });
+		}
 	}
 
 	void Scene::FlushDrawQueue()
@@ -737,43 +792,38 @@ namespace Thane {
 			Entity entity { queued.Source, this };
 			switch (queued.Kind)
 			{
-				case QueuedKind::Sprite:    DrawSprite(entity, queued.Model); break;
-				case QueuedKind::TileLayer: DrawTileMapLayer(entity, queued.Model, (size_t)queued.TileLayer); break;
-				case QueuedKind::Text:      DrawText(entity, queued.Model); break;
+				case QueuedKind::Sprite:    DrawSprite(entity, queued.World); break;
+				case QueuedKind::TileLayer: DrawTileMapLayer(entity, queued.World, (size_t)queued.TileLayer); break;
+				case QueuedKind::Text:      DrawText(entity, queued.World); break;
 			}
 		}
 
 		m_DrawQueue.clear();
 	}
 
-	void Scene::DrawSprite(Entity entity, const Mat4f& modelMat)
+	void Scene::DrawSprite(Entity entity, const TransformComponent& world)
 	{
 		auto& sprite = entity.GetComponent<SpriteRendererComponent>();
-		TransformComponent world = WorldTransform(entity, modelMat);
+		const SpriteBox box = GetSpriteBox(sprite, world);
 
 		Renderer2D::SetMaterial(sprite.Material.Get());
 		if (const Ref<Sprite>& asset = sprite.Sprite.Get())
 		{
-			Vec2f size = asset->GetWorldSize();
-			Vec2f center = asset->GetCenterFromPivot(sprite.FlipX, sprite.FlipY);
-
-			Vec3f position = world.Translation + Quat(world.Rotation).Rotate({ center.X * world.Scale.X, center.Y * world.Scale.Y, 0.0f });
-			Vec3f scale = { size.X * world.Scale.X, size.Y * world.Scale.Y, world.Scale.Z };
-			Renderer2D::DrawQuad(position, scale, world.Rotation, asset->GetTexture(), sprite.TilingFactor, sprite.Color, sprite.FlipX, sprite.FlipY, (int)entity.GetID());
+			Renderer2D::DrawQuad(box.Center, box.Size, world.Rotation, asset->GetTexture(), sprite.TilingFactor, sprite.Color, sprite.FlipX, sprite.FlipY, (int)entity.GetID());
 
 			if (ShapeOutlines::IsEnabled())
 				ShapeOutlines::DrawSprite(entity, *asset, world, sprite.FlipX, sprite.FlipY);
 		}
 		else if (sprite.Texture)
-			Renderer2D::DrawQuad(world.Translation, world.Scale, world.Rotation, sprite.Texture, sprite.TilingFactor, sprite.Color, sprite.FlipX, sprite.FlipY, (int)entity.GetID());
+			Renderer2D::DrawQuad(box.Center, box.Size, world.Rotation, sprite.Texture, sprite.TilingFactor, sprite.Color, sprite.FlipX, sprite.FlipY, (int)entity.GetID());
 		else
-			Renderer2D::DrawQuad(world.Translation, world.Scale, world.Rotation, sprite.Color, (int)entity.GetID());
+			Renderer2D::DrawQuad(box.Center, box.Size, world.Rotation, sprite.Color, (int)entity.GetID());
 	}
 
-	void Scene::DrawText(Entity entity, const Mat4f& modelMat)
+	// Its size is only known once its letters are placed, which has to be done anyway
+	void Scene::DrawText(Entity entity, const TransformComponent& world)
 	{
 		const auto& text = entity.GetComponent<TextComponent>();
-		TransformComponent world = WorldTransform(entity, modelMat);
 
 		TextParams params;
 		params.Size = text.Size * world.Scale.Y;
@@ -784,7 +834,13 @@ namespace Thane {
 		params.PromptSize = text.PromptSize;
 
 		Ref<Font> font = text.Font.Get() ? text.Font.Get()->GetFont() : Font::GetDefault();
-		Renderer2D::DrawString(text.GetWords(), font, world.Translation, params, (int)entity.GetID(), world.Rotation);
+		if (!font)
+			return;
+
+		const TextLayout layout = LayoutText(text.GetWords(), *font, params);
+		const Vec2f center = (layout.Bounds.Min + layout.Bounds.Max) * 0.5f;
+		if (IsSeen(world.Translation + Quat(world.Rotation).Rotate({ center.X, center.Y, 0.0f }), layout.Bounds.GetSize(), world.Rotation))
+			Renderer2D::DrawString(layout, world.Translation, (int)entity.GetID(), world.Rotation);
 	}
 
 	void Scene::RenderScreenOverlay()
@@ -796,26 +852,71 @@ namespace Thane {
 		Render(true);
 	}
 
-	// Once for each map, and again if its tile set gets another number of tiles. In every frame it would hide all other messages
-	void Scene::ReportWrongTile(const TileMap& map, size_t layerIndex, uint32_t x, uint32_t y)
+	static std::optional<uint32_t> FindWrongTile(const TileMapLayer& layer, uint32_t tileCount)
 	{
-		const uint32_t count = map.GetTileSet()->GetTileCount();
-		if (!m_ReportedMaps.insert({ map.GetID(), count }).second)
-			return;
+		const int32_t* tiles = layer.Tiles.data();
+		for (size_t i = 0; i < layer.Tiles.size(); i++)
+		{
+			if (tiles[i] >= (int32_t)tileCount)
+				return (uint32_t)i;
+		}
 
-		LOG_ERR("[TileMap] %s has tile %d in column %u and row %u of its layer %s, but its tile set has %u tiles, counted from 0. This cell and all like it stay empty\n",
-			map.GetCodeNameOrID().c_str(), map.GetTile((uint32_t)layerIndex, x, y), x, y, map.GetLayers()[layerIndex].Name.c_str(), count);
+		return std::nullopt;
 	}
 
-	void Scene::DrawTileMapLayer(Entity entity, const Mat4f& modelMat, size_t layerIndex)
+	// The whole map is looked at when it is shown first and after each change, wherever the camera is.
+	// One error for each map, and another if its tile set gets another number of tiles. In every frame it would hide all other messages
+	void Scene::ReportWrongTiles(const TileMap& map)
+	{
+		const uint32_t count = map.GetTileSet() ? map.GetTileSet()->GetTileCount() : 0;
+		CheckedMap& checked = m_CheckedMaps[map.GetID()];
+		if (count == 0 || count == checked.ReportedTileCount || (map.GetVersion() == checked.Version && count == checked.TileCount))
+			return;
+
+		checked.Version = map.GetVersion();
+		checked.TileCount = count;
+
+		for (const TileMapLayer& layer : map.GetLayers())
+		{
+			const std::optional<uint32_t> wrong = layer.Visible ? FindWrongTile(layer, count) : std::nullopt;
+			if (!wrong)
+				continue;
+
+			checked.ReportedTileCount = count;
+			LOG_ERR("[TileMap] %s has tile %d in column %u and row %u of its layer %s, but its tile set has %u tiles, counted from 0. This cell and all like it stay empty\n",
+				map.GetCodeNameOrID().c_str(), layer.Tiles[*wrong], *wrong % map.GetWidth(), *wrong / map.GetWidth(), layer.Name.c_str(), count);
+			return;
+		}
+	}
+
+	// One tile more on each side. All of them if it can't be said which are seen
+	static CellRange GetSeenCells(const TileMap& map, const TransformComponent& world)
+	{
+		Quat rotation(world.Rotation);
+		const Vec3f toNextColumn = rotation.Rotate({ map.GetTileSize() * world.Scale.X, 0.0f, 0.0f });
+		const Vec3f toNextRow = rotation.Rotate({ 0.0f, -map.GetTileSize() * world.Scale.Y, 0.0f });
+
+		const std::optional<AABB2D> seen = Renderer2D::GetSeenArea().CountIn(world.Translation, toNextColumn, toNextRow);
+		if (!seen)
+			return { 0, map.GetWidth(), 0, map.GetHeight() };
+
+		const auto getCell = [](float place, uint32_t count) { return (uint32_t)std::clamp(std::floor(place), 0.0f, (float)count); };
+
+		return {
+			getCell(seen->Min.X - 1.0f, map.GetWidth()), getCell(seen->Max.X + 2.0f, map.GetWidth()),
+			getCell(seen->Min.Y - 1.0f, map.GetHeight()), getCell(seen->Max.Y + 2.0f, map.GetHeight())
+		};
+	}
+
+	void Scene::DrawTileMapLayer(Entity entity, const TransformComponent& world, size_t layerIndex)
 	{
 		THN_PROFILE_FUNCTION();
 		const TileMap& map = *entity.GetComponent<TileMapComponent>().Map.Get();
 		const Ref<TileSet>& tiles = map.GetTileSet();
-		if (!tiles || tiles->GetTileCount() == 0)
+		const uint32_t tileCount = tiles ? tiles->GetTileCount() : 0;
+		if (tileCount == 0)
 			return;
 
-		TransformComponent world = WorldTransform(entity, modelMat);
 		Quat rotation(world.Rotation);
 
 		Renderer2D::SetMaterial(nullptr);
@@ -826,19 +927,14 @@ namespace Thane {
 
 		const TileMapLayer& layer = map.GetLayers()[layerIndex];
 
-		for (uint32_t y = 0; y < map.GetHeight(); y++)
+		const CellRange seen = GetSeenCells(map, world);
+		for (uint32_t y = seen.Top; y < seen.Bottom; y++)
 		{
-			for (uint32_t x = 0; x < map.GetWidth(); x++)
+			for (uint32_t x = seen.Left; x < seen.Right; x++)
 			{
 				int32_t tile = layer.Tiles[y * map.GetWidth() + x];
-				if (tile < 0)
+				if (tile < 0 || (uint32_t)tile >= tileCount)
 					continue;
-
-				if ((uint32_t)tile >= tiles->GetTileCount())
-				{
-					ReportWrongTile(map, layerIndex, x, y);
-					continue;
-				}
 
 				const Ref<Texture2D>& texture = tiles->GetTile((uint32_t)tile);
 				if (!texture)

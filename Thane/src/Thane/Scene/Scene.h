@@ -39,6 +39,7 @@ namespace Thane{
     struct CameraComponent;
     struct SoundPlayerComponent;
     struct TalkOwner;
+    struct TransformComponent;
 
     
     class Scene : public TaskOwner
@@ -123,17 +124,13 @@ namespace Thane{
 
         enum class Stage { Built, Playing, Stopping, Stopped };
 
-        enum class QueuedKind { Sprite, TileLayer, Text };
+        struct QueuedDraw;
 
-        struct QueuedDraw {
-            int Layer;
-            float SortY;
+        struct CheckedMap {
+            uint32_t Version = 0;
+            uint32_t TileCount = 0;
 
-            entt::entity Source;
-            Mat4f Model;
-
-            QueuedKind Kind;
-            int TileLayer;
+            uint32_t ReportedTileCount = 0;
         };
 
         bool IsPlaying() const { return m_Stage == Stage::Playing; }
@@ -184,12 +181,15 @@ namespace Thane{
         void OnCameraAdded(entt::registry& registry, entt::entity entity);
         void OnCameraRemoved(entt::registry& registry, entt::entity entity);
 
-        float SpriteSortY(Entity entity, const Mat4f& modelMat);
+        void QueueSprite(Entity entity, const TransformComponent& world);
+        void QueueTileMap(Entity entity, const TransformComponent& world);
         void FlushDrawQueue();
-        void DrawSprite(Entity entity, const Mat4f& modelMat);
-        void DrawText(Entity entity, const Mat4f& modelMat);
-        void DrawTileMapLayer(Entity entity, const Mat4f& modelMat, size_t layerIndex);
-        void ReportWrongTile(const TileMap& map, size_t layerIndex, uint32_t x, uint32_t y);
+
+        void DrawSprite(Entity entity, const TransformComponent& world);
+        void DrawText(Entity entity, const TransformComponent& world);
+        void DrawTileMapLayer(Entity entity, const TransformComponent& world, size_t layerIndex);
+
+        void ReportWrongTiles(const TileMap& map);
 
         void DrawColliderOutlines();
 
@@ -202,7 +202,7 @@ namespace Thane{
         void ShowAnimatedSprites();
 
         std::vector<QueuedDraw> m_DrawQueue;
-        std::set<std::pair<GUID, uint32_t>> m_ReportedMaps;
+        std::map<GUID, CheckedMap> m_CheckedMaps;
 
         entt::registry m_Registry;
         UsedNames m_RootNames;
