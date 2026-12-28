@@ -1,0 +1,22 @@
+Thebble: 1
+Type: Dialogue
+Id: 6f1c7d0e-3c1f-4a77-8a0e-2f7f1b7c5d21
+CodeName: ShowSmith
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Smith, Say: "Never seen you before.", Once: Playthrough }
+      - JumpTo: Shop
+    Shop:
+      - { By: Smith, Say: "You have {ShowCoins} coins. What will it be?" }
+      - JumpTo: Shop
+        Answers:
+          - Say: A lamp, for 20 coins.
+            If: { ShowCoins: ">= 20" }
+            Reason: "You need 20 coins, and you have {ShowCoins}."
+            Add: { ShowCoins: -20 }
+          - Say: I find 10 coins on the floor.
+            Add: { ShowCoins: 10 }
+          - Say: Nothing, thank you.
+            End: true

@@ -1,0 +1,10 @@
+Thebble: 1
+Type: DataTable
+Id: 0e0e6b0a-6a0b-4b53-9a55-0a4f4b7f7a11
+CodeName: ShowFacts
+TypeVersion: 1
+Data:
+  Row: KnownVariable
+  Rows:
+    ShowCoins: { Default: 10 }
+    ShowRings: { Default: 0 }

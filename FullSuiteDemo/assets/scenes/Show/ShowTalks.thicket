@@ -1,0 +1,65 @@
+Thebble: 1
+Type: Scene
+Id: e3d991a9-b0d1-50cd-88b4-c56f741f9a25
+CodeName: ShowTalks
+TypeVersion: 1
+Data:
+  ClearColor: [0.05, 0.07, 0.11, 1]
+  Entities:
+    - Name: Camera
+      Id: a6040040-1a11-5a71-97f6-7b54453d6705
+      Components:
+        Transform:
+          Translation: [2.8, -1.3, 0]
+        Camera:
+          Main: true
+          Projection: Orthographic
+          OrthographicSize: 11.25
+    - Name: Smith
+      Id: 8729f811-5bec-5c35-8dff-4fb5e4fc9d30
+      Components:
+        Transform:
+          Translation: [-5, -2, 0]
+          Scale: [1.4, 1.4, 1]
+        SpriteRenderer: {}
+        SpriteAnimator:
+          StateMachine: a379f786-34f8-42c0-a351-4c6bb41e5d52
+          Facing: 0
+    - Name: Visitor
+      Id: dc538e8b-a840-5aff-8ac0-c32441cdaead
+      Components:
+        Transform:
+          Translation: [5, -2, 0]
+          Scale: [1.4, 1.4, 1]
+        SpriteRenderer: {}
+        SpriteAnimator:
+          StateMachine: a379f786-34f8-42c0-a351-4c6bb41e5d52
+          Facing: 180
+    - Name: Speech
+      Id: 956f23dc-aa26-5d68-b5e8-921de980dff5
+      Components:
+        Transform:
+          Translation: [0, 3.2, 0]
+        Text:
+          Text: ""
+          Size: 0.5
+          Align: Center
+          Color: [1, 0.85, 0.35, 1]
+    - Name: Answers
+      Id: ffbb8572-0a9a-5c46-acb8-329aca237a26
+      Components:
+        Transform:
+          Translation: [0, 2.2, 0]
+        Text:
+          Text: ""
+          Size: 0.42
+          Align: Center
+          Color: [1, 1, 1, 1]
+    - Name: Lamp
+      Id: c7c2192c-00dd-5fd0-b1d1-2da11ff76e34
+      Components:
+        Transform:
+          Translation: [-4, -3.2, 0]
+          Scale: [0.7, 0.7, 1]
+        SpriteRenderer:
+          Color: [1, 0.85, 0.35, 1]

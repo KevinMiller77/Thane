@@ -166,7 +166,7 @@ namespace Demo {
         const Ref<Played> played = CreateRef<Played>();
         const Words repeat = { Titles::Motion, "Steps one after the other: red, a short wait, green, both back. All of it twice.", "scene.StartSequence().AnimateValue( ... ).Wait( 0.2f ).Together( ... ).Repeat( 2 );" };
         Do(repeat, 0.0f, [played] { Play(played, 2); });
-        WaitFor(repeat, 0.9f, [played] { return played->Running.GetStep() == 3 && GetPart(Str::Gathering) > 0.0f; });
+        WaitFor(repeat, 0.9f, [played] { return played->Running.GetStep() == 4 && GetPart(Str::Gathering) > 0.0f; });
         Check(repeat, 0.0f, "Green waits until red is there", [] { return IsNear(GetPart(Str::Even), 1.0f, 0.001f) && GetPart(Str::Gathering) < 0.9f; });
         WaitFor(repeat, MostSeconds, [played] { return !played->Running.IsRunning(); });
         Check(repeat, ReadSeconds, "It is played twice, then it ends", [played] { return played->Begun == 2 && played->Ended == 2 && !played->Running.IsRunning(); });

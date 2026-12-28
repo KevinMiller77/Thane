@@ -1,0 +1,16 @@
+Thebble: 1
+Type: Dialogue
+Id: a1d0b7c4-52f3-4c0c-9a7b-6d6b5d5f0c32
+CodeName: ShowStory
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Smith, Say: "It was a dark night." }
+      - { By: Visitor, Say: "How dark?" }
+      - { By: Smith, Say: "Darker than this scene.", Add: { ShowRings: 1 } }
+      - { By: Smith, Say: "Then somebody rang the bell.", Send: RingBell }
+      - Answers:
+          - { Say: "Who was it?" }
+          - { Say: "Good night.", End: true }
+      - { By: Smith, Say: "Nobody ever found out." }

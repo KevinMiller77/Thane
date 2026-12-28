@@ -1,0 +1,10 @@
+Thebble: 1
+Type: Dialogue
+Id: d3f7f1c8-9e55-4f0e-8d0c-71f0c6b2a943
+CodeName: ShowGreeting
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - { By: Visitor, Say: "Good evening!" }
+      - { By: Smith, Say: "Go on, the door is open." }

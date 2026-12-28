@@ -40,6 +40,8 @@ namespace Demo {
         bool IsTrue = false;
     };
 
+    struct HeardTalk;
+
     class Director : public Thane::Layer,
                      public Thane::EventListener<Thane::SceneEntered, Thane::SaveFinished, PartChosen>,
                      public Thane::TriggeredListener<Str::StartWalking>,
@@ -104,6 +106,11 @@ namespace Demo {
         void WriteControls();
         void WriteGridAndScroll();
         void WriteLongList();
+
+        void WriteTalks();
+        void WriteQuestions(const Ref<HeardTalk>& talk);
+        void WriteLeaving(const Ref<HeardTalk>& talk);
+        void WriteTalkInSequence(const Ref<HeardTalk>& talk);
 
         void WriteFirstVisit();
         void WriteReturn();
