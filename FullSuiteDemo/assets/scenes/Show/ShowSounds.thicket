@@ -1,0 +1,218 @@
+Thebble: 1
+Type: Scene
+Id: d60979ae-9d87-500d-813f-3e5287471a66
+CodeName: ShowSounds
+TypeVersion: 1
+Data:
+  ClearColor: [0.05, 0.07, 0.11, 1]
+  Entities:
+    - Name: Camera
+      Id: 5f6c5a03-b8cc-5956-9ca9-19988995c6b7
+      Components:
+        Transform:
+          Translation: [2.8, -1.3, 0]
+        Camera:
+          Main: true
+          Projection: Orthographic
+          OrthographicSize: 11.25
+    - Name: Mark0
+      Id: 9b90d347-1a10-594f-a107-739e8118fe67
+      Components:
+        Transform:
+          Translation: [-6, 1.9, 0]
+          Scale: [0.06, 0.5, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark1
+      Id: 29cbb217-2f13-53c7-9b8e-e82cb17006db
+      Components:
+        Transform:
+          Translation: [-5, 1.9, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark2
+      Id: ef0ff8ec-ec22-5539-ae84-6ba7c988f6a3
+      Components:
+        Transform:
+          Translation: [-4, 1.9, 0]
+          Scale: [0.06, 0.5, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark3
+      Id: 178a10da-2aab-5017-ad1e-724c5a7ef8c6
+      Components:
+        Transform:
+          Translation: [-3, 1.9, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark4
+      Id: 1da42413-f65e-5814-a78c-4f1694dbf956
+      Components:
+        Transform:
+          Translation: [-2, 1.9, 0]
+          Scale: [0.06, 0.5, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark5
+      Id: 0d9240e3-4034-5e7d-a2ce-f73232b684f1
+      Components:
+        Transform:
+          Translation: [-1, 1.9, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark6
+      Id: f7cca09c-8282-5971-9597-9340bcb0c8ee
+      Components:
+        Transform:
+          Translation: [0, 1.9, 0]
+          Scale: [0.06, 0.5, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark7
+      Id: f2a267c1-073a-5341-b118-dd7224bd41dd
+      Components:
+        Transform:
+          Translation: [1, 1.9, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark8
+      Id: 5a36c792-bf1d-5ae0-a243-852ebc3f8bb2
+      Components:
+        Transform:
+          Translation: [2, 1.9, 0]
+          Scale: [0.06, 0.5, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark9
+      Id: 873300e3-50f1-5cd5-b258-16dc9f6e8320
+      Components:
+        Transform:
+          Translation: [3, 1.9, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark10
+      Id: 9b862631-65d3-5674-80e0-5563dbe70e49
+      Components:
+        Transform:
+          Translation: [4, 1.9, 0]
+          Scale: [0.06, 0.5, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark11
+      Id: 77bc8adc-f08b-5020-bd0b-aad7af393fc0
+      Components:
+        Transform:
+          Translation: [5, 1.9, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark12
+      Id: b282207f-52fc-59b7-8dbd-d589091f016b
+      Components:
+        Transform:
+          Translation: [6, 1.9, 0]
+          Scale: [0.06, 0.5, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Needle
+      Id: 90ca31a0-abfe-533c-a544-caf76a452e85
+      Components:
+        Transform:
+          Translation: [-6, 2.6, 0]
+          Scale: [0.35, 1, 1]
+        SpriteRenderer:
+          Color: [0.9, 0.3, 0.25, 1]
+    - Name: Loudness
+      Id: f44278aa-0af2-5b53-a834-a863aef6e5ce
+      Components:
+        Transform:
+          Translation: [4.5, 3.2, 0]
+          Scale: [2, 2, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.8, 0.4, 1]
+    - Name: UsualLine
+      Id: ffa4aaf0-57af-57d1-90c8-3c76816d0ab4
+      Components:
+        Transform:
+          Translation: [0, 0.4, 0]
+          Scale: [12, 0.05, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+          SortLayer: -1
+    - Name: Usual
+      Id: 8f6dfa8e-dbdb-5287-8d25-497ea5472ecf
+      Components:
+        Transform:
+          Translation: [-6, 0.4, 0]
+          Scale: [0.6, 0.6, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.55, 0.95, 1]
+    - Name: UsualWords
+      Id: c527d015-3192-58ad-b6a2-7a3338155f78
+      Components:
+        Transform:
+          Translation: [3.5, 0.85, 0]
+        Text:
+          Text: "usual"
+          Size: 0.35
+          Align: Center
+          Color: [1, 1, 1, 1]
+    - Name: WhilePausedLine
+      Id: 7b05762f-f2d5-5196-a433-487d3eb08cea
+      Components:
+        Transform:
+          Translation: [0, -1, 0]
+          Scale: [12, 0.05, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+          SortLayer: -1
+    - Name: WhilePaused
+      Id: 21ba3102-06b9-5ec9-b9e2-adb455268d91
+      Components:
+        Transform:
+          Translation: [-6, -1, 0]
+          Scale: [0.6, 0.6, 1]
+        SpriteRenderer:
+          Color: [1, 0.85, 0.35, 1]
+    - Name: WhilePausedWords
+      Id: 395cf191-891f-5e67-b864-dd0c21e7758b
+      Components:
+        Transform:
+          Translation: [3.5, -0.55, 0]
+        Text:
+          Text: "plays in a pause"
+          Size: 0.35
+          Align: Center
+          Color: [1, 1, 1, 1]
+    - Name: WithSpeedLine
+      Id: 3c9cd774-2c37-5f4f-9e25-c5fbade63757
+      Components:
+        Transform:
+          Translation: [0, -2.4, 0]
+          Scale: [12, 0.05, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+          SortLayer: -1
+    - Name: WithSpeed
+      Id: 807221b7-e142-5e78-8fc5-6052362826a3
+      Components:
+        Transform:
+          Translation: [-6, -2.4, 0]
+          Scale: [0.6, 0.6, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.8, 0.4, 1]
+    - Name: WithSpeedWords
+      Id: cfca1990-7b9d-5d44-a694-6848e92c14d7
+      Components:
+        Transform:
+          Translation: [3.5, -1.95, 0]
+        Text:
+          Text: "follows the speed"
+          Size: 0.35
+          Align: Center
+          Color: [1, 1, 1, 1]

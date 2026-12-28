@@ -42,6 +42,7 @@ namespace Demo {
 
     struct HeardTalk;
     struct HeardInput;
+    struct HeardSounds;
 
     class Director : public Thane::Layer,
                      public Thane::EventListener<Thane::SceneEntered, Thane::SaveFinished, PartChosen>,
@@ -123,6 +124,11 @@ namespace Demo {
         void WriteAxes(const Ref<HeardInput>& heard);
         void WriteSets(const Ref<HeardInput>& heard);
         void WriteWindow(const Ref<HeardInput>& heard);
+
+        void WriteSounds();
+        void WriteOneSound(const Ref<HeardSounds>& sounds);
+        void WriteFading(const Ref<HeardSounds>& sounds);
+        void WriteSoundsOfThings(const Ref<HeardSounds>& sounds);
 
         void WriteFirstVisit();
         void WriteReturn();
