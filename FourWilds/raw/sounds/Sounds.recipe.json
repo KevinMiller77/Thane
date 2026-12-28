@@ -2068,11 +2068,11 @@
     "when": "Clyde rolls out of the way",
     "top": 0.5,
     "tries": 2,
-    "prompt": [
-      "A man in a cloak and leather rolls over his shoulder on grassy ground: one quick, soft, low rustle of heavy cloth with a dull bump of the back in the middle. No voice. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
-      "One fast whoosh of a heavy wool cloak, low and soft, that ends with two boots landing on earth with a dull thump. No voice. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music."
-    ],
-    "made": 2
+    "prompt": "One fast whoosh of a heavy wool cloak, low and soft, that ends with two boots landing on earth with a dull thump. No voice. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 2,
+    "locked": {
+      "DodgeRoll.wav": "4e53d93e-0a4d-4d51-b487-8ef14e594035"
+    }
   },
   "DenFallsIn": {
     "folder": "Fight/Break",
@@ -2082,11 +2082,11 @@
     "when": "The wolf den breaks",
     "top": 0.8,
     "tries": 2,
-    "prompt": [
-      "A den of big boulders falls in: one deep crack, then heavy rocks tumble down on each other with low, dull thuds, and a little earth trickles at the end. Starts at once. Dark and warm, no hiss, close, no echo, no voices, no music.",
-      "The earth roof of an animal's den gives way at one blow: roots snap, then a big, soft, deep thump of soil and stones that settles quickly. Starts at once. Dark and warm, no hiss, close, no echo, no voices, no music."
-    ],
-    "made": 2
+    "prompt": "A den of big boulders falls in: one deep crack, then heavy rocks tumble down on each other with low, dull thuds, and a little earth trickles at the end. Starts at once. Dark and warm, no hiss, close, no echo, no voices, no music.",
+    "made": 2,
+    "locked": {
+      "DenFallsIn.wav": "778fc0e2-3849-4945-b6fe-55ce7d5a8a52"
+    }
   },
   "SkorbTaken": {
     "folder": "PickUp",
@@ -2096,11 +2096,11 @@
     "when": "Clyde gets a Skorb, and when Mort turns it into a heart",
     "top": 0.5,
     "tries": 2,
-    "prompt": [
-      "A small glowing magic orb is taken into the hand in a fantasy game: one soft, round, deep glass chime that hums warmly and fades away. Mellow, not sharp, no high-pitched sound. Starts at once. No voices, no music.",
-      "A little spirit of light sinks into a man's chest in a fantasy game: one soft, breathy, low shimmer that is drawn in and ends in one warm, gentle heartbeat. Mellow, no hiss, no high-pitched sound. Starts at once. No voices, no music."
-    ],
-    "made": 2
+    "prompt": "A small glowing magic orb is taken into the hand in a fantasy game: one soft, round, deep glass chime that hums warmly and fades away. Mellow, not sharp, no high-pitched sound. Starts at once. No voices, no music.",
+    "made": 2,
+    "locked": {
+      "SkorbTaken.wav": "f56e0d13-323f-4417-8538-1d089d788f0d"
+    }
   },
   "PotionDrunk": {
     "folder": "PickUp",
@@ -2110,11 +2110,11 @@
     "when": "Clyde drinks the red potion",
     "top": 0.5,
     "tries": 2,
-    "prompt": [
-      "A small cork pops softly out of a glass bottle, then a man takes two quick, low gulps. No voice, no slurping. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
-      "A man drinks a small bottle in three quick, round, low gulps and sets the empty glass down with a dull clink. No voice, no slurping. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music."
-    ],
-    "made": 2
+    "prompt": "A small cork pops softly out of a glass bottle, then a man takes two quick, low gulps. No voice, no slurping. Starts at once and is over quickly. Dark and warm, dry, close, no echo, no music.",
+    "made": 2,
+    "locked": {
+      "PotionDrunk.wav": "5b61520d-5706-4e10-90c3-fa2bd7349b7f"
+    }
   },
   "LevelUp": {
     "folder": "Tunes",
@@ -2125,7 +2125,10 @@
     "top": 0.6,
     "tries": 2,
     "notes": true,
-    "prompt": "Notes in tunes.py",
-    "made": 2
+    "prompt": "Notes in tunes.py. A quick climb up two octaves, then a big home chord with horns",
+    "made": 2,
+    "locked": {
+      "LevelUp.wav": ""
+    }
   }
 }
