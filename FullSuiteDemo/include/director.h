@@ -85,6 +85,11 @@ namespace Demo {
         void WriteDirections();
         void WriteNotifies();
 
+        void WritePictures();
+        void WriteCamera();
+        void WriteOrder();
+        void WriteShaders();
+
         void WriteFirstVisit();
         void WriteReturn();
         void WriteTwoKeys();

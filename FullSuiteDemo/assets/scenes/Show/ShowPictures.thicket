@@ -1,0 +1,105 @@
+Thebble: 1
+Type: Scene
+Id: 9b33a65d-de9c-5be6-a61e-876b416e1f05
+CodeName: ShowPictures
+TypeVersion: 1
+Data:
+  ClearColor: [0.05, 0.07, 0.11, 1]
+  Entities:
+    - Name: Camera
+      Id: f5c296a2-afbe-5095-9f5d-7b754d760bdd
+      Components:
+        Transform:
+          Translation: [7, 6, 0]
+        Camera:
+          Main: true
+          Projection: Orthographic
+          OrthographicSize: 6
+        CameraFollow2D:
+          Target: 20d58dc7-5c3e-5c3d-9b71-db88d533837f
+          StaysOnMap: true
+    - Name: Planks
+      Id: 3aeb3482-9209-5b67-a7de-39aa56b9b35f
+      Components:
+        Transform:
+          Translation: [0, 12, 0]
+        TileMap:
+          TileMap: 634f391c-df0d-4367-8679-25a97e629451
+    - Name: Oil
+      Id: 7d066b3a-e31f-5970-a65b-95f93c9b031f
+      Components:
+        Transform:
+          Translation: [0, 12, 0]
+        TileMap:
+          TileMap: 6aa4da54-321e-4a0f-8068-3efc6f306cd0
+    - Name: Ledge
+      Id: d6b8c6da-7eec-5607-9707-18765df4c83a
+      Components:
+        Transform:
+          Translation: [0, 12, 0]
+        TileMap:
+          TileMap: 8d85692e-b3e1-4642-8a5f-b27bb7717040
+    - Name: Walls
+      Id: c501db50-ab4f-5fbf-8372-bd0593dcdfe7
+      Components:
+        Transform:
+          Translation: [0, 12, 0]
+        TileMap:
+          TileMap: a35124e8-2c9f-42dc-894a-cbb0bb5c4136
+    - Name: Walker
+      Id: 20d58dc7-5c3e-5c3d-9b71-db88d533837f
+      Components:
+        Transform:
+          Translation: [7, 6, 0]
+        SpriteRenderer:
+          SortLayer: 1
+        SpriteAnimator:
+          StateMachine: a379f786-34f8-42c0-a351-4c6bb41e5d52
+          Facing: 0
+        Collider2D:
+          - Name: Shape
+            Tag: Body
+            Type: Polygon
+            Points: [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]
+        Mover2D: {}
+    - Name: Easel
+      Id: 30f5854c-dc31-5df3-b86d-16d1335254e1
+      Components:
+        Transform:
+          Translation: [42.8, -1.3, 0]
+    - Name: RedBox
+      Id: 312ab869-d1f2-532e-948b-5dc5dca1a2ca
+      Components:
+        Transform:
+          Translation: [35, 1, 0]
+          Scale: [2, 2, 1]
+        SpriteRenderer:
+          Color: [0.9, 0.3, 0.25, 1]
+          YSort: true
+    - Name: BlueBox
+      Id: ba954d64-7723-538b-b293-c862b685e0b9
+      Components:
+        Transform:
+          Translation: [36, 0, 0]
+          Scale: [2, 2, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.55, 0.95, 1]
+          YSort: true
+    - Name: Flag
+      Id: 737bf653-ea4d-5089-b075-f01268d23e8e
+      Components:
+        Transform:
+          Translation: [41.5842, 0.5, 0]
+          Scale: [2, 2, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.8, 0.4, 1]
+    - Name: Words
+      Id: bd475cdb-fa68-5ef5-8fbe-5012e9f31486
+      Components:
+        Transform:
+          Translation: [38, 3, 0]
+        Text:
+          Text: "Words in the world"
+          Size: 0.9
+          Align: Center
+          Color: [1, 1, 1, 1]
