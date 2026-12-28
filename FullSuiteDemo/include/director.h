@@ -112,6 +112,11 @@ namespace Demo {
         void WriteLeaving(const Ref<HeardTalk>& talk);
         void WriteTalkInSequence(const Ref<HeardTalk>& talk);
 
+        void WriteWords();
+        void WriteLanguages();
+        void WriteTables();
+        void WriteFacts();
+
         void WriteFirstVisit();
         void WriteReturn();
         void WriteTwoKeys();

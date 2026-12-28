@@ -1,0 +1,25 @@
+Thebble: 1
+Type: TextTable
+Id: 3c8a4b52-0d0f-4c3b-8a52-1f2a7e9d6b14
+CodeName: ShowTexts
+TypeVersion: 1
+Data:
+  Texts:
+    Show.Hello:
+      en: "Good morning!"
+      de: "Guten Morgen!"
+      pl: "Dzień dobry!"
+      ru: "Доброе утро!"
+    Show.Coins:
+      Count: Coins
+      en: { One: "{Coins} coin", Other: "{Coins} coins" }
+      de: { One: "{Coins} Münze", Other: "{Coins} Münzen" }
+      pl: { One: "{Coins} moneta", Few: "{Coins} monety", Many: "{Coins} monet", Other: "{Coins} monety" }
+      ru: { One: "{Coins} монета", Few: "{Coins} монеты", Many: "{Coins} монет", Other: "{Coins} монеты" }
+    Show.Number:
+      en: "{Number:2}"
+      de: "{Number:2}"
+      pl: "{Number:2}"
+      ru: "{Number:2}"
+    Show.OnlyEnglish:
+      en: "Only in English"

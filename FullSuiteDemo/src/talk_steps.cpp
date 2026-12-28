@@ -29,11 +29,6 @@ namespace Demo {
     static constexpr float HearSeconds = 0.1f;
     static constexpr float MostSeconds = 4.0f;
 
-    static void SetWords(const std::string& name, const Text& words) {
-        if (const Entity entity = FindByName(name))
-            entity.GetComponent<TextComponent>().Text = words;
-    }
-
     // Shows the talk over the two who speak, and keeps what was heard
     struct HeardTalk {
         Talk Running;

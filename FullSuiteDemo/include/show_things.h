@@ -43,6 +43,9 @@ namespace Demo {
 
     Thane::AnimInstance& GetAnimator(const std::string& name);
 
+    void SetWords(const std::string& name, const Thane::Text& words);
+    std::string GetWords(const std::string& name);
+
     void SetVelocity(const std::string& name, const Thane::Vec2f& velocity);
     std::vector<std::string> GetHeard(const std::string& name);
     bool HasHeard(const std::string& name, const std::vector<std::string>& wanted);

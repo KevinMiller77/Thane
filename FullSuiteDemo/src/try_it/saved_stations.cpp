@@ -5,7 +5,6 @@
 #include <filesystem>
 #include <map>
 
-#include <Utils/FileIO.h>
 #include <carrying.h>
 #include <hitting.h>
 #include <opening.h>
@@ -20,6 +19,7 @@
 #include <try_it/try_it.h>
 #include <try_it/try_scenes.h>
 #include <walking.h>
+#include <wares.h>
 
 using namespace Thane;
 
@@ -88,69 +88,13 @@ namespace Demo {
         TalkBox::Add(column);
     }
 
-    struct Ware {
-        Text Name;
-        int Price = 1;
-        RowRef<Ware> ComesWith;
-
-        Fields( Name, Price, ComesWith );
-    };
-
-    // The table is part of the repo, so its text also lies beside the saves until the page has put it back
-    class WaresFile {
-    public:
-        WaresFile() {
-            PutBackAfterCrash();
-
-            std::error_code error;
-            std::filesystem::create_directories(GetKeptFile().parent_path(), error);
-            m_IsKept = LoadFile(GetFile(), m_Original) && !m_Original.empty() && SaveFile(GetKeptFile(), m_Original);
-        }
-
-        ~WaresFile() {
-            if (!m_IsKept || !SaveFile(GetFile(), m_Original))
-                return;
-
-            std::error_code error;
-            std::filesystem::remove(GetKeptFile(), error);
-        }
-
-        const std::string& GetOriginal() const { return m_Original; }
-
-        void Write(const std::string& text) {
-            if (m_IsKept)
-                SaveFile(GetFile(), text);
-        }
-
-    private:
-        static std::filesystem::path GetFile() { return AssetManager::GetAssetFolder() / "tables/TryWares.thebble"; }
-        static std::filesystem::path GetKeptFile() { return GetSaveFile(Str::Demo).parent_path() / "TryWares.original"; }
-
-        static void PutBackAfterCrash() {
-            std::string kept;
-            if (std::filesystem::exists(GetKeptFile()) && LoadFile(GetKeptFile(), kept) && !kept.empty())
-                SaveFile(GetFile(), kept);
-        }
-
-        std::string m_Original;
-        bool m_IsKept = false;
-    };
-
-    static Text DescribeWares() {
-        std::string wares;
-        for (const auto& [id, ware] : Tables::GetAll<Ware>())
-            wares += ware.Name.Get() + ", " + std::to_string(ware.Price) + " coins" + (ware.ComesWith.IsEmpty() ? "" : ", with: " + ware.ComesWith->Name.Get()) + "\n";
-
-        return wares;
-    }
-
     static void BuildShop(StationPage& page, Panel& area) {
         const Ref<WaresFile> file = CreateRef<WaresFile>();
         const Ref<int> changes = CreateRef<int>(0);
         const Ref<std::string> expected = CreateRef<std::string>("The file is as it was");
 
         Column& column = AddMiddleColumn(area);
-        AddWords(column, DescribeWares, 34.0f, WordColor);
+        AddWords(column, [] { return Text(DescribeWares()); }, 34.0f, WordColor);
         AddWords(column, [expected] { return Text(*expected); }, WordSize, WordColor);
 
         Row& row = AddControlRow(column);

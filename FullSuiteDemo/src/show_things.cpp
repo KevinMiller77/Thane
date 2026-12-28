@@ -48,6 +48,15 @@ namespace Demo {
         return *FindByName(name).GetComponent<SpriteAnimatorComponent>().Animator;
     }
 
+    void SetWords(const std::string& name, const Text& words) {
+        if (const Entity entity = FindByName(name))
+            entity.GetComponent<TextComponent>().Text = words;
+    }
+
+    std::string GetWords(const std::string& name) {
+        return FindByName(name).GetComponent<TextComponent>().Text.Get();
+    }
+
     void SetVelocity(const std::string& name, const Vec2f& velocity) {
         if (const Entity mover = FindByName(name))
             mover.GetComponent<MoverComponent2D>().Velocity = velocity;

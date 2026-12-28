@@ -1,0 +1,11 @@
+Thebble: 1
+Type: Dialogue
+Id: 7b2e9d10-6c44-4f3a-b1de-94c5a8e07f55
+CodeName: ShowGate
+TypeVersion: 1
+Data:
+  Parts:
+    Start:
+      - If: { ShowRings: ">= 2" }
+        Then: [{ By: Gate, Say: "The gate is open." }]
+        Else: [{ By: Gate, Say: "Ring twice, please." }]
