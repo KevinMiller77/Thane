@@ -240,12 +240,12 @@ namespace Demo {
         Load({ Titles::Moments, "Load Demo, which is newer.", "Saves::Load( \"Demo\" );" }, Str::Demo);
         Check({ Titles::Moments, "The barrel is where it was last.", "" }, ReadSeconds, "Newer save again", [] { return IsAt(FindPersistent(Str::Barrel), SecondPlace) && GetValues().Get(Str::Points, 0) == 2; });
 
-        m_Steps.push_back({ { Titles::Moments, "Load both in one moment. They count one after the other.", "Saves::Load( \"Demo\" );  Saves::Load( \"Old\" );" }, [this] {
+        m_Steps.push_back({ { Titles::Moments, "Load both in one moment. Only the first one counts.", "Saves::Load( \"Demo\" );  Saves::Load( \"Old\" );" }, [this] {
             AskToLoad(Str::Demo);
             AskToLoad(Str::Old);
         }, [this](float ts) { return HasLoaded(); } });
-        Check({ Titles::Moments, "The last one counts, and nothing is mixed.", "" }, ReadSeconds, "Two loads: the last one counts", [] {
-            return IsAt(FindPersistent(Str::Barrel), FirstPlace) && GetValues().Get(Str::Points, 0) == 1 && CountCalled(Str::Barrel) == 1;
+        Check({ Titles::Moments, "The first one counts, and nothing is mixed.", "" }, ReadSeconds, "Two loads: the first one counts", [] {
+            return IsAt(FindPersistent(Str::Barrel), SecondPlace) && GetValues().Get(Str::Points, 0) == 2 && CountCalled(Str::Barrel) == 1;
         });
 
         m_Steps.push_back({ { Titles::Moments, "Save and load in one moment. Nothing may change.", "Saves::Write( \"Demo\" );  Saves::Load( \"Demo\" );" }, [this] {
