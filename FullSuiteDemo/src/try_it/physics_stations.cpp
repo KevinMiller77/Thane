@@ -383,27 +383,17 @@ namespace Demo {
 
     static void BuildTags(StationPage& page, Panel& area) {
         Scenes::Switch(Str::TagRoom);
-        const CollisionTags before = CollisionTags::GetCurrent();
         const bool wereShown = ShapeOutlines::IsEnabled();
         ShapeOutlines::SetEnabled(true);
-        page.OnLeave = [before, wereShown] {
-            CollisionTags::Use(before);
-            ShapeOutlines::SetEnabled(wereShown);
-        };
+        page.OnLeave = [wereShown] { ShapeOutlines::SetEnabled(wereShown); };
 
         Column& column = AddLowColumn(area);
         AddWords(column, DescribeAnswer, WordSize, WordColor);
         Row& row = AddControlRow(column);
-        AddChoice(row, "Its tag", { Str::Oil, CollisionTags::Solid, CollisionTags::Trigger }).OnChange = [](size_t option) {
-            const std::array<const char*, 3> tags = { Str::Oil, CollisionTags::Solid, CollisionTags::Trigger };
+        AddChoice(row, "Its tag", { Str::Oil, CollisionTags::Solid, CollisionTags::Trigger, Str::Attack }).OnChange = [](size_t option) {
+            const std::array<const char*, 4> tags = { Str::Oil, CollisionTags::Solid, CollisionTags::Trigger, Str::Attack };
             if (const Entity thing = FindIn(Str::TagRoom, Str::Thing))
                 thing.GetComponent<ColliderComponent2D>().SetTag(Str::Shape, tags[option]);
-        };
-        AddChoice(row, "Oil and you", { "Block", "Overlap", "Ignore" }).OnChange = [](size_t option) {
-            static constexpr std::array<CollisionAnswer, 3> Answers = { CollisionAnswer::Block, CollisionAnswer::Overlap, CollisionAnswer::Ignore };
-            CollisionTags tags = CollisionTags::GetCurrent();
-            tags.SetAnswer(Str::Oil, CollisionTags::Body, Answers[option]);
-            CollisionTags::Use(tags);
         };
     }
 
@@ -623,8 +613,8 @@ namespace Demo {
               "Each box is green exactly while it is inside. Nobody comes in twice or forgets to leave, so the numbers fit.",
               KeysAndMouse, BuildAreas, StationBelow::Scene },
             { "Tags", "Who blocks whom, changed while they touch",
-              "Stand against the blue thing and in it, W A S D or the right stick, and change both settings each time.",
-              "The new answer counts at once. If it begins to block while you are inside, it pushes you out the shortest way.",
+              "Stand against the blue thing and in it, W A S D or the right stick, and change its tag each time.",
+              "Oil and Solid block you, Trigger notices you, Attack ignores you. The new tag counts at once. If it begins to block while you are inside, it pushes you out the shortest way.",
               KeysStickMouse, BuildTags, StationBelow::Scene },
             { "Rays", "Rays and questions that follow the mouse",
               "Move the mouse over and behind the shapes, with each question and each filter.",

@@ -19,6 +19,8 @@ namespace Demo {
     Str( FirstPost  );
     Str( LastPost   );
 
+    Str( Shape      );
+
     static constexpr float ReadSeconds = 3.0f;
     static constexpr float MostSeconds = 3.0f;
 
@@ -40,12 +42,6 @@ namespace Demo {
             names.push_back(hit.Owner.GetName());
 
         return names;
-    }
-
-    static void SetOilAnswer(CollisionAnswer answer) {
-        CollisionTags tags = CollisionTags::GetCurrent();
-        tags.SetAnswer(Str::Oil, CollisionTags::Body, answer);
-        CollisionTags::Use(tags);
     }
 
     void Director::WriteMoving() {
@@ -106,13 +102,12 @@ namespace Demo {
         Watch(oil, 1.0f);
         Check(oil, ReadSeconds, "Oil blocks", [] { return IsNear(GetX(Str::Runner), OilLeft - HalfRunner) && HasHeard(Str::Oil, { "blocks Runner" }); });
 
-        const Words notices = { Titles::Moving, "While they touch, the game changes the answer: now oil only notices.", "tags.SetAnswer( \"Oil\", \"Body\", CollisionAnswer::Overlap );" };
-        Do(notices, 0.0f, [] { SetOilAnswer(CollisionAnswer::Overlap); });
+        const Words notices = { Titles::Moving, "While they touch, the field gets another tag. Now it only notices who walks.", "collider.SetTag( \"Shape\", \"Trigger\" );" };
+        Do(notices, 0.0f, [] { FindByName(Str::Oil).GetComponent<ColliderComponent2D>().SetTag(Str::Shape, CollisionTags::Trigger); });
         WaitFor(notices, MostSeconds, [] { return GetX(Str::Runner) > 6.0f; });
         Do(notices, 0.0f, [] { SetVelocity(Str::Runner, {}); });
-        Check(notices, ReadSeconds, "The new answer counts at once", [] { return GetX(Str::Runner) > 6.0f; });
-        Check(notices, ReadSeconds, "Both hear that the answer changed", [] { return HasHeard(Str::Oil, { "blocks Runner", "lets go", "in Runner", "out Runner" }); });
-        Do(notices, 0.0f, [] { SetOilAnswer(CollisionAnswer::Block); });
+        Check(notices, ReadSeconds, "The new tag counts at once", [] { return GetX(Str::Runner) > 6.0f; });
+        Check(notices, ReadSeconds, "Heard: the block ends, then somebody is in", [] { return HasHeard(Str::Oil, { "blocks Runner", "lets go", "in Runner", "out Runner" }); });
     }
 
     void Director::WriteTilesAndFrames() {
