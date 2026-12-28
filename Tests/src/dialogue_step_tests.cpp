@@ -248,6 +248,22 @@ TEST_SUITE("DialogueStep") {
         CHECK(read.WrongNames[1].Line == 8);
     }
 
+    TEST_CASE("Two with the same words and the same Once are asked for a Name") {
+        const ReadList read("- Answers:\n    - { Say: Yes., Once: Run }\n    - Say: Yes.\n      Once: Run\n- { Say: Yes., Name: Yes., Once: Run }\n");
+        CHECK(read.Mistakes.empty());
+        REQUIRE(read.WrongNames.size() == 2);
+        CHECK(read.WrongNames[0].Line == 4);
+        CHECK(read.WrongNames[0].Problem.find("Yes. is in this dialogue twice with the same Once") == 0);
+        CHECK(read.WrongNames[1].Line == 5);
+        CHECK(read.Steps[0].Answers.size() == 2);
+
+        for (const char* right : { "- { Say: Yes., Once: Run }\n- { Say: Yes., Once: Profile }\n", "- { Say: Yes., Once: Run }\n- { Say: Yes. }\n",
+                                   "- { Say: Yes., Once: Run }\n- { Say: Yes., Name: Other, Once: Run }\n", "- { Say: { ID: One }, Once: Run }\n- { Say: { ID: Two }, Once: Run }\n" }) {
+            CAPTURE(right);
+            CHECK(ReadList(right).WrongNames.empty());
+        }
+    }
+
     TEST_CASE("The talk goes to another part, comes back, or ends") {
         const ReadList read("- { Say: Hi, JumpTo: Shop }\n- Visit: { Dialogue: 7d2f9c1e-3b54-4a86-9e0d-5c1b8a7f6e23, Part: Chat }\n- End: true\n");
         CHECK(read.Mistakes.empty());

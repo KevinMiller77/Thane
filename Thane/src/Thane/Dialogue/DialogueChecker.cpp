@@ -16,6 +16,7 @@
 #include <Utils/TextYAML.h>
 
 #include "DialogueWords.h"
+#include "StepMarks.h"
 
 namespace Thane {
     static const std::vector<std::string> s_WordsThatDoSomething = { Str::Say, Str::Answers, Str::Then, Str::Else, Str::OneOf, Str::Set, Str::Add, Str::Send, Str::JumpTo, Str::Visit, Str::End };
@@ -52,6 +53,7 @@ namespace Thane {
     LogStr( CantAdd,          ", and can't be added to with " );
     LogStr( NoSpeaker,        " isn't a row in the table of the speakers" );
     LogStr( SharedName,       " is already the Name of another one that remembers something, and they would share it" );
+    LogStr( SharedWords,      " is in this dialogue twice with the same Once, so both would be used up together. Give each a Name of its own" );
 
     static const UsedWord* FindWord(const StepOrAnswer& checked, const std::string& word) {
         const auto found = std::find_if(checked.UsedWords.begin(), checked.UsedWords.end(), [&](const UsedWord& used) { return used.Word == word; });
@@ -298,9 +300,15 @@ namespace Thane {
         return step.Once || step.Pick != PickOrder::Random;
     }
 
-    void DialogueChecker::CheckNameIsFree(const StepOrAnswer& checked) {
-        if (!checked.Name.empty() && !m_NamesThatRemember.insert(checked.Name).second)
+    // What has no Name is remembered by its words, so two "Yes." with the same Once would be used up together
+    void DialogueChecker::CheckMarkIsFree(const StepOrAnswer& checked, const std::string& mark) {
+        const bool hasFreeName = checked.Name.empty() || m_NamesThatRemember.insert(checked.Name).second;
+        const bool hasFreeMark = !checked.Once || m_UsedUpMarks.insert({ *checked.Once, mark }).second;
+
+        if (!hasFreeName)
             Report(m_WrongNames, { GetLineOfWord(checked, Str::Name), checked.Name + LogStr::SharedName });
+        else if (!hasFreeMark)
+            Report(m_WrongNames, { GetLineOfWord(checked, Str::Once), mark + LogStr::SharedWords });
     }
 
     struct PlaceScope {
@@ -333,7 +341,7 @@ namespace Thane {
             if (m_PartNames)
                 CheckNames(checked);
             if (Remembers(checked))
-                CheckNameIsFree(checked);
+                CheckMarkIsFree(checked, GetMark(checked));
 
             if (CheckInside(checked))
                 kept.push_back(std::move(checked));

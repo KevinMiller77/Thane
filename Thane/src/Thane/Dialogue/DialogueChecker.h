@@ -4,6 +4,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <Asset/FileMistakes.h>
@@ -38,7 +39,7 @@ namespace Thane {
         bool CheckInside(DialogueAnswer& answer);
 
         void CheckNames(const StepOrAnswer& checked);
-        void CheckNameIsFree(const StepOrAnswer& checked);
+        void CheckMarkIsFree(const StepOrAnswer& checked, const std::string& mark);
         void CheckVariables(const StepOrAnswer& checked);
         void CheckEffects(const std::vector<VariableEffect>& effects, const Conditions::KnownNames& known, const char* cant);
         void CheckTarget(const DialogueTarget& target, int line);
@@ -50,6 +51,7 @@ namespace Thane {
         std::optional<std::vector<std::string>> m_Speakers;
         std::map<GUID, OtherDialogue> m_OthersByID;
         std::set<std::string> m_NamesThatRemember;
+        std::set<std::pair<Once, std::string>> m_UsedUpMarks;
 
         std::optional<std::optional<Conditions::KnownNames>> m_KnownVariables;
 
