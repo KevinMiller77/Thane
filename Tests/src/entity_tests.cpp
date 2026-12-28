@@ -152,13 +152,13 @@ TEST_SUITE("Entity") {
     TEST_CASE("A parent that would make a circle, or isn't there, is refused") {
         Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification()), other = CreateRef<Scene>(RenderPassSpecification());
         Entity crate = scene->CreateEntity("Crate"), cart = scene->CreateEntity("Cart"), wheel = scene->CreateEntity("Wheel");
-        Entity gone = scene->CreateEntity("Gone"), far = other->CreateEntity("Far");
+        Entity gone = scene->CreateEntity("Gone"), elsewhere = other->CreateEntity("Elsewhere");
         cart.SetParent(crate);
         wheel.SetParent(cart);
         scene->RemoveEntity(gone);
 
         const ErrorLog errors;
-        for (Entity parent : { crate, cart, wheel, gone, far, Entity() })
+        for (Entity parent : { crate, cart, wheel, gone, elsewhere, Entity() })
             crate.SetParent(parent);
         CHECK(errors.Errors.size() == 6);
         CHECK(wheel.GetRoot() == crate);
