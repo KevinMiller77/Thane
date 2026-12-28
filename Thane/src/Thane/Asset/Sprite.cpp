@@ -1,5 +1,7 @@
 #include "Sprite.h"
 
+#include <cmath>
+
 #include <yaml-cpp/yaml.h>
 
 #include <Asset/AssetRefYAML.h>
@@ -49,6 +51,11 @@ namespace Thane {
     }
 
     void Sprite::SetPixelsPerUnit(float pixels) {
+        if (!std::isfinite(pixels) || pixels <= 0.0f) {
+            LOG_ERR("[Sprite] %s can't have %.3f pixels per unit. It has to be above 0, so it keeps %.3f\n", GetCodeNameOrID().c_str(), pixels, m_PixelsPerUnit);
+            return;
+        }
+
         m_PixelsPerUnit = pixels;
         MarkDirty();
     }

@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
 
+#include <cmath>
+
 #include <yaml-cpp/yaml.h>
 
 #include <Animation/Flipbook.h>
@@ -295,15 +297,30 @@ TEST_SUITE("Flipbook") {
         CHECK(ShapesOn(book, 0) == "Blade 7 ");
     }
 
-    TEST_CASE("A shape for a frame that isn't there is an error with the number of frames") {
+    TEST_CASE("A frame that isn't there is an error with the number of frames") {
         Flipbook book;
         book.AddFrame(CreateRef<Sprite>());
 
         ErrorLog log;
-        book.AddCollider(1, Dot(Str::Blade, 1.0f));
+        SUBCASE("For a shape") { book.AddCollider(1, Dot(Str::Blade, 1.0f)); }
+        SUBCASE("To hold it longer") { book.SetHoldTicks(1, 4); }
         REQUIRE(log.Errors.size() == 1);
         CHECK(log.Errors[0].find("has 1 frames") != std::string::npos);
         CHECK(ShapesOn(book, 0) == "");
+        CHECK(book.GetTickCount() == 1);
+    }
+
+    TEST_CASE("Pictures without a size are refused") {
+        Project project;
+        Flipbook book;
+        REQUIRE(book.Import(project.Raw("walk")));
+        book.SetPixelsPerUnit(16.0f);
+
+        ErrorLog log;
+        for (float pixels : { 0.0f, -16.0f, NAN, INFINITY })
+            book.SetPixelsPerUnit(pixels);
+        CHECK(book.GetSprite(0)->GetPixelsPerUnit() == 16.0f);
+        CHECK(log.Errors.size() == 4);
     }
 
     TEST_CASE("Importing again keeps the shapes, and says which were lost or may not fit") {

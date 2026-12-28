@@ -1,6 +1,7 @@
 #include "Application.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <deque>
 #include <utility>
@@ -53,19 +54,13 @@ namespace Thane {
 
 
     Application::Application(WindowInfo winf, ApplicationSpecification spec)
-        : m_Spec(spec)
+        : m_Spec(ReplaceWrongNumbers(spec))
     {
 		THN_PROFILE_FUNCTION();
 
 #if 0
         freopen("tmpout.txt", "w", stdout);
 #endif
-        if (m_Spec.LongestFrame && !(*m_Spec.LongestFrame > 0.0f))
-        {
-            LOG_ERR("[Application] LongestFrame is %.3f, and no time would ever go by. It has to be above 0, so the usual one is used\n", *m_Spec.LongestFrame);
-            m_Spec.LongestFrame.reset();
-        }
-
         LOG_INF("[Application] Making engine instance\n");
         if (curEngine != nullptr)
         {
@@ -378,6 +373,31 @@ namespace Thane {
         Scenes::ApplySwitch();
         AppStates::ApplyChanges();
         m_RequestSeconds = (float)spent.GetTimePassed();
+    }
+
+    // With these no step would ever run, or no time would go by
+    ApplicationSpecification Application::ReplaceWrongNumbers(ApplicationSpecification spec)
+    {
+        const ApplicationSpecification usual;
+        if (!std::isfinite(spec.FixedStep) || spec.FixedStep <= 0.0f)
+        {
+            LOG_ERR("[Application] FixedStep is %.3f, so physics and OnFixedUpdate would never run. It has to be above 0, so it is %.4f\n", spec.FixedStep, usual.FixedStep);
+            spec.FixedStep = usual.FixedStep;
+        }
+
+        if (spec.MaxFixedSteps == 0)
+        {
+            LOG_ERR("[Application] MaxFixedSteps is 0, so physics and OnFixedUpdate would never run. It has to be above 0, so it is %u\n", usual.MaxFixedSteps);
+            spec.MaxFixedSteps = usual.MaxFixedSteps;
+        }
+
+        if (spec.LongestFrame && !(*spec.LongestFrame > 0.0f))
+        {
+            LOG_ERR("[Application] LongestFrame is %.3f, and no time would ever go by. It has to be above 0, so the usual one is used\n", *spec.LongestFrame);
+            spec.LongestFrame.reset();
+        }
+
+        return spec;
     }
 
     // While somebody holds the window, or the computer sleeps, no frame runs. The rest is dropped for everybody alike, usually what physics would drop anyway

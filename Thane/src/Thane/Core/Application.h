@@ -113,6 +113,7 @@ namespace Thane{
     THANE_INTERNAL:
         static void UpdateScreens(float ts, const Vec2f& windowInRealPixels, float realPixelsPerPoint);
 
+        static ApplicationSpecification ReplaceWrongNumbers(ApplicationSpecification spec);
         static float LimitFrame(float seconds, const ApplicationSpecification& spec);
 
         void CloseBeforeSystemDoes();

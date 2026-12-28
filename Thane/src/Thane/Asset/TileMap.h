@@ -57,6 +57,7 @@ namespace Thane {
         bool Deserialize(const YAML::Node& data, uint32_t version) override;
 
     private:
+        bool HasLayerOrReport(uint32_t layer) const;
         bool Contains(uint32_t layer, uint32_t x, uint32_t y) const;
 
         AssetRef<TileSet> m_TileSet;

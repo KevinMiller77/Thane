@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
 
+#include <cmath>
+
 #include <yaml-cpp/yaml.h>
 
 #include <Asset/AssetFile.h>
@@ -116,6 +118,17 @@ TEST_SUITE("Sprite") {
             sprite->SetBorder(broken);
 
         CHECK(sprite->GetBorder() == SpriteBorder { 1, 2, 3, 4 });
+        CHECK(log.Errors.size() == 4);
+    }
+
+    TEST_CASE("Pixels per unit that would leave no size are refused") {
+        ErrorLog log;
+        Ref<Sprite> sprite = Sprite::Create(nullptr, Recti { 0, 0, 32, 32 });
+        sprite->SetPixelsPerUnit(16.0f);
+        for (float pixels : { 0.0f, -16.0f, NAN, INFINITY })
+            sprite->SetPixelsPerUnit(pixels);
+
+        CHECK(sprite->GetWorldSize() == Vec2f(2.0f, 2.0f));
         CHECK(log.Errors.size() == 4);
     }
 

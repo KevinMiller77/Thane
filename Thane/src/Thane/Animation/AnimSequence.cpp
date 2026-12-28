@@ -7,6 +7,7 @@
 
 #include <Asset/AssetRefYAML.h>
 #include <Core/ThaneCommon.h>
+#include <Utils/Logging.h>
 #include <Utils/TextYAML.h>
 
 namespace Thane {
@@ -48,6 +49,11 @@ namespace Thane {
     }
 
     void AnimSequence::SetFramesPerSecond(float framesPerSecond) {
+        if (!std::isfinite(framesPerSecond) || framesPerSecond <= 0.0f) {
+            LOG_ERR("[Animation] %s can't have %.3f frames per second. It has to be above 0, so it keeps %.3f. To stop a figure, set the PlayRate of its animator to 0\n", GetCodeNameOrID().c_str(), framesPerSecond, m_FramesPerSecond);
+            return;
+        }
+
         m_FramesPerSecond = framesPerSecond;
         MarkDirty();
     }

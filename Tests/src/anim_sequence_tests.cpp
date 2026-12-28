@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
 
+#include <cmath>
+
 #include <yaml-cpp/yaml.h>
 
 #include <Animation/AnimSet.h>
@@ -8,6 +10,7 @@
 #include <Math/Direction.h>
 #include <Utils/FileIO.h>
 
+#include "error_log.h"
 #include "temp_folder.h"
 
 using namespace Thane;
@@ -112,6 +115,13 @@ TEST_SUITE("AnimSequence") {
         CHECK_FALSE(sequence.Deserialize(YAML::Load("{ FramesPerSecond: 0 }"), 1));
         CHECK_FALSE(sequence.Deserialize(YAML::Load("{ FramesPerSecond: 12, DirectionCount: 0 }"), 1));
         CHECK_FALSE(sequence.Deserialize(YAML::Load("{ FramesPerSecond: 12, DirectionCount: 1000000 }"), 1));
+
+        const ErrorLog log;
+        sequence.SetFramesPerSecond(8.0f);
+        for (float speed : { 0.0f, -8.0f, NAN, INFINITY })
+            sequence.SetFramesPerSecond(speed);
+        CHECK(sequence.GetFramesPerSecond() == 8.0f);
+        CHECK(log.Errors.size() == 4);
     }
 }
 

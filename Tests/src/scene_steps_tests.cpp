@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <string>
 #include <utility>
@@ -10,6 +11,7 @@
 #include <Core/AppSteps.h>
 
 #include "app_frame.h"
+#include "error_log.h"
 
 using namespace Thane;
 
@@ -174,6 +176,22 @@ TEST_SUITE("Scene steps") {
         CHECK(Application::LimitFrame(1.0f, { .MaxFixedSteps = 0 }) == doctest::Approx(5.0f / 60.0f));
         CHECK(Application::LimitFrame(1.0f, { .FixedStep = 0.0f }) == doctest::Approx(5.0f / 60.0f));
         CHECK(Application::LimitFrame(1.0f, { .FixedStep = -1.0f }) == doctest::Approx(5.0f / 60.0f));
+    }
+
+    TEST_CASE("Numbers with which nothing would ever move are replaced by the usual ones") {
+        const ApplicationSpecification usual;
+        const ErrorLog errors;
+        for (float wrong : { 0.0f, -1.0f, NAN, INFINITY })
+            CHECK(Application::ReplaceWrongNumbers({ .FixedStep = wrong }).FixedStep == usual.FixedStep);
+        CHECK(Application::ReplaceWrongNumbers({ .MaxFixedSteps = 0 }).MaxFixedSteps == usual.MaxFixedSteps);
+        CHECK_FALSE(Application::ReplaceWrongNumbers({ .LongestFrame = 0.0f }).LongestFrame);
+        CHECK(errors.Errors.size() == 6);
+
+        const ApplicationSpecification own = Application::ReplaceWrongNumbers({ .FixedStep = 0.01f, .MaxFixedSteps = 1, .LongestFrame = INFINITY });
+        CHECK(own.FixedStep == 0.01f);
+        CHECK(own.MaxFixedSteps == 1);
+        CHECK(own.LongestFrame == INFINITY);
+        CHECK(errors.Errors.size() == 6);
     }
 
     TEST_CASE("In a frame with several steps, layers, scene and states take turns, and the first step has the press") {

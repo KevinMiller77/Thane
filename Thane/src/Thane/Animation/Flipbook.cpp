@@ -1,6 +1,7 @@
 #include "Flipbook.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include <yaml-cpp/yaml.h>
 
@@ -148,6 +149,11 @@ namespace Thane {
     }
 
     void Flipbook::SetHoldTicks(uint32_t frame, uint32_t holdTicks) {
+        if (frame >= m_Frames.size()) {
+            LOG_ERR("[Flipbook] %s has %zu frames, counted from 0, so frame %u can't be held for %u ticks\n", GetCodeNameOrID().c_str(), m_Frames.size(), frame, holdTicks);
+            return;
+        }
+
         m_Frames[frame].HoldTicks = std::max(holdTicks, 1u);
         MarkDirty();
     }
@@ -209,6 +215,11 @@ namespace Thane {
 
     // For its pictures. A frame made from a Sprite keeps its own, and a tile is always one unit wide
     void Flipbook::SetPixelsPerUnit(float pixels) {
+        if (!std::isfinite(pixels) || pixels <= 0.0f) {
+            LOG_ERR("[Flipbook] %s can't have %.3f pixels per unit. It has to be above 0, so it keeps %.3f\n", GetCodeNameOrID().c_str(), pixels, m_PixelsPerUnit);
+            return;
+        }
+
         m_PixelsPerUnit = pixels;
         m_ShownFrames.clear();
         MarkDirty();

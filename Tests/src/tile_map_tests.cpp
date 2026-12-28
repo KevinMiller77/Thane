@@ -1,9 +1,13 @@
 #include <doctest/doctest.h>
 
+#include <cmath>
+
 #include <yaml-cpp/yaml.h>
 
 #include <Asset/TileMap.h>
 #include <Core/ThaneCommon.h>
+
+#include "error_log.h"
 
 using namespace Thane;
 
@@ -95,6 +99,27 @@ TEST_SUITE("TileMap") {
         SUBCASE("No size") { data["Size"][0] = 0; }
 
         CHECK_FALSE(TileMap().Deserialize(data, 1));
+    }
+
+    TEST_CASE("A layer that isn't there is an error, and changes nothing") {
+        TileMap map(CreateRef<TileSet>(), 1, 1);
+        map.AddLayer(Str::Ground);
+        const std::string before = YAML::Dump(Saved(map));
+
+        const ErrorLog log;
+        map.SetLayerTint(1, { 1.0f, 0.0f, 0.0f, 1.0f });
+        map.SetLayerVisible(1, false);
+        map.SetLayerSortLayer(4000000000, 2);
+        REQUIRE(log.Errors.size() == 3);
+        CHECK(log.Errors[0].find("has 1 layers") != std::string::npos);
+        CHECK(YAML::Dump(Saved(map)) == before);
+    }
+
+    TEST_CASE("Tiles without a size are refused") {
+        const ErrorLog log;
+        for (float size : { 0.0f, -1.0f, NAN, INFINITY })
+            CHECK(TileMap(CreateRef<TileSet>(), 1, 1, size).GetTileSize() == 1.0f);
+        CHECK(log.Errors.size() == 4);
     }
 
     TEST_CASE("Its bounds go right and down from the top left corner") {

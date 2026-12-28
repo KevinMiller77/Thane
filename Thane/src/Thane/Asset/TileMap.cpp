@@ -1,5 +1,6 @@
 #include "TileMap.h"
 
+#include <cmath>
 #include <sstream>
 
 #include <yaml-cpp/yaml.h>
@@ -7,6 +8,7 @@
 #include <Asset/AssetRefYAML.h>
 #include <Core/ThaneCommon.h>
 #include <Math/MathYAML.h>
+#include <Utils/Logging.h>
 #include <Utils/TextYAML.h>
 #include <Utils/UsedNames.h>
 
@@ -26,7 +28,20 @@ namespace Thane {
     Str( Rows      );
 
     TileMap::TileMap(const Ref<TileSet>& tiles, uint32_t width, uint32_t height, float tileSize)
-        : m_TileSet(tiles), m_Width(width), m_Height(height), m_TileSize(tileSize) {}
+        : m_TileSet(tiles), m_Width(width), m_Height(height) {
+        if (std::isfinite(tileSize) && tileSize > 0.0f)
+            m_TileSize = tileSize;
+        else
+            LOG_ERR("[TileMap] A map can't have tiles of size %.3f. It has to be above 0, so it is %.0f\n", tileSize, m_TileSize);
+    }
+
+    bool TileMap::HasLayerOrReport(uint32_t layer) const {
+        if (layer < m_Layers.size())
+            return true;
+
+        LOG_ERR("[TileMap] %s has %zu layers, counted from 0, so nothing is changed on layer %u\n", GetCodeNameOrID().c_str(), m_Layers.size(), layer);
+        return false;
+    }
 
     void TileMap::AddLayer(const std::string& name, int32_t fill) {
         m_Layers.push_back({ GetUniqueName(name, s_DefaultLayerName, m_Layers), std::vector<int32_t>((size_t)m_Width * m_Height, fill) });
@@ -34,16 +49,25 @@ namespace Thane {
     }
 
     void TileMap::SetLayerTint(uint32_t layer, const Vec4f& tint) {
+        if (!HasLayerOrReport(layer))
+            return;
+
         m_Layers[layer].Tint = tint;
         MarkDirty();
     }
 
     void TileMap::SetLayerVisible(uint32_t layer, bool visible) {
+        if (!HasLayerOrReport(layer))
+            return;
+
         m_Layers[layer].Visible = visible;
         MarkDirty();
     }
 
     void TileMap::SetLayerSortLayer(uint32_t layer, int sortLayer) {
+        if (!HasLayerOrReport(layer))
+            return;
+
         m_Layers[layer].SortLayer = sortLayer;
         MarkDirty();
     }
