@@ -1,0 +1,74 @@
+Thebble: 1
+Type: Scene
+Id: bb31a776-9ed9-52cb-a7eb-41c57a581651
+CodeName: ShowRedRoom
+TypeVersion: 1
+Data:
+  ClearColor: [0.2, 0.07, 0.07, 1]
+  Entities:
+    - Name: Camera
+      Id: f8c77a47-c2fd-5e7b-bbda-d5158f872707
+      Components:
+        Transform:
+          Translation: [2.8, -1.3, 0]
+        Camera:
+          Main: true
+          Projection: Orthographic
+          OrthographicSize: 11.25
+        Scripts:
+          - Demo.PrepareRoom
+    - Name: Title
+      Id: 43fa9464-2333-50fb-99ad-c70d72024a0d
+      Components:
+        Transform:
+          Translation: [0, 3.4, 0]
+        Text:
+          Text: "The red room"
+          Size: 0.8
+          Align: Center
+          Color: [1, 1, 1, 1]
+    - Name: Floor
+      Id: a36e5d5e-b47c-53e0-8d07-467a339f81de
+      Components:
+        Transform:
+          Translation: [0, -3.35, 0]
+          Scale: [14, 0.1, 1]
+        SpriteRenderer:
+          Color: [0.9, 0.3, 0.25, 1]
+    - Name: West
+      Id: 958eabd3-a281-5721-af9a-54b72f71d146
+      Components:
+        Transform:
+          Translation: [-6, -0.2, 0]
+          Scale: [0.5, 1.8, 1]
+        SpriteRenderer:
+          Color: [1, 0.85, 0.35, 1]
+        EntryPoint:
+          IsDefault: false
+    - Name: East
+      Id: 25cf3696-e58b-5c87-b1dc-d61122d14230
+      Components:
+        Transform:
+          Translation: [6, -0.2, 0]
+          Scale: [0.5, 1.8, 1]
+        SpriteRenderer:
+          Color: [1, 0.85, 0.35, 1]
+        EntryPoint:
+          IsDefault: true
+    - Name: Guest
+      Id: 00f75817-0291-566a-aae2-a77e9ed4c4b9
+      Components:
+        Transform:
+          Translation: [0, -0.2, 0]
+          Scale: [0.8, 0.8, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.8, 0.4, 1]
+          SortLayer: 2
+    - Name: Wheel
+      Id: d9e29d97-5c2d-5472-99ab-ccbae747f8fa
+      Components:
+        Transform:
+          Translation: [0, 1.6, 0]
+          Scale: [1.4, 1.4, 1]
+        SpriteRenderer:
+          Color: [0.9, 0.3, 0.25, 1]

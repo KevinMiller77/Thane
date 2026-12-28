@@ -1,5 +1,6 @@
 #pragma once
 
+#include <filesystem>
 #include <map>
 #include <string>
 #include <vector>
@@ -42,6 +43,13 @@ namespace Demo {
         void OnUpdate(float ts) override;
     };
 
+    // Puts the guest beside the door, and as many crates into the room as were asked for
+    class PrepareRoom : public Thane::NativeScript {
+    protected:
+        void OnCreate() override;
+        void OnUpdate(float ts) override;
+    };
+
     void RegisterShowThings();
 
     bool IsNear(float value, float wanted, float by = 0.03f);
@@ -55,4 +63,8 @@ namespace Demo {
     void SetVelocity(const std::string& name, const Thane::Vec2f& velocity);
     std::vector<std::string> GetHeard(const std::string& name);
     bool HasHeard(const std::string& name, const std::vector<std::string>& wanted);
+
+    std::string GetMadePath(const std::string& file);
+    std::filesystem::path GetMadeFile(const std::string& file);
+    void RemoveMadeFiles();
 }

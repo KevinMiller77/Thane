@@ -33,7 +33,7 @@ namespace Demo {
     }
 
     void RegisterShowThings() {
-        RegisterTypes<HearTouches, HearNotifies, WalkByAction>();
+        RegisterTypes<HearTouches, HearNotifies, WalkByAction, PrepareRoom>();
     }
 
     bool IsNear(float value, float wanted, float by) {
@@ -78,5 +78,21 @@ namespace Demo {
         LOG_ERR("[Demo] %s heard: %s\n", name.c_str(), all.c_str());
 
         return false;
+    }
+
+    // Files that the show makes while it runs. They are gone after each part
+    static constexpr char MadeFolder[] = "ShowMade";
+
+    std::string GetMadePath(const std::string& file) {
+        return std::string(MadeFolder) + "/" + file;
+    }
+
+    std::filesystem::path GetMadeFile(const std::string& file) {
+        return AssetManager::GetAssetFolder() / MadeFolder / file;
+    }
+
+    void RemoveMadeFiles() {
+        std::error_code error;
+        std::filesystem::remove_all(AssetManager::GetAssetFolder() / MadeFolder, error);
     }
 }

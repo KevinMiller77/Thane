@@ -17,6 +17,7 @@ namespace Demo {
     Str( Words    );
     Str( Input    );
     Str( Sounds   );
+    Str( Rooms    );
 
     static const Vec4f Yellow = { 1.0f, 0.85f, 0.35f, 1.0f };
     static const Vec4f PanelColor = { 0.03f, 0.04f, 0.07f, 0.97f };
@@ -33,7 +34,8 @@ namespace Demo {
             { Str::Talks, "22. Talks", &Director::WriteTalks },
             { Str::Words, "23. Words and tables", &Director::WriteWords },
             { Str::Input, "24. Input", &Director::WriteInput },
-            { Str::Sounds, "25. Sound", &Director::WriteSounds }
+            { Str::Sounds, "25. Sound", &Director::WriteSounds },
+            { Str::Rooms, "26. Rooms", &Director::WriteRooms }
         };
 
         return s_Parts;
