@@ -36,6 +36,8 @@ namespace Demo {
         PausesBelow = HidesBelow = station.Below != StationBelow::Scene;
         if (station.Below == StationBelow::GameKeys)
             Blocks = ActionBlocks::SameInputs;
+        if (station.MakeActionSets)
+            ActionSets = station.MakeActionSets();
         if (station.Below == StationBelow::Scene)
             ActionSets.push_back(AssetManager::Load<ActionSet>(Str::PlayActionSet));
     }
@@ -72,7 +74,7 @@ namespace Demo {
     }
 
     void StationPage::OnPlatformEvent(Event& event) {
-        if (OnMouseMoved && event.GetEventType() == EventType::MouseMoved)
-            OnMouseMoved(static_cast<const MouseMovedEvent&>(event).getPos());
+        if (OnInput && event.IsInCategory(EventCategoryInput))
+            OnInput(event);
     }
 }

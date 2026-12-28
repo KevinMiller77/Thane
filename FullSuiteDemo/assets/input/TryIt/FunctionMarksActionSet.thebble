@@ -1,0 +1,23 @@
+Thebble: 1
+Type: ActionSet
+Id: 8577d3e0-f5ce-4db5-bc96-a2d6a5b0020d
+CodeName: FunctionMarksActionSet
+TypeVersion: 1
+Data:
+  Blocks: SameInputs
+  Actions:
+    - Name: MarkAllWork
+      Inputs:
+        - Key.F1
+    - Name: MarkWorks
+      Inputs:
+        - Key.F2
+    - Name: MarkBroken
+      Inputs:
+        - Key.F3
+    - Name: MarkSkip
+      Inputs:
+        - Key.F4
+    - Name: MarkBack
+      Inputs:
+        - Key.F5

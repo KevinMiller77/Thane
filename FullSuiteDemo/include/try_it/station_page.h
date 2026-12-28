@@ -17,8 +17,7 @@ namespace Demo {
     class StationPage : public TryState {
     public:
         std::function<void()> OnLeave;
-        // In points from the left upper corner of the window
-        std::function<void(const Thane::Vec2f& place)> OnMouseMoved;
+        std::function<void(const Thane::Event& event)> OnInput;
 
         explicit StationPage(const Station& station);
 

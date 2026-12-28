@@ -21,6 +21,8 @@ namespace Demo {
         std::vector<TryDevice> Devices;
         std::function<void(StationPage&, Thane::Panel&)> Build;
         StationBelow Below = StationBelow::Nothing;
+
+        std::function<std::vector<Ref<Thane::ActionSet>>()> MakeActionSets;
     };
 
     struct StationPart {

@@ -506,9 +506,10 @@ namespace Demo {
     static void BuildRays(StationPage& page, Panel& area) {
         Scenes::Switch(Str::RayRoom);
         ShowOutlines(page);
-        page.OnMouseMoved = [](const Vec2f& mouse) {
-            if (const Entity camera = FindIn(Str::RayRoom, Str::Camera))
-                WithLooker([&](AskWithMouse& looker) { looker.Mouse = FindInWorld(camera, mouse); });
+        page.OnInput = [](const Event& event) {
+            const Entity camera = FindIn(Str::RayRoom, Str::Camera);
+            if (camera && event.GetEventType() == EventType::MouseMoved)
+                WithLooker([&](AskWithMouse& looker) { looker.Mouse = FindInWorld(camera, static_cast<const MouseMovedEvent&>(event).getPos()); });
         };
 
         Column& column = AddLowColumn(area);
