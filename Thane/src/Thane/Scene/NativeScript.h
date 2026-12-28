@@ -19,7 +19,9 @@
 namespace Thane {
 	class Screen;
 
-	class NativeScript : protected TaskOwner
+	enum class ScriptStart { Waiting, Running, Done };
+
+	class NativeScript: protected TaskOwner
 	{
 	public:
 		virtual ~NativeScript();
@@ -130,7 +132,7 @@ namespace Thane {
 		std::vector<Listener> m_Listeners;
 		Ref<ScriptOwner> m_AsOwner;
 		Ref<Screen> m_ScreenNotShown;
-		bool m_IsCreated = false;
+		ScriptStart m_Start = ScriptStart::Waiting;
 		bool m_IsRemoved = false;
 
 		uint64_t m_StartOrder = 0;

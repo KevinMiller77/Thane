@@ -70,6 +70,14 @@ namespace {
         }
     };
 
+    class EndsInOnCreate : public Counter {
+    protected:
+        void OnCreate() override {
+            s_Counts.Created++;
+            GetScene()->RemoveEntity(s_Target);
+        }
+    };
+
     template<typename T>
     Entity AddScripted(const Ref<Scene>& scene, const std::string& name = "Counter") {
         Entity entity = scene->CreateEntity(name);
@@ -185,6 +193,45 @@ TEST_SUITE("Scene scripts") {
         CHECK(s_Counts.Deleted == 1);
         scene->OnFixedUpdateRuntime(0.1f);
         CHECK(s_Counts.Updated <= 1);
+    }
+
+    TEST_CASE("A script hears OnDestroy only if its OnCreate has begun") {
+        Ref<Scene> scene = NewScene();
+        SUBCASE("Another one removes it before") {
+            // Whichever of these is first removes the other
+            Entity one = AddScripted<EndsInOnCreate>(scene), other = AddScripted<EndsInOnCreate>(scene);
+            s_Target = one;
+            scene->OnPlay();
+            CHECK_FALSE(one.IsValid());
+
+            const int createdBefore = s_Counts.Created;
+            CHECK(s_Counts.Destroyed == createdBefore - (other.IsValid() ? 1 : 0));
+            CHECK(s_Counts.Deleted == 1);
+        }
+        SUBCASE("It ends itself") {
+            s_Target = AddScripted<EndsInOnCreate>(scene);
+            scene->OnPlay();
+            CHECK(s_Counts.Created == 1);
+            CHECK(s_Counts.Destroyed == 1);
+            CHECK(s_Counts.Deleted == 1);
+        }
+    }
+
+    TEST_CASE("Scripts go on when others are removed before them") {
+        Ref<Scene> scene = NewScene();
+        std::vector<Entity> all;
+        for (int i = 0; i < 4; i++)
+            all.push_back(AddScripted<Counter>(scene));
+        scene->OnPlay();
+
+        scene->RemoveEntity(all[0]);
+        scene->RemoveEntity(all[1]);
+        CHECK(s_Counts.Destroyed == 2);
+        scene->OnFixedUpdateRuntime(0.1f);
+        CHECK(s_Counts.Updated == 2);
+        CHECK(s_Counts.Created == 4);
+        CHECK(all[2].GetScript<Counter>());
+        CHECK(all[3].GetScript<Counter>());
     }
 
     TEST_CASE("A scene that goes away stops its scripts") {

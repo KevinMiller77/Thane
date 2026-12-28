@@ -320,8 +320,9 @@ namespace Thane {
 		// Every script exists before any OnCreate, so they can find each other there
 		RunScripts(created, [](NativeScript& script)
 		{
+			script.m_Start = ScriptStart::Running;
 			script.OnCreate();
-			script.m_IsCreated = true;
+			script.m_Start = ScriptStart::Done;
 		});
 	}
 
@@ -427,7 +428,7 @@ namespace Thane {
 		for (const NativeScript* script : scripts)
 			m_Screens.CancelPressesOf(*script);
 
-		// The slots stay filled until the end, so scripts can still find each other in OnDestroy
+		// The slots stay filled until the end, so scripts can still find each other in OnDestroy. One that was removed before its OnCreate hears nothing, but one that ends itself in OnCreate does
 		RunScripts(scripts, [this](NativeScript& script)
 		{
 			m_DestroyedScripts.emplace_back(&script);
@@ -438,7 +439,8 @@ namespace Thane {
 
 			ListUpdates(script);
 
-			script.OnDestroy();
+			if (script.m_Start != ScriptStart::Waiting)
+				script.OnDestroy();
 		});
 
 		for (NativeScript* script : scripts)
