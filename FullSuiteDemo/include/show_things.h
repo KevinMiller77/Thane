@@ -36,6 +36,12 @@ namespace Demo {
         std::map<std::string, int> m_Counts;
     };
 
+    // Goes where the action Go points
+    class WalkByAction : public Thane::NativeScript {
+    protected:
+        void OnUpdate(float ts) override;
+    };
+
     void RegisterShowThings();
 
     bool IsNear(float value, float wanted, float by = 0.03f);

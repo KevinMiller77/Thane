@@ -33,7 +33,7 @@ namespace Demo {
     }
 
     void RegisterShowThings() {
-        RegisterTypes<HearTouches, HearNotifies>();
+        RegisterTypes<HearTouches, HearNotifies, WalkByAction>();
     }
 
     bool IsNear(float value, float wanted, float by) {

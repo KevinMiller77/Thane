@@ -1,0 +1,108 @@
+Thebble: 1
+Type: Scene
+Id: 7e201164-66a4-5fba-b883-6c8b7241c1f6
+CodeName: ShowInput
+TypeVersion: 1
+Data:
+  ClearColor: [0.05, 0.07, 0.11, 1]
+  Entities:
+    - Name: Camera
+      Id: ac7eaea1-1cee-57a8-b40e-638062585f77
+      Components:
+        Transform:
+          Translation: [2.8, -1.3, 0]
+        Camera:
+          Main: true
+          Projection: Orthographic
+          OrthographicSize: 11.25
+    - Name: Hit
+      Id: 9006e8eb-4c57-5f4b-8ef6-01c4262c19bc
+      Components:
+        Transform:
+          Translation: [-5, 2.6, 0]
+          Scale: [1.2, 1.2, 1]
+        SpriteRenderer:
+          Color: [0.9, 0.3, 0.25, 1]
+    - Name: HitWords
+      Id: 601e55f6-9020-59db-9247-4fcfc24aa92b
+      Components:
+        Transform:
+          Translation: [-5, 1.3, 0]
+        Text:
+          Text: "Hit {Hit}"
+          Size: 0.5
+          Align: Center
+          RichText: true
+    - Name: Eat
+      Id: 2abcf593-2f07-5888-b805-c6b5739fae51
+      Components:
+        Transform:
+          Translation: [-1.8, 2.6, 0]
+          Scale: [1.2, 1.2, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.8, 0.4, 1]
+    - Name: EatWords
+      Id: 1a50b453-fcb9-5b07-9e58-b66afe72a7a0
+      Components:
+        Transform:
+          Translation: [-1.8, 1.3, 0]
+        Text:
+          Text: "Eat {Eat}"
+          Size: 0.5
+          Align: Center
+          RichText: true
+    - Name: Dash
+      Id: ba75e4c3-ec30-5eed-9f0f-6eba761ad2fd
+      Components:
+        Transform:
+          Translation: [1.4, 2.6, 0]
+          Scale: [1.2, 1.2, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.55, 0.95, 1]
+    - Name: DashWords
+      Id: 8a14d460-567e-54fb-8bca-4ed563b6906c
+      Components:
+        Transform:
+          Translation: [1.4, 1.3, 0]
+        Text:
+          Text: "Dash {Dash}"
+          Size: 0.5
+          Align: Center
+          RichText: true
+    - Name: Fire
+      Id: fa010f2f-34c7-5974-8381-29f22f5bd2a0
+      Components:
+        Transform:
+          Translation: [4.6, 2.6, 0]
+          Scale: [1.2, 1.2, 1]
+        SpriteRenderer:
+          Color: [1, 0.85, 0.35, 1]
+    - Name: FireWords
+      Id: c534515c-659f-51a4-9230-d0ebf57a59b2
+      Components:
+        Transform:
+          Translation: [4.6, 1.3, 0]
+        Text:
+          Text: "Fire {Fire}"
+          Size: 0.5
+          Align: Center
+          RichText: true
+    - Name: Floor
+      Id: 5271b71d-28ae-56c0-b6be-c8bdd5146090
+      Components:
+        Transform:
+          Translation: [0, -2, 0]
+          Scale: [13.5, 3.6, 1]
+        SpriteRenderer:
+          Color: [0.12, 0.18, 0.3, 1]
+          SortLayer: -1
+    - Name: Walker
+      Id: 5ace0631-292d-5316-bb42-ae93bd6601a4
+      Components:
+        Transform:
+          Translation: [-1, -2.6, 0]
+          Scale: [0.7, 0.7, 1]
+        SpriteRenderer:
+          Color: [0.9, 0.3, 0.25, 1]
+        Scripts:
+          - Demo.WalkByAction

@@ -41,6 +41,7 @@ namespace Demo {
     };
 
     struct HeardTalk;
+    struct HeardInput;
 
     class Director : public Thane::Layer,
                      public Thane::EventListener<Thane::SceneEntered, Thane::SaveFinished, PartChosen>,
@@ -117,6 +118,12 @@ namespace Demo {
         void WriteTables();
         void WriteFacts();
 
+        void WriteInput();
+        void WriteRules(const Ref<HeardInput>& heard);
+        void WriteAxes(const Ref<HeardInput>& heard);
+        void WriteSets(const Ref<HeardInput>& heard);
+        void WriteWindow(const Ref<HeardInput>& heard);
+
         void WriteFirstVisit();
         void WriteReturn();
         void WriteTwoKeys();
@@ -145,6 +152,7 @@ namespace Demo {
         void OpenScene(const Words& words, const std::string& scene);
 
         void Tap(const Words& words, Thane::KeyCode key, int times);
+        void HoldKey(const Words& words, Thane::KeyCode key, float seconds);
         void ShowMenu(const Words& words, const std::function<void(Thane::Screen&)>& build);
 
         void Save(const Words& words, const std::string& slot);
