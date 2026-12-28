@@ -1,0 +1,14 @@
+Thebble: 1
+Type: Shader
+Id: 036c4971-5e4a-4c05-836e-72c9281fade3
+CodeName: TryWaveShader
+TypeVersion: 1
+Data:
+  Source: shaders/TryWave
+  .metal:
+    CodeHash: e45aa22c158cd677b40234fa9b24e1d2ac67d6b0432ce0b06b58a57bb1337907
+    Parameters:
+      Speed: Float
+      Strength: Float
+    Textures:
+      - u_Textures

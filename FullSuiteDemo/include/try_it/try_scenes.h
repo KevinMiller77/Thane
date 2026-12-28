@@ -7,4 +7,5 @@
 namespace Demo {
     std::vector<Thane::SceneFunction> ListTryScenes();
     void BuildTalkRoom(Thane::Scene& scene);
+    std::vector<Thane::SceneFunction> ListPictureScenes();
 }

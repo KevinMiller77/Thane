@@ -121,7 +121,8 @@ namespace Demo {
     void TryIt::NoteDevice(Event& event) {
         if (event.GetEventType() == EventType::KeyPressed) {
             const KeyCode key = (KeyCode)static_cast<KeyPressedEvent&>(event).GetKeyCode();
-            if (key == KeyCode::Up || key == KeyCode::Down || key == KeyCode::Left || key == KeyCode::Right)
+            static const std::set<KeyCode> s_Ways = { KeyCode::Up, KeyCode::Down, KeyCode::Left, KeyCode::Right, KeyCode::W, KeyCode::A, KeyCode::S, KeyCode::D };
+            if (s_Ways.contains(key))
                 UseDevice(TryDevice::Keys);
         } else if (event.GetEventType() == EventType::MouseMoved || event.GetEventType() == EventType::MouseButtonPressed || event.GetEventType() == EventType::MouseScrolled) {
             UseDevice(TryDevice::Mouse);
@@ -129,7 +130,8 @@ namespace Demo {
             const auto& input = static_cast<const GamepadInputEvent&>(event);
             if (input.GetInput() == GamepadCode::DPad && input.GetValue() != Vec2f())
                 UseDevice(TryDevice::DPad);
-            if (input.GetInput() == GamepadCode::LeftStick && Vec2f::Magnitude(input.GetValue()) > StickIsPushed)
+            const bool isStick = input.GetInput() == GamepadCode::LeftStick || input.GetInput() == GamepadCode::RightStick;
+            if (isStick && Vec2f::Magnitude(input.GetValue()) > StickIsPushed)
                 UseDevice(TryDevice::Stick);
         }
     }

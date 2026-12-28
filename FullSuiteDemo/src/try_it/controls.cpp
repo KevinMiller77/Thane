@@ -39,6 +39,30 @@ namespace Demo {
         return choice;
     }
 
+    Toggle& AddToggle(Widget& parent, const std::string& name, bool isOn, const std::function<void(bool)>& onChange) {
+        Toggle& toggle = parent.Add<Toggle>(name);
+        toggle.Value = isOn;
+        toggle.OnChange = [name, onChange](bool isNowOn) {
+            TryIt::Saw(name + (isNowOn ? " is on" : " is off"));
+            onChange(isNowOn);
+        };
+
+        return toggle;
+    }
+
+    Slider& AddSliderFor(Widget& parent, const std::string& name, float from, float to, float value, const std::function<void(float)>& onChange) {
+        Slider& slider = AddSlider(parent, name);
+        slider.Min = from;
+        slider.Max = to;
+        slider.Value = value;
+        slider.OnChange = [name, onChange](float now) {
+            TryIt::Saw(name + " is " + DescribeNumber(now));
+            onChange(now);
+        };
+
+        return slider;
+    }
+
     std::string DescribeNumber(float number) {
         char text[16] = {};
         std::snprintf(text, sizeof(text), "%.2f", number);

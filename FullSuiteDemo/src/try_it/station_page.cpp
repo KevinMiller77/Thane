@@ -11,12 +11,14 @@ namespace Demo {
     Str( GameClick          );
     Str( GameOtherClick     );
     Str( GameWheel          );
+    Str( PlayActionSet      );
 
     static constexpr float SideGap = 48.0f;
     static constexpr float StripRoom = 100.0f;
 
     static const Vec4f Yellow = { 1.0f, 0.85f, 0.35f, 1.0f };
     static const Vec4f White = { 1.0f, 1.0f, 1.0f, 1.0f };
+    static const Vec4f BehindWords = { 0.0f, 0.0f, 0.0f, 0.75f };
     static const Vec4f Gray = { 0.75f, 0.75f, 0.75f, 1.0f };
 
     // A state of its own, because the sets of a state itself win over its menus
@@ -34,6 +36,8 @@ namespace Demo {
         PausesBelow = HidesBelow = station.Below != StationBelow::Scene;
         if (station.Below == StationBelow::GameKeys)
             Blocks = ActionBlocks::SameInputs;
+        if (station.Below == StationBelow::Scene)
+            ActionSets.push_back(AssetManager::Load<ActionSet>(Str::PlayActionSet));
     }
 
     void StationPage::BuildScreens() {
@@ -44,10 +48,16 @@ namespace Demo {
         page.Padding = Vec2f(SideGap, 28.0f);
         page.Gap = 6.0f;
 
-        AddWords(page, m_Station.Title, 44.0f, Yellow);
-        AddWords(page, m_Station.Do, 28.0f, White).Width = Size::Fill();
-        AddWords(page, "What should happen: " + m_Station.Expect, 28.0f, Gray).Width = Size::Fill();
-        AddWords(page, [this] { return Text(TryIt::DescribeMarkedDevice(m_Station)); }, 26.0f, White);
+        Column& words = page.Add<Column>();
+        words.Width = Size::Fill();
+        words.Gap = 6.0f;
+        if (m_Station.Below == StationBelow::Scene)
+            words.Back.Color = BehindWords;
+
+        AddWords(words, m_Station.Title, 44.0f, Yellow);
+        AddWords(words, m_Station.Do, 28.0f, White).Width = Size::Fill();
+        AddWords(words, "What should happen: " + m_Station.Expect, 28.0f, Gray).Width = Size::Fill();
+        AddWords(words, [this] { return Text(TryIt::DescribeMarkedDevice(m_Station)); }, 26.0f, White);
 
         Panel& area = page.Add<Panel>();
         area.Width = area.Height = Size::Fill();

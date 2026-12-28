@@ -6,8 +6,12 @@ using namespace Thane;
 
 namespace Demo {
     Str( Camera );
+    Str( Side   );
 
     static constexpr float ViewHeight = 11.25f;
+    static constexpr float WallThickness = 0.3f;
+
+    static const Vec4f WallColor = { 0.45f, 0.45f, 0.5f, 1.0f };
 
     void AddCamera(Scene& scene, const Vec4f& background) {
         SceneCamera& view = scene.CreateEntity(Str::Camera).AddComponent<CameraComponent>().Camera;
@@ -25,8 +29,39 @@ namespace Demo {
         return box;
     }
 
+    Entity AddWall(Scene& scene, const std::string& name, const Vec3f& place, const Vec2f& size, float turned) {
+        Entity wall = AddBox(scene, name, place, WallColor, { size.X, size.Y, 1.0f });
+        wall.GetComponent<TransformComponent>().Rotation.Z = turned;
+        wall.GetComponent<SpriteRendererComponent>().SortLayer = -1;
+        wall.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Box({ -0.5f, -0.5f }, { 1.0f, 1.0f }), CollisionTags::Solid, Str::Side });
+
+        return wall;
+    }
+
+    void AddWallsAround(Scene& scene, const Vec2f& size, const Vec2f& middle) {
+        const Vec2f half = size * 0.5f;
+        AddWall(scene, "Left", { middle.X - half.X, middle.Y, 0.0f }, { WallThickness, size.Y + WallThickness });
+        AddWall(scene, "Right", { middle.X + half.X, middle.Y, 0.0f }, { WallThickness, size.Y + WallThickness });
+        AddWall(scene, "Top", { middle.X, middle.Y + half.Y, 0.0f }, { size.X, WallThickness });
+        AddWall(scene, "Bottom", { middle.X, middle.Y - half.Y, 0.0f }, { size.X, WallThickness });
+    }
+
+    void AddMaps(Scene& scene, const std::string& room, const std::vector<std::string>& sets) {
+        for (const std::string& set : sets) {
+            Entity map = scene.CreateEntity(room + set);
+            map.AddComponent<TileMapComponent>(AssetManager::Load<TileMap>(room + set + "TileMap"));
+            map.AddComponent<TileMapColliderComponent>();
+            map.GetComponent<TransformComponent>().Translation.Y = map.GetComponent<TileMapComponent>().Map.Get()->GetBounds().GetSize().Y;
+        }
+    }
+
     bool IsIn(const std::string& scene) {
         return Scenes::GetCurrent() && Scenes::GetCurrentName() == scene;
+    }
+
+    // Nobody while another scene is still there, because a switch comes with the next frame
+    Entity FindIn(const std::string& scene, const std::string& name) {
+        return IsIn(scene) ? Scenes::GetCurrent()->FindEntity(name) : Entity();
     }
 
     Column& AddLowColumn(Panel& area) {

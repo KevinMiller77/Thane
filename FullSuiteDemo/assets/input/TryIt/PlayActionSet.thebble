@@ -1,0 +1,21 @@
+Thebble: 1
+Type: ActionSet
+Id: 732aacfd-fe85-4c3c-adcf-b3995d6b0f9c
+CodeName: PlayActionSet
+TypeVersion: 1
+Data:
+  Blocks: SameInputs
+  Actions:
+    - Name: TryMove
+      Kind: Axis2D
+      Inputs:
+        - {Up: Key.W, Down: Key.S, Left: Key.A, Right: Key.D}
+        - Pad.RightStick
+    - Name: TryAttack
+      Inputs:
+        - Key.J
+        - Pad.RightShoulder
+    - Name: TryHurt
+      Inputs:
+        - Key.K
+        - Pad.LeftShoulder

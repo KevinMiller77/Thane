@@ -12,8 +12,6 @@
 using namespace Thane;
 
 namespace Demo {
-    Str( Collider     );
-
     Str( SpeedsRoom   );
     Str( SequenceRoom );
     Str( MovingRoom   );
@@ -29,11 +27,11 @@ namespace Demo {
     Str( Follower     );
     Str( Rider        );
     Str( Wall         );
+    Str( Side         );
 
     static const std::vector<TryDevice> KeysAndMouse = { TryDevice::Keys, TryDevice::Mouse };
 
     static const Vec4f OtherRoomColor = { 0.12f, 0.06f, 0.1f, 1.0f };
-    static const Vec4f GrayColor = { 0.5f, 0.5f, 0.55f, 1.0f };
 
     static const Path& GetRound() {
         static const Path s_Round({ { -6.0f, 0.0f, 0.0f }, { 0.0f, 2.5f, 0.0f }, { 6.0f, 0.0f, 0.0f }, { 0.0f, -2.0f, 0.0f } }, { .IsCurved = true, .IsClosed = true });
@@ -155,8 +153,7 @@ namespace Demo {
         AddMover(scene, Str::Walker, { -6.0f, 1.0f, 0.0f }, RedColor);
         AddMover(scene, Str::Follower, { -8.0f, -1.0f, 0.0f }, BlueColor);
 
-        Entity wall = AddBox(scene, Str::Wall, { 0.0f, 1.0f, 0.0f }, GrayColor, { 0.6f, 3.0f, 1.0f });
-        wall.AddComponent<ColliderComponent2D>().Add({ CollisionShape2D::Box({ -0.3f, -1.5f }, { 0.6f, 3.0f }), CollisionTags::Solid, Str::Collider });
+        AddWall(scene, Str::Wall, { 0.0f, 1.0f, 0.0f }, { 0.6f, 3.0f });
     }
 
     struct Moves {
@@ -193,7 +190,7 @@ namespace Demo {
         Entity wall = Scenes::GetCurrent()->FindEntity(Str::Wall);
         bool& isHidden = wall.GetComponent<SpriteRendererComponent>().Hidden;
         isHidden = !isHidden;
-        wall.GetComponent<ColliderComponent2D>().SetEnabled(Str::Collider, !isHidden);
+        wall.GetComponent<ColliderComponent2D>().SetEnabled(Str::Side, !isHidden);
     }
 
     static void BuildMoving(StationPage& page, Panel& area) {
@@ -250,7 +247,7 @@ namespace Demo {
     }
 
     std::vector<SceneFunction> ListTryScenes() {
-        return {
+        std::vector<SceneFunction> all = {
             { Str::SpeedsRoom, BuildSpeedsRoom },
             { Str::SequenceRoom, BuildSequenceRoom },
             { Str::MovingRoom, BuildMovingRoom },
@@ -258,6 +255,12 @@ namespace Demo {
             { Str::SecondRoom, [](Scene& scene) { BuildBusyRoom(scene, OtherRoomColor, BlueColor); } },
             { Str::TalkRoom, BuildTalkRoom }
         };
+        for (const auto list : { ListPictureScenes }) {
+            const std::vector<SceneFunction> more = list();
+            all.insert(all.end(), more.begin(), more.end());
+        }
+
+        return all;
     }
 
     StationPart MakeTimeStations() {

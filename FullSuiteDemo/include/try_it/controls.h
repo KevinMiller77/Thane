@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -17,6 +18,9 @@ namespace Demo {
     Thane::Row& AddControlRow(Thane::Widget& parent);
     Thane::Slider& AddSlider(Thane::Widget& parent, const std::string& name);
     Thane::Choice& AddChoice(Thane::Widget& parent, const std::string& name, const std::vector<Thane::Text>& options);
+
+    Thane::Toggle& AddToggle(Thane::Widget& parent, const std::string& name, bool isOn, const std::function<void(bool)>& onChange);
+    Thane::Slider& AddSliderFor(Thane::Widget& parent, const std::string& name, float from, float to, float value, const std::function<void(float)>& onChange);
 
     std::string DescribeNumber(float number);
 }
