@@ -99,7 +99,7 @@ namespace Thane {
         return wanted != all.end() ? *wanted : all.front();
     }
 
-    Widget* ScreenFocus::FindNearest(const std::vector<Widget*>& all) const { return GetOne(all, FocusWay::FindNearest(m_LastBox.value_or(AABB2D()), GetBoxes(all))); }
+    Widget* ScreenFocus::FindNearest(const std::vector<Widget*>& all) const { return GetOne(all, FocusWay::FindNearest(m_LastBox, GetBoxes(all))); }
 
     // The one from SetNext, if it can have the focus right now
     Widget* ScreenFocus::FindNamed(Side side, const std::vector<Widget*>& all) const {
@@ -365,14 +365,85 @@ namespace Thane {
         return area && (area != around || isAtEnd) ? FindEndIn(*area, isForward, next) : next;
     }
 
+    // Also one that is off, but not one that is hidden, because a game shows those again with other words. A list is as long as it has items. A screen that is hidden as a whole changes nothing
+    bool ScreenFocus::IsStillThere(const Widget& widget) {
+        const ScrollArea* area = dynamic_cast<const ScrollArea*>(&widget);
+        if (area && !area->StandsForItems())
+            return false;
+
+        for (const Widget* around = &widget; around && around->m_Parent; around = around->m_Parent) {
+            if (!around->IsSeen())
+                return false;
+        }
+
+        return true;
+    }
+
+    std::vector<WidgetLink> ScreenFocus::ListParents(const Widget& widget) {
+        std::vector<WidgetLink> parents;
+        for (Widget* parent = widget.m_Parent; parent; parent = parent->m_Parent)
+            parents.push_back(parent);
+
+        return parents;
+    }
+
+    // The closest parent of the focus that wasn't removed. Nothing if none ever had the focus
+    Widget* ScreenFocus::FindGroup() const {
+        const auto group = std::find_if(m_Parents.begin(), m_Parents.end(), [](const WidgetLink& parent) { return parent.Get(); });
+        return group != m_Parents.end() ? group->Get() : nullptr;
+    }
+
+    bool ScreenFocus::HasKnownInside(const Widget& group) const {
+        return std::any_of(m_Known.begin(), m_Known.end(), [&](const WidgetLink& known) { return known && (known == &group || IsInside(*known, group)); });
+    }
+
+    // Those that came for all that were there, from the inside out. The focus starts in them as in a menu that opens. None if one of the old ones is still there
+    std::vector<Widget*> ScreenFocus::FindReplacements(const std::vector<Widget*>& all) const {
+        for (const WidgetLink& group : m_Parents) {
+            if (!group)
+                continue;
+            if (HasKnownInside(*group))
+                return {};
+            if (const std::vector<Widget*> inside = FindInside(*group, all); !inside.empty())
+                return inside;
+        }
+
+        return m_Parents.empty() ? all : std::vector<Widget*>();
+    }
+
+    // Not if it only stands in while the group is empty, such as a button beside the answers. Once the player chooses that one, its own group counts
+    bool ScreenFocus::IsInGroup(const Widget& widget) const {
+        const Widget* group = FindGroup();
+        return !group || IsInside(widget, *group);
+    }
+
+    bool ScreenFocus::IsGroupFilledAgain() const {
+        const Widget* group = FindGroup();
+        return group && !HasKnownInside(*group) && !FindInside(*group, ListAll()).empty();
+    }
+
+    // Who could have the focus together with this one. The list around it too, because it hasn't made all its items. Only when the focus has moved, so a frame in which nothing changes looks for nobody
+    void ScreenFocus::NoteGroup() {
+        m_LastBox = m_Focused->m_Box;
+        if (!m_Known.empty() && m_Known.front() == m_Focused)
+            return;
+
+        m_Parents = ListParents(*m_Focused);
+        m_Known = { m_Focused, FindAreaAround(*m_Focused) };
+        for (Widget* widget : ListAll())
+            m_Known.push_back(widget);
+    }
+
     // A list that has none stands for nothing any more, so the next round goes on without it. What the game is asked for may close the screen
     Widget* ScreenFocus::FindNew() {
         for (std::vector<Widget*> all = ListAll(); m_Screen.IsOpen() && !all.empty(); all = ListAll()) {
-            Widget* found = m_LastBox ? FindNearest(all) : FindFirst(all);
+            const std::vector<Widget*> replacements = FindReplacements(all);
+            const bool startsAnew = !replacements.empty();
+            Widget* found = startsAnew ? FindFirst(replacements) : FindNearest(all);
             ScrollArea* list = dynamic_cast<ScrollArea*>(found);
             if (!list)
                 return found;
-            if (Widget* item = m_LastBox ? list->FindNearestItem(*m_LastBox) : list->FindInOrder(nullptr, true))
+            if (Widget* item = startsAnew ? list->FindInOrder(nullptr, true) : list->FindNearestItem(m_LastBox))
                 return item;
         }
 
@@ -381,13 +452,17 @@ namespace Thane {
 
     // After each layout and before each key, because the one that had the focus can be gone, hidden or off by then
     void ScreenFocus::Refresh() {
-        if (!m_Focused || !IsListed(*m_Focused)) {
-            m_Focused = nullptr;
-            m_Focused = FindNew();
+        const bool isGone = !m_Focused || !IsListed(*m_Focused);
+        if (isGone || !IsInGroup(*m_Focused)) {
+            std::erase_if(m_Known, [](const WidgetLink& known) { return !known || !IsStillThere(*known); });
+            if (isGone || IsGroupFilledAgain()) {
+                m_Focused = nullptr;
+                m_Focused = FindNew();
+            }
         }
 
-        if (m_Focused)
-            m_LastBox = m_Focused->m_Box;
+        if (m_Focused && IsInGroup(*m_Focused))
+            NoteGroup();
         if (HasKeys())
             HeldKey::EndUnlessFor(m_Focused);
     }
@@ -407,6 +482,7 @@ namespace Thane {
     void ScreenFocus::Remember(Widget& widget) {
         m_Focused = &widget;
         m_LastBox = widget.m_Box;
+        m_Parents = ListParents(widget);
         Highlight::MoveTo(&widget);
     }
 

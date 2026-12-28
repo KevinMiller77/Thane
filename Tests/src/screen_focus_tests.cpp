@@ -75,7 +75,7 @@ TEST_SUITE("Focus on a screen") {
         CHECK(page.GetFocused() == "Low");
     }
 
-    TEST_CASE("When the whole part around it goes, the nearest outside gets it, and its place is kept while there is none") {
+    TEST_CASE("When the whole part around it goes, the nearest outside gets it, and when all have gone it starts anew") {
         PlayedPage page;
         Panel& part = page.Window.Add<Panel>();
         part.Width = part.Height = Size::Fill();
@@ -94,10 +94,10 @@ TEST_SUITE("Focus on a screen") {
         page.Window.Clear();
         page.RunFrame(2);
         CHECK(page.GetFocused() == "");
-        page.AddButton("New far", 800.0f, 0.0f).StartsFocused = true;
         page.AddButton("New near", 250.0f, 0.0f);
+        page.AddButton("New far", 800.0f, 0.0f).StartsFocused = true;
         page.RunFrame(2);
-        CHECK(page.GetFocused() == "New near");
+        CHECK(page.GetFocused() == "New far");
     }
 
     TEST_CASE("What is off is reached if it says so") {

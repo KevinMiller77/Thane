@@ -1,6 +1,5 @@
 #pragma once
 
-#include <optional>
 #include <vector>
 
 #include <Math/AABB2D.h>
@@ -44,6 +43,16 @@ namespace Thane {
         std::vector<Widget*> ListAll() const;
         static void AskAgain(Widget& widget);
         Widget* FindNew();
+
+        static bool IsStillThere(const Widget& widget);
+        static std::vector<WidgetLink> ListParents(const Widget& widget);
+        Widget* FindGroup() const;
+        bool HasKnownInside(const Widget& group) const;
+        std::vector<Widget*> FindReplacements(const std::vector<Widget*>& all) const;
+        bool IsInGroup(const Widget& widget) const;
+        bool IsGroupFilledAgain() const;
+        void NoteGroup();
+
         Widget* FindFirst(const std::vector<Widget*>& all) const;
         Widget* FindNearest(const std::vector<Widget*>& all) const;
 
@@ -71,6 +80,8 @@ namespace Thane {
         Screen& m_Screen;
 
         WidgetLink m_Focused;
-        std::optional<AABB2D> m_LastBox;
+        AABB2D m_LastBox;
+        std::vector<WidgetLink> m_Parents;
+        std::vector<WidgetLink> m_Known;
     };
 }
