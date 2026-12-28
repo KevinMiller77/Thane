@@ -95,6 +95,11 @@ namespace Demo {
         void WriteTimers();
         void WritePause();
 
+        void WriteMotion();
+        void WriteEases();
+        void WriteWays();
+        void WriteSequences();
+
         void WriteFirstVisit();
         void WriteReturn();
         void WriteTwoKeys();

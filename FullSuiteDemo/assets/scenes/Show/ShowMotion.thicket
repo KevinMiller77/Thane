@@ -1,0 +1,166 @@
+Thebble: 1
+Type: Scene
+Id: 9cec46ef-bdb4-5df3-9cb3-ff2e34acf85a
+CodeName: ShowMotion
+TypeVersion: 1
+Data:
+  ClearColor: [0.05, 0.07, 0.11, 1]
+  Entities:
+    - Name: Camera
+      Id: 0960cb71-c6d9-5945-bde5-3a069ff368ee
+      Components:
+        Transform:
+          Translation: [2.8, -1.3, 0]
+        Camera:
+          Main: true
+          Projection: Orthographic
+          OrthographicSize: 11.25
+    - Name: Even
+      Id: 896b5bb6-7f45-5246-8faa-ed0ebdfe6e17
+      Components:
+        Transform:
+          Translation: [-6, 3.6, 0]
+          Scale: [0.7, 0.7, 1]
+        SpriteRenderer:
+          Color: [0.9, 0.3, 0.25, 1]
+    - Name: Gathering
+      Id: b45d5465-aeb1-584c-af72-f5e8e2636d72
+      Components:
+        Transform:
+          Translation: [-6, 2.7, 0]
+          Scale: [0.7, 0.7, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.8, 0.4, 1]
+    - Name: Bouncing
+      Id: d4cf5148-a82e-57ac-99b0-42143927e040
+      Components:
+        Transform:
+          Translation: [-6, 1.8, 0]
+          Scale: [0.7, 0.7, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.55, 0.95, 1]
+    - Name: Jumping
+      Id: 9a0be936-e79b-5914-a013-a9abde42fbd1
+      Components:
+        Transform:
+          Translation: [-6, 0.9, 0]
+          Scale: [0.7, 0.7, 1]
+        SpriteRenderer:
+          Color: [1, 0.85, 0.35, 1]
+    - Name: Mark0
+      Id: cfe67167-077a-5ab8-875e-16c6e3fe7c19
+      Components:
+        Transform:
+          Translation: [-6, 0.3, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark1
+      Id: f7480933-4f4a-5a51-b8a3-9c490f6d8669
+      Components:
+        Transform:
+          Translation: [-4, 0.3, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark2
+      Id: 1d2c1a81-9f8c-524a-9f61-36473e14c34c
+      Components:
+        Transform:
+          Translation: [-2, 0.3, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark3
+      Id: 306e1405-8a66-560a-97d7-91b440256e49
+      Components:
+        Transform:
+          Translation: [0, 0.3, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark4
+      Id: c820afe9-8d03-554b-936c-c135a2f5df73
+      Components:
+        Transform:
+          Translation: [2, 0.3, 0]
+          Scale: [0.06, 0.3, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Track
+      Id: ddd21941-0f70-5604-8631-2b90f9e8e6e6
+      Components:
+        Transform:
+          Translation: [0, 0, 0]
+        Path:
+          Points: [[-6, -1, 0], [-3, -1, 0], [-3, -3.4, 0], [1, -3.4, 0]]
+    - Name: Line0
+      Id: bbd1b9b5-2923-54d4-bdd0-188e03b05fdb
+      Components:
+        Transform:
+          Translation: [-4.5, -1, 0]
+          Scale: [3, 0.06, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+          SortLayer: -1
+    - Name: Line1
+      Id: 27c54341-c63a-55a1-bfa2-636f08141aac
+      Components:
+        Transform:
+          Translation: [-3, -2.2, 0]
+          Scale: [0.06, 2.4, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+          SortLayer: -1
+    - Name: Line2
+      Id: 35c8a5b9-9c18-5034-9407-24189d1b753c
+      Components:
+        Transform:
+          Translation: [-1, -3.4, 0]
+          Scale: [4, 0.06, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+          SortLayer: -1
+    - Name: Rider
+      Id: 524a4ad1-d12f-5e4f-8644-bfeb463ce814
+      Components:
+        Transform:
+          Translation: [-6, -1, 0]
+          Scale: [0.6, 0.6, 1]
+        SpriteRenderer:
+          Color: [0.9, 0.3, 0.25, 1]
+    - Name: Follower
+      Id: f12d7b04-e273-568a-bcc2-49a66d5e2cce
+      Components:
+        Transform:
+          Translation: [-6, -2.5, 0]
+          Scale: [0.6, 0.6, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.8, 0.4, 1]
+    - Name: Wall
+      Id: 7d9ea8d5-ca55-5504-8abb-6ec93531a04a
+      Components:
+        Transform:
+          Translation: [4.5, -2, 0]
+          Scale: [0.3, 2.5, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+        Collider2D:
+          - Name: Shape
+            Tag: Solid
+            Type: Polygon
+            Points: [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]
+    - Name: Walker
+      Id: 4f8a0582-2d8f-5838-84a4-6647ebe7a53d
+      Components:
+        Transform:
+          Translation: [2.5, -2, 0]
+          Scale: [0.8, 0.8, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.55, 0.95, 1]
+        Collider2D:
+          - Name: Shape
+            Tag: Body
+            Type: Polygon
+            Points: [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]
+        Mover2D: {}

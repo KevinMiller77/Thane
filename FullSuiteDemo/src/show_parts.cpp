@@ -11,6 +11,7 @@ namespace Demo {
     Str( Figures );
     Str( Pictures );
     Str( Time );
+    Str( Motion );
 
     static const Vec4f Yellow = { 1.0f, 0.85f, 0.35f, 1.0f };
     static const Vec4f PanelColor = { 0.03f, 0.04f, 0.07f, 0.97f };
@@ -21,7 +22,8 @@ namespace Demo {
             { Str::Moving, "16. Moving things", &Director::WriteMoving },
             { Str::Figures, "17. Figures", &Director::WriteFigures },
             { Str::Pictures, "18. The camera and pictures", &Director::WritePictures },
-            { Str::Time, "19. Time", &Director::WriteTime }
+            { Str::Time, "19. Time", &Director::WriteTime },
+            { Str::Motion, "20. Motion", &Director::WriteMotion }
         };
 
         return s_Parts;
