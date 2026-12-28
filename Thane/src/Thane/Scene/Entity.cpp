@@ -3,6 +3,7 @@
 #include "Components.h"
 
 #include <Physics/PhysicsWorld2D.h>
+#include <Utils/Logging.h>
 #include <Utils/UsedNames.h>
 
 #include <algorithm>
@@ -138,8 +139,21 @@ namespace Thane{
 		return name.substr(0, name.find_last_not_of(s_Digits) + 1) == s_DefaultName;
 	}
 
+	// In a circle none would be the root, and looking for it would never end
 	void Entity::SetParent(Entity parent)
 	{
+		if (!parent.IsValid() || parent.ParentScene != ParentScene)
+		{
+			LOG_ERR("[Scene] %s stays where it is, because its new parent is empty, was removed or is in another scene\n", GetName().c_str());
+			return;
+		}
+
+		if (parent.IsPartOf(*this))
+		{
+			LOG_ERR("[Scene] %s can't be the parent of %s, because it is a part of it\n", parent.GetName().c_str(), GetName().c_str());
+			return;
+		}
+
 		LeaveSiblings();
 
 		if (HasComponent<RootEntityComponent>())

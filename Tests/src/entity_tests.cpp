@@ -149,6 +149,26 @@ TEST_SUITE("Entity") {
         CHECK_FALSE(sword.GetParent());
     }
 
+    TEST_CASE("A parent that would make a circle, or isn't there, is refused") {
+        Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification()), other = CreateRef<Scene>(RenderPassSpecification());
+        Entity crate = scene->CreateEntity("Crate"), cart = scene->CreateEntity("Cart"), wheel = scene->CreateEntity("Wheel");
+        Entity gone = scene->CreateEntity("Gone"), far = other->CreateEntity("Far");
+        cart.SetParent(crate);
+        wheel.SetParent(cart);
+        scene->RemoveEntity(gone);
+
+        const ErrorLog errors;
+        for (Entity parent : { crate, cart, wheel, gone, far, Entity() })
+            crate.SetParent(parent);
+        CHECK(errors.Errors.size() == 6);
+        CHECK(wheel.GetRoot() == crate);
+        CHECK(crate.HasComponent<RootEntityComponent>());
+
+        wheel.SetParent(gone);
+        CHECK(wheel.GetParent() == cart);
+        CHECK(cart.GetComponent<ChildrenComponent>().Children == std::vector<Entity> { wheel });
+    }
+
     TEST_CASE("A script can still find its parent while it is removed") {
         Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
         Entity knight = scene->CreateEntity();
