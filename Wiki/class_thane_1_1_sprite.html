@@ -313,6 +313,51 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 </div>
 </div>
+<a id="a2434f1464076c725a639c9a361e100db" name="a2434f1464076c725a639c9a361e100db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2434f1464076c725a639c9a361e100db">&#9670;&#160;</a></span>SetBorder()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::Sprite::SetBorder </td>
+          <td>(</td>
+          <td class="paramtype">const SpriteBorder &amp;</td>          <td class="paramname"><span class="paramname"><em>border</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets a border that keeps its size when the sprite is drawn as a panel or button of any size. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">border</td><td><span class="tt">Left</span>, <span class="tt">Right</span>, <span class="tt">Bottom</span> and <span class="tt">Top</span> in pixels, and whether the <span class="tt">Middle</span> is a <span class="tt">BorderMiddle::Stretch</span> or a <span class="tt">BorderMiddle::Repeat</span>. It has to leave a part of the picture in the middle. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a176f53e9c0b39824e79cc3dcd24eecf4" name="a176f53e9c0b39824e79cc3dcd24eecf4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a176f53e9c0b39824e79cc3dcd24eecf4">&#9670;&#160;</a></span>GetBorder()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const SpriteBorder &amp; Thane::Sprite::GetBorder </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns the border. </p>
+<dl class="section return"><dt>Returns</dt><dd>The border. Its sides are 0 if there's none, or if it leaves nothing in the middle. </dd></dl>
+
+</div>
+</div>
 <a id="a7d6193042d50bca50efb46db6efb439f" name="a7d6193042d50bca50efb46db6efb439f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7d6193042d50bca50efb46db6efb439f">&#9670;&#160;</a></span>AddCollider()</h2>
 
@@ -385,6 +430,32 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 </div>
 </div>
+<a id="a3251e8f07bcd519bdb953e2c1bbc703c" name="a3251e8f07bcd519bdb953e2c1bbc703c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3251e8f07bcd519bdb953e2c1bbc703c">&#9670;&#160;</a></span>CopyWithColliders()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Ref&lt; <a class="el" href="class_thane_1_1_sprite.html">Sprite</a> &gt; Thane::Sprite::CopyWithColliders </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="struct_thane_1_1_collider2_d.html">Collider2D</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>colliders</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Makes a copy of the sprite with other colliders. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">colliders</td><td>The copy's colliders, in pixels. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The copy. </dd></dl>
+
+</div>
+</div>
 <a id="a6e39521b5eaba7c58cfc34fcaeb6a0f3" name="a6e39521b5eaba7c58cfc34fcaeb6a0f3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6e39521b5eaba7c58cfc34fcaeb6a0f3">&#9670;&#160;</a></span>GetTexture()</h2>
 
@@ -402,6 +473,26 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 <p>Returns the whole picture. </p>
 <dl class="section return"><dt>Returns</dt><dd>The texture. </dd></dl>
+
+</div>
+</div>
+<a id="af157a474cba891d90efd4fc915d3f95e" name="af157a474cba891d90efd4fc915d3f95e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af157a474cba891d90efd4fc915d3f95e">&#9670;&#160;</a></span>GetSizeInPixels()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Vec2f Thane::Sprite::GetSizeInPixels </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns the size of the region, or of the whole picture. </p>
+<dl class="section return"><dt>Returns</dt><dd>Width and height in pixels. </dd></dl>
 
 </div>
 </div>

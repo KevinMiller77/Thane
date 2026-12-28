@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('saving.html','
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2saving"></a></p>
 <p>A scene can be saved as an asset, a <span class="tt">.thicket</span> file in the asset folder. The file is YAML, so you can read it and compare versions.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md214"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md216"></a>
 Save</h1>
 <div class="fragment"><div class="line">Ref&lt;SceneAsset&gt; level = CreateRef&lt;SceneAsset&gt;();</div>
 <div class="line">level-&gt;SetCodeName(<span class="stringliteral">&quot;Level 1&quot;</span>);</div>
@@ -128,13 +128,13 @@ Save</h1>
 <li><span class="tt">SetCodeName</span> gives it the name you load it by.</li>
 <li><span class="tt">AssetManager::Save</span> writes it. The path is inside the asset folder, and ends in <span class="tt">.thicket</span>.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md215"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md217"></a>
 Load</h1>
 <p>A scene file is a scene like the ones you build with a function. Go to it by its code name, the way you go to any scene, see <a class="el" href="switching_scenes.html" title="Switching scenes">Switching scenes</a>.</p>
 <p>To load one by hand, such as in a tool:</p>
 <div class="fragment"><div class="line">Ref&lt;Scene&gt; loaded = AssetManager::Load&lt;SceneAsset&gt;(<span class="stringliteral">&quot;Level 1&quot;</span>)-&gt;CreateScene();</div>
 </div><!-- fragment --><p><span class="tt">CreateScene</span> makes a new scene with the saved entities. Entities keep their IDs, so <span class="tt">FindEntity</span> works across saves.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md216"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md218"></a>
 Your own scripts and components</h1>
 <p>A file can't hold C++ code, so scripts are saved by name. Register each script, and each component you want saved, before you bind or add it. One call does them all, best at the start of your application's constructor:</p>
 <div class="fragment"><div class="line"><a class="code hl_function" href="group__world__types.html#gad0bfb69498774ede22a9a508c326d774">RegisterTypes&lt;Spin, Coins, Lantern&gt;</a>();</div>
@@ -159,7 +159,7 @@ Your own scripts and components</h1>
 <div class="line">    Fields( m_Brightness );</div>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">Lantern</span> saves <span class="tt">m_Brightness</span>, which <span class="tt">GetBrightness</span> reads. <span class="tt">m_Flicker</span> isn't listed, so it isn't saved. A plain struct can leave a field out instead, with <span class="tt">Unsaved( Name );</span>. Enums are saved by the names of their values.</p>
-<p>A field can hold numbers, text, <span class="tt">bool</span>, an enum, the engine's vectors, an <span class="tt">AssetRef</span>, a list or map of those, and other structs that follow the same rules. A type can also save itself with two public members: <span class="tt">void Save(YAML::Node&amp; data) const</span> and <span class="tt">void Load(const YAML::Node&amp; data)</span>. <span class="tt">YAML::Node</span> comes from yaml-cpp, which Thane uses for its files. A field that can't be saved stops the build, with a message that says what to do.</p>
+<p>A field can hold numbers, text, <span class="tt">bool</span>, an enum, the engine's vectors, an <span class="tt">AssetRef</span>, a list, map or <span class="tt">std::optional</span> of those, and other structs that follow the same rules. A type can also save itself with two public members: <span class="tt">void Save(YAML::Node&amp; data) const</span> and <span class="tt">void Load(const YAML::Node&amp; data)</span>. <span class="tt">YAML::Node</span> comes from yaml-cpp, which Thane uses for its files. A field that can't be saved stops the build, with a message that says what to do.</p>
 <p>Anything not registered isn't saved, and the terminal says so:</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -174,7 +174,7 @@ Your own scripts and components</h1>
 <td class="markdownTableBodyNone"><span class="tt">The script Spin on Wheel isn't registered, so it doesn't run</span>  </td><td class="markdownTableBodyNone">The file names a script this program doesn't register  </td></tr>
 </table>
 <p>A component the program doesn't know is kept as it was in the file, so saving again doesn't lose it.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md217"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md219"></a>
 What a file holds</h1>
 <p>Every engine component is saved: transforms, names and children, sprites, text, cameras, sounds, models, tile maps, animators, colliders and movers.</p>
 <p>Components point at assets by GUID. An asset you made in code and never saved, such as a <span class="tt">Sprite</span> from <span class="tt">Sprite::Create</span>, can't be found when the scene loads. Save those assets first, as on <a class="el" href="files.html" title="Projects and assets">Projects and assets</a>.</p>

@@ -4,5 +4,6 @@ var searchData=
   ['names_1',['Names',['../struct_thane_1_1_children_component.html#a49eb559b9948fdd782e09b906864fdf3',1,'Thane::ChildrenComponent']]],
   ['newplaythrough_2',['NewPlaythrough',['../struct_thane_1_1_switch_options.html#a43aaafdadca089dbd8808f8a5696dbae',1,'Thane::SwitchOptions']]],
   ['newsceneruns_3',['NewSceneRuns',['../class_thane_1_1_scene_transition.html#ab561c76ecd56a512782334f12e9062c3',1,'Thane::SceneTransition']]],
-  ['nostate_4',['NoState',['../class_thane_1_1_anim_state_machine.html#a7f6cdf934a190b3329fcbbb1031ea9e6',1,'Thane::AnimStateMachine']]]
+  ['noroom_4',['NoRoom',['../struct_thane_1_1_text_params.html#a2b8b07b73cd8f17726868f3b16e20379',1,'Thane::TextParams']]],
+  ['nostate_5',['NoState',['../class_thane_1_1_anim_state_machine.html#a7f6cdf934a190b3329fcbbb1031ea9e6',1,'Thane::AnimStateMachine']]]
 ];

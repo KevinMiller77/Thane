@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 </table>
 <dl class="section user"><dt>Rules</dt><dd><ul>
 <li>Don't keep an <span class="tt">Entity</span> or a <span class="tt">Scene*</span> across a switch. Find what you need again in <a class="el" href="struct_thane_1_1_scene_entered.html" title="SceneEntered">SceneEntered</a>.</li>
-<li>One switch at a time. A second one in the same frame, or during a transition, is refused. </li>
+<li>One switch at a time. A second one is refused until the scenes are swapped. </li>
 </ul>
 </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Functions</h2>
@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 </div><div class="memdoc">
 
 <p>Leaves the current scene for another, at the end of the frame. </p>
-<p>The new scene's file is loaded first. If it's broken, the switch ends and the old scene stays. Then <a class="el" href="struct_thane_1_1_scene_leaving.html" title="SceneLeaving">SceneLeaving</a> is sent, what the old scene keeps is stored, the old scene stops, the new one is built, <a class="el" href="struct_thane_1_1_scene_entered.html" title="SceneEntered">SceneEntered</a> is sent, and its scripts start.</p>
+<p>The new scene's file is loaded first. If it's broken, <span class="tt">SceneSwitchFailed</span> is sent with the scene's <span class="tt">Name</span>, and the old scene stays. Then <a class="el" href="struct_thane_1_1_scene_leaving.html" title="SceneLeaving">SceneLeaving</a> is sent, what the old scene keeps is stored, the old scene stops, the new one is built, <a class="el" href="struct_thane_1_1_scene_entered.html" title="SceneEntered">SceneEntered</a> is sent, and its scripts start.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">name</td><td>The scene's name. </td></tr>
@@ -649,7 +649,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 </div><div class="memdoc">
 
 <p>Chooses whether entities that come along are put at the entry point. </p>
-<p>They are by default, before <a class="el" href="struct_thane_1_1_scene_entered.html" title="SceneEntered">SceneEntered</a> is sent. After a load they stand where they were saved.</p>
+<p>They are by default, before <a class="el" href="struct_thane_1_1_scene_entered.html" title="SceneEntered">SceneEntered</a> is sent. They get its X and Y and keep their own Z. Those with a <a class="el" href="struct_thane_1_1_screen_overlay_component.html" title="ScreenOverlayComponent">ScreenOverlayComponent</a> stay where they are, and after a load everything stands where it was saved.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">placesArrivals</td><td>False to place them yourself, in <a class="el" href="struct_thane_1_1_scene_entered.html" title="SceneEntered">SceneEntered</a>. </td></tr>

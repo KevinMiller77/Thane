@@ -121,15 +121,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 <div class="line">note.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().Translation = { -4.0f, -1.5f, 0.0f };</div>
 <div class="line"> </div>
 <div class="line"><span class="keyword">auto</span>&amp; text = note.AddComponent&lt;<a class="code hl_class" href="struct_thane_1_1_text_component.html">TextComponent</a>&gt;();</div>
-<div class="line">text.<a class="code hl_variable" href="#a05e51f095727cff69b719a594d8fb54f">Text</a> = <span class="stringliteral">&quot;Closed until spring. Ask for [b]Marta[/b] at the [color=#ffcc55]bakery[/color] about flour.&quot;</span>;</div>
+<div class="line">text.<a class="code hl_variable" href="#aa253f98cdacae2e0a78ca43c53144e47">Text</a> = <span class="stringliteral">&quot;Closed until spring. Ask for [b]Marta[/b] at the [color=#ffcc55]bakery[/color] about flour.&quot;</span>;</div>
 <div class="line">text.Size = 0.6f;</div>
 <div class="line">text.MaxWidth = 8.0f;</div>
 <div class="line">text.RichText = <span class="keyword">true</span>;</div>
 </div><!-- fragment --> <a class="el" href="text.html" title="Text">Text</a> covers wrapping, colors and the screen overlay.</dd></dl>
 <p>The position is where the first line of letters stands. Text moves, turns and scales with its entity. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Create and destroy</h2>
-<a id="a8e8628ae4f6ede5618454202e074e74a" name="a8e8628ae4f6ede5618454202e074e74a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8e8628ae4f6ede5618454202e074e74a">&#9670;&#160;</a></span>TextComponent()</h2>
+<a id="ad10f0722b5c3108963c253cae6d9ba02" name="ad10f0722b5c3108963c253cae6d9ba02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad10f0722b5c3108963c253cae6d9ba02">&#9670;&#160;</a></span>TextComponent()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
         <tr>
           <td class="memname">Thane::TextComponent::TextComponent </td>
           <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
+          <td class="paramtype">const Thane::Text &amp;</td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -166,20 +166,49 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 
 </div>
 </div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Functions</h2>
+<a id="a46dec3c1c343fb01d4be10ddbdabfdeb" name="a46dec3c1c343fb01d4be10ddbdabfdeb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a46dec3c1c343fb01d4be10ddbdabfdeb">&#9670;&#160;</a></span>GetWords()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Thane::TextComponent::GetWords </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the words as they are drawn, with every value filled in. </p>
+<dl class="section return"><dt>Returns</dt><dd>The words. With <a class="el" href="#ae2af21abaa9bb23eea29978047094032" title="RichText">RichText</a> on, the tags are still in them. </dd></dl>
+
+</div>
+</div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Values</h2>
-<a id="a05e51f095727cff69b719a594d8fb54f" name="a05e51f095727cff69b719a594d8fb54f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a05e51f095727cff69b719a594d8fb54f">&#9670;&#160;</a></span>Text</h2>
+<a id="aa253f98cdacae2e0a78ca43c53144e47" name="aa253f98cdacae2e0a78ca43c53144e47"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa253f98cdacae2e0a78ca43c53144e47">&#9670;&#160;</a></span>Text</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::string Thane::TextComponent::Text</td>
+          <td class="memname">Thane::Text Thane::TextComponent::Text</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>What it says. <span class="tt">\n</span> starts a new line. Only the characters on a US keyboard are drawn. </p>
+<p>What it says. You can set it to a string. <span class="tt">\n</span> starts a new line. </p>
 
 </div>
 </div>
@@ -195,7 +224,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
       </table>
 </div><div class="memdoc">
 
-<p>The font. Null, the default, uses <a class="el" href="class_thane_1_1_font.html#a1004c599a6ba5f217ff69100ad9e829e" title="Font::GetDefault">Font::GetDefault</a>. </p>
+<p>The font. Empty, the default, uses <a class="el" href="class_thane_1_1_font.html#a1004c599a6ba5f217ff69100ad9e829e" title="Font::GetDefault">Font::GetDefault</a>. </p>
 
 </div>
 </div>

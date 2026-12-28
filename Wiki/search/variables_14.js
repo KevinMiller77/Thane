@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['values_0',['Values',['../struct_thane_1_1_switch_options.html#a7e25ef11f72eded4039f58d2f81ea39c',1,'Thane::SwitchOptions::Values'],['../struct_thane_1_1_scene_entry.html#ae1e1a3beeef2d581f21b6fd37a3529c0',1,'Thane::SceneEntry::Values']]],
-  ['velocity_1',['Velocity',['../struct_thane_1_1_mover_component2_d.html#a91887702920606db4b58b580769897ba',1,'Thane::MoverComponent2D']]],
-  ['visible_2',['Visible',['../struct_thane_1_1_tile_map_layer.html#a19947968e3d8e45d1046a46f2dbae527',1,'Thane::TileMapLayer']]]
+  ['ui_0',['UI',['../struct_thane_1_1_project_settings.html#a11a085b3fc6156c1804cb7f9c7006e66',1,'Thane::ProjectSettings']]],
+  ['usualatlassize_1',['UsualAtlasSize',['../class_thane_1_1_font.html#a6e0bb5e40999284f40bc7b3f59c0d771',1,'Thane::Font']]],
+  ['usualframespersecond_2',['UsualFramesPerSecond',['../class_thane_1_1_anim_sequence.html#a09e1bdb1487c5727b768fe06ea4af4cd',1,'Thane::AnimSequence']]],
+  ['usualsharpness_3',['UsualSharpness',['../class_thane_1_1_font.html#a3461cfd74db444e14f4bfb168daa0f34',1,'Thane::Font']]]
 ];

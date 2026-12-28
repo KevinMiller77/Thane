@@ -203,7 +203,7 @@ What's in the folder</h1>
 <li><span class="tt">WindowSize</span> is the window's width and height when it opens.</li>
 <li><span class="tt">ActionSets</span> lists the GUID of <span class="tt">World</span>, which names the keys and buttons the game reacts to. You'll use it once the player starts to move.</li>
 </ul>
-<p>The build file is ordinary premake, apart from three lines:</p>
+<p>The build file is ordinary premake, apart from two lines:</p>
 <div class="fragment"><div class="line">workspace <span class="stringliteral">&quot;MyGame&quot;</span></div>
 <div class="line">    startproject <span class="stringliteral">&quot;MyGame&quot;</span></div>
 <div class="line">    configurations { <span class="stringliteral">&quot;Debug&quot;</span>, <span class="stringliteral">&quot;Release&quot;</span> }</div>
@@ -221,19 +221,16 @@ What's in the folder</h1>
 <div class="line"> </div>
 <div class="line">project <span class="stringliteral">&quot;MyGame&quot;</span></div>
 <div class="line">    kind <span class="stringliteral">&quot;ConsoleApp&quot;</span></div>
-<div class="line">    ThaneApp()</div>
+<div class="line">    ThaneApp(<span class="stringliteral">&quot;MyGame.thane&quot;</span>)</div>
 <div class="line"> </div>
 <div class="line">    targetdir (<span class="stringliteral">&quot;bin/&quot;</span> .. outputdir .. <span class="stringliteral">&quot;/%{prj.name}&quot;</span>)</div>
 <div class="line">    objdir (<span class="stringliteral">&quot;bin-int/&quot;</span> .. outputdir .. <span class="stringliteral">&quot;/%{prj.name}&quot;</span>)</div>
 <div class="line">    location (<span class="stringliteral">&quot;build&quot;</span>)</div>
 <div class="line"> </div>
-<div class="line">    defines { <span class="stringliteral">&#39;PROJECT_FILE=&quot;&#39;</span> .. path.getabsolute(<span class="stringliteral">&quot;MyGame.thane&quot;</span>) .. <span class="charliteral">&#39;&quot;&#39;</span> }</div>
-<div class="line"> </div>
 <div class="line">    files { <span class="stringliteral">&quot;src/**.h&quot;</span>, <span class="stringliteral">&quot;src/**.cpp&quot;</span> }</div>
 </div><!-- fragment --><ul>
 <li><span class="tt">include "Thane/Thane"</span> loads the engine's own build file.</li>
-<li><span class="tt">ThaneApp()</span> comes from that file. It adds the include folders, libraries and compiler settings your game needs on each platform.</li>
-<li><span class="tt">PROJECT_FILE</span> holds the full path to <span class="tt">MyGame.thane</span>, so the game finds its project no matter where you start it from.</li>
+<li><span class="tt">ThaneApp("MyGame.thane")</span> comes from that file. It adds the include folders, libraries and compiler settings your game needs on each platform. It also puts the full path of <span class="tt">MyGame.thane</span> into <span class="tt">THN_PROJECT_FILE</span>, which your code uses on the next page. So the game finds its project no matter where you start it from.</li>
 </ul>
 <p>The first run also made a <span class="tt">.thane</span> folder. It's an index of your assets that Thane keeps for itself and rebuilds when it's missing. It has its own <span class="tt">.gitignore</span>, so git leaves it out.</p>
 <div class="turns"><div class="turn prev">Previous: <a class="el" href="getting_started.html" title="Getting Started">Getting Started</a></div><div class="turn next">Next: <a class="el" href="first_window.html" title="Your first window">Your first window</a></div></div> </div></div><!-- contents -->

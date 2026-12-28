@@ -131,6 +131,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('thane_command.
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">thane check [project]</span>  </td><td class="markdownTableBodyNone">Lists what's broken in a project's assets  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">thane texts name</span>  </td><td class="markdownTableBodyNone">Gives an ID to each line and answer of all dialogues that has none  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">thane texts write &lt;language&gt; &lt;file&gt;</span>  </td><td class="markdownTableBodyNone">Writes a spreadsheet for a translator  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">thane texts read &lt;language&gt; &lt;file&gt;</span>  </td><td class="markdownTableBodyNone">Puts a translated spreadsheet back into the text tables  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">thane input [log folder]</span>  </td><td class="markdownTableBodyNone">Opens a window that tests every key, button and stick you have  </td></tr>
 </table>
 <p>Every command exits with 0 when it worked, so scripts and build servers can use them. Only <span class="tt">input</span> opens a window. Run <span class="tt">thane</span> alone to see the list.</p>
@@ -165,10 +171,20 @@ check</h1>
 <li>two files with the same GUID,</li>
 <li>code names used twice for one type,</li>
 <li>files in the asset folder that Thane didn't make, or can't read,</li>
-<li>materials that don't fit their shader.</li>
+<li>materials that don't fit their shader,</li>
+<li>pictures cut outside their edges,</li>
+<li>collision tags, languages and other names that the project doesn't have,</li>
+<li>scenes with two default entry points,</li>
+<li>actions of a different kind in two sets, and those that no gamepad can reach,</li>
+<li>texts without a translation, and names in braces that mean nothing.</li>
 </ul>
-<p>It prints how many problems there are, and fails if there are any. It writes nothing, so it's safe to run before each commit.</p>
+<p>It prints how many problems there are, and fails if there are any. Some lines are only warnings, for what may be fine. It writes nothing, so it's safe to run before each commit.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md116"></a>
+texts</h1>
+<div class="fragment"><div class="line">thane texts write de German.csv</div>
+<div class="line">thane texts read de German.csv</div>
+</div><!-- fragment --><p>For a game in more than one language. <span class="tt">German.csv</span> is the spreadsheet, and <span class="tt">de</span> is the language's <span class="tt">Code</span> in the project file. <span class="tt">write</span> makes a spreadsheet with every text and its translation so far, and <span class="tt">read</span> takes it back when the translator is done. <span class="tt">thane texts name</span> comes before that, so every line of a dialogue has an ID to be found by.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md117"></a>
 input</h1>
 <div class="fragment"><div class="line">thane input</div>
 </div><!-- fragment --><p>Opens a window that tests your keyboard, mouse and gamepads. Pick a device, and the window says what to press, one step at a time: each key, button, stick and trigger, each rule of an action, and what happens when a gamepad is unplugged. It shows the device, and what Thane hears from it, and moves on when it hears the right thing.</p>

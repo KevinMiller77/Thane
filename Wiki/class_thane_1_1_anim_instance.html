@@ -195,9 +195,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void Thane::AnimInstance::SetFloat </td>
@@ -210,11 +207,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
           <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sets a number for conditions made with <span class="tt">When</span>. </p>
@@ -233,9 +225,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void Thane::AnimInstance::SetBool </td>
@@ -248,11 +237,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
           <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sets a yes-or-no value for conditions made with <span class="tt">WhenTrue</span> and <span class="tt">WhenFalse</span>. </p>
@@ -271,9 +255,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void Thane::AnimInstance::SetTrigger </td>
@@ -282,15 +263,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Reports that something happened, for conditions made with <span class="tt">OnTrigger</span>. </p>
-<p>It's forgotten after the next <a class="el" href="#ae484831d1a883301aba0cfcd108b88ac" title="Update">Update</a>, whether or not a transition used it.</p>
+<p>It counts only if a transition from the current state asks for it. Then it waits as long as that state is on, such as for the rest of the transition's conditions, and is forgotten when the state is left.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">name</td><td>Its name. </td></tr>

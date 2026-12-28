@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 <div class="line">    spec.<a class="code hl_variable" href="#ad4c91cf89540b53b868e2478cad3525c">FixedStep</a> = 1.0f / 50.0f;</div>
 <div class="line">    <span class="keywordflow">return</span> spec;</div>
 <div class="line">}</div>
-</div><!-- fragment --> Pass it as the third argument of <a class="el" href="class_thane_1_1_application.html" title="Application">Application</a>. </dd></dl>
+</div><!-- fragment --> Pass it to <a class="el" href="class_thane_1_1_application.html" title="Application">Application</a> as the last argument. </dd></dl>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Values</h2>
 <a id="a7d3b8a1787ab463458fddd812c119dcc" name="a7d3b8a1787ab463458fddd812c119dcc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7d3b8a1787ab463458fddd812c119dcc">&#9670;&#160;</a></span>ImGui</h2>
@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
       </table>
 </div><div class="memdoc">
 
-<p>Seconds per fixed update. The default is 1/60. </p>
+<p>Seconds per fixed update. The default is 1/60. It has to be above 0. </p>
 
 </div>
 </div>
@@ -171,7 +171,24 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 </div><div class="memdoc">
 
 <p>The most fixed updates one frame can run. The default is 5. </p>
-<p>After a long pause, the time beyond that is dropped. Otherwise a slow frame would cause more work, and an even slower one after it. </p>
+<p>Otherwise a slow frame would cause more work, and an even slower one after it. 0 turns fixed updates off, and physics with them. </p>
+
+</div>
+</div>
+<a id="a34528e9d051f25a1fd306a76040196cb" name="a34528e9d051f25a1fd306a76040196cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a34528e9d051f25a1fd306a76040196cb">&#9670;&#160;</a></span>LongestFrame</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;float&gt; Thane::ApplicationSpecification::LongestFrame</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The most seconds one frame can count, however long it took. The rest is dropped for the whole game. </p>
+<p>Without it, it's <a class="el" href="#ad4c91cf89540b53b868e2478cad3525c" title="FixedStep">FixedStep</a> times <a class="el" href="#a2ed179c42fc59113164aa4cde5c9cffe" title="MaxFixedSteps">MaxFixedSteps</a>, which is 1/12 of a second. So a game with fewer than 12 frames per second runs slower instead of making large jumps. </p>
 
 </div>
 </div>

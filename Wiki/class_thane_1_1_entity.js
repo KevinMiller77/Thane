@@ -8,7 +8,7 @@ var class_thane_1_1_entity =
     [ "SetName", "class_thane_1_1_entity.html#a7844b5e4aaf1e9b5de12db6e39073530", null ],
     [ "HasDefaultName", "class_thane_1_1_entity.html#a7b003ef421bc4d809401b18db6b356c0", null ],
     [ "Is", "class_thane_1_1_entity.html#a86e6317821a374694a4659240a328660", null ],
-    [ "GetScript", "class_thane_1_1_entity.html#aff6bedf5ca89b1496153e2f0e1a21ead", null ],
+    [ "GetScript", "class_thane_1_1_entity.html#a4d78146e76e967682dc20d546e2b86ae", null ],
     [ "SetParent", "class_thane_1_1_entity.html#a3b3c4e13e369aec8137a8a2fa75482fe", null ],
     [ "ClearParent", "class_thane_1_1_entity.html#ac997d296dd1273fb0dac286fca81d6f4", null ],
     [ "GetParent", "class_thane_1_1_entity.html#aa1a246fac0eab230fd1a4a55aabf27fb", null ],

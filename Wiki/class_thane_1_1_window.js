@@ -7,6 +7,8 @@ var class_thane_1_1_window =
     [ "SetVSync", "class_thane_1_1_window.html#a042ea8a80d3bf433a758dd0cb77465c1", null ],
     [ "IsVSync", "class_thane_1_1_window.html#af83453a49e61f9249d8dd8fb61c15891", null ],
     [ "GetRefreshInterval", "class_thane_1_1_window.html#a1d1fe6ed40d15280ebb3cdc012745760", null ],
+    [ "GetRealPixelsPerPoint", "class_thane_1_1_window.html#a995244542a9821a676eeeec575c0681c", null ],
+    [ "GetSizeInRealPixels", "class_thane_1_1_window.html#a26245d2548895bc31a595faf68d02aac", null ],
     [ "SetIcon", "class_thane_1_1_window.html#a625f7ae18d61dfbd401441b81ed9254b", null ],
     [ "GetNativeWindow", "class_thane_1_1_window.html#a3fec66fbe3c62a565456e2455c291fd0", null ],
     [ "IsWindowed", "class_thane_1_1_window.html#a839a7bce2a2cde1ea8386e0b13cf2071", null ],

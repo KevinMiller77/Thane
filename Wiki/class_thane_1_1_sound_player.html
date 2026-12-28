@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 <div class="line">step-&gt;SetPitch(<a class="code hl_function" href="class_thane_1_1_random.html#addda80680c543dcb8a0052d0916f40bd">Random::Float</a>(0.9f, 1.1f));</div>
 <div class="line">step-&gt;Play();</div>
 </div><!-- fragment --> <a class="el" href="audio.html" title="Sound">Sound</a> covers sounds with a place in the world.</dd></dl>
-<p>A sound stops when its last <span class="tt">Ref</span> is gone, so keep it in a member variable. It plays once at a time. For overlapping sounds, load the file more than once.</p>
+<p>A sound stops when its last <span class="tt">Ref</span> is gone, so keep it in a member variable. It plays once at a time. For overlapping sounds, make a player for each.</p>
 <p>If a file can't be loaded, the terminal says so, and every function here still works without making a sound. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Functions</h2>
 <a id="a108f0696fabab83b4deaf24894bb55ca" name="a108f0696fabab83b4deaf24894bb55ca"></a>

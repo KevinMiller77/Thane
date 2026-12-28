@@ -14,6 +14,7 @@ var class_thane_1_1_tile_set =
     [ "Index", "class_thane_1_1_tile_set.html#a5a93d4278ffb55d9f013a3c28d88d7aa", null ],
     [ "GetTile", "class_thane_1_1_tile_set.html#a9467ac4320c704215344b545e9ec4490", null ],
     [ "GetTile", "class_thane_1_1_tile_set.html#a14b15de6c7c7c200b7f01c281addf6bd", null ],
+    [ "CreateSprite", "class_thane_1_1_tile_set.html#a7098c2b6d918dcd252d51c5b1cd225b1", null ],
     [ "AddCollider", "class_thane_1_1_tile_set.html#a2fc2d819c8c368898b9a1f3ca37fc0a3", null ],
     [ "ClearColliders", "class_thane_1_1_tile_set.html#aa9db5496d1dda172f9bef1ea01a9484e", null ],
     [ "GetColliders", "class_thane_1_1_tile_set.html#a61a89e1bd8ace85e08ab6af93af4e488", null ],

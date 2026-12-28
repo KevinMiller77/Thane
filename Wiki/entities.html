@@ -141,6 +141,9 @@ Names and IDs</h1>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_g_u_i_d.html">GUID</a> <span class="keywordtype">id</span> = slime.GetComponent&lt;<a class="code hl_class" href="struct_thane_1_1_identity_component.html">IdentityComponent</a>&gt;().ID;</div>
 <div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> found = scene-&gt;FindEntity(<span class="keywordtype">id</span>);</div>
 </div><!-- fragment --><p>The ID is a <span class="tt">GUID</span>. <span class="tt">FindEntity</span> returns an empty <span class="tt">Entity</span> when no entity has that ID.</p>
+<p>It also finds an entity by name, wherever it is in the scene:</p>
+<div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> boss = scene-&gt;FindEntity(<span class="stringliteral">&quot;Boss&quot;</span>);</div>
+</div><!-- fragment --><p>If nothing is called <span class="tt">Boss</span>, the terminal names the closest match. If several entities have the name, under different parents, you get one of them and a warning.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md79"></a>
 Write your own component</h1>
 <p>A component is a plain struct. You don't derive from anything or register it:</p>
@@ -197,6 +200,7 @@ Attach one entity to another</h1>
 <p>A few details:</p>
 <ul>
 <li><span class="tt">SetParent</span> doesn't change the child's numbers. A child at (5, 0) jumps to 5 units from its parent.</li>
+<li>An entity can't go into one of its own children, or into an entity that was removed. That's an error, and nothing changes.</li>
 <li>The parent's scale is ignored unless you set <span class="tt">InheritScale</span> on the child's transform.</li>
 <li>Hiding a parent's sprite hides its children too.</li>
 <li>Removing a parent removes its children.</li>

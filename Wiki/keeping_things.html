@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('keeping_things
 <img src="rooms-chest.png" alt=""/>
 <div class="caption">
 The open chest in the house</div></div>
-    <h1 class="doxsection"><a class="anchor" id="autotoc_md218"></a>
+    <h1 class="doxsection"><a class="anchor" id="autotoc_md220"></a>
 Two questions</h1>
 <p>Ask two things about every piece of information. They have nothing to do with each other.</p>
 <ol type="1">
@@ -141,7 +141,7 @@ Two questions</h1>
 <p>The profile isn't written to a file yet, so today it ends when the game closes, like the run. Its file is on the Roadmap page.</p>
 <p>A <b>playthrough</b> is one game, from "New game" to the end. It's what a save file holds, as the next page shows.</p>
 <p>What isn't kept lives in a script's members or a component, and is gone when the scene is left.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md219"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md221"></a>
 Keep an entity</h1>
 <p>Give it a <span class="tt">PersistentComponent</span>. That's all there is to do. The chest in the rooms game:</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>Lid {</div>
@@ -237,11 +237,13 @@ Keep an entity</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">A component that isn't registered  </td><td class="markdownTableBodyNone">No, and a warning says how many  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">An entity without the component  </td><td class="markdownTableBodyNone">No  </td></tr>
+<td class="markdownTableBodyNone">A child of a persistent entity, without the component itself  </td><td class="markdownTableBodyNone">Yes, as its parent is. One added during the visit isn't  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Any other entity without the component  </td><td class="markdownTableBodyNone">No  </td></tr>
 </table>
 <p>So a coin that is taken once is a coin with a <span class="tt">PersistentComponent</span> that you remove.</p>
 <p>The engine knows an entity by its ID, which is the same at each visit. A scene file gives it, and an entity built in code gets one from its scene, its parent and the name you gave it. So don't rename an entity in a new version of your game, or its stored data is left behind.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md220"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md222"></a>
 Choose what's kept</h1>
 <p>A <span class="tt">PersistentComponent</span> keeps every registered component unless you say otherwise. Choose one of these:</p>
 <table class="markdownTable">
@@ -252,28 +254,33 @@ Choose what's kept</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">Forget&lt;A, B&gt;()</span>  </td><td class="markdownTableBodyNone">Every component but these  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">ForgetComponents()</span>  </td><td class="markdownTableBodyNone">No component, only the values below  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">Keep&lt;&gt;()</span>  </td><td class="markdownTableBodyNone">No component. If the entity is removed, it still stays gone  </td></tr>
 </table>
 <p>They return the component, so they go on the same line. Use only one of them on an entity.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md221"></a>
-A notebook for each entity</h1>
-<p>Sometimes a fact needs no component, such as "gave the player an item". <span class="tt">GetValues</span> on the <span class="tt">PersistentComponent</span> is the entity's own notebook, and it's always kept. Here Jeremy says something once, and "Hey" from then on:</p>
-<div class="fragment"><div class="line"><span class="keyword">class </span>Talk : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_native_script.html">NativeScript</a> {</div>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md223"></a>
+One fact about an entity</h1>
+<p>Sometimes one fact is all you want to keep, such as "gave the player an item". Put it in a small component. Here Jeremy says something once, and "Hey" from then on:</p>
+<div class="fragment"><div class="line"><span class="keyword">struct </span>Gift {</div>
+<div class="line">    <span class="keywordtype">bool</span> IsGiven = <span class="keyword">false</span>;</div>
+<div class="line">};</div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">class </span>GiveGift : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_native_script.html">NativeScript</a> {</div>
 <div class="line"><span class="keyword">public</span>:</div>
 <div class="line">    std::string Use() {</div>
-<div class="line">        Variables&amp; own = GetComponent&lt;PersistentComponent&gt;().GetValues();</div>
-<div class="line">        <span class="keywordflow">if</span> (own.<a class="code hl_function" href="class_thane_1_1_variables.html#ab403663eb35c17e0a3d9570cd81da9e2">Get</a>(Str::GaveItem, <span class="keyword">false</span>))</div>
+<div class="line">        Gift&amp; gift = GetComponent&lt;Gift&gt;();</div>
+<div class="line">        <span class="keywordflow">if</span> (gift.IsGiven)</div>
 <div class="line">            <span class="keywordflow">return</span> <span class="stringliteral">&quot;Hey&quot;</span>;</div>
 <div class="line"> </div>
-<div class="line">        own.<a class="code hl_function" href="class_thane_1_1_variables.html#a0c60f23103edf12c5334db2516d02622">Set</a>(Str::GaveItem, <span class="keyword">true</span>);</div>
+<div class="line">        gift.IsGiven = <span class="keyword">true</span>;</div>
 <div class="line">        <span class="keywordflow">return</span> <span class="stringliteral">&quot;Here is this item I got for you&quot;</span>;</div>
 <div class="line">    }</div>
 <div class="line">};</div>
-</div><!-- fragment --><p><span class="tt">Talk</span> is a script, and <span class="tt">Use</span> is called when the player talks to him. <span class="tt">GaveItem</span> is the name of the fact. <span class="tt">own</span> is a <span class="tt">Variables</span>, as on <a class="el" href="switching_scenes.html" title="Switching scenes">Switching scenes</a>. <span class="tt">Set</span> writes a value by name, and <span class="tt">Get</span> reads it with a fallback.</p>
-<p>He keeps only his notebook. He walks around, but should start where the scene puts him:</p>
-<div class="fragment"><div class="line">jeremy.AddComponent&lt;<a class="code hl_class" href="class_thane_1_1_persistent_component.html">PersistentComponent</a>&gt;(Str::Jeremy).ForgetComponents();</div>
+</div><!-- fragment --><p><span class="tt">Gift</span> is a component of the game, and <span class="tt">IsGiven</span> is the fact. <span class="tt">GiveGift</span> is a script, and <span class="tt">Use</span> is called when the player talks to him. Register <span class="tt">Gift</span> with <span class="tt">RegisterTypes</span>, or it isn't kept.</p>
+<p>He walks around, but should start where the scene puts him. So he keeps only his <span class="tt">Gift</span>:</p>
+<div class="fragment"><div class="line">jeremy.AddComponent&lt;Gift&gt;();</div>
+<div class="line">jeremy.AddComponent&lt;<a class="code hl_class" href="class_thane_1_1_persistent_component.html">PersistentComponent</a>&gt;(Str::Jeremy).Keep&lt;Gift&gt;();</div>
 </div><!-- fragment --><p><span class="tt">PersistentComponent</span> takes a name, here <span class="tt">Str::Jeremy</span>, which is what <span class="tt">FindPersistent</span> finds him by. Without one, his own name counts.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md222"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md224"></a>
 Come along to the next scene</h1>
 <p>With <span class="tt">Reach::EveryScene</span>, an entity isn't tied to one scene. It's in each scene the player enters, with everything it has. The hero of the rooms game:</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>Hero : <a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> {</div>
@@ -286,7 +293,7 @@ Come along to the next scene</h1>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">Hero</span> is an entity class, as on <a class="el" href="entities.html" title="Entities and components">Entities and components</a>. Its last line makes it come along. It's made again in the next scene, not moved, but to the game it's the same: the same name, the same ID, the same type, and its children come too.</p>
 <ul>
-<li>It stands at the entry point before <span class="tt">SceneEntered</span> is sent. <span class="tt">SceneEntered::Arrived</span> lists who came along. To place them yourself, call <span class="tt">Scenes::SetPlacesArrivals(false)</span>.</li>
+<li>It stands at the entry point before <span class="tt">SceneEntered</span> is sent. It gets the X and Y of the entry point and keeps its own Z, and what's on the screen overlay stays where it is. <span class="tt">SceneEntered::Arrived</span> lists who came along. To place them yourself, call <span class="tt">Scenes::SetPlacesArrivals(false)</span>.</li>
 <li>Its type comes back only if it's registered with <span class="tt">RegisterTypes</span>, like the game's scripts. Otherwise it's a plain entity afterwards, and a warning says so.</li>
 <li>Its scripts are bound again, and their <span class="tt">OnCreate</span> runs in the new scene.</li>
 <li>So the game makes the hero only when <span class="tt">FindPersistent</span> doesn't find one, as the layer on <a class="el" href="switching_scenes.html" title="Switching scenes">Switching scenes</a> does.</li>
@@ -314,15 +321,17 @@ Come along to the next scene</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">A child comes along, but its parent doesn't  </td><td class="markdownTableBodyNone">It arrives without a parent  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">A child of the one that comes along  </td><td class="markdownTableBodyNone">It comes too, also if its own <span class="tt">Reach</span> is <span class="tt">Reach::ThisScene</span>  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">A title screen where they shouldn't show  </td><td class="markdownTableBodyNone">Hide them in <span class="tt">SceneEntered</span>. Removing is for good  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md223"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md225"></a>
 Values that belong to no entity</h1>
 <p>Points, quests and the like belong to the game, not to one entity:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_variables.html">Variables</a>&amp; values = <a class="code hl_function" href="class_thane_1_1_storage.html#abe2f2e7aa058bb5591a009045f1e9be2">Storage::Get</a>(Lifetime::Playthrough).GetValues();</div>
 <div class="line">values.<a class="code hl_function" href="class_thane_1_1_variables.html#a0c60f23103edf12c5334db2516d02622">Set</a>(Str::Points, 12);</div>
 <div class="line"><span class="keywordtype">int</span> points = values.<a class="code hl_function" href="class_thane_1_1_variables.html#ab403663eb35c17e0a3d9570cd81da9e2">Get</a>(Str::Points, 0);</div>
-</div><!-- fragment --><p><span class="tt">Storage::Get</span> returns the storage of a lifetime, for every scene. <span class="tt">GetValues</span> gives its <span class="tt">Variables</span>. A value can be <span class="tt">true</span> or <span class="tt">false</span>, a whole number, a number, a text, a <span class="tt">Vec2f</span> or a <span class="tt">Vec3f</span>. A whole number reads as a number too. Asking for another type logs an error and gives the fallback.</p>
+</div><!-- fragment --><p><span class="tt">Storage::Get</span> returns the storage of a lifetime, for every scene. <span class="tt">GetValues</span> gives its <span class="tt">Variables</span>, as on <a class="el" href="switching_scenes.html" title="Switching scenes">Switching scenes</a>. <span class="tt">Set</span> writes a value by name, and <span class="tt">Get</span> reads it with a fallback. A value can be <span class="tt">true</span> or <span class="tt">false</span>, a whole number, a number, a text, a <span class="tt">Vec2f</span> or a <span class="tt">Vec3f</span>. A whole number reads as a number too. Asking for another type logs an error and gives the fallback.</p>
 <p><span class="tt">Storage::GetForScene(name, lifetime)</span> returns the storage of one scene, also from outside it.</p>
 <p>A struct of your own can be kept the same way, as a <b>part</b>. Here a <span class="tt">Garage</span> lists the <span class="tt">Cars</span> the player owns:</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>Garage {</div>
@@ -330,7 +339,7 @@ Values that belong to no entity</h1>
 <div class="line">};</div>
 </div><!-- fragment --><div class="fragment"><div class="line"><a class="code hl_function" href="class_thane_1_1_storage.html#abe2f2e7aa058bb5591a009045f1e9be2">Storage::Get</a>(Lifetime::Playthrough).GetPart&lt;Garage&gt;().Cars.push_back(<span class="stringliteral">&quot;Red&quot;</span>);</div>
 </div><!-- fragment --><p><span class="tt">GetPart</span> makes it empty at the first use. There's nothing to register: its fields are found as on <a class="el" href="saving.html" title="Saving scenes">Saving scenes</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md224"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md226"></a>
 Go back</h1>
 <p>Trying again, a checkpoint and a save file are one idea: a copy of a storage, called a <b>snapshot</b>, given back later.</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_storage_snapshot.html">StorageSnapshot</a> before = <a class="code hl_function" href="class_thane_1_1_storage.html#a256d81197aa264e9a31033524824f642">Storage::TakeSnapshot</a>(Lifetime::Playthrough);</div>
@@ -342,13 +351,13 @@ Go back</h1>
 <li><span class="tt">Scenes::Reload()</span> after <span class="tt">Restore</span> starts a level over, as it was on arrival, if the snapshot was taken in <span class="tt">SceneEntered</span>.</li>
 <li>Random numbers don't go back, so each try rolls new dice.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md225"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md227"></a>
 Start fresh</h1>
 <div class="fragment"><div class="line"><a class="code hl_function" href="class_thane_1_1_storage.html#a3d4d25bc5003ac4405183737db00b188">Storage::GetForScene</a>(Str::Town, Lifetime::Playthrough).Reset();</div>
 </div><!-- fragment --><p><span class="tt">Reset</span> empties a storage. For one scene, it counts from the next visit, so things come back after a while. <span class="tt">Storage::Reset(Lifetime::Playthrough)</span> empties a whole lifetime.</p>
 <div class="fragment"><div class="line"><a class="code hl_function" href="class_thane_1_1_scenes.html#a34d43310d28883c33a4d5b7c16201501">Scenes::StartOver</a>();</div>
 </div><!-- fragment --><p><span class="tt">StartOver</span> empties the playthrough when the scenes are swapped, and enters the first scene. The run and the profile stay.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md226"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md228"></a>
 When something is off</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -356,7 +365,7 @@ When something is off</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">OnDestroy</span> changes something when the scene is left  </td><td class="markdownTableBodyNone">Too late, it was stored before. Do it when it happens, or in <span class="tt">SceneLeaving</span>  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">A script makes a persistent entity in every <span class="tt">OnCreate</span>  </td><td class="markdownTableBodyNone">One more at each visit, because the old ones come back too. Note in the values that it was done  </td></tr>
+<td class="markdownTableBodyNone">A script makes a persistent entity in every <span class="tt">OnCreate</span>  </td><td class="markdownTableBodyNone">One more at each visit, because the old ones come back too. Note in a kept component, or in the playthrough's values, that it was done  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">An animation or a sound was playing  </td><td class="markdownTableBodyNone">It starts as on a first visit  </td></tr>
 <tr class="markdownTableRowEven">
@@ -365,6 +374,10 @@ When something is off</h1>
 <td class="markdownTableBodyNone">Two entities the scene builds have one persistent name  </td><td class="markdownTableBodyNone">An error naming both. The second isn't kept  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">Keep</span> names a component that isn't registered  </td><td class="markdownTableBodyNone">An error  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">An entity has both <span class="tt">Keep</span> and <span class="tt">Forget</span>  </td><td class="markdownTableBodyNone">An error. The first one counts  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">An older save or scene file has <span class="tt">Values</span> on an entity  </td><td class="markdownTableBodyNone">They are left out, and a warning names the entity. Everything else loads. Take them out of a scene file, or the warning comes back at each visit  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Data that can't be read  </td><td class="markdownTableBodyNone">Refused as a whole. The storage stays as it was  </td></tr>
 </table>

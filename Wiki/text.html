@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('text.html','',
 <img src="text.png" alt=""/>
 <div class="caption">
 Text in the world and on the screen</div></div>
-    <h1 class="doxsection"><a class="anchor" id="autotoc_md157"></a>
+    <h1 class="doxsection"><a class="anchor" id="autotoc_md158"></a>
 1. Put a sign in the world</h1>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> sign = scene.<a class="code hl_function" href="class_thane_1_1_scene.html#a7262754b25d17589b07d1f0f9ee4866f">CreateEntity</a>(<span class="stringliteral">&quot;Sign&quot;</span>);</div>
 <div class="line">sign.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_text_component.html">TextComponent</a>&gt;(<span class="stringliteral">&quot;The old mill&quot;</span>, 1.2f).Align = TextAlign::Center;</div>
@@ -129,15 +129,15 @@ Text in the world and on the screen</div></div>
 <li><span class="tt">TextComponent</span> takes the text and its size. The size is the height of a line, in world units.</li>
 <li><span class="tt">Align</span> says where the text sits compared with the entity: starting at it with <span class="tt">TextAlign::Left</span>, centered on it with <span class="tt">TextAlign::Center</span>, or ending at it with <span class="tt">TextAlign::Right</span>.</li>
 </ul>
-<p>The entity's position is the line the letters stand on. Text moves and scales with its entity but doesn't rotate.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md158"></a>
+<p>The entity's position is the line the letters stand on. Text moves, turns and scales with its entity.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md159"></a>
 2. Write a paragraph</h1>
-<p>Give the text a width, and it wraps between words:</p>
+<p>Give the text a width, and it wraps between words. A word wider than that is broken:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> note = scene.<a class="code hl_function" href="class_thane_1_1_scene.html#a7262754b25d17589b07d1f0f9ee4866f">CreateEntity</a>(<span class="stringliteral">&quot;Note&quot;</span>);</div>
 <div class="line">note.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().Translation = { -4.0f, -1.5f, 0.0f };</div>
 <div class="line"> </div>
 <div class="line"><span class="keyword">auto</span>&amp; text = note.AddComponent&lt;<a class="code hl_class" href="struct_thane_1_1_text_component.html">TextComponent</a>&gt;();</div>
-<div class="line">text.<a class="code hl_variable" href="struct_thane_1_1_text_component.html#a05e51f095727cff69b719a594d8fb54f">Text</a> = <span class="stringliteral">&quot;Closed until spring. Ask for [b]Marta[/b] at the [color=#ffcc55]bakery[/color] about flour.&quot;</span>;</div>
+<div class="line">text.<a class="code hl_variable" href="struct_thane_1_1_text_component.html#aa253f98cdacae2e0a78ca43c53144e47">Text</a> = <span class="stringliteral">&quot;Closed until spring. Ask for [b]Marta[/b] at the [color=#ffcc55]bakery[/color] about flour.&quot;</span>;</div>
 <div class="line">text.Size = 0.6f;</div>
 <div class="line">text.MaxWidth = 8.0f;</div>
 <div class="line">text.RichText = <span class="keyword">true</span>;</div>
@@ -153,7 +153,7 @@ Text in the world and on the screen</div></div>
 <td class="markdownTableBodyNone"><span class="tt">[[</span>  </td><td class="markdownTableBodyNone">A plain <span class="tt">[</span>  </td></tr>
 </table>
 <p>A line break in the string, <span class="tt">\n</span>, starts a new line too.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md159"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md160"></a>
 3. Put a counter on the screen</h1>
 <p>A score should stay in its corner while the camera moves. Mark the entity as part of the screen overlay:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> coins = scene.<a class="code hl_function" href="class_thane_1_1_scene.html#a7262754b25d17589b07d1f0f9ee4866f">CreateEntity</a>(<span class="stringliteral">&quot;Coins&quot;</span>);</div>
@@ -161,7 +161,7 @@ Text in the world and on the screen</div></div>
 <div class="line">coins.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_text_component.html">TextComponent</a>&gt;(<span class="stringliteral">&quot;Coins: 0&quot;</span>, 32.0f);</div>
 <div class="line">coins.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_native_script_component.html">NativeScriptComponent</a>&gt;().Bind&lt;CoinCounter&gt;();</div>
 </div><!-- fragment --><p><span class="tt">CoinCounter</span> is a script from the next step. <span class="tt">ScreenOverlayComponent</span> holds nothing. With it, the entity is measured in window points from the bottom left corner, so the size is now 32 points. It's drawn over the world and over any effects. Sprites can go on the overlay the same way.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md160"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md161"></a>
 4. Keep it up to date</h1>
 <p>A script called <span class="tt">CoinCounter</span> changes the text, like any other component:</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>CoinCounter : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_native_script.html">NativeScript</a> {</div>
@@ -178,21 +178,25 @@ Text in the world and on the screen</div></div>
 <div class="line">    <span class="keywordtype">float</span> m_Time = 0.0f;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>It also places the text every frame, 56 points below the top edge. <span class="tt">GetWindow</span> returns the game's window, and <span class="tt">GetHeight</span> how tall it is. That way the counter stays in place when the window changes size. A real game would show its own number instead of <span class="tt">m_Time</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md161"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md162"></a>
 A key in the text</h1>
 <p>A text can also show the picture of an action's key, such as <span class="tt">{Interact}</span>. The next guide explains how.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md162"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md163"></a>
 Fonts</h1>
 <p>Text uses Roboto, which comes with the engine. For your own, put a TTF or OTF file in <span class="tt">raw</span>, declare a <span class="tt">FontAsset</span> handle for it, here called <span class="tt">Title</span>, and set it as the component's <span class="tt">Font</span>:</p>
 <div class="fragment"><div class="line"><span class="keyword">const</span> AssetHandle&lt;FontAsset&gt; Title = { <span class="stringliteral">&quot;Title&quot;</span>, <span class="stringliteral">&quot;fonts/Title.ttf&quot;</span> };</div>
 <div class="line"> </div>
 <div class="line">text.Font = Art::Title.Load();</div>
 </div><!-- fragment --><p>Like any asset, a loaded font is shared by every text that uses it.</p>
-<p>Letters stay sharp at any size. For now, a font holds the characters on a US keyboard. Accented letters, curly quotes and long dashes are left out.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md163"></a>
+<p>Letters stay sharp at any size, and a font can show every letter its file has, such as <span class="tt">é</span> or <span class="tt">ж</span>. Save your source files as UTF-8.</p>
+<p>Roboto has no Chinese or Japanese letters, for example. When a text's font doesn't have a letter, Thane looks in the fonts that the project file lists under <span class="tt">FallbackFonts</span>, in this order, and then in Roboto. Each one is the <span class="tt">Id</span> of a <span class="tt">Font</span> asset:</p>
+<div class="fragment"><div class="line">FallbackFonts:</div>
+<div class="line">  - 7c1a90be-...</div>
+</div><!-- fragment --><p>A letter that no font has is drawn as a box.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md164"></a>
 The full code</h1>
 <p>Everything from this page in place.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md164"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md165"></a>
 src/main.cpp</h2>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;Thane.h&gt;</span></div>
 <div class="line"> </div>
@@ -227,7 +231,7 @@ src/main.cpp</h2>
 <div class="line">    note.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_transform_component.html">TransformComponent</a>&gt;().Translation = { -4.0f, -1.5f, 0.0f };</div>
 <div class="line"> </div>
 <div class="line">    <span class="keyword">auto</span>&amp; text = note.AddComponent&lt;<a class="code hl_class" href="struct_thane_1_1_text_component.html">TextComponent</a>&gt;();</div>
-<div class="line">    text.<a class="code hl_variable" href="struct_thane_1_1_text_component.html#a05e51f095727cff69b719a594d8fb54f">Text</a> = <span class="stringliteral">&quot;Closed until spring. Ask for [b]Marta[/b] at the [color=#ffcc55]bakery[/color] about flour.&quot;</span>;</div>
+<div class="line">    text.<a class="code hl_variable" href="struct_thane_1_1_text_component.html#aa253f98cdacae2e0a78ca43c53144e47">Text</a> = <span class="stringliteral">&quot;Closed until spring. Ask for [b]Marta[/b] at the [color=#ffcc55]bakery[/color] about flour.&quot;</span>;</div>
 <div class="line">    text.Size = 0.6f;</div>
 <div class="line">    text.MaxWidth = 8.0f;</div>
 <div class="line">    text.RichText = <span class="keyword">true</span>;</div>
@@ -247,7 +251,7 @@ src/main.cpp</h2>
 <div class="line"> </div>
 <div class="line"><span class="keyword">class </span>MyGame : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_application.html">Application</a> {</div>
 <div class="line"><span class="keyword">public</span>:</div>
-<div class="line">    MyGame() : Application(PROJECT_FILE) {</div>
+<div class="line">    MyGame() : Application(THN_PROJECT_FILE) {</div>
 <div class="line">        Scenes::Use({ { Str::Field, BuildField } }, Scenes::GetID(Str::Field));</div>
 <div class="line">    }</div>
 <div class="line">};</div>
@@ -255,22 +259,22 @@ src/main.cpp</h2>
 <div class="line"><a class="code hl_class" href="class_thane_1_1_application.html">Thane::Application</a>* CreateApplication() {</div>
 <div class="line">    <span class="keywordflow">return</span> <span class="keyword">new</span> MyGame();</div>
 <div class="line">}</div>
-<div class="ttc" id="aclass_thane_1_1_application_html"><div class="ttname"><a href="class_thane_1_1_application.html">Thane::Application</a></div><div class="ttdoc">The program itself. It owns the window and runs the loop: the current scene, the app states and your ...</div><div class="ttdef"><b>Definition</b> Application.h:31</div></div>
-<div class="ttc" id="aclass_thane_1_1_application_html_a95c15beddea952572c3b085714749890"><div class="ttname"><a href="class_thane_1_1_application.html#a95c15beddea952572c3b085714749890">Thane::Application::Get</a></div><div class="ttdeci">static Application * Get()</div><div class="ttdoc">Returns the running application.</div><div class="ttdef"><b>Definition</b> Application.h:69</div></div>
-<div class="ttc" id="aclass_thane_1_1_entity_html"><div class="ttname"><a href="class_thane_1_1_entity.html">Thane::Entity</a></div><div class="ttdoc">A handle to one thing in a scene, such as the player, a tree or a camera.</div><div class="ttdef"><b>Definition</b> Entity.h:17</div></div>
-<div class="ttc" id="aclass_thane_1_1_entity_html_a9621d558e6a31463d4cfb1346c52a8bd"><div class="ttname"><a href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">Thane::Entity::AddComponent</a></div><div class="ttdeci">decltype(auto) AddComponent(Args &amp;&amp;... args)</div><div class="ttdoc">Adds a component.</div><div class="ttdef"><b>Definition</b> Entity.h:59</div></div>
-<div class="ttc" id="aclass_thane_1_1_entity_html_af9f358fb49ddcf80bea6c3152ecf1789"><div class="ttname"><a href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">Thane::Entity::GetComponent</a></div><div class="ttdeci">T &amp; GetComponent() const</div><div class="ttdoc">Returns a component to read or change.</div><div class="ttdef"><b>Definition</b> Entity.h:65</div></div>
-<div class="ttc" id="aclass_thane_1_1_native_script_html"><div class="ttname"><a href="class_thane_1_1_native_script.html">Thane::NativeScript</a></div><div class="ttdoc">The base of every script. A script gives one entity its behavior.</div><div class="ttdef"><b>Definition</b> NativeScript.h:17</div></div>
-<div class="ttc" id="aclass_thane_1_1_scene_html"><div class="ttname"><a href="class_thane_1_1_scene.html">Thane::Scene</a></div><div class="ttdoc">A world of entities, with the code that runs and draws it.</div><div class="ttdef"><b>Definition</b> Scene.h:31</div></div>
+<div class="ttc" id="aclass_thane_1_1_application_html"><div class="ttname"><a href="class_thane_1_1_application.html">Thane::Application</a></div><div class="ttdoc">The program itself. It owns the window and runs the loop: the current scene, the app states and your ...</div><div class="ttdef"><b>Definition</b> Application.h:37</div></div>
+<div class="ttc" id="aclass_thane_1_1_application_html_a95c15beddea952572c3b085714749890"><div class="ttname"><a href="class_thane_1_1_application.html#a95c15beddea952572c3b085714749890">Thane::Application::Get</a></div><div class="ttdeci">static Application * Get()</div><div class="ttdoc">Returns the running application.</div><div class="ttdef"><b>Definition</b> Application.h:72</div></div>
+<div class="ttc" id="aclass_thane_1_1_entity_html"><div class="ttname"><a href="class_thane_1_1_entity.html">Thane::Entity</a></div><div class="ttdoc">A handle to one thing in a scene, such as the player, a tree or a camera.</div><div class="ttdef"><b>Definition</b> Entity.h:19</div></div>
+<div class="ttc" id="aclass_thane_1_1_entity_html_a9621d558e6a31463d4cfb1346c52a8bd"><div class="ttname"><a href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">Thane::Entity::AddComponent</a></div><div class="ttdeci">decltype(auto) AddComponent(Args &amp;&amp;... args)</div><div class="ttdoc">Adds a component.</div><div class="ttdef"><b>Definition</b> Entity.h:61</div></div>
+<div class="ttc" id="aclass_thane_1_1_entity_html_af9f358fb49ddcf80bea6c3152ecf1789"><div class="ttname"><a href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">Thane::Entity::GetComponent</a></div><div class="ttdeci">T &amp; GetComponent() const</div><div class="ttdoc">Returns a component to read or change.</div><div class="ttdef"><b>Definition</b> Entity.h:67</div></div>
+<div class="ttc" id="aclass_thane_1_1_native_script_html"><div class="ttname"><a href="class_thane_1_1_native_script.html">Thane::NativeScript</a></div><div class="ttdoc">The base of every script. A script gives one entity its behavior.</div><div class="ttdef"><b>Definition</b> NativeScript.h:25</div></div>
+<div class="ttc" id="aclass_thane_1_1_scene_html"><div class="ttname"><a href="class_thane_1_1_scene.html">Thane::Scene</a></div><div class="ttdoc">A world of entities, with the code that runs and draws it.</div><div class="ttdef"><b>Definition</b> Scene.h:45</div></div>
 <div class="ttc" id="aclass_thane_1_1_scene_html_a6a72d151a22ea8668b74ec298cbc1883"><div class="ttname"><a href="class_thane_1_1_scene.html#a6a72d151a22ea8668b74ec298cbc1883">Thane::Scene::SetClearColor</a></div><div class="ttdeci">void SetClearColor(const Vec4f &amp;color)</div><div class="ttdoc">Sets the background color, where nothing is drawn.</div></div>
 <div class="ttc" id="aclass_thane_1_1_scene_html_a7262754b25d17589b07d1f0f9ee4866f"><div class="ttname"><a href="class_thane_1_1_scene.html#a7262754b25d17589b07d1f0f9ee4866f">Thane::Scene::CreateEntity</a></div><div class="ttdeci">Entity CreateEntity(const std::string &amp;name=std::string())</div><div class="ttdoc">Adds an entity to the scene.</div></div>
-<div class="ttc" id="astruct_thane_1_1_camera_component_html"><div class="ttname"><a href="struct_thane_1_1_camera_component.html">Thane::CameraComponent</a></div><div class="ttdoc">Makes an entity a camera.</div><div class="ttdef"><b>Definition</b> Components.h:169</div></div>
-<div class="ttc" id="astruct_thane_1_1_native_script_component_html"><div class="ttname"><a href="struct_thane_1_1_native_script_component.html">Thane::NativeScriptComponent</a></div><div class="ttdoc">Holds an entity&#39;s scripts.</div><div class="ttdef"><b>Definition</b> Components.h:183</div></div>
-<div class="ttc" id="astruct_thane_1_1_screen_overlay_component_html"><div class="ttname"><a href="struct_thane_1_1_screen_overlay_component.html">Thane::ScreenOverlayComponent</a></div><div class="ttdoc">Draws the entity and its children over the world. It holds nothing.</div><div class="ttdef"><b>Definition</b> Components.h:284</div></div>
-<div class="ttc" id="astruct_thane_1_1_text_component_html"><div class="ttname"><a href="struct_thane_1_1_text_component.html">Thane::TextComponent</a></div><div class="ttdoc">Draws text at the entity&#39;s position.</div><div class="ttdef"><b>Definition</b> Components.h:117</div></div>
-<div class="ttc" id="astruct_thane_1_1_text_component_html_a05e51f095727cff69b719a594d8fb54f"><div class="ttname"><a href="struct_thane_1_1_text_component.html#a05e51f095727cff69b719a594d8fb54f">Thane::TextComponent::Text</a></div><div class="ttdeci">std::string Text</div><div class="ttdoc">What it says. \n starts a new line. Only the characters on a US keyboard are drawn.</div><div class="ttdef"><b>Definition</b> Components.h:118</div></div>
-<div class="ttc" id="astruct_thane_1_1_text_component_html_aa9f682fe601ac44d59b7e9dfcbf38ec2"><div class="ttname"><a href="struct_thane_1_1_text_component.html#aa9f682fe601ac44d59b7e9dfcbf38ec2">Thane::TextComponent::Align</a></div><div class="ttdeci">TextAlign Align</div><div class="ttdoc">Which side of the text is at the entity: Left, Center or Right. The default is Left.</div><div class="ttdef"><b>Definition</b> Components.h:120</div></div>
-<div class="ttc" id="astruct_thane_1_1_transform_component_html"><div class="ttname"><a href="struct_thane_1_1_transform_component.html">Thane::TransformComponent</a></div><div class="ttdoc">Where an entity is, how it&#39;s turned and how large it is.</div><div class="ttdef"><b>Definition</b> Components.h:43</div></div>
+<div class="ttc" id="astruct_thane_1_1_camera_component_html"><div class="ttname"><a href="struct_thane_1_1_camera_component.html">Thane::CameraComponent</a></div><div class="ttdoc">Makes an entity a camera.</div><div class="ttdef"><b>Definition</b> Components.h:173</div></div>
+<div class="ttc" id="astruct_thane_1_1_native_script_component_html"><div class="ttname"><a href="struct_thane_1_1_native_script_component.html">Thane::NativeScriptComponent</a></div><div class="ttdoc">Holds an entity&#39;s scripts.</div><div class="ttdef"><b>Definition</b> Components.h:187</div></div>
+<div class="ttc" id="astruct_thane_1_1_screen_overlay_component_html"><div class="ttname"><a href="struct_thane_1_1_screen_overlay_component.html">Thane::ScreenOverlayComponent</a></div><div class="ttdoc">Draws the entity and its children over the world. It holds nothing.</div><div class="ttdef"><b>Definition</b> Components.h:282</div></div>
+<div class="ttc" id="astruct_thane_1_1_text_component_html"><div class="ttname"><a href="struct_thane_1_1_text_component.html">Thane::TextComponent</a></div><div class="ttdoc">Draws text at the entity&#39;s position.</div><div class="ttdef"><b>Definition</b> Components.h:119</div></div>
+<div class="ttc" id="astruct_thane_1_1_text_component_html_aa253f98cdacae2e0a78ca43c53144e47"><div class="ttname"><a href="struct_thane_1_1_text_component.html#aa253f98cdacae2e0a78ca43c53144e47">Thane::TextComponent::Text</a></div><div class="ttdeci">Thane::Text Text</div><div class="ttdoc">What it says. You can set it to a string. \n starts a new line.</div><div class="ttdef"><b>Definition</b> Components.h:120</div></div>
+<div class="ttc" id="astruct_thane_1_1_text_component_html_aa9f682fe601ac44d59b7e9dfcbf38ec2"><div class="ttname"><a href="struct_thane_1_1_text_component.html#aa9f682fe601ac44d59b7e9dfcbf38ec2">Thane::TextComponent::Align</a></div><div class="ttdeci">TextAlign Align</div><div class="ttdoc">Which side of the text is at the entity: Left, Center or Right. The default is Left.</div><div class="ttdef"><b>Definition</b> Components.h:122</div></div>
+<div class="ttc" id="astruct_thane_1_1_transform_component_html"><div class="ttname"><a href="struct_thane_1_1_transform_component.html">Thane::TransformComponent</a></div><div class="ttdoc">Where an entity is, how it&#39;s turned and how large it is.</div><div class="ttdef"><b>Definition</b> Components.h:45</div></div>
 </div><!-- fragment --><div class="turns"><div class="turn prev">Previous: <a class="el" href="actions.html" title="Actions and gamepads">Actions and gamepads</a></div><div class="turn next">Next: <a class="el" href="prompts.html" title="Button prompts">Button prompts</a></div></div> </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

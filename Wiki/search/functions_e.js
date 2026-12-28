@@ -24,7 +24,7 @@ var searchData=
   ['ontrigger_21',['OnTrigger',['../struct_thane_1_1_anim_transition.html#a379c57726ddb31aa1895cfb7af698c0c',1,'Thane::AnimTransition']]],
   ['onupdate_22',['OnUpdate',['../class_thane_1_1_layer.html#a465aa270c2a7ab45f14523fdaad51815',1,'Thane::Layer::OnUpdate()'],['../class_thane_1_1_native_script.html#a24fb977ab7fd12ae591f846e398bc4c7',1,'Thane::NativeScript::OnUpdate()']]],
   ['onupdateeditor_23',['OnUpdateEditor',['../class_thane_1_1_scene.html#a387f3f69046b303264e897e04a283a44',1,'Thane::Scene']]],
-  ['onupdateruntime_24',['OnUpdateRuntime',['../class_thane_1_1_scene.html#af39d3063a1e1d03be14f62e2aed81d40',1,'Thane::Scene']]],
+  ['onupdateruntime_24',['OnUpdateRuntime',['../class_thane_1_1_scene.html#a84c82bec2a38a277a2b89c854d28cb28',1,'Thane::Scene']]],
   ['onviewportresize_25',['OnViewportResize',['../class_thane_1_1_scene.html#afc32211666b4a9412538cf97d7e9a1cb',1,'Thane::Scene']]],
   ['open_26',['Open',['../class_thane_1_1_asset_manager.html#a973ef743e7f0ae73d0c91b56f393eeec',1,'Thane::AssetManager']]],
   ['openfile_27',['OpenFile',['../class_thane_1_1_file_dialogs.html#a105621149c429243ae1900f64ab39e52',1,'Thane::FileDialogs']]],

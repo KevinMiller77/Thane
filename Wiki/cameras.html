@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('cameras.html',
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2cameras"></a></p>
 <p>A camera is an entity, so everything you can do with an entity works on it: move it, turn it, give it a parent or a script.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md126"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md127"></a>
 Follow the player</h1>
 <p>Give the camera a <span class="tt">CameraFollowComponent2D</span> with the entity to follow:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> camera = scene-&gt;CreateEntity(<span class="stringliteral">&quot;Camera&quot;</span>);</div>
@@ -143,15 +143,15 @@ Follow the player</h1>
 <td class="markdownTableBodyNone"><span class="tt">JumpDistance</span>  </td><td class="markdownTableBodyNone">0.5  </td><td class="markdownTableBodyNone">A target that moves further than this share of the view in one frame jumped, so the camera jumps too  </td></tr>
 </table>
 <p><span class="tt">JumpToTarget</span> makes the camera jump to its target on the next update, without smoothing. A camera that follows something can't have a parent, and the log says so.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md127"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md128"></a>
 Shake</h1>
 <p>Every camera can shake, such as when something heavy lands:</p>
 <div class="fragment"><div class="line">camera.<a class="code hl_function" href="class_thane_1_1_entity.html#af9f358fb49ddcf80bea6c3152ecf1789">GetComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_camera_component.html">CameraComponent</a>&gt;().Shake.Start(0.3f, 0.4f);</div>
 </div><!-- fragment --><p><span class="tt">Shake</span> is part of <span class="tt">CameraComponent</span>. <span class="tt">Start</span> takes the strength in world units and the seconds it lasts, and it fades out by itself. A third number sets how fast it swings, 20 times a second if you leave it out. When two shakes overlap, only the stronger one shows. <span class="tt">Stop</span> ends them all.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md128"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md129"></a>
 Sharp pixels</h1>
 <p>The camera's place is rounded to whole pixels of the screen, so pixel art doesn't shimmer while it moves. Set <span class="tt">RoundsToPixels</span> on <span class="tt">CameraComponent</span> to <span class="tt">false</span> to turn this off. A rotated camera is never rounded.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md129"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md130"></a>
 Zoom</h1>
 <p>An orthographic camera zooms when its size changes. This layer does it with the mouse wheel:</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>ZoomLayer : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_layer.html">Layer</a> {</div>
@@ -173,7 +173,7 @@ Zoom</h1>
 <div class="line">    Entity m_Camera;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">ZoomLayer</span> keeps the camera's entity in <span class="tt">m_Camera</span>. <span class="tt">OnPlatformEvent</span> gets an <span class="tt">Event</span> for everything that happens in the window. <span class="tt">Dispatch</span>, from <span class="tt">EventDispatcher</span>, calls your function if the event is a <span class="tt">MouseScrolledEvent</span>, and returning <span class="tt">true</span> says you've dealt with it. <span class="tt">GetYOffset</span> is how far the wheel moved, and <span class="tt">GetOrthographicSize</span> the size before the change. <span class="tt">std::clamp</span> keeps the new size between 4 and 20. Add the layer in your application's constructor with <span class="tt">PushLayer</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md130"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md131"></a>
 More than one camera</h1>
 <p>A scene draws through one camera, called the main camera. The first camera in a scene is the main one, and others change nothing:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> map = scene-&gt;CreateEntity(<span class="stringliteral">&quot;Map camera&quot;</span>);</div>
@@ -181,7 +181,7 @@ More than one camera</h1>
 </div><!-- fragment --><p><span class="tt">SetMainCamera</span> switches to it when you need it:</p>
 <div class="fragment"><div class="line">scene-&gt;SetMainCamera(map);</div>
 </div><!-- fragment --><p>If the main camera is removed, the oldest camera left takes over. A scene without a camera still clears the screen and draws the screen overlay, which is enough for a menu.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md131"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md132"></a>
 Find what the mouse points at</h1>
 <p>The mouse position is in window points, measured from the top left. For an orthographic camera that isn't rotated, this turns it into a place in the world:</p>
 <div class="fragment"><div class="line">Vec2f mouse = <a class="code hl_function" href="class_thane_1_1_input.html#ab928b61208e4d062a2d67b6ed3423d4f">Input::GetMousePos</a>();</div>

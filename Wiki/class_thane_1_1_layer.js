@@ -8,5 +8,6 @@ var class_thane_1_1_layer =
     [ "OnImGuiRender", "class_thane_1_1_layer.html#a3a4d4d1948c982e44ea3b3e0fad33802", null ],
     [ "OnPlatformEvent", "class_thane_1_1_layer.html#ac899ca39883931755f5a64adaf076f1e", null ],
     [ "GetName", "class_thane_1_1_layer.html#adccfe4da75475673531e3b086824cce1", null ],
-    [ "SetName", "class_thane_1_1_layer.html#a8737765a8c0997da89870e32bec6f687", null ]
+    [ "SetName", "class_thane_1_1_layer.html#a8737765a8c0997da89870e32bec6f687", null ],
+    [ "AddQuestion", "class_thane_1_1_layer.html#adc776a6ca127d4d7be835cdc19f43d0c", null ]
 ];

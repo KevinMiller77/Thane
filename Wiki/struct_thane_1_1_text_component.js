@@ -1,7 +1,8 @@
 var struct_thane_1_1_text_component =
 [
-    [ "TextComponent", "struct_thane_1_1_text_component.html#a8e8628ae4f6ede5618454202e074e74a", null ],
-    [ "Text", "struct_thane_1_1_text_component.html#a05e51f095727cff69b719a594d8fb54f", null ],
+    [ "TextComponent", "struct_thane_1_1_text_component.html#ad10f0722b5c3108963c253cae6d9ba02", null ],
+    [ "GetWords", "struct_thane_1_1_text_component.html#a46dec3c1c343fb01d4be10ddbdabfdeb", null ],
+    [ "Text", "struct_thane_1_1_text_component.html#aa253f98cdacae2e0a78ca43c53144e47", null ],
     [ "Font", "struct_thane_1_1_text_component.html#adeac33f3af5fb118b0e8f31dc1bba5fc", null ],
     [ "Align", "struct_thane_1_1_text_component.html#aa9f682fe601ac44d59b7e9dfcbf38ec2", null ],
     [ "Size", "struct_thane_1_1_text_component.html#a68d4403b0d15862000ce318a8708741e", null ],

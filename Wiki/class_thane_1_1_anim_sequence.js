@@ -11,6 +11,7 @@ var class_thane_1_1_anim_sequence =
     [ "AddNotify", "class_thane_1_1_anim_sequence.html#a2d7c62c6ef87123b23dc1211c56f77c9", null ],
     [ "GetNotifies", "class_thane_1_1_anim_sequence.html#a08add884cf5f5fdd7864e369a53afafc", null ],
     [ "GetFlipbook", "class_thane_1_1_anim_sequence.html#af44a352d1a790af5e2baecd4a885870a", null ],
+    [ "GetFrameCount", "class_thane_1_1_anim_sequence.html#ac41d4eee20e3328fa7e0b05e078bc258", null ],
     [ "GetLength", "class_thane_1_1_anim_sequence.html#aaec39a6e28db496a6759bf20e066c5ca", null ],
     [ "GetTickAt", "class_thane_1_1_anim_sequence.html#a9a4fd9f302021fe950421944bb6f2e2a", null ],
     [ "HasEndedAt", "class_thane_1_1_anim_sequence.html#ab5a51f34d39aa6c5cc061536f1d2e3c0", null ]

@@ -3,7 +3,7 @@ var class_thane_1_1_native_script =
     [ "GetEntity", "class_thane_1_1_native_script.html#a6b2e5222363368343a5e9c88ca5ef8a2", null ],
     [ "GetScene", "class_thane_1_1_native_script.html#ac21e1f15ee7fd370acad484f027ea642", null ],
     [ "GetComponent", "class_thane_1_1_native_script.html#a2a6c0ea2805c6f0aad40b42d64955ea1", null ],
-    [ "GetScript", "class_thane_1_1_native_script.html#a9518183d3112f369a340424955b59812", null ],
+    [ "GetScript", "class_thane_1_1_native_script.html#a0ccb024c139442896f1b63f5291fe2ef", null ],
     [ "OnCreate", "class_thane_1_1_native_script.html#ac218e1021001c1ab90bb22e218a5991c", null ],
     [ "OnDestroy", "class_thane_1_1_native_script.html#ab41985cda9db8936dfe1f4da38c7a1ae", null ],
     [ "OnFixedUpdate", "class_thane_1_1_native_script.html#a182a8fb72b7364223c94c909a055c4b8", null ],
@@ -16,5 +16,7 @@ var class_thane_1_1_native_script =
     [ "StopUpdates", "class_thane_1_1_native_script.html#ad324a345e341caa4a91d690bfb184fe4", null ],
     [ "StartUpdates", "class_thane_1_1_native_script.html#adf600b145a271173728937aefd68fe80", null ],
     [ "Listen", "class_thane_1_1_native_script.html#ae16bfc03919f75752530a8a7bff3ba7e", null ],
-    [ "Listen", "class_thane_1_1_native_script.html#a4e942dd85e86d7d3a9b408880469d828", null ]
+    [ "Listen", "class_thane_1_1_native_script.html#a4e942dd85e86d7d3a9b408880469d828", null ],
+    [ "ChangeSpeed", "class_thane_1_1_native_script.html#a0856d15ccb5fa66bb842efecd17ce545", null ],
+    [ "AddScreen", "class_thane_1_1_native_script.html#a44336cb6eb837322b28c7d777bc82125", null ]
 ];

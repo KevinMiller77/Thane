@@ -138,7 +138,7 @@ References: components</h1>
 <p>Use a reference right away, and ask for it again the next time. Don't store one in a member variable.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md98"></a>
 Shutting down</h1>
-<p><span class="tt">RequestExit</span> ends the program after the current frame. Closing the window does the same. Then, in this order, while the window and everything else is still there:</p>
+<p><span class="tt">RequestExit</span> ends the program after the current frame. Closing the window does the same, and so does the computer when it shuts down. Then, in this order, while the window and everything else is still there:</p>
 <ol type="1">
 <li>Every layer gets <span class="tt">OnDetach</span>. It's a good place to save the player's progress.</li>
 <li>Saves that were asked for are written.</li>

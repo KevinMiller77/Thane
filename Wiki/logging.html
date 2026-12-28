@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('logging.html',
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2logging"></a></p>
 <p>Two small tools you'll use in nearly every game.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md234"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md236"></a>
 Write to the terminal</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">int</span> coins = 3;</div>
 <div class="line">LOG_INF(<span class="stringliteral">&quot;Picked up %d coins\n&quot;</span>, coins);</div>
@@ -137,7 +137,7 @@ Write to the terminal</h1>
 <td class="markdownTableBodyNone"><span class="tt">LOG_DBG</span>, <span class="tt">LOG_VER</span>  </td><td class="markdownTableBodyNone">Details for tracking down a problem  </td></tr>
 </table>
 <p>Each line starts with a letter for its kind, so searching for <span class="tt"> E: </span> finds the errors.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md235"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md237"></a>
 Send messages somewhere else</h1>
 <p>A <b>sink</b> is a function that gets every message as well. This one collects warnings and errors, which you could show on screen or write to a file:</p>
 <div class="fragment"><div class="line">std::vector&lt;std::string&gt; lines;</div>
@@ -148,7 +148,7 @@ Send messages somewhere else</h1>
 </div><!-- fragment --><p><span class="tt">Log::AddSink</span> returns a number that identifies the sink. The <span class="tt">false</span> at the end means you don't want the messages from before it was added. <span class="tt">LogLevel</span> goes from the most serious to the least, so <span class="tt">&lt;= LogLevel::Warning</span> takes warnings and errors.</p>
 <p>Take it away with <span class="tt">RemoveSink</span> before the things it uses are gone:</p>
 <div class="fragment"><div class="line">Log::RemoveSink(sink);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md236"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md238"></a>
 Random numbers</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">int</span> damage = <a class="code hl_function" href="class_thane_1_1_random.html#ab741cc62cb76bea04eb1e9cff1767fcc">Random::Int</a>(1, 6);</div>
 <div class="line"><span class="keywordtype">float</span> delay = <a class="code hl_function" href="class_thane_1_1_random.html#addda80680c543dcb8a0052d0916f40bd">Random::Float</a>(0.5f, 2.0f);</div>

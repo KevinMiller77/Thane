@@ -13,5 +13,11 @@ var struct_thane_1_1_project_settings =
     [ "PlayerFolder", "struct_thane_1_1_project_settings.html#a68659450f421d5bb47a2180329d247de", null ],
     [ "ActionSets", "struct_thane_1_1_project_settings.html#ab6f97badb2ea2e4638b4494415e9f0af", null ],
     [ "Collision", "struct_thane_1_1_project_settings.html#a091af3227c70dc1d9630acb8c15ae0f8", null ],
-    [ "Input", "struct_thane_1_1_project_settings.html#af90395f5c086ad33b9f905a8c3936436", null ]
+    [ "CollisionCellSize", "struct_thane_1_1_project_settings.html#a9599251fc42deed7cf5798ea2eb5d6a8", null ],
+    [ "Input", "struct_thane_1_1_project_settings.html#af90395f5c086ad33b9f905a8c3936436", null ],
+    [ "UI", "struct_thane_1_1_project_settings.html#a11a085b3fc6156c1804cb7f9c7006e66", null ],
+    [ "Languages", "struct_thane_1_1_project_settings.html#a56b5c494e1b0777d6cf63cfc4984c0f5", null ],
+    [ "FallbackFonts", "struct_thane_1_1_project_settings.html#a315cb21530fb6307a46b3e172c1223b2", null ],
+    [ "FontAtlasSize", "struct_thane_1_1_project_settings.html#aa514ed9a5fc10f1be1309ee30e04f617", null ],
+    [ "FontSharpness", "struct_thane_1_1_project_settings.html#abb882e77d7a6f5d3e831c85f03fce766", null ]
 ];

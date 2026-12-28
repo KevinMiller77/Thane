@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 <div class="line">window-&gt;SetWindowSize(800, 450);</div>
 <div class="line">window-&gt;SetVSync(<span class="keyword">false</span>);</div>
 </div><!-- fragment --> <a class="el" href="window_control.html" title="The window">The window</a> shows the rest.</dd></dl>
-<p>Sizes are in points on macOS, where one point is two pixels on a Retina display. On Windows they are in pixels. </p>
+<p>Sizes are in points. On a Retina display, and on Windows with a scale of 200%, one point is two pixels wide. <a class="el" href="#a995244542a9821a676eeeec575c0681c" title="GetRealPixelsPerPoint">GetRealPixelsPerPoint</a> tells you the number. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Functions</h2>
 <a id="a72223ef3d8794f3dd2b32fa8c82fc5ce" name="a72223ef3d8794f3dd2b32fa8c82fc5ce"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a72223ef3d8794f3dd2b32fa8c82fc5ce">&#9670;&#160;</a></span>GetWidth()</h2>
@@ -336,6 +336,62 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 <p>Returns the time between two refreshes of the screen. </p>
 <dl class="section return"><dt>Returns</dt><dd>Seconds, such as 0.0167 at 60 Hz. 0 if it isn't known. </dd></dl>
+
+</div>
+</div>
+<a id="a995244542a9821a676eeeec575c0681c" name="a995244542a9821a676eeeec575c0681c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a995244542a9821a676eeeec575c0681c">&#9670;&#160;</a></span>GetRealPixelsPerPoint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual float Thane::Window::GetRealPixelsPerPoint </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns how many pixels of the screen one point covers, along one side. </p>
+<dl class="section return"><dt>Returns</dt><dd>Such as 2 on a Retina display. </dd></dl>
+
+</div>
+</div>
+<a id="a26245d2548895bc31a595faf68d02aac" name="a26245d2548895bc31a595faf68d02aac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a26245d2548895bc31a595faf68d02aac">&#9670;&#160;</a></span>GetSizeInRealPixels()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual Vec2u Thane::Window::GetSizeInRealPixels </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the window's size in pixels of the screen. </p>
+<dl class="section return"><dt>Returns</dt><dd>Width and height. </dd></dl>
 
 </div>
 </div>
@@ -616,7 +672,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 </div><div class="memdoc">
 
 <p>Returns the largest size that fits on the screen. </p>
-<dl class="section return"><dt>Returns</dt><dd>Width and height. On macOS the menu bar and Dock are left out, on Windows it's the whole screen. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Width and height. In points. On macOS the menu bar and Dock are left out, on Windows it's the whole screen. </dd></dl>
 
 </div>
 </div>

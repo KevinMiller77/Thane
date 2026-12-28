@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 <div class="contents">
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Overview</h2>
 <div class="textblock"><p>A picture, imported from a PNG, JPG or BMP file. </p>
-<p>Give it to Sprite::Create or TileSet. </p>
+<p>Give it to Sprite::Create or TileSet. It's enlarged without smoothing unless you call <a class="el" href="#a726adec381b2ba085a2eb5fb96c3c606" title="SetEnlarged">SetEnlarged</a>. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Functions</h2>
 <a id="a6fc65daba6ddaef04ed2078cadcecf5e" name="a6fc65daba6ddaef04ed2078cadcecf5e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6fc65daba6ddaef04ed2078cadcecf5e">&#9670;&#160;</a></span>GetTexture()</h2>
@@ -136,6 +136,63 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 <p>Returns the picture, ready to draw. </p>
 <dl class="section return"><dt>Returns</dt><dd>The texture. </dd></dl>
+
+</div>
+</div>
+<a id="a726adec381b2ba085a2eb5fb96c3c606" name="a726adec381b2ba085a2eb5fb96c3c606"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a726adec381b2ba085a2eb5fb96c3c606">&#9670;&#160;</a></span>SetEnlarged()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::TextureAsset::SetEnlarged </td>
+          <td>(</td>
+          <td class="paramtype">Enlarged</td>          <td class="paramname"><span class="paramname"><em>enlarged</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Chooses how the picture looks when it's drawn larger than it is. </p>
+<p>An imported picture can't be saved from code, so set this each time you load it.</p>
+<dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line">Ref&lt;TextureAsset&gt; portrait = Art::Tiles.Load();</div>
+<div class="line">portrait-&gt;SetEnlarged(Enlarged::Smooth);</div>
+</div><!-- fragment --></dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">enlarged</td><td><span class="tt">Enlarged::Sharp</span>, the default, for pixel art. <span class="tt">Enlarged::Smooth</span> for painted art. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="abbd2f1bfadcfbe29b6c41f39d71fe516" name="abbd2f1bfadcfbe29b6c41f39d71fe516"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbd2f1bfadcfbe29b6c41f39d71fe516">&#9670;&#160;</a></span>GetEnlarged()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Enlarged Thane::TextureAsset::GetEnlarged </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns how the picture looks when it's enlarged. </p>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt">Enlarged::Sharp</span> or <span class="tt">Enlarged::Smooth</span>. </dd></dl>
 
 </div>
 </div>

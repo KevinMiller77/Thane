@@ -119,6 +119,37 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 <div class="textblock"><p>When a trigger or stick side counts as pressed. </p>
 <p>Measured after the dead zone. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Functions</h2>
+<a id="a407e0a5fa21f6d26eec930a101fba290" name="a407e0a5fa21f6d26eec930a101fba290"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a407e0a5fa21f6d26eec930a101fba290">&#9670;&#160;</a></span>FindDirection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float Thane::PressPoint::FindDirection </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>amount</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>before</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Tells you which side a stick counts as pressed to. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">amount</td><td>Where the stick is, from -1 to 1. </td></tr>
+    <tr><td class="paramname">before</td><td>The last answer, so a stick near the point doesn't flicker. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>-1, 1, or 0 if it isn't pressed. </dd></dl>
+
+</div>
+</div>
 <a id="abf7a67e1bed6fbc2dd7ca2c427883c91" name="abf7a67e1bed6fbc2dd7ca2c427883c91"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abf7a67e1bed6fbc2dd7ca2c427883c91">&#9670;&#160;</a></span>IsValid()</h2>
 

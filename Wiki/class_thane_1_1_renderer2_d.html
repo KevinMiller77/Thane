@@ -154,6 +154,172 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 </div>
 </div>
+<a id="aa52a5ec5aaf65935d9c44837ab75d0f8" name="aa52a5ec5aaf65935d9c44837ab75d0f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa52a5ec5aaf65935d9c44837ab75d0f8">&#9670;&#160;</a></span>PushClip()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::Renderer2D::PushClip </td>
+          <td>(</td>
+          <td class="paramtype">const AABB2D &amp;</td>          <td class="paramname"><span class="paramname"><em>area</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Cuts off everything drawn outside an area, until <a class="el" href="#a367a8ef8b76b9b1e2e29876280fcc389" title="PopClip">PopClip</a>. </p>
+<p>Inside another clip, both cut.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">area</td><td>The area, in the units of what you draw. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a367a8ef8b76b9b1e2e29876280fcc389" name="a367a8ef8b76b9b1e2e29876280fcc389"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a367a8ef8b76b9b1e2e29876280fcc389">&#9670;&#160;</a></span>PopClip()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::Renderer2D::PopClip </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Ends the last <a class="el" href="#aa52a5ec5aaf65935d9c44837ab75d0f8" title="PushClip">PushClip</a>. </p>
+
+</div>
+</div>
+<a id="ad42182292bd1684d561ed532899316fe" name="ad42182292bd1684d561ed532899316fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad42182292bd1684d561ed532899316fe">&#9670;&#160;</a></span>SetOpacity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::Renderer2D::SetOpacity </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>opacity</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Makes everything drawn after it more transparent. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">opacity</td><td>From 0, not visible, to 1. It stays until you set it again, or until the next scene is drawn. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a5fa9e3b5861bd854d41b008fde136aa3" name="a5fa9e3b5861bd854d41b008fde136aa3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5fa9e3b5861bd854d41b008fde136aa3">&#9670;&#160;</a></span>GetOpacity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float Thane::Renderer2D::GetOpacity </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the opacity set with SetOpacity. </p>
+<dl class="section return"><dt>Returns</dt><dd>From 0 to 1. </dd></dl>
+
+</div>
+</div>
+<a id="afded7ca286ba89da415b90ac48b97468" name="afded7ca286ba89da415b90ac48b97468"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afded7ca286ba89da415b90ac48b97468">&#9670;&#160;</a></span>DrawSprite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::Renderer2D::DrawSprite </td>
+          <td>(</td>
+          <td class="paramtype">const Ref&lt; <a class="el" href="class_thane_1_1_sprite.html">Sprite</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>sprite</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const AABB2D &amp;</td>          <td class="paramname"><span class="paramname"><em>box</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const SpriteParams &amp;</td>          <td class="paramname"><span class="paramname"><em>params</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Draws a sprite into a box. Its border keeps its size. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sprite</td><td>The sprite. </td></tr>
+    <tr><td class="paramname">box</td><td>Where to draw it. </td></tr>
+    <tr><td class="paramname">params</td><td>Its <span class="tt">Color</span>, the size of one pixel of the picture in <span class="tt">PixelSize</span>, and in <span class="tt">Shown</span> the part of the box to draw. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="adf33a01773b4a2c59b24a0fc0620319e" name="adf33a01773b4a2c59b24a0fc0620319e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adf33a01773b4a2c59b24a0fc0620319e">&#9670;&#160;</a></span>DrawLine()</h2>
 
@@ -199,7 +365,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 </div>
 </div>
 <a id="a7e061b4e075362f31e5dcdadc8245495" name="a7e061b4e075362f31e5dcdadc8245495"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7e061b4e075362f31e5dcdadc8245495">&#9670;&#160;</a></span>DrawString() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e061b4e075362f31e5dcdadc8245495">&#9670;&#160;</a></span>DrawString() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -261,7 +427,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 </div>
 </div>
 <a id="af55737cc4676043189625d7e6237eafb" name="af55737cc4676043189625d7e6237eafb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af55737cc4676043189625d7e6237eafb">&#9670;&#160;</a></span>DrawString() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af55737cc4676043189625d7e6237eafb">&#9670;&#160;</a></span>DrawString() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -316,6 +482,62 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
     <tr><td class="paramname">params</td><td>Its settings. </td></tr>
     <tr><td class="paramname">entityID</td><td>Number of the entity it belongs to, or -1. </td></tr>
     <tr><td class="paramname">rotation</td><td>Angles around X, Y and Z, in radians. The text turns around its position. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a6f325b70a776099c61403e5dba91beef" name="a6f325b70a776099c61403e5dba91beef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f325b70a776099c61403e5dba91beef">&#9670;&#160;</a></span>DrawString() <span class="overload">[3/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::Renderer2D::DrawString </td>
+          <td>(</td>
+          <td class="paramtype">const TextLayout &amp;</td>          <td class="paramname"><span class="paramname"><em>layout</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Vec3f &amp;</td>          <td class="paramname"><span class="paramname"><em>position</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>entityID</em></span><span class="paramdefsep"> = </span><span class="paramdefval">-1</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Vec3f &amp;</td>          <td class="paramname"><span class="paramname"><em>rotation</em></span><span class="paramdefsep"> = </span><span class="paramdefval">Vec3f(0.0f)</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>shownLetters</em></span><span class="paramdefsep"> = </span><span class="paramdefval">AllLetters</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Draws a text that was laid out with <span class="tt">LayoutText</span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">layout</td><td>The text. </td></tr>
+    <tr><td class="paramname">position</td><td>Where the first line starts. </td></tr>
+    <tr><td class="paramname">entityID</td><td>Number of the entity it belongs to, or -1. </td></tr>
+    <tr><td class="paramname">rotation</td><td>Angles around X, Y and Z, in radians. </td></tr>
+    <tr><td class="paramname">shownLetters</td><td>How many letters to draw, for a text that types itself. All of them by default. </td></tr>
   </table>
   </dd>
 </dl>

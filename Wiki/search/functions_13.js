@@ -3,7 +3,7 @@ var searchData=
   ['takereachednotifies_0',['TakeReachedNotifies',['../class_thane_1_1_anim_instance.html#aed73c7d6a0cf8ad692e21b079d073950',1,'Thane::AnimInstance']]],
   ['takesnapshot_1',['TakeSnapshot',['../class_thane_1_1_storage.html#a256d81197aa264e9a31033524824f642',1,'Thane::Storage']]],
   ['tap_2',['Tap',['../struct_thane_1_1_action_when.html#a03253e199c58fc5a7a16011c78d44b2a',1,'Thane::ActionWhen']]],
-  ['textcomponent_3',['TextComponent',['../struct_thane_1_1_text_component.html#a8e8628ae4f6ede5618454202e074e74a',1,'Thane::TextComponent']]],
+  ['textcomponent_3',['TextComponent',['../struct_thane_1_1_text_component.html#ad10f0722b5c3108963c253cae6d9ba02',1,'Thane::TextComponent']]],
   ['tilemap_4',['TileMap',['../class_thane_1_1_tile_map.html#a46462c22122476c15cadfba909138009',1,'Thane::TileMap']]],
   ['tilemapcomponent_5',['TileMapComponent',['../struct_thane_1_1_tile_map_component.html#a8fd251f873c06f88a9243b4994296530',1,'Thane::TileMapComponent']]],
   ['tileset_6',['TileSet',['../class_thane_1_1_tile_set.html#ae516ccfc0bf9a3ac7424ddb8a93a96f0',1,'Thane::TileSet::TileSet(const std::string &amp;path, uint32_t tileWidth, uint32_t tileHeight)'],['../class_thane_1_1_tile_set.html#a2aeead1e697cbf53ee536ee684b1ddbd',1,'Thane::TileSet::TileSet(const Ref&lt; TextureAsset &gt; &amp;texture, uint32_t tileWidth, uint32_t tileHeight)']]],

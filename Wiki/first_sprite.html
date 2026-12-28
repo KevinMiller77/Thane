@@ -193,7 +193,7 @@ The player in the middle of the window</div></div>
 <p>Tell the application about the scene, and which scene to start with:</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>MyGame : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_application.html">Application</a> {</div>
 <div class="line"><span class="keyword">public</span>:</div>
-<div class="line">    MyGame() : Application(PROJECT_FILE) {</div>
+<div class="line">    MyGame() : Application(THN_PROJECT_FILE) {</div>
 <div class="line">        Scenes::Use({ { Str::Field, BuildField } }, Scenes::GetID(Str::Field));</div>
 <div class="line">    }</div>
 <div class="line">};</div>
@@ -243,7 +243,7 @@ src/main.cpp</h2>
 <div class="line"></div>
 <div class="line"><span class="keyword">class </span>MyGame : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_application.html">Application</a> {</div>
 <div class="line"><span class="keyword">public</span>:</div>
-<div class="line">    MyGame() : Application(PROJECT_FILE) {</div>
+<div class="line">    MyGame() : Application(THN_PROJECT_FILE) {</div>
 <div class="line">        Scenes::Use({ { Str::Field, BuildField } }, Scenes::GetID(Str::Field));</div>
 <div class="line">    }</div>
 <div class="line">};</div>
@@ -251,17 +251,17 @@ src/main.cpp</h2>
 <div class="line"><a class="code hl_class" href="class_thane_1_1_application.html">Thane::Application</a>* CreateApplication() {</div>
 <div class="line">    <span class="keywordflow">return</span> <span class="keyword">new</span> MyGame();</div>
 <div class="line">}</div>
-<div class="ttc" id="aclass_thane_1_1_application_html"><div class="ttname"><a href="class_thane_1_1_application.html">Thane::Application</a></div><div class="ttdoc">The program itself. It owns the window and runs the loop: the current scene, the app states and your ...</div><div class="ttdef"><b>Definition</b> Application.h:31</div></div>
+<div class="ttc" id="aclass_thane_1_1_application_html"><div class="ttname"><a href="class_thane_1_1_application.html">Thane::Application</a></div><div class="ttdoc">The program itself. It owns the window and runs the loop: the current scene, the app states and your ...</div><div class="ttdef"><b>Definition</b> Application.h:37</div></div>
 <div class="ttc" id="aclass_thane_1_1_asset_handle_html"><div class="ttname"><a href="class_thane_1_1_asset_handle.html">Thane::AssetHandle</a></div><div class="ttdoc">Declares an asset that comes from a file in the raw folder.</div><div class="ttdef"><b>Definition</b> AssetHandle.h:29</div></div>
-<div class="ttc" id="aclass_thane_1_1_entity_html"><div class="ttname"><a href="class_thane_1_1_entity.html">Thane::Entity</a></div><div class="ttdoc">A handle to one thing in a scene, such as the player, a tree or a camera.</div><div class="ttdef"><b>Definition</b> Entity.h:17</div></div>
-<div class="ttc" id="aclass_thane_1_1_entity_html_a9621d558e6a31463d4cfb1346c52a8bd"><div class="ttname"><a href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">Thane::Entity::AddComponent</a></div><div class="ttdeci">decltype(auto) AddComponent(Args &amp;&amp;... args)</div><div class="ttdoc">Adds a component.</div><div class="ttdef"><b>Definition</b> Entity.h:59</div></div>
-<div class="ttc" id="aclass_thane_1_1_scene_html"><div class="ttname"><a href="class_thane_1_1_scene.html">Thane::Scene</a></div><div class="ttdoc">A world of entities, with the code that runs and draws it.</div><div class="ttdef"><b>Definition</b> Scene.h:31</div></div>
+<div class="ttc" id="aclass_thane_1_1_entity_html"><div class="ttname"><a href="class_thane_1_1_entity.html">Thane::Entity</a></div><div class="ttdoc">A handle to one thing in a scene, such as the player, a tree or a camera.</div><div class="ttdef"><b>Definition</b> Entity.h:19</div></div>
+<div class="ttc" id="aclass_thane_1_1_entity_html_a9621d558e6a31463d4cfb1346c52a8bd"><div class="ttname"><a href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">Thane::Entity::AddComponent</a></div><div class="ttdeci">decltype(auto) AddComponent(Args &amp;&amp;... args)</div><div class="ttdoc">Adds a component.</div><div class="ttdef"><b>Definition</b> Entity.h:61</div></div>
+<div class="ttc" id="aclass_thane_1_1_scene_html"><div class="ttname"><a href="class_thane_1_1_scene.html">Thane::Scene</a></div><div class="ttdoc">A world of entities, with the code that runs and draws it.</div><div class="ttdef"><b>Definition</b> Scene.h:45</div></div>
 <div class="ttc" id="aclass_thane_1_1_scene_html_a6a72d151a22ea8668b74ec298cbc1883"><div class="ttname"><a href="class_thane_1_1_scene.html#a6a72d151a22ea8668b74ec298cbc1883">Thane::Scene::SetClearColor</a></div><div class="ttdeci">void SetClearColor(const Vec4f &amp;color)</div><div class="ttdoc">Sets the background color, where nothing is drawn.</div></div>
 <div class="ttc" id="aclass_thane_1_1_scene_html_a7262754b25d17589b07d1f0f9ee4866f"><div class="ttname"><a href="class_thane_1_1_scene.html#a7262754b25d17589b07d1f0f9ee4866f">Thane::Scene::CreateEntity</a></div><div class="ttdeci">Entity CreateEntity(const std::string &amp;name=std::string())</div><div class="ttdoc">Adds an entity to the scene.</div></div>
-<div class="ttc" id="aclass_thane_1_1_sprite_html"><div class="ttname"><a href="class_thane_1_1_sprite.html">Thane::Sprite</a></div><div class="ttdoc">A picture, or part of one, with a size and a pivot.</div><div class="ttdef"><b>Definition</b> Sprite.h:15</div></div>
+<div class="ttc" id="aclass_thane_1_1_sprite_html"><div class="ttname"><a href="class_thane_1_1_sprite.html">Thane::Sprite</a></div><div class="ttdoc">A picture, or part of one, with a size and a pivot.</div><div class="ttdef"><b>Definition</b> Sprite.h:28</div></div>
 <div class="ttc" id="aclass_thane_1_1_sprite_html_a84d08a08575fa5394e55e325284eac55"><div class="ttname"><a href="class_thane_1_1_sprite.html#a84d08a08575fa5394e55e325284eac55">Thane::Sprite::Create</a></div><div class="ttdeci">static Ref&lt; Sprite &gt; Create(const Ref&lt; TextureAsset &gt; &amp;texture, const std::optional&lt; Recti &gt; &amp;region=std::nullopt)</div><div class="ttdoc">Makes a sprite from a picture.</div></div>
-<div class="ttc" id="astruct_thane_1_1_camera_component_html"><div class="ttname"><a href="struct_thane_1_1_camera_component.html">Thane::CameraComponent</a></div><div class="ttdoc">Makes an entity a camera.</div><div class="ttdef"><b>Definition</b> Components.h:169</div></div>
-<div class="ttc" id="astruct_thane_1_1_sprite_renderer_component_html"><div class="ttname"><a href="struct_thane_1_1_sprite_renderer_component.html">Thane::SpriteRendererComponent</a></div><div class="ttdoc">Draws the entity as a rectangle with a color, an image or both.</div><div class="ttdef"><b>Definition</b> Components.h:79</div></div>
+<div class="ttc" id="astruct_thane_1_1_camera_component_html"><div class="ttname"><a href="struct_thane_1_1_camera_component.html">Thane::CameraComponent</a></div><div class="ttdoc">Makes an entity a camera.</div><div class="ttdef"><b>Definition</b> Components.h:173</div></div>
+<div class="ttc" id="astruct_thane_1_1_sprite_renderer_component_html"><div class="ttname"><a href="struct_thane_1_1_sprite_renderer_component.html">Thane::SpriteRendererComponent</a></div><div class="ttdoc">Draws the entity as a rectangle with a color, an image or both.</div><div class="ttdef"><b>Definition</b> Components.h:81</div></div>
 </div><!-- fragment --><div class="turns"><div class="turn prev">Previous: <a class="el" href="first_window.html" title="Your first window">Your first window</a></div><div class="turn next">Next: <a class="el" href="movement.html" title="Move the player">Move the player</a></div></div> </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

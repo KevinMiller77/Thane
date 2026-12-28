@@ -125,12 +125,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 <div class="line"> </div>
 <div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;*&quot;</span>, <span class="stringliteral">&quot;Attack&quot;</span>).OnTrigger(<span class="stringliteral">&quot;Attack&quot;</span>);</div>
 <div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;Attack&quot;</span>, <span class="stringliteral">&quot;Idle&quot;</span>).AfterSequenceEnds();</div>
-<div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;Idle&quot;</span>, <span class="stringliteral">&quot;Jump&quot;</span>).When(<span class="stringliteral">&quot;Height&quot;</span>, AnimCompare::Greater, 0.0f);</div>
-<div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;Jump&quot;</span>, <span class="stringliteral">&quot;Idle&quot;</span>).When(<span class="stringliteral">&quot;Height&quot;</span>, AnimCompare::LessEqual, 0.0f);</div>
+<div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;Idle&quot;</span>, <span class="stringliteral">&quot;Jump&quot;</span>).When(<span class="stringliteral">&quot;Height&quot;</span>, Compare::Greater, 0.0f);</div>
+<div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;Jump&quot;</span>, <span class="stringliteral">&quot;Idle&quot;</span>).When(<span class="stringliteral">&quot;Height&quot;</span>, Compare::LessEqual, 0.0f);</div>
 </div><!-- fragment --> </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Functions</h2>
-<a id="a6db6c91d7da9062d7836f4924c496804" name="a6db6c91d7da9062d7836f4924c496804"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6db6c91d7da9062d7836f4924c496804">&#9670;&#160;</a></span>When()</h2>
+<a id="a0b5bae31e6b74752fe6e24231e77e382" name="a0b5bae31e6b74752fe6e24231e77e382"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b5bae31e6b74752fe6e24231e77e382">&#9670;&#160;</a></span>When()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">AnimCompare</td>          <td class="paramname"><span class="paramname"><em>op</em></span>, </td>
+          <td class="paramtype">Compare</td>          <td class="paramname"><span class="paramname"><em>op</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -236,7 +236,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 <p>Requires a trigger. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">param</td><td>Name used with <a class="el" href="class_thane_1_1_anim_instance.html#a3469ef87b59e20745eed8fae643e5b57" title="AnimInstance::SetTrigger">AnimInstance::SetTrigger</a>. Taking the transition uses the trigger up. </td></tr>
+    <tr><td class="paramname">param</td><td>Name used with <a class="el" href="class_thane_1_1_anim_instance.html#a3469ef87b59e20745eed8fae643e5b57" title="AnimInstance::SetTrigger">AnimInstance::SetTrigger</a>. It's forgotten when the state is left. </td></tr>
   </table>
   </dd>
 </dl>

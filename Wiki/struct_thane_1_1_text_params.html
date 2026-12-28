@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 <div class="contents">
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Overview</h2>
 <div class="textblock"><p>Settings for text that you lay out or draw yourself. </p>
-<p>They are the same as in <a class="el" href="struct_thane_1_1_text_component.html" title="TextComponent">TextComponent</a>.</p>
+<p><a class="el" href="struct_thane_1_1_text_component.html" title="TextComponent">TextComponent</a> has some of them too. The limits on height and number of lines are only here.</p>
 <dl class="section user"><dt>In short</dt><dd>Measure how far down a text goes, without drawing it: <div class="fragment"><div class="line"><a class="code hl_class" href="struct_thane_1_1_text_params.html">TextParams</a> params;</div>
 <div class="line">params.<a class="code hl_variable" href="#ab03b6b1a1a6e02733f88c461039813c9">Size</a> = 0.5f;</div>
 <div class="line">params.<a class="code hl_variable" href="#ac3b8dd04654128e913e9ec5759a4e6a0">MaxWidth</a> = 4.0f;</div>
@@ -126,6 +126,30 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 <div class="line"><span class="keywordtype">float</span> bottom = layout.Glyphs.back().Pen.Y;</div>
 </div><!-- fragment --> </dd></dl>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Values</h2>
+<a id="a2b8b07b73cd8f17726868f3b16e20379" name="a2b8b07b73cd8f17726868f3b16e20379"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b8b07b73cd8f17726868f3b16e20379">&#9670;&#160;</a></span>NoRoom</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float Thane::TextParams::NoRoom = 0.0001f</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A width this small means there's no room at all, so words aren't broken into letters: 0.0001. </p>
+
+</div>
+</div>
 <a id="a3426dcac593447dffbf3b9982f1a3038" name="a3426dcac593447dffbf3b9982f1a3038"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3426dcac593447dffbf3b9982f1a3038">&#9670;&#160;</a></span>Align</h2>
 
@@ -171,6 +195,86 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_thane_1
 </div><div class="memdoc">
 
 <p>Wraps lines longer than this. 0, the default, never wraps. </p>
+
+</div>
+</div>
+<a id="a02e0f52a158bcf667265424c9fdd99f0" name="a02e0f52a158bcf667265424c9fdd99f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02e0f52a158bcf667265424c9fdd99f0">&#9670;&#160;</a></span>MaxHeight</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float Thane::TextParams::MaxHeight = 0.0f</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The most height the text may take. 0, the default, for no limit. </p>
+
+</div>
+</div>
+<a id="ac6dc5de2217e94d57a28514412cc5ab4" name="ac6dc5de2217e94d57a28514412cc5ab4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6dc5de2217e94d57a28514412cc5ab4">&#9670;&#160;</a></span>MaxLines</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t Thane::TextParams::MaxLines = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The most lines the text may have. 0, the default, for no limit. </p>
+
+</div>
+</div>
+<a id="a95c45661cfef8802b7f68bfe6c4921a3" name="a95c45661cfef8802b7f68bfe6c4921a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95c45661cfef8802b7f68bfe6c4921a3">&#9670;&#160;</a></span>Wraps</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Thane::TextParams::Wraps = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>False keeps a line whole, even when it's longer than <a class="el" href="#ac3b8dd04654128e913e9ec5759a4e6a0" title="MaxWidth">MaxWidth</a>. True by default. </p>
+
+</div>
+</div>
+<a id="ac57bd7ae4b24ff05ccab76637062eb39" name="ac57bd7ae4b24ff05ccab76637062eb39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac57bd7ae4b24ff05ccab76637062eb39">&#9670;&#160;</a></span>Overflow</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TextOverflow Thane::TextParams::Overflow = TextOverflow::Grow</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>What happens to a text that doesn't fit: <span class="tt">Grow</span>, <span class="tt">Dots</span> or <span class="tt">Shrink</span>. See <a class="el" href="group__text__types.html" title="Text layout">Text layout</a>. The default is <span class="tt">Grow</span>. </p>
+
+</div>
+</div>
+<a id="ac53f29a78dfe1a280936cbb7e168d7b4" name="ac53f29a78dfe1a280936cbb7e168d7b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac53f29a78dfe1a280936cbb7e168d7b4">&#9670;&#160;</a></span>MinSize</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float Thane::TextParams::MinSize = 0.0f</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The smallest size that <span class="tt">TextOverflow::Shrink</span> may use. 0 by default. </p>
 
 </div>
 </div>

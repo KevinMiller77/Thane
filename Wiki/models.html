@@ -117,17 +117,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('models.html','
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2models"></a></p>
 <p>You loaded a model in your first 3D scene. This page covers what the file needs, and how models behave next to sprites.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md132"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md133"></a>
 Prepare the file</h1>
 <p>Thane reads OBJ, which every 3D program can export. For the model to look right:</p>
 <ul>
-<li>Give every material a color texture. The texture is what gets drawn, and plain material colors aren't used.</li>
+<li>Give a material a color texture, or a plain color. The texture is what gets drawn when it has both. Shine, bumps and see-through materials aren't drawn.</li>
 <li>Keep the <span class="tt">.obj</span>, <span class="tt">.mtl</span> and image files in one folder, with no spaces in the file names.</li>
 <li>Export one unit as one world unit, with Y up.</li>
 <li>Export from the pose you want. OBJ has no animation.</li>
 </ul>
 <p>Faces with more than three corners are split into triangles for you.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md133"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md134"></a>
 Look inside a model</h1>
 <p>Each object in the file becomes a part of the mesh, called a <b>submesh</b>:</p>
 <div class="fragment"><div class="line">Ref&lt;Mesh&gt; cottage = Art::Cottage.Load();</div>
@@ -135,7 +135,7 @@ Look inside a model</h1>
 <div class="line">    LOG_INF(<span class="stringliteral">&quot;%s has %u triangles\n&quot;</span>, part.MeshName.c_str(), part.IndexCount / 3);</div>
 </div><!-- fragment --><p><span class="tt">GetSubmeshes</span> lists them, each a <span class="tt">Submesh</span>. <span class="tt">MeshName</span> is the object's name in the file, and <span class="tt">IndexCount</span> is three for each triangle.</p>
 <p>Load a model once and give the same <span class="tt">Ref</span> to every entity that shows it. A hundred trees then need only one <span class="tt">Mesh</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md134"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md135"></a>
 Look down at an angle</h1>
 <p>3D models don't need a perspective camera. An orthographic one, turned to look down at the scene, gives the classic view of strategy and city games:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_entity.html">Entity</a> camera = scene-&gt;CreateEntity(<span class="stringliteral">&quot;Camera&quot;</span>);</div>
@@ -149,7 +149,7 @@ Look down at an angle</h1>
 <div class="caption">
 The same cottage with an orthographic camera</div></div>
     <p><span class="tt">SetOrthographic</span> takes the size and then the nearest and farthest distance to draw. A negative nearest distance also draws what is behind the camera, so nothing is cut off when the camera stands close to the scene.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md135"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md136"></a>
 Sprites and models together</h1>
 <p>Both can be in one scene and use the same camera. A model hides whatever is behind it, sprites and text included, so a character drawn as a sprite can walk behind a wall.</p>
 <p>Between two sprites, distance doesn't matter. <span class="tt">SortLayer</span> and <span class="tt">YSort</span> decide which is in front, as in a 2D game.</p>

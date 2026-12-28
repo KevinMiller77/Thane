@@ -1,11 +1,11 @@
 var searchData=
 [
-  ['hand_0',['Write a script by hand',['../debugging.html#autotoc_md239',1,'']]],
+  ['hand_0',['Write a script by hand',['../debugging.html#autotoc_md241',1,'']]],
   ['handle_1',['Handle',['../class_thane_1_1_event.html#a7e960dac122c15a41462281540ed32ed',1,'Thane::Event']]],
   ['handle_2',['Pictures without a handle',['../files.html#autotoc_md103',1,'']]],
   ['handles_3',['Handles',['../files.html#autotoc_md102',1,'']]],
   ['handles_3a_20entity_4',['Handles: Entity',['../ownership.html#autotoc_md96',1,'']]],
-  ['happened_5',['...tell the rest of the game that something happened?',['../how_do_i.html#autotoc_md251',1,'']]],
+  ['happened_5',['...tell the rest of the game that something happened?',['../how_do_i.html#autotoc_md253',1,'']]],
   ['happens_20in_20a_20frame_6',['What happens in a frame',['../frame.html',1,'core_ideas']]],
   ['has_7',['Has',['../struct_thane_1_1_component_type.html#af307013ff535bbb0e4ed7a9e9158ec70',1,'Thane::ComponentType::Has'],['../class_thane_1_1_app_states.html#a037ba811aaad9d92ffb827bd55a3588d',1,'Thane::AppStates::Has()'],['../class_thane_1_1_variables.html#a1570a7ec9d72c4b065f71b39ad86a75f',1,'Thane::Variables::Has()']]],
   ['hascomponent_8',['HasComponent',['../class_thane_1_1_entity.html#a761a5ac4b7a400feb0558721c7c01fa0',1,'Thane::Entity']]],
@@ -19,12 +19,12 @@ var searchData=
   ['hidesbelow_16',['HidesBelow',['../class_thane_1_1_app_state.html#a01945f161e73c98d6b8ec71f2db407ff',1,'Thane::AppState']]],
   ['hit2d_17',['Hit2D',['../struct_thane_1_1_hit2_d.html',1,'Thane']]],
   ['hold_18',['Hold',['../struct_thane_1_1_action_when.html#a4d02a9381af342e165fc10799b6cf99d',1,'Thane::ActionWhen']]],
-  ['hold_20a_20picture_20longer_19',['Hold a picture longer',['../animation_states.html#autotoc_md122',1,'']]],
-  ['holds_20',['What a file holds',['../saving.html#autotoc_md217',1,'']]],
+  ['hold_20a_20picture_20longer_19',['Hold a picture longer',['../animation_states.html#autotoc_md123',1,'']]],
+  ['holds_20',['What a file holds',['../saving.html#autotoc_md219',1,'']]],
   ['holds_20an_20asset_21',['Who holds an asset',['../files.html#autotoc_md108',1,'']]],
   ['holdticks_22',['HoldTicks',['../struct_thane_1_1_flipbook_frame.html#a71376ddda8dead7f644aa7868d893207',1,'Thane::FlipbookFrame']]],
-  ['how_20a_20scene_20was_20entered_23',['How a scene was entered',['../switching_scenes.html#autotoc_md186',1,'']]],
-  ['how_20a_20sprite_20looks_24',['Change how a sprite looks',['../sprites.html#autotoc_md117',1,'']]],
+  ['how_20a_20scene_20was_20entered_23',['How a scene was entered',['../switching_scenes.html#autotoc_md187',1,'']]],
+  ['how_20a_20sprite_20looks_24',['Change how a sprite looks',['../sprites.html#autotoc_md118',1,'']]],
   ['how_20do_20i_25',['How do I...?',['../how_do_i.html',1,'']]],
   ['how_20to_20read_20these_20pages_26',['How to read these pages',['../index.html#autotoc_md0',1,'']]]
 ];

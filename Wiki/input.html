@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('input.html',''
 <div class="textblock"><p><a class="anchor" id="md_pages_2input"></a></p>
 <p>Most games read input through actions, as on <a class="el" href="movement.html" title="Move the player">Move the player</a>. This page is about the raw keyboard and mouse underneath, for the rare code that needs one exact key, such as a debug shortcut.</p>
 <p>There are two ways to read them. You can ask whether something is down right now, or be told when it changes.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md136"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md137"></a>
 Ask</h1>
 <p><span class="tt">Input::IsKeyHeld</span> and <span class="tt">Input::IsMouseButtonHeld</span> say what is held down at this moment. <span class="tt">Input::GetMousePos</span> gives the mouse position in the window. That's the right choice for movement, aiming and anything else that goes on while a key is held.</p>
 <p>To act once per press, compare with the frame before. This <span class="tt">Jump</span> script reacts to <span class="tt">Space</span>:</p>
@@ -136,7 +136,7 @@ Ask</h1>
 <div class="line">    <span class="keywordtype">bool</span> m_WasDown = <span class="keyword">false</span>;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">KeyCode::Space</span> names the key. <span class="tt">m_WasDown</span> remembers whether the key was down last time, so the message appears only on the frame where that changes.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md137"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md138"></a>
 Be told</h1>
 <p>Events reach a layer through <span class="tt">OnPlatformEvent</span>, one call for each thing that happens. This <span class="tt">InputLayer</span> counts jumps in <span class="tt">m_Jumps</span>:</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>InputLayer : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_layer.html">Layer</a> {</div>
@@ -168,15 +168,17 @@ Be told</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">MouseScrolledEvent</span>  </td><td class="markdownTableBodyNone"><span class="tt">GetXOffset()</span>, <span class="tt">GetYOffset()</span>  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">WindowResizeEvent</span>  </td><td class="markdownTableBodyNone"><span class="tt">GetScreenSize()</span>  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">MouseGoneEvent</span>  </td><td class="markdownTableBodyNone">The mouse left the window. Only sent on Windows  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">WindowResizeEvent</span>  </td><td class="markdownTableBodyNone"><span class="tt">GetScreenSize()</span>  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">WindowCloseEvent</span>  </td><td class="markdownTableBodyNone">The player closed the window  </td></tr>
 </table>
 <p>Holding a key sends <span class="tt">KeyPressedEvent</span> again and again, as it does in a text editor.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md138"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md139"></a>
 Who gets an event</h1>
 <p>Your application sees each event first, in <span class="tt">OnAppEvent</span>. Then the layers get it, starting with the one added last. When a function returns <span class="tt">true</span>, the event is <b>handled</b>, and the layers below don't see it.</p>
-<p>After the layers, the app states get it, from the top down, until one handles it. Then actions read it, handled or not. App states, such as a pause menu, have a page of their own.</p>
+<p>After the layers, the app states get it, from the top down, until one handles it. App states, such as a pause menu, have a page of their own. Actions come last. A press that was handled doesn't reach them, but letting go always does, so no action gets stuck.</p>
 <p>Asking <span class="tt">Input</span> isn't affected by this. It always tells you what is held down.</p>
 <div class="turns"><div class="turn prev">Previous: <a class="el" href="models.html" title="3D models">3D models</a></div><div class="turn next">Next: <a class="el" href="actions.html" title="Actions and gamepads">Actions and gamepads</a></div></div> </div></div><!-- contents -->
 </div><!-- PageDoc -->

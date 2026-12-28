@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('audio.html',''
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_pages_2audio"></a></p>
 <p>A sound can live on an entity, in a <span class="tt">SoundPlayerComponent</span>, or in a script that plays it when something happens. You've used both. This page adds sounds that have a place in the world.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md165"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md166"></a>
 Give a sound a place</h1>
 <p>A <b>spatial</b> sound gets quieter with distance and moves between your speakers. It needs someone to hear it, which is the listener:</p>
 <div class="fragment"><div class="line">player.<a class="code hl_function" href="class_thane_1_1_entity.html#a9621d558e6a31463d4cfb1346c52a8bd">AddComponent</a>&lt;<a class="code hl_class" href="struct_thane_1_1_audio_listener_component.html">AudioListenerComponent</a>&gt;().IsActiveListener = <span class="keyword">true</span>;</div>
@@ -131,18 +131,18 @@ Give a sound a place</h1>
 </ul>
 <p>The scene moves both along with their entities each frame, also when an entity has a parent.</p>
 <p>In a 2D game, a listener on the player usually sounds better than one on the camera.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md166"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md167"></a>
 Vary a sound</h1>
 <p>The same footstep over and over sounds mechanical. Change its pitch a little each time:</p>
 <div class="fragment"><div class="line">Ref&lt;SoundPlayer&gt; step = <a class="code hl_function" href="class_thane_1_1_sound_player.html#a108f0696fabab83b4deaf24894bb55ca">SoundPlayer::Create</a>(Art::StepSound.Load());</div>
 <div class="line">step-&gt;SetPitch(<a class="code hl_function" href="class_thane_1_1_random.html#addda80680c543dcb8a0052d0916f40bd">Random::Float</a>(0.9f, 1.1f));</div>
 <div class="line">step-&gt;Play();</div>
 </div><!-- fragment --><p><span class="tt">SetPitch</span> with 1 is the original, and 2 is an octave higher and twice as fast. <span class="tt">Random::Float</span> picks a number between the two you give it.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md167"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md168"></a>
 One sound, one voice</h1>
 <p>A <span class="tt">SoundPlayer</span> plays its sound once at a time. <span class="tt">Play</span> does nothing if it's already playing. For overlapping shots or steps, make a few players from the same <span class="tt">Sound</span> and take turns. They share the sound's data.</p>
 <p><span class="tt">Stop</span> ends a sound and rewinds it. <span class="tt">IsPlaying</span> tells you if it's still going, and <span class="tt">GetLengthSeconds</span> how long it is.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md168"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md169"></a>
 Pause a sound</h1>
 <p><span class="tt">Pause</span> stops a sound where it is, and <span class="tt">Resume</span> goes on from the same spot:</p>
 <div class="fragment"><div class="line">step-&gt;Pause();</div>

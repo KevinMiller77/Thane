@@ -174,7 +174,8 @@ Let scripts talk to each other</h1>
 <div class="line">        });</div>
 <div class="line">    }</div>
 <div class="line">};</div>
-</div><!-- fragment --><p>It returns <span class="tt">nullptr</span> if the entity doesn't have that script. Every script exists before the first <span class="tt">OnCreate</span>, so you can look for each other there.</p>
+</div><!-- fragment --><p>You use the result like a pointer. It's <span class="tt">nullptr</span> if the entity doesn't have that script. Every script exists before the first <span class="tt">OnCreate</span>, so you can look for each other there.</p>
+<p>To keep it, make the member a <span class="tt">ScriptHandle&lt;Door&gt;</span>. It turns into <span class="tt">nullptr</span> when the script goes away, while a plain <span class="tt">Door*</span> would point at nothing.</p>
 <p><span class="tt">Listen</span> takes an action name and an <span class="tt">ActionMoment</span>, and calls the function at that moment of the action. <span class="tt">ActionMoment::Triggered</span> is the moment a press counts. The script stops listening when it's removed, so you don't need to keep anything. The Actions guide has the other moments.</p>
 <p>To share a value rather than call a function, put the value in a component. That also works between entities, and the scripts don't need to know each other.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md86"></a>

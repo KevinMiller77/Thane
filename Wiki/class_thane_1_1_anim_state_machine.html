@@ -125,8 +125,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 <div class="line"> </div>
 <div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;*&quot;</span>, <span class="stringliteral">&quot;Attack&quot;</span>).OnTrigger(<span class="stringliteral">&quot;Attack&quot;</span>);</div>
 <div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;Attack&quot;</span>, <span class="stringliteral">&quot;Idle&quot;</span>).AfterSequenceEnds();</div>
-<div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;Idle&quot;</span>, <span class="stringliteral">&quot;Jump&quot;</span>).When(<span class="stringliteral">&quot;Height&quot;</span>, AnimCompare::Greater, 0.0f);</div>
-<div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;Jump&quot;</span>, <span class="stringliteral">&quot;Idle&quot;</span>).When(<span class="stringliteral">&quot;Height&quot;</span>, AnimCompare::LessEqual, 0.0f);</div>
+<div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;Idle&quot;</span>, <span class="stringliteral">&quot;Jump&quot;</span>).When(<span class="stringliteral">&quot;Height&quot;</span>, Compare::Greater, 0.0f);</div>
+<div class="line">states-&gt;AddTransition(<span class="stringliteral">&quot;Jump&quot;</span>, <span class="stringliteral">&quot;Idle&quot;</span>).When(<span class="stringliteral">&quot;Height&quot;</span>, Compare::LessEqual, 0.0f);</div>
 </div><!-- fragment --> <a class="el" href="animation_states.html" title="Animation in depth">Animation in depth</a> explains each part. </dd></dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Create and destroy</h2>
 <a id="a1613f9d01cf4ddbde4c87ca6eb320981" name="a1613f9d01cf4ddbde4c87ca6eb320981"></a>

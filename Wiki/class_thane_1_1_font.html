@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 <div class="contents">
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Overview</h2>
 <div class="textblock"><p>A typeface for text. </p>
-<dl class="section user"><dt>In short</dt><dd>Load one with <a class="el" href="#a3c4cfe11cbb2a51eb93e8f90e88b09d3" title="Create">Create</a> and set it as the <a class="el" href="struct_thane_1_1_text_component.html#adeac33f3af5fb118b0e8f31dc1bba5fc" title="TextComponent::Font">TextComponent::Font</a> of your text. A font holds the characters on a US keyboard. Letters stay sharp at any size.</dd></dl>
+<dl class="section user"><dt>In short</dt><dd>Set a <a class="el" href="class_thane_1_1_font_asset.html" title="FontAsset">FontAsset</a> as the <a class="el" href="struct_thane_1_1_text_component.html#adeac33f3af5fb118b0e8f31dc1bba5fc" title="TextComponent::Font">TextComponent::Font</a> of your text. A letter is read from the font's file when it's first used. One that the font doesn't have comes from the project's <a class="el" href="struct_thane_1_1_project_settings.html#a315cb21530fb6307a46b3e172c1223b2" title="ProjectSettings::FallbackFonts">FallbackFonts</a>, then from the engine's font. If none has it, a box is drawn.</dd></dl>
 <p>Sizes here are for text of size 1. Multiply them by your own size. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Functions</h2>
 <a id="a3c4cfe11cbb2a51eb93e8f90e88b09d3" name="a3c4cfe11cbb2a51eb93e8f90e88b09d3"></a>
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">Ref&lt; <a class="el" href="class_thane_1_1_font.html">Font</a> &gt; Thane::Font::Create </td>
+          <td class="memname">Ref&lt; Font &gt; Thane::Font::Create </td>
           <td>(</td>
           <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span></td><td>)</td>
           <td></td>
@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 </div><div class="memdoc">
 
 <p>Loads a font. </p>
-<p>Loading takes a moment, so load a font once and share it.</p>
+<p>Load a font once and share it.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">path</td><td>A TTF or OTF file. </td></tr>
@@ -155,8 +155,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 </div>
 </div>
-<a id="ae778aca0f64a815023c42793eba92f53" name="ae778aca0f64a815023c42793eba92f53"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae778aca0f64a815023c42793eba92f53">&#9670;&#160;</a></span>Create() <span class="overload">[2/2]</span></h2>
+<a id="a9bcd4292175f7457f8b237fd495cfb0e" name="a9bcd4292175f7457f8b237fd495cfb0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9bcd4292175f7457f8b237fd495cfb0e">&#9670;&#160;</a></span>Create() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -165,9 +165,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">Ref&lt; <a class="el" href="class_thane_1_1_font.html">Font</a> &gt; Thane::Font::Create </td>
+          <td class="memname">Ref&lt; Font &gt; Thane::Font::Create </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>file</em></span></td><td>)</td>
+          <td class="paramtype">const Ref&lt; const std::vector&lt; uint8_t &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>file</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 <p>Makes a font from a file's bytes. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">file</td><td>The TTF or OTF file. </td></tr>
+    <tr><td class="paramname">file</td><td>The TTF or OTF file. The font keeps it. </td></tr>
   </table>
   </dd>
 </dl>
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">Ref&lt; <a class="el" href="class_thane_1_1_font.html">Font</a> &gt; Thane::Font::GetDefault </td>
+          <td class="memname">Ref&lt; Font &gt; Thane::Font::GetDefault </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -214,6 +214,45 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 <p>Returns the engine's own font, Roboto Medium. </p>
 <dl class="section return"><dt>Returns</dt><dd>The font. It's loaded the first time. </dd></dl>
+
+</div>
+</div>
+<a id="a807e8f0bf52c87095caa0a7eb0b6fbad" name="a807e8f0bf52c87095caa0a7eb0b6fbad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a807e8f0bf52c87095caa0a7eb0b6fbad">&#9670;&#160;</a></span>FindProblems()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; std::string &gt; Thane::Font::FindProblems </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>atlasSize</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>sharpness</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Lists what's wrong with the two font settings of a project. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">atlasSize</td><td>See <a class="el" href="struct_thane_1_1_project_settings.html#aa514ed9a5fc10f1be1309ee30e04f617" title="ProjectSettings::FontAtlasSize">ProjectSettings::FontAtlasSize</a>. </td></tr>
+    <tr><td class="paramname">sharpness</td><td>See <a class="el" href="struct_thane_1_1_project_settings.html#abb882e77d7a6f5d3e831c85f03fce766" title="ProjectSettings::FontSharpness">ProjectSettings::FontSharpness</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A line for each problem. </dd></dl>
 
 </div>
 </div>
@@ -251,60 +290,128 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 </div>
 </div>
-<a id="a92f1f7a4d61ec18be9d08c1f302d7d87" name="a92f1f7a4d61ec18be9d08c1f302d7d87"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a92f1f7a4d61ec18be9d08c1f302d7d87">&#9670;&#160;</a></span>GetGlyph()</h2>
+<a id="a53d51034518a5dbfd6340e6936713776" name="a53d51034518a5dbfd6340e6936713776"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53d51034518a5dbfd6340e6936713776">&#9670;&#160;</a></span>GetOwnGlyph()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const <a class="el" href="struct_thane_1_1_glyph.html">Glyph</a> * Thane::Font::GetGlyph </td>
+          <td class="memname">const <a class="el" href="struct_thane_1_1_glyph.html">Glyph</a> * Thane::Font::GetOwnGlyph </td>
           <td>(</td>
-          <td class="paramtype">char</td>          <td class="paramname"><span class="paramname"><em>c</em></span></td><td>)</td>
+          <td class="paramtype">char32_t</td>          <td class="paramname"><span class="paramname"><em>letter</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Returns a character's picture and size. </p>
+<p>Returns the size and place of a letter in this font. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">c</td><td>The character. </td></tr>
+    <tr><td class="paramname">letter</td><td>The letter, such as <span class="tt">U'e'</span>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The glyph, or null if the font doesn't have it. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The glyph, or null if this font doesn't have it. </dd></dl>
 
 </div>
 </div>
-<a id="a793acc662e939887c4bc41d6358a4389" name="a793acc662e939887c4bc41d6358a4389"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a793acc662e939887c4bc41d6358a4389">&#9670;&#160;</a></span>GetKerning()</h2>
+<a id="a02aee8a81bac722acbf1277fcf3865d2" name="a02aee8a81bac722acbf1277fcf3865d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02aee8a81bac722acbf1277fcf3865d2">&#9670;&#160;</a></span>GetGlyphOrBox()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">float Thane::Font::GetKerning </td>
+          <td class="memname">const <a class="el" href="struct_thane_1_1_glyph.html">Glyph</a> * Thane::Font::GetGlyphOrBox </td>
           <td>(</td>
-          <td class="paramtype">char</td>          <td class="paramname"><span class="paramname"><em>left</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">char</td>          <td class="paramname"><span class="paramname"><em>right</em></span>&#160;) const</td>
+          <td class="paramtype">char32_t</td>          <td class="paramname"><span class="paramname"><em>letter</em></span></td><td>)</td>
+          <td> const</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Returns how much closer two characters sit than usual. </p>
+<p>Returns what is drawn for a letter: from this font, a fallback font or the engine's font. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">left</td><td>The first character. </td></tr>
+    <tr><td class="paramname">letter</td><td>The letter. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The glyph. A box if no font has the letter. </dd></dl>
+
+</div>
+</div>
+<a id="a64248eab8810b8fe66a495c28414837f" name="a64248eab8810b8fe66a495c28414837f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64248eab8810b8fe66a495c28414837f">&#9670;&#160;</a></span>GetKerning()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float Thane::Font::GetKerning </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="struct_thane_1_1_glyph.html">Glyph</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>left</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="struct_thane_1_1_glyph.html">Glyph</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>right</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns how much closer two letters sit than usual. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">left</td><td>The first letter. </td></tr>
     <tr><td class="paramname">right</td><td>The one after it. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The distance. It's negative when they move closer. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The distance. It's negative when they move closer, and 0 for letters of different fonts. </dd></dl>
+
+</div>
+</div>
+<a id="aa935ea81110c2ae529281a6b4be5b0a4" name="aa935ea81110c2ae529281a6b4be5b0a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa935ea81110c2ae529281a6b4be5b0a4">&#9670;&#160;</a></span>GetPicture()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Ref&lt; <a class="el" href="class_thane_1_1_texture2_d.html">Texture2D</a> &gt; Thane::Font::GetPicture </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="struct_thane_1_1_glyph.html">Glyph</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>glyph</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a glyph's picture. It's drawn the first time you ask. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">glyph</td><td>The glyph. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The picture, or null for one without lines, such as a space. </dd></dl>
 
 </div>
 </div>
@@ -361,6 +468,151 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 <p>Returns the height of the tallest letters above the line they stand on. </p>
 <dl class="section return"><dt>Returns</dt><dd>The height, at size 1. </dd></dl>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Values</h2>
+<a id="a6e0bb5e40999284f40bc7b3f59c0d771" name="a6e0bb5e40999284f40bc7b3f59c0d771"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e0bb5e40999284f40bc7b3f59c0d771">&#9670;&#160;</a></span>UsualAtlasSize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Thane::Font::UsualAtlasSize = 1024</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The atlas size of a project that doesn't set it: 1024. </p>
+
+</div>
+</div>
+<a id="ad6b8ae1830dae2b37713e6cc08ad3a94" name="ad6b8ae1830dae2b37713e6cc08ad3a94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6b8ae1830dae2b37713e6cc08ad3a94">&#9670;&#160;</a></span>SmallestAtlasSize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Thane::Font::SmallestAtlasSize = 256</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The smallest atlas size: 256. </p>
+
+</div>
+</div>
+<a id="af2ed0b6ea87fc5d2fcf1aa69beb66ca9" name="af2ed0b6ea87fc5d2fcf1aa69beb66ca9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2ed0b6ea87fc5d2fcf1aa69beb66ca9">&#9670;&#160;</a></span>LargestAtlasSize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Thane::Font::LargestAtlasSize = 16384</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The largest atlas size: 16384. </p>
+
+</div>
+</div>
+<a id="a3461cfd74db444e14f4bfb168daa0f34" name="a3461cfd74db444e14f4bfb168daa0f34"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3461cfd74db444e14f4bfb168daa0f34">&#9670;&#160;</a></span>UsualSharpness</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Thane::Font::UsualSharpness = 64</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The sharpness of a project that doesn't set it: 64. </p>
+
+</div>
+</div>
+<a id="aaaa04e10e0f6c5c3c94090dd74e8af53" name="aaaa04e10e0f6c5c3c94090dd74e8af53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaaa04e10e0f6c5c3c94090dd74e8af53">&#9670;&#160;</a></span>SmallestSharpness</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Thane::Font::SmallestSharpness = 32</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The lowest sharpness: 32. </p>
+
+</div>
+</div>
+<a id="a06e8b40907171d7537ac95ba0b2ab7c8" name="a06e8b40907171d7537ac95ba0b2ab7c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a06e8b40907171d7537ac95ba0b2ab7c8">&#9670;&#160;</a></span>LargestSharpness</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Thane::Font::LargestSharpness = 256</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The highest sharpness: 256. </p>
 
 </div>
 </div>

@@ -239,8 +239,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a9518183d3112f369a340424955b59812" name="a9518183d3112f369a340424955b59812"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9518183d3112f369a340424955b59812">&#9670;&#160;</a></span>GetScript()</h2>
+<a id="a0ccb024c139442896f1b63f5291fe2ef" name="a0ccb024c139442896f1b63f5291fe2ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ccb024c139442896f1b63f5291fe2ef">&#9670;&#160;</a></span>GetScript()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -248,10 +248,10 @@ template&lt;typename T&gt; </div>
 template&lt;typename T&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">T * Thane::NativeScript::GetScript </td>
+          <td class="memname">ScriptHandle&lt; T &gt; Thane::NativeScript::GetScript </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
+          <td> const</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -273,7 +273,7 @@ template&lt;typename T&gt; </div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The script, or null if the entity doesn't have it. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>A handle to the script. Use it like a pointer. It's null if the entity doesn't have the script, and becomes null when the script is gone. </dd></dl>
 
 </div>
 </div>
@@ -301,7 +301,7 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Override this to set the script up. It runs once, when the scene starts, or on the next update if you add the script while the scene is playing. </p>
-<p>Every script in the scene exists by then, so you can look for others with <a class="el" href="#a9518183d3112f369a340424955b59812" title="GetScript">GetScript</a>. </p>
+<p>Every script in the scene exists by then, so you can look for others with <a class="el" href="#a0ccb024c139442896f1b63f5291fe2ef" title="GetScript">GetScript</a>. </p>
 
 </div>
 </div>
@@ -328,7 +328,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Override this to clean up. It runs once, when the scene stops or the entity is removed. </p>
+<p>Override this to clean up. It runs once, when the scene stops or the entity is removed. Not for a script whose <a class="el" href="#ac218e1021001c1ab90bb22e218a5991c" title="OnCreate">OnCreate</a> never ran. </p>
 <p>The entity's components and other scripts are still there. </p>
 
 </div>
@@ -357,7 +357,7 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Override this to do something at a fixed rate. </p>
-<p>It only runs if your layer passes fixed updates on to <a class="el" href="class_thane_1_1_scene.html#a09f887bc7f60091dbce4afe2b90801a7" title="Scene::OnFixedUpdateRuntime">Scene::OnFixedUpdateRuntime</a>. </p><dl class="section see"><dt>See also</dt><dd><a class="el" href="fixed_step.html" title="Moving at a fixed rate">Moving at a fixed rate</a></dd></dl>
+<p>It runs 60 times a second unless you change <a class="el" href="struct_thane_1_1_application_specification.html#ad4c91cf89540b53b868e2478cad3525c" title="ApplicationSpecification::FixedStep">ApplicationSpecification::FixedStep</a>, before the frame's <a class="el" href="#a24fb977ab7fd12ae591f846e398bc4c7" title="OnUpdate">OnUpdate</a>. In slow motion it runs less often, and in a pause not at all. </p><dl class="section see"><dt>See also</dt><dd><a class="el" href="fixed_step.html" title="Moving at a fixed rate">Moving at a fixed rate</a></dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">dt</td><td>Seconds per step. </td></tr>
@@ -796,6 +796,80 @@ template&lt;typename Function&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A Listener. Keep it only to stop listening earlier. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="actions.html" title="Actions and gamepads">Actions and gamepads</a> </dd></dl>
+
+</div>
+</div>
+<a id="a0856d15ccb5fa66bb842efecd17ce545" name="a0856d15ccb5fa66bb842efecd17ce545"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0856d15ccb5fa66bb842efecd17ce545">&#9670;&#160;</a></span>ChangeSpeed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">TimeHandle Thane::NativeScript::ChangeSpeed </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>speed</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const SpeedOptions &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Changes the speed of the whole scene, as <a class="el" href="class_thane_1_1_scene.html#a20d5714a4f6c329025a4bd654ed973d4" title="Scene::ChangeSpeed">Scene::ChangeSpeed</a> does. It ends when the script does. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">speed</td><td>1 is normal, 0.5 is half as fast and 0 stands still. </td></tr>
+    <tr><td class="paramname">options</td><td>How long it lasts, and how softly it starts and ends. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A handle. Call <span class="tt">Stop</span> on it to end it earlier. </dd></dl>
+
+</div>
+</div>
+<a id="a44336cb6eb837322b28c7d777bc82125" name="a44336cb6eb837322b28c7d777bc82125"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44336cb6eb837322b28c7d777bc82125">&#9670;&#160;</a></span>AddScreen()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Screen &amp; Thane::NativeScript::AddScreen </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds a screen for buttons, bars and other parts of a menu or display. It goes away with the script. </p>
+<p>Call it in <a class="el" href="#ac218e1021001c1ab90bb22e218a5991c" title="OnCreate">OnCreate</a> or later.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td>A name for logs. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The screen, to fill in. </dd></dl>
 
 </div>
 </div>

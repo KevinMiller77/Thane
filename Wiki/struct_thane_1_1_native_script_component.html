@@ -196,8 +196,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a6596318b5aeb33de73d144fb775c0cd4" name="a6596318b5aeb33de73d144fb775c0cd4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6596318b5aeb33de73d144fb775c0cd4">&#9670;&#160;</a></span>Get()</h2>
+<a id="abb3e0ad648fda276c83cb188589b3da2" name="abb3e0ad648fda276c83cb188589b3da2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb3e0ad648fda276c83cb188589b3da2">&#9670;&#160;</a></span>Get()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -208,7 +208,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">T * Thane::NativeScriptComponent::Get </td>
+          <td class="memname">ScriptHandle&lt; T &gt; Thane::NativeScriptComponent::Get </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -222,14 +222,14 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Finds a running script. </p>
-<p>Use it to reach a script on another entity. Within a script, <a class="el" href="class_thane_1_1_native_script.html#a9518183d3112f369a340424955b59812" title="NativeScript::GetScript">NativeScript::GetScript</a> is shorter.</p>
+<p>Use it to reach a script on another entity. Within a script, <a class="el" href="class_thane_1_1_native_script.html#a0ccb024c139442896f1b63f5291fe2ef" title="NativeScript::GetScript">NativeScript::GetScript</a> is shorter.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>The script's class. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The script, or null if there's none of that class or it hasn't started. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>A handle to the script. It's null if there's none of that class or it hasn't started, and once the script is gone. </dd></dl>
 
 </div>
 </div>

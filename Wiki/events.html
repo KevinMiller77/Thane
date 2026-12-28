@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('events.html','
 <div class="textblock"><p><a class="anchor" id="md_pages_2events"></a></p>
 <p>An <b>event</b> is news that one part of the game sends and any other part can hear. The sender doesn't know who listens, so a monster can report its death without knowing about the score, the quest log or the sound of a coin.</p>
 <p><a class="el" href="scripts.html" title="Scripts">Scripts</a> showed a script listening. This page covers the rest.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md177"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md178"></a>
 Describe the news</h1>
 <p>An event is any struct. This one, <span class="tt">MonsterKilled</span>, tells what <span class="tt">Kind</span> of monster died and how many <span class="tt">Points</span> it was worth:</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>MonsterKilled {</div>
@@ -126,12 +126,12 @@ Describe the news</h1>
 <div class="line">    <span class="keywordtype">int</span> Points;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>It needs no base class and no registration. Give it whatever the listeners need to know.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md178"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md179"></a>
 Send it</h1>
 <div class="fragment"><div class="line"><a class="code hl_function" href="class_thane_1_1_events.html#a4ac02f150882da636d9988ea97688214">Events::Send</a>(MonsterKilled{ <span class="stringliteral">&quot;Slime&quot;</span>, 10 });</div>
 </div><!-- fragment --><p><span class="tt">Events::Send</span> calls every listener of that struct before it returns, in the order they started listening. A listener that starts during a send hears from the next one.</p>
 <p>Events are for the main thread. A send from another thread is ignored.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md179"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md180"></a>
 Listen from anywhere</h1>
 <p><span class="tt">Events::Listen</span> works outside scripts too, such as in a layer:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_thane_1_1_listener.html">Listener</a> listener = <a class="code hl_function" href="class_thane_1_1_events.html#a05902ed3691208db92432c08f277a5ef">Events::Listen&lt;MonsterKilled&gt;</a>([&amp;](<span class="keyword">const</span> MonsterKilled&amp; killed) {</div>
@@ -142,7 +142,7 @@ Listen from anywhere</h1>
 <div class="fragment"><div class="line">listener.<a class="code hl_function" href="class_thane_1_1_listener.html#a1cfe98db99db966a0bda86bd1d91befa">Stop</a>();</div>
 </div><!-- fragment --><p><span class="tt">IsListening</span> tells you whether it still hears.</p>
 <p>In a script, use the script's own <span class="tt">Listen</span> instead. It keeps the <span class="tt">Listener</span> for you, and stops when the script is removed.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md180"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md181"></a>
 Listen for life</h1>
 <p>A class that should hear an event for as long as it exists can say so on its first line:</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>ScoreBoard : <span class="keyword">public</span> EventListener&lt;MonsterKilled&gt; {</div>
@@ -164,7 +164,7 @@ Listen for life</h1>
 <div class="line">    <span class="keywordtype">void</span> OnEvent(<span class="keyword">const</span> ChestOpened&amp; chest)<span class="keyword"> override </span>{ ... }</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>On a script, it hears from after <span class="tt">OnCreate</span> until the script is removed. On anything else, from when it's made until it's destroyed. Action moments are events too, which is how <span class="tt">TriggeredListener</span> on <a class="el" href="actions.html" title="Actions and gamepads">Actions and gamepads</a> works.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md181"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md182"></a>
 Which to use</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -176,7 +176,7 @@ Which to use</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Good for  </td><td class="markdownTableBodyNone">What a class always reacts to  </td><td class="markdownTableBodyNone">What starts and stops, such as a tutorial hint  </td><td class="markdownTableBodyNone">What goes on, such as walking  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md182"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md183"></a>
 Listeners that send</h1>
 <p>A listener can send events of its own, and those are finished first. If listeners keep sending to each other in a circle, Thane stops after 32 levels and prints an error.</p>
 <div class="turns"><div class="turn prev">Previous: <a class="el" href="collision.html" title="Collision">Collision</a></div><div class="turn next">Next: <a class="el" href="switching_scenes.html" title="Switching scenes">Switching scenes</a></div></div> </div></div><!-- contents -->

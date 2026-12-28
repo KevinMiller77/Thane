@@ -366,8 +366,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="aff6bedf5ca89b1496153e2f0e1a21ead" name="aff6bedf5ca89b1496153e2f0e1a21ead"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aff6bedf5ca89b1496153e2f0e1a21ead">&#9670;&#160;</a></span>GetScript()</h2>
+<a id="a4d78146e76e967682dc20d546e2b86ae" name="a4d78146e76e967682dc20d546e2b86ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d78146e76e967682dc20d546e2b86ae">&#9670;&#160;</a></span>GetScript()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -375,7 +375,7 @@ template&lt;typename T&gt; </div>
 template&lt;typename T&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">T * Thane::Entity::GetScript </td>
+          <td class="memname">ScriptHandle&lt; T &gt; Thane::Entity::GetScript </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -384,7 +384,7 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Finds the entity's script of type <span class="tt">T</span>. </p>
-<dl class="section return"><dt>Returns</dt><dd>The script, or <span class="tt">nullptr</span> if the entity has none of that type. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>A handle to the script. It's null if the entity has none of that type, and once the script is gone. </dd></dl>
 
 </div>
 </div>
@@ -414,7 +414,7 @@ template&lt;typename T&gt; </div>
 <dl class="section see"><dt>See also</dt><dd>TransformComponent::InheritScale</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">parent</td><td>The new parent, from the same scene. It replaces the old one. </td></tr>
+    <tr><td class="paramname">parent</td><td>The new parent, from the same scene. It replaces the old one. An empty or removed one, or one of the entity's own children, is an error, and nothing changes. </td></tr>
   </table>
   </dd>
 </dl>
@@ -457,7 +457,6 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Returns the parent. </p>
-<p>This looks through every parent in the scene, so keep the result if you need it many times a frame.</p>
 <dl class="section return"><dt>Returns</dt><dd>The parent, or an empty handle if there is none. </dd></dl>
 
 </div>

@@ -122,13 +122,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('first_window.h
 <p>A Thane game is an <b>application</b>: a class of your own that derives from the engine's <span class="tt">Application</span>. The engine makes it, opens its window and runs it until the window closes.</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>MyGame : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_application.html">Application</a> {</div>
 <div class="line"><span class="keyword">public</span>:</div>
-<div class="line">    MyGame() : Application(PROJECT_FILE) {</div>
+<div class="line">    MyGame() : Application(THN_PROJECT_FILE) {</div>
 <div class="line">        LOG_INF(<span class="stringliteral">&quot;Game started\n&quot;</span>);</div>
 <div class="line">    }</div>
 <div class="line">};</div>
 </div><!-- fragment --><ul>
 <li><span class="tt">MyGame</span> is the name of this class, and you can call yours anything.</li>
-<li><span class="tt">PROJECT_FILE</span> is the path of your project file, set in <span class="tt">premake5.lua</span>. The application reads the window's title and size from it, and finds the asset folders.</li>
+<li><span class="tt">THN_PROJECT_FILE</span> is the path of your project file. <span class="tt">ThaneApp("MyGame.thane")</span> in <span class="tt">premake5.lua</span> sets it. The application reads the window's title and size from it, and finds the asset folders.</li>
 <li><span class="tt">LOG_INF</span> prints to the terminal, with the same formatting as <span class="tt">printf</span>.</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
@@ -151,7 +151,7 @@ src/main.cpp</h2>
 <div class="line"></div>
 <div class="line"><span class="keyword">class </span>MyGame : <span class="keyword">public</span> <a class="code hl_class" href="class_thane_1_1_application.html">Application</a> {</div>
 <div class="line"><span class="keyword">public</span>:</div>
-<div class="line">    MyGame() : <a class="code hl_class" href="class_thane_1_1_application.html">Application</a>(PROJECT_FILE) {</div>
+<div class="line">    MyGame() : <a class="code hl_class" href="class_thane_1_1_application.html">Application</a>(THN_PROJECT_FILE) {</div>
 <div class="line">        LOG_INF(<span class="stringliteral">&quot;Game started\n&quot;</span>);</div>
 <div class="line">    }</div>
 <div class="line">};</div>
@@ -159,7 +159,7 @@ src/main.cpp</h2>
 <div class="line"><a class="code hl_class" href="class_thane_1_1_application.html">Thane::Application</a>* CreateApplication() {</div>
 <div class="line">    <span class="keywordflow">return</span> <span class="keyword">new</span> MyGame();</div>
 <div class="line">}</div>
-<div class="ttc" id="aclass_thane_1_1_application_html"><div class="ttname"><a href="class_thane_1_1_application.html">Thane::Application</a></div><div class="ttdoc">The program itself. It owns the window and runs the loop: the current scene, the app states and your ...</div><div class="ttdef"><b>Definition</b> Application.h:31</div></div>
+<div class="ttc" id="aclass_thane_1_1_application_html"><div class="ttname"><a href="class_thane_1_1_application.html">Thane::Application</a></div><div class="ttdoc">The program itself. It owns the window and runs the loop: the current scene, the app states and your ...</div><div class="ttdef"><b>Definition</b> Application.h:37</div></div>
 </div><!-- fragment --><div class="turns"><div class="turn prev">Previous: <a class="el" href="install.html" title="Install and build">Install and build</a></div><div class="turn next">Next: <a class="el" href="first_sprite.html" title="Your first sprite">Your first sprite</a></div></div> </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

@@ -4,7 +4,7 @@ var struct_thane_1_1_flipbook_frame =
     [ "Sprite", "struct_thane_1_1_flipbook_frame.html#a1d0392612e3f9ebd7d3cf3d64a97a926", null ],
     [ "Tiles", "struct_thane_1_1_flipbook_frame.html#a1ec93a8da6fb4f360324acd2ce390115", null ],
     [ "Tile", "struct_thane_1_1_flipbook_frame.html#ad7bca98c74d4c42e644ba597563b9aa1", null ],
-    [ "PictureSprite", "struct_thane_1_1_flipbook_frame.html#ada2d65188b8e7595a2f4053fa8c1184f", null ],
     [ "Texture", "struct_thane_1_1_flipbook_frame.html#af27660b36ff66e3c288ec579823eccba", null ],
-    [ "HoldTicks", "struct_thane_1_1_flipbook_frame.html#a71376ddda8dead7f644aa7868d893207", null ]
+    [ "HoldTicks", "struct_thane_1_1_flipbook_frame.html#a71376ddda8dead7f644aa7868d893207", null ],
+    [ "Colliders", "struct_thane_1_1_flipbook_frame.html#a1bebfc07743d268c37e3324fda30f76d", null ]
 ];

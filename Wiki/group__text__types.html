@@ -130,7 +130,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('group__text__t
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">Right</span>  </td><td class="markdownTableBodyNone">Ends at its position  </td></tr>
 </table>
-<dl class="section user"><dt>LayoutText</dt><dd><span class="tt">LayoutText(text, font, params)</span> works out where each letter goes and returns a list, without drawing anything. Each entry has a <span class="tt">Pen</span>, which is where the letter starts, a <span class="tt">Color</span> and whether it's <span class="tt">Bold</span>. Positions are measured from the start of the first line, and Y is negative for the lines below.</dd></dl>
+<dl class="section user"><dt>TextOverflow</dt><dd></dd></dl>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone"><span class="tt">TextOverflow</span>  </th><th class="markdownTableHeadNone">A text that doesn't fit in <span class="tt">MaxWidth</span>, <span class="tt">MaxHeight</span> or <span class="tt">MaxLines</span>  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">Grow</span>  </td><td class="markdownTableBodyNone">Is drawn whole, past the limits. A word wider than a line is broken  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">Dots</span>  </td><td class="markdownTableBodyNone">Is cut, and ends in three dots  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">Shrink</span>  </td><td class="markdownTableBodyNone">Gets a smaller size, down to <span class="tt">MinSize</span>, then ends in dots  </td></tr>
+</table>
+<dl class="section user"><dt>LayoutText</dt><dd><span class="tt">LayoutText(text, font, params)</span> works out where each letter goes, without drawing anything. It returns a <span class="tt">TextLayout</span>, whose <span class="tt">Glyphs</span> are the letters. Each has a <span class="tt">Pen</span>, which is where the letter starts, a <span class="tt">Color</span> and whether it's <span class="tt">Bold</span>. Positions are measured from the start of the first line, and Y is negative for the lines below. <span class="tt">Bounds</span> is the box around the text.</dd></dl>
 <div class="fragment"><div class="line"><a class="code hl_class" href="struct_thane_1_1_text_params.html">TextParams</a> params;</div>
 <div class="line">params.<a class="code hl_variable" href="struct_thane_1_1_text_params.html#ab03b6b1a1a6e02733f88c461039813c9">Size</a> = 0.5f;</div>
 <div class="line">params.<a class="code hl_variable" href="struct_thane_1_1_text_params.html#ac3b8dd04654128e913e9ec5759a4e6a0">MaxWidth</a> = 4.0f;</div>

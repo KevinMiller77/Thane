@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
       </table>
 </div><div class="memdoc">
 
-<p>Adds a texture at the end. </p>
+<p>Adds a texture at the end. Such a frame can't have colliders and isn't saved. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">texture</td><td>The texture. </td></tr>
@@ -258,6 +258,107 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
 
 </div>
 </div>
+<a id="a85691c8f1d85301c92c68c17730e3212" name="a85691c8f1d85301c92c68c17730e3212"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85691c8f1d85301c92c68c17730e3212">&#9670;&#160;</a></span>AddCollider()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::Flipbook::AddCollider </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>frame</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="struct_thane_1_1_collider2_d.html">Collider2D</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>collider</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Adds a collider to one picture. It's there while the picture shows. </p>
+<p>The entity needs a <a class="el" href="struct_thane_1_1_sprite_collider_component.html" title="SpriteColliderComponent">SpriteColliderComponent</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">frame</td><td>The picture's number, from 0. </td></tr>
+    <tr><td class="paramname">collider</td><td>Its shape is in pixels on the picture, from the bottom-left corner. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a23db1113e52ad72345c46d5c1e1d1ad8" name="a23db1113e52ad72345c46d5c1e1d1ad8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23db1113e52ad72345c46d5c1e1d1ad8">&#9670;&#160;</a></span>AddColliderToAll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::Flipbook::AddColliderToAll </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="struct_thane_1_1_collider2_d.html">Collider2D</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>collider</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Adds a collider to every picture. </p>
+<p>A picture that has a collider of its own with the same name and tag keeps that one.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">collider</td><td>Its shape is in pixels on the picture, from the bottom-left corner. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a916950b7ba6ef7848305dd6a68b79ae7" name="a916950b7ba6ef7848305dd6a68b79ae7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a916950b7ba6ef7848305dd6a68b79ae7">&#9670;&#160;</a></span>ClearColliders()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::Flipbook::ClearColliders </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>frame</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Removes the colliders added to one picture. Those for every picture, and those of its Sprite, stay. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">frame</td><td>The picture's number, from 0. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a3f7d64dc82bf67a6fbc89ac702b70e7f" name="a3f7d64dc82bf67a6fbc89ac702b70e7f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f7d64dc82bf67a6fbc89ac702b70e7f">&#9670;&#160;</a></span>ClearCollidersOfAll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Thane::Flipbook::ClearCollidersOfAll </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Removes the colliders added with AddColliderToAll. </p>
+
+</div>
+</div>
 <a id="a52b72fc0ff50c13b13985b4091721483" name="a52b72fc0ff50c13b13985b4091721483"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a52b72fc0ff50c13b13985b4091721483">&#9670;&#160;</a></span>SetPivot()</h2>
 
@@ -273,7 +374,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
       </table>
 </div><div class="memdoc">
 
-<p>Sets the pivot of every picture that isn't a Sprite. </p>
+<p>Sets the pivot of every picture and tile. A frame made from a Sprite keeps its own. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pivot</td><td>Pixels from the bottom-left corner of a picture. </td></tr>
@@ -298,10 +399,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
       </table>
 </div><div class="memdoc">
 
-<p>Sets the size of every picture that isn't a Sprite. </p>
+<p>Sets the size of the pictures. </p>
+<p>A frame made from a Sprite keeps its own size, and a tile is always one unit wide.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">pixels</td><td>Pixels in one world unit. </td></tr>
+    <tr><td class="paramname">pixels</td><td>Pixels in one world unit. Must be above 0. </td></tr>
   </table>
   </dd>
 </dl>
@@ -392,7 +494,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_thane_1_
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The sprite, with the flipbook's pivot and size. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The sprite, with the flipbook's pivot, size and colliders. <span class="tt">nullptr</span> for a plain texture, or a tile that isn't there. </dd></dl>
 
 </div>
 </div>
