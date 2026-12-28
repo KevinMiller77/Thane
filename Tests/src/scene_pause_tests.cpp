@@ -142,16 +142,35 @@ TEST_SUITE("Scene pause") {
         Ref<SoundPlayer> steps = addSound(false);
         Ref<SoundPlayer> music = addSound(true);
         Ref<SoundPlayer> stopped = addSound(false);
+        Ref<SoundPlayer> radio = addSound(false);
         game.Scene.OnPlay();
         stopped->Stop();
+        radio->Pause();
+
+        for (int visit = 0; visit < 2; visit++) {
+            game.Scene.SetPaused(true);
+            CHECK_FALSE(steps->IsPlaying());
+            CHECK(music->IsPlaying());
+
+            game.Scene.SetPaused(false);
+            CHECK(steps->IsPlaying());
+            CHECK_FALSE(stopped->IsPlaying());
+            CHECK_FALSE(radio->IsPlaying());
+        }
+
+        radio->Resume();
+        CHECK(radio->IsPlaying());
 
         game.Scene.SetPaused(true);
-        CHECK_FALSE(steps->IsPlaying());
-        CHECK(music->IsPlaying());
+        Ref<SoundPlayer> menuMusic = addSound(true), bird = addSound(false);
+        game.RunFrame();
+        CHECK(menuMusic->IsPlaying());
+        CHECK_FALSE(bird->IsPlaying());
 
         game.Scene.SetPaused(false);
-        CHECK(steps->IsPlaying());
-        CHECK_FALSE(stopped->IsPlaying());
+        game.RunFrame();
+        CHECK(menuMusic->IsPlaying());
+        CHECK(bird->IsPlaying());
     }
 
     TEST_CASE("A new scene in a pause starts only the sounds that play while paused") {

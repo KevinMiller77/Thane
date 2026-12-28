@@ -32,6 +32,8 @@ namespace Thane{
     class PhysicsWorld2D;
     class NativeScript;
     class RememberedEntities;
+    class SoundPlayer;
+    class TileMap;
     struct CameraComponent;
     struct SoundPlayerComponent;
     struct TalkOwner;
@@ -204,6 +206,7 @@ namespace Thane{
 
         Stage m_Stage = Stage::Built;
         bool m_IsPaused = false;
+        std::vector<std::weak_ptr<SoundPlayer>> m_PausedSounds;
         double m_SecondsPlayed = 0.0;
         FixedSteps m_Steps;
 

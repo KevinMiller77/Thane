@@ -202,18 +202,29 @@ namespace Thane {
 		UpdateCameras(0.0f);
 	}
 
+	// Only what the scene itself has silenced plays again. A radio that a script has paused stays silent
 	void Scene::SetPaused(bool isPaused)
 	{
 		if (m_IsPaused == isPaused)
 			return;
 
 		m_IsPaused = isPaused;
-		m_Registry.view<SoundPlayerComponent>().each([isPaused](auto entity, auto& sound)
+		for (const std::weak_ptr<SoundPlayer>& paused : std::exchange(m_PausedSounds, {}))
 		{
-			if (!isPaused)
-				sound.Player->Resume();
-			else if (!sound.PlaysWhilePaused)
-				sound.Player->Pause();
+			if (Ref<SoundPlayer> player = paused.lock())
+				player->Resume();
+		}
+
+		if (!isPaused)
+			return;
+
+		m_Registry.view<SoundPlayerComponent>().each([this](auto entity, auto& sound)
+		{
+			if (sound.PlaysWhilePaused || !sound.Player->IsPlaying())
+				return;
+
+			sound.Player->Pause();
+			m_PausedSounds.push_back(sound.Player);
 		});
 	}
 
@@ -1000,6 +1011,7 @@ namespace Thane {
 		if (m_IsPaused)
 		{
 			m_TimedCalls.UpdateInPause(appSeconds);
+			StartNewSounds();
 			WarnWithoutCamera();
 			return;
 		}
