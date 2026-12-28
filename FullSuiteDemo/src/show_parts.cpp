@@ -60,8 +60,8 @@ namespace Demo {
 
         Column& page = screen.Add<Column>();
         page.Place = Place::Center;
-        page.Padding = Vec2f(48.0f, 36.0f);
-        page.Gap = 12.0f;
+        page.Padding = Vec2f(48.0f, 24.0f);
+        page.Gap = 6.0f;
         page.Back.Color = PanelColor;
 
         Thane::Label& title = page.Add<Thane::Label>("Start one part");

@@ -22,7 +22,6 @@ namespace Demo {
     static constexpr char WalkingHelp[] = "{Move} walk     {Attack} attack     {Use} open or close     {PickUp} pick up or put down     {ShowShapes} collision shapes     {HideLabels} labels     {OpenMenu} menu";
 
     static constexpr float FriendDistance = 1.5f;
-    static constexpr float FadeSeconds = 0.5f;
     static constexpr float TravelSeconds = 2.0f;
     static constexpr float ProofSeconds = 7.0f;
 
@@ -77,14 +76,18 @@ namespace Demo {
         RemoveMadeFiles();
     }
 
+    static float GetFadeSeconds() {
+        return ShowMode::Read().IsFast ? 0.15f : 0.5f;
+    }
+
     void Director::UseFade() {
         Ref<FadeTransition> fade = CreateRef<FadeTransition>();
-        fade->OutSeconds = fade->InSeconds = FadeSeconds;
+        fade->OutSeconds = fade->InSeconds = GetFadeSeconds();
         Scenes::SetTransition(fade);
     }
 
     void Director::WaitForFade(const Words& words) {
-        m_Steps.push_back({ words, [this] { m_FadeWait = FadeSeconds; }, [this](float ts) { return (m_FadeWait -= ts) < 0.0f; } });
+        m_Steps.push_back({ words, [this] { m_FadeWait = GetFadeSeconds(); }, [this](float ts) { return (m_FadeWait -= ts) < 0.0f; } });
     }
 
     void Director::Say(const Words& words, float seconds) {
@@ -232,7 +235,7 @@ namespace Demo {
             return true;
 
         const Vec2f direction = { way.X / length, way.Y / length };
-        const float step = std::min(left, WalkSpeed * ts);
+        const float step = std::min(left, (m_Mode.IsFast ? 3.0f : 1.0f) * WalkSpeed * ts);
         animator.SetFacing(direction);
         Place(walker, GetPlace(walker) + Vec2f(direction.X * step, direction.Y * step));
 

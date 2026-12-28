@@ -221,8 +221,7 @@ namespace Demo {
         Watch(curtain, 0.2f);
         Do(curtain, 0.0f, [rooms] { rooms->WasRefused = !Scenes::Switch(Str::ShowRedRoom); });
         FollowSwitch(curtain, Str::ShowBlueRoom, rooms);
-        WaitForFade(curtain);
-        Watch(curtain, 0.3f);
+        Watch(curtain, SwitchSeconds + 0.2f);
         Check(curtain, 0.0f, "Swapped only when all is covered", [rooms] { return rooms->Cloth->AtSwap == 1.0f && rooms->Cloth->Last < 0.1f; });
         Check(curtain, ReadSeconds, "Another switch meanwhile is refused", [rooms] { return rooms->WasRefused && Scenes::GetCurrentName() == Str::ShowBlueRoom; });
 
@@ -258,8 +257,7 @@ namespace Demo {
             rooms->WasTaken = Scenes::Switch(Str::ShowBlueRoom, { .Transition = rooms->SecondCloth });
         });
         FollowSwitch(turn, Str::ShowBlueRoom, rooms);
-        WaitForFade(turn);
-        Watch(turn, 0.3f);
+        Watch(turn, SwitchSeconds + 0.2f);
         Check(turn, 0.0f, "Taken while the room is uncovered", [rooms] { return rooms->WasTaken && Scenes::GetCurrentName() == Str::ShowBlueRoom; });
         Check(turn, 0.0f, "The curtain doesn't jump", [rooms] { return rooms->Cloth->Last > 0.2f && rooms->Cloth->Last < 0.8f && IsNear(rooms->SecondCloth->First, rooms->Cloth->Last, 0.1f); });
         Check(turn, ReadSeconds, "Without a name it is the usual door", [] { return IsNear(GetPlace(FindByName(Str::Guest)), Vec2f(4.8f, -0.2f)); });
