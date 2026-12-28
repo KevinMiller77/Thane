@@ -23,6 +23,7 @@ namespace Thane {
         void Log(const YAML::Node& where, const std::string& problem);
         void Log(const FileMistake& mistake);
         void LogButKeep(const FileMistake& mistake);
+        void Remember(const FileMistake& mistake);
         void LogNoID(const YAML::Node& where);
         void LogTwice(const YAML::Node& where, const std::string& name, int firstLine);
         bool LogWrongKeys(const YAML::Node& data, const std::vector<std::string>& known);

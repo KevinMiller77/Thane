@@ -132,7 +132,7 @@ TEST_SUITE("UIStyle") {
         CHECK(style->GetLooks().at("Button").Padding == Vec2f(1.0f, 2.0f));
 
         REQUIRE(errors.Errors.size() == 2);
-        CHECK(errors.Errors[0].find("Dark has no field \"Loks\" (line 6). Did you mean Looks?") != std::string::npos);
+        CHECK(errors.Errors[0].find("line 6: Loks isn't known in a UIStyle") != std::string::npos);
         CHECK(errors.Errors[1].find("Dark.Button.Focused.Back has no field \"Colour\" (line 9). Did you mean Color?") != std::string::npos);
     }
 
@@ -310,15 +310,57 @@ TEST_SUITE("UIStyle") {
         CHECK(style->GetLooks().at("Button").TextSize == 2.0f);
 
         CHECK(errors.Errors.size() == 7);
-        CHECK(HasError(errors, "The look Title of Dark can't be read"));
-        CHECK(HasError(errors, "(line 14)"));
-        CHECK(HasError(errors, "The look Bar of Dark can't be read, so it isn't used. Back: PixelSize: "));
-        CHECK(HasError(errors, "(line 7)"));
+        CHECK(HasError(errors, "Dark.thebble, line 7: Bar can't be read, so it isn't used. Back: PixelSize: "));
         for (const char* line : { "8", "9", "10" })
-            CHECK(HasError(errors, std::string("A look of Dark has no name (line ") + line + ")"));
+            CHECK(HasError(errors, std::string("line ") + line + ": a look has no name"));
 
-        CHECK(HasError(errors, "The look Label of Dark can't be read"));
-        CHECK(HasError(errors, "Dark has two looks with the name Button, so the second one (line 13) isn't used"));
+        CHECK(HasError(errors, "line 12: Label can't be read"));
+        CHECK(HasError(errors, "line 13: Button is there twice"));
+        CHECK(HasError(errors, "line 14: Title can't be read"));
+    }
+
+    TEST_CASE("A style that was loaded with a mistake isn't saved, so nothing gets lost") {
+        TempFolder folder;
+        ErrorLog errors;
+        const char* data = "";
+        SUBCASE("A broken look") { data = "  Looks:\n    Bar: { TextSize: large }\n    Button: { TextSize: 2 }\n"; }
+        SUBCASE("A look without a name") { data = "  Looks:\n    \"\": { TextSize: 1 }\n"; }
+        SUBCASE("A look that is there twice") { data = "  Looks:\n    Bar: { TextSize: 1 }\n    Bar: { TextSize: 2 }\n"; }
+        SUBCASE("A misspelled field") { data = "  Looks:\n    Bar: { Focused: { Back: { Colour: [1, 1, 1, 1] } } }\n"; }
+        SUBCASE("A field that is there twice") { data = "  Looks:\n    Bar: { TextSize: 1, TextSize: 2 }\n"; }
+        SUBCASE("A misspelled key of the file") { data = "  Loks: {}\n"; }
+
+        const Ref<UIStyle> style = LoadStyle(folder, data);
+        REQUIRE(style);
+        const size_t before = errors.Errors.size();
+        CHECK(before == 1);
+        CHECK_FALSE(AssetFile::Save(*style, folder / "Copy.thebble"));
+        CHECK_FALSE(std::filesystem::exists(folder / "Copy.thebble"));
+        REQUIRE(errors.Errors.size() == before + 1);
+        CHECK(errors.Errors.back().find("can't be saved: it was loaded with mistakes") != std::string::npos);
+    }
+
+    TEST_CASE("A style without a mistake is saved again") {
+        TempFolder folder;
+        const Ref<UIStyle> style = LoadStyle(folder, "  Looks:\n    Label:\n    Bar: { Focused: , Padding: [1, 2], Back: { Color: [1, 0, 0, 1] }, ChangeSeconds: 0.5, Ease: OutQuad }\n");
+        REQUIRE(style);
+        CHECK(AssetFile::Save(*style, folder / "Copy.thebble"));
+    }
+
+    TEST_CASE("What is empty in a file is no mistake, and hides nothing below it") {
+        TempFolder folder;
+        const char* data = "";
+        SUBCASE("An empty field") { data = "  Looks:\n    Bar: { Colour: , TextSize: 2 }\n"; }
+        SUBCASE("The same field empty, and below it with a value") { data = "  Looks:\n    Bar:\n      TextSize:\n      TextSize: 2\n"; }
+        SUBCASE("Empty looks, and below them the real ones") { data = "  Looks:\n  Looks:\n    Bar: { TextSize: 2 }\n"; }
+
+        ErrorLog errors;
+        const Ref<UIStyle> style = LoadStyle(folder, data);
+        REQUIRE(style);
+        REQUIRE(style->GetLooks().contains("Bar"));
+        CHECK(style->GetLooks().at("Bar").TextSize == 2.0f);
+        CHECK(AssetFile::Save(*style, folder / "Copy.thebble"));
+        CHECK(errors.Errors.empty());
     }
 
     TEST_CASE("The named look wins, then what it is made from, then the type") {

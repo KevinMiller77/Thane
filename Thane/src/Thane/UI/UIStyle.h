@@ -7,6 +7,7 @@
 #include <vector>
 
 #include <Asset/Asset.h>
+#include <Asset/FileMistakes.h>
 #include <Core/Ref.h>
 #include <Core/ThaneInternal.h>
 
@@ -43,8 +44,10 @@ namespace Thane {
 
     private:
         static uint64_t MakeRevision();
+        std::string FindSaveProblem() const override;
         void LoadLook(const YAML::Node& savedName, const YAML::Node& saved, const std::string& file);
 
+        FileMistakes m_Mistakes { *this };
         std::map<std::string, Look> m_Looks;
         uint64_t m_Revision = MakeRevision();
     };

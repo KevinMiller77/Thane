@@ -35,6 +35,11 @@ namespace Thane {
 
     void FileMistakes::Log(const FileMistake& mistake) {
         LogButKeep(mistake);
+        Remember(mistake);
+    }
+
+    // For one that is in the log already
+    void FileMistakes::Remember(const FileMistake& mistake) {
         if (m_First.empty())
             m_First = Describe(mistake);
     }

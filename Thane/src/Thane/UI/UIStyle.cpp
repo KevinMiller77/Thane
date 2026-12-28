@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
+#include <set>
 
 #include <yaml-cpp/yaml.h>
 
@@ -14,7 +15,10 @@
 
 namespace Thane {
     Str( Looks );
-    LogStr( OnLine, " (line " );
+    LogStr( LookNoName,   "a look has no name, so it isn't used. Name it after a widget, such as Button or Button.Danger" );
+    LogStr( LookTwice,    " is there twice, so this one isn't used" );
+    LogStr( LookBroken,   " can't be read, so it isn't used. " );
+    LogStr( LookLosesOne, " has a field that isn't used: " );
 
     static constexpr char s_EngineStyle[] = "ui/Plain.thebble";
 
@@ -22,10 +26,6 @@ namespace Thane {
     uint64_t UIStyle::MakeRevision() {
         static uint64_t s_Last = 0;
         return ++s_Last;
-    }
-
-    static void ReportNameless(const std::string& style, const std::string& line = {}) {
-        LOG_ERR("[UI] A look of %s has no name%s, so it isn't used. Name it after a widget, such as Button or Button.Danger\n", style.c_str(), line.c_str());
     }
 
     static Look CorrectChangeSeconds(Look look, const std::string& name, const std::string& style) {
@@ -41,7 +41,7 @@ namespace Thane {
 
     void UIStyle::SetLook(const std::string& name, const Look& look) {
         if (name.empty()) {
-            ReportNameless(GetCodeNameOrID());
+            LOG_ERR("[UI] %s: %s\n", GetCodeNameOrID().c_str(), LogStr::LookNoName);
             return;
         }
 
@@ -189,6 +189,10 @@ namespace Thane {
         return set;
     }
 
+    std::string UIStyle::FindSaveProblem() const {
+        return m_Mistakes.DescribeSaveProblem();
+    }
+
     void UIStyle::Serialize(YAML::Node& data) const {
         YAML::Node looks(YAML::NodeType::Map);
         for (const auto& [name, look] : m_Looks)
@@ -201,9 +205,9 @@ namespace Thane {
         const std::string file = GetFilePath().empty() ? std::string(TypeName) : GetFilePath().stem().u8string();
 
         ReportUnknownFieldsScope scope;
-        ReportUnknownFields(data, file, { Str::Looks }, {});
-        const YAML::Node looks = data[Str::Looks];
-        if (looks && !looks.IsNull() && !looks.IsMap())
+        m_Mistakes.LogWrongKeys(data, { Str::Looks });
+        const YAML::Node looks = FindFirstWithValue(data, Str::Looks);
+        if (!looks.IsNull() && !looks.IsMap())
             return false;
 
         m_Looks.clear();
@@ -215,30 +219,51 @@ namespace Thane {
         return true;
     }
 
+    // The first field that is in the file, but not in the look that was made from it. Saving would lose it
+    static YAML::Node FindLostField(const YAML::Node& saved, const YAML::Node& loaded) {
+        if (!saved.IsMap() || !loaded.IsMap())
+            return YAML::Node();
+
+        std::set<std::string> found;
+        for (const auto& field : saved) {
+            const YAML::Node known = loaded[field.first.Scalar()];
+            if (!known || !found.insert(field.first.Scalar()).second)
+                return field.first;
+
+            if (const YAML::Node lost = FindLostField(field.second, known); !lost.IsNull())
+                return lost;
+        }
+
+        return YAML::Node();
+    }
+
     // One that can't be read loses only itself. A name with nothing after it is a look that sets nothing
     void UIStyle::LoadLook(const YAML::Node& savedName, const YAML::Node& saved, const std::string& file) {
         const std::string name = savedName.IsScalar() ? savedName.Scalar() : std::string();
-        auto writeLine = [](const YAML::Mark& mark) { return LogStr::OnLine + std::to_string(mark.line + 1) + ")"; };
         if (name.empty()) {
-            ReportNameless(file, writeLine(savedName.Mark()));
+            m_Mistakes.Log(savedName, LogStr::LookNoName);
             return;
         }
 
         if (m_Looks.contains(name)) {
-            LOG_ERR("[UI] %s has two looks with the name %s, so the second one%s isn't used\n", file.c_str(), name.c_str(), writeLine(savedName.Mark()).c_str());
+            m_Mistakes.Log(savedName, name + LogStr::LookTwice);
             return;
         }
 
         LoadedFieldScope place(file, name);
         try {
             Look look;
+            const YAML::Node set = LeaveOutUnset(saved);
             if (!saved.IsNull())
-                LoadValue(LeaveOutUnset(saved), look);
+                LoadValue(set, look);
+
+            if (const YAML::Node lost = FindLostField(set, SaveValue(look)); !lost.IsNull())
+                m_Mistakes.Remember({ GetLineInFile(lost), name + LogStr::LookLosesOne + lost.Scalar() });
 
             m_Looks[name] = CorrectChangeSeconds(look, name, file);
         } catch (const YAML::Exception& error) {
             const bool hasLine = error.mark.line > 0;
-            LOG_ERR("[UI] The look %s of %s can't be read, so it isn't used. %s%s\n", name.c_str(), file.c_str(), error.msg.c_str(), writeLine(hasLine ? error.mark : savedName.Mark()).c_str());
+            m_Mistakes.Log({ hasLine ? error.mark.line + 1 : GetLineInFile(savedName), name + LogStr::LookBroken + error.msg });
         }
     }
 }
