@@ -66,6 +66,17 @@ namespace Thane {
     LogStr( NeedsOpenGL, "It needs OpenGL 4.6, and this computer doesn't offer it. A newer driver for the graphics card may help." );
     LogStr( Offers,      "\n\nThis computer has: " );
 
+    LogStr( FirstClass,   "RegisterClass of the first window" );
+    LogStr( FirstWindow,  "CreateWindow of the first window" );
+    LogStr( FirstPixels,  "SetPixelFormat of the first window" );
+    LogStr( FirstContext, "wglCreateContext of the first window" );
+    LogStr( Functions,    "loading its functions" );
+    LogStr( NoExtensions, "no wglCreateContextAttribsARB or wglChoosePixelFormatARB" );
+    LogStr( NoWindow,     "no window" );
+    LogStr( ChosenPixels, "wglChoosePixelFormatARB" );
+    LogStr( Pixels,       "SetPixelFormat" );
+    LogStr( Context,      "wglCreateContextAttribsARB" );
+
     static std::string s_Offered;
 
     // Ends the program at once, because without a context every call to OpenGL would crash. The player reads why
@@ -96,7 +107,7 @@ namespace Thane {
         window_class.lpszClassName = "Dummy_WGL_djuasiodwa";
 
         if (!RegisterClassA(&window_class))
-            StopWithoutOpenGL("RegisterClass of the dummy window");
+            StopWithoutOpenGL(LogStr::FirstClass);
 
         HWND dummy_window = CreateWindowExA(
             0,
@@ -113,7 +124,7 @@ namespace Thane {
             0);
 
         if (!dummy_window)
-            StopWithoutOpenGL("CreateWindow of the dummy window");
+            StopWithoutOpenGL(LogStr::FirstWindow);
 
         HDC dummy_dc = GetDC(dummy_window);
 
@@ -130,15 +141,15 @@ namespace Thane {
 
         int pixel_format = ChoosePixelFormat(dummy_dc, &pfd);
         if (!pixel_format || !SetPixelFormat(dummy_dc, pixel_format, &pfd))
-            StopWithoutOpenGL("SetPixelFormat of the dummy window");
+            StopWithoutOpenGL(LogStr::FirstPixels);
 
         HGLRC dummy_context = wglCreateContext(dummy_dc);
         if (!dummy_context || !wglMakeCurrent(dummy_dc, dummy_context))
-            StopWithoutOpenGL("wglCreateContext of the dummy window");
+            StopWithoutOpenGL(LogStr::FirstContext);
 
         // init glad
         if (!gladLoadGLLoader((GLADloadproc)GetAnyGLFuncAddress))
-            StopWithoutOpenGL("loading its functions");
+            StopWithoutOpenGL(LogStr::Functions);
 
         s_Offered = DescribeOffered();
 
@@ -146,7 +157,7 @@ namespace Thane {
         wglChoosePixelFormatARB = (wglChoosePixelFormatARB_type*)wglGetProcAddress("wglChoosePixelFormatARB");
         wglSwapIntervalEXT = (PFNWGLSWAPINTERVALFARPROC)wglGetProcAddress("wglSwapIntervalEXT");
         if (!wglCreateContextAttribsARB || !wglChoosePixelFormatARB)
-            StopWithoutOpenGL("no wglCreateContextAttribsARB or wglChoosePixelFormatARB");
+            StopWithoutOpenGL(LogStr::NoExtensions);
 
         wglMakeCurrent(dummy_dc, 0);
         wglDeleteContext(dummy_context);
@@ -156,7 +167,7 @@ namespace Thane {
 
     bool GLContext::InitContext_Int(void* window) {
         if (!IsWindow((HWND)window))
-            StopWithoutOpenGL("no window");
+            StopWithoutOpenGL(LogStr::NoWindow);
 
         s_Window = (HWND)window;
 
@@ -178,12 +189,12 @@ namespace Thane {
         UINT num_formats = 0;
         HDC real_dc = GetDC((HWND)window);
         if (!wglChoosePixelFormatARB(real_dc, pixel_format_attribs, 0, 1, &pixel_format, &num_formats) || num_formats == 0)
-            StopWithoutOpenGL("wglChoosePixelFormatARB");
+            StopWithoutOpenGL(LogStr::ChosenPixels);
 
         PIXELFORMATDESCRIPTOR pfd;
         DescribePixelFormat(real_dc, pixel_format, sizeof(pfd), &pfd);
         if (!SetPixelFormat(real_dc, pixel_format, &pfd))
-            StopWithoutOpenGL("SetPixelFormat");
+            StopWithoutOpenGL(LogStr::Pixels);
 
         // Specify that we want to create an OpenGL 4.6 core profile context
         int gl46_attribs[] = {
@@ -195,7 +206,7 @@ namespace Thane {
 
         HGLRC gl46_context = wglCreateContextAttribsARB(real_dc, 0, gl46_attribs);
         if (!gl46_context || !wglMakeCurrent(real_dc, gl46_context))
-            StopWithoutOpenGL("wglCreateContextAttribsARB");
+            StopWithoutOpenGL(LogStr::Context);
 
         s_DeviceContext = real_dc;
         return true;
