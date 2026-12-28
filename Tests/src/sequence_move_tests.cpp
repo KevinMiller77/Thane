@@ -147,6 +147,34 @@ TEST_SUITE("Moves in a sequence") {
         CHECK(IsNear(GetPlace(guard), { 0.5f, 1.0f, 0.0f }));
     }
 
+    TEST_CASE("A step that has ended stays done when its entity goes later, also in a Together") {
+        const std::vector<std::function<void(Watch&, Entity, Entity)>> ends = {
+            [](Watch& watch, Entity visitor, Entity guide) { watch.Area->MoveTo(visitor, { 0.0f, 9.0f, 0.0f }, { .Speed = 1.0f }); },
+            [](Watch& watch, Entity visitor, Entity guide) { watch.Area->AnimateValue(visitor, &TransformComponent::Translation, { 0.0f, 9.0f, 0.0f }, { .Seconds = 9.0f }); },
+            [](Watch& watch, Entity visitor, Entity guide) { watch.Area->RemoveEntity(guide); }
+        };
+
+        for (size_t i = 0; i < ends.size(); i++) {
+            CAPTURE(i);
+            Watch watch;
+            Entity visitor = watch.Add({ 0.0f, 0.0f, 0.0f }), guide = watch.Add({ 0.0f, 0.0f, 0.0f });
+            guide.AddComponent<PathComponent>(Path({ {}, { 80.0f, 0.0f, 0.0f } }));
+            watch.Area->StartSequence()
+                .Together([&](Sequence& both) { both.MoveAlong(visitor, guide.GetComponent<PathComponent>().GetPath(), { .Speed = 1.0f }).Wait(8.0f * Step); })
+                .Do(watch.Note('a'));
+            watch.RunFrames(2);
+            WarningLog warnings;
+            ends[i](watch, visitor, guide);
+            watch.RunFrames(2);
+            watch.Area->RemoveEntity(visitor);
+            watch.RunFrames(2);
+            CHECK(watch.Heard.empty());
+            watch.RunFrames(4);
+            CHECK(watch.Heard == "a");
+            CHECK(warnings.Warnings.empty());
+        }
+    }
+
     TEST_CASE("A step whose entity is gone is passed over with a warning") {
         Watch watch;
         Entity guard = watch.Add({ 0.0f, 0.0f, 0.0f });

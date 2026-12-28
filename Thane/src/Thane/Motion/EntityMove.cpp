@@ -104,11 +104,20 @@ namespace Thane {
         return std::exchange(m_LastStep, step) != step;
     }
 
-    // What it goes along or after is gone, so it can't go on trying
+    // Its entity is still there, so it isn't lost when that goes later
+    void EntityMove::GiveUp() {
+        Stop();
+        if (m_Arrival == Arrival::NotYet)
+            m_Arrival = Arrival::GivenUp;
+    }
+
+    // What it goes along or after is gone, so it can't go on trying. OnBlocked can remove its entity, and then it is lost
     void EntityMove::EndWithoutWay() {
         const OwnedFunction<void()> onBlocked = m_OnBlocked;
         Stop();
         onBlocked();
+        if (!IsGone())
+            GiveUp();
     }
 
     float EntityMove::GetOwnSeconds(float dt) const {

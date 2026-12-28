@@ -151,9 +151,9 @@ namespace Thane {
             LOG_WRN("[Motion] %s can't move %s, because it isn't there, so the sequence goes on without this step\n", GetName(), m_EntityName.c_str());
     }
 
-    // Before it was there. What removes it when it is there is right
+    // Its entity went on the way. Once it is there, or another move has taken over, it can go
     bool MoveStep::IsLost() const {
-        return m_Running->IsGone() && !m_Running->HasArrived();
+        return m_Running->IsGone() && !m_Running->WasThereAtEnd();
     }
 
     // The scene moves it at each step, and here it is only waited for

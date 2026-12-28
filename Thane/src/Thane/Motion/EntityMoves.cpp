@@ -19,7 +19,7 @@ namespace Thane {
 
     void EntityMoves::Stop(const Entity& entity) {
         if (const Ref<EntityMove> move = Find(entity))
-            move->Stop();
+            move->GiveUp();
     }
 
     void EntityMoves::StopAll() {
