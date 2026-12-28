@@ -5,6 +5,7 @@
 #ifdef THN_PLATFORM_MACOS
 
 #include "black_texture.h"
+#include "drawn_picture.h"
 #include "error_log.h"
 
 using namespace Thane;
@@ -47,6 +48,36 @@ TEST_SUITE("Shapes on frames") {
         TileSet tiles(BlackTexture(), 16, 32);
 
         CHECK(tiles.CreateSprite(1)->GetWorldSize() == Vec2f(1.0f, 2.0f));
+    }
+
+    TEST_CASE("A cell with a tile that isn't there stays empty, and that is one error, not one in each frame") {
+        if (!DrawnPicture::CanDraw())
+            return;
+
+        const std::string white = "P6 16 8 255\n" + std::string(16 * 8 * 3, '\xff');
+        Ref<TextureAsset> texture = CreateRef<TextureAsset>();
+        texture->SetFile(std::vector<uint8_t>(white.begin(), white.end()));
+
+        Ref<TileMap> map = CreateRef<TileMap>(CreateRef<TileSet>(texture, 8, 8), 3, 1, 8.0f);
+        map->AddLayer("Ground", 1);
+        map->SetTile(0, 0, 0, 2);
+        map->SetTile(0, 1, 0, 7);
+
+        Ref<Scene> scene = CreateRef<Scene>(RenderPassSpecification());
+        Entity ground = scene->CreateEntity("Ground");
+        ground.GetComponent<TransformComponent>().Translation = { 0.0f, 8.0f, 0.0f };
+        ground.AddComponent<TileMapComponent>(AssetRef<TileMap>(map));
+
+        const ErrorLog log;
+        DrawnPicture picture(24, 8, [&] {
+            scene->Render();
+            scene->Render();
+        });
+        CHECK(picture.GetColor(4, 4).X == 0.0f);
+        CHECK(picture.GetColor(12, 4).X == 0.0f);
+        CHECK(picture.GetColor(20, 4).X == 1.0f);
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("has tile 2 in column 0 and row 0 of its layer Ground, but its tile set has 2 tiles") != std::string::npos);
     }
 
     TEST_CASE("A tile that isn't there has no sprite") {

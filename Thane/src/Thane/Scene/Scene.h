@@ -4,7 +4,9 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <entt/entt.hpp>
@@ -186,6 +188,7 @@ namespace Thane{
         void DrawSprite(Entity entity, const Mat4f& modelMat);
         void DrawText(Entity entity, const Mat4f& modelMat);
         void DrawTileMapLayer(Entity entity, const Mat4f& modelMat, size_t layerIndex);
+        void ReportWrongTile(const TileMap& map, size_t layerIndex, uint32_t x, uint32_t y);
 
         void DrawColliderOutlines();
 
@@ -198,6 +201,7 @@ namespace Thane{
         void ShowAnimatedSprites();
 
         std::vector<QueuedDraw> m_DrawQueue;
+        std::set<std::pair<GUID, uint32_t>> m_ReportedMaps;
 
         entt::registry m_Registry;
         UsedNames m_RootNames;

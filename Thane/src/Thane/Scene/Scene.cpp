@@ -789,6 +789,17 @@ namespace Thane {
 		Render(true);
 	}
 
+	// Once for each map, and again if its tile set gets another number of tiles. In every frame it would hide all other messages
+	void Scene::ReportWrongTile(const TileMap& map, size_t layerIndex, uint32_t x, uint32_t y)
+	{
+		const uint32_t count = map.GetTileSet()->GetTileCount();
+		if (!m_ReportedMaps.insert({ map.GetID(), count }).second)
+			return;
+
+		LOG_ERR("[TileMap] %s has tile %d in column %u and row %u of its layer %s, but its tile set has %u tiles, counted from 0. This cell and all like it stay empty\n",
+			map.GetCodeNameOrID().c_str(), map.GetTile((uint32_t)layerIndex, x, y), x, y, map.GetLayers()[layerIndex].Name.c_str(), count);
+	}
+
 	void Scene::DrawTileMapLayer(Entity entity, const Mat4f& modelMat, size_t layerIndex)
 	{
 		THN_PROFILE_FUNCTION();
@@ -815,6 +826,12 @@ namespace Thane {
 				int32_t tile = layer.Tiles[y * map.GetWidth() + x];
 				if (tile < 0)
 					continue;
+
+				if ((uint32_t)tile >= tiles->GetTileCount())
+				{
+					ReportWrongTile(map, layerIndex, x, y);
+					continue;
+				}
 
 				const Ref<Texture2D>& texture = tiles->GetTile((uint32_t)tile);
 				if (!texture)
