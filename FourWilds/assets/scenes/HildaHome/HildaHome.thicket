@@ -1,0 +1,458 @@
+Thebble: 1
+Type: Scene
+Id: cfc46228-9d63-470c-81fa-e5d59687ef69
+CodeName: HildaHome
+TypeVersion: 1
+Data:
+  ClearColor: [0.2275, 0.1412, 0.1059, 1]
+  Entities:
+    - Name: HouseWallsMap
+      Id: c2dd8ac3-07e5-4700-959a-4f7db1f21c2d
+      Components:
+        Transform:
+          Translation: [0, 0, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        TileMap:
+          TileMap: 23e6436a-d47a-4aa9-a3b1-b71e0f11a033
+        TileMapCollider:
+          Enabled: true
+          EdgeTag: Solid
+          EdgeInsetLeftBottom: [0, 0]
+          EdgeInsetRightTop: [0, 0]
+    - Name: Door
+      Id: 22858463-3ca7-4982-a84c-e659833da635
+      Components:
+        Transform:
+          Translation: [9.5, -10.125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: true
+    - Name: ToLastlight
+      Id: ad3b8945-a1cd-4098-82c5-7e092c1a5995
+      Components:
+        Transform:
+          Translation: [9.5, -11, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-1, 0], [1, 0], [1, 0.25], [-1, 0.25]]
+        Exit.Goal:
+          Scene: Lastlight
+          EntryPoint: HildaHome
+        Scripts:
+          - Exit.Leave
+    - Name: WindowDay
+      Id: 36ea020d-01eb-41c3-bda5-afa75c63dea5
+      Components:
+        Transform:
+          Translation: [7.609375, -2.0625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 4a631372-439f-4e0b-b3e7-48e192b68c1b
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: ForestDrawing
+      Id: 04b2a888-97eb-48e2-8098-0731926e0f8f
+      Components:
+        Transform:
+          Translation: [8.75, -1.875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: e14e3d56-488b-4d8f-9432-572e3efbab8f
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: HangingHerbs
+      Id: 68df4a63-3692-45af-a187-859f663f146c
+      Components:
+        Transform:
+          Translation: [9.875, -1.9375, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 2caccf32-2b2a-44f1-832d-3ec7a00f87e8
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: PanRack
+      Id: 10f64c9f-4894-437d-a7fb-7448f5382fdc
+      Components:
+        Transform:
+          Translation: [13.703125, -1.75, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 65deca60-6892-4f0e-b5d1-e0b341e1b17e
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: RugRound
+      Id: ac03b665-43c7-4084-a9c0-e7cdbb795a65
+      Components:
+        Transform:
+          Translation: [8.5, -9.1875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: d159638d-d43e-4992-a344-35eec90396e5
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: DoorMat
+      Id: 913d5243-b62f-4e30-89bd-442fe31290ba
+      Components:
+        Transform:
+          Translation: [9.5, -10.3125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: b2b1b850-54e4-42fb-9bd3-6710350d1166
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: ToyHorse
+      Id: 9f82ee4b-a2a2-46bf-bf03-116efb89df59
+      Components:
+        Transform:
+          Translation: [6.765625, -9.875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 9ce19e16-3513-4dc5-af3d-b725587c1442
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Bed
+      Id: b6fada06-5233-405a-8661-ed67883c0084
+      Components:
+        Transform:
+          Translation: [5.5, -3.875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 682c2faa-3799-4aa2-9359-79f69b20e103
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: Bed1
+      Id: f73b5b85-b782-4c01-8d5f-87d5a445a5ea
+      Components:
+        Transform:
+          Translation: [5.5, -6.3125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 682c2faa-3799-4aa2-9359-79f69b20e103
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: Fireplace
+      Id: 7954f700-2cbf-4ad6-be2a-28843da080d9
+      Components:
+        Transform:
+          Translation: [11.9375, -2.875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteAnimator:
+          StateMachine: e4524b2f-0a19-48c2-920d-daa56093f5df
+          PlayRate: 1
+          Facing: 270
+        SpriteCollider:
+          Enabled: true
+    - Name: FirewoodBasket
+      Id: fbff5990-7fe8-45e5-8ac4-f211ecd947ae
+      Components:
+        Transform:
+          Translation: [13.625, -3.3125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: ba483f06-ed8c-4422-89c7-fb437dc7d3a7
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: RockingChair
+      Id: 81eae0e7-77e5-493e-bedc-5cc232ef1e13
+      Components:
+        Transform:
+          Translation: [10.125, -4.6875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 532bf419-248e-4a27-86fc-78c4440c6c6e
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: SpinningWheel
+      Id: 7fdb659e-290d-4984-9a0a-2f2a07cb2c56
+      Components:
+        Transform:
+          Translation: [13.484375, -5.625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: fa708fbe-7000-4b7f-a682-67f57fb572b0
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: TableRound
+      Id: 98bfd18e-da57-4d83-bc37-0505ce2cce40
+      Components:
+        Transform:
+          Translation: [11.9375, -7.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: e17f83b6-49de-4de1-9d79-0e967e04a2d5
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: ChairFront
+      Id: a8f49d41-f118-4fb4-8730-9aca55309cee
+      Components:
+        Transform:
+          Translation: [10.890625, -7.75, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 54dba389-cce0-4ba0-9dd1-64b89c084b71
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: ToyBox
+      Id: 2e933e48-0acc-47b4-bcc8-d6880032a2d8
+      Components:
+        Transform:
+          Translation: [5.546875, -9.75, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 1f74649a-a257-47c4-bcc1-91dea22c63f0
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: Cupboard
+      Id: 8caecacd-9f58-451c-87a7-d8cc19a65a15
+      Components:
+        Transform:
+          Translation: [13.25, -9.875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 302f3ef5-5c40-45f4-b4e3-52e7949ba28a
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: BreadLoaf
+      Id: 8792828d-dd01-4266-af9c-ce1031fd9bbd
+      Components:
+        Transform:
+          Translation: [11.9375, -6.9375, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 86285537-b313-4df8-b8e7-89b4f743dafe
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: -0.8828125

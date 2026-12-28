@@ -1,0 +1,26 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 388, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 448, "wide": 64, "high": 8, "to": "Lastlight", "entry": "StablesRoom"}],
+ "marks": [],
+ "things": [
+  {"thing": "StrawScatter", "x": 200, "y": 292},
+  {"thing": "StrawScatter", "x": 380, "y": 272},
+  {"thing": "StrawScatter", "x": 280, "y": 332},
+  {"thing": "Doorstep", "x": 304, "y": 400},
+  {"thing": "HorseStallBrown", "x": 136, "y": 178},
+  {"thing": "EmptyStall", "x": 248, "y": 178},
+  {"thing": "HorseStallGrey", "x": 360, "y": 178},
+  {"thing": "HorseStallBlack", "x": 472, "y": 178},
+  {"thing": "HayHeap", "x": 124, "y": 372},
+  {"thing": "SaddleRack", "x": 480, "y": 352},
+  {"thing": "SaddleRack", "x": 480, "y": 392},
+  {"thing": "FeedTrough", "x": 200, "y": 232},
+  {"thing": "FeedTrough", "x": 410, "y": 232},
+  {"thing": "Bucket", "x": 360, "y": 228},
+  {"thing": "HayBale", "x": 190, "y": 382},
+  {"thing": "WaterTrough", "x": 400, "y": 382}],
+ "fences": []
+}

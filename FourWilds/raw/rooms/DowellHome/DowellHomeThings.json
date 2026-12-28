@@ -1,0 +1,28 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "DowellHome"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowDay", "x": 228, "y": 66, "flat": true},
+  {"thing": "HandSaw", "x": 350, "y": 56, "flat": true},
+  {"thing": "SmithHammer", "x": 374, "y": 56, "flat": true},
+  {"thing": "DoorMat", "x": 304, "y": 330},
+  {"thing": "Bed", "x": 176, "y": 124},
+  {"thing": "ShelfTools", "x": 286, "y": 92},
+  {"thing": "Workbench", "x": 362, "y": 100},
+  {"thing": "PlankStack", "x": 430, "y": 120},
+  {"thing": "PlankStack", "x": 430, "y": 146},
+  {"thing": "PlankStack", "x": 430, "y": 250},
+  {"thing": "PlankStack", "x": 430, "y": 276},
+  {"thing": "TableSquare", "x": 202, "y": 306},
+  {"thing": "ChairSide", "x": 166, "y": 304},
+  {"thing": "Cradle", "x": 234, "y": 150},
+  {"thing": "NailBox", "x": 390, "y": 140, "flat": true},
+  {"thing": "ClayPot", "x": 440, "y": 324},
+  {"thing": "Nails", "x": 208, "y": 278, "on": 306},
+  {"thing": "Candle", "x": 192, "y": 278, "on": 306}],
+ "fences": []
+}

@@ -41,10 +41,64 @@
   "TownWall": "Solid"
  },
  "rooms": [
-  "Lastlight"
+  "Lastlight",
+  "AlchemistShop",
+  "BarnRoom",
+  "BettaHome",
+  "CryptRoom",
+  "DowellHome",
+  "EmptyHomeNorth",
+  "EmptyHomeSouth",
+  "FennelHome",
+  "HarrowHome",
+  "HildaHome",
+  "InnDownstairs",
+  "InnUpstairs",
+  "KnightsHall",
+  "MarlowHome",
+  "MillRoom",
+  "MortHome",
+  "NettieHome",
+  "SecretHouse",
+  "Smithy",
+  "StablesRoom",
+  "Store",
+  "TilstonePath",
+  "TinyForest",
+  "TowerRoom",
+  "Tunnel",
+  "TwinsHome",
+  "WrenHome"
  ],
  "scenes": [
-  "Lastlight"
+  "Lastlight",
+  "AlchemistShop",
+  "BarnRoom",
+  "BettaHome",
+  "CryptRoom",
+  "DowellHome",
+  "EmptyHomeNorth",
+  "EmptyHomeSouth",
+  "FennelHome",
+  "HarrowHome",
+  "HildaHome",
+  "InnDownstairs",
+  "InnUpstairs",
+  "KnightsHall",
+  "MarlowHome",
+  "MillRoom",
+  "MortHome",
+  "NettieHome",
+  "SecretHouse",
+  "Smithy",
+  "StablesRoom",
+  "Store",
+  "TilstonePath",
+  "TinyForest",
+  "TowerRoom",
+  "Tunnel",
+  "TwinsHome",
+  "WrenHome"
  ],
  "things": {
   "Alchemist": {
@@ -10310,15 +10364,6 @@
      "speed": 12,
      "loop": false,
      "raw": "SwordOut/Die"
-    },
-    "SwordOutDodgeRoll": {
-     "pivot": [
-      44.0,
-      10.0
-     ],
-     "speed": 18,
-     "loop": false,
-     "raw": "SwordOut/DodgeRoll"
     },
     "SwordOutHurt": {
      "pivot": [

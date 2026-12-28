@@ -1,0 +1,28 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "MarlowHome"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowDay", "x": 244, "y": 66, "flat": true},
+  {"thing": "HangingNet", "x": 384, "y": 76, "flat": true},
+  {"thing": "Puddle", "x": 304, "y": 150},
+  {"thing": "DoorMat", "x": 304, "y": 330},
+  {"thing": "Bed", "x": 176, "y": 124},
+  {"thing": "Cupboard", "x": 314, "y": 92},
+  {"thing": "Bucket", "x": 304, "y": 142},
+  {"thing": "TableSquare", "x": 304, "y": 240},
+  {"thing": "ChairSide", "x": 266, "y": 238},
+  {"thing": "FishBarrel", "x": 436, "y": 120},
+  {"thing": "FishBarrel", "x": 406, "y": 120},
+  {"thing": "Barrel", "x": 436, "y": 152},
+  {"thing": "FishBasket", "x": 184, "y": 300},
+  {"thing": "FishBasket", "x": 210, "y": 306},
+  {"thing": "FishBasket", "x": 188, "y": 322},
+  {"thing": "ClayPot", "x": 440, "y": 324},
+  {"thing": "CookedFish", "x": 304, "y": 210, "on": 240},
+  {"thing": "FishHook", "x": 290, "y": 210, "on": 240}],
+ "fences": []
+}

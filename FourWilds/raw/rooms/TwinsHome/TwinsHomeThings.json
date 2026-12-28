@@ -1,0 +1,33 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "TwinsHome"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowDay", "x": 234, "y": 66, "flat": true},
+  {"thing": "WindowDay", "x": 374, "y": 66, "flat": true},
+  {"thing": "CloakHooks", "x": 304, "y": 66, "flat": true},
+  {"thing": "PaintedLine", "x": 304, "y": 124},
+  {"thing": "PaintedLine", "x": 304, "y": 169},
+  {"thing": "PaintedLine", "x": 304, "y": 214},
+  {"thing": "PaintedLine", "x": 304, "y": 259},
+  {"thing": "PaintedLine", "x": 304, "y": 304},
+  {"thing": "PaintedLine", "x": 304, "y": 342},
+  {"thing": "DoorMat", "x": 334, "y": 330},
+  {"thing": "Bed", "x": 176, "y": 124},
+  {"thing": "Bed", "x": 432, "y": 124},
+  {"thing": "Cupboard", "x": 236, "y": 92},
+  {"thing": "Cupboard", "x": 372, "y": 92},
+  {"thing": "TableSquare", "x": 304, "y": 220},
+  {"thing": "ChairFront", "x": 266, "y": 216},
+  {"thing": "ChairFront", "x": 342, "y": 216},
+  {"thing": "ScrapHeap", "x": 178, "y": 316},
+  {"thing": "ClayPot", "x": 440, "y": 320},
+  {"thing": "ClayPot", "x": 416, "y": 324},
+  {"thing": "Mug", "x": 292, "y": 190, "on": 220},
+  {"thing": "Plate", "x": 314, "y": 192, "on": 220},
+  {"thing": "SmithHammer", "x": 436, "y": 306, "on": 320}],
+ "fences": []
+}

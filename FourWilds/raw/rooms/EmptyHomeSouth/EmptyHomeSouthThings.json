@@ -1,0 +1,26 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "EmptyHomeSouth"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowBoarded", "x": 244, "y": 66, "flat": true},
+  {"thing": "WindowBoarded", "x": 374, "y": 66, "flat": true},
+  {"thing": "Cobweb", "x": 162, "y": 50, "flat": true},
+  {"thing": "Leaves", "x": 364, "y": 280},
+  {"thing": "Leaves", "x": 234, "y": 230},
+  {"thing": "LoosePapers", "x": 364, "y": 170},
+  {"thing": "Puddle", "x": 416, "y": 172},
+  {"thing": "Doorstep", "x": 304, "y": 336},
+  {"thing": "BareBed", "x": 178, "y": 126},
+  {"thing": "ShelfEmpty", "x": 304, "y": 94},
+  {"thing": "BrokenTable", "x": 304, "y": 230},
+  {"thing": "RubbleHeap", "x": 184, "y": 310},
+  {"thing": "RubbleHeap", "x": 424, "y": 140},
+  {"thing": "Chest", "state": "Closed", "x": 424, "y": 310},
+  {"thing": "ClayPot", "state": "Broken", "x": 234, "y": 180, "flat": true},
+  {"thing": "RockingChair", "x": 236, "y": 144}],
+ "fences": []
+}

@@ -1,0 +1,30 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "HarrowHome"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowBarred", "x": 232, "y": 66, "flat": true},
+  {"thing": "HangingHerbs", "x": 430, "y": 64, "flat": true},
+  {"thing": "StrawScatter", "x": 236, "y": 294},
+  {"thing": "DoorMat", "x": 304, "y": 330},
+  {"thing": "Bed", "x": 176, "y": 124},
+  {"thing": "ShelfJars", "x": 294, "y": 94},
+  {"thing": "ShelfJars", "x": 360, "y": 94},
+  {"thing": "Stove", "x": 442, "y": 144},
+  {"thing": "FirewoodBasket", "x": 442, "y": 172},
+  {"thing": "TableSquare", "x": 324, "y": 230},
+  {"thing": "ChairSide", "x": 286, "y": 228},
+  {"thing": "Sack", "x": 168, "y": 290},
+  {"thing": "Sack", "x": 192, "y": 300},
+  {"thing": "Sack", "x": 168, "y": 318},
+  {"thing": "AppleBasket", "x": 220, "y": 318},
+  {"thing": "Barricade", "x": 412, "y": 312},
+  {"thing": "ClayPot", "x": 442, "y": 280},
+  {"thing": "SeedJar", "x": 308, "y": 202, "on": 230},
+  {"thing": "SeedJar", "x": 324, "y": 202, "on": 230},
+  {"thing": "SeedJar", "x": 340, "y": 202, "on": 230}],
+ "fences": []
+}

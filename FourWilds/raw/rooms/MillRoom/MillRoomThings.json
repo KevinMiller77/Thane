@@ -1,0 +1,23 @@
+{
+ "clearColor": [0.0902, 0.0706, 0.102, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 388, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 448, "wide": 64, "high": 8, "to": "Lastlight", "entry": "MillRoom"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowDay", "x": 232, "y": 98, "flat": true},
+  {"thing": "WindowDay", "x": 342, "y": 98, "flat": true},
+  {"thing": "Doorstep", "x": 304, "y": 400},
+  {"thing": "FlourSacks", "x": 152, "y": 142},
+  {"thing": "FlourSacks", "x": 202, "y": 152},
+  {"thing": "FlourSacks", "x": 156, "y": 192},
+  {"thing": "Ladder", "x": 442, "y": 126},
+  {"thing": "Millstone", "x": 312, "y": 282},
+  {"thing": "Sack", "x": 142, "y": 352},
+  {"thing": "Sack", "x": 168, "y": 358},
+  {"thing": "Sack", "x": 152, "y": 382},
+  {"thing": "ClayPot", "x": 462, "y": 372},
+  {"thing": "Rat", "x": 422, "y": 332, "flat": true}],
+ "fences": []
+}

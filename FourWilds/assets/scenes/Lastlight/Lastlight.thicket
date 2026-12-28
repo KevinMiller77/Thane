@@ -141,6 +141,860 @@ Data:
           LineEnd: [0, 0, 0]
         EntryPoint:
           IsDefault: false
+    - Name: InnDownstairs
+      Id: 76a03159-f395-4fb2-871d-a2a2e74867f0
+      Components:
+        Transform:
+          Translation: [49, -33.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: Store
+      Id: cd27f2af-bc16-45e8-b827-b7053e29ed3a
+      Components:
+        Transform:
+          Translation: [63, -33.5, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: AlchemistShop
+      Id: 80ca6622-2482-4465-bfe1-5ddc2f095de5
+      Components:
+        Transform:
+          Translation: [22, -32.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: Smithy
+      Id: 58276334-41e9-42b6-b33d-1d090d23c574
+      Components:
+        Transform:
+          Translation: [35, -32.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: KnightsHall
+      Id: f94f4559-10f3-4063-95e3-e0939b2c0090
+      Components:
+        Transform:
+          Translation: [55, -15.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: FennelHome
+      Id: 02877ac8-c4cf-44cf-8271-b689a3e554e8
+      Components:
+        Transform:
+          Translation: [17, -42.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: DowellHome
+      Id: 4a4c2d0e-65e8-4c5b-b5ad-1a98f5034c35
+      Components:
+        Transform:
+          Translation: [26, -42.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: TwinsHome
+      Id: a0e62346-e721-4541-81ea-508b53285d31
+      Components:
+        Transform:
+          Translation: [36, -42.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: NettieHome
+      Id: c54717b8-dfb6-4c96-9312-de20cfa48663
+      Components:
+        Transform:
+          Translation: [77, -32.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: BettaHome
+      Id: 16b109d6-3aa0-40c7-8c31-ddfc4e601c39
+      Components:
+        Transform:
+          Translation: [72, -42.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: HarrowHome
+      Id: 3917d91f-8ba3-48ac-a79c-c23e48ec2af3
+      Components:
+        Transform:
+          Translation: [90, -28.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: MortHome
+      Id: 29f8360f-df74-4f92-994c-36094af8d194
+      Components:
+        Transform:
+          Translation: [24, -16.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: HildaHome
+      Id: 445b3025-45c0-4de9-9c26-65cd16e02923
+      Components:
+        Transform:
+          Translation: [31, -68.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: WrenHome
+      Id: a99f20be-d6a2-4733-9d9e-96903533504c
+      Components:
+        Transform:
+          Translation: [64, -66.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: MarlowHome
+      Id: 3a55ca67-f0f8-4f98-b289-ef0749265fd9
+      Components:
+        Transform:
+          Translation: [74, -66.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: EmptyHomeNorth
+      Id: 34ebe4e5-e694-4cd6-a455-2dde1b5f220a
+      Components:
+        Transform:
+          Translation: [72, -23.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: EmptyHomeSouth
+      Id: 2e15305d-a293-4b90-bb71-960400440c06
+      Components:
+        Transform:
+          Translation: [21, -68.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: CryptRoom
+      Id: ddcb47d1-5c81-4b5f-9fe1-e0121fc440f1
+      Components:
+        Transform:
+          Translation: [14, -22.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: MillRoom
+      Id: 977a7287-f319-4914-9aec-46d271bed563
+      Components:
+        Transform:
+          Translation: [29, -57.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: BarnRoom
+      Id: 73987961-b499-4ef9-8c15-6e1d06cc153e
+      Components:
+        Transform:
+          Translation: [98, -28.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: StablesRoom
+      Id: 3f0347f4-db86-47f3-a55b-7e9cfee4763b
+      Components:
+        Transform:
+          Translation: [33, -76.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: TowerRoom
+      Id: 7ae44d9c-f632-413d-9b8d-7bb949b70bc7
+      Components:
+        Transform:
+          Translation: [51, -84.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: false
+    - Name: ToInnDownstairs
+      Id: 9b9e582f-73f6-4623-9b0b-79009e835600
+      Components:
+        Transform:
+          Translation: [49, -32.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: InnDownstairs
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToStore
+      Id: b0370828-6adf-4101-bb9c-d43aac6ce283
+      Components:
+        Transform:
+          Translation: [63, -32.5, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: Store
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToAlchemistShop
+      Id: e239313e-8b41-4bf5-9a05-dd6912ccfba1
+      Components:
+        Transform:
+          Translation: [22, -31.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: AlchemistShop
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToSmithy
+      Id: 9aa6ba52-5035-44de-b26b-defe2efc197c
+      Components:
+        Transform:
+          Translation: [35, -31.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: Smithy
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToKnightsHall
+      Id: 58db0522-6bf7-48f7-b2f6-191767073ecb
+      Components:
+        Transform:
+          Translation: [55, -14.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: KnightsHall
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToFennelHome
+      Id: d1a623be-eb8d-4c48-8f50-9de11cd469ed
+      Components:
+        Transform:
+          Translation: [17, -41.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: FennelHome
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToDowellHome
+      Id: b4e1ba9d-5fb6-458d-b5b4-7c1030b81ae1
+      Components:
+        Transform:
+          Translation: [26, -41.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: DowellHome
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToTwinsHome
+      Id: eac8e731-7a7e-4d33-a33b-4304bbb86036
+      Components:
+        Transform:
+          Translation: [36, -41.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: TwinsHome
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToNettieHome
+      Id: 0b08f25d-8097-442f-83f1-33598758b058
+      Components:
+        Transform:
+          Translation: [77, -31.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: NettieHome
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToBettaHome
+      Id: 8ff5222c-70f7-4542-b3f9-80e9ab54e83a
+      Components:
+        Transform:
+          Translation: [72, -41.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: BettaHome
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToHarrowHome
+      Id: 82707aaf-ff54-43ae-a9bb-7fb1a9d30690
+      Components:
+        Transform:
+          Translation: [90, -27.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: HarrowHome
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToMortHome
+      Id: 58a0ca45-db56-4df8-8404-a5ddd00a1006
+      Components:
+        Transform:
+          Translation: [24, -15.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: MortHome
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToHildaHome
+      Id: d40d570d-3930-4e39-98b5-6a7590a920da
+      Components:
+        Transform:
+          Translation: [31, -67.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: HildaHome
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToWrenHome
+      Id: 2c4737a0-1592-47db-aaea-ca4dae7b54be
+      Components:
+        Transform:
+          Translation: [64, -65.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: WrenHome
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToMarlowHome
+      Id: ad636d80-4175-4c26-9f03-63e2249174b2
+      Components:
+        Transform:
+          Translation: [74, -65.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: MarlowHome
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToEmptyHomeNorth
+      Id: bb541621-3c14-4b2e-800b-3489cb263607
+      Components:
+        Transform:
+          Translation: [72, -22.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: EmptyHomeNorth
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToEmptyHomeSouth
+      Id: 21ef5b7f-811e-4a50-8f6e-b75330c5ec90
+      Components:
+        Transform:
+          Translation: [21, -67.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: EmptyHomeSouth
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToCryptRoom
+      Id: 82372160-ce08-40c8-8298-f60dcd0e9c04
+      Components:
+        Transform:
+          Translation: [14, -21.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: CryptRoom
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToMillRoom
+      Id: 2824b822-7337-4bb3-8f48-cbbfdd46ccf7
+      Components:
+        Transform:
+          Translation: [29, -56.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: MillRoom
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToBarnRoom
+      Id: 48348260-172c-4552-8f2b-362e11087323
+      Components:
+        Transform:
+          Translation: [98, -27.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: BarnRoom
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToStablesRoom
+      Id: 83ee9c20-c0f3-4bb2-b6c8-6d5ee6e2bd73
+      Components:
+        Transform:
+          Translation: [33, -75.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: StablesRoom
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToTowerRoom
+      Id: b0836e32-a99c-49f8-8083-0a565cbb246c
+      Components:
+        Transform:
+          Translation: [51, -83.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.3125, 0], [0.3125, 0], [0.3125, 0.25], [-0.3125, 0.25]]
+        Exit.Goal:
+          Scene: TowerRoom
+          EntryPoint: Door
+        Scripts:
+          - Exit.Leave
+    - Name: ToTinyForest
+      Id: da1883c5-dfd9-4d95-a5ee-fe3b45b5b06a
+      Components:
+        Transform:
+          Translation: [0.15625, -36.5, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-0.15625, 0], [0.15625, 0], [0.15625, 4], [-0.15625, 4]]
+        Exit.Goal:
+          Scene: TinyForest
+          EntryPoint: Lastlight
+        Scripts:
+          - Exit.Leave
+    - Name: ToTilstonePath
+      Id: 616a99e3-9705-48b9-bf6a-8cac90c1c018
+      Components:
+        Transform:
+          Translation: [45.5, -92, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-3, 0], [3, 0], [3, 0.3125], [-3, 0.3125]]
+        Exit.Goal:
+          Scene: TilstonePath
+          EntryPoint: Lastlight
+        Scripts:
+          - Exit.Leave
+    - Name: Garrick
+      Id: 1a6bf53b-0d8d-437c-9504-0b9bbb3805e2
+      Components:
+        Transform:
+          Translation: [57, -34.3125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+    - Name: NanHilda
+      Id: 1ad9a68a-e841-4ddc-aec6-336d914eba35
+      Components:
+        Transform:
+          Translation: [52.90625, -39.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+    - Name: Pip
+      Id: 19e4bfeb-f6a3-4536-a6ce-915d2ee8a0f4
+      Components:
+        Transform:
+          Translation: [60.40625, -38.40625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+    - Name: Dowell
+      Id: a559a18b-0cf3-49cf-a3eb-143a7ca84a6b
+      Components:
+        Transform:
+          Translation: [27.8125, -43, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+    - Name: Mort
+      Id: 15927517-909b-4689-924f-bee5095ba418
+      Components:
+        Transform:
+          Translation: [13.90625, -25.40625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+    - Name: Wren
+      Id: 170b791c-7d71-44c4-ae41-d5c973b60dc0
+      Components:
+        Transform:
+          Translation: [17.59375, -26.09375, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+    - Name: Tobin
+      Id: 525a5465-18fe-483c-9b0f-0cecf214d403
+      Components:
+        Transform:
+          Translation: [67.8125, -14.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+    - Name: Wilda
+      Id: aa7c6a93-0bcc-4c33-91a7-c32ec68545ae
+      Components:
+        Transform:
+          Translation: [10.6875, -34.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+    - Name: Harrow
+      Id: b6aa2ed0-4bb1-4f07-ac6d-afb9ff252e1e
+      Components:
+        Transform:
+          Translation: [89.59375, -36.8125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+    - Name: Marlow
+      Id: d0cdb71e-0be2-4050-a0df-7659e0c088d7
+      Components:
+        Transform:
+          Translation: [80.1875, -53.40625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+    - Name: Bram
+      Id: d91aa580-805e-4fe1-8c6e-25b2b6b53098
+      Components:
+        Transform:
+          Translation: [47.40625, -77, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
     - Name: StoneBridge
       Id: 6038008a-9f4d-48b4-83b5-d6e013b835b5
       Components:
@@ -36274,8 +37128,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: FennelHome
-      Id: 4920cd20-dc1a-41fc-b0d0-55df841b85c8
+    - Name: FennelHouse
+      Id: 1db777a3-e5a0-42d6-b2a7-136a5b5f41bb
       Components:
         Transform:
           Translation: [17, -42, 0]
@@ -36297,8 +37151,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: DowellHome
-      Id: 51733503-c9be-49f2-80f2-7f933bf023da
+    - Name: DowellHouse
+      Id: a4d3ebc7-1a8c-47c9-b83d-2ddbb8a97c9a
       Components:
         Transform:
           Translation: [26, -42, 0]
@@ -36320,8 +37174,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: TwinsHome
-      Id: dfc9b7cd-3cf6-4f71-823e-a7248bed86f8
+    - Name: TwinsHouse
+      Id: 445f8e1d-486d-4c4a-aca0-1c875a75c67b
       Components:
         Transform:
           Translation: [36, -42, 0]
@@ -36343,8 +37197,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: NettieHome
-      Id: 00deecc7-78c6-4caf-8732-c3c15db8d605
+    - Name: NettieHouse
+      Id: 18f0be44-f8a9-40d8-a051-73dfa31f9ecd
       Components:
         Transform:
           Translation: [77, -32, 0]
@@ -36366,8 +37220,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: BettaHome
-      Id: 0486da08-cbca-4b09-ae56-647cae67b138
+    - Name: BettaHouse
+      Id: d9a8906b-fcda-48b3-a32d-8b9d4b8aac81
       Components:
         Transform:
           Translation: [72, -42, 0]
@@ -36389,8 +37243,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: HarrowHome
-      Id: c277b381-f914-4947-bc7d-d326670d41c8
+    - Name: HarrowHouse
+      Id: 222ea627-c10e-4b93-9dce-42193cfea630
       Components:
         Transform:
           Translation: [90, -28, 0]
@@ -36412,8 +37266,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: MortHome
-      Id: 70585439-3bda-4247-b35e-41fbcaf10e7b
+    - Name: MortHouse
+      Id: 26af1fc7-e0b4-4e8a-b829-414601898902
       Components:
         Transform:
           Translation: [24, -16, 0]
@@ -36435,8 +37289,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: HildaHome
-      Id: a3b17a20-d6b3-47d2-a420-b3015114a3b1
+    - Name: HildaHouse
+      Id: c6b052d0-88f6-45c1-87ae-d84d50a2218b
       Components:
         Transform:
           Translation: [31, -68, 0]
@@ -36458,8 +37312,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: WrenHome
-      Id: 7bd28e1c-e82a-49a2-a87b-e824cd72f688
+    - Name: WrenHouse
+      Id: 4271ce32-cd59-4877-a9a8-ac72876855a3
       Components:
         Transform:
           Translation: [64, -66, 0]
@@ -36481,8 +37335,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: MarlowHome
-      Id: bfbc8273-a4c2-414c-848a-0a8b42283e33
+    - Name: MarlowHouse
+      Id: acbd50d2-b1cf-47db-873d-c7c121371916
       Components:
         Transform:
           Translation: [74, -66, 0]
@@ -36504,8 +37358,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: EmptyHomeNorth
-      Id: 312d0412-e659-445d-b8c2-e56e03459ff3
+    - Name: EmptyHouseNorth
+      Id: 3925fb01-66e6-4e51-a37e-9241b13a4b58
       Components:
         Transform:
           Translation: [72, -23, 0]
@@ -36527,8 +37381,8 @@ Data:
           SortOffset: 0.53125
         SpriteCollider:
           Enabled: true
-    - Name: EmptyHomeSouth
-      Id: 9e601a67-4630-4dbb-a474-42c094381c83
+    - Name: EmptyHouseSouth
+      Id: 06073d83-cacd-472a-9d72-552d48ea9f6b
       Components:
         Transform:
           Translation: [21, -68, 0]
@@ -36823,7 +37677,7 @@ Data:
           FlipY: false
           SortLayer: 0
           YSort: true
-          SortOffset: -0.625
+          SortOffset: -0.09375
         SpriteCollider:
           Enabled: true
     - Name: MillWheelEdge

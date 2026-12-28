@@ -1,0 +1,28 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "HildaHome"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowDay", "x": 244, "y": 66, "flat": true},
+  {"thing": "ForestDrawing", "x": 280, "y": 60, "flat": true},
+  {"thing": "HangingHerbs", "x": 316, "y": 62, "flat": true},
+  {"thing": "PanRack", "x": 438, "y": 56, "flat": true},
+  {"thing": "RugRound", "x": 272, "y": 294},
+  {"thing": "DoorMat", "x": 304, "y": 330},
+  {"thing": "ToyHorse", "x": 216, "y": 316, "flat": true},
+  {"thing": "Bed", "x": 176, "y": 124},
+  {"thing": "Bed", "x": 176, "y": 202},
+  {"thing": "Fireplace", "x": 382, "y": 92},
+  {"thing": "FirewoodBasket", "x": 436, "y": 106},
+  {"thing": "RockingChair", "x": 324, "y": 150},
+  {"thing": "SpinningWheel", "x": 432, "y": 180},
+  {"thing": "TableRound", "x": 382, "y": 250},
+  {"thing": "ChairFront", "x": 348, "y": 248},
+  {"thing": "ToyBox", "x": 178, "y": 312},
+  {"thing": "Cupboard", "x": 424, "y": 316},
+  {"thing": "BreadLoaf", "x": 382, "y": 222, "on": 250}],
+ "fences": []
+}

@@ -1,0 +1,28 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "BettaHome"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowDay", "x": 232, "y": 66, "flat": true},
+  {"thing": "WallCandle", "x": 284, "y": 62, "flat": true},
+  {"thing": "RugRound", "x": 358, "y": 276},
+  {"thing": "DoorMat", "x": 304, "y": 330},
+  {"thing": "Bed", "x": 176, "y": 124},
+  {"thing": "Nightstand", "x": 216, "y": 102},
+  {"thing": "WineRack", "x": 332, "y": 94},
+  {"thing": "WineRack", "x": 378, "y": 94},
+  {"thing": "ShelfBottles", "x": 432, "y": 94},
+  {"thing": "Stove", "x": 442, "y": 200},
+  {"thing": "FirewoodBasket", "x": 442, "y": 228},
+  {"thing": "TableRound", "x": 358, "y": 260},
+  {"thing": "ChairSide", "x": 320, "y": 260},
+  {"thing": "Cupboard", "x": 184, "y": 316},
+  {"thing": "PotPlant", "x": 440, "y": 324},
+  {"thing": "WineBottle", "x": 350, "y": 230, "on": 260},
+  {"thing": "Mug", "x": 366, "y": 232, "on": 260},
+  {"thing": "CheeseWedge", "x": 362, "y": 240, "on": 260}],
+ "fences": []
+}

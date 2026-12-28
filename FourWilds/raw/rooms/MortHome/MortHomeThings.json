@@ -1,0 +1,26 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "MortHome"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowDay", "x": 234, "y": 66, "flat": true},
+  {"thing": "ShovelHooks", "x": 368, "y": 70, "flat": true},
+  {"thing": "WallCandle", "x": 326, "y": 50, "flat": true},
+  {"thing": "Broom", "x": 326, "y": 94, "flat": true},
+  {"thing": "DoorMat", "x": 304, "y": 330},
+  {"thing": "Bed", "x": 176, "y": 124},
+  {"thing": "Wardrobe", "x": 282, "y": 94},
+  {"thing": "CoffinTable", "x": 314, "y": 230},
+  {"thing": "ChairSide", "x": 266, "y": 228},
+  {"thing": "Stove", "x": 442, "y": 104},
+  {"thing": "FirewoodBasket", "x": 410, "y": 106},
+  {"thing": "CandleStand", "x": 174, "y": 310},
+  {"thing": "CandleStand", "x": 204, "y": 316},
+  {"thing": "CandleStand", "x": 234, "y": 310},
+  {"thing": "ClosedBook", "x": 304, "y": 198, "on": 230},
+  {"thing": "FlowerVase", "x": 330, "y": 198, "on": 230}],
+ "fences": []
+}

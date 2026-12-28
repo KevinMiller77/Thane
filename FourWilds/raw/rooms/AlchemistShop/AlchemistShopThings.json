@@ -1,0 +1,33 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 484, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 544, "wide": 64, "high": 8, "to": "Lastlight", "entry": "AlchemistShop"}],
+ "marks": [
+  {"name": "Fennel", "x": 256, "y": 284}],
+ "things": [
+  {"thing": "WindowDay", "x": 256, "y": 98, "flat": true},
+  {"thing": "HangingHerbs", "x": 424, "y": 96, "flat": true},
+  {"thing": "HangingHerbs", "x": 476, "y": 96, "flat": true},
+  {"thing": "RoomDoor", "x": 350, "y": 113, "flat": true},
+  {"thing": "BurnMark", "x": 376, "y": 288, "color": [1, 1, 1, 0.65]},
+  {"thing": "BurnMark", "x": 140, "y": 362, "color": [1, 1, 1, 0.65]},
+  {"thing": "DoorMat", "x": 304, "y": 486},
+  {"thing": "ShelfPotions", "x": 118, "y": 126},
+  {"thing": "ShelfPotions", "x": 182, "y": 126},
+  {"thing": "Cauldron", "x": 302, "y": 268},
+  {"thing": "AlchemyTable", "x": 120, "y": 272},
+  {"thing": "ShelfJars", "x": 490, "y": 202},
+  {"thing": "ShelfBooks", "x": 490, "y": 282},
+  {"thing": "AlchemyTable", "x": 120, "y": 412},
+  {"thing": "Stool", "x": 168, "y": 282},
+  {"thing": "PotPlant", "x": 502, "y": 484},
+  {"thing": "PotPlant", "x": 104, "y": 484},
+  {"thing": "Stool", "x": 360, "y": 442},
+  {"thing": "SmallFlasks", "x": 240, "y": 348, "on": 372},
+  {"thing": "BrassScales", "x": 276, "y": 348, "on": 372},
+  {"thing": "MortarBowl", "x": 316, "y": 348, "on": 372}],
+ "fences": [
+  {"fence": "Counter", "tiles": [[6, 11], [7, 11], [8, 11], [9, 11], [10, 11], [11, 11]]}]
+}

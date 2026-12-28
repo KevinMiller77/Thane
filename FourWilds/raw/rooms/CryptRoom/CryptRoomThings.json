@@ -1,0 +1,26 @@
+{
+ "clearColor": [0.0902, 0.0706, 0.102, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 208, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 208, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "CryptRoom"}],
+ "marks": [],
+ "things": [
+  {"thing": "WallTorch", "x": 160, "y": 66, "flat": true},
+  {"thing": "WallTorch", "x": 330, "y": 66, "flat": true},
+  {"thing": "WallTorch", "x": 500, "y": 66, "flat": true},
+  {"thing": "Cobweb", "x": 98, "y": 50, "flat": true},
+  {"thing": "GraveFlowers", "x": 120, "y": 170},
+  {"thing": "Doorstep", "x": 208, "y": 336},
+  {"thing": "Tomb", "x": 130, "y": 156},
+  {"thing": "Tomb", "x": 250, "y": 156},
+  {"thing": "Tomb", "x": 130, "y": 300},
+  {"thing": "Tomb", "x": 290, "y": 300},
+  {"thing": "LooseTomb", "state": "Closed", "x": 430, "y": 230},
+  {"thing": "CandleStand", "x": 370, "y": 200},
+  {"thing": "CandleStand", "x": 490, "y": 200},
+  {"thing": "GraveCandles", "x": 166, "y": 170},
+  {"thing": "Rat", "x": 330, "y": 240, "flat": true},
+  {"thing": "ClayPot", "x": 500, "y": 320}],
+ "fences": []
+}

@@ -1,0 +1,418 @@
+Thebble: 1
+Type: Scene
+Id: 5ff39564-10f6-4689-8a2e-809ca30d640a
+CodeName: CryptRoom
+TypeVersion: 1
+Data:
+  ClearColor: [0.0902, 0.0706, 0.102, 1]
+  Entities:
+    - Name: StoneWallsMap
+      Id: cf60213a-55ba-4517-8850-b26e789d8064
+      Components:
+        Transform:
+          Translation: [0, 0, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        TileMap:
+          TileMap: d76226a6-ec4c-49b3-ba2e-bd28e8baf176
+        TileMapCollider:
+          Enabled: true
+          EdgeTag: Solid
+          EdgeInsetLeftBottom: [0, 0]
+          EdgeInsetRightTop: [0, 0]
+    - Name: Door
+      Id: d2df30c1-ff23-45c8-9af4-758ab65d5842
+      Components:
+        Transform:
+          Translation: [6.5, -10.125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: true
+    - Name: ToLastlight
+      Id: d7dbeef3-be65-44ba-804e-c440ee50e5c7
+      Components:
+        Transform:
+          Translation: [6.5, -11, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        Collider2D:
+          - Name: Collider
+            Tag: Trigger
+            Type: Polygon
+            Points: [[-1, 0], [1, 0], [1, 0.25], [-1, 0.25]]
+        Exit.Goal:
+          Scene: Lastlight
+          EntryPoint: CryptRoom
+        Scripts:
+          - Exit.Leave
+    - Name: WallTorch
+      Id: a9916c82-fedc-410c-926b-775ffdf542d6
+      Components:
+        Transform:
+          Translation: [5.015625, -2.0625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+        SpriteAnimator:
+          StateMachine: db8061ad-f3fd-4600-b5b7-93af1bf1add8
+          PlayRate: 1
+          Facing: 270
+    - Name: WallTorch1
+      Id: 17cf376a-cb1e-4353-ac7c-98b8be43b9ca
+      Components:
+        Transform:
+          Translation: [10.328125, -2.0625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+        SpriteAnimator:
+          StateMachine: db8061ad-f3fd-4600-b5b7-93af1bf1add8
+          PlayRate: 1
+          Facing: 270
+    - Name: WallTorch2
+      Id: 817acdac-9a40-4427-ad0b-cd90ad1ad87c
+      Components:
+        Transform:
+          Translation: [15.640625, -2.0625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+        SpriteAnimator:
+          StateMachine: db8061ad-f3fd-4600-b5b7-93af1bf1add8
+          PlayRate: 1
+          Facing: 270
+    - Name: Cobweb
+      Id: 2e85980e-927d-4cb4-b5ea-817fea139711
+      Components:
+        Transform:
+          Translation: [3.0625, -1.5625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: cf248047-aafa-41a3-9c9e-e00c5e303f90
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: GraveFlowers
+      Id: 3ad71c91-8c9c-40ed-933a-7749794448f2
+      Components:
+        Transform:
+          Translation: [3.765625, -5.3125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 2383cb3a-be07-4771-8a3d-abac1296a5e4
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Doorstep
+      Id: fd8bc9dc-3b32-4655-9c4e-fe4189df5277
+      Components:
+        Transform:
+          Translation: [6.5, -10.5, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: f0d380ac-ef96-416f-823f-714e39fa2b4b
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Tomb
+      Id: df709fc0-0d37-4a19-b224-62c05b00cf0a
+      Components:
+        Transform:
+          Translation: [4.078125, -4.875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 01e348eb-d20f-422c-9e8e-9f8d0a2abb43
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: Tomb1
+      Id: 2150fde1-b526-4758-a547-e974a8805d41
+      Components:
+        Transform:
+          Translation: [7.828125, -4.875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 01e348eb-d20f-422c-9e8e-9f8d0a2abb43
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: Tomb2
+      Id: 77a7062b-96ec-4488-93a8-689fe4ed31fc
+      Components:
+        Transform:
+          Translation: [4.078125, -9.375, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 01e348eb-d20f-422c-9e8e-9f8d0a2abb43
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: Tomb3
+      Id: 3c5276bc-4f5d-42c5-8e91-78cc2e32f5e7
+      Components:
+        Transform:
+          Translation: [9.078125, -9.375, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 01e348eb-d20f-422c-9e8e-9f8d0a2abb43
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: LooseTomb
+      Id: 4eb19dc6-e71c-4349-87f4-179e389b1d63
+      Components:
+        Transform:
+          Translation: [13.453125, -7.1875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: add5f477-c007-4e08-9079-2cbaf48034d3
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: CandleStand
+      Id: ce3192d6-8e4d-4eaf-b25f-a160b385869c
+      Components:
+        Transform:
+          Translation: [11.546875, -6.25, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: d927c495-162e-475d-96f0-f7a8e0992403
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: CandleStand1
+      Id: 9c3d88fe-f001-4626-af33-b894eaf99c95
+      Components:
+        Transform:
+          Translation: [15.296875, -6.25, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: d927c495-162e-475d-96f0-f7a8e0992403
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: GraveCandles
+      Id: 6fcc9974-adc0-4bf0-8d70-6a4851bf3385
+      Components:
+        Transform:
+          Translation: [5.203125, -5.3125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: a236539c-32f7-4d55-aa65-854c10588a4a
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Rat
+      Id: 101bd112-7ac1-483a-9048-80f79a6e7fc4
+      Components:
+        Transform:
+          Translation: [10.3125, -7.5, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 1007edd7-de39-47f2-888c-a39fe428cb10
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: ClayPot
+      Id: 00ce1dc0-0cb8-4df2-b2a9-d05dbe1c4b1d
+      Components:
+        Transform:
+          Translation: [15.625, -10, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: e87f319c-e516-40db-a6ad-070b8256e5f4
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true

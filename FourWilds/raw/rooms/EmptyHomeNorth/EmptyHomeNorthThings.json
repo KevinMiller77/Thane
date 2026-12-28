@@ -1,0 +1,32 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "EmptyHomeNorth"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowBoarded", "x": 274, "y": 66, "flat": true},
+  {"thing": "WindowBoarded", "x": 352, "y": 66, "flat": true},
+  {"thing": "Cobweb", "x": 446, "y": 50, "flat": true},
+  {"thing": "CloakHooks", "x": 313, "y": 66, "flat": true},
+  {"thing": "LoosePapers", "x": 406, "y": 276},
+  {"thing": "ToyHorse", "x": 340, "y": 294, "flat": true},
+  {"thing": "LostShoe", "x": 272, "y": 306},
+  {"thing": "Doorstep", "x": 304, "y": 336},
+  {"thing": "Bed", "x": 176, "y": 124},
+  {"thing": "Cupboard", "x": 228, "y": 94},
+  {"thing": "Wardrobe", "x": 400, "y": 94},
+  {"thing": "TableSquare", "x": 304, "y": 212},
+  {"thing": "ChairFront", "x": 342, "y": 208},
+  {"thing": "Stool", "x": 266, "y": 206},
+  {"thing": "Crate", "x": 440, "y": 140},
+  {"thing": "Sack", "x": 436, "y": 166},
+  {"thing": "ToyBox", "x": 180, "y": 312},
+  {"thing": "ClayPot", "state": "Broken", "x": 396, "y": 230, "flat": true},
+  {"thing": "Chest", "state": "Closed", "x": 430, "y": 312},
+  {"thing": "StewBowl", "x": 294, "y": 182, "on": 212},
+  {"thing": "Mug", "x": 316, "y": 184, "on": 212},
+  {"thing": "LeatherBoots", "x": 178, "y": 102, "on": 124}],
+ "fences": []
+}

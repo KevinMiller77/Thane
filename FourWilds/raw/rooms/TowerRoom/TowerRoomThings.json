@@ -1,0 +1,20 @@
+{
+ "clearColor": [0.0902, 0.0706, 0.102, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 336, "y": 388, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 336, "y": 448, "wide": 64, "high": 8, "to": "Lastlight", "entry": "TowerRoom"}],
+ "marks": [],
+ "things": [
+  {"thing": "WallTorch", "x": 286, "y": 98, "flat": true},
+  {"thing": "KnightBanner", "x": 326, "y": 110, "flat": true},
+  {"thing": "Doorstep", "x": 336, "y": 400},
+  {"thing": "Ladder", "x": 216, "y": 126},
+  {"thing": "TowerBell", "x": 406, "y": 172},
+  {"thing": "ArrowRack", "x": 438, "y": 362},
+  {"thing": "ArrowRack", "x": 392, "y": 362},
+  {"thing": "Stool", "x": 236, "y": 352},
+  {"thing": "RopeCoil", "x": 406, "y": 202},
+  {"thing": "ClayPot", "x": 206, "y": 382}],
+ "fences": []
+}

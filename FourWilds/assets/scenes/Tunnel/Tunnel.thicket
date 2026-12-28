@@ -1,0 +1,339 @@
+Thebble: 1
+Type: Scene
+Id: 06559177-6335-4671-9261-2548f67d0436
+CodeName: Tunnel
+TypeVersion: 1
+Data:
+  ClearColor: [0.0902, 0.0706, 0.102, 1]
+  Entities:
+    - Name: EarthWallsMap
+      Id: 91ac9e56-39d3-404c-ad65-75e718b81568
+      Components:
+        Transform:
+          Translation: [0, 0, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        TileMap:
+          TileMap: ba4f1a4c-f3b0-424e-af0e-4919dd649f2d
+        TileMapCollider:
+          Enabled: true
+          EdgeTag: Solid
+          EdgeInsetLeftBottom: [0, 0]
+          EdgeInsetRightTop: [0, 0]
+    - Name: Door
+      Id: f9146d19-d54c-4a32-9b21-c6ac83fe292c
+      Components:
+        Transform:
+          Translation: [4, -5.75, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        EntryPoint:
+          IsDefault: true
+    - Name: Roots
+      Id: 0dfe4a4e-55d3-4dca-abf5-05402f089db6
+      Components:
+        Transform:
+          Translation: [7.140625, -4.9375, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: bf11071f-1e29-415e-a3c5-c2e6c5ff5415
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Roots1
+      Id: 2ace071c-144e-494f-ad2d-ca4867cfb859
+      Components:
+        Transform:
+          Translation: [14.640625, -5, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: bf11071f-1e29-415e-a3c5-c2e6c5ff5415
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Roots2
+      Id: 8b56b8e1-9b25-4622-a26b-8e8f305e3a70
+      Components:
+        Transform:
+          Translation: [23.390625, -4.875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: bf11071f-1e29-415e-a3c5-c2e6c5ff5415
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Cobweb
+      Id: 1696b15b-ac41-4416-83e5-0d0ba8f6cc5a
+      Components:
+        Transform:
+          Translation: [19, -4.4375, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: cf248047-aafa-41a3-9c9e-e00c5e303f90
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Pebbles
+      Id: 22597551-8c63-4908-b0c9-edd65594e04f
+      Components:
+        Transform:
+          Translation: [10.859375, -5.75, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: eaa0b431-b44d-46ea-92a6-0ef86ec79c3e
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Pebbles1
+      Id: 5cc3f42f-6d29-49a5-9cef-0bd2dc734087
+      Components:
+        Transform:
+          Translation: [20.859375, -6.125, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: eaa0b431-b44d-46ea-92a6-0ef86ec79c3e
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Ladder
+      Id: 1971465a-3a69-4d0a-b3d1-0e6e667d1934
+      Components:
+        Transform:
+          Translation: [2.75, -5.5625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 5bfa403f-0236-4a15-8ac0-bc9f8bb5374f
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: Rock
+      Id: 495072d3-b68c-46cf-9e5d-ff1c3323a44b
+      Components:
+        Transform:
+          Translation: [9.3125, -6.0625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: a1ac0131-66da-4731-9938-4f07fc88d7d8
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: MushroomsBrown
+      Id: 36682613-41b0-4b33-b29a-9ac5eae6a46e
+      Components:
+        Transform:
+          Translation: [11.828125, -5.4375, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 5aaa3c12-5eb8-4e8d-86eb-1d96c37d93ca
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: OldLantern
+      Id: d056bfd2-1dc4-4027-b6ae-24bc9f8704eb
+      Components:
+        Transform:
+          Translation: [16.515625, -5.875, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 39091feb-d289-4045-986e-406f0e81bc1d
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Rat
+      Id: 99fe1a13-5298-4969-a5f2-348ca91d28c7
+      Components:
+        Transform:
+          Translation: [18.375, -6, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 1007edd7-de39-47f2-888c-a39fe428cb10
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: RubbleHeap
+      Id: a3091934-e54d-4879-96ab-854cc1891cfd
+      Components:
+        Transform:
+          Translation: [26.171875, -5.9375, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: cc68d8da-7fa4-445f-bec4-7aa357b6bcf0
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true
+    - Name: Rat1
+      Id: d70daf27-15ee-4d2a-b039-c7af681195e8
+      Components:
+        Transform:
+          Translation: [21.5, -5.5625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 1007edd7-de39-47f2-888c-a39fe428cb10
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: -1
+          YSort: true
+          SortOffset: 0
+    - Name: Ladder1
+      Id: 247df3e0-cade-4e29-96e9-2170f81dfe67
+      Components:
+        Transform:
+          Translation: [28.5, -5.5625, 0]
+          Rotation: [0, 0, 0]
+          Scale: [1, 1, 1]
+          InheritScale: false
+          LineStart: [0, 0, 0]
+          LineEnd: [0, 0, 0]
+        SpriteRenderer:
+          Type: Quad
+          Hidden: false
+          Color: [1, 1, 1, 1]
+          Sprite: 5bfa403f-0236-4a15-8ac0-bc9f8bb5374f
+          TilingFactor: 1
+          FlipX: false
+          FlipY: false
+          SortLayer: 0
+          YSort: true
+          SortOffset: 0
+        SpriteCollider:
+          Enabled: true

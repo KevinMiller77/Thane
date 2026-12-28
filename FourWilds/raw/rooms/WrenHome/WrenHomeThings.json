@@ -1,0 +1,29 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "WrenHome"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowDay", "x": 300, "y": 66, "flat": true},
+  {"thing": "CloakHooks", "x": 340, "y": 66, "flat": true},
+  {"thing": "DoorMat", "x": 304, "y": 330},
+  {"thing": "LeatherBoots", "x": 300, "y": 120, "flat": true},
+  {"thing": "Bed", "x": 176, "y": 124},
+  {"thing": "Nightstand", "x": 216, "y": 102},
+  {"thing": "Bed", "x": 256, "y": 124},
+  {"thing": "ShelfLanterns", "x": 396, "y": 90},
+  {"thing": "RockingChair", "x": 350, "y": 150},
+  {"thing": "Stove", "x": 442, "y": 180},
+  {"thing": "FirewoodBasket", "x": 442, "y": 208},
+  {"thing": "TableSquare", "x": 304, "y": 240},
+  {"thing": "ChairFront", "x": 342, "y": 236},
+  {"thing": "ChairSide", "x": 266, "y": 238},
+  {"thing": "Chest", "state": "Closed", "x": 256, "y": 150},
+  {"thing": "Cupboard", "x": 184, "y": 316},
+  {"thing": "PotPlant", "x": 440, "y": 324},
+  {"thing": "OldLantern", "x": 316, "y": 216, "on": 240},
+  {"thing": "Mug", "x": 292, "y": 216, "on": 240}],
+ "fences": []
+}

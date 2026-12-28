@@ -1,0 +1,16 @@
+{
+ "kinds": {"W": {"set": "StoneWalls", "height": 64, "shape": "square"}},
+ "corners": [
+  "WWWWWWWWWWWWWWWWWWWW",
+  "WWW..............WWW",
+  "WWW..............WWW",
+  "WWW..............WWW",
+  "WWW..............WWW",
+  "WWW..............WWW",
+  "WWW..............WWW",
+  "WWW..............WWW",
+  "WWW..............WWW",
+  "WWW..............WWW",
+  "WWW..............WWW",
+  "WWWWWW..WWWWWWWWWWWW"]
+}

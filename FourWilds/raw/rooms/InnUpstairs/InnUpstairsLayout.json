@@ -1,0 +1,27 @@
+{
+ "kinds": {"W": {"set": "HouseWalls", "height": 64, "shape": "square"}},
+ "corners": [
+  "WWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWW",
+  "WW.....W.....W.....WW",
+  "WW.....W.....W.....WW",
+  "WW.....W.....W.....WW",
+  "WW.....W.....W.....WW",
+  "WW.....W.....W.....WW",
+  "WW.....W.....W.....WW",
+  "WWWWW.WWWWW.WWWWW.WWW",
+  "WW.................WW",
+  "WW.................WW",
+  "WW.................WW",
+  "WW.................WW",
+  "WW.................WW",
+  "WWWWW.WWWWW.WWWWW.WWW",
+  "WW.....W.....W.....WW",
+  "WW.....W.....W.....WW",
+  "WW.....W.....W.....WW",
+  "WW.....W.....W.....WW",
+  "WW.....W.....W.....WW",
+  "WW.....W.....W.....WW",
+  "WWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWW"]
+}

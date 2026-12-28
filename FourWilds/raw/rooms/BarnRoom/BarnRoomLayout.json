@@ -1,0 +1,20 @@
+{
+ "kinds": {"W": {"set": "PlankWalls", "height": 64, "shape": "square"}},
+ "corners": [
+  "WWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWW",
+  "WW................WW",
+  "WW................WW",
+  "WW................WW",
+  "WW................WW",
+  "WW................WW",
+  "WW................WW",
+  "WW................WW",
+  "WW................WW",
+  "WW................WW",
+  "WW................WW",
+  "WW................WW",
+  "WW................WW",
+  "WWWWWWWWW..WWWWWWWWW",
+  "WWWWWWWWW..WWWWWWWWW"]
+}

@@ -1,0 +1,30 @@
+{
+ "clearColor": [0.2275, 0.1412, 0.1059, 1],
+ "edge": "Solid",
+ "entries": {"Door": {"x": 304, "y": 324, "default": true}},
+ "exits": [
+  {"name": "ToLastlight", "x": 304, "y": 352, "wide": 64, "high": 8, "to": "Lastlight", "entry": "NettieHome"}],
+ "marks": [],
+ "things": [
+  {"thing": "WindowDay", "x": 248, "y": 66, "flat": true},
+  {"thing": "LoosePapers", "x": 334, "y": 200},
+  {"thing": "LoosePapers", "x": 294, "y": 230},
+  {"thing": "LoosePapers", "x": 364, "y": 270},
+  {"thing": "DoorMat", "x": 304, "y": 330},
+  {"thing": "Bed", "x": 176, "y": 124},
+  {"thing": "Nightstand", "x": 218, "y": 104},
+  {"thing": "Desk", "x": 286, "y": 118},
+  {"thing": "ChairBack", "x": 286, "y": 146},
+  {"thing": "ShelfLedgers", "x": 362, "y": 94},
+  {"thing": "ShelfLedgers", "x": 428, "y": 94},
+  {"thing": "LedgerPile", "x": 402, "y": 150},
+  {"thing": "LedgerPile", "x": 434, "y": 154},
+  {"thing": "LedgerPile", "x": 434, "y": 210},
+  {"thing": "Crate", "x": 170, "y": 280},
+  {"thing": "Crate", "x": 170, "y": 310},
+  {"thing": "Crate", "x": 200, "y": 306},
+  {"thing": "Stove", "x": 442, "y": 316},
+  {"thing": "CopperStack", "x": 300, "y": 94, "on": 118},
+  {"thing": "OpenLedger", "x": 198, "y": 272, "on": 306}],
+ "fences": []
+}
