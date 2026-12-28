@@ -172,6 +172,10 @@ namespace Demo {
         s_IsSilent = isSilent;
     }
 
+    bool IsSilent() {
+        return s_IsSilent;
+    }
+
     float GetVolume(Volume kind) {
         return s_Volumes[kind];
     }

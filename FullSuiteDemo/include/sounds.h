@@ -36,6 +36,7 @@ namespace Demo {
     void RegisterSounds();
     float GetBalancedGain(const std::string& name);
     void SetSilent(bool isSilent);
+    bool IsSilent();
 
     float GetVolume(Volume kind);
     void SetVolume(Volume kind, float volume);

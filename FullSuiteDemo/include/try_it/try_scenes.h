@@ -9,4 +9,5 @@ namespace Demo {
     void BuildTalkRoom(Thane::Scene& scene);
     std::vector<Thane::SceneFunction> ListPictureScenes();
     std::vector<Thane::SceneFunction> ListPhysicsScenes();
+    std::vector<Thane::SceneFunction> ListSoundScenes();
 }

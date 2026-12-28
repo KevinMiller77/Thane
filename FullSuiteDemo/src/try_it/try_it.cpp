@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
+#include <sounds.h>
 #include <try_it/all_pages.h>
 #include <try_it/station_page.h>
 
@@ -38,6 +40,9 @@ namespace Demo {
     }
 
     void TryIt::OnAttach() {
+        if (std::getenv("THANE_DEBUG_BACKGROUND"))
+            SetSilent(true);
+
         m_LogSink = Log::AddSink([this](LogLevel, const char* text) {
             const std::string line = text;
             m_Recording.Log.Add(line.substr(0, line.find_last_not_of('\n') + 1));

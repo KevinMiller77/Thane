@@ -19,6 +19,7 @@ namespace Demo {
     Thane::Slider& AddSlider(Thane::Widget& parent, const std::string& name);
     Thane::Choice& AddChoice(Thane::Widget& parent, const std::string& name, const std::vector<Thane::Text>& options);
 
+    Thane::Choice& AddChoiceFor(Thane::Widget& parent, const std::string& name, const std::vector<Thane::Text>& options, const std::function<void(size_t)>& onChange);
     Thane::Toggle& AddToggle(Thane::Widget& parent, const std::string& name, bool isOn, const std::function<void(bool)>& onChange);
     Thane::Slider& AddSliderFor(Thane::Widget& parent, const std::string& name, float from, float to, float value, const std::function<void(float)>& onChange);
 

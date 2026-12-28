@@ -24,6 +24,7 @@ namespace Demo {
 
         using AppState::AddScreen;
         using Layer::After;
+        using Layer::Animate;
         using Layer::AnimateValue;
         using Layer::Every;
         using Layer::StartDialogue;

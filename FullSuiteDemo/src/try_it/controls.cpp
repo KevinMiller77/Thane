@@ -39,6 +39,16 @@ namespace Demo {
         return choice;
     }
 
+    Choice& AddChoiceFor(Widget& parent, const std::string& name, const std::vector<Text>& options, const std::function<void(size_t)>& onChange) {
+        Choice& choice = AddChoice(parent, name, options);
+        choice.OnChange = [name, options, onChange](size_t option) {
+            TryIt::Saw(name + " is " + options[option].Get());
+            onChange(option);
+        };
+
+        return choice;
+    }
+
     Toggle& AddToggle(Widget& parent, const std::string& name, bool isOn, const std::function<void(bool)>& onChange) {
         Toggle& toggle = parent.Add<Toggle>(name);
         toggle.Value = isOn;
