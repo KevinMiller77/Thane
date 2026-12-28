@@ -90,6 +90,11 @@ namespace Demo {
         void WriteOrder();
         void WriteShaders();
 
+        void WriteTime();
+        void WriteSlowMotion();
+        void WriteTimers();
+        void WritePause();
+
         void WriteFirstVisit();
         void WriteReturn();
         void WriteTwoKeys();

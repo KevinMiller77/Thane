@@ -1,0 +1,97 @@
+Thebble: 1
+Type: Scene
+Id: 33ec65c3-ebac-5308-b402-2d0cad321c01
+CodeName: ShowTime
+TypeVersion: 1
+Data:
+  ClearColor: [0.05, 0.07, 0.11, 1]
+  Entities:
+    - Name: Camera
+      Id: 7ed80411-0ff4-51a2-a75d-060f834ee7a0
+      Components:
+        Transform:
+          Translation: [2.8, -1.3, 0]
+        Camera:
+          Main: true
+          Projection: Orthographic
+          OrthographicSize: 11.25
+    - Name: Slowed
+      Id: c6826734-132d-5ee5-a5f1-021bb465922f
+      Components:
+        Transform:
+          Translation: [-6, 2.5, 0]
+        SpriteRenderer:
+          Color: [0.9, 0.3, 0.25, 1]
+    - Name: Master
+      Id: d8debb75-ea76-554c-abde-b52619bb79b1
+      Components:
+        Transform:
+          Translation: [-6, 0.8, 0]
+        SpriteRenderer:
+          Color: [0.35, 0.55, 0.95, 1]
+        Speed:
+          IgnoresSceneSpeed: true
+    - Name: Bell
+      Id: 5cc66bbf-8c35-55a8-81bf-85e3e08eec27
+      Components:
+        Transform:
+          Translation: [-6, -1, 0]
+          Scale: [0.8, 0.8, 1]
+        SpriteRenderer:
+          Color: [1, 0.85, 0.35, 1]
+    - Name: Stairs
+      Id: 49d91648-00f4-53d6-8833-e4083c7285c5
+      Components:
+        Transform:
+          Translation: [-6, -2.6, 0]
+          Scale: [0.8, 0.8, 1]
+        SpriteRenderer:
+          Color: [0.35, 0.8, 0.4, 1]
+    - Name: Mark0
+      Id: 51bab757-6766-5cc5-b002-398b9a58ea25
+      Components:
+        Transform:
+          Translation: [-6, -3.3, 0]
+          Scale: [0.08, 0.4, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark1
+      Id: d80eacdb-4767-5fab-a5ad-06e5f7846709
+      Components:
+        Transform:
+          Translation: [-5, -3.3, 0]
+          Scale: [0.08, 0.4, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark2
+      Id: ab3b52f2-7a1b-58e4-8053-684024e338b4
+      Components:
+        Transform:
+          Translation: [-4, -3.3, 0]
+          Scale: [0.08, 0.4, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark3
+      Id: d2f67e47-02c5-5aa9-8249-121aa4633331
+      Components:
+        Transform:
+          Translation: [-3, -3.3, 0]
+          Scale: [0.08, 0.4, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark4
+      Id: dd3a38da-648e-5ff0-af28-56ebf266d9b1
+      Components:
+        Transform:
+          Translation: [-2, -3.3, 0]
+          Scale: [0.08, 0.4, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
+    - Name: Mark5
+      Id: 5129a02e-b0ff-5ad6-9eeb-b3ce8409c8bb
+      Components:
+        Transform:
+          Translation: [-1, -3.3, 0]
+          Scale: [0.08, 0.4, 1]
+        SpriteRenderer:
+          Color: [0.45, 0.45, 0.5, 1]
