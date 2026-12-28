@@ -196,7 +196,7 @@ namespace Thane{
 
 		NativeScriptComponent() = default;
 		NativeScriptComponent(NativeScriptComponent&&) = default;
-		NativeScriptComponent& operator=(NativeScriptComponent&&) = default;
+		NativeScriptComponent& operator=(NativeScriptComponent&& other);
 
 		// A copy gets the same scripts, not the running instances
 		NativeScriptComponent(const NativeScriptComponent& other)
@@ -205,16 +205,7 @@ namespace Thane{
 				Scripts.push_back({ nullptr, slot.InstantiateScript, slot.Name });
 		}
 
-		NativeScriptComponent& operator=(const NativeScriptComponent& other)
-		{
-			if (this == &other)
-				return *this;
-
-			Scripts = NativeScriptComponent(other).Scripts;
-			TellScene();
-
-			return *this;
-		}
+		NativeScriptComponent& operator=(const NativeScriptComponent& other);
 
 		template<typename T>
 		NativeScriptComponent& Bind()
@@ -247,6 +238,9 @@ namespace Thane{
 		}
 
 	private:
+		NativeScript* FindRunning() const;
+		NativeScriptComponent& EndScriptsAndTake(NativeScriptComponent others);
+
 		void TellScene()
 		{
 			if (m_Scene)

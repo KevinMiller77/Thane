@@ -78,6 +78,13 @@ namespace {
         }
     };
 
+    class ChangesPhase : public Counter {
+    protected:
+        void OnFixedUpdate(float dt) override {
+            GetComponent<NativeScriptComponent>() = std::move(NativeScriptComponent().Bind<FrameCounter>());
+        }
+    };
+
     template<typename T>
     Entity AddScripted(const Ref<Scene>& scene, const std::string& name = "Counter") {
         Entity entity = scene->CreateEntity(name);
@@ -215,6 +222,46 @@ TEST_SUITE("Scene scripts") {
             CHECK(s_Counts.Destroyed == 1);
             CHECK(s_Counts.Deleted == 1);
         }
+    }
+
+    TEST_CASE("Other scripts for an entity end the old ones, and then start") {
+        Ref<Scene> scene = NewScene();
+        Entity boss = AddScripted<Counter>(scene);
+        scene->OnPlay();
+        NativeScriptComponent& scripts = boss.GetComponent<NativeScriptComponent>();
+        SUBCASE("From one that is kept") {
+            const NativeScriptComponent phase = std::move(NativeScriptComponent().Bind<FrameCounter>());
+            scripts = phase;
+        }
+        SUBCASE("From a new one") { scripts = std::move(NativeScriptComponent().Bind<FrameCounter>()); }
+        SUBCASE("From another entity, which keeps its own") {
+            Entity other = AddScripted<FrameCounter>(scene, "Other");
+            scene->OnFixedUpdateRuntime(0.1f);
+            boss.GetComponent<NativeScriptComponent>() = std::move(other.GetComponent<NativeScriptComponent>());
+            CHECK(other.GetScript<FrameCounter>());
+            scene->RemoveEntity(other);
+            s_Counts.Updated = 0;
+        }
+        CHECK(s_Counts.Destroyed == 1);
+        CHECK(s_Counts.Deleted == 1);
+        CHECK_FALSE(boss.GetScript<Counter>());
+
+        scene->OnFixedUpdateRuntime(0.1f);
+        CHECK(boss.GetScript<FrameCounter>());
+        CHECK(s_Counts.Updated == 0);
+        scene->OnUpdateRuntime(0.1f);
+        CHECK(s_Counts.Updated == 1);
+    }
+
+    TEST_CASE("A script can give its own entity other scripts") {
+        Ref<Scene> scene = NewScene();
+        Entity boss = AddScripted<ChangesPhase>(scene);
+        scene->OnPlay();
+        scene->OnFixedUpdateRuntime(0.1f);
+        scene->OnFixedUpdateRuntime(0.1f);
+        CHECK(s_Counts.Destroyed == 1);
+        CHECK(s_Counts.Deleted == 1);
+        CHECK(boss.GetScript<FrameCounter>());
     }
 
     TEST_CASE("Scripts go on when others are removed before them") {
