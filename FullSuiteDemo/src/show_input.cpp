@@ -33,6 +33,12 @@ namespace Demo {
         }
     }
 
+    // The engine looks for changed files when the window is chosen again
+    void ComeBackToWindow() {
+        WindowFocusEvent event;
+        Application::Get()->OnEvent(event);
+    }
+
     // A box counts in the pixels of the design and upwards, the mouse in those of the window and down from its top
     Vec2f FindInWindow(const Widget& widget) {
         const Ref<Window> window = Application::Get()->GetWindow();

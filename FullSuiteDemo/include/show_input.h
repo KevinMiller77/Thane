@@ -9,6 +9,7 @@ namespace Demo {
     void SendPad(Thane::GamepadCode input, const Thane::Vec2f& value);
     void SendMouse(const Thane::Vec2f& placeInWindow);
     void SendMouseButton(bool isDown);
+    void ComeBackToWindow();
 
     Thane::Vec2f FindInWindow(const Thane::Widget& widget);
 

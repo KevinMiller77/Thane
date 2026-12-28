@@ -64,6 +64,7 @@ namespace Demo {
     std::vector<std::string> GetHeard(const std::string& name);
     bool HasHeard(const std::string& name, const std::vector<std::string>& wanted);
 
+    bool MakesFiles();
     std::string GetMadePath(const std::string& file);
     std::filesystem::path GetMadeFile(const std::string& file);
     void RemoveMadeFiles();

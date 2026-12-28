@@ -279,7 +279,7 @@ namespace Demo {
         return SaveFile(GetMadeFile(file), text.substr(0, text.size() / 2) + "\n  [");
     }
 
-    void Director::WriteFailedSwitches(const Ref<HeardRooms>& rooms) {
+    void Director::WriteBrokenRoom(const Ref<HeardRooms>& rooms) {
         const Words broken = { Titles::Rooms, "The file of the next room is broken. The game is told so, and nobody has left the blue room.", "void OnEvent( const SceneSwitchFailed& failed ) override;" };
         const Ref<bool> isMade = CreateRef<bool>(false);
         Do(broken, 0.0f, [rooms, isMade] {
@@ -290,6 +290,11 @@ namespace Demo {
         Do(broken, 0.0f, [] { RemoveMadeFiles(); });
         Check(broken, 0.0f, "A broken room is told by its name", [rooms, isMade] { return *isMade && rooms->Failed == Str::BrokenRoom; });
         Check(broken, ReadSeconds, "Everyone is still in the old one", [rooms] { return Scenes::GetCurrentName() == Str::ShowBlueRoom && rooms->Order.empty() && !Scenes::IsSwitching(); });
+    }
+
+    void Director::WriteFailedSwitches(const Ref<HeardRooms>& rooms) {
+        if (MakesFiles())
+            WriteBrokenRoom(rooms);
 
         const Words unknown = { Titles::Rooms, "A name with a mistake in it is refused at once. The log says which one is the closest.", "Scenes::Switch( \"ShowBlueRom\" )" };
         Check(unknown, ReadSeconds, "An unknown name is refused", [] { return !Scenes::Switch("ShowBlueRom") && !Scenes::IsSwitching(); });

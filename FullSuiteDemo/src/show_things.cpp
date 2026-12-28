@@ -80,6 +80,15 @@ namespace Demo {
         return false;
     }
 
+    // AssetManager::Save only writes while a game is developed
+    bool MakesFiles() {
+#ifdef THN_DEBUG
+        return true;
+#else
+        return false;
+#endif
+    }
+
     // Files that the show makes while it runs. They are gone after each part
     static constexpr char MadeFolder[] = "ShowMade";
 

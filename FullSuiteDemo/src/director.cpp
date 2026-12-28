@@ -74,6 +74,7 @@ namespace Demo {
         Actions::Pop(m_ShowActions);
         m_RoomSounds.Stop();
         StopSounds();
+        RemoveMadeFiles();
     }
 
     void Director::UseFade() {
@@ -315,7 +316,7 @@ namespace Demo {
         m_Proofs.clear();
         m_Current = 0;
         m_StepTime = 0.0f;
-        m_HasBegun = m_IsPaused = m_IsSkipping = m_IsFriendStill = false;
+        m_HasBegun = m_IsPaused = m_IsSkipping = m_IsFriendStill = m_AreLabelsHidden = false;
         m_PointsAt.clear();
         WriteSteps();
 

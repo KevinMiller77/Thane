@@ -1,4 +1,5 @@
 #include <director.h>
+#include <show_input.h>
 #include <show_things.h>
 #include <wares.h>
 
@@ -34,12 +35,6 @@ namespace Demo {
 
     static Variables& GetFacts() {
         return Storage::Get(Lifetime::Playthrough).GetValues();
-    }
-
-    // The engine looks for changed files when the window is chosen again
-    static void ComeBackToWindow() {
-        WindowFocusEvent event;
-        Application::Get()->OnEvent(event);
     }
 
     void Director::WriteWords() {
