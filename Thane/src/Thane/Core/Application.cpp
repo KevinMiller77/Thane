@@ -190,11 +190,7 @@ namespace Thane {
         imGuiLayer->Begin();
 
         OnAppImGui();
-        
-        for (Ref<Layer> layer : EngLayerStack)
-        {
-            layer->OnImGuiRender();
-        }  
+        EngLayerStack.RunImGuiRender();
         AppStates::OnImGuiRender();
         imGuiLayer->End();
     }
@@ -300,20 +296,8 @@ namespace Thane {
 
         EventDispatcher dispatch(e);
         dispatch.Dispatch<WindowCloseEvent>(THN_BIND_EVENT_FN(Application::OnWindowClose));
-        
 
-        for (auto layer = EngLayerStack.rbegin(); layer != EngLayerStack.rend(); ++layer)
-        {
-            if (!e.IsHandled())
-            {
-                (*layer)->OnPlatformEvent(e);
-            }
-            else
-            {
-                break;
-            }
-        }
-
+        EngLayerStack.HearPlatformEvent(e);
         AppStates::OnEvent(e);
         Actions::OnEvent(e);
     }

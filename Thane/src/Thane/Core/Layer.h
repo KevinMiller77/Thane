@@ -33,6 +33,8 @@ namespace Thane {
 		void RunFixedUpdate(float dt);
 		void RunUpdate(float ts);
 		void RunUpdateInPause(float ts);
+		void RunImGuiRender();
+		void HearPlatformEvent(Event& event);
 
 	protected:
 		void AddQuestion(const std::string& name, const std::function<Variables::Value(const Talk& talk)>& question);

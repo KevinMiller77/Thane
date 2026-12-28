@@ -55,6 +55,25 @@ namespace Thane {
             layer->RunUpdate(ts);
     }
 
+    void LayerStack::RunImGuiRender() const
+    {
+        for (const Ref<Layer>& layer : std::vector<Ref<Layer>>(layers))
+            layer->RunImGuiRender();
+    }
+
+    // From the top down, until one has handled it
+    void LayerStack::HearPlatformEvent(Event& event) const
+    {
+        const std::vector<Ref<Layer>> fromTop(layers.rbegin(), layers.rend());
+        for (const Ref<Layer>& layer : fromTop)
+        {
+            if (event.IsHandled())
+                return;
+
+            layer->HearPlatformEvent(event);
+        }
+    }
+
     void LayerStack::PushLayer(Ref<Layer> layer)
     {
         MakeNameUnique(*layer);
@@ -72,14 +91,15 @@ namespace Thane {
         Attach(*overlay);
     }
 
+    // Out of the list first, because in OnDetach a layer can push and pop others, or itself once more
     void LayerStack::PopLayer(Ref<Layer> layer)
     {
         auto it = std::find(layers.begin(), layers.begin() + layerInsertIndex, layer);
         if (it != layers.begin() + layerInsertIndex)
         {
-            layer->RunDetach();
             layers.erase(it);
             layerInsertIndex--;
+            layer->RunDetach();
         }
     }
 
@@ -88,8 +108,8 @@ namespace Thane {
         auto it = std::find(layers.begin() + layerInsertIndex, layers.end(), overlay);
         if (it != layers.end())
         {
-            overlay->RunDetach();
             layers.erase(it);
+            overlay->RunDetach();
         }
     }
 }

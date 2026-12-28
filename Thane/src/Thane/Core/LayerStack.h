@@ -23,6 +23,8 @@ namespace Thane{
         void StartFrame() const;
         void RunFixedUpdate(float dt) const;
         void RunUpdate(float ts) const;
+        void RunImGuiRender() const;
+        void HearPlatformEvent(Event& event) const;
 
         std::vector<Ref<Layer>>::iterator begin() { return layers.begin(); }
         std::vector<Ref<Layer>>::iterator end() { return layers.end(); }

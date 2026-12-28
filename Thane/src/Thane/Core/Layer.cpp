@@ -45,6 +45,16 @@ namespace Thane {
         m_TimedCalls.UpdateInPause(ts);
     }
 
+    void Layer::RunImGuiRender() {
+        if (m_IsOn)
+            OnImGuiRender();
+    }
+
+    void Layer::HearPlatformEvent(Event& event) {
+        if (m_IsOn)
+            OnPlatformEvent(event);
+    }
+
     bool Layer::IsOnOrReport(const char* call) const {
         if (m_IsOn)
             return true;
