@@ -72,7 +72,7 @@ namespace Thane {
         static bool CanLoad(const std::string& name);
 
     private:
-        static void EnterWithoutTransition(const WantedSwitch& wanted, const SceneSource& source);
+        static void EnterWithoutTransition(const WantedSwitch& wanted);
         static void EnterScene(const SceneSource& source, const SceneEntry& entry, const std::optional<StorageSnapshot>& snapshot);
     };
 }

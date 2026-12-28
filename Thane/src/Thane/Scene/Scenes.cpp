@@ -48,7 +48,7 @@ namespace Thane {
         Ref<SceneTransition> Transition;
         float Covered = 0.0f;
 
-        SceneSource NextScene;
+        std::string NextName;
         SceneEntry NextEntry;
         std::optional<StorageSnapshot> NextSnapshot;
     };
@@ -395,9 +395,9 @@ namespace Thane {
     }
 
     // The first scene begins covered. A transition that is still uncovering is covered again from where it is
-    static void StartTransition(const WantedSwitch& wanted, const SceneSource& source) {
+    static void StartTransition(const WantedSwitch& wanted) {
         float covered = s_Scenes.Current ? s_Scenes.Running.Covered : 1.0f;
-        s_Scenes.Running = { TransitionStep::Covering, wanted.Transition, covered, source, wanted.Entry, wanted.Snapshot };
+        s_Scenes.Running = { TransitionStep::Covering, wanted.Transition, covered, wanted.Name, wanted.Entry, wanted.Snapshot };
         PauseCurrentScene();
 
         if (wanted.Transition->BlocksActions)
@@ -467,28 +467,41 @@ namespace Thane {
         return running.Step != TransitionStep::None && running.Transition->BlocksActions;
     }
 
-    void Scenes::EnterWithoutTransition(const WantedSwitch& wanted, const SceneSource& source) {
+    static std::optional<SceneSource> LoadNextScene(const std::string& name) {
+        std::optional<SceneSource> source = LoadSceneSource(name);
+        if (!source)
+            Events::Send(SceneSwitchFailed { name });
+
+        return source;
+    }
+
+    void Scenes::EnterWithoutTransition(const WantedSwitch& wanted) {
+        const std::optional<SceneSource> source = LoadNextScene(wanted.Name);
+        if (!source)
+            return;
+
         s_Scenes.Running = {};
         Actions::Block(&s_Scenes);
-        EnterScene(source, wanted.Entry, wanted.Snapshot);
+        EnterScene(*source, wanted.Entry, wanted.Snapshot);
         Actions::Unblock(&s_Scenes);
     }
 
-    // Runs after the frame is drawn, so the picture was fully covered once before the scene is swapped
+    // Runs after the frame is drawn, so the picture was fully covered once before the scene is read from its file and swapped
     void Scenes::ApplySwitch() {
         std::optional<WantedSwitch> wanted = std::exchange(s_Scenes.Wanted, std::nullopt);
-        std::optional<SceneSource> source = wanted ? LoadSceneSource(wanted->Name) : std::nullopt;
-        if (source && wanted->Transition)
-            StartTransition(*wanted, *source);
-        else if (source)
-            EnterWithoutTransition(*wanted, *source);
+        if (wanted && wanted->Transition)
+            StartTransition(*wanted);
         else if (wanted)
-            Events::Send(SceneSwitchFailed { wanted->Name });
+            EnterWithoutTransition(*wanted);
 
         RunningTransition& running = s_Scenes.Running;
         if (running.Step == TransitionStep::Covering && running.Covered >= 1.0f) {
             running.Step = TransitionStep::Uncovering;
-            EnterScene(running.NextScene, running.NextEntry, running.NextSnapshot);
+
+            if (const std::optional<SceneSource> source = LoadNextScene(running.NextName))
+                EnterScene(*source, running.NextEntry, running.NextSnapshot);
+            else
+                PauseCurrentScene();
         } else if (running.Step == TransitionStep::Uncovering && running.Covered <= 0.0f) {
             EndTransition();
         }

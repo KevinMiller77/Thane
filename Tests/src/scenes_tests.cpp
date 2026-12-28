@@ -234,10 +234,20 @@ TEST_SUITE("Scenes") {
         });
 
         REQUIRE(SaveFile(game.Folder / "assets" / s_CaveFile, "just words"));
-        SUBCASE("At once") { CHECK(Scenes::Switch(Str::Cave)); }
-        SUBCASE("With a transition") { CHECK(Scenes::Switch(Str::Cave, { .Transition = CreateRef<FadeTransition>() })); }
-
         ErrorLog log;
+        SUBCASE("At once") { CHECK(Scenes::Switch(Str::Cave)); }
+        SUBCASE("With a transition, once all is covered") {
+            Ref<FadeTransition> fade = CreateRef<FadeTransition>();
+            fade->OutSeconds = 0.2f;
+            CHECK(Scenes::Switch(Str::Cave, { .Transition = fade }));
+            Game::RunFrame();
+            Game::RunFrame();
+            CHECK(failed.empty());
+            CHECK(log.Errors.empty());
+
+            Scenes::OnUpdate(0.2f);
+        }
+
         Scenes::ApplySwitch();
         CHECK(failed == "Cave from Town");
         Scenes::ApplySwitch();
@@ -265,11 +275,59 @@ TEST_SUITE("Scenes") {
         CHECK(Scenes::Switch(Str::House));
     }
 
+    TEST_CASE("A broken file uncovers the old scene again, and it goes on") {
+        Game game;
+        game.AddCave();
+        Scenes::Start();
+        REQUIRE(SaveFile(game.Folder / "assets" / s_CaveFile, "just words"));
+
+        Ref<FadeTransition> fade = CreateRef<FadeTransition>();
+        fade->OutSeconds = fade->InSeconds = 0.1f;
+        fade->OldSceneRuns = false;
+        CHECK(Scenes::Switch(Str::Cave, { .Transition = fade }));
+        Game::RunFrame();
+        CHECK(Scenes::GetCurrent()->IsPaused());
+
+        ErrorLog log;
+        Game::RunFrame();
+        CHECK(log.Errors.size() >= 1);
+        CHECK(Scenes::GetCurrentName() == Str::Town);
+        CHECK_FALSE(Scenes::GetCurrent()->IsPaused());
+        CHECK_FALSE(Scenes::IsSwitching());
+
+        CHECK(Scenes::IsTransitionBlocking());
+        Game::RunFrame();
+        CHECK_FALSE(Scenes::IsTransitionBlocking());
+    }
+
+    TEST_CASE("A broken file without a transition leaves the one that still uncovers alone") {
+        Game game;
+        game.AddCave();
+        Scenes::Start();
+        REQUIRE(SaveFile(game.Folder / "assets" / s_CaveFile, "just words"));
+
+        Ref<FadeTransition> fade = CreateRef<FadeTransition>();
+        fade->OutSeconds = 0.0f;
+        fade->InSeconds = 0.3f;
+        CHECK(Scenes::Switch(Str::House, { .Transition = fade }));
+        Game::RunFrame();
+        Game::RunFrame();
+        CHECK(Scenes::GetCurrentName() == Str::House);
+
+        ErrorLog log;
+        CHECK(Scenes::Switch(Str::Cave));
+        Scenes::ApplySwitch();
+        CHECK(log.Errors.size() >= 1);
+        CHECK(Scenes::GetCurrentName() == Str::House);
+        CHECK(Scenes::IsTransitionBlocking());
+    }
+
     TEST_CASE("A game that begins in a scene with a broken file begins in the start scene instead") {
         Game game;
         game.AddCave();
         REQUIRE(SaveFile(game.Folder / "assets" / s_CaveFile, "just words"));
-        CHECK(Scenes::Switch(Str::Cave));
+        SUBCASE("At once") { CHECK(Scenes::Switch(Str::Cave)); }
+        SUBCASE("With a transition") { CHECK(Scenes::Switch(Str::Cave, { .Transition = CreateRef<FadeTransition>() })); }
 
         ErrorLog log;
         Scenes::Start();
