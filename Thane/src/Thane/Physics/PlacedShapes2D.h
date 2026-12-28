@@ -43,6 +43,8 @@ namespace Thane {
             Ref<TileMap> Map;
             TileMapColliderComponent MapCollider;
 
+            uint64_t AssetVersions = 0;
+
             bool operator==(const ShapeSource& other) const = default;
         };
 

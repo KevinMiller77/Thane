@@ -70,6 +70,29 @@ TEST_SUITE("Tile collision") {
         CHECK_FALSE(room.IsSolid(3.8f, 7.5f));
     }
 
+    TEST_CASE("A shape that a tile or a sprite gets while it is in use counts at once") {
+        Room room;
+        room.Map->SetTile(1, 3, 2, Plank);
+        CHECK_FALSE(room.IsSolid(3.5f, 7.5f));
+        room.Map->GetTileSet()->AddCollider(Plank, FullTile(CollisionTags::Solid));
+        CHECK(room.IsSolid(3.5f, 7.5f));
+        room.Map->GetTileSet()->ClearColliders(Plank);
+        CHECK_FALSE(room.IsSolid(3.5f, 7.5f));
+
+        Ref<Sprite> tree = Sprite::Create(nullptr, Recti { 0, 0, 16, 16 });
+        tree->SetPixelsPerUnit(16.0f);
+        Entity entity = room.Area->CreateEntity("Tree");
+        entity.AddComponent<SpriteRendererComponent>().Sprite = tree;
+        entity.AddComponent<SpriteColliderComponent>();
+        CHECK_FALSE(room.IsSolid(0.2f, 0.2f));
+        tree->AddCollider(FullTile(CollisionTags::Solid));
+        CHECK(room.IsSolid(0.2f, 0.2f));
+        tree->SetPixelsPerUnit(8.0f);
+        CHECK(room.IsSolid(0.9f, 0.9f));
+        tree->ClearColliders();
+        CHECK_FALSE(room.IsSolid(0.2f, 0.2f));
+    }
+
     TEST_CASE("It follows the map's place, turn and scale") {
         Room room;
         room.Map->SetTile(1, 3, 2, Wall);

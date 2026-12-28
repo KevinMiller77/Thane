@@ -212,6 +212,7 @@ namespace Thane {
         }
     }
 
+    // Versions only go up, so for the same pictures and tiles their sum is the same only if none of them has changed. The map isn't in it, because its tiles are read where they are
     PlacedShapes2D::ShapeSource PlacedShapes2D::GetSource(Entity entity) const {
         ShapeSource source;
         if (entity.HasComponent<ColliderComponent2D>())
@@ -225,11 +226,18 @@ namespace Thane {
             auto passed = m_PassedInStep.find(entity);
             if (passed != m_PassedInStep.end())
                 source.Passed = passed->second;
+
+            if (source.Shown.Picture)
+                source.AssetVersions += source.Shown.Picture->GetVersion();
+            for (const FlippedPicture& picture : source.Passed)
+                source.AssetVersions += picture.Picture->GetVersion();
         }
 
         if (entity.HasComponent<TileMapColliderComponent>() && entity.GetComponent<TileMapColliderComponent>().Enabled && entity.HasComponent<TileMapComponent>()) {
             source.Map = entity.GetComponent<TileMapComponent>().Map.Get();
             source.MapCollider = entity.GetComponent<TileMapColliderComponent>();
+            if (source.Map && source.Map->GetTileSet())
+                source.AssetVersions += source.Map->GetTileSet()->GetVersion();
         }
 
         return source;
