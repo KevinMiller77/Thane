@@ -131,16 +131,16 @@ namespace Thane {
 
     #ifdef THN_PLATFORM_WINDOWS
     std::unordered_map<MouseCode, int> WindowsInput::MouseCodeMapThaneToWin = {
-        { MouseCode::ButtonNext,    VK_XBUTTON1 },
-        { MouseCode::ButtonLast,    VK_XBUTTON2 },
+        { MouseCode::ButtonLast,    VK_XBUTTON1 },
+        { MouseCode::ButtonNext,    VK_XBUTTON2 },
         { MouseCode::ButtonLeft,    VK_LBUTTON },
         { MouseCode::ButtonRight,   VK_RBUTTON },
         { MouseCode::ButtonMiddle,  VK_MBUTTON }
     };
 
     std::unordered_map<int, MouseCode> WindowsInput::MouseCodeMapWinToThane = {
-        { VK_XBUTTON1, MouseCode::ButtonNext },
-        { VK_XBUTTON2, MouseCode::ButtonLast },
+        { VK_XBUTTON1, MouseCode::ButtonLast },
+        { VK_XBUTTON2, MouseCode::ButtonNext },
         { VK_LBUTTON , MouseCode::ButtonLeft },
         { VK_RBUTTON , MouseCode::ButtonRight },
         { VK_MBUTTON , MouseCode::ButtonMiddle }
