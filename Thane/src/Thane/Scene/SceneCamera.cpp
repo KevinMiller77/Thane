@@ -48,14 +48,16 @@ namespace Thane {
 	}
 
 	// Puts the corner of the view on a whole pixel, so pictures don't shimmer while the camera moves.
-	Vec2f SceneCamera::RoundToPixels(const Vec2f& position) const
+	Vec2f SceneCamera::RoundToPixels(const Vec2f& position) const { return RoundToPixels(position, m_ViewportSize); }
+
+	Vec2f SceneCamera::RoundToPixels(const Vec2f& position, const Vec2f& sizeInPixels) const
 	{
 		Vec2f view = GetViewSize();
-		if (view == Vec2f() || m_ViewportSize == Vec2f())
+		if (view == Vec2f() || sizeInPixels.X == 0.0f || sizeInPixels.Y == 0.0f)
 			return position;
 
 		Vec2f corner = position - view * 0.5f;
-		Vec2f pixel(view.X / m_ViewportSize.X, view.Y / m_ViewportSize.Y);
+		Vec2f pixel(view.X / sizeInPixels.X, view.Y / sizeInPixels.Y);
 
 		return Vec2f(std::round(corner.X / pixel.X) * pixel.X, std::round(corner.Y / pixel.Y) * pixel.Y) + view * 0.5f;
 	}

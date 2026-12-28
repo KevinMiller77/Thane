@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdio.h>
+#include <Core/ThaneInternal.h>
 #include <Graphics/Camera.h>
 #include <Math/Math.h>
 #include <Utils/Logging.h>
@@ -46,6 +47,9 @@ namespace Thane {
 
 		ProjectionType GetProjectionType() const { return CamProjectionType; }
 		void SetProjectionType(ProjectionType type) { CamProjectionType = type; RecalculateProjection(); }
+
+	THANE_INTERNAL:
+		Vec2f RoundToPixels(const Vec2f& position, const Vec2f& sizeInPixels) const;
 
 	private:
 		void RecalculateProjection();

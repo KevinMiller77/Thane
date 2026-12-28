@@ -42,6 +42,12 @@ TEST_SUITE("Scene camera") {
             camera.SetViewportSize(201, 100);
             CHECK(camera.RoundToPixels({ 0.04f, 0.0f }).X == doctest::Approx(0.05f));
         }
+
+        SUBCASE("The real pixels of a screen at 150 %") {
+            camera.SetViewportSize(1280, 720);
+            const float pixel = camera.GetViewSize().X / 1920.0f;
+            CHECK(camera.RoundToPixels({ 1.1f * pixel, 0.0f }, { 1920.0f, 1080.0f }).X == doctest::Approx(pixel));
+        }
     }
 
     TEST_CASE("Without a fixed view size nothing is rounded") {

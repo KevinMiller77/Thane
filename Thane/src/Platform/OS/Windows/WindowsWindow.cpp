@@ -120,7 +120,12 @@ namespace Thane{
         SetWindowPos(hWnd, nullptr, wanted.left, wanted.top, wanted.right - wanted.left, wanted.bottom - wanted.top, SWP_NOZORDER | SWP_NOACTIVATE);
 
         RECT client;
-        if (!IsIconic(hWnd) && GetClientRect(hWnd, &client))
+        if (IsIconic(hWnd) || !GetClientRect(hWnd, &client))
+            return;
+
+        const Vec2u told = { WindowsWindow::data.width, WindowsWindow::data.height };
+        KeepSize(hWnd, client.right, client.bottom);
+        if (told != Vec2u(WindowsWindow::data.width, WindowsWindow::data.height))
             SendSize(hWnd, client.right, client.bottom);
     }
 
@@ -438,7 +443,7 @@ namespace Thane{
     }
 
 
-    // Back to a window it first goes to the screen where that was, and then gets its size. The other way round Windows would scale the size once more
+    // Back to a window it is placed twice. The first time it can come to a screen with another scale, and then Windows scales its size
     void WindowsWindow::ToggleFullscreen()
     {
         if (!data.fullscreen) {
@@ -473,10 +478,10 @@ namespace Thane{
                 data.fullscreen = true;
             }
         } else {
-            constexpr UINT OnlyMove = SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE;
-            SetWindowPos(s_WindowHandle, nullptr, data.posX, data.posY, 0, 0, OnlyMove);
-
+            data.fullscreen = false;
             SetWindowLongPtr(s_WindowHandle, GWL_STYLE, WindowedStyle());
+            SetWindowPos(s_WindowHandle, nullptr, data.posX, data.posY, data.w_width, data.w_height, SWP_NOZORDER | SWP_NOACTIVATE);
+
             bool err = !SetWindowPos(s_WindowHandle, data.floating ? HWND_TOPMOST : HWND_NOTOPMOST,
                 data.posX, data.posY, data.w_width, data.w_height,
                 SWP_FRAMECHANGED | SWP_SHOWWINDOW);
@@ -484,7 +489,6 @@ namespace Thane{
                 HandleError();
                 return;
             }
-            data.fullscreen  = false;
         }
     }
 
@@ -837,7 +841,7 @@ namespace Thane{
     void WindowsInput::SetMousePosInt(Vec2f pos)
     {
         const Vec2f inRealPixels = pos * FindRealPixelsPerPoint(s_WindowHandle);
-        POINT point = { (LONG)inRealPixels.X, (LONG)inRealPixels.Y };
+        POINT point = { std::lround(inRealPixels.X), std::lround(inRealPixels.Y) };
         if (!ClientToScreen(s_WindowHandle, &point) || !SetCursorPos(point.x, point.y)) {
             HandleError_Int();
             return;

@@ -55,8 +55,7 @@ namespace Thane{
         if (GetDrawableSize_Int(width, height))
             return { width, height };
 
-        Ref<Window> window = Application::Get()->GetWindow();
-        return { window->GetWidth(), window->GetHeight() };
+        return Application::Get()->GetWindow()->GetSizeInRealPixels();
     }
 
     void GLContext::CaptureBackBuffer()

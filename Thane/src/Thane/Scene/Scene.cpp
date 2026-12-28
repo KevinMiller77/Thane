@@ -1118,7 +1118,8 @@ namespace Thane {
 
 		if (camera.RoundsToPixels && drawn.Rotation == Vec3f())
 		{
-			Vec2f rounded = camera.Camera.RoundToPixels({ drawn.Translation.X, drawn.Translation.Y });
+			const Vec2u size = GetSizeInRealPixels();
+			Vec2f rounded = camera.Camera.RoundToPixels({ drawn.Translation.X, drawn.Translation.Y }, Vec2f((float)size.X, (float)size.Y));
 			drawn.Translation = { rounded.X, rounded.Y, drawn.Translation.Z };
 		}
 
