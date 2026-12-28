@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -52,11 +53,13 @@ namespace Thane {
         void MarkDirty() {
             m_Dirty = true;
             m_Version++;
+            s_ChangeCountOfAll++;
         }
 
     THANE_INTERNAL:
         void SetID(const GUID& id);
         uint32_t GetVersion() const { return m_Version; }
+        static uint64_t GetChangeCountOfAll() { return s_ChangeCountOfAll; }
 
         void MarkAsNotLoaded() { m_CouldNotBeLoaded = true; }
         bool CouldNotBeLoaded() const { return m_CouldNotBeLoaded; }
@@ -64,6 +67,8 @@ namespace Thane {
     private:
         virtual std::string FindSaveProblem() const { return ""; }
         virtual bool HasSameOrder(const YAML::Node& data, const YAML::Node& other) const { return true; }
+
+        static inline std::atomic<uint64_t> s_ChangeCountOfAll = 0;
 
         GUID m_ID = GUID::Generate();
         std::string m_CodeName;

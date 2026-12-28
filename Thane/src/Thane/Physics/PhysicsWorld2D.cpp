@@ -141,8 +141,7 @@ namespace Thane {
         m_Shapes.TakePassedPictures();
         m_Shapes.Refresh();
 
-        TouchMap alreadyInside = FindTouches(m_Shapes.GetArrived());
-        std::erase_if(alreadyInside, [&](const auto& touch) { return !TouchInTheirEarliestPictures(touch.first); });
+        const TouchMap alreadyInside = FindTouchesOfArrived();
 
         m_MetOnTheWay.clear();
         m_WalkedInStep = 0.0f;
@@ -344,6 +343,21 @@ namespace Thane {
                     touches[pair] = *touch;
             }
         }
+
+        return touches;
+    }
+
+    // Begins with the few that move, because in the first step of a scene everything has just arrived
+    PhysicsWorld2D::TouchMap PhysicsWorld2D::FindTouchesOfArrived() const {
+        const std::unordered_set<uint32_t> arrived = m_Shapes.GetArrived();
+        if (arrived.empty())
+            return {};
+
+        TouchMap touches = FindTouches(m_Shapes.GetMoving());
+        std::erase_if(touches, [&](const auto& touch) {
+            const auto& [first, second] = touch.first;
+            return (!arrived.contains(first) && !arrived.contains(second)) || !TouchInTheirEarliestPictures(touch.first);
+        });
 
         return touches;
     }
@@ -591,8 +605,8 @@ namespace Thane {
             return true;
 
         PlacedShape2D placed;
-        placed.LocalPieces = GetPiecesOrReport(shape, {}, entity.GetName());
-        if (placed.LocalPieces.empty())
+        placed.LocalPieces = CreateRef<const std::vector<ConvexShape2D>>(GetPiecesOrReport(shape, {}, entity.GetName()));
+        if (placed.LocalPieces->empty())
             return false;
 
         placed.Place(entity.GetWorldTransform());

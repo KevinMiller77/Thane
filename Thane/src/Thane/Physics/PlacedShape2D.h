@@ -19,7 +19,7 @@ namespace Thane {
         std::string Name;
         uint32_t Tag = 0;
 
-        std::vector<ConvexShape2D> LocalPieces;
+        Ref<const std::vector<ConvexShape2D>> LocalPieces;
         std::vector<ConvexShape2D> Pieces;
 
         size_t EarliestPieces = 0;

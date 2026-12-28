@@ -130,6 +130,17 @@ TEST_SUITE("Collision events") {
             CHECK(s_Contacts[0].AlreadyInside);
         }
 
+        SUBCASE("A question between the change and the step") {
+            field.Teleport(50.0f);
+            StepAndHear(field.Area);
+            StepAndHear(field.Area);
+
+            area.GetComponent<TransformComponent>().Translation.X = 50.5f;
+            REQUIRE(field.Area->GetPhysics().Overlap(CollisionShape2D::Circle({ 0.0f, 0.0f }, 0.1f), { 51.2f, 0.5f }, { CollisionTags::Trigger }).size() == 1);
+            CHECK(StepAndHear(field.Area) == Heard { "overlap begin hero", "overlap begin area" });
+            CHECK(s_Contacts[0].AlreadyInside);
+        }
+
         SUBCASE("Switching off and on") {
             area.GetComponent<ColliderComponent2D>().SetEnabled(Str::Feet, false);
             CHECK(StepAndHear(field.Area) == Heard { "overlap end hero", "overlap end area" });

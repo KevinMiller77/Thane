@@ -91,6 +91,7 @@ namespace Thane {
         void NoteMeetings(const std::vector<uint32_t>& shapes, const std::vector<Vec2f>& path);
 
         TouchMap FindTouches(const std::vector<uint32_t>& shapes) const;
+        TouchMap FindTouchesOfArrived() const;
         bool TouchInTheirEarliestPictures(const ShapePair& pair) const;
         std::optional<Touch> FindTouch(const PlacedShape2D& first, const PlacedShape2D& second) const;
         static Touch CreateTouch(const PlacedShape2D& first, const PlacedShape2D& second, CollisionAnswer answer, const Separation2D& separation);
