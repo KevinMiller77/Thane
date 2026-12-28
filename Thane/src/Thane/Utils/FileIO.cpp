@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <chrono>
 #include <fstream>
+#include <thread>
 
 #include <Core/ThaneCommon.h>
 #include <Utils/GUID.h>
@@ -13,6 +15,7 @@
 #if defined(_WIN32)
 #include <io.h>
 #else
+#include <fcntl.h>
 #include <unistd.h>
 #endif
 
@@ -29,6 +32,14 @@ namespace Thane {
 
     static constexpr char s_ForbiddenLetters[]   = "<>:\"/\\|?*";
 
+#if defined(_WIN32)
+    static constexpr int s_ReplaceTries = 5;
+#else
+    static constexpr int s_ReplaceTries = 1;
+#endif
+
+    static constexpr std::chrono::milliseconds s_BetweenTries { 20 };
+
     static FILE* OpenForWriting(const std::filesystem::path& path) {
 #if defined(_WIN32)
         return _wfopen(path.c_str(), L"wb");
@@ -37,12 +48,15 @@ namespace Thane {
 #endif
     }
 
+    // On the Mac fsync leaves it in the memory of the disk, which a power cut empties. Not every disk knows the other call
     static bool FlushToDisk(FILE* file) {
         if (fflush(file) != 0)
             return false;
 
 #if defined(_WIN32)
         return _commit(_fileno(file)) == 0;
+#elif defined(F_FULLFSYNC)
+        return fcntl(fileno(file), F_FULLFSYNC) == 0 || fsync(fileno(file)) == 0;
 #else
         return fsync(fileno(file)) == 0;
 #endif
@@ -124,6 +138,21 @@ namespace Thane {
         return files;
     }
 
+    // On Windows a virus scanner or a backup can have the old file open for a moment, and then it can't be replaced
+    static std::error_code Replace(const std::filesystem::path& path, const std::filesystem::path& replacement) {
+        std::error_code error;
+        for (int i = 0; i < s_ReplaceTries; i++) {
+            if (i > 0)
+                std::this_thread::sleep_for(s_BetweenTries);
+
+            std::filesystem::rename(replacement, path, error);
+            if (!error)
+                break;
+        }
+
+        return error;
+    }
+
     bool SaveFile(const std::filesystem::path& path, const std::string& contents) {
         std::error_code error;
         if (path.has_parent_path())
@@ -139,7 +168,7 @@ namespace Thane {
             return false;
         }
 
-        std::filesystem::rename(temporary, path, error);
+        error = Replace(path, temporary);
         if (error) {
             LOG_ERR("[FileIO] Couldn't replace %s: %s\n", path.u8string().c_str(), error.message().c_str());
             std::filesystem::remove(temporary, error);
