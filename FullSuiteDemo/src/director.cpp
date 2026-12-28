@@ -1,6 +1,7 @@
 #include <director.h>
 #include <carrying.h>
 #include <opening.h>
+#include <show_things.h>
 #include <walking.h>
 
 #include <algorithm>
@@ -48,6 +49,7 @@ namespace Demo {
         RegisterOpening();
         RegisterSounds();
         RegisterWalking();
+        RegisterShowThings();
 
         UseFade();
 

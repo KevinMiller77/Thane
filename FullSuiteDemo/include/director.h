@@ -8,6 +8,7 @@
 #include <Thane.h>
 #include <pause_menu.h>
 #include <places.h>
+#include <hitting.h>
 #include <save_files.h>
 #include <show_mode.h>
 #include <show_parts.h>
@@ -73,6 +74,11 @@ namespace Demo {
         void WriteSteps();
         void WriteSaves();
         void WriteEnd();
+
+        void WriteMoving();
+        void WriteWallsAndAreas();
+        void WriteRaysAndTags();
+        void WriteTilesAndFrames();
 
         void WriteFirstVisit();
         void WriteReturn();

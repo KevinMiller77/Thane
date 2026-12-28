@@ -1,0 +1,33 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+#include <Thane.h>
+
+namespace Demo {
+    // Writes down who begins and ends to touch it
+    class HearTouches : public Thane::NativeScript {
+    public:
+        const std::vector<std::string>& GetHeard() const { return m_Heard; }
+        void Forget() { m_Heard.clear(); }
+
+    protected:
+        void OnContactBegin(const Thane::Contact2D& contact) override;
+        void OnContactEnd(const Thane::Contact2D& contact) override;
+        void OnOverlapBegin(const Thane::Contact2D& contact) override;
+        void OnOverlapEnd(const Thane::Contact2D& contact) override;
+
+    private:
+        std::vector<std::string> m_Heard;
+    };
+
+    void RegisterShowThings();
+
+    bool IsNear(float value, float wanted, float by = 0.03f);
+    bool IsNear(const Thane::Vec2f& value, const Thane::Vec2f& wanted, float by = 0.03f);
+
+    void SetVelocity(const std::string& name, const Thane::Vec2f& velocity);
+    std::vector<std::string> GetHeard(const std::string& name);
+    bool HasHeard(const std::string& name, const std::vector<std::string>& wanted);
+}
