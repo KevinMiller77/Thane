@@ -8,8 +8,9 @@ namespace Demo {
     Str( MoveInMenu );
     Str( Grab       );
     Str( OpenTryIt  );
+    Str( OpenParts  );
 
-    class PauseMenu : public Thane::AppState, public Thane::TriggeredListener<Str::CloseMenu>, public Thane::TriggeredListener<Str::MoveInMenu>, public Thane::TriggeredListener<Str::OpenTryIt> {
+    class PauseMenu : public Thane::AppState, public Thane::TriggeredListener<Str::CloseMenu>, public Thane::TriggeredListener<Str::MoveInMenu>, public Thane::TriggeredListener<Str::OpenTryIt>, public Thane::TriggeredListener<Str::OpenParts> {
     public:
         PauseMenu();
 
@@ -21,6 +22,7 @@ namespace Demo {
         void OnEvent(const Thane::Triggered<Str::CloseMenu>& action) override;
         void OnEvent(const Thane::Triggered<Str::MoveInMenu>& action) override;
         void OnEvent(const Thane::Triggered<Str::OpenTryIt>& action) override;
+        void OnEvent(const Thane::Triggered<Str::OpenParts>& action) override;
 
     private:
         void ChangeVolume(float change);

@@ -20,6 +20,10 @@ Data:
       Inputs:
         - Key.T
         - Pad.North
+    - Name: OpenParts
+      Inputs:
+        - Key.P
+        - Pad.West
     - Name: CloseMenu
       Inputs:
         - Key.Escape

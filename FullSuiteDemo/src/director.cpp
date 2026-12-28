@@ -12,12 +12,9 @@ using namespace Thane;
 
 namespace Demo {
     Str( Speed );
-    Str( fast  );
-    Str( walk  );
 
     Str( ShowActionSet );
 
-    static constexpr char ModeSetBy[] = "FULL_SUITE_DEMO";
     static constexpr char HiddenSetBy[] = "THANE_DEBUG_BACKGROUND";
     static constexpr char ShowHelp[] = "{PauseShow} pause     {SkipStep} skip     {StartWalking} walk     {OpenMenu} menu";
     static constexpr char PausedHelp[] = "PAUSED     {PauseShow} go on";
@@ -54,15 +51,13 @@ namespace Demo {
 
         UseFade();
 
-        const char* mode = std::getenv(ModeSetBy);
-        m_IsFast = mode && mode == std::string(Str::fast);
-        m_IsWalking = mode && mode == std::string(Str::walk);
-        SetSilent(m_IsFast || std::getenv(HiddenSetBy));
+        m_Mode = ShowMode::Read();
+        SetSilent(m_Mode.IsFast || std::getenv(HiddenSetBy));
 
         LoadVolumes();
 
         m_ShowActions = AssetManager::Load<ActionSet>(Str::ShowActionSet);
-        if (!m_IsWalking)
+        if (!m_Mode.IsWalking)
             Actions::Push(m_ShowActions);
 
         m_Earlier = GetProgress();
@@ -147,6 +142,35 @@ namespace Demo {
         });
     }
 
+    // Goes on after the time too, so the check behind it says NO instead of waiting without end
+    void Director::WaitFor(const Words& words, float mostSeconds, const std::function<bool()>& isDone) {
+        m_Steps.push_back({ words, nullptr, [this, mostSeconds, isDone](float ts) { return m_StepTime >= mostSeconds || isDone(); } });
+    }
+
+    void Director::Watch(const Words& words, float seconds) {
+        WaitFor(words, seconds, [] { return false; });
+    }
+
+    void Director::OpenScene(const Words& words, const std::string& scene) {
+        static constexpr float MostSeconds = 10.0f;
+
+        Do(words, 0.0f, [scene] { Scenes::Switch(scene, { .NewPlaythrough = true }); });
+        WaitFor(words, MostSeconds, [scene] { return Scenes::GetCurrentName() == scene && !Scenes::IsSwitching(); });
+    }
+
+    void Director::WriteEnd() {
+        const Words words = { "The end of the show", "Each NO is on the right. The same line stands at the end of the log.", "" };
+        Do(words, 0.0f, [this] {
+            const Progress all = GetProgressAfterThis();
+            LOG_INF("[Demo] %zu YES, %zu NO\n", all.Yes, all.No);
+            std::fflush(stdout);
+
+            if (m_Mode.IsFast)
+                Application::Get()->RequestExit(all.No == 0 && all.Yes > 0 ? 0 : 1);
+        });
+        Say(words, 0.0f);
+    }
+
     void Director::OnUpdate(float ts) {
         Scene* scene = Scenes::GetCurrent();
         if (!scene)
@@ -156,7 +180,7 @@ namespace Demo {
 
         if (m_WantsToWalk)
             StopShow();
-        else if (!m_IsPaused && !m_IsWalking && !Scenes::IsPaused())
+        else if (!m_IsPaused && !m_Mode.IsWalking && !Scenes::IsPaused())
             MoveOn(ts);
 
         ShowPanel();
@@ -165,6 +189,10 @@ namespace Demo {
     }
 
     void Director::MoveOn(float ts) {
+        const bool waitsForStart = m_Current == 0 && !m_HasBegun && Scenes::IsSwitching();
+        if (waitsForStart)
+            return;
+
         const Step& step = m_Steps[m_Current];
         if (!m_HasBegun) {
             LOG_INF("[Demo] Step %zu of %zu: %s\n", m_Current + 1, m_Steps.size(), step.Shown.Text.c_str());
@@ -177,7 +205,7 @@ namespace Demo {
         m_StepTime += ts;
 
         const bool isDone = !step.IsDone || step.IsDone(ts);
-        const bool isRead = m_StepTime >= step.Seconds || m_IsFast || (m_IsSkipping && !step.IsDone);
+        const bool isRead = m_StepTime >= step.Seconds || m_Mode.IsFast || (m_IsSkipping && !step.IsDone);
         const bool isLast = m_Current + 1 == m_Steps.size();
         if (isDone && isRead && !isLast) {
             m_Current++;
@@ -249,7 +277,7 @@ namespace Demo {
 
         Actions::Pop(m_ShowActions);
         m_WantsToWalk = false;
-        m_IsWalking = true;
+        m_Mode.IsWalking = true;
         m_PointsAt.clear();
     }
 
@@ -261,7 +289,7 @@ namespace Demo {
             m_Loads = std::max(m_Loads - 1, 0);
 
         Entity hero = entered.Scene.FindPersistent(Str::Hero), companion = entered.Scene.FindPersistent(Str::Friend);
-        if (hero && m_IsWalking)
+        if (hero && m_Mode.IsWalking)
             StartWalking(hero);
         if (hero && companion && entered.Entry.Reason != EntryReason::Load)
             Place(companion, GetPlace(hero) + Vec2f(GetPlace(hero).X < WestDoor.X + 1.0f ? FriendDistance : -FriendDistance, 0.0f));
@@ -269,6 +297,28 @@ namespace Demo {
 
     void Director::OnEvent(const SaveFinished& finished) {
         m_Saves[finished.Slot] = finished.Worked;
+    }
+
+    void Director::OnEvent(const PartChosen& chosen) {
+        if (m_Mode.IsWalking)
+            Actions::Push(m_ShowActions);
+        m_Mode = { .Part = chosen.Name };
+        m_Mode.KeepForNextStart();
+
+        m_Earlier = {};
+        SetProgress(m_Earlier);
+        RemoveOldSaves();
+
+        m_Steps.clear();
+        m_Proofs.clear();
+        m_Current = 0;
+        m_StepTime = 0.0f;
+        m_HasBegun = m_IsPaused = m_IsSkipping = m_IsFriendStill = false;
+        m_PointsAt.clear();
+        WriteSteps();
+
+        UseFade();
+        Scenes::Switch(Str::Workshop, { .NewPlaythrough = true });
     }
 
     static Entity AddOverlay(Scene& scene, const std::string& name) {
@@ -315,7 +365,7 @@ namespace Demo {
     void Director::ShowPanel() {
         const Ref<Window> window = Application::Get()->GetWindow();
         const Vec2f size = { (float)window->GetWidth(), (float)window->GetHeight() };
-        if (m_IsWalking) {
+        if (m_Mode.IsWalking) {
             Stretch(m_Panel, { 0.0f, 0.0f }, { size.X, WalkingPanelHeight });
             Place(m_Text, { 24.0f, 15.0f });
             for (Entity unused : { m_Title, m_Code, m_Help, m_ProofsText })

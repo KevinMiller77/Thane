@@ -9,12 +9,14 @@
 
 #if defined(__APPLE__)
     #include <mach-o/dyld.h>
+    #include <sys/wait.h>
 #endif
 
 #include <Utils/FileIO.h>
 #include <director.h>
 #include <opening.h>
 #include <places.h>
+#include <show_mode.h>
 
 using namespace Thane;
 
@@ -306,39 +308,57 @@ namespace Demo {
         return progress;
     }
 
-    static void SetProgress(const Progress& progress) {
-        const std::string text = std::to_string(progress.Step) + ":" + std::to_string(progress.Yes) + ":" + std::to_string(progress.No);
+    void SetEnvironment(const char* name, const std::string& value) {
 #if defined(_WIN32)
-        _putenv_s(GoesOnFrom, text.c_str());
+        _putenv_s(name, value.c_str());
 #else
-        setenv(GoesOnFrom, text.c_str(), 1);
+        setenv(name, value.c_str(), 1);
 #endif
     }
 
-    static void StartProgram() {
+    void SetProgress(const Progress& progress) {
+        SetEnvironment(GoesOnFrom, std::to_string(progress.Step) + ":" + std::to_string(progress.Yes) + ":" + std::to_string(progress.No));
+    }
+
+    // A fast run waits for the next program, so whoever started the first one gets the exit code of the last
+    static int StartProgram() {
+        const bool waits = ShowMode::Read().IsFast;
 #if defined(_WIN32)
-        const std::string command = "start \"\" \"" + std::string(__argv[0]) + "\"";
+        const std::string command = std::string(waits ? "start /wait" : "start") + " \"\" \"" + std::string(__argv[0]) + "\"";
 #else
         char path[4096];
         uint32_t size = sizeof(path);
         if (_NSGetExecutablePath(path, &size) != 0)
-            return;
+            return 1;
 
-        const std::string command = "\"" + std::string(path) + "\" &";
+        const std::string command = "\"" + std::string(path) + "\"" + (waits ? "" : " &");
 #endif
-        std::system(command.c_str());
+        std::fflush(stdout);
+        const int result = std::system(command.c_str());
+
+#if defined(_WIN32)
+        return result;
+#else
+        return WIFEXITED(result) ? WEXITSTATUS(result) : 1;
+#endif
+    }
+
+    static void StartProgramAtExit() {
+        const int code = StartProgram();
+        if (ShowMode::Read().IsFast)
+            std::_Exit(code);
     }
 
     // The next one starts when this one is all gone, and has written its last saves
     void CloseAndStartAgain(const Progress& progress) {
         SetProgress(progress);
-        std::atexit(StartProgram);
+        std::atexit(StartProgramAtExit);
         Application::Get()->RequestExit();
     }
 
     void CrashAndStartAgain(const Progress& progress) {
         SetProgress(progress);
-        StartProgram();
-        std::_Exit(1);
+        const int code = StartProgram();
+        std::_Exit(ShowMode::Read().IsFast ? code : 1);
     }
 }

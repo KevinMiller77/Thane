@@ -18,7 +18,7 @@ namespace Demo {
         constexpr char Keys[]    = "6. Two keys, two IDs  (#472)";
         constexpr char Joins[]   = "7. A friend joins  (#473)";
         constexpr char Barrel[]  = "8. A thing that moved  (#473)";
-        constexpr char End[]     = "That was all of it";
+        constexpr char End[]     = "That was all about saving";
     }
 
     static const Vec2f NewBarrelPlace = { 15.2f, 4.2f };
@@ -28,6 +28,20 @@ namespace Demo {
     }
 
     void Director::WriteSteps() {
+        for (const ShowPart& part : GetShowParts()) {
+            if (m_Mode.Part.empty() || m_Mode.Part == part.Name)
+                (this->*part.Write)();
+        }
+
+        if (m_Steps.empty()) {
+            LOG_ERR("[Demo] There is no part %s\n", m_Mode.Part.c_str());
+            for (const ShowPart& part : GetShowParts())
+                LOG_INF("[Demo] There is part:%s\n", part.Name.c_str());
+        }
+        WriteEnd();
+    }
+
+    void Director::WriteSaves() {
         WriteFirstVisit();
         WriteReturn();
         WriteTwoKeys();
@@ -35,7 +49,7 @@ namespace Demo {
 
         WriteSaveSteps();
 
-        Say({ Titles::End, "The game added PersistentComponents, set parents and removed things. The engine did the rest. #467 and #474 are only tests, so they have nothing to show.", "Close the window when you are done." }, 0.0f);
+        Say({ Titles::End, "The game added PersistentComponents, set parents and removed things. The engine did the rest.", "" }, 6.0f);
     }
 
     void Director::WriteFirstVisit() {

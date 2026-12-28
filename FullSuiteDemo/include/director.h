@@ -9,6 +9,8 @@
 #include <pause_menu.h>
 #include <places.h>
 #include <save_files.h>
+#include <show_mode.h>
+#include <show_parts.h>
 #include <sounds.h>
 
 namespace Demo {
@@ -38,7 +40,7 @@ namespace Demo {
     };
 
     class Director : public Thane::Layer,
-                     public Thane::EventListener<Thane::SceneEntered, Thane::SaveFinished>,
+                     public Thane::EventListener<Thane::SceneEntered, Thane::SaveFinished, PartChosen>,
                      public Thane::TriggeredListener<Str::StartWalking>,
                      public Thane::TriggeredListener<Str::PauseShow>,
                      public Thane::TriggeredListener<Str::SkipStep>,
@@ -53,6 +55,7 @@ namespace Demo {
         void OnDetach() override;
         void OnEvent(const Thane::SceneEntered& entered) override;
         void OnEvent(const Thane::SaveFinished& finished) override;
+        void OnEvent(const PartChosen& chosen) override;
 
         void OnEvent(const Thane::Triggered<Str::StartWalking>& action) override;
         void OnEvent(const Thane::Triggered<Str::PauseShow>& action) override;
@@ -68,6 +71,9 @@ namespace Demo {
         };
 
         void WriteSteps();
+        void WriteSaves();
+        void WriteEnd();
+
         void WriteFirstVisit();
         void WriteReturn();
         void WriteTwoKeys();
@@ -91,6 +97,10 @@ namespace Demo {
         void Prove(const Words& words, const std::string& proof, const std::function<bool()>& isTrue);
         void Check(const Words& words, float seconds, const std::string& proof, const std::function<bool()>& isTrue);
 
+        void WaitFor(const Words& words, float mostSeconds, const std::function<bool()>& isDone);
+        void Watch(const Words& words, float seconds);
+        void OpenScene(const Words& words, const std::string& scene);
+
         void Save(const Words& words, const std::string& slot);
         void Load(const Words& words, const std::string& slot);
         void SaveAndLoad(const std::string& title, const std::string& what);
@@ -113,6 +123,8 @@ namespace Demo {
         void ShowLabels(Thane::Scene& scene);
         void ShowArrow(Thane::Scene& scene);
 
+        friend const std::vector<ShowPart>& GetShowParts();
+
         Ref<Thane::ActionSet> m_ShowActions;
         RoomSounds m_RoomSounds;
 
@@ -123,8 +135,7 @@ namespace Demo {
 
         bool m_IsPaused = false;
         bool m_IsSkipping = false;
-        bool m_IsFast = false;
-        bool m_IsWalking = false;
+        ShowMode m_Mode;
         bool m_WantsToWalk = false;
 
         Thane::Vec2f m_WalkTarget;

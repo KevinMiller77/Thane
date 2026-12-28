@@ -67,7 +67,9 @@ namespace Demo {
     void SetOddValues(Thane::Variables& values);
     bool HasOddValues(const Thane::Variables& values);
 
+    void SetEnvironment(const char* name, const std::string& value);
     Progress GetProgress();
+    void SetProgress(const Progress& progress);
     void CloseAndStartAgain(const Progress& progress);
     void CrashAndStartAgain(const Progress& progress);
 }
