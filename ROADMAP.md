@@ -236,7 +236,7 @@ Thane's own physics and collision engine, with no outside library.
 | 202 | Make collision tags and set what each pair does | Planned |
 | 203 | Make action sets | Planned |
 | 300 | A tool to paint tile maps | Planned |
-| 400 | Asset hot reload | Planned |
+| 400 | Asset hot reload. Data tables, texts and dialogues work, the rest is left | Started |
 
 **E5.M3 The player**
 
@@ -255,11 +255,11 @@ Thane's own physics and collision engine, with no outside library.
 
 | Task | Work | Status |
 |---|---|---|
-| 100 | Session: what outlives a scene | Planned |
-| 200 | Scene switching | Planned |
-| 201 | Scene entry: why and where a scene was entered | Planned |
-| 300 | Scenes that remember changes | Planned |
-| 400 | App states and pausing | Planned |
+| 100 | Session: what outlives a scene | Done |
+| 200 | Scene switching | Done |
+| 201 | Scene entry: why and where a scene was entered | Done |
+| 300 | Scenes that remember changes | Done |
+| 400 | App states and pausing | Done |
 
 ## E6: Game UI
 
@@ -267,26 +267,26 @@ Thane's own physics and collision engine, with no outside library.
 
 | Task | Work | Status |
 |---|---|---|
-| 100 | UI pass. Drawing over the game works, sizes in screen pixels are left | Started |
-| 200 | More characters, such as accents | Planned |
-| 300 | Layout | Planned |
-| 400 | Widgets | Planned |
+| 100 | UI pass | Done |
+| 200 | More characters, such as accents | Done |
+| 300 | Layout | Done |
+| 400 | Widgets | Done |
 
 **E6.M2 Using it**
 
 | Task | Work | Status |
 |---|---|---|
-| 100 | Input routing between UI and game | Planned |
-| 200 | Keyboard and gamepad navigation | Planned |
-| 300 | Button prompts | Planned |
+| 100 | Input routing between UI and game | Done |
+| 200 | Keyboard and gamepad navigation | Done |
+| 300 | Button prompts | Done |
 | 400 | Drag and drop | Planned |
 
 **E6.M3 Motion and data**
 
 | Task | Work | Status |
 |---|---|---|
-| 100 | Tweens and timers | Planned |
-| 200 | Text that types itself out | Planned |
+| 100 | Tweens and timers | Done |
+| 200 | Text that types itself out | Done |
 | 300 | UI from data files | Planned |
 
 ## E7: RPG and story systems
@@ -297,12 +297,12 @@ Quests, inventories and combat are game code. The engine supplies what they are 
 
 | Task | Work | Status |
 |---|---|---|
-| 100 | Data tables | Planned |
-| 300 | Variables | Planned |
+| 100 | Data tables | Done |
+| 300 | Variables | Done |
 | 400 | Debug console | Planned |
 | 500 | App clock | Planned |
-| 600 | String tables | Planned |
-| 700 | Dialogue | Planned |
+| 600 | String tables | Done |
+| 700 | Dialogue | Done |
 
 **E7.M2 Characters**
 
@@ -318,7 +318,7 @@ Quests, inventories and combat are game code. The engine supplies what they are 
 |---|---|---|
 | 100 | Prefabs: an entity to place many times | Planned |
 | 200 | Scene tool | Planned |
-| 300 | Save and load | Planned |
+| 300 | Save and load. Save files work, a list of saves and converting older ones are left | Started |
 
 **E7.M4 Playable Four Wilds**
 

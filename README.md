@@ -33,11 +33,18 @@ still changes. The first full game planned on it is a 2D RPG.
 - **Scenes:** entities and components on [EnTT], parent/child transforms, C++ scripts, and
   YAML scene files.
 - **Audio:** WAV, MP3, FLAC and Ogg, with positional sources.
-- **App loop:** keyboard and mouse input, fixed timestep, and frame pacing.
+- **Assets:** pictures, fonts, sounds and models become files with their own ID, so moving or renaming
+  one breaks nothing.
+- **Physics:** colliders that block or overlap, characters that slide along walls, and raycasts.
+- **Game UI:** menus, bars and lists, for the mouse, the keyboard and gamepads.
+- **Time and motion:** timers, tweens, paths, sequences and slow motion.
+- **Story:** data tables, dialogue, variables and translations.
+- **Saves:** scenes that remember changes, and save files.
+- **App loop:** keyboard, mouse and gamepad input, fixed timestep, and frame pacing.
 - **Debugging:** frame capture, scripted input playback, and Chrome trace profiling.
 
-Physics, particles, 2D lighting, game UI and an asset pipeline are planned. So is an optional
-app, also called Thane, for editing assets and packaging games.
+Rigid bodies, particles and 2D lighting are planned. So is an optional app, also called Thane,
+for editing assets and packaging games.
 
 [ROADMAP.md](ROADMAP.md) lists all of it, and explains names like `E4.M1.200` in commit messages.
 
@@ -72,7 +79,7 @@ tools, so it takes longer.
 
 Four Wilds is the game in the screenshot. Walk with WASD or the arrow keys. F1 shows the collision shapes.
 
-`FullSuiteDemo` plays by itself. It shows what scenes keep and what saves hold, and checks each result. More of the engine will follow. Space pauses, Enter skips a step. Tab ends the show and lets you walk through its three rooms yourself. `FULL_SUITE_DEMO=walk` starts that way.
+`FullSuiteDemo` plays by itself. It shows saves, movement, figures, pictures, time, motion, menus and talks, and checks each result. More of the engine will follow. Space pauses, Enter skips a step. Tab ends the show and lets you walk through its three rooms yourself. `FULL_SUITE_DEMO=walk` starts that way.
 
 ## The `thane` command
 
