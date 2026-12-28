@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <chrono>
 #include <fstream>
+#include <functional>
 #include <thread>
 
 #include <Core/ThaneCommon.h>
@@ -33,9 +34,9 @@ namespace Thane {
     static constexpr char s_ForbiddenLetters[]   = "<>:\"/\\|?*";
 
 #if defined(_WIN32)
-    static constexpr int s_ReplaceTries = 5;
+    static constexpr int s_FileTries = 5;
 #else
-    static constexpr int s_ReplaceTries = 1;
+    static constexpr int s_FileTries = 1;
 #endif
 
     static constexpr std::chrono::milliseconds s_BetweenTries { 20 };
@@ -138,19 +139,29 @@ namespace Thane {
         return files;
     }
 
-    // On Windows a virus scanner or a backup can have the old file open for a moment, and then it can't be replaced
-    static std::error_code Replace(const std::filesystem::path& path, const std::filesystem::path& replacement) {
+    // On Windows a virus scanner or a backup can have a file open for a moment, and then it can't be renamed, replaced or removed
+    static std::error_code TryUntilFree(const std::function<void(std::error_code& error)>& change) {
         std::error_code error;
-        for (int i = 0; i < s_ReplaceTries; i++) {
+        for (int i = 0; i < s_FileTries; i++) {
             if (i > 0)
                 std::this_thread::sleep_for(s_BetweenTries);
 
-            std::filesystem::rename(replacement, path, error);
+            change(error);
             if (!error)
                 break;
         }
 
         return error;
+    }
+
+    // Takes the place of a file that is already there
+    std::error_code RenameFile(const std::filesystem::path& from, const std::filesystem::path& to) {
+        return TryUntilFree([&](std::error_code& error) { std::filesystem::rename(from, to, error); });
+    }
+
+    // One that isn't there is no error
+    std::error_code RemoveFile(const std::filesystem::path& path) {
+        return TryUntilFree([&](std::error_code& error) { std::filesystem::remove(path, error); });
     }
 
     bool SaveFile(const std::filesystem::path& path, const std::string& contents) {
@@ -168,7 +179,7 @@ namespace Thane {
             return false;
         }
 
-        error = Replace(path, temporary);
+        error = RenameFile(temporary, path);
         if (error) {
             LOG_ERR("[FileIO] Couldn't replace %s: %s\n", path.u8string().c_str(), error.message().c_str());
             std::filesystem::remove(temporary, error);

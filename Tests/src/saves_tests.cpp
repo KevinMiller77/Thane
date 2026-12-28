@@ -1,6 +1,9 @@
 #include <doctest/doctest.h>
 
+#include <chrono>
+#include <fstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <Thane.h>
@@ -220,6 +223,32 @@ TEST_SUITE("Saves") {
         Game::EndFrame();
         CHECK(heard.Failed == std::vector<std::string> { Str::Slot1 });
         CHECK(game.GetText() == "words");
+    }
+
+    TEST_CASE("Another program that has a refused save open for a moment doesn't stop the game from writing or removing it") {
+        Game game;
+        const SaveLog heard;
+        const ErrorLog log;
+        for (bool isRemoved : { false, true }) {
+            CAPTURE(isRemoved);
+            game.SaveText("words");
+            CHECK_FALSE(Saves::Load(Str::Slot1));
+            const size_t errorsBefore = log.Errors.size();
+
+            std::ifstream scanner(game.Folder / s_Slot1File);
+            std::thread letGo([&] {
+                std::this_thread::sleep_for(std::chrono::milliseconds(30));
+                scanner.close();
+            });
+            isRemoved ? Saves::Remove(Str::Slot1) : Saves::Write(Str::Slot1);
+            Game::EndFrame();
+            letGo.join();
+
+            CHECK(log.Errors.size() == errorsBefore);
+            CHECK(Saves::Exists(Str::Slot1) != isRemoved);
+            CHECK(game.GetText(s_KeptFile) == "words");
+        }
+        CHECK(heard.Worked == std::vector<std::string> { Str::Slot1 });
     }
 
     TEST_CASE("A save whose scene has a broken file is refused, and the game that runs goes on") {

@@ -147,7 +147,7 @@ namespace Thane {
 
         std::error_code error;
         if (std::filesystem::exists(file, error))
-            std::filesystem::rename(file, kept, error);
+            error = RenameFile(file, kept);
         if (error) {
             LOG_ERR("[Saves] %s isn't written, because the save that couldn't be loaded can't be kept: %s\n", slot.c_str(), error.message().c_str());
             return false;
@@ -191,9 +191,7 @@ namespace Thane {
     }
 
     static void RemoveSave(const std::string& slot) {
-        std::error_code error;
-        std::filesystem::remove(GetSaveFile(slot), error);
-        if (error)
+        if (const std::error_code error = RemoveFile(GetSaveFile(slot)))
             LOG_ERR("[Saves] Couldn't remove %s: %s\n", slot.c_str(), error.message().c_str());
         else
             s_Saves.RefusedSlots.erase(slot);
