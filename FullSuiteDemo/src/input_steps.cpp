@@ -133,6 +133,10 @@ namespace Demo {
             heard->Hear({ Str::Hit, Str::Eat, Str::Dash, Str::Fire });
         });
         OpenScene(begin, Str::ShowInput);
+        Do(begin, 0.0f, [] {
+            for (const std::string name : { Str::Hit, Str::Eat, Str::Dash, Str::Fire })
+                FindByName(name + "Words").GetComponent<TextComponent>().Text = name + " {" + name + "}";
+        });
         WaitForFade(begin);
 
         WriteRules(heard);

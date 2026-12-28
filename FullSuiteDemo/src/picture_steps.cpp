@@ -78,7 +78,11 @@ namespace Demo {
 
     void Director::WriteCamera() {
         const Words follow = { Titles::Pictures, "The camera goes along with whoever walks.", "camera.AddComponent<CameraFollowComponent2D>( walker );" };
-        Do(follow, 0.0f, [] { Send({ 3.0f, 0.0f }); });
+        Do(follow, 0.0f, [] {
+            GetFollow().Target = FindByName(Str::Walker);
+            GetFollow().JumpToTarget();
+            Send({ 3.0f, 0.0f });
+        });
         WaitFor(follow, MostSeconds, [] { return GetWalkerX() > 10.0f; });
         Do(follow, 0.0f, [] { Send({}); });
         Watch(follow, 0.2f);

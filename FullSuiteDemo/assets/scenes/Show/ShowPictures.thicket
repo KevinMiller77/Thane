@@ -16,7 +16,6 @@ Data:
           Projection: Orthographic
           OrthographicSize: 6
         CameraFollow2D:
-          Target: 20d58dc7-5c3e-5c3d-9b71-db88d533837f
           StaysOnMap: true
     - Name: Planks
       Id: 3aeb3482-9209-5b67-a7de-39aa56b9b35f
