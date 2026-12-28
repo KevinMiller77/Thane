@@ -134,7 +134,7 @@ namespace Thane {
 
         std::wstring path = FindPath(handle);
         if (IsSwitch2Pro(device.Product))
-            m_Starter.Begin(handle, device, [path] { return StartSwitch2ProOnCable(path); });
+            m_Starter.Begin(handle, device, [path](const std::stop_token& stop) { return StartSwitch2ProOnCable(path, stop); });
         if (!IsSwitchPro(device.Product) || m_Starter.IsStarting(handle))
             return;
 
@@ -142,7 +142,7 @@ namespace Thane {
         if (device.IsBluetooth)
             device.Address = ReadAddress(path, true, 0);
 
-        m_Starter.Begin(handle, device, [path, isBluetooth = device.IsBluetooth] { return StartSwitchProOverHid(path, isBluetooth); });
+        m_Starter.Begin(handle, device, [path, isBluetooth = device.IsBluetooth](const std::stop_token& stop) { return StartSwitchProOverHid(path, isBluetooth, stop); });
     }
 
     void WindowsHidGamepads::AddReports(int64 input) {

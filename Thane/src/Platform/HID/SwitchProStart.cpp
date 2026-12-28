@@ -106,8 +106,12 @@ namespace Thane {
         return SortRange(AskForMemory(channel, stick.FactoryRange, s_RangeSize), stick);
     }
 
-    // On a cable it needs a greeting first, or it goes on over Bluetooth. Then it is told to send all of its inputs all the time
-    std::optional<StickRanges> StartSwitchPro(const SwitchProChannel& channel, bool isBluetooth) {
+    // On a cable it needs a greeting first, or it goes on over Bluetooth. Then it is told to send all of its inputs all the time. When it is unplugged meanwhile, nothing more is asked
+    std::optional<StickRanges> StartSwitchPro(const SwitchProChannel& gamepad, bool isBluetooth, const std::stop_token& stop) {
+        SwitchProChannel channel;
+        channel.Send = [&](const Bytes& report) { return !stop.stop_requested() && gamepad.Send(report); };
+        channel.WaitForReport = [&] { return stop.stop_requested() ? Bytes() : gamepad.WaitForReport(); };
+
         if (!isBluetooth) {
             bool isGreeted = AskOnCable(channel, s_Handshake) && AskOnCable(channel, s_FastCable) && AskOnCable(channel, s_Handshake);
             if (!isGreeted || !channel.Send({ s_CableReport, s_StayOnCable }))

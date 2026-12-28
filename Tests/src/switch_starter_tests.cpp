@@ -19,8 +19,11 @@ namespace {
 
     struct Starting {
         void Begin() {
-            Starter.Begin(Handle, { Switch2Pro }, [this]() -> std::optional<StickRanges> {
+            Starter.Begin(Handle, { Switch2Pro }, [this](const std::stop_token& stop) -> std::optional<StickRanges> {
                 Tries++;
+                for (int i = 0; i < QuestionsLeft && !stop.stop_requested(); i++)
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+
                 return CanStart ? std::optional(StickRanges { HalfRange, HalfRange }) : std::nullopt;
             });
         }
@@ -49,6 +52,7 @@ namespace {
         }
 
         std::atomic<int> Tries = 0;
+        std::atomic<int> QuestionsLeft = 0;
         std::atomic<bool> CanStart = true;
         HidGamepads Gamepads = HidGamepads(4);
         SwitchStarter Starter;
@@ -107,6 +111,18 @@ TEST_SUITE("SwitchStarter") {
         starting.Starter.AddStarted(starting.Gamepads, 2.0f);
         CHECK_FALSE(starting.Gamepads.IsKnown(Handle));
         CHECK(starting.Tries == 1);
+    }
+
+    TEST_CASE("Unplugging a gamepad that starts slowly, or quitting, doesn't wait until it has answered everything") {
+        const auto before = std::chrono::steady_clock::now();
+        {
+            Starting starting;
+            starting.QuestionsLeft = 5000;
+            starting.Begin();
+            SUBCASE("Unplugged") { starting.Starter.Cancel(Handle); }
+            SUBCASE("Quitting") {}
+        }
+        CHECK(std::chrono::steady_clock::now() - before < std::chrono::seconds(2));
     }
 
     TEST_CASE("Beginning twice starts it once") {

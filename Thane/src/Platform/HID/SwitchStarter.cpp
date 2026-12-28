@@ -7,13 +7,34 @@
 namespace Thane {
     static constexpr float s_RetrySeconds = 1.0f;
 
-    void SwitchStarter::Begin(const void* handle, const HidDevice& device, const StartFn& start) {
-        if (!IsStarting(handle))
-            m_Attempts[handle] = { device, start, std::async(std::launch::async, start) };
+    // All at once, because after that each one is waited for
+    SwitchStarter::~SwitchStarter() {
+        for (auto& [handle, attempt] : m_Attempts)
+            attempt.Stop.request_stop();
     }
 
+    void SwitchStarter::AskGamepad(Attempt& attempt) {
+        attempt.Answer = std::async(std::launch::async, attempt.Start, attempt.Stop.get_token());
+    }
+
+    void SwitchStarter::Begin(const void* handle, const HidDevice& device, const StartFn& start) {
+        if (IsStarting(handle))
+            return;
+
+        Attempt& attempt = m_Attempts[handle];
+        attempt.Device = device;
+        attempt.Start = start;
+        AskGamepad(attempt);
+    }
+
+    // Waits for the question that is being asked, but not for those after it
     void SwitchStarter::Cancel(const void* handle) {
-        m_Attempts.erase(handle);
+        const auto attempt = m_Attempts.find(handle);
+        if (attempt == m_Attempts.end())
+            return;
+
+        attempt->second.Stop.request_stop();
+        m_Attempts.erase(attempt);
     }
 
     bool SwitchStarter::IsStarting(const void* handle) const {
@@ -29,7 +50,7 @@ namespace Thane {
             if (!attempt.Answer.valid()) {
                 attempt.SecondsToNextTry -= passedSeconds;
                 if (attempt.SecondsToNextTry <= 0.0f)
-                    attempt.Answer = std::async(std::launch::async, attempt.Start);
+                    AskGamepad(attempt);
                 continue;
             }
 

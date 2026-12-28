@@ -62,11 +62,13 @@ namespace {
         }
 
         std::optional<StickRanges> Start(bool isBluetooth = false) {
-            return StartSwitchPro({ [this](const Bytes& report) { return Hear(report); }, [this] { return TakeReport(); } }, isBluetooth);
+            return StartSwitchPro({ [this](const Bytes& report) { return Hear(report); }, [this] { return TakeReport(); } }, isBluetooth, Stop.get_token());
         }
 
         Bytes TakeReport() {
             Waits++;
+            if (Waits == UnpluggedAfter)
+                Stop.request_stop();
             if (Reports.empty())
                 return {};
 
@@ -80,6 +82,9 @@ namespace {
         Bytes CableCommands;
         Bytes LastAnswer = { 0x21 };
         int Waits = 0;
+
+        std::stop_source Stop;
+        int UnpluggedAfter = 0;
 
         bool IsAnswering = true;
         bool IsRepeatingAnswers = false;
@@ -135,6 +140,15 @@ TEST_SUITE("SwitchProStart") {
             FakeSwitchPro refusing;
             refusing.IsRefusing = true;
             CHECK_FALSE(refusing.Start(isBluetooth));
+        }
+    }
+
+    TEST_CASE("A gamepad that is unplugged while it starts is waited for no longer") {
+        for (bool isBluetooth : { false, true }) {
+            FakeSwitchPro gamepad;
+            gamepad.UnpluggedAfter = 1;
+            CHECK_FALSE(gamepad.Start(isBluetooth));
+            CHECK(gamepad.Waits == 1);
         }
     }
 

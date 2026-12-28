@@ -123,7 +123,7 @@ namespace Thane {
         return child;
     }
 
-    std::optional<StickRanges> StartSwitch2ProOnCable(uint64 inputDeviceId) {
+    std::optional<StickRanges> StartSwitch2ProOnCable(uint64 inputDeviceId, const std::stop_token& stop) {
         io_service_t device = FindUsbDevice(inputDeviceId);
         if (!device)
             return std::nullopt;
@@ -135,6 +135,6 @@ namespace Thane {
 
         SwitchUsb usb(commands);
         IOObjectRelease(commands);
-        return StartSwitch2Pro([&usb](const std::vector<uint8>& command) { return usb.Ask(command); });
+        return StartSwitch2Pro([&usb](const std::vector<uint8>& command) { return usb.Ask(command); }, stop);
     }
 }

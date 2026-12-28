@@ -25,6 +25,8 @@ namespace {
     struct FakeSwitch {
         Bytes Answer(const Bytes& command) {
             Commands.push_back(command);
+            if (Commands.size() == UnpluggedAfter)
+                Stop.request_stop();
             if (command == StartCommand)
                 return AnswerToStart;
 
@@ -41,7 +43,7 @@ namespace {
         }
 
         std::optional<StickRanges> Start() {
-            return StartSwitch2Pro([this](const Bytes& command) { return Answer(command); });
+            return StartSwitch2Pro([this](const Bytes& command) { return Answer(command); }, Stop.get_token());
         }
 
         std::map<int, Bytes> Memory = {
@@ -50,6 +52,9 @@ namespace {
         };
         Bytes AnswerToStart = StartAnswer;
         std::vector<Bytes> Commands;
+
+        std::stop_source Stop;
+        size_t UnpluggedAfter = 0;
     };
 }
 
@@ -106,5 +111,12 @@ TEST_SUITE("Switch2ProStart") {
             gamepad.AnswerToStart = answer;
             CHECK_FALSE(gamepad.Start());
         }
+    }
+
+    TEST_CASE("A gamepad that is unplugged while it starts is asked nothing more") {
+        FakeSwitch gamepad;
+        gamepad.UnpluggedAfter = 2;
+        CHECK_FALSE(gamepad.Start());
+        CHECK(gamepad.Commands.size() == 2);
     }
 }
