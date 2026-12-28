@@ -29,6 +29,8 @@ project "yaml-cpp"
 	filter "configurations:Debug"
 		runtime "Debug"
 		symbols "on"
+		optimize "on"
+		runtimechecks "Off"
 
 	filter "configurations:Release"
 		runtime "Release"
