@@ -126,7 +126,7 @@ TEST_SUITE("Mesh") {
         SUBCASE("A filter of one number") { filter = "Tf 0.5"; }
         SUBCASE("A filter in xyz") { filter = "Tf xyz 0.5 0.5 0.5"; }
         SUBCASE("A filter in xyz with one number") { filter = "Tf xyz 0.5"; }
-        model.Write("tree.mtl", std::string("newmtl leaf\nKd 0.25 0.5 1\nKs 0.75 0.75 0.75\nNs 10\nNi 1.5\nd -halo 0.25\n") + filter + "\nnewmtl bark\nTr 0.25\n");
+        model.Write("tree.mtl", std::string("newmtl leaf\nKd 0.25 0.5 1\nKs 0.75 0.75 0.75\nNs 10\nNi 1.5\nd -halo 0.25\n") + filter + "\nnewmtl bark\nTr 0.5\nd 0.75 # nearly solid\n");
 
         const Ref<MeshFile> file = Importer::s_ImportMesh((model.Folder / "tree.obj").string());
         REQUIRE(file);

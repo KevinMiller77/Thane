@@ -232,7 +232,7 @@ namespace Thane {
             case (NS::EventTypeLeftMouseDown): 
             case (NS::EventTypeOtherMouseDown): {
                 const MouseCode button = MacMouse::FindButton(event->m_ButtonNumber());
-                if (!IsInWindow(event) ||!m_Mouse.Press(button, event->m_EventNumber()))
+                if (!IsInWindow(event) || !m_Mouse.Press(button, event->m_EventNumber()))
                     break;
 
                 MoveMouse_Int(event);

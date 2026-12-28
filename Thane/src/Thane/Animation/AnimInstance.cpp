@@ -135,7 +135,7 @@ namespace Thane {
             static std::set<std::tuple<std::string, std::string, uint32_t>> s_Reported;
             const std::string owner = sequence.GetCodeNameOrID();
             if (s_Reported.insert({ owner, notify.Name, notify.Frame }).second)
-                LOG_WRN("[AnimInstance] %s has the notify %s at frame %u, but only %u frames, counted from 0. It never comes\n", owner.c_str(),notify.Name.c_str(), notify.Frame, sequence.GetFrameCount());
+                LOG_WRN("[AnimInstance] %s has the notify %s at frame %u, but only %u frames, counted from 0. It never comes\n", owner.c_str(), notify.Name.c_str(), notify.Frame, sequence.GetFrameCount());
         }
     }
 

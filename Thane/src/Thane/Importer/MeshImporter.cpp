@@ -25,6 +25,7 @@ namespace Thane {
             constexpr char Transparency[]        = "Tr";
             constexpr char TransmissionFilter[]  = "Tf";
             constexpr char XYZ[]                 = "xyz";
+            constexpr char Halo[]                = "-halo";
 
             constexpr char AmbientMap[]          = "map_Ka";
             constexpr char DiffuseMap[]          = "map_Kd";
@@ -220,7 +221,7 @@ namespace Thane {
                 }
                 else if (tokensOnLine[0] == MtlKeywords::Dissolve) {
                     currentMaterialRef->AddFlag(iMeshMaterialFlags::Dissolve);
-                    currentMaterialRef->mDissolve = std::stof(tokensOnLine.back());
+                    currentMaterialRef->mDissolve = std::stof(tokensOnLine.at(tokensOnLine.at(1) == MtlKeywords::Halo ? 2 : 1));
                 }
                 else if (tokensOnLine[0] == MtlKeywords::Transparency) {
                     currentMaterialRef->AddFlag(iMeshMaterialFlags::Dissolve);
