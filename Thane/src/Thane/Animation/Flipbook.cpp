@@ -278,23 +278,29 @@ namespace Thane {
         return frame.Tiles.Get() ? CreateTileSprite(frame) : frame.Sprite.Get();
     }
 
-    // With the shapes of this flipbook on it, so whoever asks a Sprite for its shapes finds them.
+    void Flipbook::ReportMissingTile(uint32_t index) const {
+        const FlipbookFrame& frame = m_Frames[index];
+        LOG_ERR("[Flipbook] %s has no picture in frame %u, because it is made from tile %u, and its tile set has %u tiles, counted from 0\n", GetCodeNameOrID().c_str(), index, frame.Tile, frame.Tiles.Get()->GetTileCount());
+    }
+
+    // With the shapes of this flipbook on it, so whoever asks a Sprite for its shapes finds them. That there is none is remembered too, until the tile set changes
     const Ref<Sprite>& Flipbook::GetSprite(uint32_t index) const {
         const FlipbookFrame& frame = m_Frames[index];
         m_ShownFrames.resize(m_Frames.size());
 
-        ShownFrame& shown = m_ShownFrames[index];
-        if (shown.Sprite && shown.SourceVersion == GetSourceVersion(frame))
-            return shown.Sprite;
+        std::optional<ShownFrame>& shown = m_ShownFrames[index];
+        if (shown && shown->SourceVersion == GetSourceVersion(frame))
+            return shown->Sprite;
 
-        shown.Sprite = FindOrCreateSprite(frame);
-        shown.SourceVersion = GetSourceVersion(frame);
+        shown = { FindOrCreateSprite(frame), GetSourceVersion(frame) };
+        if (!shown->Sprite && frame.Tiles.Get())
+            ReportMissingTile(index);
 
         bool hasOwnShapes = !frame.Colliders.empty() || !m_CollidersOfAll.empty();
-        if (shown.Sprite && hasOwnShapes)
-            shown.Sprite = shown.Sprite->CopyWithColliders(GetShownColliders(frame, *shown.Sprite));
+        if (shown->Sprite && hasOwnShapes)
+            shown->Sprite = shown->Sprite->CopyWithColliders(GetShownColliders(frame, *shown->Sprite));
 
-        return shown.Sprite;
+        return shown->Sprite;
     }
 
     // Doesn't load a picture that has none
@@ -308,13 +314,10 @@ namespace Thane {
         return sprite && !sprite->GetColliders().empty();
     }
 
+    // Empty for a frame whose tile isn't there
     const Ref<Texture2D>& Flipbook::GetTexture(uint32_t index) const {
-        if (const Ref<Sprite>& sprite = GetSprite(index))
-            return sprite->GetTexture();
-
-        const FlipbookFrame& frame = m_Frames[index];
-
-        return frame.Tiles.Get() ? frame.Tiles.Get()->GetTile(frame.Tile) : frame.Texture;
+        const Ref<Sprite>& sprite = GetSprite(index);
+        return sprite ? sprite->GetTexture() : m_Frames[index].Texture;
     }
 
     uint32_t Flipbook::GetTickCount() const {

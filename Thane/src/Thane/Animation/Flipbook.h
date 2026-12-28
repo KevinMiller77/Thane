@@ -81,6 +81,7 @@ namespace Thane {
 
         void WarnAboutShapes(const std::vector<FlipbookFrame>& imported) const;
         void ReportPlainTextures(const std::string& frames) const;
+        void ReportMissingTile(uint32_t index) const;
 
         Ref<Sprite> CreatePictureSprite(const FlipbookFrame& frame) const;
         Ref<Sprite> CreateTileSprite(const FlipbookFrame& frame) const;
@@ -93,6 +94,6 @@ namespace Thane {
         std::vector<Collider2D> m_CollidersOfAll;
 
         std::vector<FlipbookFrame> m_Frames;
-        mutable std::vector<ShownFrame> m_ShownFrames;
+        mutable std::vector<std::optional<ShownFrame>> m_ShownFrames;
     };
 }

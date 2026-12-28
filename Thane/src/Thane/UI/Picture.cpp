@@ -67,7 +67,7 @@ namespace Thane {
         return { Vec2f() - half, half };
     }
 
-    // All frames fit in, so that it doesn't grow or jump while it plays. Kept, because this asks for every picture, and a wrong tile is an error each time
+    // All frames fit in, so that it doesn't grow or jump while it plays. Kept, because this asks for every picture
     void Picture::MeasureFlipbook() {
         m_MeasuredVersion = m_Playing->GetVersion();
         m_WholeFlipbook = AABB2D();

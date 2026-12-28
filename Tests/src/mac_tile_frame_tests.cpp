@@ -122,6 +122,30 @@ TEST_SUITE("Shapes on frames") {
         CHECK(book.GetTexture(0) != before);
     }
 
+    TEST_CASE("A frame whose tile isn't there has no picture, and that is one error until the tile set changes") {
+        Ref<TileSet> tiles = CreateRef<TileSet>(BlackTexture(), 16, 16);
+        Flipbook book;
+        book.AddFrame(tiles, 3);
+        book.AddFrame(tiles, 4);
+
+        const ErrorLog log;
+        const auto showAll = [&] {
+            for (int i = 0; i < 3; i++) {
+                CHECK(book.GetTexture(0));
+                CHECK_FALSE(book.GetSprite(1));
+                CHECK_FALSE(book.GetTexture(1));
+            }
+        };
+
+        showAll();
+        REQUIRE(log.Errors.size() == 1);
+        CHECK(log.Errors[0].find("has no picture in frame 1, because it is made from tile 4, and its tile set has 4 tiles") != std::string::npos);
+
+        tiles->AddTag(0, Str::Door);
+        showAll();
+        CHECK(log.Errors.size() == 2);
+    }
+
     TEST_CASE("Shapes on frames made from plain textures are an error that names the frames") {
         const Collider2D blade = { CollisionShape2D::Circle({ 0.0f, 0.0f }, 1.0f), CollisionTags::Trigger, Str::Blade };
         Ref<Texture2D> texture = BlackTexture()->GetTexture();
