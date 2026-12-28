@@ -2,6 +2,8 @@
 
 #include <functional>
 #include <map>
+#include <optional>
+#include <random>
 
 #include <yaml-cpp/yaml.h>
 
@@ -165,6 +167,102 @@ namespace {
     };
 
     using Names = std::vector<std::string>;
+
+    bool IsIn(Entity entity, Entity other) {
+        return entity && (entity == other || IsIn(entity.GetParent(), other));
+    }
+
+    std::vector<Entity> FindThings(Entity inside = {}) {
+        std::vector<Entity> things;
+        for (entt::entity handle : Scenes::GetCurrent()->GetView<PersistentComponent>()) {
+            if (Entity thing(handle, Scenes::GetCurrent()); !inside || IsIn(thing, inside))
+                things.push_back(thing);
+        }
+
+        return things;
+    }
+
+    bool Travels(Entity entity) {
+        for (Entity one = entity; one; one = one.GetParent()) {
+            if (one.HasComponent<PersistentComponent>() && one.GetComponent<PersistentComponent>().Reach == Reach::EveryScene)
+                return true;
+        }
+
+        return false;
+    }
+
+    Thane::GUID GetID(Entity entity) { return entity.GetComponent<IdentityComponent>().ID; }
+
+    void AddSavedIDs(const YAML::Node& entities, std::set<Thane::GUID>& ids) {
+        for (const YAML::Node& entity : entities) {
+            ids.insert(Thane::GUID::FromString(ReadText(entity["Id"])));
+            AddSavedIDs(entity["Children"], ids);
+        }
+    }
+
+    // How often each thing has to be there. Nothing if both are right, such as for a coin in a scene that was reset
+    struct Expected {
+        std::map<Thane::GUID, std::optional<int>> Counts;
+        std::map<Thane::GUID, std::string> Builders;
+        std::map<Thane::GUID, Thane::GUID> BuiltInside;
+        std::set<std::string> ResetInThisVisit;
+        std::set<Thane::GUID> RemovedInThisVisit;
+
+        bool IsBuiltBy(const Thane::GUID& id, const std::string& scene) const { return Builders.contains(id) && Builders.at(id) == scene; }
+        bool IsLostOnLeaving() const { return ResetInThisVisit.contains("") || ResetInThisVisit.contains(Scenes::GetCurrentName()); }
+
+        void BeginVisit() {
+            ResetInThisVisit.clear();
+            RemovedInThisVisit.clear();
+        }
+
+        void Move(Entity entity) {
+            for (Entity thing : FindThings(entity)) {
+                if (IsLostOnLeaving() && !Builders.contains(GetID(thing)))
+                    Counts[GetID(thing)] = std::nullopt;
+            }
+        }
+
+        void Remove(Entity entity) {
+            for (Entity thing : FindThings(entity)) {
+                const auto builder = Builders.find(GetID(thing));
+                const bool isKnown = !IsLostOnLeaving() && (builder == Builders.end() || !ResetInThisVisit.contains(builder->second));
+                Counts[GetID(thing)] = isKnown ? std::optional(0) : std::nullopt;
+                RemovedInThisVisit.insert(GetID(thing));
+            }
+
+            for (const auto& [id, place] : BuiltInside) {
+                if (place == GetID(entity) && Counts.at(id) == 1)
+                    Counts.at(id) = std::nullopt;
+            }
+        }
+
+        void Reset(const std::string& scene) {
+            Load(scene, YAML::Node(YAML::NodeType::Map));
+        }
+
+        void Load(const std::string& scene, const YAML::Node& saved) {
+            ResetInThisVisit.insert(scene);
+            std::set<Thane::GUID> added, removed;
+            AddSavedIDs(saved["Added"], added);
+            for (const YAML::Node& id : saved["Removed"])
+                removed.insert(Thane::GUID::FromString(ReadText(id)));
+
+            for (auto& [id, count] : Counts) {
+                const bool isBuiltHere = IsBuiltBy(id, scene), isItsPlaceGone = BuiltInside.contains(id) && (removed.contains(BuiltInside.at(id)) || (!isBuiltHere && Counts.at(BuiltInside.at(id)) != 1));
+                const bool wasRemovedBefore = count == 0 && !(IsLostOnLeaving() && RemovedInThisVisit.contains(id));
+                if (added.contains(id) || (isBuiltHere && !removed.contains(id) && !isItsPlaceGone))
+                    count = 1;
+                else if ((count != 0 && isItsPlaceGone) || (!wasRemovedBefore && (isBuiltHere || !Builders.contains(id) || count == 0)))
+                    count = std::nullopt;
+            }
+        }
+
+        void ResetAll() {
+            for (auto& [id, count] : Counts)
+                count = Builders.contains(id) ? 1 : 0;
+        }
+    };
 }
 
 TEST_SUITE("Arriving entities") {
@@ -565,6 +663,96 @@ TEST_SUITE("Arriving entities") {
         CHECK(Game::CountEntities() == 4);
     }
 
+    TEST_CASE("What was carried away since one scene was saved stays where it is when that is loaded") {
+        for (bool isOn : { false, true }) {
+            CAPTURE(isOn);
+            Game game;
+            game.GoTo(Str::Den);
+            const Thane::GUID id = Game::Find(Str::Chest).GetComponent<IdentityComponent>().ID;
+            Storage& den = Storage::GetForScene(Str::Den, Lifetime::Playthrough);
+            Storage::TakeSnapshot(Lifetime::Playthrough);
+            const YAML::Node saved = YAML::Clone(den.Save());
+
+            Game::Find(Str::Chest).SetParent(Game::Find(Str::Hero));
+            game.GoTo(Str::Cellar);
+            Scenes::GetCurrent()->FindEntity(id).ClearParent();
+            game.GoTo(isOn ? Str::Den : Str::Forest);
+            REQUIRE(den.Load(saved));
+
+            for (int visit = 0; visit < 2; visit++) {
+                game.GoTo(Str::Forest);
+                game.GoTo(Str::Den);
+                CHECK_FALSE(Scenes::GetCurrent()->FindEntity(id));
+                game.GoTo(Str::Cellar);
+                CHECK(Scenes::GetCurrent()->FindEntity(id));
+            }
+        }
+    }
+
+    TEST_CASE("Who waits in a scene is still there when an older state of it is loaded, and what somebody has in their hand isn't there again") {
+        Game game;
+        game.GoTo(Str::Den);
+        Scenes::GetCurrent()->CreateEntity("Coin").AddComponent<PersistentComponent>();
+        game.GoTo(Str::Forest);
+        Storage& den = Storage::GetForScene(Str::Den, Lifetime::Playthrough);
+        const YAML::Node saved = YAML::Clone(den.Save());
+
+        game.GoTo(Str::Den);
+        Game::Find(Str::Wolf).GetComponent<PersistentComponent>().Reach = Reach::ThisScene;
+        Game::Find("Coin").SetParent(Game::Find(Str::Hero));
+        game.GoTo(Str::Forest);
+        REQUIRE(den.Load(saved));
+
+        for (const char* scene : { Str::Town, Str::Den, Str::Forest, Str::Den }) {
+            game.GoTo(scene);
+            CHECK((bool)Game::Find(Str::Wolf) == (scene == Str::Den));
+            CHECK(Game::Find("Coin").GetParent() == Game::Find(Str::Hero));
+            CHECK_FALSE(Game::Find("Coin1"));
+        }
+    }
+
+    TEST_CASE("One scene that was saved while its chest was away builds it again if it is nowhere else any more") {
+        Game game;
+        game.GoTo(Str::Den);
+        Game::Find(Str::Chest).SetParent(Game::Find(Str::Hero));
+        game.GoTo(Str::Cellar);
+        Game::Find(Str::Hero).GetComponent<ChildrenComponent>().Children.back().ClearParent();
+        game.GoTo(Str::Forest);
+        Storage& den = Storage::GetForScene(Str::Den, Lifetime::Playthrough);
+        const YAML::Node saved = YAML::Clone(den.Save());
+
+        Storage::Reset(Lifetime::Playthrough);
+        REQUIRE(den.Load(saved));
+        game.GoTo(Str::Town);
+        game.GoTo(Str::Den);
+        CHECK(Game::Find(Str::Chest));
+    }
+
+    TEST_CASE("What lies in a bag stays where it is when a load takes only the bag away") {
+        Game game;
+        game.GoTo(Str::Den);
+        Entity bag = Scenes::GetCurrent()->CreateEntity("Bag"), coin = Scenes::GetCurrent()->CreateEntity("Coin");
+        for (Entity made : { bag, coin })
+            made.AddComponent<PersistentComponent>();
+        bag.GetComponent<TransformComponent>().Translation.X = 4.0f;
+        coin.GetComponent<TransformComponent>().Translation.X = 1.0f;
+        coin.SetParent(bag);
+        game.GoTo(Str::Forest);
+        Storage& den = Storage::GetForScene(Str::Den, Lifetime::Playthrough);
+        const YAML::Node saved = YAML::Clone(den.Save());
+
+        game.GoTo(Str::Den);
+        Game::Find("Coin").ClearParent();
+        Game::Find("Bag").SetParent(Game::Find(Str::Hero));
+        REQUIRE(den.Load(saved));
+        for (const char* scene : { Str::Forest, Str::Den }) {
+            game.GoTo(scene);
+            CHECK(Game::Find("Bag").GetParent() == Game::Find(Str::Hero));
+        }
+        REQUIRE(Game::Find("Coin"));
+        CHECK(Game::GetX("Coin") == 5.0f);
+    }
+
     TEST_CASE("What is built in the hand of the hero is built with them, so a reset of the scene leaves it where it lies") {
         Game game;
         Game::Find(Str::Hat).ClearParent();
@@ -729,6 +917,123 @@ TEST_SUITE("Arriving entities") {
         all.Reset();
         game.GoTo(Str::Cellar);
         CHECK(Game::Find(Str::Chest));
+    }
+
+    TEST_CASE("Whatever is carried, dropped, made, removed, reset, saved and loaded, in any order, everyone is there exactly once") {
+        const Names scenes = { Str::Town, Str::Cellar, Str::Camp, Str::Attic, Str::Forest };
+        const auto getStorage = [](const std::string& scene) -> Storage& {
+            return scene.empty() ? Storage::Get(Lifetime::Playthrough) : Storage::GetForScene(scene, Lifetime::Playthrough);
+        };
+        const auto countAll = [&](Game& game, Expected& expected) {
+            std::map<Thane::GUID, int> counts;
+            for (const std::string& scene : scenes) {
+                game.GoTo(scene);
+                for (Entity thing : FindThings()) {
+                    counts[GetID(thing)] += scene == scenes.back() || !Travels(thing) ? 1 : 0;
+                    if (expected.Counts.contains(GetID(thing)))
+                        continue;
+
+                    expected.Builders[GetID(thing)] = Travels(thing) ? "" : scene;
+                    if (thing.GetParent())
+                        expected.BuiltInside[GetID(thing)] = GetID(thing.GetParent());
+                }
+            }
+
+            expected.BeginVisit();
+            return counts;
+        };
+
+        for (const uint32_t seed : { 3, 10, 12 }) {
+            Game game;
+            Expected expected;
+            for (const auto& [id, count] : countAll(game, expected))
+                expected.Counts[id] = count;
+            REQUIRE(expected.Counts.size() == 9);
+
+            std::mt19937 random(seed);
+            const auto pick = [&](size_t count) { return (size_t)(random() % count); };
+            std::map<std::string, YAML::Node> savedByScene;
+            std::optional<StorageSnapshot> snapshot;
+            Expected expectedInSnapshot;
+            std::string steps, gone;
+            for (int round = 0; round < 15; round++) {
+                for (size_t step = 0, count = 1 + pick(9); step < count; step++) {
+                    const std::vector<Entity> things = FindThings();
+                    Entity thing = things.empty() ? Entity() : things[pick(things.size())], hero = Game::Find(Str::Hero);
+                    const std::string scene = scenes[pick(scenes.size())], builder = thing && expected.Builders.contains(GetID(thing)) ? expected.Builders.at(GetID(thing)) : "";
+                    const std::string storage = pick(3) == 0 ? scene : pick(3) == 0 ? gone : builder;
+                    const size_t action = pick(11);
+                    steps += std::to_string(action) + (action == 0 ? scene : action >= 6 && action != 10 ? storage : thing ? thing.GetName() : "") + " ";
+
+                    if (action == 0) {
+                        game.GoTo(scene);
+                        expected.BeginVisit();
+                    }
+                    if (action == 1 && hero && thing && thing != hero) {
+                        expected.Move(thing);
+                        thing.SetParent(hero);
+                    }
+                    if (action == 2 && thing) {
+                        expected.Move(thing);
+                        thing.ClearParent();
+                    }
+                    if (action == 3 && thing && thing != hero && expected.Builders.contains(GetID(thing))) {
+                        expected.Move(thing);
+                        thing.GetComponent<PersistentComponent>().Reach = pick(2) == 0 ? Reach::ThisScene : Reach::EveryScene;
+                    }
+                    if (action == 4 && thing) {
+                        expected.Remove(thing);
+                        gone = builder;
+                        Scenes::GetCurrent()->RemoveEntity(thing);
+                    }
+                    if (action == 5) {
+                        Entity coin = Scenes::GetCurrent()->CreateEntity("Coin");
+                        coin.AddComponent<PersistentComponent>();
+                        expected.Counts[GetID(coin)] = expected.IsLostOnLeaving() ? std::nullopt : std::optional(1);
+                    }
+                    if (action == 6) {
+                        getStorage(storage).Reset();
+                        expected.Reset(storage);
+                    }
+                    if (action == 7 && pick(2) == 0) {
+                        snapshot = Storage::TakeSnapshot(Lifetime::Playthrough);
+                        expectedInSnapshot = expected;
+                    } else if (action == 7) {
+                        savedByScene[storage] = YAML::Clone(getStorage(storage).Save());
+                    }
+                    if (action == 8 && savedByScene.contains(storage)) {
+                        REQUIRE(getStorage(storage).Load(savedByScene.at(storage)));
+                        expected.Load(storage, savedByScene.at(storage));
+                    }
+                    if (action == 9 && pick(6) == 0) {
+                        Storage::Reset(Lifetime::Playthrough);
+                        expected.ResetAll();
+                        expected.ResetInThisVisit.insert("");
+                    } else if (action == 9 && snapshot && pick(3) == 0) {
+                        Storage::Restore(*snapshot);
+                        for (auto& [id, once] : expected.Counts)
+                            once = expectedInSnapshot.Counts.contains(id) ? expectedInSnapshot.Counts.at(id) : 0;
+                        expected.ResetInThisVisit.insert("");
+                    }
+                    if (Entity place = things.empty() ? Entity() : things[pick(things.size())]; action == 10 && thing && thing != hero && !IsIn(place, thing)) {
+                        expected.Move(thing);
+                        thing.SetParent(place);
+                        steps += "into " + place.GetName() + " ";
+                    }
+                }
+
+                CAPTURE(seed);
+                CAPTURE(steps);
+                steps += "| ";
+                std::map<Thane::GUID, int> counts = countAll(game, expected);
+                for (auto& [id, wanted] : expected.Counts) {
+                    const std::string name = expected.Builders.contains(id) ? "built by " + expected.Builders.at(id) : "made";
+                    CAPTURE(name);
+                    REQUIRE(counts[id] == wanted.value_or(std::min(counts[id], 1)));
+                    wanted = counts[id];
+                }
+            }
+        }
     }
 
     TEST_CASE("Going back to a snapshot doesn't bring along who waits now") {
