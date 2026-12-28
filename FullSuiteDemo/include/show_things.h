@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -22,10 +23,25 @@ namespace Demo {
         std::vector<std::string> m_Heard;
     };
 
+    // Counts what its animation tells
+    class HearNotifies : public Thane::NativeScript {
+    public:
+        int GetCount(const std::string& name) const;
+        void Forget() { m_Counts.clear(); }
+
+    protected:
+        void OnNotify(const std::string& name) override;
+
+    private:
+        std::map<std::string, int> m_Counts;
+    };
+
     void RegisterShowThings();
 
     bool IsNear(float value, float wanted, float by = 0.03f);
     bool IsNear(const Thane::Vec2f& value, const Thane::Vec2f& wanted, float by = 0.03f);
+
+    Thane::AnimInstance& GetAnimator(const std::string& name);
 
     void SetVelocity(const std::string& name, const Thane::Vec2f& velocity);
     std::vector<std::string> GetHeard(const std::string& name);

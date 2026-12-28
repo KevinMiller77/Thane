@@ -80,6 +80,11 @@ namespace Demo {
         void WriteRaysAndTags();
         void WriteTilesAndFrames();
 
+        void WriteFigures();
+        void WriteStates();
+        void WriteDirections();
+        void WriteNotifies();
+
         void WriteFirstVisit();
         void WriteReturn();
         void WriteTwoKeys();

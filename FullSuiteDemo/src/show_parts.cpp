@@ -8,6 +8,7 @@ using namespace Thane;
 namespace Demo {
     Str( Saves  );
     Str( Moving );
+    Str( Figures );
 
     static const Vec4f Yellow = { 1.0f, 0.85f, 0.35f, 1.0f };
     static const Vec4f PanelColor = { 0.03f, 0.04f, 0.07f, 0.97f };
@@ -15,7 +16,8 @@ namespace Demo {
     const std::vector<ShowPart>& GetShowParts() {
         static const std::vector<ShowPart> s_Parts = {
             { Str::Saves, "1 to 15. What is kept, saved and loaded", &Director::WriteSaves },
-            { Str::Moving, "16. Moving things", &Director::WriteMoving }
+            { Str::Moving, "16. Moving things", &Director::WriteMoving },
+            { Str::Figures, "17. Figures", &Director::WriteFigures }
         };
 
         return s_Parts;

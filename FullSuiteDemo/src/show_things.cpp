@@ -23,8 +23,17 @@ namespace Demo {
         m_Heard.push_back(contact.Other.IsValid() ? "out " + contact.Other.GetName() : "out, removed");
     }
 
+    int HearNotifies::GetCount(const std::string& name) const {
+        const auto found = m_Counts.find(name);
+        return found != m_Counts.end() ? found->second : 0;
+    }
+
+    void HearNotifies::OnNotify(const std::string& name) {
+        m_Counts[name]++;
+    }
+
     void RegisterShowThings() {
-        RegisterTypes<HearTouches>();
+        RegisterTypes<HearTouches, HearNotifies>();
     }
 
     bool IsNear(float value, float wanted, float by) {
@@ -33,6 +42,10 @@ namespace Demo {
 
     bool IsNear(const Vec2f& value, const Vec2f& wanted, float by) {
         return IsNear(value.X, wanted.X, by) && IsNear(value.Y, wanted.Y, by);
+    }
+
+    AnimInstance& GetAnimator(const std::string& name) {
+        return *FindByName(name).GetComponent<SpriteAnimatorComponent>().Animator;
     }
 
     void SetVelocity(const std::string& name, const Vec2f& velocity) {
