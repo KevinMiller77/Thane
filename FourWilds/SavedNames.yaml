@@ -11,6 +11,9 @@ Thane.MeshComponent:
   - Mesh
 Thane.MoverComponent2D:
   - Velocity
+Thane.SpeedComponent:
+  - Speed
+  - IgnoresSceneSpeed
 Thane.SpriteColliderComponent:
   - Enabled
 Thane.TileMapColliderComponent:
